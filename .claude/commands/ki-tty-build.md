@@ -1,0 +1,41 @@
+---
+description: Run the KI-tty agent pipeline (plan, split, code, review, test) for a goal, with approval gates
+argument-hint: <goal, e.g. "set up the empty app with language toggle and narration">
+---
+
+Run the KI-tty pipeline for this goal: **$ARGUMENTS**
+
+Follow ADR-0017 and `CLAUDE.md`. Use the project agents by name. The project owner approves at
+every gate; never treat silence or an agent's report as approval.
+
+## 1. Plan
+Launch `ki-tty-planner` with the goal. Show the owner the plan's path, summary and the
+**decisions needed**.
+**Gate 1: stop and ask the owner to approve the plan** (and to answer its decisions). Do not
+continue until they approve.
+
+## 2. Split
+Launch `ki-tty-splitter` with the approved plan's path. Show the task table.
+**Gate 2: stop and ask the owner to approve the tasks.**
+
+## 3. For each task, in dependency order
+a. **Code**: launch `ki-tty-coder` with the task path.
+   If it stops after 3 failed attempts, show the failure and ask the owner how to proceed.
+b. **Review**: launch `ki-tty-reviewer` with the task path. Append its verdict to the task's Log.
+   On PASS, set the task status to `testing`.
+   On CHANGES, send the findings to `ki-tty-coder` for one fix round, then review again.
+   After 2 rounds of CHANGES, stop and show the owner the findings.
+c. **Test**: launch `ki-tty-tester` with the task path.
+   On FAIL, send the failures to `ki-tty-coder`, then review and test again (at most 2 rounds,
+   then stop and ask the owner).
+d. **Gate 3, merge**: show the owner the diff summary (`git diff --stat main`), the review
+   verdict, the test results, and what still needs a person (for example native-speaker review).
+   **Only after the owner approves:**
+   - commit on the task branch with a plain message describing the change and **no Claude/AI
+     attribution of any kind**
+   - `git switch main && git merge --no-ff task/...`
+   - set the task status to `done`
+   Never push.
+
+## 4. Finish
+Summarise: tasks done, tasks blocked, and anything waiting for a person.

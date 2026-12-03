@@ -1,0 +1,36 @@
+# KI-tty: project rules for every session and agent
+
+KI-tty is a bilingual (German/Turkish) learning web app for an 8-year-old, guided by KI-tty the
+cat. Personal project, not client work.
+
+## Read before acting
+
+1. `docs/README.md`: knowledge base map
+2. `docs/SPEC.md`: what we build; section 13 is the acceptance criteria
+3. `docs/adr/README.md`: every decision and its status. Only **accepted** ADRs are binding;
+   **proposed** ones are the current direction but may change.
+
+## Stack
+
+React, Motion (`motion/react`), TypeScript and Vite (ADR-0012). KI-tty is layered SVG animated
+in code. Respect calm mode and `prefers-reduced-motion` in every animation (ADR-0018).
+
+## Hard rules
+
+- **No AI at runtime, no server, no network requests after load** (ADR-0002, ADR-0003).
+- **No timers, scores, points, stars or leaderboards** anywhere in the interface (ADR-0007).
+- **German text: Swiss Standard spelling, never "ß". Turkish text: full alphabet (ç, ğ, ı, ö, ş, ü)** (ADR-0008).
+- Every drag also works as click-to-place and from the keyboard; click targets at least 48 px (ADR-0010).
+- Stories live in data files; adding a story needs no code change (ADR-0011).
+- Never edit an accepted ADR's decision; write a new ADR that supersedes it.
+- Child-facing text is never final until a person has approved it (ADR-0015). Agents draft only.
+- **Commits happen only after the project owner approves**, at the merge gate. No pushes.
+- **No Claude/AI attribution in commits**: no Co-Authored-By trailer, no "Generated with" line.
+- No em or en dashes in any document or child-facing text.
+
+## Agent pipeline (ADR-0017)
+
+`/ki-tty-build <goal>` runs plan, split, code, review, test, with approval gates.
+Agents: `ki-tty-planner`, `ki-tty-splitter`, `ki-tty-coder`, `ki-tty-reviewer`, `ki-tty-tester`.
+Plans live in `docs/plans/`, tasks in `docs/tasks/` (format in `docs/tasks/README.md`).
+No agent reviews or tests its own work.
