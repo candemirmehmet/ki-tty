@@ -1,3 +1,5 @@
+> **Archived 2026-12-04.** Superseded by [SPEC.md v0.4](../../SPEC.md) and the [catalogue](../../catalogue.md). Where this file disagrees with them (names, family, rules, scope), they win. Kept as source material and history.
+
 # KI-tty proposal: Science modules and the Muster-Detektiv
 
 Status: **proposal, for discussion** (not part of Spec v0.2)

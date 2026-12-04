@@ -61,4 +61,4 @@ Testing shows both-language screens confuse the child.
 
 - ADR-0009
 - `docs/SPEC.md`, section 5
-- `docs/proposals/language-modules.md`, section A0
+- `docs/archive/proposals/language-modules.md`, section A0

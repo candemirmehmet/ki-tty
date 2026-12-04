@@ -50,8 +50,9 @@ pets. Each card shows a safety level in words and icon: Together or Grown-up ste
 ## Decision
 
 Proposed: we use Option C, because it keeps hands-on science without making it a requirement or a
-risk. Open: whether the bread mould experiment stays with adult supervision or becomes screen-only
-(spec section 16, decision 4).
+risk. **Bread mould: screen-only** (owner decision 2026-12-04, after the outside review): growing unknown
+moulds in a warm cupboard is an avoidable risk even with sealed bags. The compass uses a straightened
+paperclip, not a sewing needle.
 
 ## Consequences
 
@@ -77,4 +78,4 @@ children start visiting the home (review the magnet and small-parts rules).
 
 - ADR-0007, ADR-0015
 - `docs/SPEC.md`, section 9
-- `docs/proposals/science-and-thinking.md`, section 2 (full rules)
+- `docs/archive/proposals/science-and-thinking.md`, section 2 (full rules)

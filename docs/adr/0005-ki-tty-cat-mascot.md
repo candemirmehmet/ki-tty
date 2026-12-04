@@ -54,7 +54,7 @@ curious, thinking, confused, happy, sleepy.
 
 **Negative**
 - Artwork for every mood must be drawn and kept consistent
-- KI-tty's voice and personality must match in both languages (style guide in `docs/proposals/language-modules.md`, Part C)
+- KI-tty's voice and personality must match in both languages (style guide in `docs/archive/proposals/language-modules.md`, Part C)
 - If the app is ever published beyond the family, the name and look need a check against existing cat characters
 
 **Neutral**

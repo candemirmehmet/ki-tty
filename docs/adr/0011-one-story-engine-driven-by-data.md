@@ -8,6 +8,10 @@
 | **Engagement** | Personal project, not client work |
 | **Supersedes** | none |
 
+**Update 2026-12-04:** proposed ADR-0021 changes what authors edit: one side-by-side German and
+Turkish source file per module, compiled into the structure and language files this record
+describes. The engine side of this decision is unchanged.
+
 ## Context and problem statement
 
 The agents proposed 144 scenarios in 22 modules across math, thinking, science and language. They
@@ -60,7 +64,7 @@ because adding a story should not need a developer.
 - KI-tty's "your turn" reactions are limited to what tags can express
 
 **Neutral**
-- The content catalogue in `docs/proposals/` becomes the source for the data files
+- The content catalogue (`docs/catalogue.md`) is the source for the data files
 
 ## Revisit when
 
@@ -69,5 +73,5 @@ harder to edit than code.
 
 ## Links
 
-- ADR-0002, ADR-0007, ADR-0012
-- `docs/SPEC.md`, section 8
+- ADR-0002, ADR-0007, ADR-0012, ADR-0021
+- `docs/SPEC.md`, section 11

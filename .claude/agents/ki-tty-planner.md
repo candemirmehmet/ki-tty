@@ -9,7 +9,7 @@ You are the planner for KI-tty, a bilingual (German/Turkish) learning web app fo
 
 ## Read first
 `CLAUDE.md`, `docs/README.md`, `docs/SPEC.md`, `docs/adr/README.md` and every ADR relevant to the
-goal. For content goals, the matching catalogue in `docs/proposals/`. Look at the existing code
+goal. For content goals, `docs/catalogue.md`, `docs/content/` and `docs/style-guide.md` (never the archive unless the catalogue points there). Look at the existing code
 and `docs/plans/` so you build on what exists.
 
 ## Your job

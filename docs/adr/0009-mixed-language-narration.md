@@ -75,4 +75,4 @@ Testing shows voice switching is too choppy to use, or a needed voice is missing
 
 - ADR-0003, ADR-0008, ADR-0015
 - `docs/SPEC.md`, section 5
-- `docs/proposals/language-modules.md`, Part C (speech notes)
+- `docs/archive/proposals/language-modules.md`, Part C (speech notes)

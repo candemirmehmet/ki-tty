@@ -4,26 +4,33 @@ Everything needed to understand what KI-tty is, why it is built this way, and wh
 
 | Where | What | Read it when |
 |---|---|---|
-| [SPEC.md](SPEC.md) | The specification: purpose, principles, platform, curriculum, story engine, acceptance criteria, open decisions | First, and before building anything |
+| [SPEC.md](SPEC.md) | **The specification (v0.5).** Purpose, principles, challenge model, interaction rules, ways of learning, version 1, engine, safety, review, acceptance criteria, decisions and open decisions | First, and before building anything |
+| [catalogue.md](catalogue.md) | Every module with its four levels, purpose label, channels and where its tasks are written | Choosing or writing content |
+| [content/v1-threads.md](content/v1-threads.md) | Build-ready content of version 1: three threads from Weg to Gipfel | Building version 1 |
+| [content/strategy-toolbox.md](content/strategy-toolbox.md) | The problem-solving toolbox (13 tools) used in every subject | Writing any task |
+| [content/schema.md](content/schema.md) | Task data shape, answer checkers, content checks | Writing a story file or building the engine |
+| [style-guide.md](style-guide.md) | Tone, words to avoid, spelling, KI-tty's voice in German and Turkish | Writing any child-facing line |
+| [guides/co-design-with-children.md](guides/co-design-with-children.md) | Testing with the real child: protocol, observation sheet, ethics | Before a playtest |
 | [adr/](adr/README.md) | One record per decision, with options and reasoning | You wonder "why is it like this?", or a decision is about to change |
-| [plans/](plans/README.md) | Plans written by the planner agent, approved by the owner | Before splitting work into tasks |
-| [tasks/](tasks/README.md) | Task files with acceptance criteria, status and log | Following or doing the build work |
-| [proposals/math-modules.md](proposals/math-modules.md) | Math catalogue: 8 modules, 66 stories | Writing or reviewing math stories |
-| [proposals/science-and-thinking.md](proposals/science-and-thinking.md) | Science catalogue (6 modules, 32 scenarios), thinking modules (2, 10 scenarios), safety rules | Writing or reviewing science or pattern stories |
-| [proposals/language-modules.md](proposals/language-modules.md) | Language catalogue (6 modules, 36 scenarios), full German/Turkish text for Module 1, style guide for KI-tty's voice | Writing any child-facing text |
+| [review-request.md](review-request.md) | Brief for an outside reviewer (another AI or a teacher) | Asking for an outside opinion |
+| [reviews/](reviews/) | Outside reviews and our point-by-point responses; Gemini's follow-up inputs kept as received | Before acting on a review |
+| [archive/proposals/](archive/proposals/) | The fifteen expert and panel proposals and the first catalogue, superseded by the spec and catalogue | Looking up the full text of a task the catalogue points to |
+| [plans/](plans/README.md), [tasks/](tasks/README.md) | Plans and task files of the build pipeline | Following or doing the build work |
+| `tools/kb-bundle/build_bundle.py` | Builds the whole knowledge base into one Markdown file (full and core) in `dist/review/` | Before an outside review |
+| `tools/voice/` | KI-tty's voice pipeline and listening samples (ADR-0019) | Choosing or changing the voice |
 
 ## How work flows
 
 1. A change starts in **SPEC.md** (what and why) or as a **proposed ADR** (a decision with options).
 2. The project owner approves. Accepted decisions are marked in the ADR.
-3. Content goes through the five review gates (ADR-0015) before the child sees it.
-4. Work is checked against the acceptance criteria in SPEC.md, section 13.
+3. Content goes through the review gates (spec section 14) before the child sees it.
+4. Work is checked against the acceptance criteria in SPEC.md, section 16.
+5. No new proposal files: new ideas go into the catalogue or an ADR, so the agents read one source.
 
-## Status on 2026-12-03
+## Status on 2026-12-04
 
-- Spec v0.3: draft, awaiting approval
-- ADRs: 7 accepted, 11 proposed
-- Stack: React, Motion, TypeScript and Vite (ADR-0012)
-- Agent pipeline: five agents and `/ki-tty-build` (ADR-0017), see `CLAUDE.md`
-- Content: catalogue proposed; 21 [CHECK] phrases await native review
-- Code: none yet
+- Spec v0.5: consolidation draft with Gemini's follow-up inputs, awaiting approval
+- ADRs: 8 accepted, 13 proposed
+- Version 1: three threads, M1, D1 and L1 (confirmed), with the 7 core tools
+- Voice: 230 Hz by default; listening test with the child pending
+- Code: a prototype of Module 1 stories 1 and 7 in `prototype/` (built before the pipeline)

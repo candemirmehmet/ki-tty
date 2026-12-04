@@ -7,7 +7,9 @@ cat. Personal project, not client work.
 
 1. `docs/README.md`: knowledge base map
 2. `docs/SPEC.md`: what we build; section 13 is the acceptance criteria
-3. `docs/adr/README.md`: every decision and its status. Only **accepted** ADRs are binding;
+3. For content: `docs/catalogue.md`, `docs/content/` and `docs/style-guide.md`. `docs/archive/` is history; read it
+   only where the catalogue points to a task's full text.
+4. `docs/adr/README.md`: every decision and its status. Only **accepted** ADRs are binding;
    **proposed** ones are the current direction but may change.
 
 ## Stack
@@ -27,6 +29,7 @@ in code. Respect calm mode and `prefers-reduced-motion` in every animation (ADR-
 - **Commits happen only after the project owner approves**, at the merge gate. No pushes.
 - **No Claude/AI attribution in commits**: no Co-Authored-By trailer, no "Generated with" line.
 - No em or en dashes in any document or child-facing text.
+- **No new proposal files.** New ideas go into the spec, the catalogue or an ADR, so agents read one source.
 
 ## Agent pipeline (ADR-0017)
 

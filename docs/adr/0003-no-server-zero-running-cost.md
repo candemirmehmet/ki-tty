@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | accepted |
+| **Status** | accepted; narration part superseded by ADR-0019 |
 | **Date** | 2026-12-03 |
 | **Deciders** | Project owner (parent) |
 | **Engagement** | Personal project, not client work |

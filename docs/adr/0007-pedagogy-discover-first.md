@@ -73,4 +73,4 @@ progress view (for example a map of visited stories) before anything score-like.
 
 - ADR-0005, ADR-0011
 - `docs/SPEC.md`, section 3
-- `docs/proposals/` (all scenarios follow this approach)
+- `docs/archive/proposals/` (all scenarios follow this approach)

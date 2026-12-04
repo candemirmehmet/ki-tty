@@ -1,3 +1,5 @@
+> **Archived 2026-12-04.** Superseded by [SPEC.md v0.4](../../SPEC.md) and the [catalogue](../../catalogue.md). Where this file disagrees with them (names, family, rules, scope), they win. Kept as source material and history.
+
 # KI-tty: Math modules beyond Module 1 (proposal)
 
 Status: **proposal, for discussion**. Nothing here changes SPEC.md until it is approved.

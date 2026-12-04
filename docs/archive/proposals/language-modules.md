@@ -1,3 +1,5 @@
+> **Archived 2026-12-04.** Superseded by [SPEC.md v0.4](../../SPEC.md) and the [catalogue](../../catalogue.md). Where this file disagrees with them (names, family, rules, scope), they win. Kept as source material and history.
+
 # KI-tty: Language proposal
 
 Status: **proposal, for review by the parent and a native speaker of each language**
@@ -1096,6 +1098,7 @@ The only person in the app who "makes mistakes" out loud is KI-tty, and she says
 | Pressure | schnell, beeil dich | çabuk, hızlı ol, acele et | No timers, no hurry |
 | Competition | Punkte, gewinnen, verlieren, Test | puan, kazandın, kaybettin, sınav | No scores |
 | Obedience praise | brav | aferin (sparingly) | "brav" is for dogs; "aferin" sounds like a teacher grading. Prefer "Bildin!" or praise for the looking |
+| Cleverness praise | schlau, klug, gescheit, Genie | akıllı, zeki, dahi | Children praised for being clever start avoiding hard tasks (Mueller and Dweck). Praise the looking, the strategy and the trying. Owner decision 2026-12-04 |
 | Baby talk | Häschen, Mäuschen as address | yavrum, bebeğim as address | She is 8; KI-tty is a friend, not a parent |
 | Character | ß | missing ç, ğ, ı, ö, ş, ü | Spec rule; a Turkish word without its letters is a different word (sıra / sira) |
 | Idioms that do not cross | "Da steppt der Bär" | "Pabucu dama atıldı" | Both texts should carry the same meaning |

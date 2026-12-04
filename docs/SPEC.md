@@ -1,228 +1,249 @@
-# KI-tty: Spec v0.3
+# KI-tty: Spec v0.5
 
 Status: **draft, awaiting approval**
-Last updated: 2026-12-03
-Changes since v0.2 (decisions recorded in `docs/adr/`): curriculum across four subjects (section 7), generalised story engine
-(section 8), mixed-language narration (section 5), science safety (section 9), content
-review process (section 11). The scenarios themselves live in the content catalogue
-(`docs/proposals/`), not in this spec.
+Last updated: 2026-12-04
+
+**v0.4 is a consolidation.** It absorbs the owner's decisions of 2026-12-04, fifteen expert and
+panel proposals and an outside review (Gemini). **v0.5** adds Gemini's follow-up inputs: session
+details, the content schema and the content checks (`reviews/2026-12-04-gemini-inputs-response.md`). The proposals are archived in
+`docs/archive/proposals/` as history; where they disagree with this spec, this spec wins. Content
+lives in:
+
+| File | What |
+|---|---|
+| [catalogue.md](catalogue.md) | Every module, its levels and where its tasks are written |
+| [content/v1-threads.md](content/v1-threads.md) | The build-ready content of version 1 |
+| [content/strategy-toolbox.md](content/strategy-toolbox.md) | The problem-solving toolbox used in every subject |
+| [content/schema.md](content/schema.md) | The task data shape, the answer checkers and the content checks |
+| [style-guide.md](style-guide.md) | Tone, words to avoid, spelling, KI-tty's voice in both languages |
+| [guides/co-design-with-children.md](guides/co-design-with-children.md) | How to test with the real child |
+| [reviews/](reviews/) | Outside reviews and our responses |
 
 ## 1. Purpose
 
-A bilingual (German/Turkish) learning app that teaches an 8-year-old to think: to find
-patterns, explain why, and connect math, science and language to everyday life. KI-tty the
-cat guides her. It teaches through stories and real objects, not drills.
+A bilingual (German/Turkish) learning app that teaches a far-ahead 8-year-old to think: to find
+patterns, explain why, solve problems with a method she can name, and connect maths, science and
+language to everyday life. KI-tty the cat guides her through stories, real objects and real
+projects, not drills. The parent's goals, in short:
+
+- **Teach her to think**, not to memorise.
+- **Steeper hills.** She idles at 2,000 rpm today; most of her time should be at about 4,000, with
+  rare visits near 8,000 that she chooses. Always a warm-up first.
+- **Purpose.** She sees honestly why something is worth learning and why getting better matters.
+- **The approach is the point.** 13 × 14 is slow; 10 × 14, 3 × 10 and 3 × 4 are fast.
+- **Many ways of learning**: moving, hands, voice, not only the screen.
 
 ## 2. Users
 
 | User | Description |
 |---|---|
-| Child | 8 years old, lives in Switzerland, speaks German (school language) and Turkish (family language) |
-| Parent | Sets language and narration, prepares home experiments, sees which stories are done, reviews content |
+| Child | 8, lives in Switzerland, German (school) and Turkish (family); far ahead of her age; Mac laptop with trackpad and keyboard |
+| Parent | Sets language and narration, prepares home tasks, reads a weekly letter about her thinking, reviews every story, runs playtests |
 
 ## 3. Principles
 
-1. **Discover first, name later.** The child moves the objects herself. The rule, or the grammar term, is named only afterwards.
-2. **KI-tty is a friend, not a teacher.** She is sometimes confidently wrong, always on a real misconception for this age, and the child corrects her.
-3. **Always ask why.** Every story ends with a reason, not only an answer.
-4. **The child creates, too.** Modules end with a "your turn" step where she invents her own story, pattern or word.
-5. **Life to math, math to life.** Every module has at least one link in each direction.
-6. **No pressure.** No timers, scores, points, stars, leaderboards, ads, or "wrong" messages. A mistake gets a gentle, concrete retry.
-7. **Private by design.** No accounts, no analytics, no data leaves the device.
-8. **Safe at home.** Every home experiment follows the house safety rules (section 9).
+1. **Discover first, name later.** She acts it out; the rule or term is named afterwards.
+2. **Steeper means deeper.** Harder means more steps, generalising, proving, inventing, never bigger numbers or more writing.
+3. **Purpose first.** A thread opens with a real problem; the idea arrives as the tool that solves it. Every module is honestly a Werkzeug (usable now), Training (for the mind) or Staunen (simply beautiful).
+4. **The approach is the point.** One toolbox of named strategies runs through every subject (content/strategy-toolbox.md).
+5. **KI-tty is a peer, not a teacher.** Her deliberate claims appear in a marked claim frame, and on hard levels she is right about half the time, so the child must check, not disagree by reflex.
+6. **Always ask why**, but never as a test after the test: the why step is the puzzle, with tempting wrong reasons.
+7. **The child creates.** She invents problems, stories, rules; her creations come back later.
+8. **Many ways in.** Each big idea is met in several ways (section 6). She is never labelled with a learning style.
+9. **No pressure.** No timers, scores, points, stars, streaks, leaderboards or "wrong" messages. Progress is compared only with her own past, in words.
+10. **Praise the work, never the child.** Looking, strategy, persistence, catching her own mistake. Never schlau, klug, zeki, akıllı (style-guide.md C5).
+11. **Private by design.** No accounts, analytics or network; nothing leaves the device.
+12. **Safe at home** (section 12).
 
-## 4. Platform
+## 4. Challenge model
 
-- Web app, installable as a PWA, **works offline** after the first load.
-- **Primary target: Chrome on a macOS laptop.** Android may follow later as a packaged web app, without a rewrite.
-- Input: trackpad, mouse and keyboard.
-  - Every drag action also works as **click to pick up, click to place**.
-  - Every action works from the keyboard (arrow keys, Space, Enter).
-- Layout: laptop screen first. Two versions of a story are shown **side by side**.
-- Hosting: free static hosting (GitHub Pages or Cloudflare Pages).
-- **No server and no AI at runtime.** All text is pre-written.
-
-## 5. Languages and narration
-
-- German/Turkish toggle on every screen. The choice is remembered.
-  - **Exception, language modules:** the word cards being compared always appear in both languages. The toggle sets the language KI-tty speaks and asks in.
-- German text uses **Swiss Standard German** spelling: "ss", never "ß".
-- Turkish text always uses its full alphabet (ç, ğ, ı, ö, ş, ü). A missing letter makes a different word.
-- Narration is **on by default**, using the browser's speech synthesis with the operating system's voices (macOS: Anna for German, Yelda for Turkish).
-  - Every line has a `text` (what is shown) and an optional `say` (what is spoken, when the voice would misread the text).
-  - **Mixed-language lines:** a German word inside a Turkish line, or the other way round, is spoken by its own language's voice.
-  - If a voice is missing, the app shows the text and tells the parent how to add the voice (System Settings, Accessibility, Spoken Content).
-- Every narrated line can be replayed with one click.
-- Tone, vocabulary and KI-tty's catchphrases follow the style guide: `docs/proposals/language-modules.md`, Part C.
-
-## 6. KI-tty the mascot
-
-- An **original** cat character drawn as simple vector art (SVG). Not based on any existing character.
-- 2 or 3 design options are drawn first. The child picks one.
-- Moods: **curious, thinking, confused** (when wrong on purpose), **happy, sleepy** (end of a session).
-- Speaks through a speech bubble together with narration.
-
-## 7. Curriculum
-
-Four subjects, 22 modules, 144 scenarios proposed. Each module has a big idea in one
-child-friendly sentence, at least one KI-tty mistake, and life/math links.
-
-| Subject | Modules | Scenarios | Catalogue |
+| Level (DE / TR) | rpm | What makes it that hard | Right first time (rule of thumb) |
 |---|---|---|---|
-| Math | M1 Does the order matter? (15 stories), M2 Bundles of ten, M3 Putting together and taking away, M4 Double and half, M5 Equal groups, M6 Fair sharing, M7 Parts of a whole, M8 Franken and Rappen | 66 | `docs/proposals/math-modules.md` |
-| Thinking | T1 Muster-Detektiv (pattern detective), T2 How does it connect? (analogies, cause and effect) | 10 | `docs/proposals/science-and-thinking.md`, Part B |
-| Science | S1 Water, ice and vapour, S2 Float or sink, S3 Light and shadows, S4 What plants need, S5 Magnets, S6 My body, KI-tty's body | 32 | `docs/proposals/science-and-thinking.md`, Part A |
-| Language | L1 Plurals (Eins und viele / Bir ve çok), L2 Compound words (Wörter-Lego / Kelime Legosu), L3 Turkish suffix chains (Der Wort-Zug / Kelime treni), L4 Where the verb goes, L5 der/die/das, L6 Words on journeys | 36 | `docs/proposals/language-modules.md`, Part A |
+| **Weg** / yol | about 2k | One step, familiar; review of earlier ideas | 90% or more |
+| **Hügel** / tepe | about 4k, cruising | 2 or 3 steps or one twist: find a rule, work backwards, "always true?" | 70 to 85% |
+| **Berg** / dağ | about 6k | Unfamiliar, several steps; choose a strategy, find all answers, spot the flaw | 50 to 70% |
+| **Gipfel** / zirve | about 8k, by choice | An insight, a proof, a rule for any case, a design; optional, may be parked | not solving it is normal |
 
-Module order within a subject follows the "builds on" chains in each catalogue. Math M1 to M8
-build on each other. Language modules are suggested in the order L1, L2, L3, L5, L4, L6.
+- **Session (15 to 25 minutes, counted in tasks, no clock shown):** a one-click energy check on arrival (full, normal, tired; tired turns on calm mode and drops the peak), short Weg review, Hügel for most of it, one peak, a cool-down that ends on a success. She can stop at any time. The session winds down gently after two struggle signs (rapid random guessing, the deepest hint asked again and again).
+- **The app proposes, she decides.** After 2 or 3 clean successes a steeper route is offered; an easier one is only ever offered. Levels are tracked per subject, on the device, never shown.
+- **Gipfel:** offered after a Berg, at most one per session and 2 or 3 a week. A Gipfel can be parked in the **Basislager** for another day.
+- **Progress** shows as a hiking map (Wanderkarte), a Gipfelbuch of her own explanations and occasional "then and now". **No gauge, number or count is ever shown to her.**
 
-Full bilingual text exists for M1 stories 1 to 10 (`language-modules.md`, Part B).
+## 5. Interaction rules
 
-Later candidates, not detailed: time and clocks, measuring, shapes and symmetry.
+1. **One meta moment per task at most:** a tool pick before, or a method comparison after, or a steepness check. Never several. **One** short reflection per session.
+2. **Spoken bubble and quiet task card are separate.** KI-tty speaks a short line (about 10 words German, 8 Turkish at Weg and Hügel); the full problem sits on a task card she reads in her own time, with replay on request.
+3. **Cat sounds are rare**: real breakthroughs or slapstick, not after every answer. KI-tty sounds more grown-up at Berg and Gipfel.
+4. **Skip by showing.** A Weg can be skipped ("Ich bin schon warm" / "Ben zaten ısındım"); a forced step that a child can fake (such as "I have drawn it") is not used.
+5. **Undo is free before she presses check.** Committed attempts stay visible as steps on the path.
+6. **Hints only on request**, in order: a strategy, a picture, the first step, never the answer. A hint may be offered after a while stuck: the hint lantern glows softly after about 90 seconds without on-screen activity at Hügel and 180 at Berg, never at Weg, and at Gipfel only when she asks. **The lantern's clock is paused while an away-from-screen task is active**; Space means "Ich bin zurück" / "Döndüm" and replays the task card.
+7. **She commits before she compares.** Other ways (KI-tty's, Lina's, Deniz's) appear after her answer; every way shown is correct, and none is ranked.
+8. **Every drag also works as click-to-place and from the keyboard**; click targets at least 48 px.
 
-### Release plan
+## 6. Ways of learning
 
-| Release | Content | Status |
+- **Channels:** screen, body, hands, voice, rhythm, story, together, outside. German and Turkish run across all.
+- Each big idea is met in **at least three channels before its Gipfel**, at least one away from the screen and one where she produces something.
+- **Every session has a block away from the screen.** Each away task has a report-back the app can check and a seated or silent twin with the same question and answer.
+- Hard problems may come in 2 or 3 channels; she chooses. The channel changes, the difficulty does not.
+- **Microphone: listen-back only.** She records, plays back and compares; kept in memory, never saved or sent, off until the parent turns it on. **No camera.**
+
+## 7. Languages and narration
+
+- German/Turkish toggle on every screen; language modules show the compared words in both languages.
+- German: **Swiss Standard spelling, never "ß".** Turkish: full alphabet (ç, ğ, ı, ö, ş, ü).
+- KI-tty's lines are **pre-generated audio** from free local voices (ADR-0019). Every line has `text`, `mood` and optional `say`; mixed-language lines are assembled from parts. Target pitch is **230 Hz** by default (`KITTY_F0`); the listening test with the child picks the voices and may still move it (ADR-0019).
+- Task cards are not narrated automatically; she can play them.
+- Tone and vocabulary: style-guide.md.
+
+## 8. KI-tty the mascot
+
+Original vector cat (SVG), design chosen by the child from 2 or 3 options. Moods: curious,
+thinking, confused, happy, proud, sleepy. A claim frame (detective hat) marks her deliberate claims.
+
+## 9. Curriculum
+
+Full index: [catalogue.md](catalogue.md). Subjects: **Math** (M modules), **Thinking** (T1
+Muster-Detektiv, T2 connections, T3 Logik-Detektiv, T4 algorithms), **Data** (D1 data and chance),
+**Science** (S and X modules), **Language** (L1 to L14, with L14 writing in Turkish), and
+**Missions** (MI01 to MI15, real projects across subjects). Every module has four levels, a purpose
+label, strategy links and tasks in several channels.
+
+**Family and names in all content:** Mama, Papa, Dede, Babaanne; friends Lina and Deniz; real
+friends' names allowed. No cousins or siblings unless the owner names them. A real cat lives at
+home: observation tasks only. Pocket money may be used in missions; no calculator.
+
+## 10. Version 1
+
+**Three threads**, each from Weg to Gipfel, about 15 to 18 tasks in three or more channels
+(content/v1-threads.md):
+
+| Thread | Module | Status |
 |---|---|---|
-| v1 | M1 (stories 1 to 15) | **To decide:** add T1 Muster-Detektiv? |
-| v2 and later | Remaining modules, in an order chosen with the child | To decide |
+| Math | M1 Does the order matter? | Confirmed (owner chose M1 earlier) |
+| Thinking or data | D1 Daten und Zufall / Veri ve şans | Confirmed |
+| Language | L1 Eins und viele / Bir ve çok (to vowel harmony) | Confirmed |
 
-## 8. Story engine
+## 11. Story engine
 
-All modules run on one engine driven by data files. A story is a sequence of steps.
+One engine, content in data files; adding a story needs no code change (ADR-0011).
 
-### Story types
+- **Step types:** scene, do, compare, predict, try (home or on screen), decide, why, react, create (your turn), reflect.
+- **Answer formats:** number, choice, multi-select, order, sort, build, grid, expression, list, proof, typed Turkish word, her own way, compare, and choose-why ([content/schema.md](content/schema.md) section 3). Rule-based checks, never AI; typical wrong answers get their own reaction. Expressions never glue tiles into new numbers and keep every step a whole number; typed Turkish is compared with Turkish lower-casing.
+- **Fields per task:** id, module, level, channel, awayFromScreen, materials, safety, reportBack, calmAlternative (twin), purpose label, strategy tool, production (yes or no), metaMoment (none, tool pick, compare, steepness), callbackTo.
+- **Kept on the device:** level per subject, last met, channels met, parked Gipfel, her creations. No scores.
+- **Files:** authors edit one side-by-side German and Turkish source file per module; a compile step validates it, runs the content checks and writes the structure and language files the engine reads (proposed ADR-0021, changing ADR-0011's layout). The schema is in [content/schema.md](content/schema.md).
 
-| Type | Used by | Steps |
-|---|---|---|
-| `compare` | Math, Language | Scene, Do, Compare, Decide, Why, React |
-| `predict-try-explain` | Science | Notice, Predict, Try, Compare, Explain, React with "look for it" |
-| `pattern` | Thinking | Show, Find the rule, Decide, Why, React |
-| `your-turn` | All subjects | The child creates; KI-tty responds (see below) |
+## 12. Safety
 
-### Decide step
+House rules for every home task:
 
-"Same or different" is one case of a general **choice**: 2 or 3 options, one marked correct.
-Examples: same / different, more / fewer / same, yes / no, or 2 or 3 numbers.
-Science predictions have no wrong answer ("Was it what you guessed? Yes / No / A bit").
-
-### Why step
-
-2 or 3 reasons: one correct, the others real child misconceptions. Each wrong reason has
-its own gentle reaction, pointing to something concrete to do together.
-
-### Try step (science)
-
-- Two buttons: **"We try it at home"** (shows the experiment card) and **"Show me on screen"** (runs a simulation). The home experiment is never required.
-- After a home experiment the child taps what she saw. If it differs from the expected result, KI-tty offers pre-written "what might have changed?" reasons, then shows the simulation.
-
-### Your turn
-
-- The child builds her own story, pattern, word or analogy from given pieces.
-- KI-tty responds with simple rule matching on tags in the data. **No AI.** She is sometimes wrong on purpose, so the child explains her own creation.
-
-### Interactions
-
-drag or click-to-place, rotate a picture, split or cut a shape, deal objects into groups,
-pick a card, arrange cards in order. Each new interaction must also work from the keyboard.
-
-### Data files
-
-- One structure file per module (steps, interactions, correct answers, tags).
-- One text file per language per module, keyed by story and line id, with `text`, optional `say`, and language-tagged parts for mixed-language lines.
-- Adding a story never requires a code change.
-
-## 9. Science safety
-
-House rules for every home experiment (full text in `science-and-thinking.md`, section 2):
-
-1. No heat beyond warm tap water: no stove, oven, kettle, candles, matches or hair dryer.
+1. No heat beyond warm tap water; oven and stove only as an adult step in missions.
 2. No chemicals beyond kitchen salt, cooking oil, honey and food colouring.
-3. Nothing goes in the mouth, except the one tasting scenario, which the adult prepares and checks for allergies.
-4. Sharp things (knife, needle, scissors beyond child scissors) are always an adult step.
-5. Large magnets only. **Never small strong magnets or magnetic balls.** Keep magnets away from the laptop.
-6. Never test on pets.
-7. Plastic cups where the steps say so; never a glass bottle in the freezer.
-8. Never look at the sun.
+3. Nothing in the mouth, except tasting steps an adult prepares and checks for allergies.
+4. Sharp things are an adult step. **Round-tipped children's scissors are allowed.**
+5. Large magnets only; never small strong magnets or magnetic balls; keep them away from the laptop.
+6. **Never test on pets**; the cat is only observed.
+7. Plastic cups where stated; never glass in the freezer. Never look at the sun.
+8. **Bread mould (S4.5) is screen-only.** The compass (S5.4) uses a straightened paperclip, not a needle.
 
-Every experiment card shows a safety level, as an icon with words (never colour alone):
-**Together** (adult nearby) or **Grown-up step** (one step only the adult does). Waiting is
-described in words ("tomorrow morning"), never with a timer.
+Each card shows its safety level in words and icon: **Together** or **Grown-up step**. Waiting is
+described in words, never with a timer.
 
-## 10. Parent corner
+## 13. Parent corner
 
-- Behind a simple adult gate (for example "hold the button for 3 seconds").
-- Shows which stories are done.
-- Lists experiment cards so materials can be prepared in advance.
-- Settings: language, narration on or off, narration speed.
-- All data is kept in the browser's local storage on the device.
+- Behind an adult gate (press and hold for 3 seconds). All data stays on the device.
+- **A weekly letter** about her thinking and wellbeing, in her own words where possible. No counts, no "push harder" setting.
+- Experiment and mission cards to prepare materials. Settings: language, narration, microphone (off by default).
 
-## 11. Content review process
+## 14. Content review
 
-No story reaches the child without passing these gates:
+No story reaches her before:
 
-1. **Native-speaker review.** Every phrase marked `[CHECK]` in the catalogue is confirmed or rewritten by a parent.
-2. **Parent approval.** A parent reads every story before it ships, in both languages.
-3. **Voice test.** Every line is played with Anna and Yelda on the child's Mac. Lines that sound wrong get a `say` field.
-4. **Curriculum check.** Class level and textbook are confirmed with the class teacher; stories beyond what she has met are moved later.
-5. **Facts check.** Physical facts the stories depend on (coin sizes, which coins are magnetic, experiment results) are tried once at home.
+1. **Native-speaker review** of every [CHECK] line.
+2. **Parent approval** in both languages.
+3. **Voice test** on her Mac; a `say` field where the voice misreads.
+4. **Curriculum check** with her teacher for ahead-of-school topics.
+5. **Facts check**: physical facts tried once at home.
 
-## 12. Out of scope for version 1
+Proposed sixth gate: **a playtest with her** for every new kind of feature (guides/co-design-with-children.md). Deterministic content checks ([content/schema.md](content/schema.md) section 4: no "ß", no dashes, Turkish letters, banned words, family names, spoken forms for symbols, line length, schema, Gipfel prerequisites) run in the compile step before any review. Playtests are logged in `docs/playtests/log.md`.
 
-- AI chat or any AI at runtime
-- Accounts, login, syncing between devices
-- Together mode (for example over a video call)
-- Multiple child profiles
-- Android packaging
-- Modules not chosen for the v1 release (section 7)
+## 15. Out of scope for version 1
 
-## 13. Acceptance criteria (v1)
+AI at runtime; accounts or sync; together mode over video; multiple child profiles; Android; saved
+recordings; camera; modules outside the three threads.
 
-- [ ] Every v1 story complete in **both** German and Turkish and through all review gates (section 11)
-- [ ] Narration works in German and Turkish in Chrome on the child's Mac, including mixed-language lines
-- [ ] Works with the internet switched off, after the first visit
-- [ ] No network requests after loading
-- [ ] Every drag action also works with click to pick up, click to place
-- [ ] Every action works with the keyboard alone
-- [ ] Click targets at least 48 px
-- [ ] German text contains no "ß"; Turkish text contains no ASCII stand-ins for ç, ğ, ı, ö, ş, ü
-- [ ] No timers, scores, points or stars anywhere in the interface
-- [ ] Stories are stored as data files; adding a story requires no code change
+## 16. Acceptance criteria (v1)
 
-## 14. Technical approach
+- [ ] The three threads complete in German and Turkish and through all review gates
+- [ ] Narration works in both languages on her Mac, including mixed-language lines
+- [ ] Works offline after the first visit; no network requests after loading
+- [ ] Every drag works as click-to-place and from the keyboard; targets at least 48 px
+- [ ] No "ß" in German; no ASCII stand-ins for Turkish letters; no em or en dashes
+- [ ] No timers, scores, points, stars, streaks or counts anywhere she can see
+- [ ] At most one meta moment per task; spoken bubble and task card are separate
+- [ ] No hint or idle prompt fires while an away-from-screen task is active
+- [ ] Each thread uses at least three channels, one away from the screen, each with a twin
+- [ ] Stories are data files; adding one needs no code change
+- [ ] The content checks pass with zero errors on every story
+- [ ] The hint lantern's clock pauses during every away-from-screen task
 
-- React, Motion, TypeScript and Vite (ADR-0012).
-- Data files as described in section 8.
-- KI-tty as layered SVG artwork animated in code with Motion; visual and interaction style in ADR-0018 (proposed).
-- Calm mode: less motion and sound, on automatically when the system's "Reduce motion" setting is on.
-- Service worker for offline use.
+## 17. Technical approach
 
-## 15. Decisions
+React, Motion, TypeScript, Vite (ADR-0012), for Chrome on macOS (ADR-0004); KI-tty as layered SVG; calm mode follows "Reduce
+motion" (ADR-0018); service worker for offline use; voice built by `tools/voice/` (ADR-0019).
 
-Every significant decision is recorded as an architecture decision record (ADR) in
-`docs/adr/`, with its context, the options considered and the reasoning. The index with
-current statuses is `docs/adr/README.md`. An ADR is **accepted** only when the project
-owner has decided it; everything else is **proposed**.
+## 18. Decisions
 
-## 16. Open decisions
+ADRs in `docs/adr/` (index: `docs/adr/README.md`); only accepted ones bind. The owner decided on
+2026-12-04, recorded here and in the ADRs where noted:
+
+| Decision | Outcome |
+|---|---|
+| Expert guardrails | 4k cruising, 8k by choice; never call her clever; easy routes allowed without comment; weekly letter without numbers |
+| Level names | Weg, Hügel, Berg, Gipfel / yol, tepe, dağ, zirve |
+| Microphone | Listen-back only, in memory, off by default |
+| Family and home | Dede and Babaanne; no cousin; real cat (observe only); pocket money yes; no calculator; round-tipped scissors allowed; real friends' names allowed |
+| Consolidation | This spec, the catalogue, proposals archived |
+| Version 1 | Three threads (section 10; ADR-0013) |
+| Voice pitch | 230 Hz by default (less shift, fewer vowel artefacts than 300); the listening test may still move it |
+| Version 1 threads | M1, D1 and L1 (ADR-0013); the D1 Gipfel is the fair-game design; binary search waits for T4 |
+| Toolbelt in version 1 | The 7 core tools (ZE, ZI, LI, MU, KS, RW, VE); SW, AU, RP, WB, GL and EX later |
+| Family in content | No siblings; grandparents are Dede and Babaanne only (Grosi, Oma replaced); the owner may add names later |
+| Babaanne's letter (L1) | The written letter is the default; the real Babaanne may write or record it instead. The card in L1-B2 is a real card the parent sends by post or as a photo; the app never asks whether it was sent |
+| Bread mould | Screen-only (ADR-0014) |
+| Gemini's follow-up inputs | Merged into this spec, content/schema.md and proposed ADR-0021; this stays the only spec; voice pitch still decided by ear |
+
+## 19. Open decisions
+
+Numbers stay stable: a closed decision moves to section 18 and its number is not reused.
 
 | # | Decision | Proposal |
 |---|---|---|
-| 1 | v1 scope (ADR-0013) | M1 only (15 stories), or M1 plus T1 Muster-Detektiv (fits the same engine) |
-| 2 | Both languages on screen in language modules (ADR-0016) | Accept the exception in section 5 |
-| 3 | First science module | S2 Float or sink |
-| 4 | Bread mould experiment (ADR-0014) | Keep with adult supervision, or screen-only |
-| 5 | Family members in stories | Which to use: brother, Babaanne, Dede, others |
-| 6 | Holiday stories | Samichlaus and Christmas are proposed; add Turkish holidays (for example Bayram) for balance? |
-| 7 | Grammar words her class uses | Selbstlaut or Vokal, Tu-Wort or Verb, Begleiter or Artikel: ask the teacher |
-| 8 | Class level and textbook | Ask the teacher (section 11) |
-| 9 | Future runtime AI (ADR-0006) | If ever added: prepaid credits behind a proxy, not a free tier. Listed as decided in v0.2 by mistake; awaiting confirmation |
+| 1 | Accept ADR-0020 (ladder and ways of learning) | Accept |
+| 3 | Voices: one German, one Turkish (pitch 230 Hz by default) | Listening test with the child in `prototype/voice-samples/` |
+| 5 | Steepness check | Only when a level jump is considered, at most once per session |
+| 6 | Purpose first and the toolbox as an ADR (0022) | Write it |
+| 7 | Playtest as a sixth review gate | Yes, for new kinds of features |
+| 8 | Side-by-side story source compiled to JSON (ADR-0021) | Accept |
+| 9 | Content checks (content/schema.md section 4) | Build with the compiler, before the first story |
+| 10 | Turkish wording fixes from the review (dizi, iş kelimesi, uydur, the KI-tty joke) | Owner judges as native speaker |
+| 12 | Parent recordings for stress and tongue twisters (ADR-0019 addendum) | Yes |
+| 13 | Pulse counting song (15 s, no countdown) | Allow as a measuring tool |
+| 14 | Home setup: printer, KI-tty notebook, KI-tty box, floor space, Turkish letter bar | Owner |
+| 15 | Ahead-of-school topics; written Turkish as a weekly thread | Depth first; weekly thread |
+| 16 | Real trip to Istanbul planned? | Owner |
+| 17 | "Why learn Turkish?" answer | Family's words |
+| 18 | Holidays (Samichlaus, Christmas, Bayram); class grammar terms and level | Owner and teacher |
+| 19 | Future runtime AI (ADR-0006) | Prepaid credits behind a proxy if ever |
+| 20 | Session additions: energy check on arrival, wind-down after two struggle signs, lantern after 90 and 180 seconds | Adopt; tune after playtests |
+| 21 | Code zones: strict spec-driven code for engine, checkers, state and schemas; a free sandbox for UI and KI-tty animation experiments | Adopt when coding starts, as an ADR-0017 addendum |
+| 22 | Review the interaction rules after three logged playtests | Yes |
 
-## 17. Assumptions
+## 20. Assumptions
 
-| Item | Current assumption |
+| Item | Assumption |
 |---|---|
-| Reading level in each language | Unknown; narration on by default covers it |
-| Alone or together | Alone for version 1; together mode is out of scope |
-| Number of children | One child; multiple profiles are out of scope |
+| Reading level | Reads German fluently; Turkish reading weaker; task cards can be played aloud |
+| Alone or together | Mostly alone; away tasks sometimes with a parent |
+| Children | One child; no profiles |
