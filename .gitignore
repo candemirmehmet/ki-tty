@@ -4,3 +4,5 @@ dist/
 *.log
 .vite/
 __pycache__/
+test-results/
+playwright-report/
