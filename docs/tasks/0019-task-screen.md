@@ -1,0 +1,38 @@
+---
+id: 0019
+title: Task screen for any compiled task
+status: todo
+plan: docs/plans/0001-walking-skeleton.md
+depends_on: [0009, 0016, 0017, 0018]
+branch: task/0019-task-screen
+---
+
+## Goal
+One task screen that plays any compiled task through the runner, with a widget registry and a first
+generic widget, so a new task that uses existing widgets and checkers needs no code. Rough cut
+item 14, part 2.
+
+## Acceptance criteria
+- [ ] `src/ui/TaskScreen` shows KI-tty with the bubble, the card, the step's widget from `src/ui/widgets/index.ts`, "Prüfen", "Zurück", "Tipp", the reactions, the committed path, the why step and the end, all driven by the runner of task 0007.
+- [ ] The first widget, `select-cards`, built on task 0017, serves MULTI, CHOICE and the why step.
+- [ ] Hints appear only after "Tipp", in order, at most three; nothing appears by itself.
+- [ ] Committed attempts stay visible as steps on the path after later attempts.
+- [ ] A warmup task shows "Ich bin schon warm" / "Ben zaten ısındım"; skipping ends the task with no comment (plan criterion).
+- [ ] Switching language mid-task keeps her selection, the task state and, for a practice item, the numbers (component test with a fixture scenario and a fixture practice item; plan criterion).
+- [ ] No timer, score, point, star, streak or count is rendered in any state: no element with the role timer, progressbar or meter, and no digit outside the task's own text (component test; plan criterion).
+- [ ] A fixture scenario in `content/fixtures/scenarios/` that uses only `select-cards` and CHOICE plays after `npm run content`, with no change under `src/`: its id appears nowhere under `src/` (plan criterion).
+- [ ] A browser test completes the fixture scenario with the keyboard alone, and every interactive target measures at least 48 by 48 px.
+
+## Spec and ADR references
+- SPEC sections 5 (rules 4 to 8), 11 and 16; ADR-0007, ADR-0010, ADR-0011
+- Plan 0001 sections 3.6 and 3.7
+
+## Test plan
+- Write first: `tests/component/TaskScreen.test.tsx` (states, hints, path, skip, language switch, no counts), `tests/e2e/fixture-scenario.spec.ts` (keyboard only, 48 px).
+- Commands: `npm test -- tests/component/TaskScreen.test.tsx`, `npm run e2e -- tests/e2e/fixture-scenario.spec.ts`, `npm run typecheck`.
+
+## Review gates remaining for a person
+- None: fixture text only. The reviewer checks the other screens for counts by reading (plan criterion).
+
+## Log
+- 2026-12-05 splitter: written from plan 0001 (approved at gate 1 on 2026-12-05).

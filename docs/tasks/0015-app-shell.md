@@ -1,0 +1,37 @@
+---
+id: 0015
+title: App shell: data, language toggle, calm mode, draft badge
+status: todo
+plan: docs/plans/0001-walking-skeleton.md
+depends_on: [0014]
+branch: task/0015-app-shell
+---
+
+## Goal
+The frame every screen sits in: loading compiled data, the language toggle, `lang` attributes down to
+inline parts, calm mode, and the draft badge. Rough cut item 10, part 1.
+
+## Acceptance criteria
+- [ ] The app loads `public/data/<module>.structure.json` and the chosen language's file from its own origin only.
+- [ ] The language toggle sits in the frame around every screen, is reachable with Tab, measures at least 48 by 48 px, and the choice is kept in localStorage and restored (plan criterion, first half; keeping task state is in task 0019).
+- [ ] A Line component renders German with `lang="de-CH"` and Turkish with `lang="tr"`, and gives each inline part its own `lang`, in both directions (component test on a mixed line; plan criterion).
+- [ ] Calm mode is on when `prefers-reduced-motion: reduce` matches, and a manual switch behind a small settings button turns it on and off; the choice is kept in localStorage. One context exposes calm mode to every component (ADR-0018).
+- [ ] In calm mode the shell's transitions are fades only: no spring or bounce transition is used (component test on the Motion config).
+- [ ] A draft module's screens show the "Entwurf / Taslak" badge; an approved fixture module shows none (plan criterion).
+- [ ] All shell text comes from the compiled `ui` module: a test searches `src/ui/` for the German and Turkish words of `ui.yaml` and finds none.
+- [ ] No timer, score, point, star, streak or count is rendered by the shell (component test).
+
+## Spec and ADR references
+- SPEC sections 7, 16 and 17; `docs/style-guide.md` C6
+- ADR-0002, ADR-0003, ADR-0008, ADR-0009, ADR-0018
+- Plan 0001 section 3.7; decision D7
+
+## Test plan
+- Write first: `tests/component/LanguageToggle.test.tsx`, `tests/component/Line.test.tsx`, `tests/component/CalmMode.test.tsx`, `tests/component/DraftBadge.test.tsx`, `tests/unit/no-ui-literals.test.ts`.
+- Commands: `npm test -- tests/component tests/unit/no-ui-literals.test.ts`, `npm run build`, `npm run typecheck`.
+
+## Review gates remaining for a person
+- The parent decides whether the calm mode switch may sit in the shell until the parent corner exists (plan risk "Needs the parent").
+
+## Log
+- 2026-12-05 splitter: written from plan 0001 (approved at gate 1 on 2026-12-05).

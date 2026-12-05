@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | draft, awaiting the project owner (gate 1) |
+| **Status** | approved by the owner at gate 1 on 2026-12-05 (all recommended decisions; D2 option C) |
 | **Date** | 2026-12-05 |
 | **Written by** | ki-tty-planner |
 | **Goal given** | Implement version 1 of KI-tty (SPEC v0.5). This is the first of several plans |
@@ -346,7 +346,7 @@ Each is checkable by a test or a command. SPEC references are to section 16 unle
 - [ ] `npm run content` turns `content/src/*.yaml` into `public/data/<module>.structure.json`,
   `.de.json`, `.tr.json`, `voice-manifest.json` and a review sheet, and exits non-zero on any error,
   naming file, entry id, seed where relevant, and check code.
-- [ ] Each of the twelve checks has a fixture that triggers it and a fixture that passes; each
+- [ ] Each of the thirteen checks has a fixture that triggers it and a fixture that passes; each
   exception of `schema.md` 4.1 has a fixture that is allowed. A generator fixture that breaks a
   check only for some draws is caught.
 - [ ] Adding a word to the C5 table of `style-guide.md` makes `TONE` flag it with no code change.

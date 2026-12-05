@@ -118,6 +118,21 @@ level, purpose, hints, meta moment and a practice item's draw are shared by all 
 its interaction widget (`widget: swap-cards`); a task that uses existing widgets and checkers needs
 no code.
 
+**Clarified at gate 2 of plan 0001 (owner, 2026-12-05):**
+
+- Every step carries its own `rightReaction`, `gentleReaction` (the fallback for an answer that is
+  neither right nor an expected slip, never "wrong") and `expectedSlips`.
+- The why step is a step (`kind: why`) rather than the task-level `why` field.
+- A **scene-only** task (an opener) has no check, hints or reactions; it has lines and a "Weiter".
+- A step where KI-tty is deliberately wrong carries `kittyWrong: true`; rule 12 (`CLAIM`) reads it.
+- A practice item that draws a set of cards (as `m1.swap-or-not` does) uses a small named generator,
+  so the expression language stays numbers and true or false.
+- The device stores one `met` flag per scenario (yes or no, never a count, never shown), so a
+  scenario plays as written once and later repeats come from practice.
+- `npm run build` includes draft modules with a badge; `npm run build:release` leaves them out and
+  is the build she uses.
+- Test-only generators and fixtures live under `tests/`, never in the shipped app.
+
 ## 4. Practice generators
 
 ```yaml
