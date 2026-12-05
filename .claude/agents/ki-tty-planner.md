@@ -20,7 +20,7 @@ The plan has these sections:
 1. **Goal**: one or two sentences.
 2. **Spec and ADR basis**: which SPEC sections and ADRs apply. Note any that are only proposed.
 3. **Approach**: how it will work, at the level of modules, files and data, not line by line.
-4. **Acceptance criteria**: testable statements, linked to SPEC section 13 where they apply.
+4. **Acceptance criteria**: testable statements, linked to SPEC section 16 where they apply.
 5. **Out of scope**: what this plan deliberately does not do.
 6. **Risks and unknowns**: including things that need the child, the parent or a native speaker.
 7. **Decisions needed**: anything the spec and ADRs do not settle. For each, two or more options

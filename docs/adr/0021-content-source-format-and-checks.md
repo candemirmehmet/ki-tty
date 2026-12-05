@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | proposed |
-| **Date** | 2026-12-04 |
-| **Deciders** | Proposed by Claude, from Gemini's review and follow-up inputs; awaiting project owner |
+| **Status** | accepted |
+| **Date** | 2026-12-04; accepted 2026-12-05 |
+| **Deciders** | Project owner, at gate 1 of plan 0001 (proposed by Claude, from Gemini's review and follow-up inputs) |
 | **Engagement** | Personal project, not client work |
 | **Supersedes** | none (changes the file layout proposed in ADR-0011) |
 
@@ -37,7 +37,7 @@ a language model is slow and unreliable; most of them are plain text rules.
 
 Authors edit `content/src/<moduleId>.yaml` with both languages together. A compile step validates it
 against the schema in `src/schemas/story.ts`, runs the content checks of `docs/content/schema.md`
-section 4, writes the structure and language JSON files the engine reads, and renders voice only for
+section 6, writes the structure and language JSON files the engine reads, and renders voice only for
 changed lines.
 
 - **Strongest argument for:** easy review, and rule breaks stop the build before review.
@@ -53,7 +53,7 @@ changed lines.
 
 ## Decision
 
-Proposed: we use Option B, because it puts both languages in front of the reviewer and catches the
+We use Option B, because it puts both languages in front of the reviewer and catches the
 mechanical rules for free. The compiler and checker are written in TypeScript and import the
 engine's schema, so there is one schema. Gemini proposed a Python checker; Python stays for the voice
 and bundle tools. The engine still reads one structure file and one file per language, as ADR-0011
@@ -63,7 +63,7 @@ describes; only the source authors edit changes.
 
 **Positive**
 - German and Turkish reviewed together
-- Twelve rules enforced by code, not memory
+- Thirteen rules enforced by code, not memory
 - The engine's input is always valid
 
 **Negative**
@@ -72,7 +72,7 @@ describes; only the source authors edit changes.
 
 **Neutral**
 - The banned word list is read from `docs/style-guide.md` section C5, so it is maintained once
-- Each checker exception is listed in `docs/content/schema.md` section 4.1
+- Each checker exception is listed in `docs/content/schema.md` section 6.1
 
 ## Revisit when
 

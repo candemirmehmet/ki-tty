@@ -34,7 +34,8 @@ later.
 | [0018](0018-visual-and-interaction-style.md) | Visual and interaction style: playful, animated and funny, with a calm mode | proposed |
 | [0019](0019-kitty-voice-free-local-build-time.md) | KI-tty's voice is generated at build time with free, local tools | accepted |
 | [0020](0020-challenge-ladder-and-multimodal-learning.md) | Four-level challenge ladder the child steers, met in several ways of learning | proposed |
-| [0021](0021-content-source-format-and-checks.md) | Side-by-side content source, compiled to JSON, with deterministic checks | proposed |
+| [0021](0021-content-source-format-and-checks.md) | Side-by-side content source, compiled to JSON, with deterministic checks | accepted |
+| [0022](0022-static-scenarios-and-generated-practice.md) | Static scenarios and generated practice; practice speech has no numbers | accepted |
 
 ## Adding or changing a decision
 

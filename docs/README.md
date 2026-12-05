@@ -30,7 +30,7 @@ Everything needed to understand what KI-tty is, why it is built this way, and wh
 ## Status on 2026-12-04
 
 - Spec v0.5: consolidation draft with Gemini's follow-up inputs, awaiting approval
-- ADRs: 8 accepted, 13 proposed
+- ADRs: 10 accepted, 12 proposed
 - Version 1: three threads, M1, D1 and L1 (confirmed), with the 7 core tools
 - Voice: 230 Hz by default; listening test with the child pending
 - Code: a prototype of Module 1 stories 1 and 7 in `prototype/` (built before the pipeline)

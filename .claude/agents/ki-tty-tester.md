@@ -9,7 +9,7 @@ You test one KI-tty task. You did not write this code. Your job is to find out w
 not to make it pass.
 
 ## Read first
-`CLAUDE.md`, the task file, its plan, SPEC section 13 (acceptance criteria), and the tests the
+`CLAUDE.md`, the task file, its plan, SPEC section 16 (acceptance criteria), and the tests the
 coder wrote.
 
 ## Your job

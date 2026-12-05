@@ -8,6 +8,11 @@
 | **Binding** | [SPEC.md](../SPEC.md) v0.5 sections 3 to 7 and 10, [style-guide.md](../style-guide.md), [strategy-toolbox.md](strategy-toolbox.md) |
 | **Sources** | [challenge-math.md](../archive/proposals/challenge-math.md) (M1, answer formats in section 5), [challenge-language.md](../archive/proposals/challenge-language.md) (L1), [language-modules.md](../archive/proposals/language-modules.md) (A1, Part B), [modality-movement.md](../archive/proposals/modality-movement.md), [modality-hands.md](../archive/proposals/modality-hands.md), [modality-voice.md](../archive/proposals/modality-voice.md), [the Gemini review](../reviews/2026-12-04-gemini-review.md) scenarios 1 to 3 and 16, [prototype/src/text.ts](../../prototype/src/text.ts) |
 
+**Scenarios and practice (ADR-0022):** every task in this file is a static scenario. Practice
+generators sit beside them (first: `m1.swap-or-not` beside M1-W) and supply every later Weg review
+and repeat with new numbers. Once a task is transcribed to `content/src/<module>.yaml`, the YAML is
+its source and this file keeps a pointer.
+
 ## 0. The three threads at a glance
 
 ### 0.1 Why these three, and what the owner could pick instead

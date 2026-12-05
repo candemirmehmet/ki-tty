@@ -73,7 +73,7 @@ The only person in the app who "makes mistakes" out loud is KI-tty, and she says
 
 ## C5. Words and patterns to avoid
 
-The content checks read this table (content/schema.md section 4, rule 4); exceptions are listed there.
+The content checks read this table (content/schema.md section 6, rule 4); exceptions are listed there.
 
 | Avoid | DE | TR | Why |
 |---|---|---|---|

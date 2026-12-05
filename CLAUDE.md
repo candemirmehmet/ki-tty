@@ -6,7 +6,7 @@ cat. Personal project, not client work.
 ## Read before acting
 
 1. `docs/README.md`: knowledge base map
-2. `docs/SPEC.md`: what we build; section 13 is the acceptance criteria
+2. `docs/SPEC.md`: what we build; section 16 is the acceptance criteria
 3. For content: `docs/catalogue.md`, `docs/content/` and `docs/style-guide.md`. `docs/archive/` is history; read it
    only where the catalogue points to a task's full text.
 4. `docs/adr/README.md`: every decision and its status. Only **accepted** ADRs are binding;

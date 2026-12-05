@@ -1,7 +1,8 @@
 # KI-tty content schema and content checks
 
-Status: **proposed** with [ADR-0021](../adr/0021-content-source-format-and-checks.md)
-Last updated: 2026-12-04
+Status: **accepted** with [ADR-0021](../adr/0021-content-source-format-and-checks.md) and
+[ADR-0022](../adr/0022-static-scenarios-and-generated-practice.md) (owner, 2026-12-05)
+Last updated: 2026-12-05
 
 The contract between authors (people and agents) and the story engine: what a task looks like in
 data, which answer checkers exist, and which deterministic checks run before any person reviews a
@@ -14,8 +15,8 @@ fitted to [SPEC.md](../SPEC.md) v0.5. Where they differ, the spec wins; the diff
 
 1. Authors edit **one source file per module**, `content/src/<moduleId>.yaml`, German and Turkish
    side by side so a reviewer sees both at once.
-2. `tools/content/compile` validates every file against the schema (section 2), runs the content
-   checks (section 4) and stops on any error.
+2. `tools/content/compile` validates every file against the schema (section 3), runs the content
+   checks (section 6) and stops on any error.
 3. It writes `public/data/<moduleId>.structure.json`, `<moduleId>.de.json` and `<moduleId>.tr.json`;
    the engine reads only these.
 4. It hashes each spoken line and asks `tools/voice/` to render only lines that changed, at the
@@ -24,7 +25,22 @@ fitted to [SPEC.md](../SPEC.md) v0.5. Where they differ, the spec wins; the diff
 The schema lives once, in `src/schemas/story.ts`, and both the engine and the compiler import it, so
 data and engine cannot drift apart.
 
-## 2. Task shape
+## 2. Two kinds of content
+
+| | Scenario | Practice generator |
+|---|---|---|
+| What it is | One fixed task, written in full | A recipe for endless items of one kind, linked to a big idea |
+| Numbers | Fixed | Drawn per item under constraints, from a level band |
+| Spoken lines | Written and recorded, may contain numbers | Written and recorded **without numbers** (ADR-0022) |
+| Review (ADR-0015) | Line by line | Spoken lines line by line; templates, bands and a fixed sample of draws read by the parent; every draw path tested at compile time |
+| Used for | Opener, first meeting, discovery | Weg reviews, repeats, practice rounds |
+
+Both compile into the same task shape (section 3), so the engine has one runner. Every entry in a
+source file carries `kind: scenario` or `kind: practice`, and every module `review: draft |
+approved`; a production build leaves out draft modules. A line that needs a native check carries
+`nativeCheck: true`; the text "[CHECK]" never reaches the compiled JSON.
+
+## 3. Task shape
 
 Internal ids are English; the child sees the German and Turkish names.
 
@@ -96,7 +112,64 @@ export interface Task {
 }
 ```
 
-## 3. Answer checkers
+**Steps.** A task may chain several answers (M1-B2: a number, then an order, then a choice, then
+why). The compiled task then holds an ordered list of `steps`, each with its own widget and check;
+level, purpose, hints, meta moment and a practice item's draw are shared by all steps. A step names
+its interaction widget (`widget: swap-cards`); a task that uses existing widgets and checkers needs
+no code.
+
+## 4. Practice generators
+
+```yaml
+- kind: practice
+  id: m1.swap-or-not
+  bigIdea: m1.swap
+  widget: swap-cards
+  checker: MULTI
+  params:
+    op: { oneOf: [plus, times, minus, divide] }
+    a:  { int: band.a }
+    b:  { int: band.b }
+  bands:                       # ranges widen as she climbs
+    warmup: { a: [2, 12], b: [2, 12] }
+    climb:  { a: [2, 20], b: [2, 20] }
+  constraints:
+    - a != b
+    - op != divide or whole(a / b)
+    - op != times or a * b <= 100
+  derive:
+    keeps: op == plus or op == times
+  card:  { de: "... {a} ... {b} ...", tr: "... {a:acc} ... {b:dat} ..." }
+  slips: [ ... ]               # expressions over the draw, each with its own reaction
+  hints: [ ..., ..., ... ]
+```
+
+- **Parameters:** a whole number in a band's range, a choice from a list, or a pick from a **named
+  verified set** (`content/sets/`, with the verifier that produced it; the compiler re-runs it).
+- **Constraints and derived values** are expressions over the parameters (`+ - * / %`,
+  comparisons, `and`, `or`, `not`, `whole`, `carry`, `abs`, `min`, `max`), read by a small
+  evaluator. No `eval`, no functions in data.
+- **Everything that depends on the numbers is derived:** answer, checker parameters, expected
+  slips, KI-tty's claim, why options, hints. A draw is rejected if a slip equals the answer or
+  another slip.
+- **Extendable:** a new practice type is a new entry. What the expressions cannot say (dice, a
+  solver-verified set) goes in a small named generator, `src/practice/generators/<name>.ts`,
+  registered in one list and referenced by name; the engine does not change. Widening a range is
+  editing a band.
+- **Seeded:** the same generator, band and seed always give the same item, so "show me what she
+  saw" and tests can reproduce it. The device keeps the last few draws per generator (never shown)
+  and avoids repeating them.
+- **Numbers in text:** `{a}` writes the digits; `{a:word.m}` and `{a:word.f}` the German word by
+  gender (ein, eine); `{a:acc}`, `{a:dat}`, `{a:loc}`, `{a:abl}` the Turkish suffix after a number,
+  by the spoken word's last vowel and sound (7'yi, 4'e, 6'ya, 3'ten), checked once against a 0 to
+  100 table by a native speaker.
+- **Spoken lines** of a practice generator (bubble, reactions, hints) contain no number
+  placeholders (ADR-0022); numbers sit on the card and in pictures.
+- **Test draws:** the compiler draws at least 1,000 items per generator and band with fixed seeds
+  and runs every check of section 6 on each. A generator that cannot meet its constraints, or can
+  produce a bad line, fails the build and names the seed.
+
+## 5. Answer checkers
 
 A fixed library written once in code; every new task is data only. Rule-based, never AI.
 
@@ -109,17 +182,17 @@ A fixed library written once in code; every new task is data only. Rule-based, n
 | `SORT` | Drags cards into groups | Each card in its group |
 | `BUILD` | Places coins, tiles, clock hands | A named property (coin sum, count, balance, time shown), not one picture |
 | `GRID` | Fills a grid or shape | A named rule (all different in rows and columns, equal line sums) |
-| `EXPR` | Builds a calculation from number tiles | Section 3.1 |
+| `EXPR` | Builds a calculation from number tiles | Section 5.1 |
 | `LIST` | Adds solutions to a list | Each row valid, doubles removed (with "same if swapped" rules), compared with the full set |
 | `PROOF` | Arranges statement cards | The needed cards in order; distractor cards left out |
-| `TYPED_TR` | Types a Turkish word | Section 3.2 |
+| `TYPED_TR` | Types a Turkish word | Section 5.2 |
 | `MYWAY` | Types or draws her own explanation | Not checked; kept on the device for her Gipfelbuch and the weekly letter |
 | `COMPARE` | After committing, sees other correct ways (KI-tty's, Lina's, Deniz's) | Not ranked; she marks "like mine" or "new to me" |
 
 The why step (`why` in the task) is the choose-why format: one correct reason, the others real
 misconceptions.
 
-### 3.1 EXPR rules
+### 5.1 EXPR rules
 
 Every number tile is used exactly once, and **an operation sits between every two tiles**: tiles
 cannot be glued into new numbers, so 2, 2, 2, 2 cannot become 22 + 2. **Every intermediate result is
@@ -131,7 +204,7 @@ anyway, the reaction treats it as a discovery about the rules, not a mistake.
 { type: "EXPR"; numbers: number[]; ops: ("+" | "-" | "×" | ":")[]; target: number }
 ```
 
-### 3.2 TYPED_TR rules
+### 5.2 TYPED_TR rules
 
 Both her answer and the accepted words are compared after `toLocaleLowerCase("tr-TR")`, so "I"
 becomes "ı" and "İ" becomes "i"; plain lower-casing would turn "IŞIK" into "işik". An answer that
@@ -139,7 +212,7 @@ matches only once the Turkish letters are removed (sira for sıra) gets a gentle
 missing letter, never "wrong": in Turkish it is a different word. Every Turkish text element carries
 `lang="tr"`.
 
-## 4. Content checks
+## 6. Content checks
 
 `tools/content/compile` runs these on every source file. No language model is involved. An
 **error** stops the build; a **warning** goes to the human reviewer.
@@ -158,8 +231,9 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 | 10 | `TWIN` | error | An away option without a seated or silent twin, or a twin with a different checker |
 | 11 | `META` | error | More than one meta moment in a task (the type allows only one; this catches hand-edited JSON) |
 | 12 | `CLAIM` | error | A task where KI-tty is deliberately wrong whose claim line is not marked `claim: true` |
+| 13 | `SPOKEN_NUMBER` | error | A number placeholder in a spoken line of a practice generator (ADR-0022) |
 
-### 4.1 Allowed exceptions
+### 6.1 Allowed exceptions
 
 - **TONE:** KI-tty may own her own slip ("Mein Fehler!", "Benim hatam!"); "Fair-Test" in the X1
   module name; "aferin" is a warning, not an error, because C5 says "sparingly".
@@ -169,6 +243,6 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 Each exception is written in the checker with this file as its reason. A new exception needs a line
 here first.
 
-## 5. What this file does not decide
+## 7. What this file does not decide
 
 Which voices KI-tty uses (ADR-0019, SPEC open decision 3).

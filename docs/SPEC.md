@@ -1,7 +1,7 @@
 # KI-tty: Spec v0.5
 
-Status: **draft, awaiting approval**
-Last updated: 2026-12-04
+Status: **draft; sections 4, 5, 7, 10, 11, 16 and 17 approved by the owner on 2026-12-05** (gate 1 of plan 0001)
+Last updated: 2026-12-05
 
 **v0.4 is a consolidation.** It absorbs the owner's decisions of 2026-12-04, fifteen expert and
 panel proposals and an outside review (Gemini). **v0.5** adds Gemini's follow-up inputs: session
@@ -129,8 +129,9 @@ home: observation tasks only. Pocket money may be used in missions; no calculato
 One engine, content in data files; adding a story needs no code change (ADR-0011).
 
 - **Step types:** scene, do, compare, predict, try (home or on screen), decide, why, react, create (your turn), reflect.
-- **Answer formats:** number, choice, multi-select, order, sort, build, grid, expression, list, proof, typed Turkish word, her own way, compare, and choose-why ([content/schema.md](content/schema.md) section 3). Rule-based checks, never AI; typical wrong answers get their own reaction. Expressions never glue tiles into new numbers and keep every step a whole number; typed Turkish is compared with Turkish lower-casing.
+- **Answer formats:** number, choice, multi-select, order, sort, build, grid, expression, list, proof, typed Turkish word, her own way, compare, and choose-why ([content/schema.md](content/schema.md) section 5). Rule-based checks, never AI; typical wrong answers get their own reaction. Expressions never glue tiles into new numbers and keep every step a whole number; typed Turkish is compared with Turkish lower-casing.
 - **Fields per task:** id, module, level, channel, awayFromScreen, materials, safety, reportBack, calmAlternative (twin), purpose label, strategy tool, production (yes or no), metaMoment (none, tool pick, compare, steepness), callbackTo.
+- **Two kinds of content.** **Scenarios** explain and let her discover a topic: they may be static, fixed numbers, written and recorded line by line. **Practice** is generated: each practice type is a generator with constraints (ranges, no carry, whole results) that draws fresh numbers every time, so practice is endlessly repeatable and never shows the same 7 and 4. The answer, checker, expected slips, KI-tty's claim, why options and hints are derived from the drawn numbers. Puzzles whose numbers make the problem draw from sets verified by brute force. Draws are seeded, so any variant can be shown again. A new practice type is added as data plus at most a small generator; ranges widen as she climbs. Weg reviews and repeats draw from practice. KI-tty's spoken practice lines contain no numbers, so they are recorded and reviewed like scenario lines; numbers sit on the card and in pictures (ADR-0022).
 - **Kept on the device:** level per subject, last met, channels met, parked Gipfel, her creations. No scores.
 - **Files:** authors edit one side-by-side German and Turkish source file per module; a compile step validates it, runs the content checks and writes the structure and language files the engine reads (proposed ADR-0021, changing ADR-0011's layout). The schema is in [content/schema.md](content/schema.md).
 
@@ -166,7 +167,7 @@ No story reaches her before:
 4. **Curriculum check** with her teacher for ahead-of-school topics.
 5. **Facts check**: physical facts tried once at home.
 
-Proposed sixth gate: **a playtest with her** for every new kind of feature (guides/co-design-with-children.md). Deterministic content checks ([content/schema.md](content/schema.md) section 4: no "ß", no dashes, Turkish letters, banned words, family names, spoken forms for symbols, line length, schema, Gipfel prerequisites) run in the compile step before any review. Playtests are logged in `docs/playtests/log.md`.
+Proposed sixth gate: **a playtest with her** for every new kind of feature (guides/co-design-with-children.md). Deterministic content checks ([content/schema.md](content/schema.md) section 6: no "ß", no dashes, Turkish letters, banned words, family names, spoken forms for symbols, line length, schema, Gipfel prerequisites) run in the compile step before any review. Playtests are logged in `docs/playtests/log.md`.
 
 ## 15. Out of scope for version 1
 
@@ -210,6 +211,8 @@ ADRs in `docs/adr/` (index: `docs/adr/README.md`); only accepted ones bind. The 
 | Version 1 threads | M1, D1 and L1 (ADR-0013); the D1 Gipfel is the fair-game design; binary search waits for T4 |
 | Toolbelt in version 1 | The 7 core tools (ZE, ZI, LI, MU, KS, RW, VE); SW, AU, RP, WB, GL and EX later |
 | Family in content | No siblings; grandparents are Dede and Babaanne only (Grosi, Oma replaced); the owner may add names later |
+| Scenarios and practice | Explanation scenarios may be static; practice is generated, repeatable and extendable; KI-tty's spoken practice lines contain no numbers (ADR-0022, owner, 2026-12-05) |
+| Content source and checks | ADR-0021 accepted 2026-12-05 |
 | Babaanne's letter (L1) | The written letter is the default; the real Babaanne may write or record it instead. The card in L1-B2 is a real card the parent sends by post or as a photo; the app never asks whether it was sent |
 | Bread mould | Screen-only (ADR-0014) |
 | Gemini's follow-up inputs | Merged into this spec, content/schema.md and proposed ADR-0021; this stays the only spec; voice pitch still decided by ear |
@@ -223,10 +226,8 @@ Numbers stay stable: a closed decision moves to section 18 and its number is not
 | 1 | Accept ADR-0020 (ladder and ways of learning) | Accept |
 | 3 | Voices: one German, one Turkish (pitch 230 Hz by default) | Listening test with the child in `prototype/voice-samples/` |
 | 5 | Steepness check | Only when a level jump is considered, at most once per session |
-| 6 | Purpose first and the toolbox as an ADR (0022) | Write it |
+| 6 | Purpose first and the toolbox as an ADR (0023) | Write it |
 | 7 | Playtest as a sixth review gate | Yes, for new kinds of features |
-| 8 | Side-by-side story source compiled to JSON (ADR-0021) | Accept |
-| 9 | Content checks (content/schema.md section 4) | Build with the compiler, before the first story |
 | 10 | Turkish wording fixes from the review (dizi, iş kelimesi, uydur, the KI-tty joke) | Owner judges as native speaker |
 | 12 | Parent recordings for stress and tongue twisters (ADR-0019 addendum) | Yes |
 | 13 | Pulse counting song (15 s, no countdown) | Allow as a measuring tool |

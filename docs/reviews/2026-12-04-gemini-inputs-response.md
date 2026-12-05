@@ -15,9 +15,9 @@ in spec v0.4. The owner chose on 2026-12-04 to keep **one spec** and merge the r
 
 | Gemini's point | Where it went |
 |---|---|
-| Task data contract (TypeScript) | [content/schema.md](../content/schema.md) section 2, using the spec's vocabulary and fields (module, reportBack, production, callbackTo, steepness meta moment, separate bubble and card) |
-| Answer checkers, including typed Turkish with `toLocaleLowerCase("tr-TR")` | schema.md section 3; the archive's MYWAY and COMPARE kept in place of FREE_COMPARE; GRID kept |
-| Deterministic checker, 9 rules | schema.md section 4, as 12 rules (twins, one meta moment and claim marking added) |
+| Task data contract (TypeScript) | [content/schema.md](../content/schema.md) section 3, using the spec's vocabulary and fields (module, reportBack, production, callbackTo, steepness meta moment, separate bubble and card) |
+| Answer checkers, including typed Turkish with `toLocaleLowerCase("tr-TR")` | schema.md section 5; the archive's MYWAY and COMPARE kept in place of FREE_COMPARE; GRID kept |
+| Deterministic checker, 9 rules | schema.md section 6, as 12 rules (twins, one meta moment and claim marking added) |
 | Side-by-side source per module, compiled to JSON | Proposed [ADR-0021](../adr/0021-content-source-format-and-checks.md); ADR-0011 notes the change |
 | Energy check, wind-down after struggle signs, Basislager, Wanderkarte | SPEC section 4; open decision 20 |
 | Hint lantern after 90 and 180 seconds, paused while away, Space for "I'm back" | SPEC section 5, rule 6 |

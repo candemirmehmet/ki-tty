@@ -25,7 +25,7 @@ branch: task/0001-short-title
 One or two sentences.
 
 ## Acceptance criteria
-- [ ] Testable statement (SPEC section 13 reference if any)
+- [ ] Testable statement (SPEC section 16 reference if any)
 
 ## Spec and ADR references
 - SPEC section N, ADR-NNNN

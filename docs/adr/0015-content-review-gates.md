@@ -8,6 +8,10 @@
 | **Engagement** | Personal project, not client work |
 | **Supersedes** | none |
 
+**Update 2026-12-05:** generated practice (ADR-0022) is reviewed differently: its spoken lines
+line by line as here; its templates, bands and a fixed sample of draws by the parent; every draw
+path by the compiler's test draws and content checks.
+
 ## Context and problem statement
 
 AI agents draft the content. The language agent marked 21 phrases it was unsure about with
