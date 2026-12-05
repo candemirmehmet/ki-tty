@@ -19,6 +19,7 @@ generators, with no `eval`. Rough cut item 3, part 1.
 - [ ] An unknown name, an unknown function, a wrong argument count or a division by zero gives a typed error naming the expression and the position; the evaluator never returns NaN or Infinity.
 - [ ] A test in the suite searches `src/` and `tools/content/` for `eval(`, `new Function` and dynamic `import(` and fails on any hit (plan criterion).
 - [ ] Every operator and function has at least one unit test. Nothing under `src/engine/expr/` imports React or a browser API.
+- [ ] TypeScript settings are split: one config for the browser app (`src/`, DOM, no Node types) and one for Node tools and tests (`tools/`, Node types, no DOM); `src/engine/` and `src/practice/` type-check under both; `npm run typecheck` runs both (owner, gate 3 of task 0001)
 
 ## Spec and ADR references
 - `docs/content/schema.md` section 4; SPEC section 11

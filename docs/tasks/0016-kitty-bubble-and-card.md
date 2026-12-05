@@ -16,6 +16,7 @@ places: the spoken bubble by KI-tty and the quiet task card. Rough cut item 10, 
 - [ ] Outside calm mode KI-tty blinks and breathes; in calm mode a mood change is a fade and no idle animation runs (component test).
 - [ ] The spoken bubble sits by KI-tty and shows the bubble line with its mood from data; the task card is a separate element with a slot for "Nochmal hören" (SPEC 16: spoken bubble and task card are separate).
 - [ ] Showing a task never plays the card: no play call is made on mount (test with a stubbed audio module; SPEC 16, plan criterion).
+- [ ] Motion 15 is tried for the KI-tty animation: if it builds, passes the tests and keeps calm mode, it replaces 14.14.0 with the result in the Log; otherwise 14.14.0 stays and the Log says why (owner, gate 3 of task 0001)
 
 ## Spec and ADR references
 - SPEC sections 5 (rule 2), 7, 8 and 16; ADR-0005, ADR-0018

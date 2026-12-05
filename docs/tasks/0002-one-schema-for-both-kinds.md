@@ -26,6 +26,7 @@ together with number placeholders).
 - [ ] A practice entry requires `id`, `bigIdea`, `widget`, `checker`, `params`, `bands` (with at least `warmup`, each range `[min, max]` with min not above max), `constraints`, `derive`, `card`, `slips` and `hints`. A parameter is `{ int: band.<name> }`, `{ oneOf: [...] }` or `{ set: <name> }`, or the entry names `generator: <name>` instead. Expressions are kept as strings here (parsed by task 0003's parser in the compiler).
 - [ ] The parameter names `de` and `tr` are rejected, so `{tr:...}` language parts and `{a:acc}` placeholders cannot collide (task 0005).
 - [ ] Unit tests: a valid scenario, a valid practice entry and a valid module parse; one invalid example per rule above fails with the expected field path.
+- [ ] `npm run build` runs the type check before `vite build` and fails on a type error (owner, gate 3 of task 0001)
 
 ## Spec and ADR references
 - `docs/content/schema.md` sections 2, 3, 4 and 5
