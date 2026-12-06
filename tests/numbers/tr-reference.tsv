@@ -1,0 +1,107 @@
+# AWAITS ONE NATIVE-SPEAKER CHECK: Turkish number words 0 to 100 and the suffix after a written number (ADR-0008, ADR-0022).
+# checked by:
+# checked on:
+# Columns: the number; the word as spoken; accusative ({a:acc}); dative ({a:dat}); locative ({a:loc}); ablative ({a:abl}).
+# The suffix follows the last spoken word: its last vowel and its last sound (7'yi, 4'e, 4'ü, 6'ya, 3'ten).
+n	word	acc	dat	loc	abl
+0	sıfır	0'ı	0'a	0'da	0'dan
+1	bir	1'i	1'e	1'de	1'den
+2	iki	2'yi	2'ye	2'de	2'den
+3	üç	3'ü	3'e	3'te	3'ten
+4	dört	4'ü	4'e	4'te	4'ten
+5	beş	5'i	5'e	5'te	5'ten
+6	altı	6'yı	6'ya	6'da	6'dan
+7	yedi	7'yi	7'ye	7'de	7'den
+8	sekiz	8'i	8'e	8'de	8'den
+9	dokuz	9'u	9'a	9'da	9'dan
+10	on	10'u	10'a	10'da	10'dan
+11	on bir	11'i	11'e	11'de	11'den
+12	on iki	12'yi	12'ye	12'de	12'den
+13	on üç	13'ü	13'e	13'te	13'ten
+14	on dört	14'ü	14'e	14'te	14'ten
+15	on beş	15'i	15'e	15'te	15'ten
+16	on altı	16'yı	16'ya	16'da	16'dan
+17	on yedi	17'yi	17'ye	17'de	17'den
+18	on sekiz	18'i	18'e	18'de	18'den
+19	on dokuz	19'u	19'a	19'da	19'dan
+20	yirmi	20'yi	20'ye	20'de	20'den
+21	yirmi bir	21'i	21'e	21'de	21'den
+22	yirmi iki	22'yi	22'ye	22'de	22'den
+23	yirmi üç	23'ü	23'e	23'te	23'ten
+24	yirmi dört	24'ü	24'e	24'te	24'ten
+25	yirmi beş	25'i	25'e	25'te	25'ten
+26	yirmi altı	26'yı	26'ya	26'da	26'dan
+27	yirmi yedi	27'yi	27'ye	27'de	27'den
+28	yirmi sekiz	28'i	28'e	28'de	28'den
+29	yirmi dokuz	29'u	29'a	29'da	29'dan
+30	otuz	30'u	30'a	30'da	30'dan
+31	otuz bir	31'i	31'e	31'de	31'den
+32	otuz iki	32'yi	32'ye	32'de	32'den
+33	otuz üç	33'ü	33'e	33'te	33'ten
+34	otuz dört	34'ü	34'e	34'te	34'ten
+35	otuz beş	35'i	35'e	35'te	35'ten
+36	otuz altı	36'yı	36'ya	36'da	36'dan
+37	otuz yedi	37'yi	37'ye	37'de	37'den
+38	otuz sekiz	38'i	38'e	38'de	38'den
+39	otuz dokuz	39'u	39'a	39'da	39'dan
+40	kırk	40'ı	40'a	40'ta	40'tan
+41	kırk bir	41'i	41'e	41'de	41'den
+42	kırk iki	42'yi	42'ye	42'de	42'den
+43	kırk üç	43'ü	43'e	43'te	43'ten
+44	kırk dört	44'ü	44'e	44'te	44'ten
+45	kırk beş	45'i	45'e	45'te	45'ten
+46	kırk altı	46'yı	46'ya	46'da	46'dan
+47	kırk yedi	47'yi	47'ye	47'de	47'den
+48	kırk sekiz	48'i	48'e	48'de	48'den
+49	kırk dokuz	49'u	49'a	49'da	49'dan
+50	elli	50'yi	50'ye	50'de	50'den
+51	elli bir	51'i	51'e	51'de	51'den
+52	elli iki	52'yi	52'ye	52'de	52'den
+53	elli üç	53'ü	53'e	53'te	53'ten
+54	elli dört	54'ü	54'e	54'te	54'ten
+55	elli beş	55'i	55'e	55'te	55'ten
+56	elli altı	56'yı	56'ya	56'da	56'dan
+57	elli yedi	57'yi	57'ye	57'de	57'den
+58	elli sekiz	58'i	58'e	58'de	58'den
+59	elli dokuz	59'u	59'a	59'da	59'dan
+60	altmış	60'ı	60'a	60'ta	60'tan
+61	altmış bir	61'i	61'e	61'de	61'den
+62	altmış iki	62'yi	62'ye	62'de	62'den
+63	altmış üç	63'ü	63'e	63'te	63'ten
+64	altmış dört	64'ü	64'e	64'te	64'ten
+65	altmış beş	65'i	65'e	65'te	65'ten
+66	altmış altı	66'yı	66'ya	66'da	66'dan
+67	altmış yedi	67'yi	67'ye	67'de	67'den
+68	altmış sekiz	68'i	68'e	68'de	68'den
+69	altmış dokuz	69'u	69'a	69'da	69'dan
+70	yetmiş	70'i	70'e	70'te	70'ten
+71	yetmiş bir	71'i	71'e	71'de	71'den
+72	yetmiş iki	72'yi	72'ye	72'de	72'den
+73	yetmiş üç	73'ü	73'e	73'te	73'ten
+74	yetmiş dört	74'ü	74'e	74'te	74'ten
+75	yetmiş beş	75'i	75'e	75'te	75'ten
+76	yetmiş altı	76'yı	76'ya	76'da	76'dan
+77	yetmiş yedi	77'yi	77'ye	77'de	77'den
+78	yetmiş sekiz	78'i	78'e	78'de	78'den
+79	yetmiş dokuz	79'u	79'a	79'da	79'dan
+80	seksen	80'i	80'e	80'de	80'den
+81	seksen bir	81'i	81'e	81'de	81'den
+82	seksen iki	82'yi	82'ye	82'de	82'den
+83	seksen üç	83'ü	83'e	83'te	83'ten
+84	seksen dört	84'ü	84'e	84'te	84'ten
+85	seksen beş	85'i	85'e	85'te	85'ten
+86	seksen altı	86'yı	86'ya	86'da	86'dan
+87	seksen yedi	87'yi	87'ye	87'de	87'den
+88	seksen sekiz	88'i	88'e	88'de	88'den
+89	seksen dokuz	89'u	89'a	89'da	89'dan
+90	doksan	90'ı	90'a	90'da	90'dan
+91	doksan bir	91'i	91'e	91'de	91'den
+92	doksan iki	92'yi	92'ye	92'de	92'den
+93	doksan üç	93'ü	93'e	93'te	93'ten
+94	doksan dört	94'ü	94'e	94'te	94'ten
+95	doksan beş	95'i	95'e	95'te	95'ten
+96	doksan altı	96'yı	96'ya	96'da	96'dan
+97	doksan yedi	97'yi	97'ye	97'de	97'den
+98	doksan sekiz	98'i	98'e	98'de	98'den
+99	doksan dokuz	99'u	99'a	99'da	99'dan
+100	yüz	100'ü	100'e	100'de	100'den
