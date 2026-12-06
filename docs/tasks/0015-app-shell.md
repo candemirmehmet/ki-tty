@@ -3,7 +3,7 @@ id: 0015
 title: App shell: data, language toggle, calm mode, draft badge
 status: todo
 plan: docs/plans/0001-walking-skeleton.md
-depends_on: [0014]
+depends_on: [0002, 0008]
 branch: task/0015-app-shell
 ---
 
@@ -19,13 +19,14 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
 
 ## Acceptance criteria
 - [ ] First, `tests/component` and `tests/setup` get their own TypeScript project with DOM and Node types, `tsconfig.node.json` no longer includes them, and `npm run typecheck` checks all three projects, so a DOM type in `src/ui` cannot break the Node project (owner, gate 3 of task 0003).
-- [ ] The app loads `public/data/<module>.structure.json` and the chosen language's file from its own origin only.
+- [ ] The app loads `/data/<module>.structure.json` and the chosen language's file, served from the compiled folder (task 0008), from its own origin only.
 - [ ] The language toggle sits in the frame around every screen, is reachable with Tab, measures at least 48 by 48 px, and the choice is kept in localStorage and restored (plan criterion, first half; keeping task state is in task 0019).
 - [ ] A Line component renders German with `lang="de-CH"` and Turkish with `lang="tr"`, and gives each inline part its own `lang`, in both directions (component test on a mixed line; plan criterion).
 - [ ] Calm mode is on when `prefers-reduced-motion: reduce` matches, and a manual switch behind a small settings button turns it on and off; the choice is kept in localStorage. One context exposes calm mode to every component (ADR-0018).
 - [ ] In calm mode the shell's transitions are fades only: no spring or bounce transition is used (component test on the Motion config).
 - [ ] A draft module's screens show the "Entwurf / Taslak" badge; an approved fixture module shows none (plan criterion).
-- [ ] All shell text comes from the compiled `ui` module: a test searches `src/ui/` for the German and Turkish words of `ui.yaml` and finds none.
+- [ ] `ui.yaml` gets its own schema shape (shared interface lines, not scenario or practice entries), added to `src/schemas/story.ts` with tests, since the module schema is strict and rejects other keys (owner, gate 3 of task 0002; moved here from task 0014 so the shell can start before the content)
+- [ ] Until task 0014 writes `content/src/ui.yaml`, the shell runs on a fixture `ui` module in `content/fixtures/` with the lines it needs, marked as placeholders. All shell text comes from the compiled `ui` module: a test searches `src/ui/` for the German and Turkish words of the `ui` module and finds none.
 - [ ] No timer, score, point, star, streak or count is rendered by the shell (component test).
 
 ## Spec and ADR references
