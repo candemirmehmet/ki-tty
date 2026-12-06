@@ -13,6 +13,8 @@
 // parentheses. Operators of one level group from the left. There is no unary minus.
 //
 // parse() never runs anything: it turns text into a tree, or into an ExprError with a position.
+// An expression holds at most MAX_OPERATORS operators, so the tree stays shallow enough for
+// evaluate() to walk without running out of stack (schema.md section 4.1).
 
 import { ExprError } from "./error.ts";
 
@@ -46,6 +48,8 @@ type Token =
   | { kind: "end"; start: number };
 
 const MAX_DEPTH = 64;
+/** Binary operators and `not` allowed in one expression (schema.md section 4.1). */
+export const MAX_OPERATORS = 256;
 const COMPARISONS: readonly string[] = ["==", "!=", "<", "<=", ">", ">="];
 const TWO_CHAR = ["==", "!=", "<=", ">="];
 const ONE_CHAR = "+-*/%<>(),";
@@ -101,6 +105,7 @@ class Parser {
   private readonly tokens: Token[];
   private index = 0;
   private depth = 0;
+  private operators = 0;
 
   constructor(source: string, tokens: Token[]) {
     this.source = source;
@@ -147,10 +152,18 @@ class Parser {
     this.depth--;
   }
 
+  /** Consumes an operator token and counts it against MAX_OPERATORS. */
+  private operator(): Token {
+    const token = this.advance();
+    this.operators++;
+    if (this.operators > MAX_OPERATORS) this.fail(token, `More than ${MAX_OPERATORS} operators in one expression`);
+    return token;
+  }
+
   private parseOr(): Node {
     let left = this.parseAnd();
     while (this.isKeyword("or")) {
-      const at = this.advance().start;
+      const at = this.operator().start;
       const right = this.parseAnd();
       left = { type: "binary", op: "or", left, right, start: left.start, at };
     }
@@ -160,7 +173,7 @@ class Parser {
   private parseAnd(): Node {
     let left = this.parseNot();
     while (this.isKeyword("and")) {
-      const at = this.advance().start;
+      const at = this.operator().start;
       const right = this.parseNot();
       left = { type: "binary", op: "and", left, right, start: left.start, at };
     }
@@ -169,7 +182,7 @@ class Parser {
 
   private parseNot(): Node {
     if (this.isKeyword("not")) {
-      const token = this.advance();
+      const token = this.operator();
       this.enter(token);
       const operand = this.parseNot();
       this.leave();
@@ -182,7 +195,7 @@ class Parser {
     const left = this.parseAdditive();
     const token = this.peek();
     if (token.kind !== "punct" || !COMPARISONS.includes(token.text)) return left;
-    this.advance();
+    this.operator();
     const right = this.parseAdditive();
     const next = this.peek();
     if (next.kind === "punct" && COMPARISONS.includes(next.text)) {
@@ -194,7 +207,7 @@ class Parser {
   private parseAdditive(): Node {
     let left = this.parseMultiplicative();
     while (this.isPunct("+") || this.isPunct("-")) {
-      const token = this.advance() as { text: "+" | "-"; start: number };
+      const token = this.operator() as { text: "+" | "-"; start: number };
       const right = this.parseMultiplicative();
       left = { type: "binary", op: token.text, left, right, start: left.start, at: token.start };
     }
@@ -204,7 +217,7 @@ class Parser {
   private parseMultiplicative(): Node {
     let left = this.parsePrimary();
     while (this.isPunct("*") || this.isPunct("/") || this.isPunct("%")) {
-      const token = this.advance() as { text: "*" | "/" | "%"; start: number };
+      const token = this.operator() as { text: "*" | "/" | "%"; start: number };
       const right = this.parsePrimary();
       left = { type: "binary", op: token.text, left, right, start: left.start, at: token.start };
     }

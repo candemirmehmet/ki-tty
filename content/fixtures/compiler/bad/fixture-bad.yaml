@@ -1,0 +1,29 @@
+# Compiler fixture (task 0008): schema errors. `level: hill` is not a level and `kittywrong` is a
+# misspelt key; the missing hints are only reported in a second round, once these are fixed.
+id: fixture-bad
+review: draft
+entries:
+  - kind: scenario
+    id: fixture-bad.task
+    module: fixture-bad
+    bigIdea: fixture.bad
+    level: hill
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Fehlerblase", tr: "Hata balonu" }
+    card: { de: "Fehlerkarte", tr: "Hata kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fehlerauftrag", tr: "Hata görevi" }
+    steps:
+      - kind: decide
+        widget: cards
+        kittywrong: true
+        options:
+          - { id: x, text: { de: "Fehler X", tr: "Hata X" } }
+        check: { type: CHOICE, correct: x }
+        rightReaction: { de: "Fehler richtig", tr: "Hata doğru" }
+        gentleReaction: { de: "Fehler sanft", tr: "Hata nazik" }

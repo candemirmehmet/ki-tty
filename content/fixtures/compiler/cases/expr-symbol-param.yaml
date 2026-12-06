@@ -1,0 +1,41 @@
+# Compiler fixture (task 0008): parameters and derived values named like a symbol of the module. Test text only.
+id: expr-symbol-param
+review: draft
+entries:
+  - kind: practice
+    id: expr-symbol-param.words
+    bigIdea: fixture.case
+    widget: swap-cards
+    checker: MULTI
+    params:
+      op: { oneOf: [plus, minus] }
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9] }
+    constraints:
+      - a != b
+    derive: {}
+    card: { de: "Fallkarte {a}", tr: "Durum kartı {a}" }
+    slips: []
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }
+  - kind: practice
+    id: expr-symbol-param.named
+    bigIdea: fixture.case
+    widget: swap-cards
+    checker: MULTI
+    params:
+      plus: { int: band.a }
+      a: { int: band.a }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9] }
+    constraints:
+      - plus != a
+    derive: { minus: a + 1 }
+    card: { de: "Fallkarte {a}", tr: "Durum kartı {a}" }
+    slips: []
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }

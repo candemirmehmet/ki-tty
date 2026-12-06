@@ -1,0 +1,22 @@
+# Compiler fixture (task 0008): a module id that is not its file name. Test text only.
+id: other-name
+review: draft
+entries:
+  - kind: scenario
+    id: module-name.opener
+    module: other-name
+    bigIdea: fixture.case
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase module-name.opener", tr: "Durum balonu module-name.opener" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Fallzeile", tr: "Durum satırı" }

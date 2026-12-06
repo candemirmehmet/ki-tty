@@ -1,0 +1,46 @@
+# Compiler fixture (task 0008 fix round): the only schema error is a refinement (an answer task
+# without a card), so the compiler's own checks never run, and the broken constraint below is not
+# reported in this round. Test text only.
+id: refine-only
+review: draft
+entries:
+  - kind: scenario
+    id: refine-only.task
+    module: refine-only
+    bigIdea: fixture.case
+    level: climb
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase", tr: "Durum balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }
+    steps:
+      - kind: do
+        widget: number-input
+        check: { type: NUM, exact: 7 }
+        rightReaction: { de: "Fallrichtig", tr: "Durum doğru" }
+        gentleReaction: { de: "Fallsanft", tr: "Durum nazik" }
+  - kind: practice
+    id: refine-only.gen
+    bigIdea: fixture.case
+    widget: swap-cards
+    checker: MULTI
+    params:
+      a: { int: band.a }
+    bands:
+      warmup: { a: [2, 9] }
+    constraints:
+      - "a !="
+    derive: {}
+    card: { de: "Fallkarte {a}", tr: "Durum kartı {a}" }
+    slips: []
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }

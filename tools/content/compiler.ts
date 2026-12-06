@@ -1,0 +1,415 @@
+// The content compiler (ADR-0021, schema.md sections 1, 2 and 6): reads every <module>.yaml of a
+// source directory, validates it with the one schema and the expression parser, gives every line a
+// stable id and a hash per language, runs the registered checks and writes the files the app reads.
+// Nothing is written when any error is found, and nothing is ever deleted or overwritten: each run
+// writes into a new folder it creates itself (see writeOutputs).
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import type { z } from "zod";
+import { ExprError, parse, typeOf } from "../../src/engine/expr/index.ts";
+import type { ExprType } from "../../src/engine/expr/index.ts";
+import { LineError, renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
+import { Module, Task } from "../../src/schemas/story.ts";
+import type { Lang, Line, PracticeEntry, ScenarioEntry } from "../../src/schemas/story.ts";
+import { checks as shippedChecks } from "./checks.ts";
+import type { ContentCheck, SourceLine } from "./checks.ts";
+import { readYamlFile, YamlError } from "./yaml.ts";
+
+export interface CompileOptions {
+  readonly src: string;
+  readonly out: string;
+  /** Leave out draft modules (plan 0001 decision D7). */
+  readonly release?: boolean;
+  /** The check list; the shipped one if left out. */
+  readonly checks?: readonly ContentCheck[];
+  /** Treat a missing source directory as empty instead of an error. */
+  readonly allowMissingSrc?: boolean;
+}
+
+export interface Diagnostic {
+  readonly kind: "error" | "warning" | "note";
+  readonly file: string;
+  readonly entryId?: string;
+  readonly field?: string;
+  readonly code?: string;
+  readonly message: string;
+}
+
+export interface CompileResult {
+  readonly ok: boolean;
+  readonly diagnostics: Diagnostic[];
+  /** Ids of the modules written. */
+  readonly modules: string[];
+}
+
+interface CompiledModule {
+  readonly file: string;
+  readonly module: Module;
+  readonly lines: SourceLine[];
+}
+
+// Entry ids become line ids and audio file names (public/audio/<lang>/<lineId>-<hash>.mp3).
+const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const LANGS: readonly Lang[] = ["de", "tr"];
+const TEXT_KEYS: readonly string[] = ["de", "tr", "sayDe", "sayTr"];
+const SAY = { de: "sayDe", tr: "sayTr" } as const;
+const MARK = "[CHECK]";
+const MARK_CODE = "CHECK_MARK";
+const SECOND_ROUND =
+  "this module did not parse, so these checks did not run: duplicate entry and why option ids, " +
+  'expressions, "[CHECK]" marks, line braces and placeholders, and the content checks. Some schema ' +
+  "rules (hints, card, answer options, bands, the one correct why reason) also wait until the rest " +
+  "of their object is valid. A second round of errors may follow once these are fixed.";
+
+/**
+ * The voice settings audio is rendered with (ADR-0024: Chatterbox Multilingual, built-in voice,
+ * lively). It is part of every line's hash, so changing the settings means a new value here, and
+ * every line is rendered again.
+ */
+export const VOICE_SETTINGS_VERSION = "chatterbox-multilingual-lively-1";
+
+export function formatDiagnostic(d: Diagnostic): string {
+  if (d.kind === "note") return `note in ${d.file}: ${d.message}`;
+  const code = d.code === undefined ? "" : ` ${d.code}`;
+  return `${d.kind}${code} in ${d.file}, entry ${d.entryId ?? "(none)"}, field ${d.field ?? "(none)"}: ${d.message}`;
+}
+
+export function compileContent(options: CompileOptions): CompileResult {
+  const diagnostics: Diagnostic[] = [];
+  let names: string[] = [];
+  if (existsSync(options.src)) names = readdirSync(options.src).filter((name) => name.endsWith(".yaml")).sort();
+  else if (!options.allowMissingSrc) {
+    diagnostics.push({ kind: "error", file: options.src, message: "the source directory does not exist" });
+  }
+
+  if (existsSync(options.out)) {
+    diagnostics.push({
+      kind: "error",
+      file: options.out,
+      message: "the output folder already exists; the compiler writes only into a new folder it creates itself",
+    });
+  }
+
+  const compiled = names.flatMap((name) => {
+    const one = compileFile(join(options.src, name), options.checks ?? shippedChecks, diagnostics);
+    return one === undefined ? [] : [one];
+  });
+  checkLineIdsAcrossModules(compiled, diagnostics);
+
+  const kept = options.release ? compiled.filter((c) => c.module.review === "approved") : compiled;
+  const hasErrors = () => diagnostics.some((d) => d.kind === "error");
+  if (options.release && kept.length === 0 && !hasErrors()) {
+    diagnostics.push({
+      kind: "error",
+      file: options.src,
+      message: `no approved module is left for a release build; ${
+        compiled.length === 0 ? "there is no module at all" : "every module is a draft (review: draft)"
+      }`,
+    });
+  }
+  if (hasErrors()) return { ok: false, diagnostics, modules: [] };
+  try {
+    // Not recursive, and failing when it exists: the folder is new, so no earlier file can survive in it.
+    mkdirSync(options.out);
+  } catch (error) {
+    const reason = (error as NodeJS.ErrnoException).code ?? String(error);
+    diagnostics.push({ kind: "error", file: options.out, message: `cannot create the output folder (${reason})` });
+    return { ok: false, diagnostics, modules: [] };
+  }
+  writeOutputs(options.out, kept, options.release ?? false);
+  return { ok: true, diagnostics, modules: kept.map((c) => c.module.id) };
+}
+
+function compileFile(file: string, checks: readonly ContentCheck[], diagnostics: Diagnostic[]): CompiledModule | undefined {
+  const report = (entryId: string | undefined, field: string, message: string): void => {
+    diagnostics.push({ kind: "error", file, ...(entryId === undefined ? {} : { entryId }), field, message });
+  };
+
+  let raw: unknown;
+  try {
+    raw = readYamlFile(file);
+  } catch (error) {
+    if (!(error instanceof YamlError)) throw error;
+    report(undefined, `line ${error.line}, column ${error.column}`, error.message);
+    diagnostics.push({ kind: "note", file, message: SECOND_ROUND });
+    return undefined;
+  }
+  const parsed = Module.safeParse(raw);
+  if (!parsed.success) {
+    reportIssues(raw, parsed.error.issues, [], report);
+    diagnostics.push({ kind: "note", file, message: SECOND_ROUND });
+    return undefined;
+  }
+  const module = parsed.data;
+  const stem = basename(file, ".yaml");
+  if (!SAFE_ID.test(module.id)) report(undefined, "id", "a module id names files, so it holds only letters, digits, '.', '-' and '_'");
+  if (module.id !== stem) {
+    report(undefined, "id", `the module id ${module.id} is not its file name ${stem}.yaml; rename one so they match`);
+  }
+
+  const firstIndex = new Map<string, number>();
+  module.entries.forEach((entry, i) => {
+    if (!SAFE_ID.test(entry.id)) {
+      report(entry.id, "id", "an entry id names lines and audio files, so it holds only letters, digits, '.', '-' and '_'");
+    }
+    const first = firstIndex.get(entry.id);
+    if (first === undefined) firstIndex.set(entry.id, i);
+    else report(entry.id, "id", `the entry id ${entry.id} is used twice, at entries.${first} and entries.${i}`);
+  });
+
+  const tasks: Task[] = [];
+  const practice: PracticeEntry[] = [];
+  const symbols = new Set(module.entries.flatMap((entry) => (entry.kind === "practice" ? wordsOf(entry) : [])));
+  module.entries.forEach((entry, i) => {
+    const at = (field: string, message: string) => report(entry.id, field, message);
+    if (entry.kind === "practice") {
+      practice.push(entry);
+      checkPracticeExpressions(entry, symbols, at);
+      return;
+    }
+    checkScenario(entry, at);
+    // The compiled Task has no `kind` (task 0002 tester's note), so strip it before validating.
+    const { kind: _kind, ...rest } = entry;
+    const task = Task.safeParse(rest);
+    if (task.success) tasks.push(task.data);
+    else reportIssues(raw, task.error.issues, ["entries", i], report);
+  });
+
+  const lines = module.entries.flatMap((entry) =>
+    collectLines(entry, []).map(({ field, line }) => ({ id: `${entry.id}.${field}`, entryId: entry.id, field, line })),
+  );
+  const mark = (entryId: string, field: string, message: string) =>
+    diagnostics.push({ kind: "error", file, code: MARK_CODE, entryId, field, message });
+  for (const entry of module.entries) findMarks(entry, entry.id, [], mark);
+  for (const source of lines) {
+    checkLineSyntax(source, module.entries.find((e) => e.id === source.entryId)?.kind === "scenario", report);
+  }
+
+  for (const check of checks) {
+    for (const finding of check.run({ file, module, tasks, practice, lines })) {
+      diagnostics.push({ kind: check.kind, file, code: check.code, ...finding });
+    }
+  }
+  return { file, module, lines };
+}
+
+function reportIssues(
+  raw: unknown,
+  issues: readonly z.core.$ZodIssue[],
+  prefix: readonly PropertyKey[],
+  report: (entryId: string | undefined, field: string, message: string) => void,
+): void {
+  for (const issue of issues) {
+    const path = [...prefix, ...issue.path].map(String);
+    if (path[0] === "entries" && path[1] !== undefined) {
+      const entry = (raw as { entries?: unknown[] }).entries?.[Number(path[1])] as { id?: unknown } | undefined;
+      const entryId = typeof entry?.id === "string" ? entry.id : `entries.${path[1]}`;
+      report(entryId, path.slice(2).join(".") || "(entry)", issue.message);
+    } else {
+      report(undefined, path.join(".") || "(module)", issue.message);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Expressions (schema.md section 4.1): parsed, then names and types checked on every branch.
+
+function wordsOf(entry: PracticeEntry): string[] {
+  return Object.values(entry.params ?? {}).flatMap((p) => ("oneOf" in p ? p.oneOf.filter((v) => typeof v === "string") : []));
+}
+
+function checkPracticeExpressions(entry: PracticeEntry, moduleSymbols: ReadonlySet<string>, at: (field: string, message: string) => void): void {
+  const names: Record<string, ExprType | "any"> = {};
+  for (const [name, param] of Object.entries(entry.params ?? {})) {
+    if (!("oneOf" in param)) {
+      names[name] = "number"; // `int`, or a verified set; list sets are checked by the test draws (task 0010)
+      continue;
+    }
+    const words = param.oneOf.filter((v) => typeof v === "string").length;
+    names[name] = words === param.oneOf.length ? "symbol" : words === 0 ? "number" : "any";
+    if (names[name] === "any") at(`params.${name}`, "a oneOf list holds only words or only whole numbers, not both");
+  }
+  const own = [...Object.keys(entry.params ?? {}).map((n) => ["params", n]), ...Object.keys(entry.derive).map((n) => ["derive", n])];
+  for (const [where, name] of own) {
+    if (moduleSymbols.has(name!)) {
+      at(`${where}.${name}`, `${name} is also a word of a oneOf list in this module, so an expression could not tell them apart`);
+    }
+  }
+
+  const symbols = wordsOf(entry);
+  // A named generator's outputs are only known per draw; its names are checked by the test draws.
+  const unknownNames = entry.generator === undefined ? "error" : "any";
+  const typed = (field: string, source: string, scope: Record<string, ExprType | "any">) => {
+    const result = parse(source);
+    if (!result.ok) return at(field, result.error.message);
+    try {
+      return typeOf(result.tree, scope, symbols, { unknownNames });
+    } catch (error) {
+      if (!(error instanceof ExprError)) throw error;
+      return at(field, error.message);
+    }
+  };
+
+  entry.constraints.forEach((source, i) => {
+    if (typed(`constraints.${i}`, source, names) === "number") {
+      at(`constraints.${i}`, `the constraint "${source}" is a number; a constraint is yes or no`);
+    }
+  });
+  const drawn = { ...names };
+  for (const [name, source] of Object.entries(entry.derive)) drawn[name] = typed(`derive.${name}`, source, names) ?? "any";
+  entry.slips.forEach((slip, i) => typed(`slips.${i}.answer`, slip.answer, drawn));
+}
+
+function checkScenario(entry: ScenarioEntry, at: (field: string, message: string) => void): void {
+  entry.steps.forEach((step, s) => {
+    if (step.kind === "why") {
+      const seen = new Set<string>();
+      step.options.forEach((option, o) => {
+        if (seen.has(option.id)) at(`steps.${s}.options.${o}.id`, `the why option id ${option.id} is used twice in this step`);
+        seen.add(option.id);
+      });
+    }
+    if ("check" in step && step.check?.type === "NUM" && step.check.consistentWith !== undefined) {
+      const result = parse(step.check.consistentWith);
+      if (!result.ok) at(`steps.${s}.check.consistentWith`, result.error.message);
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lines: every { de, tr } object outside a widget's layout-only `props`.
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isLine(value: unknown): value is Line {
+  return isRecord(value) && typeof value.de === "string" && typeof value.tr === "string";
+}
+
+function collectLines(value: unknown, path: readonly (string | number)[]): { field: string; line: Line }[] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => collectLines(v, [...path, i]));
+  if (isLine(value)) return [{ field: path.join("."), line: value }];
+  if (!isRecord(value)) return [];
+  return Object.entries(value).flatMap(([key, v]) => (key === "props" ? [] : collectLines(v, [...path, key])));
+}
+
+function findMarks(value: unknown, entryId: string, path: readonly (string | number)[], report: (e: string, f: string, m: string) => void): void {
+  if (typeof value === "string") {
+    if (!value.includes(MARK)) return;
+    const last = String(path.at(-1));
+    const where = TEXT_KEYS.includes(last) ? `line ${entryId}.${path.slice(0, -1).join(".")}` : path.join(".");
+    report(entryId, path.join("."), `${where} still carries "${MARK}"; take it out and mark the line with nativeCheck: true`);
+  } else if (Array.isArray(value)) value.forEach((v, i) => findMarks(v, entryId, [...path, i], report));
+  else if (isRecord(value)) for (const [key, v] of Object.entries(value)) findMarks(v, entryId, [...path, key], report);
+}
+
+function checkLineSyntax(source: SourceLine, scenario: boolean, report: (e: string, f: string, m: string) => void): void {
+  for (const lang of LANGS) {
+    for (const key of [lang, SAY[lang]] as const) {
+      const text = source.line[key];
+      if (text === undefined) continue;
+      try {
+        const placeholder = tokenizeLine(text, lang).find((t) => t.kind === "placeholder");
+        if (scenario && placeholder?.kind === "placeholder") {
+          report(source.entryId, `${source.field}.${key}`, `a scenario line has no numbers to fill ${placeholder.source}; placeholders belong to practice entries`);
+        }
+      } catch (error) {
+        if (!(error instanceof LineError)) throw error;
+        report(source.entryId, `${source.field}.${key}`, error.message);
+      }
+    }
+  }
+}
+
+function spokenOf(line: Line, lang: Lang): string {
+  return line[SAY[lang]] ?? line[lang];
+}
+
+/** Names a line's audio: it changes when the spoken text, the mood or the voice settings change. */
+export function lineHash(spoken: string, mood: string | undefined, version: string = VOICE_SETTINGS_VERSION): string {
+  return createHash("sha256").update(JSON.stringify([version, mood ?? null, spoken])).digest("hex").slice(0, 16);
+}
+
+function checkLineIdsAcrossModules(compiled: readonly CompiledModule[], diagnostics: Diagnostic[]): void {
+  const owners = new Map<string, { file: string; entryId: string; field: string }>();
+  for (const { file, lines } of compiled) {
+    for (const line of lines) {
+      const owner = owners.get(line.id);
+      // Two entries of one id in one module are already reported as a duplicate entry id.
+      if (owner !== undefined && !(owner.file === file && owner.entryId === line.entryId)) {
+        const message =
+          owner.file === file
+            ? `the line id ${line.id} is also made by entry ${owner.entryId}, field ${owner.field}, in this module; rename one entry so their line ids differ`
+            : `the line id ${line.id} is also used in ${owner.file}; entry ids must be unique across modules`;
+        diagnostics.push({ kind: "error", file, entryId: line.entryId, field: line.field, message });
+      }
+      if (owner === undefined) owners.set(line.id, { file, entryId: line.entryId, field: line.field });
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Output.
+
+// A Line becomes a reference to its id plus its marks (mood, claim, audio, nativeCheck), so the
+// structure file holds no German or Turkish text.
+function structureOf(value: unknown, entryId: string, path: readonly (string | number)[]): unknown {
+  if (Array.isArray(value)) return value.map((v, i) => structureOf(v, entryId, [...path, i]));
+  if (isLine(value)) {
+    const marks = Object.entries(value).filter(([key]) => !TEXT_KEYS.includes(key));
+    return { line: `${entryId}.${path.join(".")}`, ...Object.fromEntries(marks) };
+  }
+  if (!isRecord(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, v]) => [key, key === "props" ? v : structureOf(v, entryId, [...path, key])]),
+  );
+}
+
+// "wx": a file that exists already is an error, never overwritten.
+function writeJson(path: string, value: unknown): void {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, { flag: "wx" });
+}
+
+const MODULE_FILES = (id: string) => [`${id}.structure.json`, `${id}.de.json`, `${id}.tr.json`];
+
+// `out` is the new, empty folder compileContent just created. modules.json is written last: a folder
+// without it is incomplete, and tools/content/vite-plugin.ts refuses to serve it.
+function writeOutputs(out: string, kept: readonly CompiledModule[], release: boolean): void {
+  const manifest: unknown[] = [];
+  for (const { module, lines } of kept) {
+    const [structure, de, tr] = MODULE_FILES(module.id) as [string, string, string];
+    writeJson(join(out, structure), {
+      id: module.id,
+      review: module.review,
+      entries: module.entries.map((entry) => structureOf(entry, entry.id, [])),
+    });
+    for (const [lang, name] of [["de", de], ["tr", tr]] as const) {
+      const texts = lines.map(({ id, line }) => [id, { text: line[lang], hash: lineHash(spokenOf(line, lang), line.mood) }]);
+      writeJson(join(out, name), { module: module.id, lang, lines: Object.fromEntries(texts) });
+    }
+    for (const { id, line } of lines) {
+      for (const lang of LANGS) {
+        const spoken = spokenOf(line, lang);
+        // A practice card is a template; plan 0004 assembles its numbers, so it is not rendered here.
+        if (tokenizeLine(spoken, lang).some((t) => t.kind === "placeholder")) continue;
+        const parts = renderLine(spoken, lang);
+        manifest.push({
+          id,
+          lang,
+          say: parts.map((p) => p.text).join(""),
+          mood: line.mood ?? null,
+          parts,
+          hash: lineHash(spoken, line.mood),
+          ...(line.audio === undefined ? {} : { audio: line.audio }),
+        });
+      }
+    }
+  }
+  writeJson(join(out, "voice-manifest.json"), { lines: manifest });
+  writeJson(join(out, "modules.json"), {
+    release,
+    modules: kept.map((c) => ({ id: c.module.id, review: c.module.review })),
+  });
+}

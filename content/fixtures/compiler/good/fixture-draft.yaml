@@ -1,0 +1,23 @@
+# Compiler fixture (task 0008): a draft module, kept by `npm run build` and left out by
+# `npm run build:release`. Test text only.
+id: fixture-draft
+review: draft
+entries:
+  - kind: scenario
+    id: fixture-draft.opener
+    module: fixture-draft
+    bigIdea: fixture.draft
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Entwurfsblase Probe", tr: "Taslak deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Entwurfsauftrag Probe", tr: "Taslak deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Entwurfszene Probe", tr: "Taslak deneme sahnesi" }

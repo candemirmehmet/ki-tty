@@ -1,0 +1,22 @@
+# Compiler fixture (task 0008): a line still carrying the old "[CHECK]" mark. Test text only.
+id: check-marker
+review: draft
+entries:
+  - kind: scenario
+    id: check-marker.opener
+    module: check-marker
+    bigIdea: fixture.case
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase check-marker.opener", tr: "Durum balonu check-marker.opener" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Fallzeile", tr: "Durum [CHECK] satırı" }

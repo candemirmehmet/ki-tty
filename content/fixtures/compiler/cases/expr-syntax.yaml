@@ -1,0 +1,46 @@
+# Compiler fixture (task 0008): expressions that do not parse. Test text only.
+id: expr-syntax
+review: draft
+entries:
+  - kind: practice
+    id: expr-syntax.gen
+    bigIdea: fixture.case
+    widget: swap-cards
+    checker: MULTI
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9] }
+    constraints:
+      - "a <"
+    derive: {}
+    card: { de: "Fallkarte {a}", tr: "Durum kartı {a}" }
+    slips: []
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }
+  - kind: scenario
+    id: expr-syntax.num
+    module: expr-syntax
+    bigIdea: fixture.case
+    level: climb
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase Zahl", tr: "Durum balonu sayı" }
+    card: { de: "Fallkarte Zahl", tr: "Durum kartı sayı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }
+    steps:
+      - kind: do
+        widget: number-input
+        check: { type: NUM, consistentWith: "first +" }
+        rightReaction: { de: "Fallrichtig", tr: "Durum doğru" }
+        gentleReaction: { de: "Fallsanft", tr: "Durum nazik" }

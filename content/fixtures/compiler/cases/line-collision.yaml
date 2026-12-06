@@ -1,0 +1,49 @@
+# Compiler fixture (task 0008 fix round): two entries of one module whose ids plus field paths meet:
+# entry `line-collision.t` with a step bubble and entry `line-collision.t.steps.0` with its bubble
+# both make the line id line-collision.t.steps.0.bubble. Test text only.
+id: line-collision
+review: draft
+entries:
+  - kind: scenario
+    id: line-collision.t
+    module: line-collision
+    bigIdea: fixture.case
+    level: climb
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase eins", tr: "Durum balonu bir" }
+    card: { de: "Fallkarte", tr: "Durum kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }
+    steps:
+      - kind: do
+        widget: number-input
+        bubble: { de: "Fallschrittblase", tr: "Durum adım balonu" }
+        check: { type: NUM, exact: 7 }
+        rightReaction: { de: "Fallrichtig", tr: "Durum doğru" }
+        gentleReaction: { de: "Fallsanft", tr: "Durum nazik" }
+  - kind: scenario
+    id: line-collision.t.steps.0
+    module: line-collision
+    bigIdea: fixture.case
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase zwei", tr: "Durum balonu iki" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag zwei", tr: "Durum görevi iki" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Fallzeile", tr: "Durum satırı" }
