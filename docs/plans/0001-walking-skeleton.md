@@ -609,4 +609,5 @@ In order; each gets its own planning pass, and the order can change after the pl
 8. **0009 Thread L1:** TYPED_TR with Turkish lower-casing and the missing-letter nudge, both
    languages on screen, body channel tasks, plural practice, Babaanne's card.
 9. **0010 Release:** all three threads through the review gates, playtest log, the full SPEC 16
-   sweep, static hosting.
+   sweep, static hosting. Publishing `dist/` stops on any non-zero build exit, because a failed
+   build leaves the previous `dist/` in place (owner, gate 3 of task 0008).

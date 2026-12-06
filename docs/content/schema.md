@@ -163,6 +163,10 @@ What constraints and derived values may say (`src/engine/expr/`, task 0003):
 - **`%`** works on whole numbers and keeps the sign of the left side: `(3 - 10) % 3` is -1.
 - **`and` and `or` stop early:** `b == 0 or whole(a / b)` never divides by zero. The compiler
   still checks names and types on both sides (task 0008).
+- **Static types** (task 0008): a parameter whose `oneOf` lists only numbers is a number, one that
+  lists only words is a symbol, and a list mixing both is an error. Values from a verified set are
+  numbers. Names a named generator outputs are accepted as they are; `derive` names are checked like
+  parameters.
 - **Functions**, each with a fixed number of arguments: `whole(x)`, `carry(a, b)` (true when adding
   a and b carries in any column), `abs(x)`, `min(x, y)`, `max(x, y)`.
 - **Symbols** can only be compared (`op == plus`); an expression whose result is a bare symbol is
