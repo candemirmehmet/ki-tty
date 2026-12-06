@@ -1,14 +1,16 @@
 // Task 0022: the compiler type-checks a MULTI entry's card expressions statically (task 0008), and
 // compiles the MULTI fixture of content/fixtures/practice/ with no error.
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cardGenerators, instantiate, MULTI_SLIP_COLLISION } from "../../src/practice/index.ts";
 import type { CardGenerator } from "../../src/practice/index.ts";
 import { Module } from "../../src/schemas/story.ts";
+import type { PracticeEntry } from "../../src/schemas/story.ts";
 import type { Diagnostic } from "../../tools/content/compiler.ts";
 import { showItem } from "../../tools/content/show.ts";
 import { testDraws } from "../../tools/content/test-draws.ts";
+import type { PracticeSource } from "../../tools/content/test-draws.ts";
 import { readYamlFile } from "../../tools/content/yaml.ts";
 import { compile, root, srcFrom, srcWith, tempDir } from "./helpers.ts";
 
@@ -126,6 +128,16 @@ describe("MULTI test draws", () => {
   });
 });
 
+/** The test-drawn source of a MULTI entry, as the compiler makes it (with its ranges, task 0011). */
+function sourceOf(entry: PracticeEntry): PracticeSource {
+  const module = Module.parse(readYamlFile(join(root, "content/fixtures", SWAP)));
+  const diagnostics: Diagnostic[] = [];
+  const [source] = testDraws(SWAP, { ...module, entries: [entry] }, { checks: [], setsDir: tempDir(), allowFixtureGenerators: true }, diagnostics);
+  expect(diagnostics).toEqual([]);
+  if (source === undefined) throw new Error("no test-drawn source");
+  return source;
+}
+
 describe("--show of a MULTI item", () => {
   it("prints the cards from the filled task", () => {
     const [raw] = Module.parse(readYamlFile(join(root, "content/fixtures", SWAP))).entries;
@@ -133,7 +145,7 @@ describe("--show of a MULTI item", () => {
     const plus = raw.cards.faces.plus;
     if (plus === undefined) throw new Error("no plus face");
     const entry = { ...raw, cards: { ...raw.cards, faces: { ...raw.cards.faces, plus: { ...plus, text: { ...plus.text, de: "{a} {tr:artı} {b}" } } } } };
-    const text = showItem({ file: SWAP, module: "swap-multi", entry, sets: {} }, "warmup", 1);
+    const text = showItem(sourceOf(entry), "warmup", 1);
     const cards = text.split("\n").find((line) => line.startsWith("cards: ")) ?? "";
     expect(cards).toMatch(/card-1 /);
     expect(cards).not.toContain("{");
@@ -146,6 +158,7 @@ describe("--show of a MULTI item", () => {
     if (raw?.kind !== "practice") throw new Error("no practice entry");
     const slip = (answer: string) => ({ answer, reaction: { de: `Probe ${answer}`, tr: `Deneme ${answer}` } });
     const entry = { ...raw, slips: [slip("face == divide"), slip("face == minus")] };
+    const source = sourceOf(entry);
     const seen = new Set<string>();
     for (let seed = 0; seed < 40; seed++) {
       const item = instantiate(entry, "warmup", seed);
@@ -156,12 +169,36 @@ describe("--show of a MULTI item", () => {
         ...(signs.includes("divide") ? [`[${a} : ${b}] (face == divide)`] : []),
         ...(signs.includes("minus") ? [`[${a} − ${b}] (face == minus)`] : []),
       ];
-      const text = showItem({ file: SWAP, module: "swap-multi", entry, sets: {} }, "warmup", seed);
+      const text = showItem(source, "warmup", seed);
       expect(text.split("\n").find((line) => line.startsWith("slips: "))).toBe(`slips: ${expected.length === 0 ? "none" : expected.join(", ")}`);
       seen.add(`${signs.includes("divide")} ${signs.includes("minus")}`);
     }
     // Both slips shown, and the minus slip shown alone after a left-out divide slip.
     expect(seen).toContain("true true");
     expect(seen).toContain("false true");
+  });
+});
+
+// The merge with task 0011: a MULTI module gets a review sheet that names its cards' rules. The full
+// MULTI layout of the sheet is task 0023.
+describe("the review sheet of a MULTI module", () => {
+  it("compiles the MULTI fixture and states the answer key of its cards", () => {
+    const result = compile(srcFrom({ [SWAP]: [] }));
+    expect(errorsOf(result)).toEqual([]);
+    const sheet = readFileSync(join(result.out, "review", "swap-multi.md"), "utf8");
+    expect(sheet).not.toContain("[object Object]");
+    const derived = sheet.slice(sheet.indexOf("#### Derived values"), sheet.indexOf("#### Ranges over the test draws"));
+    expect(derived.split("\n").filter((line) => line.startsWith("- "))).toEqual([
+      "- `total = a + b`",
+      "- Answer: every card whose face's belongs holds; the cards come from the card generator `face-cards`",
+      "- Face `plus` belongs when: `a + b == b + a`",
+      "- Face `times` belongs when: `a * b == b * a`",
+      "- Face `minus` belongs when: `a - b == b - a`",
+      "- Face `divide` belongs when: `a / b == b / a`",
+      "- Card constraint: `face != divide or whole(a / b)`",
+      "- Slip 1: `face == plus or face == times or face == minus`",
+    ]);
+    // Each sample lists only the item's own cards; face templates of cards it did not draw stay in the tables above.
+    expect(sheet).not.toMatch(/^\| `fixture\.swap-multi\.cards\.faces\.\w+\.text` \| \d/m);
   });
 });

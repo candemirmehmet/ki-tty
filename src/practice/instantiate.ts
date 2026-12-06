@@ -38,6 +38,8 @@ export interface PracticeItem {
   readonly task: Task;
   /** The drawn parameters, which the recent-draw store compares. */
   readonly params: Readonly<Record<string, ParamValue>>;
+  /** Every derived value of the draw, for tools that show the whole draw (the review sheet); the runner gets `values`. */
+  readonly derived: Readonly<Record<string, number | boolean>>;
   /** The parameters and derived values the task's lines show, for start(task, { seed, values }). */
   readonly values: PlaceholderValues;
   /**
@@ -125,7 +127,7 @@ export function instantiate(entry: PracticeEntry, band: Level, seed: number, con
   }
   const shown = namesShown(entry, band, parsed.data);
   const values = Object.fromEntries(Object.entries({ ...drawn.params, ...drawn.derived }).filter(([name]) => shown.has(name)));
-  return { generator: entry.id, band, seed, task: parsed.data, params: drawn.params, values, slipSources };
+  return { generator: entry.id, band, seed, task: parsed.data, params: drawn.params, derived: drawn.derived, values, slipSources };
 }
 
 interface ChoiceShape {
