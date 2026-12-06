@@ -18,13 +18,17 @@ export interface FakeFetch {
   requests: { url: string; init: RequestInit | undefined }[];
 }
 
-/** Serves `folder` as ORIGIN/data/; `change` rewrites a file's parsed JSON before it is served. */
-export function fakeFetch(folder: string, change: Readonly<Record<string, (json: any) => unknown>> = {}): FakeFetch {
+/** Serves `folder` as <origin>/data/; `change` rewrites a file's parsed JSON before it is served. */
+export function fakeFetch(
+  folder: string,
+  change: Readonly<Record<string, (json: any) => unknown>> = {},
+  origin: string = ORIGIN,
+): FakeFetch {
   const requests: FakeFetch["requests"] = [];
   const fetchFake = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = new URL(input instanceof Request ? input.url : String(input));
     requests.push({ url: url.href, init });
-    if (url.origin !== ORIGIN || !url.pathname.startsWith("/data/")) throw new TypeError(`no such host or path: ${url.href}`);
+    if (url.origin !== origin || !url.pathname.startsWith("/data/")) throw new TypeError(`no such host or path: ${url.href}`);
     const name = decodeURIComponent(url.pathname.slice("/data/".length));
     let body: string;
     try {

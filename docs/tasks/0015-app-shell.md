@@ -1,7 +1,7 @@
 ---
 id: 0015
 title: App shell: data, language toggle, calm mode, draft badge
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0002, 0008]
 branch: task/0015-app-shell
@@ -129,3 +129,43 @@ inline parts, calm mode, and the draft badge. Rough cut item 10, part 1.
     `npm run build` exit 0.
   - **For human review:** no new child-facing text. The approved compiler fixture `good/ui.yaml`
     is test fiction, not an approval of those lines.
+- 2026-12-06 coder, fix round 1 after test (status stays in-review). Before any change: `vitest run`
+  46 files, one run 1 failed and 1413 passed, a rerun all 1414 passed (a load timeout, as the tester saw);
+  `npm run typecheck` exit 0. Each new test failed once: the two release tests before the fix, the
+  others against their mutation in a scratch copy.
+  - **Release rule (D7).** The ui module no longer counts as the module a release keeps: with an
+    approved ui and only draft stories, or the ui alone, `--release` fails with "no approved story
+    module is left for a release build (the ui module does not count)", ending "every story module is
+    a draft" or "there is no story module at all". Two new tests in `release.test.ts` (in-process and
+    CLI); the existing test's pattern now reads `no approved story module`. `schema.md` 2.1 says so;
+    the `compile.ts` usage comment too.
+  - **Mutations that survived, now killed** (scratch copy, each file restored and compared equal):
+    M43 by a ui-module test on the draft ui sheet's "Review state" line (plus the approved sheet's line,
+    no note); P1 by "works without window.matchMedia" (CalmMode); P2, P9 and the same change on the
+    settings button by "the frame's controls" (LanguageToggle: two `type="button"` buttons and the
+    switch, in that DOM order, the panel after its button); P3 by "with window.localStorage blocked
+    from the first import" (fresh module import while the getter throws); P5 by asserting the logged
+    error in `App.test.tsx`; P6 and P7 by the new `tests/unit/project-config.test.ts` (`<html lang>`
+    equals `HTML_LANG.de`; the typecheck script is exactly `tsc -p` on each project `tsconfig.json`
+    references, in order). P4 stays with the e2e smoke test, P8 is equivalent, P10 was already killed.
+  - **Checks.** `npm run typecheck` exit 0 (three projects). `vitest run` 47 files, 1422 passed.
+  - **For human review:** no new child-facing text.
+- 2026-12-06 coder, fix round 2 after test (status stays in-review). New `tests/component/main.test.tsx`
+  checks that the entry point loads the data once from `/data/` on the page's own origin; it kills P4
+  (and a fixed origin, a double load, a load started in the render). `fakeFetch` in `shell-fixture.ts`
+  takes an `origin`. P8 stays equivalent, even with the page at `/start/`, because the URL base is the
+  origin. Checks: `npm run typecheck` exit 0 (three projects); `vitest run` 48 files, 1423 passed.
+- 2026-12-06 gate loop, round 3 (workflow: two Fable reviewers, Fable scenarios, Sonnet run): run PASS
+  (three full runs of 48 files and 1423 tests, `npm run build` and `npm run e2e` exit 0; 58 of 60
+  mutations killed, P7 closed by `project-config.test.ts`, P8 equivalent). Both reviewers: approve with
+  fixes, no blocker.
+- 2026-12-06 main session, fixes from round 3: this Log entry for fix round 2 (both reviewers); the
+  language test now checks `lang` on the settings and calm mode lines in Turkish and back in German
+  (ADR-0009); the calm mode Motion test asserts the exact fade, so a repeating fade cannot pass;
+  `.vitest/` ignored (a test wrapper writes a report there). Nits moved to task 0024 (pin that the
+  test-only `good/ui.yaml` cannot reach a build, `mood` on ui lines shown on the sheet or refused, one
+  release run naming both draft errors, CLI release tests under load) and task 0025 (Escape closes the
+  panel, the locked switch explained instead of skipped by Tab, a guard against a click on the disabled
+  switch writing storage, a catch where the load starts, the loaded shell's `main` landmark asserted).
+  Gate 5 passed with the recommended option; merged.
+

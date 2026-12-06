@@ -22,9 +22,12 @@ describe("App", () => {
   });
 
   it("keeps the heading and shows no shell text when the data cannot be loaded", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    render(<App load={Promise.reject(new Error("offline"))} />);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const failure = new Error("offline");
+    render(<App load={Promise.reject(failure)} />);
     await waitFor(() => expect(screen.getByRole("main")).toHaveAttribute("data-state", "error"));
+    // Log choice 6: the reason goes to the console, since the page has no text to show it in.
+    expect(logged).toHaveBeenCalledWith("KI-tty could not load its data", failure);
     expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "false");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("KI-tty");
     expect(screen.queryByRole("button")).toBeNull();

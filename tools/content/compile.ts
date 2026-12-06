@@ -2,7 +2,7 @@
 // `node`, using Node's own TypeScript support.
 //   --src <dir>   source directory (default content/src; missing means nothing to compile)
 //   --out <dir>   a folder that must not exist yet (default: a new folder under build/content/)
-//   --release     leave out draft modules; fail when none is left (plan 0001 decision D7)
+//   --release     leave out draft modules; fail when no story module is left (plan 0001 decision D7)
 //   --show <generator> --band <band> --seed <n>
 //                 print that practice item in German and Turkish; writes nothing
 import { parseArgs } from "node:util";

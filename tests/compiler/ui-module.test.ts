@@ -82,6 +82,14 @@ describe("the ui module", () => {
     expect(release.ok).toBe(false);
   });
 
+  // A release needs the approved ui module (schema.md 2.1), so its draft note differs from a story's.
+  it("its review sheet says a release build stops until a draft ui module is approved", () => {
+    const sheet = readFileSync(join(result.out, "review", "ui.md"), "utf8");
+    const state = sheet.split("\n").filter((line) => line.startsWith("Review state:"));
+    expect(state).toEqual(["Review state: **draft** (a release build stops until this module is approved)"]);
+    expect(sheet).not.toContain("leaves this module out");
+  });
+
   it("its review sheet lists every ui line with its id, both texts and its marks", () => {
     const sheet = readFileSync(join(result.out, "review", "ui.md"), "utf8");
     expect(sheet).toContain("## Interface lines\n\n| Line | Deutsch | Türkçe | Marks |\n| --- | --- | --- | --- |\n");
@@ -116,6 +124,8 @@ describe("a release build and the ui module", () => {
     const release = compile(srcFrom({ [story]: [], "ui/ui.yaml": [approvedUi] }), { release: true });
     expect(release.diagnostics.filter((d) => d.kind === "error")).toEqual([]);
     expect(readJson(release.out, "modules.json")).toMatchObject({ modules: [{ id: "fixture-good" }, { id: "ui" }] });
+    const sheet = readFileSync(join(release.out, "review", "ui.md"), "utf8");
+    expect(sheet.split("\n").filter((line) => line.startsWith("Review state:"))).toEqual(["Review state: **approved**"]);
     expect(compile(srcFrom({ [story]: [] })).ok).toBe(true);
   });
 });

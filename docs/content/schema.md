@@ -70,6 +70,8 @@ lines:                   # at least one; keyed by a camelCase name the app asks 
 - It compiles to `ui.structure.json` (`lines: { <name>: { line, ...marks } }`, no text) and the two
   language files. Its review sheet lists every line with id, German, Turkish and marks.
 - A release build that keeps any module fails unless the `ui` module is there and approved.
+- The `ui` module does not count as the module a release keeps (plan 0001 decision D7): a release
+  build with an approved `ui` module and no approved story module fails.
 
 ## 3. Task shape
 

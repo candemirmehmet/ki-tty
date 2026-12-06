@@ -99,6 +99,23 @@ describe("calm mode", () => {
     expect(calmSwitch()).toBeEnabled();
   });
 
+  // jsdom, and some older or embedded browsers, have no matchMedia at all.
+  it("works without window.matchMedia: off at start, the switch enabled and working", () => {
+    const before = window.matchMedia;
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
+    try {
+      render(<Shell data={data}><Probe /></Shell>);
+      expect(probe()).toHaveAttribute("data-calm", "false");
+      openSettings();
+      expect(calmSwitch()).toBeEnabled();
+      fireEvent.click(calmSwitch());
+      expect(probe()).toHaveAttribute("data-calm", "true");
+      expect(localStorage.getItem("ki-tty.calm")).toBe("on");
+    } finally {
+      window.matchMedia = before;
+    }
+  });
+
   it("settings button and switch are at least 48 by 48 px and reachable with Tab", () => {
     stubReducedMotion(false);
     render(<Shell data={data} />);
@@ -125,7 +142,7 @@ describe("the shell's Motion settings", () => {
     render(<Shell data={data}><Probe /></Shell>);
     const motion = JSON.parse(probe().getAttribute("data-motion") ?? "{}");
     expect(motion.reducedMotion).toBe("always");
-    expect(motion.transition).toMatchObject({ type: "tween" });
+    expect(motion.transition).toEqual({ type: "tween", ease: "easeOut", duration: 0.2 });
     expect(JSON.stringify(motion)).not.toMatch(SPRINGY);
   });
 

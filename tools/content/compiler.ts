@@ -129,12 +129,15 @@ export function compileContent(options: CompileOptions): CompileResult {
 
   const kept = options.release ? compiled.filter((c) => c.module.review === "approved") : compiled;
   const hasErrors = () => diagnostics.some((d) => d.kind === "error");
-  if (options.release && kept.length === 0 && !hasErrors()) {
+  // Decision D7 is about story content: the ui module is required for every release (below), so it
+  // never counts as the module that is left.
+  const stories = (list: readonly CompiledModule[]) => list.filter((c) => c.module.id !== UI_MODULE_ID);
+  if (options.release && stories(kept).length === 0 && !hasErrors()) {
     diagnostics.push({
       kind: "error",
       file: options.src,
-      message: `no approved module is left for a release build; ${
-        compiled.length === 0 ? "there is no module at all" : "every module is a draft (review: draft)"
+      message: `no approved story module is left for a release build (the ui module does not count); ${
+        stories(compiled).length === 0 ? "there is no story module at all" : "every story module is a draft (review: draft)"
       }`,
     });
   }
