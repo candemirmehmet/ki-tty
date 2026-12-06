@@ -23,6 +23,8 @@ The layout half of the task 0011 review (owner, gate 3), split off to keep task 
 - [ ] `npm run content` prints one line per sheet path.
 - [ ] A MULTI generator's `cards` block (faces with text, `belongs` and props, card constraints) appears in the template section, and a sheet snapshot covers a MULTI generator.
 - [ ] The sheet stays byte-identical for the same source, passes the `DASH` rule, and never reaches `dist/`.
+- [ ] From the task 0011 round-2 review (owner, gate 3): the sheet shows each task's metadata (scenario: `tool`, `production`, `metaMoment`, `callbackTo`; generator: `purpose`, `tool`, `production`, `metaMoment`), so the parent can check one meta moment per task; slips and why reasons in the answer key carry their German text, not only the option id; an empty `misconception` prints nothing; materials are a list, one per line; a COMPARE check is shown in words, not JSON; a range cell's word list has an upper limit with a count of the rest; a MULTI test uses two right cards.
+- [ ] `nativeCheck` says which language needs the native check: `de`, `tr` or `both` (strict), in `src/schemas/story.ts`, the compiler, the sheet's summary and marks, and `docs/content/schema.md`; existing fixtures migrate. Done before task 0014, while there is little content to migrate (owner, gate 3 of task 0011).
 
 ## Spec and ADR references
 - ADR-0015 (gate 2), ADR-0021, ADR-0022; task 0011 Log (review round 1, parent's-eye findings)
