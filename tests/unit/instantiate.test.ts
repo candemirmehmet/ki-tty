@@ -102,10 +102,11 @@ describe("instantiate", () => {
     expect(renderLine(item.task.card?.tr ?? "", "tr", item.values)[0]?.text).toMatch(new RegExp(`^Deneme kartı ${a} ve ${b}'`));
   });
 
-  it("gives the drawn parameters and the derived values as the item's values", () => {
+  it("gives as the item's values only the drawn values its lines show (task 0022)", () => {
     const item = instantiate(add, "warmup", 9);
     expect(Object.keys(item.params).sort()).toEqual(["a", "b"]);
-    expect(item.values).toEqual({ ...item.params, sum: num(item.values.a) + num(item.values.b) });
+    // The card shows a and b; sum, the right card's number, stays out of the runner's view.
+    expect(item.values).toEqual(item.params);
   });
 
   it("derives the checker parameters and the expected slips from the draw", () => {
@@ -180,6 +181,24 @@ describe("instantiate", () => {
   });
 });
 
+// Gate 4 of task 0022: the card order of a CHOICE item for fixed seeds, as on main before MULTI items
+// moved cardOrder to random.ts, so the order cannot change unnoticed.
+describe("CHOICE card order", () => {
+  it.each([
+    ["add-choice", 1, ["15", "9", "8"], "card-3", ["card-1"]],
+    ["add-choice", 7, ["11", "24", "10"], "card-3", ["card-2"]],
+    ["add-choice", 42, ["24", "11", "10"], "card-3", ["card-1"]],
+    ["pairs-choice", 1, ["10", "7", "6"], "card-3", ["card-1"]],
+    ["pairs-choice", 7, ["6", "11", "5"], "card-3", ["card-2"]],
+    ["pairs-choice", 42, ["5", "4", "3"], "card-3", ["card-1"]],
+  ])("%s, warmup, seed %i shows its cards in the order pinned", (name, seed, texts, correct, slips) => {
+    const step = answerStep(instantiate(practiceFixture(name), "warmup", seed));
+    expect(step.options?.map((o) => o.text.de)).toEqual(texts);
+    expect(step.check).toEqual({ type: "CHOICE", correct });
+    expect(step.expectedSlips?.map((s) => s.answer)).toEqual(slips);
+  });
+});
+
 describe("slip collisions", () => {
   it("rejects a draw where a slip equals the answer, counted toward the rejection cap", () => {
     // Only 2 and 2: a * b is always a + b.
@@ -245,10 +264,11 @@ describe("entries that cannot become a task", () => {
   );
 
   it("refuses a checker it cannot build items for yet, naming the entry and the checker", () => {
-    const error = errorOf(() => instantiate({ ...add, checker: "MULTI" }, "warmup", 1));
+    // MULTI has an item shape since task 0022; ORDER has none yet.
+    const error = errorOf(() => instantiate({ ...add, checker: "ORDER" }, "warmup", 1));
     expect(error.kind).toBe("unsupported-checker");
     expect(error.message).toContain("fixture.add-choice");
-    expect(error.message).toContain("MULTI");
+    expect(error.message).toContain("ORDER");
   });
 
   it.each([

@@ -46,7 +46,8 @@ function add(tally: Tally, value: number | string | boolean | readonly number[])
 /** Adds one item; `task` is the item's task with its lines filled (renderItem). */
 export function addDraw(ranges: DrawRanges, item: PracticeItem, task: Task): void {
   ranges.draws++;
-  for (const [name, value] of Object.entries(item.values)) {
+  // The whole draw, not item.values, which holds only the names the item's lines show (task 0022).
+  for (const [name, value] of Object.entries({ ...item.params, ...item.derived })) {
     const tally = ranges.values.get(name) ?? newTally();
     ranges.values.set(name, tally);
     add(tally, value);
@@ -69,7 +70,8 @@ export function addDraw(ranges: DrawRanges, item: PracticeItem, task: Task): voi
       }
       slips.forEach((ids, i) => {
         if (!ids.includes(option.id)) return;
-        add((ranges.slips[i] ??= newTally()), value);
+        // Tallied under the entry's slip: a MULTI slip that picks no card is left out of the item.
+        add((ranges.slips[item.slipSources[i] ?? i] ??= newTally()), value);
         placed = true;
       });
       if (!placed) add(ranges.other, value);

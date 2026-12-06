@@ -4,9 +4,15 @@
 // Test-only generators are registered in tests, never here. The one exception is fixture-pairs, which
 // task 0009 registers here so the fixture plays and the compiler can draw it without test code.
 
-import type { Generators } from "../types.ts";
+import type { CardGenerators, Generators } from "../types.ts";
+import { faceCards } from "./face-cards.ts";
 import { fixturePairs } from "./fixture-pairs.ts";
 
 export const generators: Generators = {
   "fixture-pairs": fixturePairs,
+};
+
+// Card generators draw a MULTI item's cards (task 0022); an entry names one in `cards.generator`.
+export const cardGenerators: CardGenerators = {
+  "face-cards": faceCards,
 };

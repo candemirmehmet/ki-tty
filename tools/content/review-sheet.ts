@@ -245,10 +245,19 @@ function derived(entry: PracticeEntry): string[] {
   ];
 }
 
-// The CHOICE cards: the answer, each slip and each distractor.
+// The CHOICE cards: the answer, each slip and each distractor. A MULTI entry's cards (task 0022): the
+// faces' belongs rules and the card constraints; their full layout is task 0023.
 function cardDefinitions(entry: PracticeEntry): string[] {
+  const { cards } = entry;
   return [
     ...(entry.answer === undefined ? [] : [`Answer: ${code(entry.answer)}`]),
+    ...(cards === undefined
+      ? []
+      : [
+          `Answer: every card whose face's belongs holds; the cards come from the card generator ${code(cards.generator)}`,
+          ...Object.entries(cards.faces).map(([name, face]) => `Face ${code(name)} belongs when: ${code(face.belongs)}`),
+          ...(cards.constraints ?? []).map((source) => `Card constraint: ${code(source)}`),
+        ]),
     ...entry.slips.map((slip, i) => `Slip ${i + 1}: ${code(slip.answer)}`),
     ...(entry.distractors ?? []).map((source, i) => `Distractor ${i + 1}: ${code(source)}`),
   ];
@@ -301,7 +310,8 @@ function sampleItem(source: PracticeSource, templates: readonly SourceLine[], ba
   const out: string[] = [];
 
   const params = Object.entries(item.params);
-  const derivedValues = Object.entries(item.values).filter(([name]) => !Object.hasOwn(item.params, name));
+  // The whole draw: item.values holds only the names the item's lines show (task 0022).
+  const derivedValues = Object.entries(item.derived);
   const values = (pairs: readonly (readonly [string, PlaceholderValues[string]])[]) =>
     pairs.map(([name, value]) => code(`${name} = ${valueText(value)}`)).join(", ");
   out.push(`Drawn: ${values(params)}.${derivedValues.length === 0 ? "" : ` Derived: ${values(derivedValues)}.`}`, "");
@@ -314,8 +324,10 @@ function sampleItem(source: PracticeSource, templates: readonly SourceLine[], ba
       const roles = right.includes(option.id) ? ["right"] : [];
       slips.forEach((ids, i) => {
         if (!ids.includes(option.id)) return;
-        const expression = entry.slips[i]?.answer;
-        roles.push(`slip ${i + 1}${expression === undefined ? "" : `: ${cellCode(expression)}`}`);
+        // A MULTI slip that picks no card is left out of the item, so each is named by where it came from.
+        const from = item.slipSources[i] ?? i;
+        const expression = entry.slips[from]?.answer;
+        roles.push(`slip ${from + 1}${expression === undefined ? "" : `: ${cellCode(expression)}`}`);
       });
       return [lineCell(option.text, "de"), lineCell(option.text, "tr"), roles.join(", ")];
     });
@@ -330,10 +342,18 @@ function sampleItem(source: PracticeSource, templates: readonly SourceLine[], ba
   }
 
   // The entry's own lines whose text depends on the draw, under the same ids as in the tables above;
-  // every other line reads as written there.
-  const drawn = templates.filter(({ line }) => hasPlaceholder(line));
+  // every other line reads as written there. A MULTI face text is shown filled as a card above, only
+  // for the cards drawn (and it may name card values that the item's values do not hold). The reaction of
+  // a MULTI slip left out of the item cannot play in it, so `playing` drops its row; that filter is the
+  // fix for the dropped-slip crash. Filling from the whole draw is only a guard, as on the Drawn line.
+  const playing = (field: string) => {
+    const slip = /^slips\.(\d+)\.reaction$/.exec(field);
+    return slip === null || item.slipSources.includes(Number(slip[1]));
+  };
+  const drawn = templates.filter(({ field, line }) => !field.startsWith("cards.") && playing(field) && hasPlaceholder(line));
+  const whole: PlaceholderValues = { ...item.params, ...item.derived };
   const rows = drawn.map(({ id, line }) => {
-    const filled = fillLine(line, item.values);
+    const filled = fillLine(line, whole);
     return [cellCode(id), lineCell(filled, "de"), lineCell(filled, "tr")];
   });
   if (rows.length === 0) out.push("No line of this item depends on the draw.");

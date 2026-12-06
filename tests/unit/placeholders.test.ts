@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LineError, renderLine } from "../../src/engine/line/index.ts";
+import { fillPlaceholders, LineError, renderLine } from "../../src/engine/line/index.ts";
 import type { LineErrorKind, PlaceholderValues } from "../../src/engine/line/index.ts";
 import type { Lang } from "../../src/schemas/story.ts";
 
@@ -61,6 +61,23 @@ describe("list values of verified sets (task 0009)", () => {
     ["a negative number", [-1, 2]],
   ] as const)("refuses a list holding %s", (_label, cards) => {
     expectError("{cards}", "de", { cards }, "not-a-number", "{cards}");
+  });
+
+  it("refuses an empty list rather than showing nothing (task 0022)", () => {
+    expectError("Karten {cards}", "de", { cards: [] }, "empty-list", "{cards}");
+    expectError("Kartlar {cards}", "tr", { cards: [] }, "empty-list", "{cards}");
+  });
+});
+
+describe("fillPlaceholders (task 0022)", () => {
+  it("fills the placeholders and keeps the language parts as written", () => {
+    expect(fillPlaceholders("{a} {tr:elma} und {a:word.f}", "de", { a: 1 })).toBe("1 {tr:elma} und eine");
+    expect(fillPlaceholders("{b:dat} kadar", "tr", { b: 4 })).toBe("4'e kadar");
+  });
+
+  it("refuses what renderLine refuses", () => {
+    expect(() => fillPlaceholders("{zz}", "de", {})).toThrow(LineError);
+    expect(() => fillPlaceholders("{cards}", "de", { cards: [] })).toThrow(LineError);
   });
 });
 

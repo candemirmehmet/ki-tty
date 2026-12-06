@@ -7,6 +7,9 @@ import { LineError } from "./error.ts";
 
 export const GERMAN_FORMS = ["word.m", "word.f"] as const;
 export const TURKISH_FORMS = ["acc", "dat", "loc", "abl"] as const;
+/** Each text of a Line, with the language it is written in. */
+export const LINE_TEXTS = [["de", "de"], ["tr", "tr"], ["sayDe", "de"], ["sayTr", "tr"]] as const;
+
 export type PlaceholderForm = "digits" | (typeof GERMAN_FORMS)[number] | (typeof TURKISH_FORMS)[number];
 
 export type LineToken =
