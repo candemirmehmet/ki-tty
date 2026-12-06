@@ -17,6 +17,7 @@ on every scenario line and on every test-drawn practice item. Rough cut item 6.
 ## Acceptance criteria
 - [ ] `DE_ESZETT`, `DASH`, `TR_ASCII`, `TONE`, `CAST`, `TTS_SYMBOL` and `LONG_BUBBLE` are registered in the check list of task 0008 with the kind given in the table of section 6.
 - [ ] Each has a fixture in `content/fixtures/checks/` that triggers it and one that passes; compiling a failing fixture exits non-zero and prints the code, compiling a passing one exits 0 (plan criterion).
+- [ ] A German line or card that starts with a word placeholder (`{a:word.m}`, `{a:word.f}`) is an error naming the line, since the word would stay lower case at the start of a sentence (owner, gate 3 of task 0005).
 - [ ] `DASH`: the minus sign U+2212 and the hyphen pass; U+2013 and U+2014 fail (plan criterion).
 - [ ] `TR_ASCII`: the blocklist holds every word listed in rule 3 and lives in one list.
 - [ ] `TONE` reads the avoid table of `docs/style-guide.md` C5 at compile time and matches whole words in child-facing text. A test copies `style-guide.md` with one added word to a temporary path, points the check at it, and the word is flagged with no code change (plan criterion).

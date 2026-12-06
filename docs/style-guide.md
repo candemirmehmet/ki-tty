@@ -94,7 +94,8 @@ The content checks read this table (content/schema.md section 6, rule 4); except
   Strasse). Quotation marks on screen, if needed, are Swiss « », but avoid quotation marks in narrated
   text altogether.
 - **Turkish:** TDK spelling with all Turkish letters and circumflexes where TDK uses them (hikâye,
-  kâşif). Apostrophes only after proper nouns (İsviçre'de, KI-tty'nin), not after "anne" and "baba".
+  kâşif). Apostrophes only after proper nouns (İsviçre'de, KI-tty'nin) and after digits (7'yi, 40'ta), not
+  after "anne" and "baba".
 - **Never write Turkish in ALL CAPS** and never use CSS `text-transform: uppercase` on Turkish text
   unless the element has `lang="tr"`: otherwise "i" becomes "I" instead of "İ". Set `lang="de-CH"`
   and `lang="tr"` on every text element.

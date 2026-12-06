@@ -580,14 +580,18 @@ In order; each gets its own planning pass, and the order can change after the pl
 
 1. **0002 M1 Hügel, part 1:** steps across checkers, the claim frame ("KI-tty behauptet"), the
    `swap-machine` widget, the hint lantern's idle glow (90 s at Hügel, 180 s at Berg); M1-H1 as a
-   scenario; `climb` bands for M1 practice.
+   scenario; `climb` bands for M1 practice. German number forms after the number beyond the
+   nominative (einen Franken, mit einem Apfel) and noun plurals after 1 (ein Grad), before any
+   template needs them (owner, gate 3 of task 0005).
 2. **0003 Away tasks and click-to-place:** the pick-and-place primitive (drag, click, keyboard),
    SORT and ORDER checkers, away cards with twins, "Ich bin zurück" on Space, the lantern's paused
    clock, MYWAY drawing and stamps on screen, the compare-after meta moment; M1-H2; a brackets
    practice generator.
 3. **0004 Voice:** the voice manifest into `tools/voice/`, mixed-language assembly, number clips
    with suffix and gender forms and replay of generated practice cards (per D2), placeholder or Mac
-   and Piper renders now, the chosen voices after the listening test; voice test gate.
+   and Piper renders now, the chosen voices after the listening test; voice test gate. Decide
+   style-guide C7 against the digit form on cards (7'yi, 1 Apfel) before cards are read aloud
+   (owner, gate 3 of task 0005).
 4. **0005 M1 Berg and Gipfel:** EXPR builder and checker (no glued tiles, whole steps), the Mach 24
    brute-force solver and its verified solvable and impossible sets as a named generator, NUM,
    PROOF, expected slips, the tool-pick meta moment, the number street, voice channel with

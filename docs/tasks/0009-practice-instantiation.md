@@ -23,6 +23,7 @@ scenario, and keep the next item's numbers different from the last few. Rough cu
 - [ ] Two fixture generators in `content/fixtures/practice/`: one written in YAML only, and one that uses a named generator, `src/practice/generators/fixture-pairs.ts`, added to the registry with one line.
 - [ ] `draw` of task 0004 gains a hook for an extra rejection test, so slip collisions count toward the same cap and appear in its rejection list (owner, gate 3 of task 0004).
 - [ ] A named generator output called `__proto__`, `constructor` or `prototype` is a `generator-output` error, and `params` is built so no output name can change its prototype; tests pin a constraint that rejected nothing listed with 0, and the band in the `derived-not-whole` message (owner, gate 3 of task 0004).
+- [ ] Placeholder values accept the list values of verified sets where a card shows them, and `turkishSuffixAfter` is no longer exported from `src/engine/numbers/` (it is right only for number words) (owner, gate 3 of task 0005).
 - [ ] Three items of each fixture generator play through the runner of task 0007 to `done`, reaching the right, a slip and the gentle reaction; the runner receives an item through the same function as a scenario.
 
 ## Spec and ADR references
