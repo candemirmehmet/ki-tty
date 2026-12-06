@@ -20,3 +20,20 @@ export type Generators = Readonly<Record<string, NamedGenerator>>;
 /** A verifier says whether one entry of a named verified set is right (for example: makes 24). */
 export type Verifier = (entry: SetEntry) => boolean;
 export type Verifiers = Readonly<Record<string, Verifier>>;
+
+/** One card of a MULTI item: the entry's face it shows, and its own whole numbers, if any. */
+export interface DrawnCard {
+  readonly face: string;
+  readonly values: Readonly<Record<string, number>>;
+}
+
+/**
+ * A named card generator (task 0022): draws the cards of a MULTI item from the entry's face names.
+ * Like a NamedGenerator, it takes every random number from `random`. `values` names what every card
+ * carries, so the compiler can check card expressions by name before any draw.
+ */
+export interface CardGenerator {
+  readonly values: readonly string[];
+  readonly draw: (random: RandomSource, band: BandRanges, faces: readonly string[]) => readonly DrawnCard[];
+}
+export type CardGenerators = Readonly<Record<string, CardGenerator>>;

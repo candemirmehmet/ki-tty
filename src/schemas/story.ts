@@ -297,7 +297,12 @@ function namedRecord<T extends z.ZodType>(value: T) {
 const BAND_REF = /^band\.([A-Za-z_][A-Za-z0-9_]*)$/;
 
 export const Param = z.union([
-  z.strictObject({ int: z.string().regex(BAND_REF, { message: "an int parameter is band.<name>" }) }),
+  z.strictObject({
+    int: z
+      .string()
+      .regex(BAND_REF, { message: "an int parameter is band.<name>" })
+      .refine((ref) => ParamName.safeParse(BAND_REF.exec(ref)?.[1]).success, { message: "a band range name follows the parameter name rule" }),
+  }),
   z.strictObject({ oneOf: z.array(z.union([z.string(), z.number()])).min(1) }),
   // A named verified set in content/sets/.
   z.strictObject({ set: z.string().min(1) }),
@@ -307,7 +312,8 @@ export type Param = z.infer<typeof Param>;
 const bandRange = z.tuple([wholeNumber, wholeNumber]).refine(([min, max]) => min <= max, {
   message: "min must not be above max",
 });
-const band = z.record(identifier, bandRange);
+// Range names follow the parameter name rule, so `band.constructor` and a `__proto__` range are refused.
+const band = namedRecord(bandRange);
 
 export const Bands = z.strictObject({
   warmup: band,
@@ -319,6 +325,22 @@ export type Bands = z.infer<typeof Bands>;
 
 // A why option of a practice entry: whether it is the right reason may depend on the draw.
 const PracticeWhyOption = WhyOption.extend({ correct: z.union([z.boolean(), z.string().min(1)]) });
+
+// A MULTI entry's cards (task 0022): a named card generator picks faces; each face is a text template,
+// a yes/no `belongs` and widget props, all over the card's values and the item's draw.
+const CardFace = z.strictObject({
+  text: Line,
+  belongs: z.string().min(1),
+  props: namedRecord(z.string().min(1)).optional(),
+});
+/** The band range a card generator takes its card count from. */
+export const CARD_COUNT = "cards";
+const Cards = z.strictObject({
+  generator: z.string().min(1),
+  faces: namedRecord(CardFace).refine((faces) => Object.keys(faces).length > 0, { message: "give at least one face" }),
+  // Over each card; a card that breaks one rejects the draw.
+  constraints: z.array(z.string().min(1)).optional(),
+});
 
 export const PracticeEntry = z
   .strictObject({
@@ -338,6 +360,7 @@ export const PracticeEntry = z
     // Expressions over the draw: the answer, and cards that are neither the answer nor a slip.
     answer: z.string().min(1).optional(),
     distractors: z.array(z.string().min(1)).optional(),
+    cards: Cards.optional(),
     // KI-tty's claim, spoken before the answer step; `holds` says from the draw whether it is true.
     claim: z.strictObject({ line: Line, holds: z.string().min(1) }).optional(),
     why: z
@@ -369,6 +392,21 @@ export const PracticeEntry = z
     for (const name of Object.keys(entry.derive)) {
       if (Object.hasOwn(entry.params ?? {}, name)) {
         ctx.addIssue({ code: "custom", path: ["derive", name], message: `${name} is a parameter; a derived value needs its own name` });
+      }
+    }
+    if (entry.cards !== undefined && entry.checker !== "MULTI") {
+      ctx.addIssue({ code: "custom", path: ["cards"], message: "cards belong to a MULTI entry" });
+    }
+    for (const key of ["answer", "distractors"] as const) {
+      if (entry.checker === "MULTI" && entry[key] !== undefined) {
+        ctx.addIssue({ code: "custom", path: [key], message: `a MULTI entry has no ${key}; its cards' belongs say which are right` });
+      }
+    }
+    // A card generator draws at least two cards (task 0022), so a count range below 2 cannot work.
+    for (const [level, ranges] of Object.entries(entry.bands)) {
+      const count = entry.cards === undefined || ranges === undefined ? undefined : ranges[CARD_COUNT];
+      if (count !== undefined && count[0] < 2) {
+        ctx.addIssue({ code: "custom", path: ["bands", level, CARD_COUNT], message: "a MULTI item shows at least two cards" });
       }
     }
     for (const [name, param] of Object.entries(entry.params ?? {})) {

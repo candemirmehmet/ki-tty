@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { LineError, renderLine } from "../../src/engine/line/index.ts";
 import { instantiate, loadSet, PracticeError, RECENT_DRAWS, verifiers as shippedVerifiers } from "../../src/practice/index.ts";
 import type { PracticeItem, VerifiedSet, Verifiers } from "../../src/practice/index.ts";
-import { REQUIRED } from "../../src/practice/instantiate.ts";
+import { missingForItem } from "../../src/practice/instantiate.ts";
 import { Level } from "../../src/schemas/story.ts";
 import type { Lang, Line, Module, PracticeEntry, Task } from "../../src/schemas/story.ts";
 import type { ContentCheck, SourceLine } from "./checks.ts";
@@ -66,11 +66,13 @@ function readyForItems(entry: PracticeEntry, options: TestDrawOptions, report: R
     report({ kind: "error", entryId: entry.id, field, message });
     ready = false;
   };
-  for (const field of REQUIRED) {
-    if (entry[field] === undefined) error(field, `${field} is missing; an item needs it, so every practice entry has it`);
-  }
-  if (entry.generator !== undefined && FIXTURE_GENERATOR.test(entry.generator) && !options.allowFixtureGenerators) {
-    error("generator", `${entry.generator} is a fixture generator; an entry in content/src/ may not name one`);
+  const missing = missingForItem(entry);
+  if (missing === undefined) error("checker", `practice items with the checker ${entry.checker} are not built yet`);
+  for (const field of missing ?? []) error(field, `${field} is missing; an item needs it, so every practice entry has it`);
+  for (const [field, generator] of [["generator", entry.generator], ["cards.generator", entry.cards?.generator]] as const) {
+    if (generator !== undefined && FIXTURE_GENERATOR.test(generator) && !options.allowFixtureGenerators) {
+      error(field, `${generator} is a fixture generator; an entry in content/src/ may not name one`);
+    }
   }
   const sets: Record<string, VerifiedSet> = {};
   for (const [name, param] of Object.entries(entry.params ?? {})) {

@@ -27,13 +27,19 @@ type AnswerStep = Exclude<Step, { kind: "scene" } | { kind: "why" }>;
 export function showItem(source: PracticeSource, band: Level, seed: number): string {
   const { entry } = source;
   const item = instantiate(entry, band, seed, { module: source.module, sets: source.sets });
-  const { lines } = renderItem(item);
-  const step = item.task.steps.find((s): s is AnswerStep => s.kind !== "scene" && s.kind !== "why");
+  // The filled task: a MULTI card's text may keep a language part, which renderItem resolves.
+  const { task, lines } = renderItem(item);
+  const step = task.steps.find((s): s is AnswerStep => s.kind !== "scene" && s.kind !== "why");
   const card = new Map((step?.options ?? []).map((option) => [option.id, option.text.de]));
-  const cards = (ids: readonly (string | number)[]) => ids.map((id) => card.get(String(id)) ?? String(id)).join(" + ");
   const check = step?.check;
+  // A MULTI answer or slip is a set of cards; brackets keep it apart from the signs on the cards.
+  const cards = (ids: readonly (string | number)[]) => {
+    const texts = ids.map((id) => card.get(String(id)) ?? String(id));
+    return check?.type === "MULTI" ? `[${texts.join(", ")}]` : texts.join(" + ");
+  };
   const right = check?.type === "CHOICE" ? [check.correct] : check?.type === "MULTI" ? check.correct : [];
-  const slips = (step?.expectedSlips ?? []).map((slip, i) => `${cards([slip.answer].flat())} (${entry.slips[i]?.answer ?? "?"})`);
+  // A MULTI slip that picks no card is left out of the item, so each is labelled by where it came from.
+  const slips = (step?.expectedSlips ?? []).map((slip, i) => `${cards([slip.answer].flat())} (${entry.slips[item.slipSources[i] ?? -1]?.answer ?? "?"})`);
 
   const out = [
     `${entry.id}, band ${band}, seed ${seed} (${source.file})`,

@@ -12,6 +12,7 @@ export type LineErrorKind =
   | "wrong-language"
   | "unknown-name"
   | "not-a-number"
+  | "empty-list"
   | "out-of-range";
 
 export class LineError extends Error {

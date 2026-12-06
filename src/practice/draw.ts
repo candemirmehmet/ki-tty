@@ -17,7 +17,7 @@ import { generators as shippedGenerators } from "./generators/index.ts";
 import { createRandom } from "./random.ts";
 import type { RandomSource } from "./random.ts";
 import type { VerifiedSet } from "./sets.ts";
-import type { BandRanges, Generators, NamedGenerator, ParamValue } from "./types.ts";
+import type { BandRanges, DrawnCard, Generators, NamedGenerator, ParamValue } from "./types.ts";
 
 /**
  * Rejection cap: draws tried per item before the generator counts as unable to meet its constraints.
@@ -36,6 +36,8 @@ export interface DrawContext {
    * computed (task 0009: slip collisions). Each counts toward the same cap under its name.
    */
   readonly rejectionTests?: readonly RejectionTest[];
+  /** Draws a MULTI item's cards once the constraints hold, from the same random source (task 0022). */
+  readonly cards?: (random: RandomSource, band: BandRanges) => readonly DrawnCard[];
 }
 
 export interface RejectionTest {
@@ -46,16 +48,19 @@ export interface RejectionTest {
 export interface Draw {
   readonly params: Readonly<Record<string, ParamValue>>;
   readonly derived: Readonly<Record<string, number | boolean>>;
+  readonly cards?: readonly DrawnCard[];
 }
 
 const BAND_PREFIX = "band.";
+/** The name under which a MULTI card's expressions see its face (task 0022, src/practice/multi.ts). */
+export const FACE = "face";
 
 export function draw(entry: PracticeEntry, band: Level, seed: number, context: DrawContext = {}): Draw {
   const ranges = entry.bands[band];
   if (ranges === undefined) {
     throw new PracticeError("missing-band", `${entry.id} has no band ${band}`, { entryId: entry.id, band });
   }
-  checkNames(entry, band);
+  checkNames(entry, band, ranges);
   const random = createRandom(seed);
   const generator = entry.generator === undefined ? undefined : namedGenerator(entry, context.generators);
   const symbols = symbolsOf(entry);
@@ -72,7 +77,8 @@ export function draw(entry: PracticeEntry, band: Level, seed: number, context: D
       const derived = Object.fromEntries(
         derive.map(([name, tree]) => [name, derivedValue(entry, band, seed, name, run(entry, band, tree, scalars, symbols))]),
       );
-      const result = { params, derived };
+      const cards = context.cards?.(random, ranges);
+      const result = cards === undefined ? { params, derived } : { params, derived, cards };
       const rejectedBy = extra.findIndex((test) => test.rejects(result));
       if (rejectedBy === -1) return result;
       failed = constraints.length + rejectedBy;
@@ -93,19 +99,33 @@ export function draw(entry: PracticeEntry, band: Level, seed: number, context: D
   );
 }
 
-// The schema's naming rule again, for an entry that reaches draw without passing the schema.
-function checkNames(entry: PracticeEntry, band: Level): void {
+// The schema's naming rule again, for an entry that reaches draw without passing the schema: the
+// parameter, derived value, band range, card face and card prop names (task 0022). In an entry with cards, card
+// expressions see the card's face as `face` and face names as words, so neither may share a name
+// with a parameter or derived value; the schema leaves that to the compiler and to this check.
+function checkNames(entry: PracticeEntry, band: Level, ranges: BandRanges): void {
+  const fail = (message: string): never => {
+    throw new PracticeError("name", `${entry.id}: ${message}`, { entryId: entry.id, band });
+  };
   const params = Object.keys(entry.params ?? {});
   const derived = Object.keys(entry.derive);
-  for (const name of [...params, ...derived]) {
-    if (!ParamName.safeParse(name).success) {
-      throw new PracticeError("name", `${entry.id}: ${JSON.stringify(name)} is not a parameter or derived value name`, { entryId: entry.id, band });
-    }
+  const faces = Object.entries(entry.cards?.faces ?? {});
+  const named: [string, string][] = [
+    ...[...params, ...derived].map((name): [string, string] => [name, "a parameter or derived value name"]),
+    ...Object.keys(ranges).map((name): [string, string] => [name, `a range name of band ${band}`]),
+    ...faces.map(([name]): [string, string] => [name, "a card face name"]),
+    ...faces.flatMap(([face, { props }]) => Object.keys(props ?? {}).map((name): [string, string] => [name, `a prop name of the ${face} card`])),
+  ];
+  for (const [name, what] of named) {
+    if (!ParamName.safeParse(name).success) fail(`${JSON.stringify(name)} is not ${what}`);
   }
   const twice = derived.find((name) => params.includes(name));
-  if (twice !== undefined) {
-    throw new PracticeError("name", `${entry.id}: the derived value ${twice} has the name of a parameter`, { entryId: entry.id, band });
-  }
+  if (twice !== undefined) fail(`the derived value ${twice} has the name of a parameter`);
+  if (entry.cards === undefined) return;
+  const drawn = [...params, ...derived];
+  if (drawn.includes(FACE)) fail(`${FACE} names a card's face in card expressions, so it is not a parameter or derived name`);
+  const clash = faces.find(([name]) => drawn.includes(name));
+  if (clash !== undefined) fail(`the face ${clash[0]} is also a parameter or derived name, so a card expression could not tell them apart`);
 }
 
 // A derived value is a whole number or yes/no; a fraction such as 5 / 2 fails the compiler's test draws.
@@ -197,7 +217,8 @@ function drawParams(
           { entryId: entry.id, band },
         );
       }
-      if (Object.hasOwn(entry.params ?? {}, name) || Object.hasOwn(entry.derive, name)) {
+      // A card's expressions see its face as `face` (task 0022), which would hide an output of that name.
+      if (Object.hasOwn(entry.params ?? {}, name) || Object.hasOwn(entry.derive, name) || (entry.cards !== undefined && name === FACE)) {
         throw new PracticeError(
           "generator-output",
           `${entry.id}: the generator ${entry.generator} returns ${name}, which the entry also defines`,

@@ -16,6 +16,8 @@ describe("instantiate in a fresh process", { timeout: 30_000 }, () => {
     ["add-choice", "climb"],
     ["pairs-choice", "warmup"],
     ["pairs-choice", "climb"],
+    ["swap-multi", "warmup"],
+    ["swap-multi", "climb"],
   ] as const)("matches this process for %s, band %s", (fixture, band) => {
     const run = spawnSync(process.execPath, [script, fixture, band, ...seeds.map(String)], {
       cwd: root,

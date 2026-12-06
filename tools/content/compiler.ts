@@ -9,8 +9,9 @@ import { basename, dirname, join } from "node:path";
 import type { z } from "zod";
 import { ExprError, parse, typeOf } from "../../src/engine/expr/index.ts";
 import type { ExprType } from "../../src/engine/expr/index.ts";
-import { LineError, renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
-import { Module, Task } from "../../src/schemas/story.ts";
+import { LINE_TEXTS, LineError, renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
+import { cardGenerators } from "../../src/practice/index.ts";
+import { Module, ParamName, Task } from "../../src/schemas/story.ts";
 import type { Lang, Line, PracticeEntry, ScenarioEntry } from "../../src/schemas/story.ts";
 import type { Verifiers } from "../../src/practice/index.ts";
 import { checks as shippedChecks } from "./checks.ts";
@@ -301,15 +302,94 @@ function checkPracticeExpressions(entry: PracticeEntry, moduleSymbols: ReadonlyS
     }
   };
   if (entry.answer !== undefined) expect("answer", entry.answer, "number");
-  // A CHOICE item shows its slips as number cards; other checkers have no item shape yet.
-  entry.slips.forEach((slip, i) =>
-    entry.checker === "CHOICE" ? expect(`slips.${i}.answer`, slip.answer, "number") : typed(`slips.${i}.answer`, slip.answer, drawn),
-  );
+  // A CHOICE item shows its slips as number cards; a MULTI item's slips are checked per card below.
+  entry.slips.forEach((slip, i) => {
+    if (entry.checker === "CHOICE") expect(`slips.${i}.answer`, slip.answer, "number");
+    else if (entry.cards === undefined) typed(`slips.${i}.answer`, slip.answer, drawn);
+  });
   (entry.distractors ?? []).forEach((source, i) => expect(`distractors.${i}`, source, "number"));
   if (entry.claim !== undefined) expect("claim.holds", entry.claim.holds, "boolean");
   entry.why?.options.forEach((option, i) => {
     if (typeof option.correct === "string") expect(`why.options.${i}.correct`, option.correct, "boolean");
   });
+  checkCardExpressions(entry, drawn, at);
+}
+
+// Task 0022: card expressions see the draw, `face` (the card's face, a word) and the values the card
+// generator declares. Names are checked strictly, except beside a named generator, whose outputs are
+// only known per draw.
+function checkCardExpressions(entry: PracticeEntry, drawn: Record<string, ExprType | "any">, at: (field: string, message: string) => void): void {
+  const cards = entry.cards;
+  if (cards === undefined) return;
+  const fieldOf = (name: string) => (Object.hasOwn(entry.params ?? {}, name) ? `params.${name}` : `derive.${name}`);
+  if (Object.hasOwn(drawn, "face")) at(fieldOf("face"), "face names a card's face in card expressions, so it is not a parameter or derived name");
+  const faces = Object.keys(cards.faces);
+  for (const face of faces) {
+    if (Object.hasOwn(drawn, face)) at(`cards.faces.${face}`, `the face ${face} is also a parameter or derived name, so an expression could not tell them apart`);
+  }
+  const generator = Object.hasOwn(cardGenerators, cards.generator) ? cardGenerators[cards.generator] : undefined;
+  if (generator === undefined) at("cards.generator", `the card generator ${cards.generator} is not registered`);
+  const values = generator?.values ?? [];
+  for (const name of values) {
+    if (Object.hasOwn(drawn, name)) at("cards.generator", `${cards.generator} gives each card a value ${name}, which is also a parameter or derived name`);
+  }
+
+  const scope: Record<string, ExprType | "any"> = { ...drawn, ...Object.fromEntries(values.map((name) => [name, "number"])), face: "symbol" };
+  const symbols = [...wordsOf(entry), ...faces];
+  const unknownNames = entry.generator === undefined ? "error" : "any";
+  const typed = (field: string, source: string) => {
+    const result = parse(source);
+    if (!result.ok) return at(field, result.error.message);
+    try {
+      return typeOf(result.tree, scope, symbols, { unknownNames });
+    } catch (error) {
+      if (!(error instanceof ExprError)) throw error;
+      return at(field, error.message);
+    }
+  };
+  const yesOrNo = (field: string, source: string) => {
+    const type = typed(field, source);
+    if (type === "number" || type === "symbol") at(field, `"${source}" is ${TYPE_WORD[type]}; it must be yes or no`);
+  };
+  // A bare name passes its value as it is (src/practice/multi.ts): a number, the face, or a oneOf word,
+  // whose words must then all be names. Anything else is an expression, a number.
+  const prop = (field: string, source: string) => {
+    const parsed = parse(source);
+    const root = parsed.ok ? parsed.tree.root : undefined;
+    if (root?.type !== "name") {
+      if (typed(field, source) === "boolean") at(field, `"${source}" is yes or no; a prop is a number or a word, so it cannot tell whether the card belongs`);
+      return;
+    }
+    const type = Object.hasOwn(scope, root.name) ? scope[root.name] : undefined;
+    if (type === "boolean") return at(field, `"${source}" is yes or no; a prop is a number or a word, so it cannot tell whether the card belongs`);
+    if (type === undefined && symbols.includes(root.name)) {
+      return at(field, `"${source}" is a bare word; a word prop names the face or a oneOf parameter, never the word itself`);
+    }
+    if (type === undefined && unknownNames === "error") return at(field, `Unknown name "${root.name}" in "${source}"`);
+    const param = entry.params?.[root.name];
+    if (param !== undefined && "oneOf" in param && param.oneOf.some((word) => typeof word === "string" && !ParamName.safeParse(word).success)) {
+      at(field, `${root.name} holds a word that is not a name (letters, digits and _); a word prop never carries free text`);
+    }
+  };
+
+  (cards.constraints ?? []).forEach((source, i) => yesOrNo(`cards.constraints.${i}`, source));
+  for (const [name, face] of Object.entries(cards.faces)) {
+    yesOrNo(`cards.faces.${name}.belongs`, face.belongs);
+    for (const [key, source] of Object.entries(face.props ?? {})) prop(`cards.faces.${name}.props.${key}`, source);
+    for (const [key, lang] of LINE_TEXTS) {
+      const text = face.text[key];
+      if (text === undefined) continue;
+      try {
+        for (const token of tokenizeLine(text, lang)) {
+          if (token.kind !== "placeholder" || Object.hasOwn(scope, token.name) || unknownNames === "any") continue;
+          at(`cards.faces.${name}.text.${key}`, `${token.source} names nothing the card has: not a parameter, derived value or card value`);
+        }
+      } catch (error) {
+        if (!(error instanceof LineError)) throw error; // reported with the other line errors
+      }
+    }
+  }
+  entry.slips.forEach((slip, i) => yesOrNo(`slips.${i}.answer`, slip.answer));
 }
 
 function checkScenario(entry: ScenarioEntry, at: (field: string, message: string) => void): void {
