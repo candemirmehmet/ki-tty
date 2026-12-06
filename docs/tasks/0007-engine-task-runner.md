@@ -19,6 +19,7 @@ part 1.
 - [ ] States: bubble and card shown, working, committed, reaction, why, done. Each transition is a pure function with a unit test.
 - [ ] Working: selecting, deselecting and opaque widget actions (such as a swap) change the working state; `undo` reverts the last action. Undo before "Prüfen" is free and leaves nothing on the path.
 - [ ] "Prüfen" commits: for an answer step the runner calls the checker from the registry of task 0006 by `check.type` with the task's parameters and shows the step's `rightReaction`, the matching expected slip's reaction, or the `gentleReaction`; for a why step it calls `checkWhy` and shows `WhyVerdict.reaction`, the chosen option's own reaction (owner, gate 3 of task 0006). There is no "wrong" state.
+- [ ] A `CheckerError` never reaches the child as a crash: the runner takes the gentle path and records the error in its state, where tests read it (the parent corner may show it later) (owner, gate 3 of task 0006).
 - [ ] `tests/unit/smoke.test.ts` ("resolves Motion for React") and `tests/unit/draw-fresh-process.test.ts` get their own timeout of 30 s, and the full suite passes 5 runs in a row (owner, gate 3 of task 0006).
 - [ ] Every committed attempt is appended to the task's path and is still there after a later attempt (plan criterion).
 - [ ] Hints are released only on request, in order strategy, picture, first step; a fourth request releases nothing. The runner never releases a hint by itself.
