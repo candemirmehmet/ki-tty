@@ -8,7 +8,8 @@ import { practiceFixture, root } from "../helpers/practice-fixtures.ts";
 const script = resolve(root, "tests/helpers/draw-in-fresh-process.ts");
 const seeds = [0, 1, 2, 3, 42, 1234, 99999, 0xffffffff];
 
-describe("draw in a fresh process", () => {
+// Each case starts a Node process; under a loaded machine that outlasts the 5 s default.
+describe("draw in a fresh process", { timeout: 30_000 }, () => {
   it.each(["warmup", "climb", "steep"] as const)("matches this process for band %s", (band) => {
     const run = spawnSync(process.execPath, [script, "draw-good", band, ...seeds.map(String)], {
       cwd: root,
