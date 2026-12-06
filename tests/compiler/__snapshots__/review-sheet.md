@@ -6,7 +6,7 @@ Written by `npm run content` from `review-sheet.yaml`; change the source, not th
 
 ## Summary
 
-- 1 scenario, 1 practice generator, 36 lines.
+- 1 scenario, 1 practice generator, 38 lines.
 - Native check (a native speaker reads these before approval):
   - `fixture.review-scene.steps.0.lines.1`: German and Turkish (the German text holds a Turkish part)
   - `fixture.review-choice.gentleReaction`: German and Turkish
@@ -23,6 +23,8 @@ Level warmup, big idea `fixture.review`, purpose training.
 | `fixture.review-scene.bubble` | curious | Probeblase Rückblick | Deneme gözden geçirme balonu |  |
 | `fixture.review-scene.card` |  | Probekarte Rückblick | Deneme kartı gözden geçirme |  |
 | `fixture.review-scene.channels.0.prompt` |  | Probeauftrag Rückblick | Deneme gözden geçirme görevi |  |
+| `fixture.review-scene.channels.1.materials.0` |  | Probepapier | Deneme kağıdı |  |
+| `fixture.review-scene.channels.1.materials.1` |  | Probestift | Deneme kalemi |  |
 | `fixture.review-scene.channels.1.prompt` |  | Probeauftrag Hände | Deneme eller görevi |  |
 | `fixture.review-scene.hints.0` |  | Probehinweis Strategie | Deneme strateji ipucu |  |
 | `fixture.review-scene.hints.1` |  | Probehinweis Bild | Deneme resim ipucu |  |
@@ -49,7 +51,7 @@ Level warmup, big idea `fixture.review`, purpose training.
 #### Channels
 
 - `channels.0`: screen; safety none; away from the screen: no; materials: none
-- `channels.1`: hands; safety together; away from the screen: **yes**; materials: Probepapier, Probestift; twin seated
+- `channels.1`: hands; safety together; away from the screen: **yes**; materials: `channels.1.materials.0` (Probepapier), `channels.1.materials.1` (Probestift); twin seated
 
 ## Practice generators
 

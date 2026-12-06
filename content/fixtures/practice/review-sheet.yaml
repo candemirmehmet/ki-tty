@@ -21,7 +21,9 @@ entries:
       - channel: hands
         awayFromScreen: true
         safety: together
-        materials: [Probepapier, Probestift]
+        materials:
+          - { de: "Probepapier", tr: "Deneme kağıdı" }
+          - { de: "Probestift", tr: "Deneme kalemi" }
         twin: seated
         prompt: { de: "Probeauftrag Hände", tr: "Deneme eller görevi" }
     hints:

@@ -205,26 +205,20 @@ describe("the review sheet", () => {
 
   // Review of round 1 (blocking): a sample line carries the id of its template line.
   it("fills the entry's own draw-dependent lines in each sample, under the same ids as their templates", () => {
-    const sheet = fixtureSheet([
-      ['line: { de: "Probebehauptung erste grösser", tr: "Deneme iddiası ilk büyük", mood: thinking }',
-        'line: { de: "Probebehauptung {a} grösser", tr: "Deneme iddiası {a:abl} büyük", mood: thinking }'],
-      ['gentleReaction: { de: "Probesanft Summe", tr: "Deneme nazik toplam", nativeCheck: true }',
-        'gentleReaction: { de: "Probesanft {b}", tr: "Deneme nazik {b:loc}", sayDe: "Probesanft {b:word.f}", nativeCheck: true }'],
-    ]);
+    // Since task 0013 (SPOKEN_NUMBER) only the card of a practice entry may hold a placeholder, so the
+    // card is the one draw-dependent line; a spoken line reads as written in the tables above.
+    const sheet = fixtureSheet();
     const entry = fixtureEntry();
     const seed = REVIEW_SAMPLE_SEEDS[1]!;
     const drawn = instantiate(entry, "climb", seed).values;
     const item = section(sheet, `##### climb, seed ${seed}`);
-    expect(cellsOf(rowOf(item, "fixture.review-choice.claim.line"))).toEqual([
-      "`fixture.review-choice.claim.line`",
-      filled("Probebehauptung {a} grösser", "de", drawn),
-      filled("Deneme iddiası {a:abl} büyük", "tr", drawn),
+    expect(cellsOf(rowOf(item, "fixture.review-choice.card"))).toEqual([
+      "`fixture.review-choice.card`",
+      filled("Probekarte {a} und {b}", "de", drawn),
+      filled("Deneme kartı {a:acc} ve {b:dat}", "tr", drawn),
     ]);
-    expect(cellsOf(rowOf(item, "fixture.review-choice.gentleReaction"))).toEqual([
-      "`fixture.review-choice.gentleReaction`",
-      `${filled("Probesanft {b}", "de", drawn)}<br>*spoken:* ${filled("Probesanft {b:word.f}", "de", drawn)}`,
-      filled("Deneme nazik {b:loc}", "tr", drawn),
-    ]);
+    expect(item).not.toContain("`fixture.review-choice.claim.line`");
+    expect(item).not.toContain("`fixture.review-choice.gentleReaction`");
     // Every line id in the sheet is one the language files know.
     expect(sheet).not.toMatch(/fixture\.review-choice\.steps\./);
   });
@@ -257,14 +251,27 @@ describe("the review sheet", () => {
     const sheet = fixtureSheet();
     const scene = section(section(sheet, "### `fixture.review-scene`"), "#### Channels");
     expect(scene).toContain("- `channels.0`: screen; safety none; away from the screen: no; materials: none\n");
-    expect(scene).toContain("- `channels.1`: hands; safety together; away from the screen: **yes**; materials: Probepapier, Probestift; twin seated\n");
+    expect(scene).toContain("- `channels.1`: hands; safety together; away from the screen: **yes**; materials: `channels.1.materials.0` (Probepapier), `channels.1.materials.1` (Probestift); twin seated\n");
     expect(section(section(sheet, "### `fixture.review-choice`"), "#### Channels")).toContain("- `channels.0`: screen; safety none");
+  });
+
+  it("shows a material as a Line in the line table, with its id and both languages", () => {
+    const sheet = fixtureSheet();
+    const lines = section(sheet, "### `fixture.review-scene`");
+    expect(cellsOf(rowOf(lines, "fixture.review-scene.channels.1.materials.0"))).toEqual([
+      "`fixture.review-scene.channels.1.materials.0`",
+      "",
+      "Probepapier",
+      "Deneme kağıdı",
+      "",
+    ]);
+    expect(cellsOf(rowOf(lines, "fixture.review-scene.channels.1.materials.1")).slice(2, 4)).toEqual(["Probestift", "Deneme kalemi"]);
   });
 
   it("starts with a summary: counts, the native-check lines with their languages, and the compiler warnings", () => {
     const sheet = fixtureSheet();
     const top = section(sheet, "## Summary");
-    expect(top).toContain("- 1 scenario, 1 practice generator, 36 lines.\n");
+    expect(top).toContain("- 1 scenario, 1 practice generator, 38 lines.\n");
     expect(top).toContain("  - `fixture.review-scene.steps.0.lines.1`: German and Turkish (the German text holds a Turkish part)\n");
     expect(top).toContain("  - `fixture.review-choice.gentleReaction`: German and Turkish\n");
     expect(top).toContain("- Compiler warnings: none.\n");
