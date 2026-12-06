@@ -45,3 +45,4 @@ rows marked "applied" were added to the instructions when Light Scrum was introd
 | npm's own cache had files the user could not write | On EACCES from the npm cache, pass `--cache` with a temporary directory; never sudo | `CLAUDE.md` | applied |
 | A tester's write was refused; an agent rephrased refused commands | A refused command or write is reported, never retried in another form or handed to another agent | `CLAUDE.md` | applied |
 | Task 0003: a tester probe ran `tsc` with a config that emits and wrote six `.js` files into `src/` | Probe configs set `noEmit` and live outside the repo; testers write nothing in the repo outside `tests/` and the task Log | `ki-tty-tester.md` | proposed |
+| The main session restored an older `.gitignore`, then deleted every untracked file under `tools/voice`, removing the Chatterbox Python environment (rebuilt) | Delete only paths named explicitly, never a generated file list | `CLAUDE.md` | proposed |

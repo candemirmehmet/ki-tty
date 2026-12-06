@@ -21,6 +21,8 @@ scenario, and keep the next item's numbers different from the last few. Rough cu
 - [ ] Recent draws: a store keeps the parameter values of the last N items per generator (N a named constant), with a memory and a localStorage implementation behind one interface. `nextItem(entry, band, seedSource, store)` skips seeds whose values equal any of the last N. It stores no counts and nothing of it reaches the UI view.
 - [ ] With a fixed seed source, ten items in a row from a fixture generator never repeat the previous item's numbers (pure-level test; the component test is in task 0020).
 - [ ] Two fixture generators in `content/fixtures/practice/`: one written in YAML only, and one that uses a named generator, `src/practice/generators/fixture-pairs.ts`, added to the registry with one line.
+- [ ] `draw` of task 0004 gains a hook for an extra rejection test, so slip collisions count toward the same cap and appear in its rejection list (owner, gate 3 of task 0004).
+- [ ] A named generator output called `__proto__`, `constructor` or `prototype` is a `generator-output` error, and `params` is built so no output name can change its prototype; tests pin a constraint that rejected nothing listed with 0, and the band in the `derived-not-whole` message (owner, gate 3 of task 0004).
 - [ ] Three items of each fixture generator play through the runner of task 0007 to `done`, reaching the right, a slip and the gentle reaction; the runner receives an item through the same function as a scenario.
 
 ## Spec and ADR references

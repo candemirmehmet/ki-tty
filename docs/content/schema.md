@@ -120,6 +120,13 @@ no code.
 
 - **Parameters:** a whole number in a band's range, a choice from a list, or a pick from a **named
   verified set** (`content/sets/`, with the verifier that produced it; the compiler re-runs it).
+- **Verified sets** are JSON files, `content/sets/<name>.json` holding `{ verifier, entries }`; the
+  set's name is its file name. A set holds **one kind**: all whole numbers, or all non-empty lists
+  of whole numbers. No words. Lists are part of the draw but not visible to expressions.
+- **Derived values** see the parameters only and must be a **whole number or yes/no**; a fraction
+  is an error naming the entry, band, seed and value (write `whole(...)` or a constraint instead).
+- **Seeds** are whole numbers from 0 to 2^32 - 1 (Mulberry32, `src/practice/random.ts`). A draw
+  that meets no constraint in 10,000 attempts is an error listing every constraint's rejections.
 - **Constraints and derived values** are expressions over the parameters (`+ - * / %`,
   comparisons, `and`, `or`, `not`, `whole`, `carry`, `abs`, `min`, `max`), read by a small
   evaluator. No `eval`, no functions in data.
