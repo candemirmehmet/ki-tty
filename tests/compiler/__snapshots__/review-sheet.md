@@ -30,7 +30,7 @@ Level warmup, big idea `fixture.review`, purpose training.
 | `fixture.review-scene.steps.0.lines.1` |  | Probeszene mit {tr:elma} gemischt | Deneme karışık sahne | **native check** |
 | `fixture.review-scene.steps.0.lines.2` |  | Probebehauptung Katze | Deneme kedi iddiası | claim, audio: parent |
 | `fixture.review-scene.steps.1.options.0.text` |  | Probeoption stimmt | Deneme seçenek doğru |  |
-| `fixture.review-scene.steps.1.options.1.text` |  | Probeoption stimmt nicht | Deneme seçenek yanlış |  |
+| `fixture.review-scene.steps.1.options.1.text` |  | Probeoption stimmt nicht | Deneme seçenek tutmuyor |  |
 | `fixture.review-scene.steps.1.expectedSlips.0.reaction` |  | Probereaktion zugestimmt | Deneme katılma tepkisi |  |
 | `fixture.review-scene.steps.1.rightReaction` | proud | Proberichtig Rückblick | Deneme doğru gözden geçirme |  |
 | `fixture.review-scene.steps.1.gentleReaction` |  | Probesanft Rückblick | Deneme nazik gözden geçirme |  |

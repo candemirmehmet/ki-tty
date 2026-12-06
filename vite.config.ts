@@ -55,6 +55,14 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "checks",
+          environment: "node",
+          include: ["tests/checks/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "component",
           environment: "jsdom",
           include: ["tests/component/**/*.test.tsx"],

@@ -41,6 +41,8 @@ export const Line = z.strictObject({
   audio: z.enum(["tts", "parent"]).optional(),
   // Replaces the "[CHECK]" mark of the drafts (decision D7); the text itself never carries it.
   nativeCheck: z.boolean().optional(),
+  // A line of a language task about a relative's word itself; CAST lets it name it (schema.md 6.1).
+  aboutWord: z.boolean().optional(),
 });
 export type Line = z.infer<typeof Line>;
 
@@ -400,6 +402,9 @@ export const SetFile = z.strictObject({
   entries: z.union([z.array(wholeNumber).min(1), z.array(setList).min(1)]),
 });
 export type SetFile = z.infer<typeof SetFile>;
+
+// content/friends.json: the owner's list of real friends' names, which CAST allows (schema.md 6.1).
+export const FriendsFile = z.strictObject({ friends: z.array(z.string().trim().min(1)) });
 
 // ---------------------------------------------------------------------------------------------
 // Module: one source file (decision D7: a release build leaves out draft modules).

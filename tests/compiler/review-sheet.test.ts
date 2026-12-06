@@ -242,7 +242,7 @@ describe("the review sheet", () => {
     expect(section(section(good, "### `fixture-good.swap`"), "#### Answer key")).toContain("right: `plus` (Probeoption plus)");
     const num = section(
       fixtureSheet([["check: { type: CHOICE, correct: disagree }\n        expectedSlips:\n          - answer: agree\n            reaction: { de: \"Probereaktion zugestimmt\", tr: \"Deneme katılma tepkisi\" }\n", "check: { type: NUM, exact: 7 }\n"],
-        ["        options:\n          - { id: agree, text: { de: \"Probeoption stimmt\", tr: \"Deneme seçenek doğru\" } }\n          - { id: disagree, text: { de: \"Probeoption stimmt nicht\", tr: \"Deneme seçenek yanlış\" } }\n", ""]]),
+        ["        options:\n          - { id: agree, text: { de: \"Probeoption stimmt\", tr: \"Deneme seçenek doğru\" } }\n          - { id: disagree, text: { de: \"Probeoption stimmt nicht\", tr: \"Deneme seçenek tutmuyor\" } }\n", ""]]),
       "#### Answer key",
     );
     expect(num).toContain('right: NUM `{"exact":7}`');
