@@ -7,7 +7,8 @@ import react from "@vitejs/plugin-react";
 import { build } from "vite";
 import type { Plugin } from "vite";
 import { describe, expect, it } from "vitest";
-import { CONTENT_DIR_ENV, contentFilesOf, newestContentFolder, newFolderName, nextContentFolder } from "../../tools/content/folders.ts";
+import { runContent } from "../../tools/content/cli.ts";
+import { contentFilesOf, newestContentFolder, newFolderName, nextContentFolder } from "../../tools/content/folders.ts";
 import { buildSite } from "../../tools/content/site.ts";
 import { contentData } from "../../tools/content/vite-plugin.ts";
 import { compile, filesIn, fixtures, readJson, root, srcWith, tempDir } from "./helpers.ts";
@@ -177,15 +178,24 @@ describe("the Vite plugin in a build", () => {
 
   it("fails every build when no folder is given; it never looks for one", async () => {
     contentRoot([T1, true]);
-    const saved = process.env[CONTENT_DIR_ENV];
-    delete process.env[CONTENT_DIR_ENV];
-    try {
-      for (const mode of ["production", "release"]) {
-        await expect(viteBuild(undefined, mode)).rejects.toThrow(/npm run build/);
-      }
-    } finally {
-      if (saved !== undefined) process.env[CONTENT_DIR_ENV] = saved;
+    for (const mode of ["production", "release"]) {
+      await expect(viteBuild(undefined, mode)).rejects.toThrow(/npm run build/);
     }
+  });
+
+  // Task 0008 gate 3: a bare `vite build --mode release` with a hand-set KI_TTY_CONTENT_DIR cannot
+  // ship a folder that npm run build:release did not just compile. The variable is no longer read.
+  it("a bare vite build fails in both modes, even with KI_TTY_CONTENT_DIR on a complete release folder", async () => {
+    const dir = contentRoot([T1, true]);
+    await withContentEnv(join(dir, T1), async () => {
+      for (const mode of ["release", "production"]) {
+        const outDir = join(tempDir(), "dist");
+        await expect(
+          build({ root, configFile: join(root, "vite.config.ts"), mode, logLevel: "silent", build: { outDir, emptyOutDir: true } }),
+        ).rejects.toThrow(/a build needs the folder its own compile made/);
+        expect(existsSync(join(outDir, "data"))).toBe(false);
+      }
+    });
   });
 
   it("fails on a damaged given folder", async () => {
@@ -212,7 +222,41 @@ describe("npm run build and build:release (buildSite)", () => {
     expect(filesIn(contentDir)).toEqual(["2026-12-06T10-00-00-000Z"]);
     expect(filesIn(join(outDir, "data"))).toEqual(filesIn(join(contentDir, "2026-12-06T10-00-00-000Z")));
     expect(filesIn(join(outDir, "data")).some((f) => f.startsWith("fixture-good."))).toBe(false);
-    expect(process.env[CONTENT_DIR_ENV]).toBeUndefined();
+  });
+
+  it("leave KI_TTY_CONTENT_DIR as it was, preset or unset, after a compile failure, a Vite failure and a success", async () => {
+    const decoy = contentRoot([T1, true]);
+    for (const preset of [undefined, join(decoy, T1)]) {
+      await withContentEnv(preset, async () => {
+        const contentDir = join(tempDir(), "content");
+        const outDir = join(tempDir(), "dist");
+        const success = await buildSite({ src: good, contentRoot: contentDir, release: true, outDir });
+        expect(success.ok).toBe(true);
+        expect(process.env[ENV]).toBe(preset);
+        // Its own compile, never the preset folder.
+        if (success.ok) expect(filesIn(join(outDir, "data"))).toEqual(filesIn(success.content));
+        expect(success.ok && success.content.startsWith(contentDir)).toBe(true);
+
+        const compileFailure = await buildSite({ src: join(fixtures, "bad"), contentRoot: join(tempDir(), "content"), release: false });
+        expect(compileFailure.ok).toBe(false);
+        expect(process.env[ENV]).toBe(preset);
+
+        // An output folder below a file cannot be created, so Vite fails after the compile succeeded.
+        const file = join(tempDir(), "a-file");
+        writeFileSync(file, "");
+        const viteFailure = await buildSite({ src: good, contentRoot: join(tempDir(), "content"), release: false, outDir: join(file, "dist") });
+        expect(viteFailure.ok).toBe(false);
+        expect(process.env[ENV]).toBe(preset);
+      });
+    }
+  }, 60_000);
+
+  it("a failed compile leaves no new empty content folder behind", () => {
+    const contentDir = join(tempDir(), "content");
+    expect(runContent({ src: join(fixtures, "bad"), contentRoot: contentDir, release: false }).ok).toBe(false);
+    expect(existsSync(contentDir)).toBe(false);
+    expect(runContent({ src: good, contentRoot: contentDir, release: false }).ok).toBe(true);
+    expect(filesIn(contentDir)).toHaveLength(1);
   });
 
   it("the reviewer's probe: a hand-made 2099 release folder is never shipped", async () => {
@@ -263,7 +307,34 @@ describe("the Vite plugin in the dev server", () => {
     handler!({ url: "/src/main.tsx" }, new FakeResponse(), () => (passed = true));
     expect(passed).toBe(true);
   });
+
+  it("answers a malformed /data/ URL with 404, not an error", () => {
+    const dir = contentRoot([T1, false]);
+    let handler: ((req: { url?: string }, res: FakeResponse, next: () => void) => void) | undefined;
+    const plugin = contentData({ root: dir }) as Plugin & { configureServer: (server: unknown) => void };
+    plugin.configureServer({ middlewares: { use: (fn: typeof handler) => (handler = fn) } });
+    for (const url of ["/data/%", "/data/%E0%A4%A", "/data/..%2Fmodules.json"]) {
+      const res = new FakeResponse();
+      expect(() => handler!({ url }, res, () => expect.unreachable())).not.toThrow();
+      expect(res.statusCode, url).toBe(404);
+    }
+  });
 });
+
+const ENV = "KI_TTY_CONTENT_DIR";
+
+/** Runs `fn` with KI_TTY_CONTENT_DIR set to `value` (or unset), then restores what was there. */
+async function withContentEnv(value: string | undefined, fn: () => Promise<void>): Promise<void> {
+  const saved = process.env[ENV];
+  if (value === undefined) delete process.env[ENV];
+  else process.env[ENV] = value;
+  try {
+    await fn();
+  } finally {
+    if (saved === undefined) delete process.env[ENV];
+    else process.env[ENV] = saved;
+  }
+}
 
 class FakeResponse {
   statusCode = 200;

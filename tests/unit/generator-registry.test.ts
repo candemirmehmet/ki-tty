@@ -8,9 +8,9 @@ import { describe, expect, it } from "vitest";
 import { createRandom, draw, generators, PracticeError } from "../../src/practice/index.ts";
 import type { BandRanges, NamedGenerator, RandomSource } from "../../src/practice/index.ts";
 import type { PracticeEntry } from "../../src/schemas/story.ts";
-import { practiceFixture, root, toyPair } from "../helpers/practice-fixtures.ts";
+import { drawFixture, root, toyPair } from "../helpers/practice-fixtures.ts";
 
-const base = practiceFixture("draw-good");
+const base = drawFixture("draw-good");
 const { params: _params, ...withoutParams } = base;
 const generated: PracticeEntry = {
   ...withoutParams,
@@ -123,6 +123,13 @@ describe("named generators", () => {
     expect(error.kind).toBe("generator-output");
     expect(error.message).toContain("toy-pair");
     expect(error.message).toContain(name);
+  });
+
+  it("refuses a generator output named like a derived value (task 0010)", () => {
+    const entry: PracticeEntry = { ...generated, derive: { b: "a + 1" } };
+    const error = errorOf(() => draw(entry, "warmup", 1, { generators: testGenerators }));
+    expect(error.kind).toBe("generator-output");
+    expect(error.message).toContain("returns b, which the entry also defines");
   });
 
   it("builds params as a plain object whose prototype no output can change", () => {

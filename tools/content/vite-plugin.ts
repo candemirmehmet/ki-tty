@@ -1,10 +1,11 @@
 // Gives the app the compiled content as /data/<file> (folders.ts has the folder rules).
-// A build uses only the folder it is given (option or CONTENT_DIR_ENV) and fails without one; it
-// never looks for a folder. The dev server serves the newest folder under build/content/.
+// A build uses only the `folder` option, which tools/content/site.ts sets to the folder its own
+// compile made, and fails without one; it never looks for a folder and reads no environment
+// variable. The dev server serves the newest folder under build/content/.
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Plugin } from "vite";
-import { CONTENT_DIR_ENV, CONTENT_ROOT, contentFilesOf, newestContentFolder } from "./folders.ts";
+import { CONTENT_ROOT, contentFilesOf, newestContentFolder } from "./folders.ts";
 
 const URL_PREFIX = "/data/";
 
@@ -28,7 +29,7 @@ export function contentData(options: { root?: string; folder?: string } = {}): P
       if (publicDir && existsSync(join(publicDir, "data"))) {
         throw new Error(`${join(publicDir, "data")} would be copied beside the compiled content; remove it`);
       }
-      const given = options.folder ?? process.env[CONTENT_DIR_ENV];
+      const given = options.folder;
       if (given === undefined || given === "") {
         throw new Error("a build needs the folder its own compile made; run npm run build or npm run build:release");
       }
@@ -46,8 +47,9 @@ export function contentData(options: { root?: string; folder?: string } = {}): P
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? "").split("?")[0] ?? "";
         if (!url.startsWith(URL_PREFIX)) return next();
-        const name = decodeURIComponent(url.slice(URL_PREFIX.length));
         try {
+          // Inside the try: a malformed escape (/data/%) is a 404 like any other unknown name.
+          const name = decodeURIComponent(url.slice(URL_PREFIX.length));
           const folder = newestContentFolder(root);
           if (!contentFilesOf(folder, { release: false }).includes(name)) throw new Error(`${name} is not compiled`);
           res.setHeader("Content-Type", "application/json; charset=utf-8");

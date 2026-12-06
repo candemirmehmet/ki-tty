@@ -4,7 +4,8 @@ import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatDiagnostic } from "../../tools/content/compiler.ts";
-import { readYaml } from "../../tools/content/yaml.ts";
+import { Module } from "../../src/schemas/story.ts";
+import { readYaml, readYamlFile } from "../../tools/content/yaml.ts";
 import { compile, fixtures, readJson, root, runCli, srcWith, tempDir } from "./helpers.ts";
 import type { LanguageFile } from "./helpers.ts";
 
@@ -130,7 +131,8 @@ describe("expressions", () => {
   });
 });
 
-describe("npm run content", () => {
+// Each case starts Node processes; under a loaded machine that outlasts the 5 s default.
+describe("npm run content", { timeout: 30_000 }, () => {
   it("exits 0 with no source files and with the good fixtures, non-zero with the bad ones", () => {
     const empty = srcWith();
     expect(runCli("--src", empty, "--out", join(tempDir(), "out")).status).toBe(0);
@@ -155,6 +157,20 @@ describe("module fixtures of task 0004", () => {
     const sets = readdirSync(join(root, "content/fixtures/sets"));
     expect(sets.length).toBeGreaterThan(0);
     expect(sets.filter((f) => !f.endsWith(".json"))).toEqual([]);
-    expect(existsSync(join(root, "content/fixtures/practice/draw-good.yaml"))).toBe(true);
+    expect(existsSync(join(root, "content/fixtures/draw/draw-good.yaml"))).toBe(true);
   });
+
+  it("draw-only fixtures sit in content/fixtures/draw/ with module ids equal to their file names (task 0010)", () => {
+    const draw = readdirSync(join(root, "content/fixtures/draw")).sort();
+    expect(draw).toEqual(["draw-fraction.yaml", "draw-good.yaml", "draw-unmeetable.yaml"]);
+    for (const file of draw) {
+      expect(Module.parse(readYamlFile(join(root, "content/fixtures/draw", file))).id).toBe(file.replace(/\.yaml$/, ""));
+    }
+  });
+
+  it("content/fixtures/practice/ holds only playable entries and compiles (task 0010)", () => {
+    const result = runCli("--src", "content/fixtures/practice", "--out", join(tempDir(), "out"));
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+  }, 30_000);
 });

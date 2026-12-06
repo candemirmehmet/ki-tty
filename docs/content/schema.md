@@ -149,9 +149,70 @@ no code.
   100 table by a native speaker.
 - **Spoken lines** of a practice generator (bubble, reactions, hints) contain no number
   placeholders (ADR-0022); numbers sit on the card and in pictures.
-- **Test draws:** the compiler draws at least 1,000 items per generator and band with fixed seeds
-  and runs every check of section 6 on each. A generator that cannot meet its constraints, or can
-  produce a bad line, fails the build and names the seed.
+- **Names** (one rule in the schema and at draw time): a parameter, derived value or generator
+  output is letters, digits and `_`, not starting with a digit, and never `de`, `tr`, `__proto__`,
+  `constructor` or `prototype`. A derived value may not take a parameter's name (it would replace
+  the drawn number on the card), and a generator output may not repeat a parameter or derived value
+  of its entry.
+- **Test draws:** the compiler turns every practice entry into items for each of the 1,000 fixed
+  seeds of `TEST_DRAW_SEEDS` (`tools/content/test-draws.ts`) in every band, fills every line of each
+  item (card, bubble, claim, reactions, hints, why step) in German and Turkish, shown and spoken, and
+  runs every check of section 6 on it. A failing check is reported once per entry, band, check and
+  field, naming the file, entry, band, first failing seed and check code, with the count of further
+  seeds. An item that cannot be built (rejection cap, a card that is not a whole number 0 or above,
+  an unknown placeholder in any line) stops its band with an error naming the seed. A band that
+  gives fewer than `RECENT_DRAWS + 1` different draws over the seeds is a warning (`NARROW_BAND`):
+  the device could not avoid repeats. Items are drawn only from a module without errors.
+- **Verified sets in the build:** a `set` parameter names a file in the `sets` folder beside the
+  source folder (`content/sets/` for `content/src/`); the name is a plain file name without `.json`.
+  The compiler loads it and re-runs its verifier; a wrong entry is an error naming the set, the entry
+  and its index, and the practice entry.
+- **`--show`:** `npm run content -- --show <generator> --band <band> --seed <n>` compiles with every
+  check and test draw, writes nothing, and prints that item in German and Turkish: the draw, the
+  answer, the slips, the cards in their order and every line. `<generator>` is a practice entry id,
+  or the name of a named generator that exactly one entry uses. The same arguments always print the
+  same text.
+
+**Practice items** (tasks 0009 and 0010).
+
+`instantiate(entry, band, seed)` (`src/practice/instantiate.ts`) turns a practice entry into a Task
+the runner plays like a scenario, plus the drawn values that fill its card. Keys of a practice entry
+beyond the draw:
+
+| Key | Required for an item | Meaning |
+|---|---|---|
+| `purpose`, `production`, `metaMoment`, `channels` | yes | As on a Task |
+| `tool` | no | As on a Task |
+| `step` | yes | The answer step's kind (`do`, `compare`, ...) |
+| `answer` | yes | Expression: the right card's number |
+| `bubble`, `rightReaction`, `gentleReaction` | yes | Spoken lines, no number placeholders |
+| `distractors` | no | Expressions: further cards that are neither the answer nor a slip |
+| `claim` | no | `{ line, holds }`: KI-tty's claim, spoken before the answer step; `holds` is a yes/no expression |
+| `why` | no | `{ widget, props, prompt, options, rightReaction, gentleReaction }`; an option's `correct` is yes, no or a yes/no expression |
+
+The schema leaves these optional so the draw-only fixtures of task 0004 (`content/fixtures/draw/`)
+stay valid; `instantiate` refuses an entry without one (`incomplete-entry`), and the compiler
+requires every one of them of every entry it compiles, so no `incomplete-entry` can reach a build.
+Only the `CHOICE` checker has an item shape so far (MULTI follows in task 0022); another is
+`unsupported-checker`.
+
+**CHOICE item shape.** Number cards for the answer, each slip and each distractor, in an order
+shuffled by the seed, with ids `card-1`, `card-2`, ... that do not tell which is right.
+`check.correct` and each `expectedSlips[].answer` point at those ids. A claim becomes a scene step
+before the answer step, its line marked `claim: true`, and the answer step's `kittyWrong` is the
+opposite of `holds`. A why step takes each reason's `correct` from the draw.
+
+**Extra rejections.** Besides a slip equal to the answer or another slip, a draw is rejected when a
+distractor equals the answer, a slip or another distractor, and when not exactly one why reason is
+right. Each counts toward the cap of 10,000 attempts under its own name in the error.
+
+**Error kinds** added for items: `incomplete-entry`, `unsupported-checker`, `card-value` (a card
+that is not a whole number 0 or above, naming entry, band and seed), `item-shape` (the item fails
+the Task schema) and `name` (the naming rule above, at draw time).
+
+**Recent draws.** The device keeps the parameter values of the last `RECENT_DRAWS` (3) items per
+generator and tries at most `MAX_SEED_TRIES` (50) seeds for an item that repeats none of them, then
+takes a repeat rather than loop (`src/practice/recent.ts`).
 
 ### 4.1 Expression language
 
@@ -170,6 +231,12 @@ What constraints and derived values may say (`src/engine/expr/`, task 0003):
   lists only words is a symbol, and a list mixing both is an error. Values from a verified set are
   numbers. Names a named generator outputs are accepted as they are; `derive` names are checked like
   parameters.
+- **What each expression sees** (task 0009): constraints and `derive` see the parameters only.
+  `answer`, slip answers, `distractors`, `claim.holds` and a why option's `correct` see the
+  parameters and the derived values. A yes/no derived value reads as a truth value there
+  (`holds: keeps`, `correct: not keeps`). The compiler requires `answer`, the slips of a CHOICE
+  entry and `distractors` to be numbers, and `claim.holds` and a why option's `correct` to be yes or
+  no.
 - **Functions**, each with a fixed number of arguments: `whole(x)`, `carry(a, b)` (true when adding
   a and b carries in any column), `abs(x)`, `min(x, y)`, `max(x, y)`.
 - **Symbols** can only be compared (`op == plus`); an expression whose result is a bare symbol is

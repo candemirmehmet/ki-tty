@@ -10,9 +10,18 @@ import type { NamedGenerator, Verifier } from "../../src/practice/index.ts";
 
 export const root = resolve(import.meta.dirname, "../..");
 
-/** The one practice entry of a fixture module in content/fixtures/practice/, read like content/src/. */
+/** The one practice entry of a playable fixture module in content/fixtures/practice/, read like content/src/. */
 export function practiceFixture(name: string): PracticeEntry {
-  const module = Module.parse(readYamlFile(resolve(root, "content/fixtures/practice", `${name}.yaml`)));
+  return entryOf("content/fixtures/practice", name);
+}
+
+/** The one practice entry of a draw-only fixture module in content/fixtures/draw/ (task 0004). */
+export function drawFixture(name: string): PracticeEntry {
+  return entryOf("content/fixtures/draw", name);
+}
+
+function entryOf(folder: string, name: string): PracticeEntry {
+  const module = Module.parse(readYamlFile(resolve(root, folder, `${name}.yaml`)));
   const [entry] = module.entries;
   if (entry?.kind !== "practice") throw new Error(`fixture ${name} has no practice entry`);
   return entry;

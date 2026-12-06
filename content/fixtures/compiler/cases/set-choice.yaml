@@ -1,0 +1,37 @@
+# Compiler fixture (task 0010): a practice entry that picks from the verified set toy-good, looked up
+# in the sets folder beside the source folder. Its card shows the picked list. Test text only.
+id: set-choice
+review: draft
+entries:
+  - kind: practice
+    id: set-choice.gen
+    bigIdea: fixture.add
+    purpose: training
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    step: do
+    widget: select-cards
+    checker: CHOICE
+    params:
+      pair: { set: toy-good }
+      a: { int: band.a }
+    bands:
+      warmup: { a: [2, 9] }
+    constraints: []
+    derive:
+      next: a + 1
+    answer: next
+    distractors: [a]
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    card: { de: "Probekarte {pair} und {a}", tr: "Deneme kartı {pair} ve {a}" }
+    slips: []
+    rightReaction: { de: "Proberichtig", tr: "Deneme doğru" }
+    gentleReaction: { de: "Probesanft", tr: "Deneme nazik" }
+    hints:
+      - { de: "Probehinweis eins", tr: "Deneme ipucu bir" }
+      - { de: "Probehinweis zwei", tr: "Deneme ipucu iki" }

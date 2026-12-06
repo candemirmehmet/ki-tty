@@ -3,11 +3,11 @@
 import { describe, expect, it } from "vitest";
 import { draw, loadSet, MAX_DRAW_ATTEMPTS, PracticeError } from "../../src/practice/index.ts";
 import type { PracticeEntry } from "../../src/schemas/story.ts";
-import { practiceFixture, setFixture, toySumIsTen } from "../helpers/practice-fixtures.ts";
+import { drawFixture, setFixture, toySumIsTen } from "../helpers/practice-fixtures.ts";
 
-const good = practiceFixture("draw-good");
-const unmeetable = practiceFixture("draw-unmeetable");
-const fraction = practiceFixture("draw-fraction");
+const good = drawFixture("draw-good");
+const unmeetable = drawFixture("draw-unmeetable");
+const fraction = drawFixture("draw-fraction");
 
 function errorOf(run: () => unknown): PracticeError {
   try {
@@ -199,6 +199,25 @@ describe("derived values", () => {
   it("accepts whole numbers and yes/no values", () => {
     const entry: PracticeEntry = { ...fraction, derive: { half: "a * b / 2", odd: "a % 2 == 1" } };
     expect(draw(entry, "warmup", 17).derived).toEqual({ half: 5, odd: true });
+  });
+});
+
+describe("names (task 0010: one rule with the schema)", () => {
+  it("refuses a derived value named like a parameter, naming the entry and the name", () => {
+    const entry: PracticeEntry = { ...fraction, derive: { a: "b + 1" } };
+    const error = errorOf(() => draw(entry, "warmup", 1));
+    expect(error.kind).toBe("name");
+    expect(error.message).toContain("fixture.draw-fraction");
+    expect(error.message).toContain("derived value a");
+  });
+
+  it.each(["__proto__", "constructor", "prototype"])("refuses %s as a parameter or derived value name", (name) => {
+    const params = { ...fraction.params };
+    Object.defineProperty(params, name, { value: { int: "band.a" }, enumerable: true });
+    expect(errorOf(() => draw({ ...fraction, params }, "warmup", 1)).kind).toBe("name");
+    const derive: Record<string, string> = {};
+    Object.defineProperty(derive, name, { value: "a + b", enumerable: true });
+    expect(errorOf(() => draw({ ...fraction, derive }, "warmup", 1)).kind).toBe("name");
   });
 });
 

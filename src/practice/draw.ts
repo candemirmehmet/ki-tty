@@ -50,14 +50,12 @@ export interface Draw {
 
 const BAND_PREFIX = "band.";
 
-// Names that would reach Object.prototype through an ordinary object, and are never a parameter.
-const UNSAFE_NAMES: readonly string[] = ["__proto__", "constructor", "prototype"];
-
 export function draw(entry: PracticeEntry, band: Level, seed: number, context: DrawContext = {}): Draw {
   const ranges = entry.bands[band];
   if (ranges === undefined) {
     throw new PracticeError("missing-band", `${entry.id} has no band ${band}`, { entryId: entry.id, band });
   }
+  checkNames(entry, band);
   const random = createRandom(seed);
   const generator = entry.generator === undefined ? undefined : namedGenerator(entry, context.generators);
   const symbols = symbolsOf(entry);
@@ -93,6 +91,21 @@ export function draw(entry: PracticeEntry, band: Level, seed: number, context: D
       counts.map((c) => `"${c.constraint}" ${c.count}`).join(", "),
     { entryId: entry.id, band, constraint, rejections: counts },
   );
+}
+
+// The schema's naming rule again, for an entry that reaches draw without passing the schema.
+function checkNames(entry: PracticeEntry, band: Level): void {
+  const params = Object.keys(entry.params ?? {});
+  const derived = Object.keys(entry.derive);
+  for (const name of [...params, ...derived]) {
+    if (!ParamName.safeParse(name).success) {
+      throw new PracticeError("name", `${entry.id}: ${JSON.stringify(name)} is not a parameter or derived value name`, { entryId: entry.id, band });
+    }
+  }
+  const twice = derived.find((name) => params.includes(name));
+  if (twice !== undefined) {
+    throw new PracticeError("name", `${entry.id}: the derived value ${twice} has the name of a parameter`, { entryId: entry.id, band });
+  }
 }
 
 // A derived value is a whole number or yes/no; a fraction such as 5 / 2 fails the compiler's test draws.
@@ -176,7 +189,7 @@ function drawParams(
   if (generator !== undefined) {
     const output = generator(random, ranges);
     for (const [name, value] of Object.entries(output)) {
-      if (!ParamName.safeParse(name).success || UNSAFE_NAMES.includes(name)) {
+      if (!ParamName.safeParse(name).success) {
         throw new PracticeError(
           "generator-output",
           `${entry.id}: the generator ${entry.generator} returns the parameter name ${JSON.stringify(name)}; ` +
@@ -184,7 +197,7 @@ function drawParams(
           { entryId: entry.id, band },
         );
       }
-      if (Object.hasOwn(entry.params ?? {}, name)) {
+      if (Object.hasOwn(entry.params ?? {}, name) || Object.hasOwn(entry.derive, name)) {
         throw new PracticeError(
           "generator-output",
           `${entry.id}: the generator ${entry.generator} returns ${name}, which the entry also defines`,

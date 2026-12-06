@@ -1,5 +1,6 @@
 # Compiler fixture (task 0008): an approved module with a scene-only opener, an answer task with a
-# why step, and a practice generator. Test text only, never shown to her.
+# why step, and a complete CHOICE practice generator (task 0010: every compiled entry makes items).
+# Test text only, never shown to her.
 id: fixture-good
 review: approved
 entries:
@@ -68,8 +69,17 @@ entries:
   - kind: practice
     id: fixture-good.pairs
     bigIdea: fixture.swap
-    widget: swap-cards
-    checker: MULTI
+    purpose: training
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Übung", tr: "Deneme alıştırma görevi" }
+    step: do
+    widget: select-cards
+    checker: CHOICE
     params:
       op: { oneOf: [plus, times] }
       a: { int: band.a }
@@ -82,7 +92,11 @@ entries:
     derive:
       keeps: op == plus or op == times
       sum: a + b
+    answer: sum
+    bubble: { de: "Probeblase Übung", tr: "Deneme alıştırma balonu" }
     card: { de: "Probekarte {a} und {b}", tr: "Deneme kartı {a:acc} ve {b:dat}" }
+    rightReaction: { de: "Proberichtig Übung", tr: "Deneme doğru alıştırma" }
+    gentleReaction: { de: "Probesanft Übung", tr: "Deneme nazik alıştırma" }
     slips:
       - answer: sum + 1
         reaction: { de: "Probeausrutscher eins", tr: "Deneme kayma bir" }

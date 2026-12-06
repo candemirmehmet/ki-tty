@@ -1,7 +1,8 @@
-// The one list of content checks (schema.md section 6). Each runs over one module's tasks and lines;
-// an error stops the build, a warning is printed for the reviewer. Checks 1 to 13 arrive with tasks
+// The one list of content checks (schema.md section 6). Each runs over one module's tasks and lines,
+// and again over every test-drawn practice item (tools/content/test-draws.ts); an error stops the
+// build, a warning is printed for the reviewer. Checks 1 to 13 arrive with tasks
 // 0012 and 0013; tests register their own stubs through compileContent's `checks` option.
-import type { Line, Module, PracticeEntry, Task } from "../../src/schemas/story.ts";
+import type { Level, Line, Module, PracticeEntry, Task } from "../../src/schemas/story.ts";
 
 export type CheckKind = "error" | "warning";
 
@@ -20,6 +21,11 @@ export interface CheckInput {
   readonly tasks: readonly Task[];
   readonly practice: readonly PracticeEntry[];
   readonly lines: readonly SourceLine[];
+  /**
+   * Set on a test draw: `tasks` is then that one item and `lines` its lines, filled from the draw in
+   * both languages; `practice` is the entry it came from.
+   */
+  readonly item?: { readonly band: Level; readonly seed: number };
 }
 
 export interface Finding {

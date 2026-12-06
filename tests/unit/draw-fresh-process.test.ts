@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { draw } from "../../src/practice/index.ts";
-import { practiceFixture, root } from "../helpers/practice-fixtures.ts";
+import { drawFixture, root } from "../helpers/practice-fixtures.ts";
 
 const script = resolve(root, "tests/helpers/draw-in-fresh-process.ts");
 const seeds = [0, 1, 2, 3, 42, 1234, 99999, 0xffffffff];
@@ -17,7 +17,7 @@ describe("draw in a fresh process", { timeout: 30_000 }, () => {
       timeout: 30_000,
     });
     expect(run.status, run.stderr).toBe(0);
-    const entry = practiceFixture("draw-good");
+    const entry = drawFixture("draw-good");
     expect(JSON.parse(run.stdout)).toEqual(seeds.map((seed) => draw(entry, band, seed)));
   });
 });
