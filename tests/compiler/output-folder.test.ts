@@ -16,6 +16,9 @@ import { compile, filesIn, fixtures, readJson, root, srcWith, tempDir } from "./
 const good = join(fixtures, "good");
 const DRAFT = /^fixture-draft\./;
 
+// What a build ships of a compiled folder: everything but the review sheets (task 0011).
+const shippable = (dir: string) => filesIn(dir).filter((f) => f !== "review");
+
 // Name, size, mtime and bytes of everything under `dir`, to prove nothing else changed.
 function snapshot(dir: string): Record<string, string> {
   const result: Record<string, string> = {};
@@ -166,7 +169,7 @@ describe("the Vite plugin in a build", () => {
     const dir = contentRoot([T1, true], [T2, false]);
     const dist = await viteBuild(join(dir, T1), "release");
     const data = filesIn(join(dist, "data"));
-    expect(data).toEqual(filesIn(join(dir, T1)));
+    expect(data).toEqual(shippable(join(dir, T1)));
     expect(data.some((f) => DRAFT.test(f))).toBe(false);
     expect(readJson(join(dist, "data"), "modules.json")).toMatchObject({ release: true });
   });
@@ -220,7 +223,7 @@ describe("npm run build and build:release (buildSite)", () => {
     const result = await buildSite({ src: draftedSource(), contentRoot: contentDir, release: true, outDir, now: new Date(Date.UTC(2026, 11, 6, 10)) });
     expect(result.ok).toBe(true);
     expect(filesIn(contentDir)).toEqual(["2026-12-06T10-00-00-000Z"]);
-    expect(filesIn(join(outDir, "data"))).toEqual(filesIn(join(contentDir, "2026-12-06T10-00-00-000Z")));
+    expect(filesIn(join(outDir, "data"))).toEqual(shippable(join(contentDir, "2026-12-06T10-00-00-000Z")));
     expect(filesIn(join(outDir, "data")).some((f) => f.startsWith("fixture-good."))).toBe(false);
   });
 
@@ -234,7 +237,7 @@ describe("npm run build and build:release (buildSite)", () => {
         expect(success.ok).toBe(true);
         expect(process.env[ENV]).toBe(preset);
         // Its own compile, never the preset folder.
-        if (success.ok) expect(filesIn(join(outDir, "data"))).toEqual(filesIn(success.content));
+        if (success.ok) expect(filesIn(join(outDir, "data"))).toEqual(shippable(success.content));
         expect(success.ok && success.content.startsWith(contentDir)).toBe(true);
 
         const compileFailure = await buildSite({ src: join(fixtures, "bad"), contentRoot: join(tempDir(), "content"), release: false });

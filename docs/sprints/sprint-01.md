@@ -41,7 +41,7 @@ Mandatory before screen work (ADR-0026). The main session brings two or three va
 
 | Session | Covers tasks | Before | Held (date, who) | Decided, and the criteria it changed |
 |---|---|---|---|---|
-| D1: screen frame and KI-tty | 0025, 0016, 0017, 0018 | 0025 | not yet | Layout of the frame, language toggle, calm mode switch and draft badge; KI-tty's look and six moods (her choice, ADR-0005); bubble and task card; card size, focus and selected state; the "Nochmal hören" button and its playing state |
+| D1: screen frame and KI-tty | 0025, 0016, 0017, 0018 | 0025 | 2026-12-06, owner (main session's recommended variants); KI-tty's look still open for the child | Frame A "Top bar" (task 0025); bubble and card A "Comic and paper" (0016); cards B "Box tiles" at 72 px (0017); "Nochmal hören" A "Speaker pill" (0018); the calm mode switch stays behind the gear in the shell until the parent corner exists (gate of task 0015). Open: KI-tty's look, her pick (0016) |
 | D2: task screen and swap cards | 0019, 0020 | 0019 | not yet | Where KI-tty, bubble, card and widget sit on the task screen; the Prüfen button; the reaction moment; whether KI-tty's claim in practice keeps its own "Weiter"; the swap-cards widget (she tries it in the prototype) |
 
 ## Sprint review (playtest with the child)
