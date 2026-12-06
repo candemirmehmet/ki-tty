@@ -15,6 +15,7 @@ The frame every screen sits in: loading compiled data, the language toggle, `lan
 inline parts, calm mode, and the draft badge. Rough cut item 10, part 1.
 
 ## Acceptance criteria
+- [ ] First, `tests/component` and `tests/setup` get their own TypeScript project with DOM and Node types, `tsconfig.node.json` no longer includes them, and `npm run typecheck` checks all three projects, so a DOM type in `src/ui` cannot break the Node project (owner, gate 3 of task 0003).
 - [ ] The app loads `public/data/<module>.structure.json` and the chosen language's file from its own origin only.
 - [ ] The language toggle sits in the frame around every screen, is reachable with Tab, measures at least 48 by 48 px, and the choice is kept in localStorage and restored (plan criterion, first half; keeping task state is in task 0019).
 - [ ] A Line component renders German with `lang="de-CH"` and Turkish with `lang="tr"`, and gives each inline part its own `lang`, in both directions (component test on a mixed line; plan criterion).

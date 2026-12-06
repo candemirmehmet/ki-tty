@@ -143,6 +143,28 @@ no code.
   and runs every check of section 6 on each. A generator that cannot meet its constraints, or can
   produce a bad line, fails the build and names the seed.
 
+### 4.1 Expression language
+
+What constraints and derived values may say (`src/engine/expr/`, task 0003):
+
+- **Values:** whole numbers (`0`, `12`), parameters, and symbols (bare words from `oneOf`, such as
+  `plus`). No decimals, no unary minus (write `0 - a`), no `true` or `false`.
+- **Precedence**, lowest first: `or`, `and`, `not`, comparisons, `+ -`, `* / %`, then function
+  calls and parentheses. Operators of one level group from the left.
+- **One comparison per level:** `a < b < c` is refused; write `a < b and b < c`.
+- **Division is exact:** `7 / 2` is seven halves, never 3. Ask `whole(a / b)` whether it divides.
+- **`%`** works on whole numbers and keeps the sign of the left side: `(3 - 10) % 3` is -1.
+- **`and` and `or` stop early:** `b == 0 or whole(a / b)` never divides by zero. The compiler
+  still checks names and types on both sides (task 0008).
+- **Functions**, each with a fixed number of arguments: `whole(x)`, `carry(a, b)` (true when adding
+  a and b carries in any column), `abs(x)`, `min(x, y)`, `max(x, y)`.
+- **Symbols** can only be compared (`op == plus`); an expression whose result is a bare symbol is
+  an error. A parameter must not be named like a symbol of the same module (task 0008).
+- **Limits:** every value stays within the safe integer range, otherwise the error is
+  `too-large`; an expression has at most 256 operators (task 0008).
+- **Errors** have a kind (`syntax`, `unknown-name`, `unknown-function`, `argument-count`, `type`,
+  `division-by-zero`, `too-large`) and the position in the expression.
+
 ## 5. Answer checkers
 
 A fixed library written once in code; every new task is data only. Rule-based, never AI.
