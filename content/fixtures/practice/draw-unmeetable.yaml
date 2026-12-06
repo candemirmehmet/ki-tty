@@ -1,0 +1,23 @@
+# Module fixture of task 0004 (seeded draws); YAML since task 0008. Test text only.
+id: fixture-draw-unmeetable
+review: draft
+entries:
+  - kind: practice
+    id: fixture.draw-unmeetable
+    bigIdea: fixture.swap
+    widget: swap-cards
+    checker: MULTI
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 12], b: [2, 12] }
+    constraints:
+      - a != b
+      - a > 20
+    derive: {}
+    card: { de: "Test {a} und {b}", tr: "Test {a:acc} ve {b:dat}" }
+    slips: []
+    hints:
+      - { de: "Hinweis eins", tr: "İpucu bir" }
+      - { de: "Hinweis zwei", tr: "İpucu iki" }

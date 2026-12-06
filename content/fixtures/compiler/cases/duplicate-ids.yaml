@@ -1,0 +1,67 @@
+# Compiler fixture (task 0008): two entries with one id, and a why step with two options of one id. Test text only.
+id: duplicate-ids
+review: draft
+entries:
+  - kind: scenario
+    id: duplicate-ids.same
+    module: duplicate-ids
+    bigIdea: fixture.case
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase duplicate-ids.same", tr: "Durum balonu duplicate-ids.same" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Fallzeile eins", tr: "Durum satırı bir" }
+  - kind: scenario
+    id: duplicate-ids.same
+    module: duplicate-ids
+    bigIdea: fixture.case
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase duplicate-ids.same", tr: "Durum balonu duplicate-ids.same" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Fallzeile zwei", tr: "Durum satırı iki" }
+  - kind: scenario
+    id: duplicate-ids.why
+    module: duplicate-ids
+    bigIdea: fixture.case
+    level: climb
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Fallblase Warum", tr: "Durum balonu neden" }
+    card: { de: "Fallkarte Warum", tr: "Durum kartı neden" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Fallauftrag", tr: "Durum görevi" }
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }
+    steps:
+      - kind: why
+        widget: why-cards
+        prompt: { de: "Fallfrage", tr: "Durum sorusu" }
+        options:
+          - { id: reason, correct: true, text: { de: "Fallgrund eins", tr: "Durum sebebi bir" } }
+          - { id: reason, correct: false, misconception: m, text: { de: "Fallgrund zwei", tr: "Durum sebebi iki" }, reaction: { de: "Fallreaktion", tr: "Durum tepkisi" } }
+        rightReaction: { de: "Fallrichtig", tr: "Durum doğru" }
+        gentleReaction: { de: "Fallsanft", tr: "Durum nazik" }

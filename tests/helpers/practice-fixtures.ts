@@ -4,14 +4,15 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Module } from "../../src/schemas/story.ts";
+import { readYamlFile } from "../../tools/content/yaml.ts";
 import type { PracticeEntry, SetEntry } from "../../src/schemas/story.ts";
 import type { NamedGenerator, Verifier } from "../../src/practice/index.ts";
 
 export const root = resolve(import.meta.dirname, "../..");
 
-/** The one practice entry of a fixture module in content/fixtures/practice/. */
+/** The one practice entry of a fixture module in content/fixtures/practice/, read like content/src/. */
 export function practiceFixture(name: string): PracticeEntry {
-  const module = Module.parse(JSON.parse(readFileSync(resolve(root, "content/fixtures/practice", `${name}.json`), "utf8")));
+  const module = Module.parse(readYamlFile(resolve(root, "content/fixtures/practice", `${name}.yaml`)));
   const [entry] = module.entries;
   if (entry?.kind !== "practice") throw new Error(`fixture ${name} has no practice entry`);
   return entry;

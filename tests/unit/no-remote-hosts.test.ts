@@ -4,6 +4,8 @@ import { join, resolve, sep } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { build } from "vite";
 import type { Rolldown } from "vite";
+import { compileContent } from "../../tools/content/compiler.ts";
+import { CONTENT_DIR_ENV } from "../../tools/content/folders.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -28,12 +30,24 @@ describe("the build", () => {
 
   beforeAll(async () => {
     outDir = await mkdtemp(join(tmpdir(), "ki-tty-build-"));
-    const result = await build({
-      root,
-      configFile: join(root, "vite.config.ts"),
-      logLevel: "silent",
-      build: { outDir, emptyOutDir: true },
-    });
+    // A build needs the exact compiled folder; this one is made here, never the developer's build/content/.
+    const content = join(await mkdtemp(join(tmpdir(), "ki-tty-content-")), "content");
+    const compiled = compileContent({ src: join(root, "content/fixtures/compiler/good"), out: content });
+    if (!compiled.ok) throw new Error("the compiler fixtures did not compile");
+    const saved = process.env[CONTENT_DIR_ENV];
+    process.env[CONTENT_DIR_ENV] = content;
+    let result: Awaited<ReturnType<typeof build>>;
+    try {
+      result = await build({
+        root,
+        configFile: join(root, "vite.config.ts"),
+        logLevel: "silent",
+        build: { outDir, emptyOutDir: true },
+      });
+    } finally {
+      if (saved === undefined) delete process.env[CONTENT_DIR_ENV];
+      else process.env[CONTENT_DIR_ENV] = saved;
+    }
     const outputs = (Array.isArray(result) ? result : [result]) as Rolldown.RolldownOutput[];
     moduleIds = outputs.flatMap((o) =>
       o.output.flatMap((item) => (item.type === "chunk" ? item.moduleIds : [])),

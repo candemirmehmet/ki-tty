@@ -1,0 +1,23 @@
+# Compiler fixture (task 0008): unknown names on sides no draw reaches. Test text only.
+id: expr-names
+review: draft
+entries:
+  - kind: practice
+    id: expr-names.gen
+    bigIdea: fixture.case
+    widget: swap-cards
+    checker: MULTI
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9] }
+    constraints:
+      - b == 0 or whole(c / b)
+    derive: { next: a + 1 }
+    card: { de: "Fallkarte {a}", tr: "Durum kartı {a}" }
+    slips: 
+      - { answer: next + q, reaction: { de: "Fallausrutscher", tr: "Durum kayması" } }
+    hints:
+      - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
+      - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }

@@ -1,0 +1,31 @@
+# Module fixture of task 0004 (seeded draws); YAML since task 0008. Test text only.
+id: fixture-draw-good
+review: draft
+entries:
+  - kind: practice
+    id: fixture.draw-good
+    bigIdea: fixture.swap
+    widget: swap-cards
+    checker: MULTI
+    params:
+      op: { oneOf: [plus, times, minus, divide] }
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 12], b: [2, 12] }
+      climb: { a: [2, 20], b: [2, 20] }
+      steep: { a: [10, 99], b: [2, 9] }
+    constraints:
+      - a != b
+      - op != divide or whole(a / b)
+      - op != times or a * b <= 100
+      - op != minus or a > b
+    derive:
+      keeps: op == plus or op == times
+      sum: a + b
+      gap: abs(a - b)
+    card: { de: "Test {a} und {b}", tr: "Test {a:acc} ve {b:dat}" }
+    slips: []
+    hints:
+      - { de: "Hinweis eins", tr: "İpucu bir" }
+      - { de: "Hinweis zwei", tr: "İpucu iki" }

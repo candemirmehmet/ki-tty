@@ -9,6 +9,10 @@ const searched = ["src", "tools/content"];
 const forbidden: [string, RegExp][] = [
   ["eval(", /\beval\s*\(/],
   ["new Function", /\bnew\s+Function\b/],
+  // Function("...") builds code without `new`, as does globalThis.Function(...).
+  ["Function(", /(?<!\bnew\s+)\bFunction\s*\(/],
+  ["[\"eval\"]", /\[\s*["'`](?:eval|Function)["'`]\s*\]/],
+  ["string timer", /\bset(?:Timeout|Interval)\s*\(\s*["'`]/],
   ["dynamic import(", /\bimport\s*\(/],
 ];
 
@@ -31,6 +35,15 @@ describe("no code built from strings", () => {
     expect(hits('const m = await import("./generator.ts");')).toEqual(["dynamic import("]);
     expect(hits('import { evaluate } from "./evaluate.ts";\nevaluate(tree, params, symbols);')).toEqual([]);
     expect(hits('import type { Expr } from "./parse.ts"; const url = import.meta.url;')).toEqual([]);
+    // Task 0008 (owner, gate 3 of task 0003): the wider forms.
+    expect(hits('const f = Function("return 1");')).toEqual(["Function("]);
+    expect(hits('const f = globalThis.Function ("return 1");')).toEqual(["Function("]);
+    expect(hits('globalThis["eval"](code);')).toEqual(['["eval"]']);
+    expect(hits("window[ 'eval' ](code);")).toEqual(['["eval"]']);
+    expect(hits('setTimeout("tick()", 10);')).toEqual(["string timer"]);
+    expect(hits("setInterval(`tick()`, 10);")).toEqual(["string timer"]);
+    expect(hits("const isFunction = (x: unknown): x is Function => typeof x === \"function\"; isFunction(1);")).toEqual([]);
+    expect(hits("setTimeout(() => done(), 10); const name = record[\"evaluate\"];")).toEqual([]);
   });
 
   it("finds none in src/ or tools/content/", () => {

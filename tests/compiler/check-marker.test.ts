@@ -1,0 +1,31 @@
+// Task 0008 (plan criterion): "[CHECK]" never reaches compiled data; `nativeCheck: true` replaces it.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { formatDiagnostic } from "../../tools/content/compiler.ts";
+import { compile, fixtures, srcWith } from "./helpers.ts";
+
+describe('"[CHECK]"', () => {
+  it("in any text is an error naming the line and pointing to nativeCheck: true", () => {
+    const result = compile(srcWith("cases/check-marker.yaml"));
+    expect(result.ok).toBe(false);
+    const errors = result.diagnostics.filter((d) => d.kind === "error");
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatchObject({ code: "CHECK_MARK", entryId: "check-marker.opener", field: "steps.0.lines.0.tr" });
+    expect(formatDiagnostic(errors[0]!)).toMatch(
+      /^error CHECK_MARK in .*check-marker\.yaml, entry check-marker\.opener, field steps\.0\.lines\.0\.tr: /,
+    );
+    expect(errors[0]?.message).toMatch(/check-marker\.opener\.steps\.0\.lines\.0/);
+    expect(errors[0]?.message).toMatch(/nativeCheck: true/);
+    expect(existsSync(result.out)).toBe(false);
+  });
+
+  it("appears in no output file, while nativeCheck is kept", () => {
+    const result = compile(join(fixtures, "good"));
+    expect(result.ok).toBe(true);
+    const files = readdirSync(result.out);
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) expect(readFileSync(join(result.out, file), "utf8")).not.toContain("[CHECK]");
+    expect(readFileSync(join(result.out, "fixture-good.structure.json"), "utf8")).toContain('"nativeCheck": true');
+  });
+});
