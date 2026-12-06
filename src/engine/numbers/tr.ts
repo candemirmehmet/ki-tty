@@ -25,11 +25,12 @@ const HIGH: Record<string, string> = { a: "ı", ı: "ı", o: "u", u: "u", e: "i"
 const VOICELESS = "fstkçşhp";
 
 /**
- * The suffix after a spoken Turkish word, without the apostrophe: the last vowel picks the vowel,
- * the last sound picks the buffer y (after a vowel) or t for d (after a voiceless consonant).
- * Only the last word of a compound counts.
+ * The suffix after a spoken Turkish number word, without the apostrophe: the last vowel picks the
+ * vowel, the last sound picks the buffer y (after a vowel) or t for d (after a voiceless consonant).
+ * Only the last word of a compound counts. Internal: right only for number words, not for
+ * loanwords such as "saat" (saatte, not saatta).
  */
-export function turkishSuffixAfter(spoken: string, grammaticalCase: TurkishCase): string {
+function turkishSuffixAfter(spoken: string, grammaticalCase: TurkishCase): string {
   const word = spoken.split(" ").at(-1) ?? "";
   const lastVowel = [...word].reverse().find((letter) => VOWELS.includes(letter));
   if (lastVowel === undefined) throw new RangeError(`"${spoken}" has no vowel`);

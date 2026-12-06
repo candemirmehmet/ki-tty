@@ -1,0 +1,58 @@
+# Module fixture of task 0009: a practice type whose numbers come from the named generator
+# fixture-pairs (two different numbers from the band range `pair`), with a claim and a why step
+# whose right reason depends on the draw. Test text only, never shown to her.
+id: pairs-choice
+review: draft
+entries:
+  - kind: practice
+    id: fixture.pairs-choice
+    bigIdea: fixture.gap
+    purpose: training
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Abstand", tr: "Deneme fark görevi" }
+    step: compare
+    widget: select-cards
+    checker: CHOICE
+    generator: fixture-pairs
+    bands:
+      warmup: { pair: [1, 9] }
+      climb: { pair: [1, 20] }
+    constraints: []
+    derive:
+      gap: abs(first - second)
+    answer: gap
+    distractors: [gap + 1]
+    claim:
+      line: { de: "Probebehauptung erste Zahl grösser", tr: "Deneme iddiası ilk sayı büyük", mood: thinking }
+      holds: first > second
+    bubble: { de: "Probeblase Abstand", tr: "Deneme fark balonu", mood: curious }
+    card: { de: "Probekarte {first} und {second}", tr: "Deneme kartı {first} ve {second}" }
+    slips:
+      - answer: first + second
+        reaction: { de: "Probereaktion zusammen", tr: "Deneme toplam tepkisi" }
+    rightReaction: { de: "Proberichtig Abstand", tr: "Deneme doğru fark", mood: proud }
+    gentleReaction: { de: "Probesanft Abstand", tr: "Deneme nazik fark" }
+    hints:
+      - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
+      - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }
+    why:
+      widget: why-cards
+      prompt: { de: "Probefrage Warum", tr: "Deneme neden sorusu" }
+      options:
+        - id: first-bigger
+          correct: first > second
+          misconception: order
+          text: { de: "Probegrund erste grösser", tr: "Deneme sebebi ilk büyük" }
+          reaction: { de: "Probereaktion erste", tr: "Deneme ilk tepkisi" }
+        - id: second-bigger
+          correct: second > first
+          misconception: order
+          text: { de: "Probegrund zweite grösser", tr: "Deneme sebebi ikinci büyük" }
+          reaction: { de: "Probereaktion zweite", tr: "Deneme ikinci tepkisi" }
+      rightReaction: { de: "Proberichtig Warum", tr: "Deneme doğru neden" }
+      gentleReaction: { de: "Probesanft Warum", tr: "Deneme nazik neden" }

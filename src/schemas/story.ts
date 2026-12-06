@@ -301,13 +301,37 @@ export const Bands = z.strictObject({
 });
 export type Bands = z.infer<typeof Bands>;
 
+// A why option of a practice entry: whether it is the right reason may depend on the draw.
+const PracticeWhyOption = WhyOption.extend({ correct: z.union([z.boolean(), z.string().min(1)]) });
+
 export const PracticeEntry = z
   .strictObject({
     kind: z.literal("practice"),
     id: z.string().min(1),
     bigIdea: z.string().min(1),
+    // What an item needs to become a Task (task 0009). Optional here so entries that only draw
+    // stay valid; instantiate() refuses an entry that lacks one, naming it.
+    purpose: Purpose.optional(),
+    tool: ToolId.optional(),
+    production: z.boolean().optional(),
+    metaMoment: MetaMoment.optional(),
+    channels: z.array(ChannelOption).min(1).optional(),
+    step: AnswerStepKind.optional(),
     widget: z.string().min(1),
     checker: CheckType,
+    // Expressions over the draw: the answer, and cards that are neither the answer nor a slip.
+    answer: z.string().min(1).optional(),
+    distractors: z.array(z.string().min(1)).optional(),
+    // KI-tty's claim, spoken before the answer step; `holds` says from the draw whether it is true.
+    claim: z.strictObject({ line: Line, holds: z.string().min(1) }).optional(),
+    why: z
+      .strictObject({
+        ...widgetRef,
+        prompt: Line,
+        options: z.array(PracticeWhyOption).min(2),
+        ...reactions,
+      })
+      .optional(),
     params: z.record(ParamName, Param).optional(),
     // A small named generator in src/practice/generators/, for what expressions cannot say.
     generator: z.string().min(1).optional(),

@@ -3,6 +3,6 @@
 
 export { germanNumberWord } from "./de.ts";
 export type { GermanGender } from "./de.ts";
-export { TURKISH_CASES, turkishNumberWithSuffix, turkishNumberWord, turkishSuffixAfter } from "./tr.ts";
+export { TURKISH_CASES, turkishNumberWithSuffix, turkishNumberWord } from "./tr.ts";
 export type { TurkishCase } from "./tr.ts";
 export { isWordNumber, MAX_WORD_NUMBER } from "./range.ts";

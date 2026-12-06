@@ -215,6 +215,8 @@ function reportIssues(
 // ---------------------------------------------------------------------------------------------
 // Expressions (schema.md section 4.1): parsed, then names and types checked on every branch.
 
+const TYPE_WORD = { number: "a number", boolean: "yes or no", symbol: "a symbol" } as const;
+
 function wordsOf(entry: PracticeEntry): string[] {
   return Object.values(entry.params ?? {}).flatMap((p) => ("oneOf" in p ? p.oneOf.filter((v) => typeof v === "string") : []));
 }
@@ -258,7 +260,23 @@ function checkPracticeExpressions(entry: PracticeEntry, moduleSymbols: ReadonlyS
   });
   const drawn = { ...names };
   for (const [name, source] of Object.entries(entry.derive)) drawn[name] = typed(`derive.${name}`, source, names) ?? "any";
-  entry.slips.forEach((slip, i) => typed(`slips.${i}.answer`, slip.answer, drawn));
+  // Task 0009: the item's cards are numbers, its claim and why reasons yes or no.
+  const expect = (field: string, source: string, want: ExprType) => {
+    const type = typed(field, source, drawn);
+    if (type !== undefined && type !== "any" && type !== want) {
+      at(field, `"${source}" is ${TYPE_WORD[type]}; it must be ${TYPE_WORD[want]}`);
+    }
+  };
+  if (entry.answer !== undefined) expect("answer", entry.answer, "number");
+  // A CHOICE item shows its slips as number cards; other checkers have no item shape yet.
+  entry.slips.forEach((slip, i) =>
+    entry.checker === "CHOICE" ? expect(`slips.${i}.answer`, slip.answer, "number") : typed(`slips.${i}.answer`, slip.answer, drawn),
+  );
+  (entry.distractors ?? []).forEach((source, i) => expect(`distractors.${i}`, source, "number"));
+  if (entry.claim !== undefined) expect("claim.holds", entry.claim.holds, "boolean");
+  entry.why?.options.forEach((option, i) => {
+    if (typeof option.correct === "string") expect(`why.options.${i}.correct`, option.correct, "boolean");
+  });
 }
 
 function checkScenario(entry: ScenarioEntry, at: (field: string, message: string) => void): void {

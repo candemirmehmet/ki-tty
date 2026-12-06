@@ -43,6 +43,27 @@ describe("digits", () => {
   });
 });
 
+describe("list values of verified sets (task 0009)", () => {
+  it("{cards} writes the digits of a list, joined by a comma, in both languages", () => {
+    expect(text("Karten {cards}", "de", { cards: [1, 9, 12] })).toBe("Karten 1, 9, 12");
+    expect(text("Kartlar {cards}", "tr", { cards: [4] })).toBe("Kartlar 4");
+  });
+
+  it.each([
+    ["{cards:word.m}", "de"],
+    ["{cards:acc}", "tr"],
+  ] as const)("refuses %s: a list shows only as digits", (line, lang) => {
+    expectError(line, lang, { cards: [1, 9] }, "not-a-number", line);
+  });
+
+  it.each([
+    ["a fraction", [1, 2.5]],
+    ["a negative number", [-1, 2]],
+  ] as const)("refuses a list holding %s", (_label, cards) => {
+    expectError("{cards}", "de", { cards }, "not-a-number", "{cards}");
+  });
+});
+
 describe("German words by gender", () => {
   it("{a:word.m} is ein for one and {a:word.f} is eine", () => {
     expect(text("{a:word.m} Apfel", "de", { a: 1 })).toBe("ein Apfel");

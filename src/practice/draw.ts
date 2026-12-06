@@ -31,6 +31,16 @@ export interface DrawContext {
   readonly generators?: Generators;
   /** Loaded verified sets by name (see loadSet). */
   readonly sets?: Readonly<Record<string, VerifiedSet>>;
+  /**
+   * Extra rejection tests, asked in order once the constraints hold and the derived values are
+   * computed (task 0009: slip collisions). Each counts toward the same cap under its name.
+   */
+  readonly rejectionTests?: readonly RejectionTest[];
+}
+
+export interface RejectionTest {
+  readonly name: string;
+  readonly rejects: (draw: Draw) => boolean;
 }
 
 export interface Draw {
@@ -39,6 +49,9 @@ export interface Draw {
 }
 
 const BAND_PREFIX = "band.";
+
+// Names that would reach Object.prototype through an ordinary object, and are never a parameter.
+const UNSAFE_NAMES: readonly string[] = ["__proto__", "constructor", "prototype"];
 
 export function draw(entry: PracticeEntry, band: Level, seed: number, context: DrawContext = {}): Draw {
   const ranges = entry.bands[band];
@@ -51,22 +64,26 @@ export function draw(entry: PracticeEntry, band: Level, seed: number, context: D
   const constraints = entry.constraints.map((source) => compile(entry, band, source));
   const derive = Object.entries(entry.derive).map(([name, source]) => [name, compile(entry, band, source)] as const);
 
-  const rejections = constraints.map(() => 0);
+  const extra = context.rejectionTests ?? [];
+  const rejections = [...constraints, ...extra].map(() => 0);
   for (let attempt = 0; attempt < MAX_DRAW_ATTEMPTS; attempt++) {
     const params = drawParams(entry, band, ranges, random, generator, context.sets);
     const scalars = scalarsOf(params);
-    const failed = constraints.findIndex((tree) => !holds(entry, band, tree, scalars, symbols));
+    let failed = constraints.findIndex((tree) => !holds(entry, band, tree, scalars, symbols));
     if (failed === -1) {
       const derived = Object.fromEntries(
         derive.map(([name, tree]) => [name, derivedValue(entry, band, seed, name, run(entry, band, tree, scalars, symbols))]),
       );
-      return { params, derived };
+      const result = { params, derived };
+      const rejectedBy = extra.findIndex((test) => test.rejects(result));
+      if (rejectedBy === -1) return result;
+      failed = constraints.length + rejectedBy;
     }
     rejections[failed] = (rejections[failed] ?? 0) + 1;
   }
 
   // Sorting is stable, so equal counts keep the order written.
-  const counts = entry.constraints
+  const counts = [...entry.constraints, ...extra.map((test) => test.name)]
     .map((constraint, i) => ({ constraint, count: rejections[i] ?? 0 }))
     .sort((x, y) => y.count - x.count);
   const constraint = counts[0]?.constraint ?? "";
@@ -102,13 +119,13 @@ function namedGenerator(entry: PracticeEntry, registry: Generators = shippedGene
 }
 
 // Bare words an expression may compare with: the words of the entry's oneOf lists (schema.md 4.1).
-function symbolsOf(entry: PracticeEntry): string[] {
+export function symbolsOf(entry: PracticeEntry): string[] {
   return Object.values(entry.params ?? {}).flatMap((param) =>
     "oneOf" in param ? param.oneOf.filter((value): value is string => typeof value === "string") : [],
   );
 }
 
-function compile(entry: PracticeEntry, band: Level, source: string): Expr {
+export function compile(entry: PracticeEntry, band: Level, source: string): Expr {
   const parsed = parse(source);
   if (!parsed.ok) {
     throw new PracticeError("expression", `${entry.id}: "${source}" does not parse: ${parsed.error.message}`, {
@@ -119,7 +136,7 @@ function compile(entry: PracticeEntry, band: Level, source: string): Expr {
   return parsed.tree;
 }
 
-function run(entry: PracticeEntry, band: Level, tree: Expr, params: Params, symbols: readonly string[]): number | boolean {
+export function run(entry: PracticeEntry, band: Level, tree: Expr, params: Params, symbols: readonly string[]): number | boolean {
   try {
     return evaluate(tree, params, symbols);
   } catch (error) {
@@ -152,16 +169,18 @@ function drawParams(
   generator: NamedGenerator | undefined,
   sets: Readonly<Record<string, VerifiedSet>> = {},
 ): Record<string, ParamValue> {
-  const params: Record<string, ParamValue> = {};
+  // Collected in a Map and turned into an object by Object.fromEntries, which defines own properties,
+  // so no name can set the object's prototype.
+  const params = new Map<string, ParamValue>();
 
   if (generator !== undefined) {
     const output = generator(random, ranges);
     for (const [name, value] of Object.entries(output)) {
-      if (!ParamName.safeParse(name).success) {
+      if (!ParamName.safeParse(name).success || UNSAFE_NAMES.includes(name)) {
         throw new PracticeError(
           "generator-output",
           `${entry.id}: the generator ${entry.generator} returns the parameter name ${JSON.stringify(name)}; ` +
-            "a name is letters, digits and _, not starting with a digit, and not de or tr",
+            "a name is letters, digits and _, not starting with a digit, and not de, tr, __proto__, constructor or prototype",
           { entryId: entry.id, band },
         );
       }
@@ -180,7 +199,7 @@ function drawParams(
           { entryId: entry.id, band },
         );
       }
-      params[name] = value;
+      params.set(name, value);
     }
   }
 
@@ -194,9 +213,9 @@ function drawParams(
           band,
         });
       }
-      params[name] = random.int(range[0], range[1]);
+      params.set(name, random.int(range[0], range[1]));
     } else if ("oneOf" in param) {
-      params[name] = random.pick(param.oneOf);
+      params.set(name, random.pick(param.oneOf));
     } else {
       const set = Object.hasOwn(sets, param.set) ? sets[param.set] : undefined;
       if (set === undefined) {
@@ -206,20 +225,20 @@ function drawParams(
           setName: param.set,
         });
       }
-      params[name] = random.pick(set.entries);
+      params.set(name, random.pick(set.entries));
     }
   }
-  return params;
+  return Object.fromEntries(params);
 }
 
-function isParamValue(value: unknown): value is ParamValue {
+export function isParamValue(value: unknown): value is ParamValue {
   if (typeof value === "number") return Number.isSafeInteger(value);
   if (typeof value === "string") return value.length > 0;
   return Array.isArray(value) && value.length > 0 && value.every((n) => Number.isSafeInteger(n));
 }
 
 // Expressions see whole numbers and words; a list from a verified set is not an expression value.
-function scalarsOf(params: Readonly<Record<string, ParamValue>>): Params {
+export function scalarsOf(params: Readonly<Record<string, ParamValue>>): Params {
   return Object.fromEntries(
     Object.entries(params).filter((pair): pair is [string, number | string] => typeof pair[1] !== "object"),
   );
