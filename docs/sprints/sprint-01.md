@@ -33,6 +33,7 @@
 | [0023](../tasks/0023-review-sheet-layout.md) | As the parent, I want the review sheet laid out in the order she meets things, with the text as she sees it, so that I can approve a module quickly and safely. |
 | [0024](../tasks/0024-compiler-hardening.md) | As the parent, I want the compiler to fail loudly and precisely on every authoring mistake, so that nothing broken or misleading reaches her or my review sheet. |
 | [0025](../tasks/0025-shell-look-from-d1.md) | As the child, I want the frame around every screen to look and feel the way we chose together, so that the app feels like mine. |
+| [0026](../tasks/0026-cat-picker.md) | As the child, I want to choose which KI-tty is mine, and change my mind later, so that the cat feels like mine. |
 | [0021](../tasks/0021-offline.md) | As the parent, I want the app to work without internet after the first visit and contact no other site, so that she can use it anywhere, safely. |
 
 ## Design sessions
@@ -41,7 +42,7 @@ Mandatory before screen work (ADR-0026). The main session brings two or three va
 
 | Session | Covers tasks | Before | Held (date, who) | Decided, and the criteria it changed |
 |---|---|---|---|---|
-| D1: screen frame and KI-tty | 0025, 0016, 0017, 0018 | 0025 | 2026-12-06, owner (main session's recommended variants); KI-tty's look still open for the child | Frame A "Top bar" (task 0025); bubble and card A "Comic and paper" (0016); cards B "Box tiles" at 72 px (0017); "Nochmal hören" A "Speaker pill" (0018); the calm mode switch stays behind the gear in the shell until the parent corner exists (gate of task 0015). Open: KI-tty's look, her pick (0016) |
+| D1: screen frame and KI-tty | 0025, 0016, 0017, 0018 | 0025 | 2026-12-06, owner (main session's recommended variants); KI-tty's look: she picks it in the app (task 0026, owner 2026-12-06) | Frame A "Top bar" (task 0025); bubble and card A "Comic and paper" (0016); cards B "Box tiles" at 72 px (0017); "Nochmal hören" A "Speaker pill" (0018); the calm mode switch stays behind the gear in the shell until the parent corner exists (gate of task 0015). KI-tty's look: all three cats are drawn (0016) and she picks hers in the app (0026) |
 | D2: task screen and swap cards | 0019, 0020 | 0019 | not yet | Where KI-tty, bubble, card and widget sit on the task screen; the Prüfen button; the reaction moment; whether KI-tty's claim in practice keeps its own "Weiter"; the swap-cards widget (she tries it in the prototype) |
 
 ## Sprint review (playtest with the child)

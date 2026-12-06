@@ -3,7 +3,7 @@ id: 0020
 title: swap-cards widget and the M1 flow
 status: todo
 plan: docs/plans/0001-walking-skeleton.md
-depends_on: [0014, 0019]
+depends_on: [0014, 0019, 0026]
 branch: task/0020-swap-cards-and-m1-flow
 ---
 
@@ -28,6 +28,7 @@ D2 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
 - [ ] With "Reduce motion" emulated in the browser, calm mode is on, the swap is a fade with no spring or bounce, and no cat sound plays; the manual switch does the same (plan criterion).
 - [ ] No timer, score, point, star, streak or count is rendered in a practice round (component test as in task 0019).
 - [ ] Follow-ups of task 0009 (owner, gate 3): when every tried seed repeats a recent draw, `nextItem` returns the candidate matching the oldest recent draw, not the newest; the caller passes `module` to `instantiate`, guards reading `window.localStorage`, and handles instantiate errors from `nextItem` on the gentle path.
+- [ ] On her first start the cat picker of task 0026 comes before the M1 opener; later starts go straight in (owner, 2026-12-06).
 
 ## Spec and ADR references
 - SPEC sections 4, 5, 11 and 16; ADR-0007, ADR-0010, ADR-0018, ADR-0022
