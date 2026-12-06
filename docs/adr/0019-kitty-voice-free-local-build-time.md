@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | accepted |
+| **Status** | accepted; its choice of engine (Option D) superseded by ADR-0024 on 2026-12-06 |
 | **Date** | 2026-12-03 |
 | **Deciders** | Project owner (parent) |
 | **Engagement** | Personal project, not client work |
@@ -89,5 +89,5 @@ the voice off-putting in the listening test.
 
 ## Links
 
-- ADR-0002, ADR-0003, ADR-0009, ADR-0018
+- ADR-0002, ADR-0003, ADR-0009, ADR-0018, ADR-0024
 - `tools/voice/kitty_voice.py`, `tools/voice/make_page.py`, `prototype/voice-samples/index.html`

@@ -92,7 +92,7 @@ projects, not drills. The parent's goals, in short:
 
 - German/Turkish toggle on every screen; language modules show the compared words in both languages.
 - German: **Swiss Standard spelling, never "ß".** Turkish: full alphabet (ç, ğ, ı, ö, ş, ü).
-- KI-tty's lines are **pre-generated audio** from free local voices (ADR-0019). Every line has `text`, `mood` and optional `say`; mixed-language lines are assembled from parts. Target pitch is **230 Hz** by default (`KITTY_F0`); the listening test with the child picks the voices and may still move it (ADR-0019).
+- KI-tty's lines are **pre-generated audio** from free local tools (ADR-0019). Every line has `text`, `mood` and optional `say`; mixed-language lines are assembled from parts. The voice is **Chatterbox Multilingual's built-in voice, lively**, the same in German and Turkish, at its own pitch (ADR-0024).
 - Task cards are not narrated automatically; she can play them.
 - Tone and vocabulary: style-guide.md.
 
@@ -207,7 +207,7 @@ ADRs in `docs/adr/` (index: `docs/adr/README.md`); only accepted ones bind. The 
 | Family and home | Dede and Babaanne; no cousin; real cat (observe only); pocket money yes; no calculator; round-tipped scissors allowed; real friends' names allowed |
 | Consolidation | This spec, the catalogue, proposals archived |
 | Version 1 | Three threads (section 10; ADR-0013) |
-| Voice pitch | 230 Hz by default (less shift, fewer vowel artefacts than 300); the listening test may still move it |
+| Voice | Chatterbox Multilingual's built-in voice, lively, in German and Turkish; no pitch shift (ADR-0024, owner's listening test, 2026-12-06) |
 | Version 1 threads | M1, D1 and L1 (ADR-0013); the D1 Gipfel is the fair-game design; binary search waits for T4 |
 | Toolbelt in version 1 | The 7 core tools (ZE, ZI, LI, MU, KS, RW, VE); SW, AU, RP, WB, GL and EX later |
 | Family in content | No siblings; grandparents are Dede and Babaanne only (Grosi, Oma replaced); the owner may add names later |
@@ -215,7 +215,7 @@ ADRs in `docs/adr/` (index: `docs/adr/README.md`); only accepted ones bind. The 
 | Content source and checks | ADR-0021 accepted 2026-12-05 |
 | Babaanne's letter (L1) | The written letter is the default; the real Babaanne may write or record it instead. The card in L1-B2 is a real card the parent sends by post or as a photo; the app never asks whether it was sent |
 | Bread mould | Screen-only (ADR-0014) |
-| Gemini's follow-up inputs | Merged into this spec, content/schema.md and proposed ADR-0021; this stays the only spec; voice pitch still decided by ear |
+| Gemini's follow-up inputs | Merged into this spec, content/schema.md and proposed ADR-0021; this stays the only spec; the voice was later chosen by ear (ADR-0024) |
 
 ## 19. Open decisions
 
@@ -224,7 +224,6 @@ Numbers stay stable: a closed decision moves to section 18 and its number is not
 | # | Decision | Proposal |
 |---|---|---|
 | 1 | Accept ADR-0020 (ladder and ways of learning) | Accept |
-| 3 | Voices: one German, one Turkish (pitch 230 Hz by default) | Listening test with the child in `prototype/voice-samples/` |
 | 5 | Steepness check | Only when a level jump is considered, at most once per session |
 | 6 | Purpose first and the toolbox as an ADR (0023) | Write it |
 | 7 | Playtest as a sixth review gate | Yes, for new kinds of features |

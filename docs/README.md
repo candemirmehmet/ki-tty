@@ -17,7 +17,7 @@ Everything needed to understand what KI-tty is, why it is built this way, and wh
 | [archive/proposals/](archive/proposals/) | The fifteen expert and panel proposals and the first catalogue, superseded by the spec and catalogue | Looking up the full text of a task the catalogue points to |
 | [plans/](plans/README.md), [tasks/](tasks/README.md) | Plans and task files of the build pipeline | Following or doing the build work |
 | `tools/kb-bundle/build_bundle.py` | Builds the whole knowledge base into one Markdown file (full and core) in `dist/review/` | Before an outside review |
-| `tools/voice/` | KI-tty's voice pipeline and listening samples (ADR-0019) | Choosing or changing the voice |
+| `tools/voice/` | KI-tty's voice pipeline and listening samples (ADR-0019, ADR-0024) | Choosing or changing the voice |
 
 ## How work flows
 
@@ -32,5 +32,5 @@ Everything needed to understand what KI-tty is, why it is built this way, and wh
 - Spec v0.5: consolidation draft with Gemini's follow-up inputs, awaiting approval
 - ADRs: 10 accepted, 12 proposed
 - Version 1: three threads, M1, D1 and L1 (confirmed), with the 7 core tools
-- Voice: 230 Hz by default; listening test with the child pending
+- Voice: Chatterbox Multilingual, built-in voice, lively, in both languages (ADR-0024)
 - Code: a prototype of Module 1 stories 1 and 7 in `prototype/` (built before the pipeline)
