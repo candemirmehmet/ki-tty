@@ -1,0 +1,23 @@
+# Check fixture (task 0012): TONE fails on a judgement word in both languages.
+# Test text only, never shown to her; a draft, never approved.
+id: tone-fail
+review: draft
+entries:
+  - kind: scenario
+    id: tone-fail.t1
+    module: tone-fail
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Das ist falsch.", tr: "Bu yanlış." }

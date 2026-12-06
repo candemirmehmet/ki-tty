@@ -1,0 +1,63 @@
+# Module fixture of task 0022: a MULTI practice type whose cards come from the shipped card
+# generator face-cards (three or four different faces, with the numbers a and b of the draw).
+# The plus and times cards belong; the slip is "chose the minus card too". Test text only, never
+# shown to her. `total` is derived but no line shows it, so it stays out of the item's values.
+id: swap-multi
+review: draft
+entries:
+  - kind: practice
+    id: fixture.swap-multi
+    bigIdea: fixture.swap
+    purpose: training
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Tauschen", tr: "Deneme değiştirme görevi" }
+    step: do
+    widget: swap-cards
+    checker: MULTI
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9], cards: [3, 4] }
+      climb: { a: [2, 20], b: [2, 20], cards: [3, 4] }
+    constraints:
+      - a != b
+    derive:
+      total: a + b
+    cards:
+      generator: face-cards
+      constraints:
+        - face != divide or whole(a / b)
+      faces:
+        plus:
+          text: { de: "{a} + {b}", tr: "{a} + {b}", sayDe: "{a} plus {b}", sayTr: "{a} artı {b}" }
+          belongs: a + b == b + a
+          props: { left: a, right: b, sign: face }
+        times:
+          text: { de: "{a} × {b}", tr: "{a} × {b}", sayDe: "{a} mal {b}", sayTr: "{a} kere {b}" }
+          belongs: a * b == b * a
+          props: { left: a, right: b, sign: face }
+        minus:
+          text: { de: "{a} − {b}", tr: "{a} − {b}", sayDe: "{a} minus {b}", sayTr: "{a} eksi {b}" }
+          belongs: a - b == b - a
+          props: { left: a, right: b, sign: face }
+        divide:
+          text: { de: "{a} : {b}", tr: "{a} : {b}", sayDe: "{a} geteilt durch {b}", sayTr: "{a} bölü {b}" }
+          belongs: a / b == b / a
+          props: { left: a, right: b, sign: face }
+    bubble: { de: "Probeblase Tauschen", tr: "Deneme değiştirme balonu", mood: curious }
+    card: { de: "Probekarte {a} und {b}", tr: "Deneme kartı {a} ve {b}" }
+    slips:
+      - answer: face == plus or face == times or face == minus
+        reaction: { de: "Probereaktion Minuskarte", tr: "Deneme eksi kartı tepkisi" }
+    rightReaction: { de: "Proberichtig Tauschen", tr: "Deneme doğru değiştirme", mood: happy }
+    gentleReaction: { de: "Probesanft Tauschen", tr: "Deneme nazik değiştirme" }
+    hints:
+      - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
+      - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }
+      - { de: "Probehinweis erster Schritt", tr: "Deneme ilk adım ipucu" }

@@ -1,0 +1,23 @@
+# Check fixture (task 0012): CAST passes the family and the friends Lina and Deniz.
+# Test text only, never shown to her; a draft, never approved.
+id: cast-pass
+review: draft
+entries:
+  - kind: scenario
+    id: cast-pass.t1
+    module: cast-pass
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Lina und Deniz kommen mit Mama, Papa, Dede und Babaanne.", tr: "Lina ile Deniz, annem, babam, dedem ve babaannemle geliyor." }

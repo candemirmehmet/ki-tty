@@ -5,7 +5,7 @@
 import { renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
 import type { PlaceholderValues } from "../../src/engine/line/index.ts";
 import { instantiate } from "../../src/practice/index.ts";
-import { Level } from "../../src/schemas/story.ts";
+import { Level, UI_MODULE_ID } from "../../src/schemas/story.ts";
 import type { ChannelOption, Lang, Line, Module, PracticeEntry, ScenarioEntry, Step } from "../../src/schemas/story.ts";
 import type { SourceLine } from "./checks.ts";
 import type { Diagnostic } from "./compiler.ts";
@@ -31,6 +31,9 @@ export interface ReviewInput {
 const SAY = { de: "sayDe", tr: "sayTr" } as const;
 const LANGS: readonly Lang[] = ["de", "tr"];
 const LINE_HEAD = ["Line", "Mood", "Deutsch", "Türkçe", "Marks"];
+const DRAFT_NOTE = (id: string) =>
+  id === UI_MODULE_ID ? " (a release build stops until this module is approved)" : " (a release build leaves this module out)";
+const UI_LINE_HEAD = ["Line", "Deutsch", "Türkçe", "Marks"];
 const LANG_NAME = { de: "German", tr: "Turkish" } as const;
 
 export function reviewSheet({ module, lines, practice, warnings }: ReviewInput): string {
@@ -40,14 +43,18 @@ export function reviewSheet({ module, lines, practice, warnings }: ReviewInput):
   const out = [
     `# Review sheet: ${code(module.id)}`,
     "",
-    `Review state: **${module.review}**${module.review === "draft" ? " (a release build leaves this module out)" : ""}`,
+    `Review state: **${module.review}**${module.review === "draft" ? DRAFT_NOTE(module.id) : ""}`,
     "",
     `Written by \`npm run content\` from ${code(`${module.id}.yaml`)}; change the source, not this sheet.`,
     "",
     ...summary(scenarios.length, generators.length, lines, warnings),
-    "## Scenarios",
-    "",
   ];
+  // The ui module has lines but no entries, so the entry sections below would show none of them.
+  if (module.id === UI_MODULE_ID) {
+    out.push("## Interface lines", "", ...uiLineTable(lines));
+    return `${out.join("\n").trimEnd()}\n`;
+  }
+  out.push("## Scenarios", "");
   if (scenarios.length === 0) out.push("None in this module.", "");
   for (const entry of scenarios) {
     out.push(`### ${code(entry.id)}`, "", `Level ${entry.level}, big idea ${code(entry.bigIdea)}, purpose ${entry.purpose}.`, "");
@@ -241,10 +248,19 @@ function derived(entry: PracticeEntry): string[] {
   ];
 }
 
-// The CHOICE cards: the answer, each slip and each distractor.
+// The CHOICE cards: the answer, each slip and each distractor. A MULTI entry's cards (task 0022): the
+// faces' belongs rules and the card constraints; their full layout is task 0023.
 function cardDefinitions(entry: PracticeEntry): string[] {
+  const { cards } = entry;
   return [
     ...(entry.answer === undefined ? [] : [`Answer: ${code(entry.answer)}`]),
+    ...(cards === undefined
+      ? []
+      : [
+          `Answer: every card whose face's belongs holds; the cards come from the card generator ${code(cards.generator)}`,
+          ...Object.entries(cards.faces).map(([name, face]) => `Face ${code(name)} belongs when: ${code(face.belongs)}`),
+          ...(cards.constraints ?? []).map((source) => `Card constraint: ${code(source)}`),
+        ]),
     ...entry.slips.map((slip, i) => `Slip ${i + 1}: ${code(slip.answer)}`),
     ...(entry.distractors ?? []).map((source, i) => `Distractor ${i + 1}: ${code(source)}`),
   ];
@@ -297,7 +313,8 @@ function sampleItem(source: PracticeSource, templates: readonly SourceLine[], ba
   const out: string[] = [];
 
   const params = Object.entries(item.params);
-  const derivedValues = Object.entries(item.values).filter(([name]) => !Object.hasOwn(item.params, name));
+  // The whole draw: item.values holds only the names the item's lines show (task 0022).
+  const derivedValues = Object.entries(item.derived);
   const values = (pairs: readonly (readonly [string, PlaceholderValues[string]])[]) =>
     pairs.map(([name, value]) => code(`${name} = ${valueText(value)}`)).join(", ");
   out.push(`Drawn: ${values(params)}.${derivedValues.length === 0 ? "" : ` Derived: ${values(derivedValues)}.`}`, "");
@@ -310,8 +327,10 @@ function sampleItem(source: PracticeSource, templates: readonly SourceLine[], ba
       const roles = right.includes(option.id) ? ["right"] : [];
       slips.forEach((ids, i) => {
         if (!ids.includes(option.id)) return;
-        const expression = entry.slips[i]?.answer;
-        roles.push(`slip ${i + 1}${expression === undefined ? "" : `: ${cellCode(expression)}`}`);
+        // A MULTI slip that picks no card is left out of the item, so each is named by where it came from.
+        const from = item.slipSources[i] ?? i;
+        const expression = entry.slips[from]?.answer;
+        roles.push(`slip ${from + 1}${expression === undefined ? "" : `: ${cellCode(expression)}`}`);
       });
       return [lineCell(option.text, "de"), lineCell(option.text, "tr"), roles.join(", ")];
     });
@@ -326,10 +345,18 @@ function sampleItem(source: PracticeSource, templates: readonly SourceLine[], ba
   }
 
   // The entry's own lines whose text depends on the draw, under the same ids as in the tables above;
-  // every other line reads as written there.
-  const drawn = templates.filter(({ line }) => hasPlaceholder(line));
+  // every other line reads as written there. A MULTI face text is shown filled as a card above, only
+  // for the cards drawn (and it may name card values that the item's values do not hold). The reaction of
+  // a MULTI slip left out of the item cannot play in it, so `playing` drops its row; that filter is the
+  // fix for the dropped-slip crash. Filling from the whole draw is only a guard, as on the Drawn line.
+  const playing = (field: string) => {
+    const slip = /^slips\.(\d+)\.reaction$/.exec(field);
+    return slip === null || item.slipSources.includes(Number(slip[1]));
+  };
+  const drawn = templates.filter(({ field, line }) => !field.startsWith("cards.") && playing(field) && hasPlaceholder(line));
+  const whole: PlaceholderValues = { ...item.params, ...item.derived };
   const rows = drawn.map(({ id, line }) => {
-    const filled = fillLine(line, item.values);
+    const filled = fillLine(line, whole);
     return [cellCode(id), lineCell(filled, "de"), lineCell(filled, "tr")];
   });
   if (rows.length === 0) out.push("No line of this item depends on the draw.");
@@ -367,6 +394,11 @@ function lineTable(lines: readonly SourceLine[]): string[] {
     LINE_HEAD,
     lines.map(({ id, line }) => [cellCode(id), line.mood ?? "", lineCell(line, "de"), lineCell(line, "tr"), marks(line)]),
   );
+}
+
+function uiLineTable(lines: readonly SourceLine[]): string[] {
+  if (lines.length === 0) return ["None."];
+  return table(UI_LINE_HEAD, lines.map(({ id, line }) => [cellCode(id), lineCell(line, "de"), lineCell(line, "tr"), marks(line)]));
 }
 
 function marks(line: Line): string {

@@ -9,8 +9,9 @@ import { basename, dirname, join } from "node:path";
 import type { z } from "zod";
 import { ExprError, parse, typeOf } from "../../src/engine/expr/index.ts";
 import type { ExprType } from "../../src/engine/expr/index.ts";
-import { LineError, renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
-import { Module, Task } from "../../src/schemas/story.ts";
+import { LINE_TEXTS, LineError, renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
+import { cardGenerators } from "../../src/practice/index.ts";
+import { COMPILED_ID_PATTERN, Module, ParamName, Task, UI_MODULE_ID, UiModule } from "../../src/schemas/story.ts";
 import type { Lang, Line, PracticeEntry, ScenarioEntry } from "../../src/schemas/story.ts";
 import type { Verifiers } from "../../src/practice/index.ts";
 import { checks as shippedChecks } from "./checks.ts";
@@ -71,7 +72,7 @@ interface CompiledModule {
 }
 
 // Entry ids become line ids and audio file names (public/audio/<lang>/<lineId>-<hash>.mp3).
-const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const SAFE_ID = COMPILED_ID_PATTERN;
 const LANGS: readonly Lang[] = ["de", "tr"];
 const TEXT_KEYS: readonly string[] = ["de", "tr", "sayDe", "sayTr"];
 const SAY = { de: "sayDe", tr: "sayTr" } as const;
@@ -82,6 +83,9 @@ const SECOND_ROUND =
   'expressions, "[CHECK]" marks, line braces and placeholders, and the content checks. Some schema ' +
   "rules (hints, card, answer options, bands, the one correct why reason) also wait until the rest " +
   "of their object is valid. A second round of errors may follow once these are fixed.";
+const UI_SECOND_ROUND =
+  'the ui module did not parse, so these checks did not run: "[CHECK]" marks, line braces and ' +
+  "placeholders, and the content checks. A second round of errors may follow once these are fixed.";
 
 /**
  * The voice settings audio is rendered with (ADR-0024: Chatterbox Multilingual, built-in voice,
@@ -127,12 +131,26 @@ export function compileContent(options: CompileOptions): CompileResult {
 
   const kept = options.release ? compiled.filter((c) => c.module.review === "approved") : compiled;
   const hasErrors = () => diagnostics.some((d) => d.kind === "error");
-  if (options.release && kept.length === 0 && !hasErrors()) {
+  // Decision D7 is about story content: the ui module is required for every release (below), so it
+  // never counts as the module that is left.
+  const stories = (list: readonly CompiledModule[]) => list.filter((c) => c.module.id !== UI_MODULE_ID);
+  if (options.release && stories(kept).length === 0 && !hasErrors()) {
     diagnostics.push({
       kind: "error",
       file: options.src,
-      message: `no approved module is left for a release build; ${
-        compiled.length === 0 ? "there is no module at all" : "every module is a draft (review: draft)"
+      message: `no approved story module is left for a release build (the ui module does not count); ${
+        stories(compiled).length === 0 ? "there is no story module at all" : "every story module is a draft (review: draft)"
+      }`,
+    });
+  }
+  // Without the ui module the app has no interface text at all, only its heading.
+  if (options.release && kept.length > 0 && !kept.some((c) => c.module.id === UI_MODULE_ID) && !hasErrors()) {
+    const draft = compiled.some((c) => c.module.id === UI_MODULE_ID);
+    diagnostics.push({
+      kind: "error",
+      file: options.src,
+      message: `a release build needs the approved ui module, and the ui module is ${
+        draft ? "a draft (review: draft); approve ui.yaml first" : `missing; add ${UI_MODULE_ID}.yaml to the source folder`
       }`,
     });
   }
@@ -178,6 +196,7 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
     diagnostics.push({ kind: "note", file, message: SECOND_ROUND });
     return undefined;
   }
+  if (isRecord(raw) && raw.id === UI_MODULE_ID) return compileUiFile(file, raw, checks, diagnostics);
   const parsed = Module.safeParse(raw);
   if (!parsed.success) {
     reportIssues(raw, parsed.error.issues, [], report);
@@ -239,6 +258,34 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
   // Items are built only from a module without errors: their expressions and lines are then valid.
   const clean = diagnostics.filter((d) => d.kind === "error").length === errorsBefore;
   return { file, module, lines, practice: clean ? testDraws(file, module, draws, diagnostics) : [] };
+}
+
+// The ui module (task 0015): lines keyed by name, no entries. Its lines are ui.<name>, checked like
+// scenario lines (no placeholders); the content checks see them with an empty entry list.
+function compileUiFile(file: string, raw: unknown, checks: readonly ContentCheck[], diagnostics: Diagnostic[]): CompiledModule | undefined {
+  const report = (entryId: string | undefined, field: string, message: string): void => {
+    diagnostics.push({ kind: "error", file, ...(entryId === undefined ? {} : { entryId }), field, message });
+  };
+  const parsed = UiModule.safeParse(raw);
+  if (!parsed.success) {
+    reportIssues(raw, parsed.error.issues, [], report);
+    diagnostics.push({ kind: "note", file, message: UI_SECOND_ROUND });
+    return undefined;
+  }
+  const { id, review } = parsed.data;
+  if (basename(file, ".yaml") !== id) report(undefined, "id", `the module id ${id} is not its file name ${basename(file)}; rename the file ${id}.yaml`);
+  const module: Module = { id, review, entries: [] };
+  const lines = Object.entries(parsed.data.lines).map(([name, line]) => ({ id: `${id}.${name}`, entryId: id, field: name, line }));
+  findMarks(parsed.data.lines, id, [], (entryId, field, message) =>
+    diagnostics.push({ kind: "error", file, code: MARK_CODE, entryId, field, message }),
+  );
+  for (const source of lines) checkLineSyntax(source, true, report);
+  for (const check of checks) {
+    for (const finding of check.run({ file, module, tasks: [], practice: [], lines })) {
+      diagnostics.push({ kind: check.kind, file, code: check.code, ...finding });
+    }
+  }
+  return { file, module, lines, practice: [] };
 }
 
 function reportIssues(
@@ -315,15 +362,94 @@ function checkPracticeExpressions(entry: PracticeEntry, moduleSymbols: ReadonlyS
     }
   };
   if (entry.answer !== undefined) expect("answer", entry.answer, "number");
-  // A CHOICE item shows its slips as number cards; other checkers have no item shape yet.
-  entry.slips.forEach((slip, i) =>
-    entry.checker === "CHOICE" ? expect(`slips.${i}.answer`, slip.answer, "number") : typed(`slips.${i}.answer`, slip.answer, drawn),
-  );
+  // A CHOICE item shows its slips as number cards; a MULTI item's slips are checked per card below.
+  entry.slips.forEach((slip, i) => {
+    if (entry.checker === "CHOICE") expect(`slips.${i}.answer`, slip.answer, "number");
+    else if (entry.cards === undefined) typed(`slips.${i}.answer`, slip.answer, drawn);
+  });
   (entry.distractors ?? []).forEach((source, i) => expect(`distractors.${i}`, source, "number"));
   if (entry.claim !== undefined) expect("claim.holds", entry.claim.holds, "boolean");
   entry.why?.options.forEach((option, i) => {
     if (typeof option.correct === "string") expect(`why.options.${i}.correct`, option.correct, "boolean");
   });
+  checkCardExpressions(entry, drawn, at);
+}
+
+// Task 0022: card expressions see the draw, `face` (the card's face, a word) and the values the card
+// generator declares. Names are checked strictly, except beside a named generator, whose outputs are
+// only known per draw.
+function checkCardExpressions(entry: PracticeEntry, drawn: Record<string, ExprType | "any">, at: (field: string, message: string) => void): void {
+  const cards = entry.cards;
+  if (cards === undefined) return;
+  const fieldOf = (name: string) => (Object.hasOwn(entry.params ?? {}, name) ? `params.${name}` : `derive.${name}`);
+  if (Object.hasOwn(drawn, "face")) at(fieldOf("face"), "face names a card's face in card expressions, so it is not a parameter or derived name");
+  const faces = Object.keys(cards.faces);
+  for (const face of faces) {
+    if (Object.hasOwn(drawn, face)) at(`cards.faces.${face}`, `the face ${face} is also a parameter or derived name, so an expression could not tell them apart`);
+  }
+  const generator = Object.hasOwn(cardGenerators, cards.generator) ? cardGenerators[cards.generator] : undefined;
+  if (generator === undefined) at("cards.generator", `the card generator ${cards.generator} is not registered`);
+  const values = generator?.values ?? [];
+  for (const name of values) {
+    if (Object.hasOwn(drawn, name)) at("cards.generator", `${cards.generator} gives each card a value ${name}, which is also a parameter or derived name`);
+  }
+
+  const scope: Record<string, ExprType | "any"> = { ...drawn, ...Object.fromEntries(values.map((name) => [name, "number"])), face: "symbol" };
+  const symbols = [...wordsOf(entry), ...faces];
+  const unknownNames = entry.generator === undefined ? "error" : "any";
+  const typed = (field: string, source: string) => {
+    const result = parse(source);
+    if (!result.ok) return at(field, result.error.message);
+    try {
+      return typeOf(result.tree, scope, symbols, { unknownNames });
+    } catch (error) {
+      if (!(error instanceof ExprError)) throw error;
+      return at(field, error.message);
+    }
+  };
+  const yesOrNo = (field: string, source: string) => {
+    const type = typed(field, source);
+    if (type === "number" || type === "symbol") at(field, `"${source}" is ${TYPE_WORD[type]}; it must be yes or no`);
+  };
+  // A bare name passes its value as it is (src/practice/multi.ts): a number, the face, or a oneOf word,
+  // whose words must then all be names. Anything else is an expression, a number.
+  const prop = (field: string, source: string) => {
+    const parsed = parse(source);
+    const root = parsed.ok ? parsed.tree.root : undefined;
+    if (root?.type !== "name") {
+      if (typed(field, source) === "boolean") at(field, `"${source}" is yes or no; a prop is a number or a word, so it cannot tell whether the card belongs`);
+      return;
+    }
+    const type = Object.hasOwn(scope, root.name) ? scope[root.name] : undefined;
+    if (type === "boolean") return at(field, `"${source}" is yes or no; a prop is a number or a word, so it cannot tell whether the card belongs`);
+    if (type === undefined && symbols.includes(root.name)) {
+      return at(field, `"${source}" is a bare word; a word prop names the face or a oneOf parameter, never the word itself`);
+    }
+    if (type === undefined && unknownNames === "error") return at(field, `Unknown name "${root.name}" in "${source}"`);
+    const param = entry.params?.[root.name];
+    if (param !== undefined && "oneOf" in param && param.oneOf.some((word) => typeof word === "string" && !ParamName.safeParse(word).success)) {
+      at(field, `${root.name} holds a word that is not a name (letters, digits and _); a word prop never carries free text`);
+    }
+  };
+
+  (cards.constraints ?? []).forEach((source, i) => yesOrNo(`cards.constraints.${i}`, source));
+  for (const [name, face] of Object.entries(cards.faces)) {
+    yesOrNo(`cards.faces.${name}.belongs`, face.belongs);
+    for (const [key, source] of Object.entries(face.props ?? {})) prop(`cards.faces.${name}.props.${key}`, source);
+    for (const [key, lang] of LINE_TEXTS) {
+      const text = face.text[key];
+      if (text === undefined) continue;
+      try {
+        for (const token of tokenizeLine(text, lang)) {
+          if (token.kind !== "placeholder" || Object.hasOwn(scope, token.name) || unknownNames === "any") continue;
+          at(`cards.faces.${name}.text.${key}`, `${token.source} names nothing the card has: not a parameter, derived value or card value`);
+        }
+      } catch (error) {
+        if (!(error instanceof LineError)) throw error; // reported with the other line errors
+      }
+    }
+  }
+  entry.slips.forEach((slip, i) => yesOrNo(`slips.${i}.answer`, slip.answer));
 }
 
 function checkScenario(entry: ScenarioEntry, at: (field: string, message: string) => void): void {
@@ -449,7 +575,9 @@ function writeOutputs(out: string, kept: readonly CompiledModule[], sheets: read
     writeJson(join(out, structure), {
       id: module.id,
       review: module.review,
-      entries: module.entries.map((entry) => structureOf(entry, entry.id, [])),
+      ...(module.id === UI_MODULE_ID
+        ? { lines: Object.fromEntries(lines.map(({ entryId, field, line }) => [field, structureOf(line, entryId, [field])])) }
+        : { entries: module.entries.map((entry) => structureOf(entry, entry.id, [])) }),
     });
     for (const [lang, name] of [["de", de], ["tr", tr]] as const) {
       const texts = lines.map(({ id, line }) => [id, { text: line[lang], hash: lineHash(spokenOf(line, lang), line.mood) }]);

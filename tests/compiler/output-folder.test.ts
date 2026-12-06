@@ -211,7 +211,7 @@ describe("the Vite plugin in a build", () => {
 describe("npm run build and build:release (buildSite)", () => {
   // A source folder with fixture-good set back to draft and the approved yaml-words module.
   function draftedSource(): string {
-    const src = srcWith("good/fixture-good.yaml", "cases/yaml-words.yaml");
+    const src = srcWith("good/fixture-good.yaml", "cases/yaml-words.yaml", "good/ui.yaml");
     const file = join(src, "fixture-good.yaml");
     writeFileSync(file, readFileSync(file, "utf8").replace("review: approved", "review: draft"));
     return src;

@@ -1,0 +1,23 @@
+# Check fixture (task 0012): DE_ESZETT passes Swiss spelling.
+# Test text only, never shown to her; a draft, never approved.
+id: de-eszett-pass
+review: draft
+entries:
+  - kind: scenario
+    id: de-eszett-pass.t1
+    module: de-eszett-pass
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Die Strasse ist gross.", tr: "Yol büyük." }

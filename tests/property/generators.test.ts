@@ -13,7 +13,7 @@ import { evaluate, parse } from "../../src/engine/expr/index.ts";
 import type { Params } from "../../src/engine/expr/index.ts";
 import { instantiate } from "../../src/practice/index.ts";
 import type { PracticeItem } from "../../src/practice/index.ts";
-import { Level, Module } from "../../src/schemas/story.ts";
+import { Level, Module, UI_MODULE_ID } from "../../src/schemas/story.ts";
 import type { PracticeEntry, Step } from "../../src/schemas/story.ts";
 import { TEST_DRAW_SEEDS } from "../../tools/content/test-draws.ts";
 import { readYamlFile } from "../../tools/content/yaml.ts";
@@ -26,7 +26,10 @@ const generators: { file: string; entry: PracticeEntry }[] = GENERATOR_FOLDERS.f
   globSync(`${folder}/**/*.yaml`, { cwd: root })
     .sort()
     .flatMap((file) => {
-      const module = Module.parse(readYamlFile(join(root, file)));
+      const raw = readYamlFile(join(root, file)) as { id?: unknown };
+      // The ui module (task 0015) has lines and no entries, so no generators.
+      if (raw.id === UI_MODULE_ID) return [];
+      const module = Module.parse(raw);
       return module.entries.flatMap((entry) => (entry.kind === "practice" ? [{ file, entry }] : []));
     }),
 );
@@ -79,6 +82,8 @@ describe.each(generators)("$entry.id ($file)", ({ entry }) => {
     expect(oracle, `tests/oracles/${entry.id}.ts is missing`).toBeDefined();
     if (entry.claim !== undefined) expect(oracle?.claimHolds, "the entry has a claim, so its oracle needs claimHolds").toBeDefined();
     if (entry.generator !== undefined) expect(oracle?.inBand, "the entry names a generator, so its oracle needs inBand").toBeDefined();
+    if (entry.checker === "MULTI") expect(oracle?.cardBelongs, "a MULTI entry's oracle needs cardBelongs").toBeDefined();
+    else expect(oracle?.answer, "a CHOICE entry's oracle needs answer").toBeDefined();
   });
 
   it.each(bands)("holds for every item of band %s", async (band) => {
@@ -103,21 +108,11 @@ describe.each(generators)("$entry.id ($file)", ({ entry }) => {
         expect.fail(`${at}: the generator's values ${JSON.stringify(item.params)} are not in the band`);
       }
 
-      const derived = Object.fromEntries(Object.entries(entry.derive).map(([name, source]) => [name, value(source, scope, symbols)]));
-      const answer = value(entry.answer ?? "", { ...scope, ...derived }, symbols);
-      const expected = oracle.answer(item.params);
-      if (answer !== expected) expect.fail(`${at}: the entry's answer is ${String(answer)}, the oracle's ${expected}`);
-
       const step = answerStep(item);
-      const cardOf = new Map((step.options ?? []).map((o) => [o.id, Number(o.text.de)]));
-      const right = [...cardOf].filter(([, n]) => n === expected).map(([id]) => id);
-      if (right.length !== 1) expect.fail(`${at}: ${right.length} cards show the answer ${expected}`);
-      const checker = checkerFor(step.check.type);
-      if (checker(right[0]!, step).kind !== "right") expect.fail(`${at}: the checker does not take the card showing ${expected}`);
-
-      const slips = (step.expectedSlips ?? []).map((slip) => cardOf.get(String(slip.answer)));
-      if (new Set([expected, ...slips]).size !== slips.length + 1) {
-        expect.fail(`${at}: a slip ${JSON.stringify(slips)} equals the answer ${expected} or another slip`);
+      if (entry.checker === "MULTI") {
+        checkMulti(at, step, item, oracle);
+      } else {
+        checkChoice(at, entry, step, item, oracle, { ...scope, ...derivedOf(entry, scope, symbols) }, symbols);
       }
 
       if (entry.claim !== undefined) {
@@ -127,3 +122,48 @@ describe.each(generators)("$entry.id ($file)", ({ entry }) => {
     }
   });
 });
+
+// Derived values are worked out here from the drawn parameters; the item's values hold only what its
+// lines show (task 0022).
+function derivedOf(entry: PracticeEntry, scope: Params, symbols: readonly string[]): Params {
+  return Object.fromEntries(Object.entries(entry.derive).map(([name, source]) => [name, value(source, scope, symbols)]));
+}
+
+function checkChoice(at: string, entry: PracticeEntry, step: AnswerStep, item: PracticeItem, oracle: Oracle, scope: Params, symbols: readonly string[]): void {
+  const answer = value(entry.answer ?? "", scope, symbols);
+  const expected = oracle.answer?.(item.params);
+  if (expected === undefined) return expect.fail(`${at}: the oracle has no answer`);
+  if (answer !== expected) expect.fail(`${at}: the entry's answer is ${String(answer)}, the oracle's ${expected}`);
+
+  const cardOf = new Map((step.options ?? []).map((o) => [o.id, Number(o.text.de)]));
+  const right = [...cardOf].filter(([, n]) => n === expected).map(([id]) => id);
+  if (right.length !== 1) expect.fail(`${at}: ${right.length} cards show the answer ${expected}`);
+  const checker = checkerFor(step.check.type);
+  if (checker(right[0]!, step).kind !== "right") expect.fail(`${at}: the checker does not take the card showing ${expected}`);
+
+  const slips = (step.expectedSlips ?? []).map((slip) => cardOf.get(String(slip.answer)));
+  if (new Set([expected, ...slips]).size !== slips.length + 1) {
+    expect.fail(`${at}: a slip ${JSON.stringify(slips)} equals the answer ${expected} or another slip`);
+  }
+}
+
+// A MULTI item: the oracle names the right cards from each card as shown; the checker takes exactly
+// that set; the cards differ; each slip is a set of cards, not empty, unlike the right set and the others.
+function checkMulti(at: string, step: AnswerStep, item: PracticeItem, oracle: Oracle): void {
+  if (step.check.type !== "MULTI") return expect.fail(`${at}: a MULTI entry gave a ${step.check.type} step`);
+  const props = (step.props?.cards ?? {}) as Record<string, Readonly<Record<string, unknown>>>;
+  const options = step.options ?? [];
+  const right = options.filter((o) => oracle.cardBelongs?.({ text: o.text, props: props[o.id] ?? {} }, item.params)).map((o) => o.id);
+  if (right.length === 0) expect.fail(`${at}: no card belongs`);
+  if (JSON.stringify(step.check.correct) !== JSON.stringify(right)) {
+    expect.fail(`${at}: the item's right cards are ${JSON.stringify(step.check.correct)}, the oracle's ${JSON.stringify(right)}`);
+  }
+  if (checkerFor("MULTI")(right, step).kind !== "right") expect.fail(`${at}: the checker does not take the right cards`);
+  for (const lang of ["de", "tr"] as const) {
+    const texts = options.map((o) => o.text[lang]);
+    if (new Set(texts).size !== texts.length) expect.fail(`${at}: two cards show the same text ${JSON.stringify(texts)}`);
+  }
+  const sets = [right, ...(step.expectedSlips ?? []).map((slip) => [slip.answer].flat().map(String).sort())].map((ids) => ids.join(","));
+  if (sets.slice(1).some((ids) => ids === "")) expect.fail(`${at}: a slip picks no card`);
+  if (new Set(sets).size !== sets.length) expect.fail(`${at}: a slip set equals the right set or another slip set: ${JSON.stringify(sets)}`);
+}

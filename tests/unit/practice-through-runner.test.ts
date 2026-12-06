@@ -87,3 +87,52 @@ describe.each(["add-choice", "pairs-choice"] as const)("items of %s through the 
     }
   });
 });
+
+// Task 0022: a MULTI item plays the same way: she selects every card that fits, then "Prüfen".
+describe("items of swap-multi through the runner", () => {
+  const entry = practiceFixture("swap-multi");
+
+  function sets(item: PracticeItem): { right: string[]; slip: string[]; gentle: string[] } {
+    const step = item.task.steps.find((s): s is AnswerStep => s.kind !== "scene" && s.kind !== "why");
+    if (step?.check.type !== "MULTI") throw new Error("a MULTI answer step");
+    const slip = step.expectedSlips?.[0]?.answer;
+    if (!Array.isArray(slip)) throw new Error("a slip set");
+    const right = step.check.correct;
+    // One card that is not right: neither the right set nor the slip set.
+    const gentle = [(step.options ?? []).map((o) => o.id).find((id) => !right.includes(id)) ?? ""];
+    return { right, slip, gentle };
+  }
+
+  const commit = (state: RunnerState, ids: readonly string[]): RunnerState =>
+    run(state, ...ids.map((id): Action => ({ type: "select", id })), { type: "check" }, { type: "react" });
+  const clear = (state: RunnerState, ids: readonly string[]): RunnerState =>
+    run(state, { type: "continue" }, ...ids.map((id): Action => ({ type: "deselect", id })));
+
+  it.each([3, 17, 2024])("seed %i plays to done through the right, a slip and the gentle reaction", (seed) => {
+    const item = instantiate(entry, "warmup", seed);
+    let state = start(item.task, { seed: item.seed, values: item.values });
+    expect(view(state).values).toEqual(item.values);
+    state = run(state, { type: "continue" });
+    expect(view(state).phase).toBe("working");
+
+    const { right, slip, gentle } = sets(item);
+    state = commit(state, slip);
+    expect(view(state).bubble).toEqual([entry.slips[0]?.reaction]);
+    state = clear(state, slip);
+    state = commit(state, gentle);
+    expect(view(state).bubble).toEqual([entry.gentleReaction]);
+    state = clear(state, gentle);
+    state = commit(state, right);
+    expect(view(state).bubble).toEqual([entry.rightReaction]);
+    state = run(state, { type: "continue" });
+
+    expect(view(state).phase).toBe("done");
+    expect(state.path.map((attempt) => attempt.result.kind)).toEqual(["slip", "gentle", "right"]);
+  });
+
+  it("keeps the cards' numbers out of the runner's values except where a line shows them", () => {
+    const item = instantiate(entry, "climb", 8);
+    const shown = view(start(item.task, { seed: item.seed, values: item.values }));
+    expect(Object.keys(shown.values ?? {}).sort()).toEqual(["a", "b"]);
+  });
+});

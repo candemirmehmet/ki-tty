@@ -49,6 +49,30 @@ the range of every value over all test draws and the items of `REVIEW_SAMPLE_SEE
 (`tools/content/review-sheet.ts`) in every band. The same source gives the same bytes. `review/` is
 never served or copied into a build.
 
+### 2.1 The ui module
+
+The interface's own lines (button labels, the draft badge) live in one module with its own shape
+(task 0015), `content/src/ui.yaml`, never in code:
+
+```yaml
+id: ui
+review: draft            # or approved, as for every module
+lines:                   # at least one; keyed by a camelCase name the app asks for
+  settings: { de: "Einstellungen", tr: "Ayarlar" }
+  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: true }
+```
+
+- `id` is always `ui`. There are no `entries`: no scenarios, no practice generators.
+- Each value is a line (section 3) with the usual marks. Its line id is `ui.<name>`, for example
+  `ui.calmMode`.
+- No placeholders: a ui line holds no `{n}`-style value. Language parts such as `{tr:Türkçe}` are
+  allowed. "[CHECK]" and the content checks apply as to every line.
+- It compiles to `ui.structure.json` (`lines: { <name>: { line, ...marks } }`, no text) and the two
+  language files. Its review sheet lists every line with id, German, Turkish and marks.
+- A release build that keeps any module fails unless the `ui` module is there and approved.
+- The `ui` module does not count as the module a release keeps (plan 0001 decision D7): a release
+  build with an approved `ui` module and no approved story module fails.
+
 ## 3. Task shape
 
 Internal ids are English; the child sees the German and Turkish names.
@@ -67,7 +91,7 @@ child-facing text. Summary:
 
 | Object | Fields |
 |---|---|
-| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck` |
+| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck`, `aboutWord` (a language task's line about a relative's word, rule 5 exception) |
 | `ChannelOption` | `channel`, `awayFromScreen` (pauses the hint lantern), `safety`, `materials` (a list of Lines, shown and spoken like every other text), `twin` (`screen`, `seated`, `silent`), `prompt`. No checker of its own: every option of a task is answered by the task's steps |
 | `Task` | `id`, `module`, `bigIdea`, `level`, `purpose`, `tool`, `production`, `metaMoment` (one value), `bubble` (KI-tty's spoken line), `card` (the quiet task card), `channels` (at least one), `reportBack`, `hints` (two or three: strategy, picture, first step), `steps` (at least one), `callbackTo`, `lifeBridge` |
 | Scene step | `kind: scene`, `lines`, optional widget; no check, no reactions |
@@ -93,8 +117,9 @@ no code.
 - The why step is a step (`kind: why`) rather than the task-level `why` field.
 - A **scene-only** task (an opener) has no check, hints or reactions; it has lines and a "Weiter".
 - A step where KI-tty is deliberately wrong carries `kittyWrong: true`; rule 12 (`CLAIM`) reads it.
-- A practice item that draws a set of cards (as `m1.swap-or-not` does) uses a small named generator,
-  so the expression language stays numbers and true or false.
+- A practice item that draws a set of cards (as `m1.swap-or-not` does) uses a small named card
+  generator (`cards.generator`, section 4), so the expression language stays numbers and true or
+  false. Its answer step hands the widget each card's props as `props.cards["card-N"]` (task 0022).
 - The device stores one `met` flag per scenario (yes or no, never a count, never shown), so a
   scenario plays as written once and later repeats come from practice.
 - `npm run build` includes draft modules with a badge; `npm run build:release` leaves them out and
@@ -113,21 +138,32 @@ no code.
   widget: swap-cards
   checker: MULTI
   params:
-    op: { oneOf: [plus, times, minus, divide] }
     a:  { int: band.a }
     b:  { int: band.b }
-  bands:                       # ranges widen as she climbs
-    warmup: { a: [2, 12], b: [2, 12] }
-    climb:  { a: [2, 20], b: [2, 20] }
+  bands:                       # ranges widen as she climbs; `cards` is how many cards she sees
+    warmup: { a: [2, 12], b: [2, 12], cards: [3, 4] }
+    climb:  { a: [2, 20], b: [2, 20], cards: [3, 4] }
   constraints:
     - a != b
-    - op != divide or whole(a / b)
-    - op != times or a * b <= 100
-  derive:
-    keeps: op == plus or op == times
-  card:  { de: "... {a} ... {b} ...", tr: "... {a:acc} ... {b:dat} ..." }
-  slips: [ ... ]               # expressions over the draw, each with its own reaction
-  hints: [ ..., ..., ... ]
+  derive: {}                   # named values worked out from the parameters; none here
+  cards:
+    generator: face-cards      # three or four different faces, sharing a and b
+    constraints:               # over each card; `face` is the card's face
+      - face != divide or whole(a / b)
+      - face != times or a * b <= 100
+    faces:
+      plus:   { text: { de: "{a} + {b}", tr: "{a} + {b}" }, belongs: a + b == b + a, props: { left: a, right: b, sign: face } }
+      times:  { text: { de: "{a} × {b}", tr: "{a} × {b}" }, belongs: a * b == b * a, props: { left: a, right: b, sign: face } }
+      minus:  { text: { de: "{a} − {b}", tr: "{a} − {b}" }, belongs: a - b == b - a, props: { left: a, right: b, sign: face } }
+      divide: { text: { de: "{a} : {b}", tr: "{a} : {b}" }, belongs: a / b == b / a, props: { left: a, right: b, sign: face } }
+  card:  { de: "...", tr: "..." }
+  slips:                       # one yes/no expression per card: the cards it holds for
+    - answer: face == plus or face == times or face == minus    # chose the minus card too
+      reaction: { de: "...", tr: "..." }
+  hints:                       # strategy, picture, first step
+    - { de: "...", tr: "..." }
+    - { de: "...", tr: "..." }
+    - { de: "...", tr: "..." }
 ```
 
 - **Parameters:** a whole number in a band's range, a choice from a list, or a pick from a **named
@@ -158,18 +194,25 @@ no code.
   100 table by a native speaker.
 - **Spoken lines** of a practice generator (bubble, reactions, hints) contain no number
   placeholders (ADR-0022); numbers sit on the card and in pictures.
-- **Names** (one rule in the schema and at draw time): a parameter, derived value or generator
-  output is letters, digits and `_`, not starting with a digit, and never `de`, `tr`, `__proto__`,
-  `constructor` or `prototype`. A derived value may not take a parameter's name (it would replace
-  the drawn number on the card), and a generator output may not repeat a parameter or derived value
-  of its entry.
+- **Names** (one rule in the schema and at draw time): a parameter, derived value, generator
+  output, band range, card face, card prop or card value is letters, digits and `_`, not starting
+  with a digit, and never `de`, `tr`, `__proto__`, `constructor` or `prototype`; a `__proto__` key is
+  an error, never dropped, and `band.constructor` is refused. A derived value may not take a
+  parameter's name (it would replace the drawn number on the card), and a generator output may not
+  repeat a parameter or derived value of its entry. In an entry with `cards`, `face` is taken: no
+  parameter, derived value or generator output may be called `face`, and no face may be named like a
+  parameter or derived value. The compiler and the draw refuse these (a generator output only at the
+  draw, where it is known); the schema does not check them.
 - **Test draws:** the compiler turns every practice entry into items for each of the 1,000 fixed
   seeds of `TEST_DRAW_SEEDS` (`tools/content/test-draws.ts`) in every band, fills every line of each
-  item (card, bubble, claim, reactions, hints, why step) in German and Turkish, shown and spoken, and
+  item (card, bubble, claim, cards, reactions, hints, why step) in German and Turkish, shown and spoken, and
   runs every check of section 6 on it. A failing check is reported once per entry, band, check and
   field, naming the file, entry, band, first failing seed and check code, with the count of further
   seeds. An item that cannot be built (rejection cap, a card that is not a whole number 0 or above,
-  an unknown placeholder in any line) stops its band with an error naming the seed. A band that
+  a card prop that is not a whole number or a name, an unknown placeholder in any line) stops its
+  band with an error naming the seed. Before drawing, each entry must have what an item of its
+  checker needs (one rule with `instantiate`, below), and an entry in `content/src/` may name a
+  `fixture-*` generator neither as `generator` nor as `cards.generator`. A band that
   gives fewer than `RECENT_DRAWS + 1` different draws over the seeds is a warning (`NARROW_BAND`):
   the device could not avoid repeats. Items are drawn only from a module without errors.
 - **Verified sets in the build:** a `set` parameter names a file in the `sets` folder beside the
@@ -178,32 +221,34 @@ no code.
   and its index, and the practice entry.
 - **`--show`:** `npm run content -- --show <generator> --band <band> --seed <n>` compiles with every
   check and test draw, writes nothing, and prints that item in German and Turkish: the draw, the
-  answer, the slips, the cards in their order and every line. `<generator>` is a practice entry id,
+  answer, the slips, the cards in their order (from the filled task) and every line. `<generator>` is a practice entry id,
   or the name of a named generator that exactly one entry uses. The same arguments always print the
   same text.
 
 **Practice items** (tasks 0009 and 0010).
 
 `instantiate(entry, band, seed)` (`src/practice/instantiate.ts`) turns a practice entry into a Task
-the runner plays like a scenario, plus the drawn values that fill its card. Keys of a practice entry
-beyond the draw:
+the runner plays like a scenario, plus the drawn values that fill its lines. Those `values` hold
+only the parameters and derived values the task's lines show (task 0022), so a right card's number
+never sits in the runner's view unless a line shows it. Keys of a practice entry beyond the draw:
 
 | Key | Required for an item | Meaning |
 |---|---|---|
 | `purpose`, `production`, `metaMoment`, `channels` | yes | As on a Task |
 | `tool` | no | As on a Task |
 | `step` | yes | The answer step's kind (`do`, `compare`, ...) |
-| `answer` | yes | Expression: the right card's number |
+| `answer` | CHOICE only | Expression: the right card's number; a MULTI entry has none |
+| `cards` | MULTI only | `{ generator, faces, constraints }`: where a MULTI item's cards come from (below) |
 | `bubble`, `rightReaction`, `gentleReaction` | yes | Spoken lines, no number placeholders |
-| `distractors` | no | Expressions: further cards that are neither the answer nor a slip |
+| `distractors` | no, CHOICE only | Expressions: further cards that are neither the answer nor a slip |
 | `claim` | no | `{ line, holds }`: KI-tty's claim, spoken before the answer step; `holds` is a yes/no expression |
 | `why` | no | `{ widget, props, prompt, options, rightReaction, gentleReaction }`; an option's `correct` is yes, no or a yes/no expression |
 
 The schema leaves these optional so the draw-only fixtures of task 0004 (`content/fixtures/draw/`)
 stay valid; `instantiate` refuses an entry without one (`incomplete-entry`), and the compiler
-requires every one of them of every entry it compiles, so no `incomplete-entry` can reach a build.
-Only the `CHOICE` checker has an item shape so far (MULTI follows in task 0022); another is
-`unsupported-checker`.
+requires every one of them of every entry it compiles, through the same function
+(`missingForItem`), so no `incomplete-entry` can reach a build. `CHOICE` and `MULTI` have an item
+shape; another checker is `unsupported-checker`, asked before the missing fields.
 
 **CHOICE item shape.** Number cards for the answer, each slip and each distractor, in an order
 shuffled by the seed, with ids `card-1`, `card-2`, ... that do not tell which is right.
@@ -211,15 +256,42 @@ shuffled by the seed, with ids `card-1`, `card-2`, ... that do not tell which is
 before the answer step, its line marked `claim: true`, and the answer step's `kittyWrong` is the
 opposite of `holds`. A why step takes each reason's `correct` from the draw.
 
-**Extra rejections.** Besides a slip equal to the answer or another slip, a draw is rejected when a
-distractor equals the answer, a slip or another distractor, and when not exactly one why reason is
-right. Each counts toward the cap of 10,000 attempts under its own name in the error. Before any
-draw, the compiler refuses a practice entry whose why option ids repeat, or whose why options are
-all fixed (`true` or `false`) with not exactly one right (task 0013).
+**MULTI item shape** (task 0022). A named card generator, `cards.generator`, draws the cards: a list
+of at least two `{ face, values }`, each face one of the entry's `faces`, with exactly the value
+names the generator declares (whole numbers). Card generators sit in `src/practice/generators/`,
+registered in `cardGenerators`; `face-cards` picks a count from the band range `cards` (2 or more,
+refused below 2) of different faces, with no values of their own, so all cards share the item's
+numbers as M1-W does. Each face has:
+
+- `text`: a Line template, filled once from the draw and the card's values when the item is built
+  (language parts kept), so a card's own numbers reach the runner only as option text.
+- `belongs`: a yes/no expression; the card is right when it holds.
+- `props` (optional): prop name to expression, handed to the widget as `props.cards["card-N"]`. A
+  prop is a whole number (a fraction is an error, as for a derived value) or a word passed by a bare
+  name (`sign: face`, or a `oneOf` parameter whose words are all names); a yes/no prop is an error,
+  since it could tell whether the card belongs.
+
+`cards.constraints` are yes/no expressions over each card; a card that breaks one rejects the draw.
+The cards are shuffled by the seed and get ids `card-1`, `card-2`, ... as for CHOICE;
+`check: { type: MULTI, correct: [ids] }` lists the right ones in card order. A slip's `answer` is one
+yes/no expression per card, stored as the list of card ids it holds for; a slip that holds for no
+card in a draw is left out of that item.
+
+**Extra rejections.** Besides a slip equal to the answer or another slip, a CHOICE draw is rejected
+when a distractor equals the answer, a slip or another distractor. A MULTI draw is rejected, in this
+order, by each card constraint (named by its text), when two cards show the same German or Turkish
+text, when no card belongs, and when a slip's set equals the right set or another slip's set. Any
+draw is rejected when not exactly one why reason is right. Each counts toward the cap of 10,000
+attempts under its own name in the error. Before any draw, the compiler refuses a practice entry whose why option ids repeat, or whose why
+options are all fixed (`true` or `false`) with not exactly one right (task 0013).
 
 **Error kinds** added for items: `incomplete-entry`, `unsupported-checker`, `card-value` (a card
-that is not a whole number 0 or above, naming entry, band and seed), `item-shape` (the item fails
-the Task schema) and `name` (the naming rule above, at draw time).
+that is not a whole number 0 or above, naming entry, band and seed; for MULTI also a face text that
+cannot be filled and a prop that is yes/no, a fraction or a word that is not a name), `item-shape`
+(the item fails the Task schema), `name` (the naming rule above, at draw time) and
+`generator-output` (also a card generator's output: an unknown face, fewer than two cards, a value
+it does not declare). An empty list in a placeholder is the line error `empty-list`, never an empty
+string.
 
 **Recent draws.** The device keeps the parameter values of the last `RECENT_DRAWS` (3) items per
 generator and tries at most `MAX_SEED_TRIES` (50) seeds for an item that repeats none of them, then
@@ -248,6 +320,13 @@ What constraints and derived values may say (`src/engine/expr/`, task 0003):
   (`holds: keeps`, `correct: not keeps`). The compiler requires `answer`, the slips of a CHOICE
   entry and `distractors` to be numbers, and `claim.holds` and a why option's `correct` to be yes or
   no.
+- **Card expressions** (task 0022): a face's `belongs` and `props`, `cards.constraints` and the
+  slips of a MULTI entry see the parameters, the derived values, the values the card generator
+  declares and `face`, a word naming the card's face; the face names are symbols there
+  (`face == minus`). The compiler checks them by name and type before any draw: `belongs`, card
+  constraints and slips are yes or no, a prop is not yes or no, a bare word as a prop
+  (`sign: plus`) is an error, and a face text may only show names the card has. Beside a named
+  generator, whose outputs are known only per draw, unknown names pass to the test draws.
 - **Functions**, each with a fixed number of arguments: `whole(x)`, `carry(a, b)` (true when adding
   a and b carries in any column), `abs(x)`, `min(x, y)`, `max(x, y)`.
 - **Symbols** can only be compared (`op == plus`); an expression whose result is a bare symbol is
@@ -324,12 +403,37 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 ### 6.1 Allowed exceptions
 
 - **TONE:** KI-tty may own her own slip ("Mein Fehler!", "Benim hatam!"); "Fair-Test" in the X1
-  module name; "aferin" is a warning, not an error, because C5 says "sparingly".
-- **CAST:** inside the tool name *Kleine Schwester / Küçük kardeş* (KS), and in a language task that
-  is about the word itself.
+  module name; "aferin" is a warning, not an error, because C5 says "sparingly"; a C5 word marked
+  "as address" (Häschen, Mäuschen, yavrum, bebeğim) is a warning, not an error, anywhere, because it
+  is also an ordinary word ("Das Häschen frisst 3 Rüebli").
+- **CAST:** inside the tool name *Kleine Schwester / Küçük kardeş* (KS), written exactly so, with its
+  capital; and in a language task that is about the word itself: that line carries `aboutWord: true`,
+  which allows the relative's word only, never a draft friend name.
 
 Each exception is written in the checker with this file as its reason. A new exception needs a line
 here first.
+
+How the text checks read (task 0012): every text of a line (`de`, `tr`, `sayDe`, `sayTr`), each
+language part by its own language, composed (NFC). `TONE` and `TR_ASCII` match whole words, in any
+case; `CAST` also matches German endings (Tanten), the umlaut plurals Brüder and Grossväter, and
+Turkish suffixes (ablası), and "hala" only with a suffix (halam, halası), since bare "hala" is also
+"still". `TONE` applies a C5 word marked "as a reaction" only in reactions. Besides the relatives,
+`CAST` flags the friend names of earlier drafts (Lena, Emre, Noa, Mia, Elif) unless
+`content/friends.json`, the owner's list of real friends, names them. `TTS_SYMBOL` reads the spoken form; a keyboard hyphen between two numbers or placeholders
+counts as a minus, and a colon between numbers as division unless a space follows it directly after
+the number ("Schritt 2: 3 Karten"). `DASH` reads every line and also every other string of an entry.
+
+### 6.2 Further text checks
+
+Errors, on every text of a line, also on test-drawn items (owner, gate 3 of tasks 0005 and 0011).
+
+| Code | Kind | Rule |
+|---|---|---|
+| `DE_WORD_START` | error | A German practice line or card that starts a sentence with a word placeholder (`{a:word.m}`, `{a:word.f}`): the number word would stay lower case |
+| `LINK` | error | A web address (`https://`, any `scheme://`, `www.`, `mailto:`) or an e-mail address |
+| `INVISIBLE_CHAR` | error | An invisible or direction character: U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, and U+2060 to U+2064, U+FEFF |
+| `BLANK_TEXT` | error | A text of whitespace only |
+| `DOUBLE_SPACE` | error | Two or more spaces in a row |
 
 ## 7. What this file does not decide
 

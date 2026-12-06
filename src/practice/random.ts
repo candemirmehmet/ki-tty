@@ -59,3 +59,17 @@ export function createRandom(seed: number): RandomSource {
 
   return { nextUint32, int, pick };
 }
+
+// Mixed into the seed for the card order, so it does not repeat the first numbers drawn.
+const CARD_ORDER_MIX = 0x632be5ab;
+
+/** The seeded order (Fisher-Yates) in which an item shows its `count` cards, as card indices. */
+export function cardOrder(count: number, seed: number): number[] {
+  const random = createRandom((seed ^ CARD_ORDER_MIX) >>> 0);
+  const out = Array.from({ length: count }, (_, i) => i);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = random.int(0, i);
+    [out[i], out[j]] = [out[j] as number, out[i] as number];
+  }
+  return out;
+}

@@ -1,0 +1,41 @@
+# Check fixture (task 0012): LONG_BUBBLE is an error at 23 German words (steep) and 19 Turkish words (summit).
+# Test text only, never shown to her; a draft, never approved.
+id: long-bubble-fail
+review: draft
+entries:
+  - kind: scenario
+    id: long-bubble-fail.t1
+    module: long-bubble-fail
+    bigIdea: fixture.checks
+    level: steep
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Wir zählen heute die roten Äpfel und Birnen im Korb beim Fenster neben dem Tisch mit Mama Papa Dede und Babaanne zusammen gerne.", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene", tr: "Deneme sahnesi" }
+  - kind: scenario
+    id: long-bubble-fail.t2
+    module: long-bubble-fail
+    bigIdea: fixture.checks
+    level: summit
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Bugün annem babam dedem ve babaannem ile birlikte büyük sepetteki kırmızı elmaları ve armutları masanın yanında yavaşça sayıyoruz şimdi." }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene", tr: "Deneme sahnesi" }

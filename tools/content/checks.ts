@@ -4,6 +4,7 @@
 // compileContent's `checks` option.
 import type { Level, Line, Module, PracticeEntry, Task } from "../../src/schemas/story.ts";
 import { structureChecks } from "./structure/index.ts";
+import { textChecks } from "./text-checks/index.ts";
 
 export type CheckKind = "error" | "warning";
 
@@ -33,6 +34,8 @@ export interface Finding {
   readonly entryId: string;
   readonly field: string;
   readonly message: string;
+  /** This finding's kind, where a check gives both (LONG_BUBBLE, the "aferin" exception of TONE). */
+  readonly kind?: CheckKind;
 }
 
 /** A source file as read, before the YAML reader and the schema. */
@@ -49,6 +52,4 @@ export interface ContentCheck {
   readonly source?: (input: SourceInput) => readonly Finding[];
 }
 
-export const checks: readonly ContentCheck[] = [
-  ...structureChecks,
-];
+export const checks: readonly ContentCheck[] = [...textChecks, ...structureChecks];

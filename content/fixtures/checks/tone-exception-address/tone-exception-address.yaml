@@ -1,0 +1,23 @@
+# Check fixture (task 0012): allowed by schema.md section 6.1: an address word of C5 (Häschen) is a warning, not an error.
+# Test text only, never shown to her; a draft, never approved.
+id: tone-exception-address
+review: draft
+entries:
+  - kind: scenario
+    id: tone-exception-address.t1
+    module: tone-exception-address
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Das Häschen frisst 3 Rüebli.", tr: "Tavşan yavrusu 3 havuç yiyor." }

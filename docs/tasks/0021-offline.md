@@ -20,6 +20,7 @@ test that cuts the network. Rough cut item 13, kept in this plan as the owner as
 - [ ] A browser test loads the built app once, waits for the service worker, cuts the network, reloads, and completes M1-W and a practice round (plan criterion; SPEC 16).
 - [ ] The same test records that every request after the first load is answered by the service worker and none reaches the network, and that no request at any time goes to a host other than the app's own (plan criterion).
 - [ ] `npm run typecheck`, `npm test`, `npm run build` and `npm run e2e` all pass at the end of the plan, with `prototype/` still out (plan criterion, build and structure).
+- [ ] If the app is hosted under a sub-path, data is loaded through Vite's `base` instead of the absolute `/data/`; a `default-src 'self'` content security policy is considered (review of task 0015).
 
 ## Spec and ADR references
 - SPEC sections 16 ("Works offline after the first visit; no network requests after loading") and 17

@@ -1,0 +1,9 @@
+# Compiler fixture (task 0015): an approved ui module, since a release build that keeps story modules
+# needs one. Test text only, never shown to her.
+id: ui
+review: approved
+lines:
+  languageToggle: { de: "{tr:Türkçe}", tr: "{de:Deutsch}" }
+  settings: { de: "Einstellungen", tr: "Ayarlar" }
+  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod" }
+  draft: { de: "Entwurf", tr: "Taslak" }

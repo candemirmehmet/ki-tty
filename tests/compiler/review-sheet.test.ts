@@ -72,10 +72,10 @@ describe("the review sheet", () => {
   it("is written for every module as review/<module>.md inside the new folder; a release only for approved ones", () => {
     const all = compile(good);
     expect(all.ok).toBe(true);
-    expect(readdirSync(join(all.out, "review")).sort()).toEqual(["fixture-draft.md", "fixture-good.md"]);
+    expect(readdirSync(join(all.out, "review")).sort()).toEqual(["fixture-draft.md", "fixture-good.md", "ui.md"]);
     const release = compile(good, { release: true });
     expect(release.ok).toBe(true);
-    expect(readdirSync(join(release.out, "review"))).toEqual(["fixture-good.md"]);
+    expect(readdirSync(join(release.out, "review")).sort()).toEqual(["fixture-good.md", "ui.md"]);
   });
 
   it("starts with the module id and its review state", () => {
@@ -236,7 +236,7 @@ describe("the review sheet", () => {
     expect(section(section(good, "### `fixture-good.swap`"), "#### Answer key")).toContain("right: `plus` (Probeoption plus)");
     const num = section(
       fixtureSheet([["check: { type: CHOICE, correct: disagree }\n        expectedSlips:\n          - answer: agree\n            reaction: { de: \"Probereaktion zugestimmt\", tr: \"Deneme katılma tepkisi\" }\n", "check: { type: NUM, exact: 7 }\n"],
-        ["        options:\n          - { id: agree, text: { de: \"Probeoption stimmt\", tr: \"Deneme seçenek doğru\" } }\n          - { id: disagree, text: { de: \"Probeoption stimmt nicht\", tr: \"Deneme seçenek yanlış\" } }\n", ""]]),
+        ["        options:\n          - { id: agree, text: { de: \"Probeoption stimmt\", tr: \"Deneme seçenek doğru\" } }\n          - { id: disagree, text: { de: \"Probeoption stimmt nicht\", tr: \"Deneme seçenek tutmuyor\" } }\n", ""]]),
       "#### Answer key",
     );
     expect(num).toContain('right: NUM `{"exact":7}`');

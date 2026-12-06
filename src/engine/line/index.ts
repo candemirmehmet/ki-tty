@@ -2,7 +2,7 @@
 
 export { LineError } from "./error.ts";
 export type { LineErrorKind } from "./error.ts";
-export { GERMAN_FORMS, TURKISH_FORMS, tokenizeLine } from "./tokenize.ts";
+export { GERMAN_FORMS, LINE_TEXTS, TURKISH_FORMS, tokenizeLine } from "./tokenize.ts";
 export type { LineToken, PlaceholderForm } from "./tokenize.ts";
-export { renderLine } from "./render.ts";
+export { fillPlaceholders, renderLine } from "./render.ts";
 export type { LinePart, PlaceholderValues } from "./render.ts";

@@ -1,6 +1,8 @@
 // Task 0002: the one schema for scenarios and practice (plan 0001 section 3.3, decisions D6, D7, D8;
 // docs/content/schema.md sections 2 to 5). One valid example per kind, then one invalid example per
 // rule, each failing at the expected field path.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
@@ -15,6 +17,7 @@ import {
   Task,
   UNSAFE_NAMES,
 } from "../../src/schemas/story.ts";
+import { readYaml } from "../../tools/content/yaml.ts";
 
 type Path = readonly PropertyKey[];
 
@@ -466,6 +469,8 @@ describe("practice entries (schema.md section 4)", () => {
       metaMoment: "none",
       channels: [{ channel: "screen", awayFromScreen: false, safety: "none", prompt: line }],
       step: "do",
+      // An answer and distractors belong to CHOICE; a MULTI entry has cards (task 0022).
+      checker: "CHOICE",
       answer: "a + b",
       distractors: ["a + b + 1"],
       claim: { line, holds: "a > b" },
@@ -804,5 +809,22 @@ describe("verified set files (schema.md section 4): one kind per set, no words",
 
   it("refuses an unknown key", () => {
     expectUnknownKey(SetFile.safeParse({ verifier: "v", entries: [1], note: "x" }), "", "note");
+  });
+});
+
+// Task 0022, gate 4: the example of section 4 parses as printed, so the document cannot drift from
+// the schema again.
+describe("the practice example in schema.md section 4", () => {
+  it("is a practice entry that passes the schema as printed", () => {
+    const doc = readFileSync(resolve(import.meta.dirname, "../../docs/content/schema.md"), "utf8");
+    const section = doc.slice(doc.indexOf("## 4. Practice generators"));
+    const block = /```yaml\n([\s\S]*?)```/.exec(section)?.[1];
+    if (block === undefined) throw new Error("no yaml block in section 4");
+    const entries = readYaml(block);
+    expect(Array.isArray(entries) && entries.length).toBe(1);
+    const [entry] = entries as unknown[];
+    const result = PracticeEntry.safeParse(entry);
+    expect(result.error?.issues).toBeUndefined();
+    expect(result.data).toMatchObject({ id: "m1.swap-or-not", checker: "MULTI", cards: { generator: "face-cards" } });
   });
 });

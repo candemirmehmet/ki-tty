@@ -33,6 +33,9 @@ function fill(line: string, token: Placeholder, values: PlaceholderValues): stri
   }
   const value = values[name];
   if (Array.isArray(value)) {
+    if (value.length === 0) {
+      throw new LineError("empty-list", line, position, `${source} is an empty list, which would show as nothing`, source);
+    }
     if (form !== "digits" || !value.every(isWholeNumber)) {
       throw new LineError("not-a-number", line, position, `${source}: a list shows only as {name}, of whole numbers 0 or above`, source);
     }
@@ -72,4 +75,17 @@ export function renderLine(line: string, lang: Lang, values: PlaceholderValues =
     else push(lang, fill(line, token, values));
   }
   return parts;
+}
+
+/**
+ * `line` with its placeholders filled and its language parts kept as written: for a text filled once
+ * from values the runner never sees, such as a MULTI practice card (task 0022).
+ */
+export function fillPlaceholders(line: string, lang: Lang, values: PlaceholderValues): string {
+  return tokenizeLine(line, lang)
+    .map((token) => {
+      if (token.kind === "placeholder") return fill(line, token, values);
+      return token.kind === "part" ? `{${token.lang}:${token.text}}` : token.text;
+    })
+    .join("");
 }
