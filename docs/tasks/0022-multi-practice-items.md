@@ -19,6 +19,7 @@ As the child, I want swap practice to ask "which cards stay the same?" with new 
 - [ ] A MULTI slip is a set of cards described by one expression per card (for example "the minus card"), stored as an id list in `expectedSlips[].answer`, with its own reaction.
 - [ ] A draw is rejected, and counted toward the cap of task 0004, when two cards are equal, a slip set equals the right set or another slip set, or the right set is empty.
 - [ ] The compiler type-checks the new expressions statically (task 0008); other checkers stay an `unsupported-checker` error.
+- [ ] The values `instantiate` hands to `start` hold only the names the item's lines use, so the right card's number never sits in the runner's view unless a line shows it (tester's note, gate 3 of task 0009).
 - [ ] An empty list placeholder is an error in `renderLine`, never an empty string (follow-up of task 0009).
 - [ ] A MULTI fixture entry in `content/fixtures/practice/` plays three items through the runner of task 0007 to `done`, reaching right, a slip and the gentle reaction; same entry, band and seed give a deep-equal item in a fresh process.
 
