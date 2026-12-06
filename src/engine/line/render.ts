@@ -1,0 +1,62 @@
+// Renders a line into parts `{ lang, text }`: placeholders filled from a draw, language parts kept
+// apart so the UI can set `lang` per part and the voice manifest can split the line.
+
+import type { Lang } from "../../schemas/story.ts";
+import { germanNumberWord } from "../numbers/de.ts";
+import { MAX_WORD_NUMBER } from "../numbers/range.ts";
+import { turkishNumberWithSuffix } from "../numbers/tr.ts";
+import { LineError } from "./error.ts";
+import { tokenizeLine } from "./tokenize.ts";
+import type { LineToken } from "./tokenize.ts";
+
+export interface LinePart {
+  lang: Lang;
+  text: string;
+}
+
+/** A draw's values by name. Derived values may be truth values or symbols; only numbers fill text. */
+export type PlaceholderValues = Readonly<Record<string, number | string | boolean>>;
+
+type Placeholder = Extract<LineToken, { kind: "placeholder" }>;
+
+function fill(line: string, token: Placeholder, values: PlaceholderValues): string {
+  const { source, name, form, position } = token;
+  if (!Object.hasOwn(values, name)) {
+    throw new LineError("unknown-name", line, position, `unknown name in ${source}`, source);
+  }
+  const value = values[name];
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    throw new LineError("not-a-number", line, position, `${source} is not a whole number 0 or above`, source);
+  }
+  if (form === "digits") return String(value);
+  if (value > MAX_WORD_NUMBER) {
+    throw new LineError("out-of-range", line, position, `${source} is above ${MAX_WORD_NUMBER}`, source);
+  }
+  switch (form) {
+    case "word.m":
+      return germanNumberWord(value, "m");
+    case "word.f":
+      return germanNumberWord(value, "f");
+    default:
+      return turkishNumberWithSuffix(value, form);
+  }
+}
+
+/**
+ * The parts of a line written in `lang`, in order, with neighbouring text of one language joined and
+ * no empty part. A line with a placeholder needs `values`; scenario lines have none.
+ */
+export function renderLine(line: string, lang: Lang, values: PlaceholderValues = {}): LinePart[] {
+  const parts: LinePart[] = [];
+  const push = (partLang: Lang, text: string): void => {
+    const last = parts.at(-1);
+    if (last && last.lang === partLang) last.text += text;
+    else parts.push({ lang: partLang, text });
+  };
+  for (const token of tokenizeLine(line, lang)) {
+    if (token.kind === "part") push(token.lang, token.text);
+    else if (token.kind === "text") push(lang, token.text);
+    else push(lang, fill(line, token, values));
+  }
+  return parts;
+}
