@@ -1,0 +1,23 @@
+# Check fixture (task 0012): TONE passes praise for the looking.
+# Test text only, never shown to her; a draft, never approved.
+id: tone-pass
+review: draft
+entries:
+  - kind: scenario
+    id: tone-pass.t1
+    module: tone-pass
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Du hast genau hingeschaut!", tr: "Çok iyi baktın!" }

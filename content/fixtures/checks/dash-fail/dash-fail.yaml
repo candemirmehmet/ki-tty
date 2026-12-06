@@ -1,0 +1,23 @@
+# Check fixture (task 0012): DASH fails on an en dash (German) and an em dash (Turkish).
+# Test text only, never shown to her; a draft, never approved.
+id: dash-fail
+review: draft
+entries:
+  - kind: scenario
+    id: dash-fail.t1
+    module: dash-fail
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Drei \u2013 vier", tr: "Üç \u2014 dört" }

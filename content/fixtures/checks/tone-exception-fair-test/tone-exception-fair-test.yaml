@@ -1,0 +1,23 @@
+# Check fixture (task 0012): allowed by schema.md section 6.1: Fair-Test in the X1 module name.
+# Test text only, never shown to her; a draft, never approved.
+id: tone-exception-fair-test
+review: draft
+entries:
+  - kind: scenario
+    id: tone-exception-fair-test.t1
+    module: tone-exception-fair-test
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Fair-Test-Detektivin", tr: "Adil deney dedektifi" }

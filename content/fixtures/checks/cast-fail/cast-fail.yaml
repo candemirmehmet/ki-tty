@@ -1,0 +1,23 @@
+# Check fixture (task 0012): CAST fails on relatives outside the family rule.
+# Test text only, never shown to her; a draft, never approved.
+id: cast-fail
+review: draft
+entries:
+  - kind: scenario
+    id: cast-fail.t1
+    module: cast-fail
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Meine Tante kommt.", tr: "Teyzem geliyor." }

@@ -91,7 +91,7 @@ child-facing text. Summary:
 
 | Object | Fields |
 |---|---|
-| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck` |
+| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck`, `aboutWord` (a language task's line about a relative's word, rule 5 exception) |
 | `ChannelOption` | `channel`, `awayFromScreen` (pauses the hint lantern), `safety`, `materials`, `twin` (`screen`, `seated`, `silent`), `prompt` |
 | `Task` | `id`, `module`, `bigIdea`, `level`, `purpose`, `tool`, `production`, `metaMoment` (one value), `bubble` (KI-tty's spoken line), `card` (the quiet task card), `channels` (at least one), `reportBack`, `hints` (two or three: strategy, picture, first step), `steps` (at least one), `callbackTo`, `lifeBridge` |
 | Scene step | `kind: scene`, `lines`, optional widget; no check, no reactions |
@@ -346,12 +346,37 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 ### 6.1 Allowed exceptions
 
 - **TONE:** KI-tty may own her own slip ("Mein Fehler!", "Benim hatam!"); "Fair-Test" in the X1
-  module name; "aferin" is a warning, not an error, because C5 says "sparingly".
-- **CAST:** inside the tool name *Kleine Schwester / Küçük kardeş* (KS), and in a language task that
-  is about the word itself.
+  module name; "aferin" is a warning, not an error, because C5 says "sparingly"; a C5 word marked
+  "as address" (Häschen, Mäuschen, yavrum, bebeğim) is a warning, not an error, anywhere, because it
+  is also an ordinary word ("Das Häschen frisst 3 Rüebli").
+- **CAST:** inside the tool name *Kleine Schwester / Küçük kardeş* (KS), written exactly so, with its
+  capital; and in a language task that is about the word itself: that line carries `aboutWord: true`,
+  which allows the relative's word only, never a draft friend name.
 
 Each exception is written in the checker with this file as its reason. A new exception needs a line
 here first.
+
+How the text checks read (task 0012): every text of a line (`de`, `tr`, `sayDe`, `sayTr`), each
+language part by its own language, composed (NFC). `TONE` and `TR_ASCII` match whole words, in any
+case; `CAST` also matches German endings (Tanten), the umlaut plurals Brüder and Grossväter, and
+Turkish suffixes (ablası), and "hala" only with a suffix (halam, halası), since bare "hala" is also
+"still". `TONE` applies a C5 word marked "as a reaction" only in reactions. Besides the relatives,
+`CAST` flags the friend names of earlier drafts (Lena, Emre, Noa, Mia, Elif) unless
+`content/friends.json`, the owner's list of real friends, names them. `TTS_SYMBOL` reads the spoken form; a keyboard hyphen between two numbers or placeholders
+counts as a minus, and a colon between numbers as division unless a space follows it directly after
+the number ("Schritt 2: 3 Karten"). `DASH` reads every line and also every other string of an entry.
+
+### 6.2 Further text checks
+
+Errors, on every text of a line, also on test-drawn items (owner, gate 3 of tasks 0005 and 0011).
+
+| Code | Kind | Rule |
+|---|---|---|
+| `DE_WORD_START` | error | A German practice line or card that starts a sentence with a word placeholder (`{a:word.m}`, `{a:word.f}`): the number word would stay lower case |
+| `LINK` | error | A web address (`https://`, any `scheme://`, `www.`, `mailto:`) or an e-mail address |
+| `INVISIBLE_CHAR` | error | An invisible or direction character: U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, and U+2060 to U+2064, U+FEFF |
+| `BLANK_TEXT` | error | A text of whitespace only |
+| `DOUBLE_SPACE` | error | Two or more spaces in a row |
 
 ## 7. What this file does not decide
 

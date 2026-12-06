@@ -1,0 +1,23 @@
+# Check fixture (task 0012): allowed by schema.md section 6.1: a line of a language task about the word itself (aboutWord: true).
+# Test text only, never shown to her; a draft, never approved.
+id: cast-exception-about-word
+review: draft
+entries:
+  - kind: scenario
+    id: cast-exception-about-word.t1
+    module: cast-exception-about-word
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Schwester heisst auf Türkisch {tr:kız kardeş}.", tr: "{de:Schwester} Türkçede kız kardeş demek.", aboutWord: true }
