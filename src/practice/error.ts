@@ -8,6 +8,7 @@ export type PracticeErrorKind =
   | "missing-band"
   | "unknown-generator"
   | "generator-output"
+  | "name"
   | "unknown-set"
   | "expression"
   | "derived-not-whole"

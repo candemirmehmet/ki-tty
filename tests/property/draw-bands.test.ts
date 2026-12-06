@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import { evaluate, parse } from "../../src/engine/expr/index.ts";
 import { draw } from "../../src/practice/index.ts";
 import { Level } from "../../src/schemas/story.ts";
-import { practiceFixture } from "../helpers/practice-fixtures.ts";
+import { drawFixture } from "../helpers/practice-fixtures.ts";
 
 const SEEDS = 1000;
-const entry = practiceFixture("draw-good");
+const entry = drawFixture("draw-good");
 const params = entry.params ?? {};
 const symbols = Object.values(params).flatMap((param) =>
   "oneOf" in param ? param.oneOf.filter((value): value is string => typeof value === "string") : [],

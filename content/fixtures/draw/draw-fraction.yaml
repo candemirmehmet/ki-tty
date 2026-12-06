@@ -1,9 +1,10 @@
-# Module fixture of task 0004 (seeded draws); YAML since task 0008. Test text only.
-id: fixture-draw-unmeetable
+# Draw-only module fixture of task 0004 (seeded draws): it has none of the fields an item is built
+# from, so it is drawn by tests and never compiled. YAML since task 0008. Test text only.
+id: draw-fraction
 review: draft
 entries:
   - kind: practice
-    id: fixture.draw-unmeetable
+    id: fixture.draw-fraction
     bigIdea: fixture.swap
     widget: swap-cards
     checker: MULTI
@@ -11,11 +12,9 @@ entries:
       a: { int: band.a }
       b: { int: band.b }
     bands:
-      warmup: { a: [2, 12], b: [2, 12] }
-    constraints:
-      - a != b
-      - a > 20
-    derive: {}
+      warmup: { a: [5, 5], b: [2, 2] }
+    constraints: []
+    derive: { q: a / b }
     card: { de: "Test {a} und {b}", tr: "Test {a:acc} ve {b:dat}" }
     slips: []
     hints:

@@ -1,5 +1,6 @@
-# Module fixture of task 0004 (seeded draws); YAML since task 0008. Test text only.
-id: fixture-draw-good
+# Draw-only module fixture of task 0004 (seeded draws): it has none of the fields an item is built
+# from, so it is drawn by tests and never compiled. YAML since task 0008. Test text only.
+id: draw-good
 review: draft
 entries:
   - kind: practice

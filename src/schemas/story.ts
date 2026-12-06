@@ -274,9 +274,25 @@ const identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, { message: "a na
 
 // `de` and `tr` are taken by inline language parts (`{tr:...}`), which share the braces with number
 // placeholders (`{a:acc}`); task 0005 parses both.
-export const ParamName = identifier.refine((name) => name !== "de" && name !== "tr", {
-  message: "de and tr are reserved for language parts",
-});
+// UNSAFE_NAMES reach Object.prototype through an ordinary object. One rule for parameter, derived
+// value and generator output names, here and in src/practice/draw.ts (task 0010).
+export const UNSAFE_NAMES: readonly string[] = ["__proto__", "constructor", "prototype"];
+export const ParamName = identifier
+  .refine((name) => name !== "de" && name !== "tr", { message: "de and tr are reserved for language parts" })
+  .refine((name) => !UNSAFE_NAMES.includes(name), { message: "__proto__, constructor and prototype are not names" });
+
+// Zod's record skips a "__proto__" key without an error (assigning it would replace the prototype of
+// the object it builds), so the raw input is checked for one before the record parses it.
+function namedRecord<T extends z.ZodType>(value: T) {
+  return z
+    .unknown()
+    .superRefine((raw, ctx) => {
+      if (typeof raw === "object" && raw !== null && Object.hasOwn(raw, "__proto__")) {
+        ctx.addIssue({ code: "custom", path: ["__proto__"], message: "__proto__, constructor and prototype are not names" });
+      }
+    })
+    .pipe(z.record(ParamName, value));
+}
 
 const BAND_REF = /^band\.([A-Za-z_][A-Za-z0-9_]*)$/;
 
@@ -332,12 +348,12 @@ export const PracticeEntry = z
         ...reactions,
       })
       .optional(),
-    params: z.record(ParamName, Param).optional(),
+    params: namedRecord(Param).optional(),
     // A small named generator in src/practice/generators/, for what expressions cannot say.
     generator: z.string().min(1).optional(),
     bands: Bands,
     constraints: z.array(z.string().min(1)),
-    derive: z.record(ParamName, z.string().min(1)),
+    derive: namedRecord(z.string().min(1)),
     card: Line,
     slips: z.array(z.strictObject({ answer: z.string().min(1), reaction: Line })),
     hints,
@@ -349,6 +365,11 @@ export const PracticeEntry = z
   .superRefine((entry, ctx) => {
     if (entry.params === undefined && entry.generator === undefined) {
       ctx.addIssue({ code: "custom", path: ["params"], message: "give params or name a generator" });
+    }
+    for (const name of Object.keys(entry.derive)) {
+      if (Object.hasOwn(entry.params ?? {}, name)) {
+        ctx.addIssue({ code: "custom", path: ["derive", name], message: `${name} is a parameter; a derived value needs its own name` });
+      }
     }
     for (const [name, param] of Object.entries(entry.params ?? {})) {
       if (!("int" in param)) continue;

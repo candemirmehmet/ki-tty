@@ -5,32 +5,47 @@
 // writes into a new folder it creates itself (see writeOutputs).
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { z } from "zod";
 import { ExprError, parse, typeOf } from "../../src/engine/expr/index.ts";
 import type { ExprType } from "../../src/engine/expr/index.ts";
 import { LineError, renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
 import { Module, Task } from "../../src/schemas/story.ts";
 import type { Lang, Line, PracticeEntry, ScenarioEntry } from "../../src/schemas/story.ts";
+import type { Verifiers } from "../../src/practice/index.ts";
 import { checks as shippedChecks } from "./checks.ts";
 import type { ContentCheck, SourceLine } from "./checks.ts";
+import { testDraws } from "./test-draws.ts";
+import type { PracticeSource, TestDrawOptions } from "./test-draws.ts";
 import { readYamlFile, YamlError } from "./yaml.ts";
 
 export interface CompileOptions {
   readonly src: string;
-  readonly out: string;
+  /** The new folder to write; leave out to check without writing (`--show`). */
+  readonly out?: string;
+  /** Create the output folder's missing parents, once the compile has no error. */
+  readonly createParent?: boolean;
   /** Leave out draft modules (plan 0001 decision D7). */
   readonly release?: boolean;
   /** The check list; the shipped one if left out. */
   readonly checks?: readonly ContentCheck[];
   /** Treat a missing source directory as empty instead of an error. */
   readonly allowMissingSrc?: boolean;
+  /** Where verified sets are; `<src>/../sets` if left out (content/sets for content/src). */
+  readonly setsDir?: string;
+  /** Verifiers of the verified sets; the shipped list if left out. */
+  readonly verifiers?: Verifiers;
+  /** Allow `generator: fixture-*`; false for content/src/ (schema.md section 3). */
+  readonly allowFixtureGenerators?: boolean;
 }
 
 export interface Diagnostic {
   readonly kind: "error" | "warning" | "note";
   readonly file: string;
   readonly entryId?: string;
+  /** Band and seed of a test draw (tools/content/test-draws.ts). */
+  readonly band?: string;
+  readonly seed?: number;
   readonly field?: string;
   readonly code?: string;
   readonly message: string;
@@ -41,12 +56,15 @@ export interface CompileResult {
   readonly diagnostics: Diagnostic[];
   /** Ids of the modules written. */
   readonly modules: string[];
+  /** The practice entries of those modules, ready for items. */
+  readonly practice: PracticeSource[];
 }
 
 interface CompiledModule {
   readonly file: string;
   readonly module: Module;
   readonly lines: SourceLine[];
+  readonly practice: PracticeSource[];
 }
 
 // Entry ids become line ids and audio file names (public/audio/<lang>/<lineId>-<hash>.mp3).
@@ -72,7 +90,8 @@ export const VOICE_SETTINGS_VERSION = "chatterbox-multilingual-lively-1";
 export function formatDiagnostic(d: Diagnostic): string {
   if (d.kind === "note") return `note in ${d.file}: ${d.message}`;
   const code = d.code === undefined ? "" : ` ${d.code}`;
-  return `${d.kind}${code} in ${d.file}, entry ${d.entryId ?? "(none)"}, field ${d.field ?? "(none)"}: ${d.message}`;
+  const draw = d.band === undefined ? "" : `, band ${d.band}${d.seed === undefined ? "" : `, seed ${d.seed}`}`;
+  return `${d.kind}${code} in ${d.file}, entry ${d.entryId ?? "(none)"}${draw}, field ${d.field ?? "(none)"}: ${d.message}`;
 }
 
 export function compileContent(options: CompileOptions): CompileResult {
@@ -83,7 +102,7 @@ export function compileContent(options: CompileOptions): CompileResult {
     diagnostics.push({ kind: "error", file: options.src, message: "the source directory does not exist" });
   }
 
-  if (existsSync(options.out)) {
+  if (options.out !== undefined && existsSync(options.out)) {
     diagnostics.push({
       kind: "error",
       file: options.out,
@@ -91,8 +110,14 @@ export function compileContent(options: CompileOptions): CompileResult {
     });
   }
 
+  const draws: TestDrawOptions = {
+    checks: options.checks ?? shippedChecks,
+    setsDir: options.setsDir ?? join(options.src, "..", "sets"),
+    verifiers: options.verifiers,
+    allowFixtureGenerators: options.allowFixtureGenerators ?? false,
+  };
   const compiled = names.flatMap((name) => {
-    const one = compileFile(join(options.src, name), options.checks ?? shippedChecks, diagnostics);
+    const one = compileFile(join(options.src, name), draws, diagnostics);
     return one === undefined ? [] : [one];
   });
   checkLineIdsAcrossModules(compiled, diagnostics);
@@ -108,20 +133,26 @@ export function compileContent(options: CompileOptions): CompileResult {
       }`,
     });
   }
-  if (hasErrors()) return { ok: false, diagnostics, modules: [] };
+  if (hasErrors()) return { ok: false, diagnostics, modules: [], practice: [] };
+  const done = { ok: true, diagnostics, modules: kept.map((c) => c.module.id), practice: kept.flatMap((c) => c.practice) };
+  if (options.out === undefined) return done;
   try {
+    // Only now, so a failed compile leaves no new empty parent folder behind.
+    if (options.createParent) mkdirSync(dirname(options.out), { recursive: true });
     // Not recursive, and failing when it exists: the folder is new, so no earlier file can survive in it.
     mkdirSync(options.out);
   } catch (error) {
     const reason = (error as NodeJS.ErrnoException).code ?? String(error);
     diagnostics.push({ kind: "error", file: options.out, message: `cannot create the output folder (${reason})` });
-    return { ok: false, diagnostics, modules: [] };
+    return { ok: false, diagnostics, modules: [], practice: [] };
   }
   writeOutputs(options.out, kept, options.release ?? false);
-  return { ok: true, diagnostics, modules: kept.map((c) => c.module.id) };
+  return done;
 }
 
-function compileFile(file: string, checks: readonly ContentCheck[], diagnostics: Diagnostic[]): CompiledModule | undefined {
+function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnostic[]): CompiledModule | undefined {
+  const { checks } = draws;
+  const errorsBefore = diagnostics.filter((d) => d.kind === "error").length;
   const report = (entryId: string | undefined, field: string, message: string): void => {
     diagnostics.push({ kind: "error", file, ...(entryId === undefined ? {} : { entryId }), field, message });
   };
@@ -191,7 +222,9 @@ function compileFile(file: string, checks: readonly ContentCheck[], diagnostics:
       diagnostics.push({ kind: check.kind, file, code: check.code, ...finding });
     }
   }
-  return { file, module, lines };
+  // Items are built only from a module without errors: their expressions and lines are then valid.
+  const clean = diagnostics.filter((d) => d.kind === "error").length === errorsBefore;
+  return { file, module, lines, practice: clean ? testDraws(file, module, draws, diagnostics) : [] };
 }
 
 function reportIssues(

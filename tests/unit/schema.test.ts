@@ -8,10 +8,12 @@ import {
   Line,
   MetaMoment,
   Module,
+  ParamName,
   PracticeEntry,
   ScenarioEntry,
   SetFile,
   Task,
+  UNSAFE_NAMES,
 } from "../../src/schemas/story.ts";
 
 type Path = readonly PropertyKey[];
@@ -578,6 +580,24 @@ describe("practice entries (schema.md section 4)", () => {
     const entry = clone(validPractice);
     (entry.derive as Record<string, unknown>)[name] = "a + b";
     expectFailureAt(PracticeEntry.safeParse(entry), `derive.${name}`);
+  });
+
+  // Task 0010: one rule for parameter, derived value and generator output names (UNSAFE_NAMES).
+  it.each(["__proto__", "constructor", "prototype"])("rejects %s as a parameter or derived value name", (name) => {
+    const entry = clone(validPractice);
+    Object.defineProperty(entry.params, name, { value: { oneOf: [1, 2] }, enumerable: true });
+    expectFailureAt(PracticeEntry.safeParse(entry), `params.${name}`);
+    const derived = clone(validPractice);
+    Object.defineProperty(derived.derive, name, { value: "a + b", enumerable: true });
+    expectFailureAt(PracticeEntry.safeParse(derived), `derive.${name}`);
+    expect(ParamName.safeParse(name).success).toBe(false);
+    expect(UNSAFE_NAMES).toContain(name);
+  });
+
+  it("rejects a derived value named like a parameter, which would replace the drawn value", () => {
+    const entry = clone(validPractice);
+    (entry.derive as Record<string, unknown>).a = "b + 1";
+    expectFailureAt(PracticeEntry.safeParse(entry), "derive.a");
   });
 
   it("keeps constraints, derived values and slip answers as strings", () => {

@@ -1,8 +1,8 @@
 // Shared by the compiler tests: fixture sources copied into a temporary directory, and the compiler
-// run in-process or as `node tools/content/compile.ts`. Output always goes to a temporary directory,
-// never to public/data/.
+// run in-process or as `node tools/content/compile.ts`. Output always goes to a fresh folder under a
+// temporary directory, never to the repository's build/content/.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { compileContent } from "../../tools/content/compiler.ts";
@@ -20,6 +20,25 @@ export function srcWith(...files: string[]): string {
   const dir = join(tempDir(), "src");
   mkdirSync(dir);
   for (const file of files) copyFileSync(join(fixtures, file), join(dir, basename(file)));
+  return dir;
+}
+
+/**
+ * A fresh source directory with copies of fixture files (paths under content/fixtures/), each edit
+ * `[from, to]` applied to its file; an edit that matches nothing is an error, so a test cannot pass
+ * on an unedited copy.
+ */
+export function srcFrom(files: Readonly<Record<string, readonly (readonly [string, string])[]>>): string {
+  const dir = join(tempDir(), "src");
+  mkdirSync(dir);
+  for (const [file, edits] of Object.entries(files)) {
+    let text = readFileSync(join(root, "content/fixtures", file), "utf8");
+    for (const [from, to] of edits) {
+      if (!text.includes(from)) throw new Error(`${file} does not contain ${JSON.stringify(from)}`);
+      text = text.replace(from, to);
+    }
+    writeFileSync(join(dir, basename(file)), text);
+  }
   return dir;
 }
 

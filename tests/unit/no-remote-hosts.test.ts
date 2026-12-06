@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { build } from "vite";
 import type { Rolldown } from "vite";
 import { compileContent } from "../../tools/content/compiler.ts";
-import { CONTENT_DIR_ENV } from "../../tools/content/folders.ts";
+import { appConfig } from "../../vite.config.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -25,29 +25,25 @@ describe("index.html", () => {
 
 describe("the build", () => {
   let outDir: string;
+  let contentParent: string;
   let builtHtml: string;
   let moduleIds: string[];
 
   beforeAll(async () => {
     outDir = await mkdtemp(join(tmpdir(), "ki-tty-build-"));
     // A build needs the exact compiled folder; this one is made here, never the developer's build/content/.
-    const content = join(await mkdtemp(join(tmpdir(), "ki-tty-content-")), "content");
+    contentParent = await mkdtemp(join(tmpdir(), "ki-tty-content-"));
+    const content = join(contentParent, "content");
     const compiled = compileContent({ src: join(root, "content/fixtures/compiler/good"), out: content });
     if (!compiled.ok) throw new Error("the compiler fixtures did not compile");
-    const saved = process.env[CONTENT_DIR_ENV];
-    process.env[CONTENT_DIR_ENV] = content;
-    let result: Awaited<ReturnType<typeof build>>;
-    try {
-      result = await build({
-        root,
-        configFile: join(root, "vite.config.ts"),
-        logLevel: "silent",
-        build: { outDir, emptyOutDir: true },
-      });
-    } finally {
-      if (saved === undefined) delete process.env[CONTENT_DIR_ENV];
-      else process.env[CONTENT_DIR_ENV] = saved;
-    }
+    // The app's own settings, handed this folder as tools/content/site.ts does.
+    const result = await build({
+      ...appConfig({ folder: content }),
+      root,
+      configFile: false,
+      logLevel: "silent",
+      build: { outDir, emptyOutDir: true },
+    });
     const outputs = (Array.isArray(result) ? result : [result]) as Rolldown.RolldownOutput[];
     moduleIds = outputs.flatMap((o) =>
       o.output.flatMap((item) => (item.type === "chunk" ? item.moduleIds : [])),
@@ -57,6 +53,7 @@ describe("the build", () => {
 
   afterAll(async () => {
     if (outDir) await rm(outDir, { recursive: true, force: true });
+    if (contentParent) await rm(contentParent, { recursive: true, force: true });
   });
 
   it("writes a dist/index.html that references no other host", () => {

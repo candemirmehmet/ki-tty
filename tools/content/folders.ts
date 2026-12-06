@@ -1,14 +1,12 @@
 // Compiled-content folders. The compiler never deletes or overwrites: every compile writes a new
 // folder, by default build/content/<time>, and old folders stay until a person removes them.
-// A build is handed the exact folder its own compile made (CONTENT_DIR_ENV, set by site.ts); only
-// the dev server looks up the newest folder, and nextContentFolder keeps "newest" true by refusing a
-// new default folder that would not sort last.
+// A build is handed the exact folder its own compile made (site.ts); only the dev server looks up
+// the newest folder, and nextContentFolder keeps "newest" true by refusing a new default folder that
+// would not sort last.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 export const CONTENT_ROOT = resolve(import.meta.dirname, "../../build/content");
-/** The folder a build serves; set by tools/content/site.ts, read by tools/content/vite-plugin.ts. */
-export const CONTENT_DIR_ENV = "KI_TTY_CONTENT_DIR";
 
 const FOLDER = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/;
 

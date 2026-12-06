@@ -37,8 +37,9 @@ export interface PracticeItem {
   readonly values: PlaceholderValues;
 }
 
-// What an entry needs to become a Task; the schema leaves these optional for draw-only entries.
-const REQUIRED = [
+// What an entry needs to become a Task; the schema leaves these optional for draw-only entries, and
+// the compiler requires them of every entry it compiles (tools/content/test-draws.ts).
+export const REQUIRED = [
   "purpose",
   "production",
   "metaMoment",
