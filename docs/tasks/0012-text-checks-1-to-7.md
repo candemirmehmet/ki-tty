@@ -1,7 +1,7 @@
 ---
 id: 0012
 title: Content checks 1 to 7 (text)
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0010]
 branch: task/0012-text-checks-1-to-7
@@ -61,3 +61,5 @@ on every scenario line and on every test-drawn practice item. Rough cut item 6.
   - **Mutations** (`mut.sh` after the reviewer's, on an rsync copy with `/build`, `/dist`, `/.git` excluded): all 9 killed (REACTIONS, draft names, INVISIBLE_CHAR endpoints, DOUBLE_SPACE without U+00A0, TR_ASCII on German, DE_WORD_START on items, Character row, LONG_BUBBLE raw count, German endings).
   - **Checks:** both `tsc --noEmit` projects exit 0; `node_modules/.bin/vitest run`: 39 files, 1426 passed; `tests/checks/text-checks.test.ts`: 97 passed.
   - **For review:** draft text only: "Deneme seçenek tutmuyor" (review-sheet fixture) and the address fixture "Das Häschen frisst 3 Rüebli." / "Tavşan yavrusu 3 havuç yiyor.". The owner may confirm the "hala" suffix list and that "7-3" without spaces also counts as a minus.
+- 2026-12-06 tester (workflow: Fable wrote the plan, Sonnet ran it): PASS. Both typechecks clean; all 14 criteria shown (AC11 some draws and AC14 merge with 0013 known and deferred); 21 fixture folders through the CLI; about 40 real M1 and interface lines pass every check; no prototype pollution, no check over 1,000 ms on 744 long-input shapes; 37 of 37 required mutations killed, 8 predicted survivors (V01 to V08, follow-up in task 0024). Full-suite failures were all timeouts under machine load 20 to 44 from parallel worktrees; each file passes alone at lower load (follow-up in task 0024: longer limits for compile-based tests).
+- 2026-12-06 main session: gate 5 passed with the recommended option; merged.
