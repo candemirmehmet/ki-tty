@@ -7,6 +7,9 @@ depends_on: [0009, 0016, 0017, 0018]
 branch: task/0019-task-screen
 ---
 
+## Story
+As an author, I want any compiled task to play on one task screen, so that a new task needs data, not code.
+
 ## Goal
 One task screen that plays any compiled task through the runner, with a widget registry and a first
 generic widget, so a new task that uses existing widgets and checkers needs no code. Rough cut

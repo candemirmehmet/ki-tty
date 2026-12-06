@@ -9,14 +9,15 @@ Follow ADR-0017 and `CLAUDE.md`. Use the project agents by name. The project own
 every gate; never treat silence or an agent's report as approval.
 
 ## 1. Plan
-Launch `ki-tty-planner` with the goal. Show the owner the plan's path, summary and the
-**decisions needed**.
+Launch `ki-tty-planner` with the goal. Show the owner the plan's path, summary, **sprint goal**
+and the **decisions needed**.
 **Gate 1: stop and ask the owner to approve the plan** (and to answer its decisions). Do not
 continue until they approve.
 
 ## 2. Split
-Launch `ki-tty-splitter` with the approved plan's path. Show the task table.
-**Gate 2: stop and ask the owner to approve the tasks.**
+Launch `ki-tty-splitter` with the approved plan's path. Show the task table with its stories.
+**Gate 2: stop and ask the owner to approve the tasks.** On approval, write
+`docs/sprints/sprint-NN.md` from the template in `docs/sprints/README.md` (ADR-0025).
 
 ## 3. For each task, in dependency order
 a. **Code**: launch `ki-tty-coder` with the task path.
@@ -37,5 +38,13 @@ d. **Gate 3, merge**: show the owner the diff summary (`git diff --stat main`), 
    - set the task status to `done`
    Never push.
 
-## 4. Finish
-Summarise: tasks done, tasks blocked, and anything waiting for a person.
+## 4. Finish the sprint
+Summarise: tasks done, tasks blocked, and anything waiting for a person. Then:
+
+a. **Sprint review**: ask the owner to playtest the sprint goal with the child
+   (`docs/guides/co-design-with-children.md`) and record what they report in the sprint file.
+   Never write a playtest result the owner did not give.
+b. **Retro**: from the task Logs (review rounds, test failures, blocks, owner corrections), draft
+   the retro table: what happened, the lesson, which instruction file it belongs in.
+   **Gate 4: the owner approves each lesson**; then make those edits and set the sprint `closed`.
+   Commit them like any change, only after approval.

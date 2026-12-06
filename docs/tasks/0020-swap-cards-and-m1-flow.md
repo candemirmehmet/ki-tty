@@ -7,6 +7,9 @@ depends_on: [0014, 0019]
 branch: task/0020-swap-cards-and-m1-flow
 ---
 
+## Story
+As the child, I want to play the M1 warm-up and then swap practice with new numbers, so that I can practise as long as I like.
+
 ## Goal
 The `swap-cards` widget, and M1 playable end to end: the opener, M1-W as written, then practice rounds
 from `m1.swap-or-not` with new numbers each time. Rough cut item 14, part 3.

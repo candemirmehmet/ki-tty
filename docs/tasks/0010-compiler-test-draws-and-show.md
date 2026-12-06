@@ -7,6 +7,9 @@ depends_on: [0008, 0009]
 branch: task/0010-compiler-test-draws-and-show
 ---
 
+## Story
+As the parent, I want the compiler to try every generator many times and show me samples, so that a bad draw is caught before she meets it.
+
 ## Goal
 Make the compiler test-draw every practice generator and run every check on each item, add the
 property test that covers every generator, and add `--show`. Rough cut item 5, part 2.

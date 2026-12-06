@@ -7,6 +7,9 @@ depends_on: [0010]
 branch: task/0012-text-checks-1-to-7
 ---
 
+## Story
+As the parent, I want spelling and tone rules checked by the build, so that my review time goes to meaning.
+
 ## Goal
 Checks 1 to 7 of `docs/content/schema.md` section 6, with the allowed exceptions of section 6.1, run
 on every scenario line and on every test-drawn practice item. Rough cut item 6.

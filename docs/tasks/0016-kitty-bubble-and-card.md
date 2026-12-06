@@ -7,6 +7,9 @@ depends_on: [0015]
 branch: task/0016-kitty-bubble-and-card
 ---
 
+## Story
+As the child, I want to see KI-tty speak in a bubble and my task on a quiet card, so that I know who is talking and what to do.
+
 ## Goal
 KI-tty as layered SVG with six moods, mined from `prototype/src/KiTty.tsx`, and the two separate text
 places: the spoken bubble by KI-tty and the quiet task card. Rough cut item 10, part 2.

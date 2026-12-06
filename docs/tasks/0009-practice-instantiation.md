@@ -7,6 +7,9 @@ depends_on: [0004, 0005, 0007, 0008]
 branch: task/0009-practice-instantiation
 ---
 
+## Story
+As the child, I want a practice item to play like a story task, with numbers I have not just seen, so that repeating feels new.
+
 ## Goal
 Turn a practice entry, a band and a seed into a complete task that the runner plays exactly like a
 scenario, and keep the next item's numbers different from the last few. Rough cut item 8, part 2.

@@ -7,6 +7,9 @@ depends_on: [0002, 0003]
 branch: task/0004-seeded-draws-bands-and-sets
 ---
 
+## Story
+As the child, I want each practice round to bring new numbers that fit my level, so that practice never goes stale; as the parent, I want any round replayable from its seed.
+
 ## Goal
 `src/practice/`: one seeded random source, parameter draws from a level band, constraints with a
 rejection cap, derived values, named verified sets that are re-verified on load, and the

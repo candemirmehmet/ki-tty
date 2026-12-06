@@ -7,6 +7,9 @@ depends_on: [0020]
 branch: task/0021-offline
 ---
 
+## Story
+As the parent, I want the app to work without internet after the first visit and contact no other site, so that she can use it anywhere, safely.
+
 ## Goal
 The built app works offline after the first visit and talks to no other host, proved by a browser
 test that cuts the network. Rough cut item 13, kept in this plan as the owner asked.

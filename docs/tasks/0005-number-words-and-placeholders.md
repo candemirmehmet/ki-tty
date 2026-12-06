@@ -7,6 +7,9 @@ depends_on: [0002]
 branch: task/0005-number-words-and-placeholders
 ---
 
+## Story
+As the child, I want numbers in KI-tty's text written as proper German and Turkish words, so that what I read is right in both languages.
+
 ## Goal
 `src/engine/numbers/` and the line text renderer: German number words 0 to 100 with eins, ein and
 eine; Turkish number words 0 to 100 with the case suffixes after a written number; number

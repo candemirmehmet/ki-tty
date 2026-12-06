@@ -7,6 +7,9 @@ depends_on: [0015]
 branch: task/0017-keyboard-selectable-cards
 ---
 
+## Story
+As the child, I want to choose cards with the keyboard or a click on big targets, so that answering is easy.
+
 ## Goal
 One input primitive for selectable cards, reused by MULTI, CHOICE and the why step: keyboard first,
 visible focus, at least 48 px. Click-to-place and drag are not built here (plan 0003). Rough cut

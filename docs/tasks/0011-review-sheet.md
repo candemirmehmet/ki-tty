@@ -7,6 +7,9 @@ depends_on: [0010]
 branch: task/0011-review-sheet
 ---
 
+## Story
+As the parent, I want one review sheet per module with German and Turkish side by side, so that I can approve content in one sitting.
+
 ## Goal
 The compiler writes one review sheet per module, the document the parent reads at ADR-0015 gate 2:
 scenario lines side by side, and for each practice generator its templates, bands, constraints and a

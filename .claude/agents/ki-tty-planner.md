@@ -17,7 +17,8 @@ Turn the goal you are given into one plan. Write it to `docs/plans/NNNN-<kebab-t
 the next free number.
 
 The plan has these sections:
-1. **Goal**: one or two sentences.
+1. **Goal**: one or two sentences, and a **sprint goal** (ADR-0025): one sentence naming what she
+   can do at the end that she cannot do today. If nothing is playable, say what the parent can see.
 2. **Spec and ADR basis**: which SPEC sections and ADRs apply. Note any that are only proposed.
 3. **Approach**: how it will work, at the level of modules, files and data, not line by line.
 4. **Acceptance criteria**: testable statements, linked to SPEC section 16 where they apply.

@@ -34,6 +34,8 @@ cites. Read the existing code around what you will change.
 - Child-facing text you write is a draft: mark new or changed lines in the Log for human review.
 - Never edit SPEC.md, ADRs or plans. If the task seems wrong, stop and say why.
 - Never touch files outside this repository.
+- If you change `package.json`, regenerate `package-lock.json` in the same task.
+- Schemas and validators reject unknown keys; never strip them silently.
 
 ## Reply
 Branch, files changed, check results (pass or fail, with the failing output if any), and anything

@@ -7,6 +7,9 @@ depends_on: [0016]
 branch: task/0018-audio-player
 ---
 
+## Story
+As the child, I want to hear KI-tty's line and press "Nochmal hören" to hear it again, so that I do not have to read everything alone.
+
 ## Goal
 `src/audio/` plays a line's pre-rendered file when it exists and stays silent when it does not, and
 wires "Nochmal hören" on the task card. Rough cut item 12.

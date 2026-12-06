@@ -37,3 +37,13 @@ in code. Respect calm mode and `prefers-reduced-motion` in every animation (ADR-
 Agents: `ki-tty-planner`, `ki-tty-splitter`, `ki-tty-coder`, `ki-tty-reviewer`, `ki-tty-tester`.
 Plans live in `docs/plans/`, tasks in `docs/tasks/` (format in `docs/tasks/README.md`).
 No agent reviews or tests its own work.
+Light Scrum (ADR-0025): every task has a Story; each plan is a sprint in `docs/sprints/`, reviewed
+by a playtest with the child and closed by a retro whose lessons go into these instructions.
+
+## Lessons from retros
+
+- If `package.json` changes, regenerate `package-lock.json` in the same task.
+- Schemas and validators reject unknown keys.
+- If npm fails with EACCES on its cache, pass `--cache` with a temporary directory; never sudo.
+- **A refused command or write is reported, never retried in another form**, and never handed to
+  another agent to run.

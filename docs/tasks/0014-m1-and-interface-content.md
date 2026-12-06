@@ -7,6 +7,9 @@ depends_on: [0011, 0012, 0013]
 branch: task/0014-m1-and-interface-content
 ---
 
+## Story
+As the child, I want to meet KI-tty in the M1 opener and the swap warm-up, so that I can start my first thread.
+
 ## Goal
 The first real content, all `review: draft`: the M1 opener and M1-W as static scenarios (decision D1
 A, ADR-0022), the practice generator `m1.swap-or-not` with number-free spoken lines (D2 C), and the

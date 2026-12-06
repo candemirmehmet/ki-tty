@@ -7,6 +7,9 @@ depends_on: [0002, 0003, 0005]
 branch: task/0008-content-compiler-core
 ---
 
+## Story
+As an author, I want to write a module in one YAML file and compile it, so that a mistake stops the build before it reaches her.
+
 ## Goal
 `tools/content/compile.ts`: read `content/src/*.yaml`, validate against the one schema, give every
 line a stable id and hash, write the structure, language and voice manifest files, run registered

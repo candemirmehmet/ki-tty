@@ -7,6 +7,9 @@ depends_on: [0002]
 branch: task/0006-checkers-multi-choice-why
 ---
 
+## Story
+As the child, I want my choices and my reason checked fairly, so that I learn from what I actually picked.
+
 ## Goal
 `src/engine/checkers/`: MULTI and CHOICE, and the choose-why step built on CHOICE, each a pure
 function of her answer and the task's parameters, found by name in one registry. Rough cut item 9.

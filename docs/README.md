@@ -15,7 +15,7 @@ Everything needed to understand what KI-tty is, why it is built this way, and wh
 | [review-request.md](review-request.md) | Brief for an outside reviewer (another AI or a teacher) | Asking for an outside opinion |
 | [reviews/](reviews/) | Outside reviews and our point-by-point responses; Gemini's follow-up inputs kept as received | Before acting on a review |
 | [archive/proposals/](archive/proposals/) | The fifteen expert and panel proposals and the first catalogue, superseded by the spec and catalogue | Looking up the full text of a task the catalogue points to |
-| [plans/](plans/README.md), [tasks/](tasks/README.md) | Plans and task files of the build pipeline | Following or doing the build work |
+| [plans/](plans/README.md), [tasks/](tasks/README.md), [sprints/](sprints/README.md) | Plans, task files and sprints of the build pipeline (ADR-0017, ADR-0025) | Following or doing the build work |
 | `tools/kb-bundle/build_bundle.py` | Builds the whole knowledge base into one Markdown file (full and core) in `dist/review/` | Before an outside review |
 | `tools/voice/` | KI-tty's voice pipeline and listening samples (ADR-0019, ADR-0024) | Choosing or changing the voice |
 

@@ -37,6 +37,7 @@ later.
 | [0021](0021-content-source-format-and-checks.md) | Side-by-side content source, compiled to JSON, with deterministic checks | accepted |
 | [0022](0022-static-scenarios-and-generated-practice.md) | Static scenarios and generated practice; practice speech has no numbers | accepted |
 | [0024](0024-kitty-voice-chatterbox-lively.md) | KI-tty's voice is Chatterbox Multilingual's built-in voice, lively, in both languages | accepted |
+| [0025](0025-light-scrum-on-the-agent-pipeline.md) | Light Scrum on top of the agent pipeline: stories, sprints, review by playtest, retro | accepted |
 
 ## Adding or changing a decision
 

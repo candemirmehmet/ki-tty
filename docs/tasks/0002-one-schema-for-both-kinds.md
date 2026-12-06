@@ -7,6 +7,9 @@ depends_on: [0001]
 branch: task/0002-one-schema-for-both-kinds
 ---
 
+## Story
+As an author, I want one schema for scenarios and practice, shared by compiler and engine, so that content and code cannot drift apart.
+
 ## Goal
 Write `src/schemas/story.ts` once, with Zod (decision D8): the task shape of `docs/content/schema.md`
 section 3 with steps (D6) and widget references, the data shape of all thirteen answer formats of

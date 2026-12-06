@@ -1,7 +1,7 @@
 # Tasks
 
 One file per task: `NNNN-<kebab-title>.md`, written by `ki-tty-splitter` from an approved plan in
-`docs/plans/`. Agents update the status and append to the Log; the project owner approves at the
+`docs/plans/`. Each plan is one sprint, listed in `docs/sprints/` (ADR-0025). Agents update the status and append to the Log; the project owner approves at the
 merge gate.
 
 ## Statuses
@@ -20,6 +20,9 @@ plan: docs/plans/0001-<plan>.md
 depends_on: []
 branch: task/0001-short-title
 ---
+
+## Story
+As <the child / the parent / an author>, I want <what>, so that <why>. One line.
 
 ## Goal
 One or two sentences.

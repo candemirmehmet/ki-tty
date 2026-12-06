@@ -7,6 +7,9 @@ depends_on: [0002, 0006]
 branch: task/0007-engine-task-runner
 ---
 
+## Story
+As the child, I want every task to move step by step the same way, story or practice, so that I always know what comes next.
+
 ## Goal
 `src/engine/runner`: a pure, deterministic state machine that runs one task step by step, the same
 for a scenario and for an instantiated practice item, unit-tested without a browser. Rough cut item 8,

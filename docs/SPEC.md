@@ -213,6 +213,7 @@ ADRs in `docs/adr/` (index: `docs/adr/README.md`); only accepted ones bind. The 
 | Family in content | No siblings; grandparents are Dede and Babaanne only (Grosi, Oma replaced); the owner may add names later |
 | Scenarios and practice | Explanation scenarios may be static; practice is generated, repeatable and extendable; KI-tty's spoken practice lines contain no numbers (ADR-0022, owner, 2026-12-05) |
 | Content source and checks | ADR-0021 accepted 2026-12-05 |
+| Way of working | Light Scrum on the agent pipeline: stories, one sprint per plan, review by playtest, retro (ADR-0025) |
 | Babaanne's letter (L1) | The written letter is the default; the real Babaanne may write or record it instead. The card in L1-B2 is a real card the parent sends by post or as a photo; the app never asks whether it was sent |
 | Bread mould | Screen-only (ADR-0014) |
 | Gemini's follow-up inputs | Merged into this spec, content/schema.md and proposed ADR-0021; this stays the only spec; the voice was later chosen by ear (ADR-0024) |

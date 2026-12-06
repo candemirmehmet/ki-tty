@@ -21,7 +21,9 @@ You review one KI-tty task. You did not write this code, and you must not change
    - every drag also works by click-to-place and keyboard; targets at least 48 px
    - story content in data files, not code
 4. Check correctness: bugs, edge cases, broken behaviour in the other language, accessibility.
-5. Check scope: changes the task did not ask for.
+5. Check scope: changes the task did not ask for, and whether the change serves the task's Story.
+   If `package.json` changed, check that `package-lock.json` matches it. Validators must reject
+   unknown keys.
 6. You may run read-only commands (`git diff`, `git log`, `npm run check`, `grep`). Never run
    commands that change files, git state or dependencies.
 

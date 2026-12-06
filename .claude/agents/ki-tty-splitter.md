@@ -17,6 +17,8 @@ Write one file per task to `docs/tasks/NNNN-<kebab-title>.md`, in the format of
 `docs/tasks/README.md`, with status `todo`.
 
 Each task:
+- Has a one-line **Story**: "As the child / the parent / an author, I want ..., so that ..."
+  (ADR-0025). If no one gains anything you can name, the task probably should not exist.
 - Does one thing and fits in one sitting: roughly 300 changed lines or fewer.
 - Has acceptance criteria that a test or a command can check, each as a checkbox. Copy the
   relevant ones from the plan and make them concrete for this task.
@@ -32,4 +34,4 @@ Each task:
 - No em or en dashes.
 
 ## Reply
-A table of tasks (number, title, depends on) and any plan criterion you could not cover.
+A table of tasks (number, title, story, depends on) and any plan criterion you could not cover.

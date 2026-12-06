@@ -7,6 +7,9 @@ depends_on: []
 branch: task/0001-scaffold-app-at-root
 ---
 
+## Story
+As an author, I want an empty app that builds, tests and runs at the repository root, so that every later task has one place to go.
+
 ## Goal
 Stand up the app at the repository root (decision D3 A) with Vite, React, Motion, TypeScript, a unit
 and component test runner, and Playwright driving the installed Chrome, plus the npm scripts every

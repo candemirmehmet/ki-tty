@@ -7,6 +7,9 @@ depends_on: [0010]
 branch: task/0013-structure-checks-8-to-13
 ---
 
+## Story
+As the parent, I want structural rules (why steps, Gipfel prerequisites, twins, spoken numbers) checked by the build, so that a broken story never reaches my review.
+
 ## Goal
 Checks 8 to 13 of `docs/content/schema.md` section 6: `WEAK_WHY`, `SUMMIT_GATE`, `TWIN`, `META`,
 `CLAIM` and `SPOKEN_NUMBER`, each with fixtures. Rough cut item 7.

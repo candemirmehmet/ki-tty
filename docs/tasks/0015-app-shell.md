@@ -7,6 +7,9 @@ depends_on: [0014]
 branch: task/0015-app-shell
 ---
 
+## Story
+As the child, I want to switch between German and Turkish on every screen and turn on calm mode, so that the app works in my language at my pace.
+
 ## Goal
 The frame every screen sits in: loading compiled data, the language toggle, `lang` attributes down to
 inline parts, calm mode, and the draft badge. Rough cut item 10, part 1.
