@@ -90,7 +90,10 @@ no code.
   scenario plays as written once and later repeats come from practice.
 - `npm run build` includes draft modules with a badge; `npm run build:release` leaves them out and
   is the build she uses.
-- Test-only generators and fixtures live under `tests/`, never in the shipped app.
+- Test-only generators and fixtures live under `tests/`, never in the shipped app. One exception:
+  `fixture-pairs` sits in the shipped registry, because plan 0001 proves "one file and one registry
+  line" on the real registry (task 0009); an entry in `content/src/` may not name a `fixture-*`
+  generator (task 0010).
 
 ## 4. Practice generators
 

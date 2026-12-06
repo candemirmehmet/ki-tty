@@ -26,6 +26,7 @@ on every scenario line and on every test-drawn practice item. Rough cut item 6.
 - [ ] `LONG_BUBBLE`: fixtures at the limits give a warning at 11 German or 9 Turkish words at warmup and climb, nothing at 10 or 8, and an error at 23 German or 19 Turkish words at any level.
 - [ ] Each exception of section 6.1 has a fixture that is allowed: "Mein Fehler!" and "Benim hatam!"; "Fair-Test" in the X1 module name; "aferin" as a warning, not an error; "Kleine Schwester" and "Küçük kardeş" as the KS tool name; a relative's word inside a language task about that word. Each exception sits in code with a comment naming `docs/content/schema.md` section 6.1 as its reason (plan criterion).
 - [ ] A generator fixture that breaks a check only for some draws (for example a `oneOf` list where one value contains "ß") is caught by the test draws, and the message names a seed (plan criterion).
+- [ ] The text checks cover the practice entry's new child-facing lines from task 0009: `claim.line`, `why.*` and `channels[].prompt` (owner, gate 3 of task 0009).
 
 ## Spec and ADR references
 - `docs/content/schema.md` sections 6 and 6.1; `docs/style-guide.md` C5 and C6

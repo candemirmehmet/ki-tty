@@ -29,6 +29,7 @@
 | [0018](../tasks/0018-audio-player.md) | As the child, I want to hear KI-tty's line and press "Nochmal hören" to hear it again, so that I do not have to read everything alone. |
 | [0019](../tasks/0019-task-screen.md) | As an author, I want any compiled task to play on one task screen, so that a new task needs data, not code. |
 | [0020](../tasks/0020-swap-cards-and-m1-flow.md) | As the child, I want to play the M1 warm-up and then swap practice with new numbers, so that I can practise as long as I like. |
+| [0022](../tasks/0022-multi-practice-items.md) | As the child, I want swap practice to ask "which cards stay the same?" with new cards each round, so that I can practise the swap idea, not only single answers. |
 | [0021](../tasks/0021-offline.md) | As the parent, I want the app to work without internet after the first visit and contact no other site, so that she can use it anywhere, safely. |
 
 ## Design sessions
@@ -38,7 +39,7 @@ Mandatory before screen work (ADR-0026). The main session brings two or three va
 | Session | Covers tasks | Before | Held (date, who) | Decided, and the criteria it changed |
 |---|---|---|---|---|
 | D1: screen frame and KI-tty | 0015, 0016, 0017, 0018 | 0015 | not yet | Layout of the frame, language toggle, calm mode switch and draft badge; KI-tty's look and six moods (her choice, ADR-0005); bubble and task card; card size, focus and selected state; the "Nochmal hören" button and its playing state |
-| D2: task screen and swap cards | 0019, 0020 | 0019 | not yet | Where KI-tty, bubble, card and widget sit on the task screen; the Prüfen button; the reaction moment; the swap-cards widget (she tries it in the prototype) |
+| D2: task screen and swap cards | 0019, 0020 | 0019 | not yet | Where KI-tty, bubble, card and widget sit on the task screen; the Prüfen button; the reaction moment; whether KI-tty's claim in practice keeps its own "Weiter"; the swap-cards widget (she tries it in the prototype) |
 
 ## Sprint review (playtest with the child)
 Not yet: after task 0021 is merged. Protocol: `docs/guides/co-design-with-children.md`.

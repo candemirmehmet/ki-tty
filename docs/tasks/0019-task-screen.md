@@ -28,6 +28,7 @@ D2 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
 - [ ] No timer, score, point, star, streak or count is rendered in any state: no element with the role timer, progressbar or meter, and no digit outside the task's own text (component test; plan criterion).
 - [ ] A fixture scenario in `content/fixtures/scenarios/` that uses only `select-cards` and CHOICE plays after `npm run content`, with no change under `src/`: its id appears nowhere under `src/` (plan criterion).
 - [ ] A browser test completes the fixture scenario with the keyboard alone, and every interactive target measures at least 48 by 48 px.
+- [ ] An answer step without an opening line goes straight to `working`, so a practice item's claim scene is not followed by an empty bubble and a second "Weiter"; whether the claim keeps its own "Weiter" is decided in design session D2 (owner, gate 3 of task 0009).
 
 ## Spec and ADR references
 - SPEC sections 5 (rules 4 to 8), 11 and 16; ADR-0007, ADR-0010, ADR-0011
