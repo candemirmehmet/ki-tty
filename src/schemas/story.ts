@@ -1,0 +1,356 @@
+// The one content schema (docs/content/schema.md, ADR-0021, plan 0001 decision D8). The compiler
+// validates source with it and the engine imports its inferred types, so data and engine cannot
+// drift apart. Expressions stay strings here; task 0003's parser reads them in the compiler.
+// Every object is strict: a misspelt optional key (`kittywrong`) would otherwise vanish without an
+// error. The one open object is a widget's `props`.
+import { z } from "zod";
+
+export const Lang = z.enum(["de", "tr"]);
+export type Lang = z.infer<typeof Lang>;
+
+export const Level = z.enum(["warmup", "climb", "steep", "summit"]);
+export type Level = z.infer<typeof Level>;
+
+export const Channel = z.enum(["screen", "body", "hands", "voice", "rhythm", "story", "together", "outside"]);
+export type Channel = z.infer<typeof Channel>;
+
+export const Purpose = z.enum(["werkzeug", "training", "staunen"]);
+export type Purpose = z.infer<typeof Purpose>;
+
+// All 13 tools of content/strategy-toolbox.md; version 1 uses the first 7 (SPEC section 18).
+export const ToolId = z.enum(["ZE", "ZI", "LI", "MU", "KS", "RW", "VE", "SW", "AU", "RP", "WB", "GL", "EX"]);
+export type ToolId = z.infer<typeof ToolId>;
+
+export const Mood = z.enum(["curious", "thinking", "confused", "happy", "proud", "sleepy"]);
+export type Mood = z.infer<typeof Mood>;
+
+// One value, never a list: SPEC 16 allows at most one meta moment per task.
+export const MetaMoment = z.enum(["none", "tool-pick", "compare", "steepness"]);
+export type MetaMoment = z.infer<typeof MetaMoment>;
+
+export const Review = z.enum(["draft", "approved"]);
+export type Review = z.infer<typeof Review>;
+
+export const Line = z.strictObject({
+  de: z.string().min(1),
+  tr: z.string().min(1),
+  sayDe: z.string().min(1).optional(),
+  sayTr: z.string().min(1).optional(),
+  mood: Mood.optional(),
+  claim: z.boolean().optional(),
+  audio: z.enum(["tts", "parent"]).optional(),
+  // Replaces the "[CHECK]" mark of the drafts (decision D7); the text itself never carries it.
+  nativeCheck: z.boolean().optional(),
+});
+export type Line = z.infer<typeof Line>;
+
+export const ChannelOption = z.strictObject({
+  channel: Channel,
+  awayFromScreen: z.boolean(),
+  safety: z.enum(["none", "together", "grown-up"]),
+  materials: z.array(z.string()).optional(),
+  twin: z.enum(["screen", "seated", "silent"]).optional(),
+  prompt: Line,
+});
+export type ChannelOption = z.infer<typeof ChannelOption>;
+
+export const WhyOption = z.strictObject({
+  id: z.string().min(1),
+  text: Line,
+  correct: z.boolean(),
+  misconception: z.string().optional(),
+  reaction: Line.optional(),
+});
+export type WhyOption = z.infer<typeof WhyOption>;
+
+// ---------------------------------------------------------------------------------------------
+// Answer checkers (schema.md section 5). The data shape of all thirteen, so content validates
+// before its checker exists.
+
+const wholeNumber = z.number().int();
+const ids = z.array(z.string().min(1));
+const nonEmptyIds = ids.min(1);
+const range = z.tuple([z.number(), z.number()]).refine(([min, max]) => min <= max, {
+  message: "min must not be above max",
+});
+
+const NumCheck = z
+  .strictObject({
+    type: z.literal("NUM"),
+    exact: z.number().optional(),
+    range: range.optional(),
+    // Fermi questions: an expression over her earlier inputs.
+    consistentWith: z.string().min(1).optional(),
+  })
+  .refine(
+    (c) => [c.exact, c.range, c.consistentWith].filter((v) => v !== undefined).length === 1,
+    { message: "NUM needs exactly one of exact, range or consistentWith" },
+  );
+
+export const CheckType = z.enum([
+  "NUM", "CHOICE", "MULTI", "ORDER", "SORT", "BUILD", "GRID",
+  "EXPR", "LIST", "PROOF", "TYPED_TR", "MYWAY", "COMPARE",
+]);
+export type CheckType = z.infer<typeof CheckType>;
+
+export const Check = z.discriminatedUnion("type", [
+  NumCheck,
+  z.strictObject({ type: z.literal("CHOICE"), correct: z.string().min(1) }),
+  z.strictObject({ type: z.literal("MULTI"), correct: ids }),
+  z.strictObject({ type: z.literal("ORDER"), accepted: z.array(nonEmptyIds).min(1) }),
+  z.strictObject({ type: z.literal("SORT"), groups: z.record(z.string(), ids) }),
+  // A named property (coin sum, count, balance, time shown), never one picture.
+  z.strictObject({ type: z.literal("BUILD"), property: z.string().min(1), target: z.union([z.number(), z.string()]) }),
+  z.strictObject({ type: z.literal("GRID"), rule: z.string().min(1) }),
+  // Section 5.1: no glued tiles, every intermediate result whole; the checker enforces both.
+  z.strictObject({
+    type: z.literal("EXPR"),
+    numbers: z.array(wholeNumber).min(1),
+    ops: z.array(z.enum(["+", "-", "×", ":"])).min(1),
+    target: wholeNumber,
+  }),
+  z.strictObject({
+    type: z.literal("LIST"),
+    valid: z.string().min(1),
+    sameIfSwapped: z.boolean().optional(),
+    full: z.array(z.array(z.union([z.number(), z.string()]))),
+  }),
+  z.strictObject({ type: z.literal("PROOF"), needed: nonEmptyIds, distractors: ids.optional() }),
+  // Section 5.2: compared after toLocaleLowerCase("tr-TR").
+  z.strictObject({ type: z.literal("TYPED_TR"), accepted: z.array(z.string().min(1)).min(1) }),
+  z.strictObject({ type: z.literal("MYWAY") }),
+  z.strictObject({
+    type: z.literal("COMPARE"),
+    ways: z.array(z.strictObject({ by: z.string().min(1), text: Line })).min(1),
+  }),
+]);
+export type Check = z.infer<typeof Check>;
+
+// ---------------------------------------------------------------------------------------------
+// Steps (decision D6, SPEC section 11 step types; per-step fields clarified at gate 2).
+
+export const ExpectedSlip = z.strictObject({
+  // A number for NUM, an id for CHOICE, a set of ids for MULTI.
+  answer: z.union([z.string(), z.number(), z.array(z.string())]),
+  reaction: Line,
+});
+export type ExpectedSlip = z.infer<typeof ExpectedSlip>;
+
+const widgetRef = {
+  widget: z.string().min(1),
+  // Layout only, never child-facing text: texts go in Lines (options, lines), where checks see them.
+  props: z.record(z.string(), z.unknown()).optional(),
+};
+
+// A card she picks in a CHOICE or MULTI step.
+export const AnswerOption = z.strictObject({ id: z.string().min(1), text: Line });
+export type AnswerOption = z.infer<typeof AnswerOption>;
+
+const CARD_CHECKS: readonly string[] = ["CHOICE", "MULTI"];
+
+const reactions = {
+  rightReaction: Line,
+  // For an answer that is neither right nor an expected slip; never "wrong".
+  gentleReaction: Line,
+};
+
+export const AnswerStepKind = z.enum(["do", "compare", "predict", "try", "decide", "react", "create", "reflect"]);
+export type AnswerStepKind = z.infer<typeof AnswerStepKind>;
+
+const SceneStep = z.strictObject({
+  kind: z.literal("scene"),
+  widget: widgetRef.widget.optional(),
+  props: widgetRef.props,
+  lines: z.array(Line).min(1),
+  check: z.never({ error: "a scene step carries no check" }).optional(),
+});
+
+const AnswerStep = z.strictObject({
+  kind: AnswerStepKind,
+  ...widgetRef,
+  // Per-step lines for a task that chains answers; the task's bubble and card open the first step.
+  bubble: Line.optional(),
+  card: Line.optional(),
+  options: z.array(AnswerOption).optional(),
+  check: Check,
+  expectedSlips: z.array(ExpectedSlip).optional(),
+  ...reactions,
+  // KI-tty is deliberately wrong in this step; check 12 (CLAIM) then needs a `claim: true` line.
+  kittyWrong: z.boolean().optional(),
+}).superRefine((step, ctx) => {
+  const { check, options } = step;
+  if (!CARD_CHECKS.includes(check.type)) {
+    if (options !== undefined) {
+      ctx.addIssue({ code: "custom", path: ["options"], message: "options belong to CHOICE and MULTI steps" });
+    }
+    return;
+  }
+  if (options === undefined) {
+    ctx.addIssue({ code: "custom", path: ["options"], message: `a ${check.type} step needs options` });
+    return;
+  }
+  const known = new Set<string>();
+  options.forEach((option, i) => {
+    if (known.has(option.id)) {
+      ctx.addIssue({ code: "custom", path: ["options", i, "id"], message: `option id ${option.id} is used twice` });
+    }
+    known.add(option.id);
+  });
+  if (check.type === "CHOICE" && !known.has(check.correct)) {
+    ctx.addIssue({ code: "custom", path: ["check", "correct"], message: `${check.correct} is not an option id` });
+  }
+  if (check.type === "MULTI") {
+    check.correct.forEach((id, i) => {
+      if (!known.has(id)) {
+        ctx.addIssue({ code: "custom", path: ["check", "correct", i], message: `${id} is not an option id` });
+      }
+    });
+  }
+});
+
+const WhyStep = z.strictObject({
+  kind: z.literal("why"),
+  ...widgetRef,
+  prompt: Line,
+  options: z
+    .array(WhyOption)
+    .min(2)
+    .refine((options) => options.filter((o) => o.correct).length === 1, {
+      message: "a why step has exactly one correct option",
+    }),
+  ...reactions,
+});
+
+export const Step = z.discriminatedUnion("kind", [SceneStep, AnswerStep, WhyStep]);
+export type Step = z.infer<typeof Step>;
+
+// ---------------------------------------------------------------------------------------------
+// Task: the shape both kinds compile into.
+
+const hints = z.array(Line).min(2).max(3); // strategy, picture, first step; never the answer
+
+const taskShape = z.strictObject({
+  id: z.string().min(1),
+  module: z.string().min(1),
+  bigIdea: z.string().min(1),
+  level: Level,
+  purpose: Purpose,
+  tool: ToolId.optional(),
+  production: z.boolean(),
+  metaMoment: MetaMoment,
+  bubble: Line,
+  card: Line.optional(),
+  channels: z.array(ChannelOption).min(1),
+  reportBack: Line.optional(),
+  hints: hints.optional(),
+  steps: z.array(Step).min(1),
+  callbackTo: z.string().optional(),
+  lifeBridge: Line.optional(),
+});
+
+// Only a scene-only task (an opener) may leave out hints and the card.
+function requireUnlessSceneOnly(task: z.infer<typeof taskShape>, ctx: z.RefinementCtx): void {
+  if (task.steps.every((step) => step.kind === "scene")) return;
+  if (task.hints === undefined) {
+    ctx.addIssue({ code: "custom", path: ["hints"], message: "a task with an answer step needs two or three hints" });
+  }
+  if (task.card === undefined) {
+    ctx.addIssue({ code: "custom", path: ["card"], message: "a task with an answer step needs a card" });
+  }
+}
+
+export const Task = taskShape.superRefine(requireUnlessSceneOnly);
+export type Task = z.infer<typeof Task>;
+
+export const ScenarioEntry = taskShape
+  .extend({ kind: z.literal("scenario") })
+  .superRefine(requireUnlessSceneOnly);
+export type ScenarioEntry = z.infer<typeof ScenarioEntry>;
+
+// ---------------------------------------------------------------------------------------------
+// Practice generators (schema.md section 4).
+
+const identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, { message: "a name is letters, digits and _" });
+
+// `de` and `tr` are taken by inline language parts (`{tr:...}`), which share the braces with number
+// placeholders (`{a:acc}`); task 0005 parses both.
+export const ParamName = identifier.refine((name) => name !== "de" && name !== "tr", {
+  message: "de and tr are reserved for language parts",
+});
+
+const BAND_REF = /^band\.([A-Za-z_][A-Za-z0-9_]*)$/;
+
+export const Param = z.union([
+  z.strictObject({ int: z.string().regex(BAND_REF, { message: "an int parameter is band.<name>" }) }),
+  z.strictObject({ oneOf: z.array(z.union([z.string(), z.number()])).min(1) }),
+  // A named verified set in content/sets/.
+  z.strictObject({ set: z.string().min(1) }),
+]);
+export type Param = z.infer<typeof Param>;
+
+const bandRange = z.tuple([wholeNumber, wholeNumber]).refine(([min, max]) => min <= max, {
+  message: "min must not be above max",
+});
+const band = z.record(identifier, bandRange);
+
+export const Bands = z.strictObject({
+  warmup: band,
+  climb: band.optional(),
+  steep: band.optional(),
+  summit: band.optional(),
+});
+export type Bands = z.infer<typeof Bands>;
+
+export const PracticeEntry = z
+  .strictObject({
+    kind: z.literal("practice"),
+    id: z.string().min(1),
+    bigIdea: z.string().min(1),
+    widget: z.string().min(1),
+    checker: CheckType,
+    params: z.record(ParamName, Param).optional(),
+    // A small named generator in src/practice/generators/, for what expressions cannot say.
+    generator: z.string().min(1).optional(),
+    bands: Bands,
+    constraints: z.array(z.string().min(1)),
+    derive: z.record(ParamName, z.string().min(1)),
+    card: Line,
+    slips: z.array(z.strictObject({ answer: z.string().min(1), reaction: Line })),
+    hints,
+    // Spoken lines carry no number placeholders (ADR-0022, check 13).
+    bubble: Line.optional(),
+    rightReaction: Line.optional(),
+    gentleReaction: Line.optional(),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.params === undefined && entry.generator === undefined) {
+      ctx.addIssue({ code: "custom", path: ["params"], message: "give params or name a generator" });
+    }
+    for (const [name, param] of Object.entries(entry.params ?? {})) {
+      if (!("int" in param)) continue;
+      const rangeName = BAND_REF.exec(param.int)?.[1];
+      if (rangeName === undefined) continue;
+      const missing = Object.entries(entry.bands).filter(([, b]) => b !== undefined && !(rangeName in b));
+      for (const [level] of missing) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["params", name, "int"],
+          message: `band ${level} has no range ${rangeName}`,
+        });
+      }
+    }
+  });
+export type PracticeEntry = z.infer<typeof PracticeEntry>;
+
+// ---------------------------------------------------------------------------------------------
+// Module: one source file (decision D7: a release build leaves out draft modules).
+
+export const Entry = z.discriminatedUnion("kind", [ScenarioEntry, PracticeEntry]);
+export type Entry = z.infer<typeof Entry>;
+
+export const Module = z.strictObject({
+  id: z.string().min(1),
+  review: Review,
+  entries: z.array(Entry),
+});
+export type Module = z.infer<typeof Module>;
