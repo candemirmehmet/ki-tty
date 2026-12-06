@@ -28,6 +28,7 @@ on every scenario line and on every test-drawn practice item. Rough cut item 6.
 - [ ] A generator fixture that breaks a check only for some draws (for example a `oneOf` list where one value contains "ß") is caught by the test draws, and the message names a seed (plan criterion).
 - [ ] The text checks cover the practice entry's new child-facing lines from task 0009: `claim.line`, `why.*` and `channels[].prompt` (owner, gate 3 of task 0009).
 - [ ] Text checks from the task 0011 review (owner, gate 3): a URL (`https://`, `www.`) or an e-mail address in any child-facing text, invisible or direction characters (U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069), a whitespace-only text and runs of two or more spaces are errors.
+- [ ] Merge with task 0013 (review of 0013, 2026-12-06): the DASH test "finds a dash anywhere in an entry" puts the dash in `misconception`, which 0013 makes kebab-case, so the schema refuses it before DASH runs; whoever merges second moves the dash to another non-Line string field. The registry is `[...textChecks, ...structureChecks]`, and `vite.config.ts` keeps one `checks` project.
 
 ## Spec and ADR references
 - `docs/content/schema.md` sections 6 and 6.1; `docs/style-guide.md` C5 and C6

@@ -15,6 +15,8 @@ import type { Lang, Line, PracticeEntry, ScenarioEntry } from "../../src/schemas
 import type { Verifiers } from "../../src/practice/index.ts";
 import { checks as shippedChecks } from "./checks.ts";
 import type { ContentCheck, SourceLine } from "./checks.ts";
+import { REVIEW_FOLDER } from "./folders.ts";
+import { reviewSheet } from "./review-sheet.ts";
 import { testDraws } from "./test-draws.ts";
 import type { PracticeSource, TestDrawOptions } from "./test-draws.ts";
 import { readYamlFile, YamlError } from "./yaml.ts";
@@ -136,6 +138,11 @@ export function compileContent(options: CompileOptions): CompileResult {
   if (hasErrors()) return { ok: false, diagnostics, modules: [], practice: [] };
   const done = { ok: true, diagnostics, modules: kept.map((c) => c.module.id), practice: kept.flatMap((c) => c.practice) };
   if (options.out === undefined) return done;
+  // Before the folder exists, so a sheet that cannot be written leaves nothing behind.
+  const sheets = kept.map((c) => {
+    const warnings = diagnostics.filter((d) => d.file === c.file && d.kind === "warning");
+    return [c.module.id, reviewSheet({ ...c, warnings })] as const;
+  });
   try {
     // Only now, so a failed compile leaves no new empty parent folder behind.
     if (options.createParent) mkdirSync(dirname(options.out), { recursive: true });
@@ -146,7 +153,7 @@ export function compileContent(options: CompileOptions): CompileResult {
     diagnostics.push({ kind: "error", file: options.out, message: `cannot create the output folder (${reason})` });
     return { ok: false, diagnostics, modules: [], practice: [] };
   }
-  writeOutputs(options.out, kept, options.release ?? false);
+  writeOutputs(options.out, kept, sheets, options.release ?? false);
   return done;
 }
 
@@ -455,8 +462,9 @@ function writeJson(path: string, value: unknown): void {
 const MODULE_FILES = (id: string) => [`${id}.structure.json`, `${id}.de.json`, `${id}.tr.json`];
 
 // `out` is the new, empty folder compileContent just created. modules.json is written last: a folder
-// without it is incomplete, and tools/content/vite-plugin.ts refuses to serve it.
-function writeOutputs(out: string, kept: readonly CompiledModule[], release: boolean): void {
+// without it is incomplete, and tools/content/vite-plugin.ts refuses to serve it. The review sheets go
+// in review/, which is never served or shipped (folders.ts).
+function writeOutputs(out: string, kept: readonly CompiledModule[], sheets: readonly (readonly [string, string])[], release: boolean): void {
   const manifest: unknown[] = [];
   for (const { module, lines } of kept) {
     const [structure, de, tr] = MODULE_FILES(module.id) as [string, string, string];
@@ -490,6 +498,8 @@ function writeOutputs(out: string, kept: readonly CompiledModule[], release: boo
     }
   }
   writeJson(join(out, "voice-manifest.json"), { lines: manifest });
+  mkdirSync(join(out, REVIEW_FOLDER));
+  for (const [id, sheet] of sheets) writeFileSync(join(out, REVIEW_FOLDER, `${id}.md`), sheet, { flag: "wx" });
   writeJson(join(out, "modules.json"), {
     release,
     modules: kept.map((c) => ({ id: c.module.id, review: c.module.review })),

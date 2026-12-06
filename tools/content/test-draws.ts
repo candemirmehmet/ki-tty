@@ -12,6 +12,8 @@ import { REQUIRED } from "../../src/practice/instantiate.ts";
 import { Level } from "../../src/schemas/story.ts";
 import type { Lang, Line, Module, PracticeEntry, Task } from "../../src/schemas/story.ts";
 import type { ContentCheck, SourceLine } from "./checks.ts";
+import { addDraw, newRanges } from "./draw-ranges.ts";
+import type { DrawRanges } from "./draw-ranges.ts";
 import type { Diagnostic } from "./compiler.ts";
 
 /**
@@ -32,6 +34,8 @@ export interface PracticeSource {
   readonly module: string;
   readonly entry: PracticeEntry;
   readonly sets: Readonly<Record<string, VerifiedSet>>;
+  /** Per band, what the test draws gave (for the review sheet). */
+  readonly ranges: Readonly<Partial<Record<Level, DrawRanges>>>;
 }
 
 export interface TestDrawOptions {
@@ -52,10 +56,11 @@ export function testDraws(file: string, module: Module, options: TestDrawOptions
     const sets = readyForItems(entry, options, report);
     if (sets === undefined) continue;
     const source = { file, module: module.id, entry, sets };
+    const ranges: Partial<Record<Level, DrawRanges>> = {};
     for (const band of Level.options) {
-      if (entry.bands[band] !== undefined) drawBand(source, module, band, options.checks, report);
+      if (entry.bands[band] !== undefined) ranges[band] = drawBand(source, module, band, options.checks, report);
     }
-    sources.push(source);
+    sources.push({ ...source, ranges });
   }
   return sources;
 }
@@ -100,8 +105,15 @@ function readyForItems(entry: PracticeEntry, options: TestDrawOptions, report: R
 
 // One error per entry, band, check and field, naming the first seed that failed, so a check failing
 // on most items does not print a thousand lines. An item that cannot be built stops its band.
-function drawBand(source: PracticeSource, module: Module, band: Level, checks: readonly ContentCheck[], report: Report): void {
+function drawBand(
+  source: Omit<PracticeSource, "ranges">,
+  module: Module,
+  band: Level,
+  checks: readonly ContentCheck[],
+  report: Report,
+): DrawRanges | undefined {
   const { entry } = source;
+  const ranges = newRanges();
   const failures = new Map<string, { diagnostic: Omit<Diagnostic, "file">; more: number }>();
   const draws = new Set<string>();
   for (const seed of TEST_DRAW_SEEDS) {
@@ -110,9 +122,16 @@ function drawBand(source: PracticeSource, module: Module, band: Level, checks: r
       const item = instantiate(entry, band, seed, { module: source.module, sets: source.sets });
       draws.add(JSON.stringify(item.params));
       rendered = renderItem(item);
+      addDraw(ranges, item, rendered.task);
     } catch (caught) {
-      if (caught instanceof PracticeError) return report({ kind: "error", entryId: entry.id, band, seed, message: caught.message });
-      if (caught instanceof ItemLineError) return report({ kind: "error", entryId: entry.id, band, seed, field: caught.field, message: caught.message });
+      if (caught instanceof PracticeError) {
+        report({ kind: "error", entryId: entry.id, band, seed, message: caught.message });
+        return undefined;
+      }
+      if (caught instanceof ItemLineError) {
+        report({ kind: "error", entryId: entry.id, band, seed, field: caught.field, message: caught.message });
+        return undefined;
+      }
       throw caught;
     }
     const input = { file: source.file, module, tasks: [rendered.task], practice: [entry], lines: rendered.lines, item: { band, seed } };
@@ -140,6 +159,7 @@ function drawBand(source: PracticeSource, module: Module, band: Level, checks: r
         `last ${RECENT_DRAWS}, so she will see repeats. Widen the band or add parameters`,
     });
   }
+  return ranges;
 }
 
 class ItemLineError extends Error {

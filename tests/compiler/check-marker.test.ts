@@ -23,9 +23,10 @@ describe('"[CHECK]"', () => {
   it("appears in no output file, while nativeCheck is kept", () => {
     const result = compile(join(fixtures, "good"));
     expect(result.ok).toBe(true);
-    const files = readdirSync(result.out);
-    expect(files.length).toBeGreaterThan(0);
-    for (const file of files) expect(readFileSync(join(result.out, file), "utf8")).not.toContain("[CHECK]");
+    // Every file, the review sheets in review/ included (task 0011).
+    const files = readdirSync(result.out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
+    expect(files.map((e) => e.name)).toContain("fixture-good.md");
+    for (const file of files) expect(readFileSync(join(file.parentPath, file.name), "utf8")).not.toContain("[CHECK]");
     expect(readFileSync(join(result.out, "fixture-good.structure.json"), "utf8")).toContain('"nativeCheck": true');
   });
 });

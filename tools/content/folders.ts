@@ -8,6 +8,9 @@ import { join, resolve } from "node:path";
 
 export const CONTENT_ROOT = resolve(import.meta.dirname, "../../build/content");
 
+/** Review sheets inside a compiled folder (task 0011): for the parent, never served or copied into a build. */
+export const REVIEW_FOLDER = "review";
+
 const FOLDER = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/;
 
 /** A folder name that sorts in time order: 2026-12-06T10-00-01-000Z. */
@@ -80,7 +83,11 @@ export function contentFilesOf(folder: string, { release }: { release: boolean }
 
   const expected = new Set(["modules.json", "voice-manifest.json"]);
   for (const { id } of marker.modules) for (const suffix of ["structure", "de", "tr"]) expected.add(`${id}.${suffix}.json`);
-  const files = readdirSync(folder).sort();
+  // review/ is skipped only as a real folder: a file or a link of that name is unexpected.
+  const files = readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => !(entry.name === REVIEW_FOLDER && entry.isDirectory()))
+    .map((entry) => entry.name)
+    .sort();
   for (const file of files) if (!expected.has(file)) fail(`unexpected file ${file}; run npm run content again`);
   for (const file of expected) if (!files.includes(file)) fail(`incomplete or damaged: ${file} is missing`);
 

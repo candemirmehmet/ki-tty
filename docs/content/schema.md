@@ -40,6 +40,15 @@ source file carries `kind: scenario` or `kind: practice`, and every module `revi
 approved`; a production build leaves out draft modules. A line that needs a native check carries
 `nativeCheck: true`; the text "[CHECK]" never reaches the compiled JSON.
 
+**Review sheet** (task 0011): every compile also writes `review/<moduleId>.md` inside its new output
+folder, the sheet the parent reads at gate 2 of ADR-0015. It holds the review state, a summary
+(counts, native-check lines, the compiler's warnings), every scenario line (id, mood, spoken form,
+marks) with German and Turkish side by side, each scenario's answer key and channels, and for each
+practice generator its card template, lines, channels, parameters, bands, constraints, derived values,
+the range of every value over all test draws and the items of `REVIEW_SAMPLE_SEEDS`
+(`tools/content/review-sheet.ts`) in every band. The same source gives the same bytes. `review/` is
+never served or copied into a build.
+
 ## 3. Task shape
 
 Internal ids are English; the child sees the German and Turkish names.
