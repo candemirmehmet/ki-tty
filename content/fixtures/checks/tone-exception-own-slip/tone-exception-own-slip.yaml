@@ -1,0 +1,23 @@
+# Check fixture (task 0012): allowed by schema.md section 6.1: KI-tty owns her own slip.
+# Test text only, never shown to her; a draft, never approved.
+id: tone-exception-own-slip
+review: draft
+entries:
+  - kind: scenario
+    id: tone-exception-own-slip.t1
+    module: tone-exception-own-slip
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Oh! Mein Fehler!", tr: "Aa! Benim hatam!" }

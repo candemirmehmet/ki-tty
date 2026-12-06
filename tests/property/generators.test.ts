@@ -13,7 +13,7 @@ import { evaluate, parse } from "../../src/engine/expr/index.ts";
 import type { Params } from "../../src/engine/expr/index.ts";
 import { instantiate } from "../../src/practice/index.ts";
 import type { PracticeItem } from "../../src/practice/index.ts";
-import { Level, Module } from "../../src/schemas/story.ts";
+import { Level, Module, UI_MODULE_ID } from "../../src/schemas/story.ts";
 import type { PracticeEntry, Step } from "../../src/schemas/story.ts";
 import { TEST_DRAW_SEEDS } from "../../tools/content/test-draws.ts";
 import { readYamlFile } from "../../tools/content/yaml.ts";
@@ -26,7 +26,10 @@ const generators: { file: string; entry: PracticeEntry }[] = GENERATOR_FOLDERS.f
   globSync(`${folder}/**/*.yaml`, { cwd: root })
     .sort()
     .flatMap((file) => {
-      const module = Module.parse(readYamlFile(join(root, file)));
+      const raw = readYamlFile(join(root, file)) as { id?: unknown };
+      // The ui module (task 0015) has lines and no entries, so no generators.
+      if (raw.id === UI_MODULE_ID) return [];
+      const module = Module.parse(raw);
       return module.entries.flatMap((entry) => (entry.kind === "practice" ? [{ file, entry }] : []));
     }),
 );

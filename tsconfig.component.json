@@ -1,0 +1,9 @@
+{
+  // Component tests and their setup: they render src/ui/ (DOM) and read fixtures with Node.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"]
+  },
+  "include": ["tests/component", "tests/setup"]
+}

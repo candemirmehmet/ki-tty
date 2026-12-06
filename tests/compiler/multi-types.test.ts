@@ -206,10 +206,10 @@ describe("the review sheet of a MULTI module", () => {
   // reaction shows; the sheet fills from the whole draw and skips that reaction instead of throwing.
   const DIVIDE_SLIP: readonly (readonly [string, string])[] = [
     ["answer: face == plus or face == times or face == minus", "answer: face == divide"],
-    ['reaction: { de: "Probereaktion Minuskarte", tr: "Deneme eksi kartı tepkisi" }', 'reaction: { de: "Probereaktion {a} : {b}", tr: "Deneme {a} : {b}" }'],
+    ['reaction: { de: "Probereaktion Minuskarte", tr: "Deneme eksi kartı tepkisi" }', 'reaction: { de: "Probereaktion {a} durch {b}", tr: "Deneme {a} bölü {b}" }'],
   ];
   it.each([
-    ["a derived name", [...DIVIDE_SLIP, ["Probereaktion {a} : {b}\", tr: \"Deneme {a} : {b}", "Probereaktion {total}\", tr: \"Deneme {total}"]]],
+    ["a derived name", [...DIVIDE_SLIP, ["Probereaktion {a} durch {b}\", tr: \"Deneme {a} bölü {b}", "Probereaktion {total}\", tr: \"Deneme {total}"]]],
     ["parameters", [...DIVIDE_SLIP, ['card: { de: "Probekarte {a} und {b}", tr: "Deneme kartı {a} ve {b}" }', 'card: { de: "Probekarte", tr: "Deneme kartı" }']]],
   ] as const)("writes a sheet when a sometimes dropped slip's reaction shows %s no other line shows", (_what, edits) => {
     let result: ReturnType<typeof compile> | undefined;

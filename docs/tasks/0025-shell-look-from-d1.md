@@ -21,6 +21,8 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
 - [ ] Every target stays at least 48 by 48 px and reachable with Tab; calm mode and `prefers-reduced-motion` give fades only (component tests of task 0015 still pass).
 - [ ] No timer, score, point, star, streak or count appears.
 - [ ] D1 pick A, "Top bar": the logo, the draft badge as a pill and the controls sit in one bar at the top; the language toggle is a DE|TR pill whose highlight slides to the chosen language (a fade in calm mode); the settings button (gear) opens a small popover holding the calm mode switch, closed by Escape and by a click outside, with focus returning to the gear (component tests). Reference: variant A of tab 1 in the D1 prototype (`prototype/src/d1/frame.tsx`), redrawn in `src/ui/`, nothing imported from `prototype/`.
+- [ ] A wordless fallback for the loading and failed-load states (a KI-tty picture, no text), since no interface text exists before the ui module loads (review of task 0015).
+- [ ] Once a browser is installed for tests, a bounding-box test checks every target is at least 48 by 48 px (review of task 0015).
 
 ## Spec and ADR references
 - ADR-0018, ADR-0026; task 0015

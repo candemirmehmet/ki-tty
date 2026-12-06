@@ -1,0 +1,23 @@
+# Check fixture (task 0012): DASH passes the minus sign U+2212 and the hyphen.
+# Test text only, never shown to her; a draft, never approved.
+id: dash-pass
+review: draft
+entries:
+  - kind: scenario
+    id: dash-pass.t1
+    module: dash-pass
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "7 − 3 und KI-tty", tr: "7 − 3 ve KI-tty", sayDe: "7 minus 3 und Kitti", sayTr: "7 eksi 3 ve Kiti" }

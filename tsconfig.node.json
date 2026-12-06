@@ -1,6 +1,7 @@
 {
   // Node tools, tests and configs: Node types and no DOM. src/engine/ and src/practice/ are
-  // checked here too, so they stay free of both browser and Node APIs.
+  // checked here too, so they stay free of both browser and Node APIs. Component tests and their
+  // setup render src/ui/, so they have their own project (tsconfig.component.json).
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023"],
@@ -13,5 +14,6 @@
     "src/practice",
     "vite.config.ts",
     "playwright.config.ts"
-  ]
+  ],
+  "exclude": ["tests/component", "tests/setup"]
 }

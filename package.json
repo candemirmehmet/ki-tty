@@ -11,7 +11,7 @@
     "build": "npm run typecheck && node tools/content/build.ts",
     "build:release": "npm run typecheck && node tools/content/build.ts --release",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
+    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p tsconfig.component.json",
     "test": "vitest run",
     "content": "node tools/content/compile.ts",
     "e2e": "playwright test"

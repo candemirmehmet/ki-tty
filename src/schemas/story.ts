@@ -41,6 +41,8 @@ export const Line = z.strictObject({
   audio: z.enum(["tts", "parent"]).optional(),
   // Replaces the "[CHECK]" mark of the drafts (decision D7); the text itself never carries it.
   nativeCheck: z.boolean().optional(),
+  // A line of a language task about a relative's word itself; CAST lets it name it (schema.md 6.1).
+  aboutWord: z.boolean().optional(),
 });
 export type Line = z.infer<typeof Line>;
 
@@ -283,7 +285,7 @@ export const ParamName = identifier
 
 // Zod's record skips a "__proto__" key without an error (assigning it would replace the prototype of
 // the object it builds), so the raw input is checked for one before the record parses it.
-function namedRecord<T extends z.ZodType>(value: T) {
+function namedRecord<T extends z.ZodType>(value: T, name: z.ZodType<string, string> = ParamName) {
   return z
     .unknown()
     .superRefine((raw, ctx) => {
@@ -291,7 +293,7 @@ function namedRecord<T extends z.ZodType>(value: T) {
         ctx.addIssue({ code: "custom", path: ["__proto__"], message: "__proto__, constructor and prototype are not names" });
       }
     })
-    .pipe(z.record(ParamName, value));
+    .pipe(z.record(name, value));
 }
 
 const BAND_REF = /^band\.([A-Za-z_][A-Za-z0-9_]*)$/;
@@ -439,6 +441,9 @@ export const SetFile = z.strictObject({
 });
 export type SetFile = z.infer<typeof SetFile>;
 
+// content/friends.json: the owner's list of real friends' names, which CAST allows (schema.md 6.1).
+export const FriendsFile = z.strictObject({ friends: z.array(z.string().trim().min(1)) });
+
 // ---------------------------------------------------------------------------------------------
 // Module: one source file (decision D7: a release build leaves out draft modules).
 
@@ -451,3 +456,54 @@ export const Module = z.strictObject({
   entries: z.array(Entry),
 });
 export type Module = z.infer<typeof Module>;
+
+// ---------------------------------------------------------------------------------------------
+// The `ui` module (content/src/ui.yaml; task 0015): the shell's shared interface lines, keyed by a
+// name the shell asks for. Line ids are ui.<name>.
+
+export const UI_MODULE_ID = "ui";
+
+export const UiLineName = z
+  .string()
+  .regex(/^[a-z][A-Za-z0-9]*$/, { message: "a ui line name is camelCase letters and digits" })
+  .refine((name) => !UNSAFE_NAMES.includes(name), { message: "__proto__, constructor and prototype are not names" });
+
+export const UiModule = z.strictObject({
+  id: z.literal(UI_MODULE_ID),
+  review: Review,
+  lines: namedRecord(Line, UiLineName).refine((lines) => Object.keys(lines).length > 0, {
+    message: "the ui module needs at least one line",
+  }),
+});
+export type UiModule = z.infer<typeof UiModule>;
+
+// ---------------------------------------------------------------------------------------------
+// Compiled files as the app reads them (tools/content/compiler.ts writes them; task 0015). The app
+// validates every file with these before it uses any of it.
+
+// The compiler's rule for module and line ids: they name files, so no slash and no leading dot.
+export const COMPILED_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+export const CompiledId = z.string().regex(COMPILED_ID_PATTERN, { message: "not a compiled id" });
+
+export const ModulesFile = z.strictObject({
+  release: z.boolean(),
+  modules: z.array(z.strictObject({ id: CompiledId, review: Review })),
+});
+export type ModulesFile = z.infer<typeof ModulesFile>;
+
+export const LanguageFile = z.strictObject({
+  module: CompiledId,
+  lang: Lang,
+  lines: namedRecord(z.strictObject({ text: z.string().min(1), hash: z.string().regex(/^[0-9a-f]{16}$/) }), CompiledId),
+});
+export type LanguageFile = z.infer<typeof LanguageFile>;
+
+// A Line in a structure file: its id and its marks, without the texts.
+export const LineRef = Line.omit({ de: true, tr: true, sayDe: true, sayTr: true }).extend({ line: CompiledId });
+
+export const UiStructureFile = z.strictObject({
+  id: z.literal(UI_MODULE_ID),
+  review: Review,
+  lines: namedRecord(LineRef, UiLineName),
+});
+export type UiStructureFile = z.infer<typeof UiStructureFile>;
