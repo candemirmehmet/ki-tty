@@ -25,17 +25,27 @@ const shipped = (code: string): ContentCheck => {
   return check;
 };
 
-/** Runs one check on lines of a made-up module, as the compiler hands them over. */
-function run(check: ContentCheck, ...lines: (readonly [string, Line])[]): { field: string; message: string; kind?: string }[] {
+type Probe = { field: string; message: string; kind?: string }[];
+
+/**
+ * Runs one check on lines of a made-up module, as the compiler hands them over. Its entries are
+ * empty, as on task 0015's interface path, so a check must read `lines`.
+ */
+function runWith(check: ContentCheck, extra: Partial<CheckInput>, ...lines: (readonly [string, Line])[]): Probe {
   const input = {
     file: "probe.yaml",
     module: { id: "probe", review: "draft", entries: [] },
     tasks: [],
     practice: [],
     lines: lines.map(([field, line]) => ({ id: `probe.t.${field}`, entryId: "probe.t", field, line })),
+    ...extra,
   } satisfies CheckInput;
   return check.run(input).map(({ field, message, kind }) => ({ field, message, ...(kind === undefined ? {} : { kind }) }));
 }
+const run = (check: ContentCheck, ...lines: (readonly [string, Line])[]): Probe => runWith(check, {}, ...lines);
+const kinds = (check: ContentCheck, findings: Probe) => findings.map((f) => [f.field, f.kind ?? check.kind]);
+const atLevel = (level: string) => ({ tasks: [{ id: "probe.t", level }] as unknown as CheckInput["tasks"] });
+const nfd = (text: string) => text.normalize("NFD");
 const fields = (findings: readonly { field: string }[]) => findings.map((f) => f.field);
 
 /** The words of a rule of the section 6 table, as listed in schema.md. */
@@ -139,6 +149,10 @@ describe("DASH", () => {
     expect(run(shipped("DASH"), ["card", { de: "7 − 3 - KI-tty", tr: "7 − 3" }])).toEqual([]);
   });
 
+  it("reads every line even when the entries are empty, as on the interface path of task 0015", () => {
+    expect(fields(run(shipped("DASH"), ["back", { de: "Ich bin \u2013 zur\u00fcck", tr: "D\u00f6nd\u00fcm \u2014 i\u015fte" }]))).toEqual(["back.de", "back.tr"]);
+  });
+
   it("finds a dash anywhere in an entry, not only in lines", () => {
     const src = srcFrom({ "compiler/good/fixture-good.yaml": [["misconception: bigger-first", "misconception: bigger\u2014first"]] });
     expect(at(found(compile(src), "DASH"))).toEqual([["error", "fixture-good.swap", "steps.1.options.1.misconception"]]);
@@ -164,6 +178,10 @@ describe("TR_ASCII", () => {
     const findings = run(shipped("TR_ASCII"), ["card", { de: "Wir sagen {tr:SIMDI}", tr: "Şimdi" }], ["hints.0", { de: "Probe", tr: "simdiden" }]);
     expect(fields(findings)).toEqual(["card.de"]);
   });
+
+  it("does not read German text, only Turkish texts and parts", () => {
+    expect(run(shipped("TR_ASCII"), ["card", { de: "Probe simdi cok", tr: "\u015eimdi" }])).toEqual([]);
+  });
 });
 
 describe("TONE", () => {
@@ -182,6 +200,32 @@ describe("TONE", () => {
       ],
     });
     expect(at(found(compile(src), "TONE"))).toEqual([["error", "fixture-good.swap", "steps.0.gentleReaction.de"]]);
+  });
+
+  it("applies a reaction-only word in every reaction field: rightReaction, gentleReaction and reaction", () => {
+    const tone = shipped("TONE");
+    const nein = { de: "Nein! Schau nochmal", tr: "Hay\u0131r! Bir daha bak" };
+    for (const field of ["steps.0.rightReaction", "steps.0.gentleReaction", "why.options.1.reaction", "slips.0.reaction"]) {
+      expect(fields(run(tone, [field, nein])), field).toEqual([`${field}.de`, `${field}.tr`]);
+    }
+    expect(run(tone, ["steps.0.options.0.text", nein], ["steps.0.lines.0", nein])).toEqual([]);
+  });
+
+  it("skips the Character row of the table (checks 1 and 3)", () => {
+    expect(run(shipped("TONE"), ["card", { de: "\u00df", tr: "\u00e7 \u011f \u0131 \u00f6 \u015f \u00fc" }])).toEqual([]);
+  });
+
+  it("an address word of C5 (H\u00e4schen, yavrum) is a warning, not an error, everywhere", () => {
+    const tone = shipped("TONE");
+    expect(kinds(tone, run(tone, ["card", { de: "Das H\u00e4schen frisst 3 R\u00fcebli", tr: "Yavrum, bak" }]))).toEqual([
+      ["card.de", "warning"],
+      ["card.tr", "warning"],
+    ]);
+    expect(kinds(tone, run(tone, ["steps.0.rightReaction", { de: "M\u00e4uschen", tr: "Bebe\u011fim" }]))).toEqual([
+      ["steps.0.rightReaction.de", "warning"],
+      ["steps.0.rightReaction.tr", "warning"],
+    ]);
+    expect(kinds(tone, run(tone, ["card", { de: "H\u00e4schen, falsch", tr: "Deneme" }]))).toEqual([["card.de", "error"]]);
   });
 
   it("reads the table at compile time: a word added to a copy of style-guide.md is flagged with no code change", () => {
@@ -213,7 +257,9 @@ describe("CAST", () => {
     const listed = ruleWords("CAST", "9): ", /, and friend names/);
     expect(listed).toContain("anneanne");
     for (const word of listed) {
-      const line = /[çğışöüâ]|^(kuzen|abla|amca|hala|teyze|anneanne)$/.test(word) ? { de: "Probe", tr: word } : { de: word, tr: "Deneme" };
+      // Bare "hala" is also "still" (hâlâ), so CAST takes it only with a suffix (fix round of task 0012).
+      const tr = word === "hala" ? "halası" : word;
+      const line = /[çğışöüâ]|^(kuzen|abla|amca|hala|teyze|anneanne)$/.test(word) ? { de: "Probe", tr } : { de: word, tr: "Deneme" };
       expect(run(shipped("CAST"), ["card", line]), word).toHaveLength(1);
     }
   });
@@ -224,6 +270,30 @@ describe("CAST", () => {
       ["error", "cast-fail.t1", "steps.0.lines.0.tr"],
     ]);
     expect(fields(run(shipped("CAST"), ["card", { de: "Zwei Tanten", tr: "Ablası" }]))).toEqual(["card.de", "card.tr"]);
+  });
+
+  it("matches German nouns with each ending: s, n, e, en, es", () => {
+    for (const de of ["Opas", "Tanten", "Onkele", "Onkelen", "Onkeles"]) expect(fields(run(shipped("CAST"), ["card", { de, tr: "Deneme" }])), de).toEqual(["card.de"]);
+  });
+
+  it("knows the German umlaut plurals Br\u00fcder and Grossv\u00e4ter", () => {
+    for (const de of ["Zwei Br\u00fcder", "mit den Br\u00fcdern", "Die Grossv\u00e4ter"]) {
+      expect(fields(run(shipped("CAST"), ["card", { de, tr: "Deneme" }])), de).toEqual(["card.de"]);
+    }
+  });
+
+  it("takes 'hala' only with a Turkish suffix, so Halat, Halay and 'still' pass", () => {
+    const cast = shipped("CAST");
+    for (const tr of ["Halat \u00e7ek", "Halay \u00e7ekelim", "Hala burada m\u0131s\u0131n", "Halata bak"]) expect(run(cast, ["card", { de: "Probe", tr }]), tr).toEqual([]);
+    for (const tr of ["Halam geldi", "Halas\u0131", "Halaya git", "Halalar\u0131m", "Halan\u0131n evi", "Halac\u0131\u011f\u0131m"]) {
+      expect(fields(run(cast, ["card", { de: "Probe", tr }])), tr).toEqual(["card.tr"]);
+    }
+  });
+
+  it("knows all five draft names, in German and Turkish", () => {
+    for (const name of ["Lena", "Emre", "Noa", "Mia", "Elif"]) {
+      expect(fields(run(shipped("CAST"), ["card", { de: `${name} kommt`, tr: `${name}'nin topu` }])), name).toEqual(["card.de", "card.tr"]);
+    }
   });
 
   it("flags names of earlier drafts unless the owner lists them as real friends", () => {
@@ -262,6 +332,13 @@ describe("TTS_SYMBOL", () => {
     expect(run(tts, ["card", { de: "Schau mal: drei Äpfel. Frage", tr: "Bak: CHFX" }])).toEqual([]);
   });
 
+  it("a hyphen between two numbers or placeholders is a minus; a colon after a number and before a space is punctuation", () => {
+    const tts = shipped("TTS_SYMBOL");
+    for (const text of ["7 - 3", "{a} - {b}", "7-3"]) expect(fields(run(tts, ["card", { de: text, tr: "Deneme" }])), text).toEqual(["card.de"]);
+    expect(run(tts, ["card", { de: "Schritt 2: 3 Karten, KI-tty", tr: "Ad\u0131m 2: 3 kart" }], ["hints.0", { de: "Minus-Karte 3", tr: "-3" }])).toEqual([]);
+    for (const text of ["{a} : {b}", "12 :3"]) expect(fields(run(tts, ["card", { de: text, tr: "Deneme" }])), text).toEqual(["card.de"]);
+  });
+
   it("checks the spoken form itself when there is one", () => {
     expect(fields(run(shipped("TTS_SYMBOL"), ["card", { de: "3 + 4", tr: "3 + 4", sayDe: "3 + 4", sayTr: "3 artı 4" }]))).toEqual([
       "card.sayDe",
@@ -286,6 +363,13 @@ describe("LONG_BUBBLE", () => {
       ["error", "long-bubble-fail.t1", "bubble.de"],
       ["error", "long-bubble-fail.t2", "bubble.tr"],
     ]);
+  });
+
+  it("counts the shown text: a language part counts its own words, not its braces", () => {
+    const bubble = shipped("LONG_BUBBLE");
+    const nine = Array.from({ length: 9 }, () => "eins").join(" ");
+    expect(runWith(bubble, atLevel("warmup"), ["bubble", { de: `${nine} {tr: elma}`, tr: "bir" }])).toEqual([]);
+    expect(fields(runWith(bubble, atLevel("warmup"), ["bubble", { de: `${nine} {tr: elma armut}`, tr: "bir" }]))).toEqual(["bubble.de"]);
   });
 
   it("measures a practice bubble on its test-drawn items, per band, naming the seed", () => {
@@ -314,6 +398,24 @@ describe("section 6.1 exceptions", () => {
     expect(at(found(result, "TONE"))).toEqual([["warning", "tone-exception-aferin.t1", "steps.0.lines.0.tr"]]);
   });
 
+  it("an address word (H\u00e4schen) is a warning, and the line compiles", () => {
+    const result = compile(fixture("tone-exception-address"));
+    expect(result.ok).toBe(true);
+    expect(at(found(result, "TONE"))).toEqual([["warning", "tone-exception-address.t1", "steps.0.lines.0.de"]]);
+  });
+
+  it("aboutWord skips the relatives only, never the draft friend names", () => {
+    expect(fields(run(shipped("CAST"), ["card", { de: "Mia und Oma", tr: "Abla", aboutWord: true }]))).toEqual(["card.de"]);
+  });
+
+  it("the KS exception is the tool name only, with its capital", () => {
+    const cast = shipped("CAST");
+    expect(run(cast, ["card", { de: "Die Kleine Schwester hilft.", tr: "K\u00fc\u00e7\u00fck karde\u015f'e sor." }])).toEqual([]);
+    for (const [de, tr] of [["Lina hat eine kleine Schwester", "Lina'n\u0131n k\u00fc\u00e7\u00fck karde\u015fi var"], ["Die kleinen Schwestern", "K\u00fc\u00e7\u00fck karde\u015fler"]]) {
+      expect(fields(run(cast, ["card", { de: de!, tr: tr! }])), de).toEqual(["card.de", "card.tr"]);
+    }
+  });
+
   it("'aferin' next to an error word is one error", () => {
     const findings = run(shipped("TONE"), ["card", { de: "Probe", tr: "Aferin, yanlış" }]);
     expect(findings.map((f) => [f.field, f.kind ?? shipped("TONE").kind])).toEqual([["card.tr", "error"]]);
@@ -330,7 +432,7 @@ describe("section 6.1 exceptions", () => {
   it("each exception sits in code with docs/content/schema.md section 6.1 as its reason", () => {
     const source = (file: string) => readFileSync(join(root, "tools/content/text-checks", file), "utf8");
     const reasons = (text: string) => text.split("docs/content/schema.md section 6.1").length - 1;
-    expect(reasons(source("tone.ts"))).toBeGreaterThanOrEqual(3);
+    expect(reasons(source("tone.ts"))).toBeGreaterThanOrEqual(4);
     expect(reasons(source("cast.ts"))).toBeGreaterThanOrEqual(2);
   });
 });
@@ -354,6 +456,11 @@ describe("DE_WORD_START", () => {
     ]);
     expect(run(check, ["card", { de: "Es sind {a:word.m} Äpfel und {b} Birnen.", tr: "{a} elma" }])).toEqual([]);
     expect(run(check, ["card", { de: "{a} Äpfel", tr: "Deneme" }])).toEqual([]);
+  });
+
+  it("reads the templates of a module, not test-drawn items, whose words are filled in", () => {
+    const check = shipped("DE_WORD_START");
+    expect(runWith(check, { item: { band: "warmup", seed: 1 } }, ["card", { de: "{a:word.m} \u00c4pfel", tr: "Deneme" }])).toEqual([]);
   });
 });
 
@@ -409,6 +516,49 @@ describe("section 6.2 text form (task 0011 review)", () => {
   it("DOUBLE_SPACE: two or more spaces in a row", () => {
     const result = compile(srcFrom({ [good]: [[opener, "Probeszene  Zeile eins"]] }));
     expect(at(found(result, "DOUBLE_SPACE"))).toEqual([["error", "fixture-good.opener", "steps.0.lines.0.de"]]);
+  });
+});
+
+describe("decomposed text (NFD)", () => {
+  it("is read composed (NFC), so a word written with combining marks is still found", () => {
+    expect(nfd("yanl\u0131\u015f")).not.toBe("yanl\u0131\u015f");
+    expect(fields(run(shipped("TONE"), ["card", { de: nfd("Pr\u00fcfung"), tr: nfd("yanl\u0131\u015f") }]))).toEqual(["card.de", "card.tr"]);
+    expect(fields(run(shipped("TONE"), ["card", { de: nfd("H\u00e4schen"), tr: "Deneme" }]))).toEqual(["card.de"]);
+    expect(fields(run(shipped("CAST"), ["card", { de: "Probe", tr: nfd("karde\u015f") }]))).toEqual(["card.tr"]);
+  });
+});
+
+describe("section 6.2 text form, on single texts", () => {
+  const inside = ["\u200C", "\u200D", "\u200E", "\u202B", "\u202C", "\u202D", "\u2060", "\u2061", "\u2062", "\u2063", "\u2064", "\u2067", "\u2068", "\uFEFF"];
+  it.each(inside.map((char) => [`U+${char.codePointAt(0)!.toString(16).toUpperCase()}`, char]))(
+    "INVISIBLE_CHAR inside the ranges: %s",
+    (_, char) => {
+      expect(fields(run(shipped("INVISIBLE_CHAR"), ["card", { de: `Probe${char}szene`, tr: "Deneme" }]))).toEqual(["card.de"]);
+    },
+  );
+
+  it("DOUBLE_SPACE counts the no-break space U+00A0", () => {
+    expect(fields(run(shipped("DOUBLE_SPACE"), ["card", { de: "Probe\u00a0\u00a0Szene", tr: "Deneme \u00a0g\u00f6rev" }]))).toEqual(["card.de", "card.tr"]);
+  });
+
+  it("LINK reads 80,000 characters in linear time, under 50 ms each", () => {
+    const link = shipped("LINK");
+    const long = "a".repeat(80_000);
+    const cases = [
+      [long, false],
+      [`${long} x://`, true],
+      [`${long}@b.ch`, true],
+      [`a@${"a-".repeat(40_000)}`, false],
+      [`${"a+.-".repeat(20_000)} ://`, false],
+      ["a@".repeat(40_000), false],
+      ["www".repeat(26_000), false],
+    ] as const;
+    for (const [de, flagged] of cases) {
+      const start = performance.now();
+      const findings = run(link, ["card", { de, tr: "Deneme" }]);
+      expect(performance.now() - start, de.slice(0, 12)).toBeLessThan(50);
+      expect(findings.length, de.slice(0, 12)).toBe(flagged ? 1 : 0);
+    }
   });
 });
 

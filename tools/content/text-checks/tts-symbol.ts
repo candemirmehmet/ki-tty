@@ -1,5 +1,7 @@
 // Check 6, TTS_SYMBOL: the voice reads what is spoken (sayDe or sayTr, else the shown text), and
-// reads these symbols badly. A colon is division only between numbers; elsewhere it is punctuation.
+// reads these symbols badly. A keyboard hyphen between two numbers or placeholders is a minus. A
+// colon between numbers is division, unless it follows the number directly and a space comes next
+// ("Schritt 2: 3 Karten"), which is punctuation.
 import type { ContentCheck } from "../checks.ts";
 import { finding, perText, SAY, segments } from "./text.ts";
 
@@ -7,7 +9,8 @@ const SYMBOLS: readonly (readonly [RegExp, string])[] = [
   [/\+/, "+"],
   [/−/, "−"],
   [/×/, "×"],
-  [/[\d#]\s*:\s*[\d#]/, ":"],
+  [/[\d#]\s*-\s*[\d#]/, "-"],
+  [/[\d#](?:\s+:\s*|:)[\d#]/, ":"],
   [/=/, "="],
   [/½/, "½"],
   [/%/, "%"],

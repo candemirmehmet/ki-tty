@@ -43,7 +43,7 @@ entries:
         widget: select-cards
         options:
           - { id: agree, text: { de: "Probeoption stimmt", tr: "Deneme seçenek doğru" } }
-          - { id: disagree, text: { de: "Probeoption stimmt nicht", tr: "Deneme seçenek yanlış" } }
+          - { id: disagree, text: { de: "Probeoption stimmt nicht", tr: "Deneme seçenek tutmuyor" } }
         check: { type: CHOICE, correct: disagree }
         expectedSlips:
           - answer: agree

@@ -45,10 +45,16 @@ export function memo<V>(compute: (key: string) => V, limit = 50_000): (key: stri
 /** A memo key for a text: its language, a NUL, the text. */
 export const textKey = (t: { readonly lang: Lang; readonly text: string }) => `${t.lang}\u0000${t.text}`;
 
-/** The words of each language part of the text of a `textKey`, lower-cased by that part's rules. */
+/**
+ * The words of each language part of the text of a `textKey`: lower-cased by that part's rules, and
+ * as written (`cased`, same order) for a term that keeps its capitals.
+ */
 export const partWords = memo((key) => {
   const lang = key.slice(0, 2) as Lang;
-  return segments(key.slice(3), lang).map((s) => ({ lang: s.lang, words: wordsOf(s.text, s.lang) }));
+  return segments(key.slice(3), lang).map((s) => {
+    const cased = casedWordsOf(s.text);
+    return { lang: s.lang, words: lowered(cased, s.lang), cased };
+  });
 });
 
 export function finding(t: LineText, message: string, kind?: Finding["kind"]): Finding {
@@ -81,8 +87,16 @@ export function segments(text: string, lang: Lang): Segment[] {
   }
 }
 
+/** The words of a text as written, composed (NFC), so "ş" typed as s and U+0327 is one letter. */
+export function casedWordsOf(text: string): string[] {
+  return text.normalize("NFC").match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+}
+
+const lowered = (words: readonly string[], lang: Lang) => words.map((w) => w.toLocaleLowerCase(LOCALE[lang]));
+
+/** The words of a text, composed (NFC) and lower-cased by the language's rules. */
 export function wordsOf(text: string, lang: Lang): string[] {
-  return text.toLocaleLowerCase(LOCALE[lang]).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return lowered(casedWordsOf(text), lang);
 }
 
 /**
@@ -97,24 +111,34 @@ export interface Term {
   /** As written, for messages. */
   readonly text: string;
   readonly words: readonly string[];
+  /** Matched only as written, capitals included, word for word (a tool name). */
+  readonly exactCase?: boolean;
+  readonly cased: readonly string[];
+  /** With `stem`: the word must go on with one of these suffixes, not with any letters. */
+  readonly suffix?: RegExp;
 }
 
-export function term(lang: Lang, text: string): Term {
-  return { lang, text, words: wordsOf(text, lang) };
+export function term(lang: Lang, text: string, options: { readonly exactCase?: boolean; readonly suffix?: RegExp } = {}): Term {
+  const cased = casedWordsOf(text);
+  return { lang, text, words: lowered(cased, lang), cased, ...options };
 }
 
-function wordMatches(word: string, want: string, match: Match): boolean {
-  if (match === "stem") return word.startsWith(want);
+function wordMatches(word: string, want: string, match: Match, suffix: RegExp | undefined): boolean {
+  if (match === "stem") return word.startsWith(want) && (suffix === undefined || suffix.test(word.slice(want.length)));
   if (match === "de-inflected") return DE_ENDINGS.some((ending) => word === want + ending);
   return word === want;
 }
 
-/** The start index of every place the term's words follow each other in `words`. */
-export function findTerm(words: readonly string[], t: Term, match: Match): number[] {
+/**
+ * The start index of every place the term's words follow each other in `words`; a term with
+ * `exactCase` is looked for in `cased`, the same words as written.
+ */
+export function findTerm(words: readonly string[], t: Term, match: Match, cased: readonly string[] = words): number[] {
+  const [within, wants, how] = t.exactCase === true ? [cased, t.cased, "exact" as const] : [words, t.words, match];
   const starts: number[] = [];
-  if (t.words.length === 0) return starts;
-  for (let i = 0; i + t.words.length <= words.length; i++) {
-    if (t.words.every((want, j) => wordMatches(words[i + j]!, want, match))) starts.push(i);
+  if (wants.length === 0) return starts;
+  for (let i = 0; i + wants.length <= within.length; i++) {
+    if (wants.every((want, j) => wordMatches(within[i + j]!, want, how, t.suffix))) starts.push(i);
   }
   return starts;
 }
@@ -123,14 +147,20 @@ export function findTerm(words: readonly string[], t: Term, match: Match): numbe
  * The terms found in one segment's words, leaving out any place covered by an allowed phrase
  * (an exception of schema.md section 6.1).
  */
-export function termsIn<T extends Term>(words: readonly string[], terms: readonly T[], allowed: readonly Term[], match: Match): T[] {
+export function termsIn<T extends Term>(
+  words: readonly string[],
+  terms: readonly T[],
+  allowed: readonly Term[],
+  match: Match,
+  cased: readonly string[] = words,
+): T[] {
   if (match === "exact") {
     const present = new Set(words);
     terms = terms.filter((t) => t.words.every((w) => present.has(w)));
     if (terms.length === 0) return [];
   }
   const covered = new Set<number>();
-  for (const a of allowed) for (const i of findTerm(words, a, match)) a.words.forEach((_, j) => covered.add(i + j));
+  for (const a of allowed) for (const i of findTerm(words, a, match, cased)) a.words.forEach((_, j) => covered.add(i + j));
   return terms.filter((t) => findTerm(words, t, match).some((i) => t.words.some((_, j) => !covered.has(i + j))));
 }
 

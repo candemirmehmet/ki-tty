@@ -322,20 +322,25 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 ### 6.1 Allowed exceptions
 
 - **TONE:** KI-tty may own her own slip ("Mein Fehler!", "Benim hatam!"); "Fair-Test" in the X1
-  module name; "aferin" is a warning, not an error, because C5 says "sparingly".
-- **CAST:** inside the tool name *Kleine Schwester / Küçük kardeş* (KS), and in a language task that
-  is about the word itself: that line carries `aboutWord: true`.
+  module name; "aferin" is a warning, not an error, because C5 says "sparingly"; a C5 word marked
+  "as address" (Häschen, Mäuschen, yavrum, bebeğim) is a warning, not an error, anywhere, because it
+  is also an ordinary word ("Das Häschen frisst 3 Rüebli").
+- **CAST:** inside the tool name *Kleine Schwester / Küçük kardeş* (KS), written exactly so, with its
+  capital; and in a language task that is about the word itself: that line carries `aboutWord: true`,
+  which allows the relative's word only, never a draft friend name.
 
 Each exception is written in the checker with this file as its reason. A new exception needs a line
 here first.
 
 How the text checks read (task 0012): every text of a line (`de`, `tr`, `sayDe`, `sayTr`), each
-language part by its own language. `TONE` and `TR_ASCII` match whole words, in any case; `CAST`
-also matches German endings (Tanten) and Turkish suffixes (ablası). `TONE` applies a C5 word marked
-"as a reaction" only in reactions. Besides the relatives, `CAST` flags the friend names of earlier
-drafts (Lena, Emre, Noa, Mia, Elif) unless `content/friends.json`, the owner's list of real friends,
-names them. `TTS_SYMBOL` reads the spoken form, and a colon only between numbers. `DASH` also reads
-every other string of an entry.
+language part by its own language, composed (NFC). `TONE` and `TR_ASCII` match whole words, in any
+case; `CAST` also matches German endings (Tanten), the umlaut plurals Brüder and Grossväter, and
+Turkish suffixes (ablası), and "hala" only with a suffix (halam, halası), since bare "hala" is also
+"still". `TONE` applies a C5 word marked "as a reaction" only in reactions. Besides the relatives,
+`CAST` flags the friend names of earlier drafts (Lena, Emre, Noa, Mia, Elif) unless
+`content/friends.json`, the owner's list of real friends, names them. `TTS_SYMBOL` reads the spoken form; a keyboard hyphen between two numbers or placeholders
+counts as a minus, and a colon between numbers as division unless a space follows it directly after
+the number ("Schritt 2: 3 Karten"). `DASH` reads every line and also every other string of an entry.
 
 ### 6.2 Further text checks
 

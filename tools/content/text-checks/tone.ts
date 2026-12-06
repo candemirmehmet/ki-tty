@@ -13,6 +13,8 @@ export const STYLE_GUIDE = resolve(import.meta.dirname, "../../../docs/style-gui
 interface ToneTerm extends Term {
   readonly label: string;
   readonly reactionOnly: boolean;
+  /** A warning, not an error: "aferin" and the address words. */
+  readonly warningOnly: boolean;
 }
 
 // docs/content/schema.md section 6.1: KI-tty may own her own slip.
@@ -21,6 +23,9 @@ const OWN_SLIP = [term("de", "mein Fehler"), term("tr", "benim hatam")];
 const MODULE_NAME = [term("de", "Fair-Test")];
 // docs/content/schema.md section 6.1: "aferin" is a warning, not an error, because C5 says "sparingly".
 const WARNING_ONLY = ["aferin"];
+// docs/content/schema.md section 6.1: a word marked "as address" (Häschen, yavrum) is a warning, not
+// an error, wherever it stands, because it is also an ordinary word (a young hare, a little one).
+const ADDRESS = /\bas address\b/i;
 const ALLOWED = [...OWN_SLIP, ...MODULE_NAME];
 const REACTIONS = ["rightReaction", "gentleReaction", "reaction"];
 
@@ -29,6 +34,7 @@ const cellsOf = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").m
 function termsOfCell(cell: string, lang: Lang, label: string): ToneTerm[] {
   let rest = cell.replace(/[*`]/g, "");
   const reactionOnly = /\bas a reaction\b/i.test(rest);
+  const address = ADDRESS.test(rest);
   rest = rest.replace(/\bas (?:a reaction|address)\b/gi, "").replace(/\([^)]*\)/g, "");
   const phrases: string[] = [];
   rest = rest.replace(/["“”„«»]([^"“”„«»]+)["“”„«»]/g, (_, phrase: string) => {
@@ -39,7 +45,8 @@ function termsOfCell(cell: string, lang: Lang, label: string): ToneTerm[] {
   return phrases
     .map((p) => p.trim())
     .filter((p) => /[\p{L}\p{N}]/u.test(p))
-    .map((p) => ({ ...term(lang, p), label, reactionOnly }));
+    .map((p) => term(lang, p))
+    .map((t) => ({ ...t, label, reactionOnly, warningOnly: address || WARNING_ONLY.includes(t.words.join(" ")) }));
 }
 
 export function readAvoidTable(path: string): ToneTerm[] {
@@ -86,7 +93,7 @@ export function toneCheck(path: string = STYLE_GUIDE): ContentCheck {
     return perText((t) => {
       const hits = (REACTIONS.includes(lastKey(t.source.field)) ? inReaction : elsewhere)(textKey(t));
       if (hits.length === 0) return undefined;
-      const warningOnly = hits.every((w) => WARNING_ONLY.includes(w.words.join(" ")));
+      const warningOnly = hits.every((w) => w.warningOnly);
       const why = [...new Set(hits.map((w) => w.label))].join(", ");
       return finding(t, `${t.field} uses ${quoteList(hits)}, on the avoid list of style-guide.md C5 (${why})`, warningOnly ? "warning" : undefined);
     });
