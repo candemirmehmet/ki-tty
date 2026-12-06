@@ -1,0 +1,175 @@
+// Task 0004: draw(entry, band, seed) gives parameter values and derived values from a level band,
+// with constraints and a rejection cap (docs/content/schema.md section 4, ADR-0022).
+import { describe, expect, it } from "vitest";
+import { draw, loadSet, MAX_DRAW_ATTEMPTS, PracticeError } from "../../src/practice/index.ts";
+import type { PracticeEntry } from "../../src/schemas/story.ts";
+import { practiceFixture, setFixture, toySumIsTen } from "../helpers/practice-fixtures.ts";
+
+const good = practiceFixture("draw-good");
+const unmeetable = practiceFixture("draw-unmeetable");
+const fraction = practiceFixture("draw-fraction");
+
+function errorOf(run: () => unknown): PracticeError {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof PracticeError) return error;
+    throw error;
+  }
+  throw new Error("expected a PracticeError");
+}
+
+describe("draw", () => {
+  it("returns parameter values and derived values", () => {
+    const result = draw(good, "warmup", 1);
+    expect(Object.keys(result.params).sort()).toEqual(["a", "b", "op"]);
+    expect(Object.keys(result.derived).sort()).toEqual(["gap", "keeps", "sum"]);
+    const { a, b, op } = result.params;
+    if (typeof a !== "number" || typeof b !== "number") throw new Error("a and b are numbers");
+    expect(result.derived.sum).toBe(a + b);
+    expect(result.derived.gap).toBe(Math.abs(a - b));
+    expect(result.derived.keeps).toBe(op === "plus" || op === "times");
+  });
+
+  it("gives the same values for the same entry, band and seed", () => {
+    for (const seed of [0, 1, 2, 1234, 0xffffffff]) {
+      expect(draw(good, "climb", seed)).toEqual(draw(good, "climb", seed));
+    }
+  });
+
+  it("gives different values across seeds", () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 50; seed++) seen.add(JSON.stringify(draw(good, "warmup", seed).params));
+    expect(seen.size).toBeGreaterThan(10);
+  });
+
+  it("uses the asked band's ranges", () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const { a } = draw(good, "steep", seed).params;
+      expect(a).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it("refuses a band the entry does not have, naming the entry and the band", () => {
+    const error = errorOf(() => draw(good, "summit", 1));
+    expect(error.kind).toBe("missing-band");
+    expect(error.message).toContain("fixture.draw-good");
+    expect(error.message).toContain("summit");
+  });
+
+  it("refuses a seed that is not a 32-bit whole number", () => {
+    expect(errorOf(() => draw(good, "warmup", -1)).kind).toBe("seed");
+    expect(errorOf(() => draw(good, "warmup", 0.5)).kind).toBe("seed");
+  });
+});
+
+describe("rejection cap", () => {
+  it("is a named constant", () => {
+    expect(Number.isInteger(MAX_DRAW_ATTEMPTS)).toBe(true);
+    expect(MAX_DRAW_ATTEMPTS).toBeGreaterThan(0);
+  });
+
+  it("stops on constraints that cannot be met, naming the generator, the band and the constraint", () => {
+    const error = errorOf(() => draw(unmeetable, "warmup", 1));
+    expect(error.kind).toBe("rejection-cap");
+    expect(error.entryId).toBe("fixture.draw-unmeetable");
+    expect(error.band).toBe("warmup");
+    // "a != b" rejects about one draw in eleven; "a > 20" rejects every other one.
+    expect(error.constraint).toBe("a > 20");
+    expect(error.message).toContain("fixture.draw-unmeetable");
+    expect(error.message).toContain("warmup");
+    expect(error.message).toContain("a > 20");
+    expect(error.message).toContain(String(MAX_DRAW_ATTEMPTS));
+  });
+
+  it("lists every constraint's rejection count, worst first", () => {
+    // Band a is 2 to 12: "a < 5" rejects a = 5 to 12, "a > 20" rejects the rest.
+    const entry: PracticeEntry = { ...unmeetable, constraints: ["a < 5", "a > 20"] };
+    const error = errorOf(() => draw(entry, "warmup", 1));
+    const rejections = error.rejections ?? [];
+    expect(rejections.map((r) => r.constraint)).toEqual(["a < 5", "a > 20"]);
+    expect(rejections[0]?.count).toBeGreaterThan(rejections[1]?.count ?? Infinity);
+    expect(rejections[1]?.count).toBeGreaterThan(0);
+    expect(rejections.reduce((sum, r) => sum + r.count, 0)).toBe(MAX_DRAW_ATTEMPTS);
+    for (const { constraint, count } of rejections) expect(error.message).toContain(`"${constraint}" ${count}`);
+    expect(error.message.indexOf('"a < 5"')).toBeLessThan(error.message.indexOf('"a > 20"'));
+  });
+
+  it("lists a constraint that rejected nothing with 0", () => {
+    const error = errorOf(() => draw(unmeetable, "warmup", 1));
+    expect(error.rejections?.map((r) => r.constraint)).toEqual(["a > 20", "a != b"]);
+  });
+
+  it("names the constraint that rejected most draws, wherever it is in the list", () => {
+    const entry: PracticeEntry = { ...unmeetable, constraints: ["a > 20", "a != b"] };
+    expect(errorOf(() => draw(entry, "warmup", 5)).constraint).toBe("a > 20");
+  });
+});
+
+describe("expressions", () => {
+  it("refuses a constraint that does not parse, naming the entry and the expression", () => {
+    const entry: PracticeEntry = { ...good, constraints: ["a !="] };
+    const error = errorOf(() => draw(entry, "warmup", 1));
+    expect(error.kind).toBe("expression");
+    expect(error.message).toContain("fixture.draw-good");
+    expect(error.message).toContain("a !=");
+  });
+
+  it("refuses a constraint whose value is a number, not yes or no", () => {
+    const entry: PracticeEntry = { ...good, constraints: ["a + b"] };
+    const error = errorOf(() => draw(entry, "warmup", 1));
+    expect(error.kind).toBe("expression");
+    expect(error.message).toContain("a + b");
+  });
+
+  it("reports an evaluation error with the entry, the band and the expression", () => {
+    const entry: PracticeEntry = { ...good, derive: { bad: "a / (b - b)" } };
+    const error = errorOf(() => draw(entry, "warmup", 1));
+    expect(error.kind).toBe("expression");
+    expect(error.message).toContain("fixture.draw-good");
+    expect(error.message).toContain("a / (b - b)");
+  });
+});
+
+describe("derived values", () => {
+  it("refuses a derived value that is not a whole number, naming the entry, the name, the value and the seed", () => {
+    const error = errorOf(() => draw(fraction, "warmup", 17));
+    expect(error.kind).toBe("derived-not-whole");
+    expect(error.entryId).toBe("fixture.draw-fraction");
+    expect(error.message).toContain("fixture.draw-fraction");
+    expect(error.message).toContain("q");
+    expect(error.message).toContain("2.5");
+    expect(error.message).toContain("seed 17");
+  });
+
+  it("accepts whole numbers and yes/no values", () => {
+    const entry: PracticeEntry = { ...fraction, derive: { half: "a * b / 2", odd: "a % 2 == 1" } };
+    expect(draw(entry, "warmup", 17).derived).toEqual({ half: 5, odd: true });
+  });
+});
+
+describe("a parameter from a named verified set", () => {
+  const sets = { "toy-good": loadSet("toy-good", setFixture("toy-good"), { "toy-sum-is-ten": toySumIsTen }) };
+  const entry: PracticeEntry = {
+    ...good,
+    params: { pair: { set: "toy-good" }, a: { int: "band.a" } },
+    constraints: [],
+    derive: {},
+  };
+
+  it("picks one of the set's entries, the same one for the same seed", () => {
+    const entries = (setFixture("toy-good") as { entries: unknown[] }).entries;
+    for (let seed = 0; seed < 100; seed++) {
+      const result = draw(entry, "warmup", seed, { sets });
+      expect(entries).toContainEqual(result.params.pair);
+      expect(draw(entry, "warmup", seed, { sets })).toEqual(result);
+    }
+  });
+
+  it("refuses a set that is not loaded, naming the entry and the set", () => {
+    const error = errorOf(() => draw(entry, "warmup", 1));
+    expect(error.kind).toBe("unknown-set");
+    expect(error.message).toContain("fixture.draw-good");
+    expect(error.message).toContain("toy-good");
+  });
+});

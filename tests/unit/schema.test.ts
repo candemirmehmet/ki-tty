@@ -10,6 +10,7 @@ import {
   Module,
   PracticeEntry,
   ScenarioEntry,
+  SetFile,
   Task,
 } from "../../src/schemas/story.ts";
 
@@ -710,5 +711,30 @@ describe("strict objects: a misspelt key fails at its object's path", () => {
     const task = clone(validScenario);
     (task.steps[0] as Record<string, unknown>).props = { columns: 3, anyLayoutKey: true };
     expect(ScenarioEntry.safeParse(task).error?.issues).toBeUndefined();
+  });
+});
+
+describe("verified set files (schema.md section 4): one kind per set, no words", () => {
+  it.each([
+    ["whole numbers", [24, 12, 0]],
+    ["lists of whole numbers", [[1, 2, 3, 4], [2, 2, 3, 3]]],
+  ])("accepts a set of %s", (_label, entries) => {
+    expect(SetFile.safeParse({ verifier: "v", entries }).error?.issues).toBeUndefined();
+  });
+
+  it.each([
+    ["words", ["plus", "minus"]],
+    ["a word among numbers", [1, "plus"]],
+    ["numbers and lists mixed", [24, [1, 2, 3, 4]]],
+    ["an empty list as an entry", [[]]],
+    ["a fraction", [1.5]],
+    ["a number beyond the safe range", [2 ** 53]],
+    ["no entries", []],
+  ])("refuses a set of %s", (_label, entries) => {
+    expect(SetFile.safeParse({ verifier: "v", entries }).success).toBe(false);
+  });
+
+  it("refuses an unknown key", () => {
+    expectUnknownKey(SetFile.safeParse({ verifier: "v", entries: [1], note: "x" }), "", "note");
   });
 });
