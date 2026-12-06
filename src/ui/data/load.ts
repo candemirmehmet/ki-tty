@@ -41,6 +41,11 @@ export async function loadShellData(options: LoadOptions = {}): Promise<ShellDat
   }
 
   const { modules } = await read("modules.json", ModulesFile);
+  const seen = new Set<string>();
+  for (const { id } of modules) {
+    if (seen.has(id)) throw new Error(`modules.json: the module ${id} is listed twice`);
+    seen.add(id);
+  }
   const listed = modules.find((m) => m.id === UI_MODULE_ID);
   if (listed === undefined) throw new Error("modules.json: the ui module is not compiled");
   const [structure, de, tr] = await Promise.all([
@@ -50,7 +55,10 @@ export async function loadShellData(options: LoadOptions = {}): Promise<ShellDat
   ]);
   if (structure.review !== listed.review) throw new Error("ui.structure.json: its review state differs from modules.json");
   for (const name of SHELL_LINES) {
-    if (structure.lines[name]?.line !== `${UI_MODULE_ID}.${name}`) throw new Error(`ui.structure.json: no line ${UI_MODULE_ID}.${name}`);
+    if (!Object.hasOwn(structure.lines, name)) throw new Error(`ui.structure.json: no line ${UI_MODULE_ID}.${name}`);
+  }
+  for (const [name, ref] of Object.entries(structure.lines)) {
+    if (ref.line !== `${UI_MODULE_ID}.${name}`) throw new Error(`ui.structure.json: the line ${name} is ${ref.line}, not ${UI_MODULE_ID}.${name}`);
   }
   const ids = Object.values(structure.lines).map((ref) => ref.line).sort();
   const texts = { de: new Map<string, string>(), tr: new Map<string, string>() };
@@ -61,7 +69,7 @@ export async function loadShellData(options: LoadOptions = {}): Promise<ShellDat
     const odd = [...ids.filter((id) => !keys.includes(id)), ...keys.filter((id) => !ids.includes(id))];
     if (odd.length > 0) throw new Error(`${name}: its lines differ from ui.structure.json: ${odd.join(", ")}`);
     for (const [id, { text }] of Object.entries(file.lines)) {
-      renderLine(text, lang); // throws on a broken part or a number placeholder: ui lines have no numbers
+      renderLine(text, lang); // throws on a broken part or a placeholder: ui lines have no placeholders
       texts[lang].set(id, text);
     }
   }

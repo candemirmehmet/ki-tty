@@ -1,5 +1,6 @@
 // Task 0015: the compiler reads the `ui` module (id ui) with its own shape and writes the same three
 // files as for a story module; its lines are ui.<name>, checked like every other line.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ContentCheck } from "../../tools/content/checks.ts";
@@ -14,7 +15,7 @@ describe("the ui module", () => {
   it("compiles into a structure file and one file per language", () => {
     expect(result.diagnostics).toEqual([]);
     expect(result.ok).toBe(true);
-    expect(filesIn(result.out)).toEqual(["modules.json", "ui.de.json", "ui.structure.json", "ui.tr.json", "voice-manifest.json"]);
+    expect(filesIn(result.out)).toEqual(["modules.json", "review", "ui.de.json", "ui.structure.json", "ui.tr.json", "voice-manifest.json"]);
     expect(readJson(result.out, "modules.json")).toEqual({ release: false, modules: [{ id: "ui", review: "draft" }] });
   });
 
@@ -45,7 +46,9 @@ describe("the ui module", () => {
     const bad = compile(srcFrom({ "ui/ui.yaml": [["settings:", "Settings:"]] }));
     expect(bad.ok).toBe(false);
     expect(bad.diagnostics.some((d) => d.kind === "error" && d.field === "lines.Settings")).toBe(true);
-    expect(bad.diagnostics.some((d) => d.kind === "note")).toBe(true);
+    const note = bad.diagnostics.find((d) => d.kind === "note");
+    expect(note?.message).toMatch(/ui module did not parse/);
+    expect(note?.message).not.toMatch(/entr|why/i);
   });
 
   it('refuses "[CHECK]" in a ui line', () => {
@@ -77,5 +80,42 @@ describe("the ui module", () => {
   it("leaves a draft ui module out of a release build", () => {
     const release = compile(uiFixture, { release: true });
     expect(release.ok).toBe(false);
+  });
+
+  it("its review sheet lists every ui line with its id, both texts and its marks", () => {
+    const sheet = readFileSync(join(result.out, "review", "ui.md"), "utf8");
+    expect(sheet).toContain("## Interface lines\n\n| Line | Deutsch | Türkçe | Marks |\n| --- | --- | --- | --- |\n");
+    const rows = sheet.split("\n").filter((line) => line.startsWith("| `ui."));
+    expect(rows).toEqual([
+      "| `ui.languageToggle` | {tr:Türkçe} | {de:Deutsch} |  |",
+      "| `ui.settings` | Einstellungen | Ayarlar |  |",
+      "| `ui.calmMode` | Ruhiger Modus | Sakin mod | **native check** |",
+      "| `ui.draft` | Entwurf | Taslak |  |",
+    ]);
+  });
+});
+
+// A release that keeps story modules but no approved ui module would ship an app with no interface.
+describe("a release build and the ui module", () => {
+  const story = "compiler/good/fixture-good.yaml";
+  const approvedUi = ["review: draft", "review: approved"] as const;
+
+  it("fails with a clear error when the ui module is missing", () => {
+    const release = compile(srcFrom({ [story]: [] }), { release: true });
+    expect(release.ok).toBe(false);
+    expect(release.diagnostics).toContainEqual(expect.objectContaining({ kind: "error", message: expect.stringMatching(/ui module is missing/) }));
+  });
+
+  it("fails with a clear error when the ui module is a draft", () => {
+    const release = compile(srcFrom({ [story]: [], "ui/ui.yaml": [] }), { release: true });
+    expect(release.ok).toBe(false);
+    expect(release.diagnostics).toContainEqual(expect.objectContaining({ kind: "error", message: expect.stringMatching(/ui module is a draft/) }));
+  });
+
+  it("passes with an approved ui module, and a normal build needs no ui module", () => {
+    const release = compile(srcFrom({ [story]: [], "ui/ui.yaml": [approvedUi] }), { release: true });
+    expect(release.diagnostics.filter((d) => d.kind === "error")).toEqual([]);
+    expect(readJson(release.out, "modules.json")).toMatchObject({ modules: [{ id: "fixture-good" }, { id: "ui" }] });
+    expect(compile(srcFrom({ [story]: [] })).ok).toBe(true);
   });
 });

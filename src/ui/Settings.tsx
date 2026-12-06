@@ -4,7 +4,7 @@ import { shellTransition, useCalmMode } from "./calm.tsx";
 import type { UiTexts } from "./data/load.ts";
 import { useLanguage } from "./language.tsx";
 import { Line } from "./Line.tsx";
-import { TARGET } from "./target.ts";
+import { TARGET, TARGET_LABEL } from "./target.ts";
 
 /** A small settings button with the calm mode switch behind it, until the parent corner exists. */
 export function Settings({ ui }: { ui: UiTexts }) {
@@ -20,7 +20,7 @@ export function Settings({ ui }: { ui: UiTexts }) {
       <AnimatePresence>
         {open && (
           <motion.div id={panel} {...shellTransition(calm)}>
-            <label style={TARGET}>
+            <label style={TARGET_LABEL}>
               <input type="checkbox" role="switch" checked={calm} disabled={system} onChange={(e) => setCalm(e.target.checked)} />
               <Line text={ui.text("calmMode", lang)} lang={lang} />
             </label>

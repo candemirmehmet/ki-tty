@@ -26,6 +26,7 @@ describe("LanguageToggle", () => {
     expect(screen.getByText("Türkçe")).toHaveAttribute("lang", "tr");
     expect(screen.getByRole("button", { name: "Einstellungen" })).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute("lang", "de-CH");
+    expect(screen.getByRole("banner").parentElement).toHaveAttribute("lang", "de-CH");
   });
 
   it("is a native button in the tab order, at least 48 by 48 px", () => {
@@ -37,6 +38,7 @@ describe("LanguageToggle", () => {
     button.focus();
     expect(button).toHaveFocus();
     const style = getComputedStyle(button);
+    expect(style.display).not.toBe("inline");
     expect(parseFloat(style.minWidth)).toBeGreaterThanOrEqual(48);
     expect(parseFloat(style.minHeight)).toBeGreaterThanOrEqual(48);
   });
@@ -48,7 +50,8 @@ describe("LanguageToggle", () => {
     expect(toggle()).toHaveAccessibleName("Deutsch");
     expect(screen.getByText("Deutsch")).toHaveAttribute("lang", "de-CH");
     expect(screen.getByRole("button", { name: "Ayarlar" })).toBeInTheDocument();
-    expect(screen.getByRole("banner").closest("[lang]")).toHaveAttribute("lang", "tr");
+    // On the frame itself: closest("[lang]") would also find the html element.
+    expect(screen.getByRole("banner").parentElement).toHaveAttribute("lang", "tr");
     expect(document.documentElement).toHaveAttribute("lang", "tr");
     fireEvent.click(toggle());
     expect(screen.getByRole("button", { name: "Einstellungen" })).toBeInTheDocument();

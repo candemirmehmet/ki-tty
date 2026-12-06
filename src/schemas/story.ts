@@ -439,7 +439,8 @@ export type UiModule = z.infer<typeof UiModule>;
 // validates every file with these before it uses any of it.
 
 // The compiler's rule for module and line ids: they name files, so no slash and no leading dot.
-export const CompiledId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, { message: "not a compiled id" });
+export const COMPILED_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+export const CompiledId = z.string().regex(COMPILED_ID_PATTERN, { message: "not a compiled id" });
 
 export const ModulesFile = z.strictObject({
   release: z.boolean(),

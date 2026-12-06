@@ -74,11 +74,29 @@ describe("calm mode", () => {
     expect(localStorage.getItem("ki-tty.calm")).toBe("off");
   });
 
-  it.each(["yes", "true", "1", "__proto__", "on ".repeat(500)])("ignores the stored value %j and follows the system", (stored) => {
+  // Near misses of "on": each turns calm mode on if the read trims, ignores case or takes any value as on.
+  it.each(["ON", "On", " on", "on ", '"on"', "on\n", "1", "true"])("ignores the stored value %j and follows the system", (stored) => {
     stubReducedMotion(false);
     localStorage.setItem("ki-tty.calm", stored);
     render(<Shell data={data}><Probe /></Shell>);
     expect(probe()).toHaveAttribute("data-calm", "false");
+  });
+
+  it("under the system setting the switch is on and disabled, a click changes nothing, and a stored off survives", () => {
+    const media = stubReducedMotion(true);
+    localStorage.setItem("ki-tty.calm", "off");
+    render(<Shell data={data}><Probe /></Shell>);
+    openSettings();
+    expect(calmSwitch()).toBeChecked();
+    expect(calmSwitch()).toBeDisabled();
+    fireEvent.click(calmSwitch());
+    expect(calmSwitch()).toBeChecked();
+    expect(probe()).toHaveAttribute("data-calm", "true");
+    expect(localStorage.getItem("ki-tty.calm")).toBe("off");
+    act(() => media.set(false));
+    expect(probe()).toHaveAttribute("data-calm", "false");
+    expect(calmSwitch()).not.toBeChecked();
+    expect(calmSwitch()).toBeEnabled();
   });
 
   it("settings button and switch are at least 48 by 48 px and reachable with Tab", () => {
@@ -89,6 +107,8 @@ describe("calm mode", () => {
     const target = calmSwitch().closest("label") as HTMLElement;
     for (const element of [settings, target]) {
       const style = getComputedStyle(element);
+      // Min sizes do nothing on an inline box (ADR-0010), so the size above would hold only on paper.
+      expect(style.display).not.toBe("inline");
       expect(parseFloat(style.minWidth)).toBeGreaterThanOrEqual(48);
       expect(parseFloat(style.minHeight)).toBeGreaterThanOrEqual(48);
     }
@@ -107,6 +127,21 @@ describe("the shell's Motion settings", () => {
     expect(motion.reducedMotion).toBe("always");
     expect(motion.transition).toMatchObject({ type: "tween" });
     expect(JSON.stringify(motion)).not.toMatch(SPRINGY);
+  });
+
+  // The panel's first style is its `initial`: only opacity in calm mode, a slide otherwise.
+  it.each([
+    [true, "opacity: 0;"],
+    [false, "opacity: 0; transform: translateY(-8px);"],
+  ])("with calm mode %s the settings panel starts from %j, and the button controls it", (calm, style) => {
+    stubReducedMotion(calm);
+    render(<Shell data={data} />);
+    openSettings();
+    const settings = screen.getByRole("button", { name: "Einstellungen" });
+    const panel = document.getElementById(settings.getAttribute("aria-controls") ?? "");
+    expect(panel).not.toBeNull();
+    expect(panel).toContainElement(calmSwitch());
+    expect(panel?.getAttribute("style")).toBe(style);
   });
 
   it("in calm mode the shell's transitions are fades: only opacity changes", () => {

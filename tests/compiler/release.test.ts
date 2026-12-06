@@ -16,12 +16,18 @@ describe("release", () => {
       "fixture-good.tr.json",
       "modules.json",
       "review",
+      "ui.de.json",
+      "ui.structure.json",
+      "ui.tr.json",
       "voice-manifest.json",
     ]);
-    expect(filesIn(join(result.out, "review"))).toEqual(["fixture-good.md"]);
+    expect(filesIn(join(result.out, "review"))).toEqual(["fixture-good.md", "ui.md"]);
     expect(readJson(result.out, "modules.json")).toEqual({
       release: true,
-      modules: [{ id: "fixture-good", review: "approved" }],
+      modules: [
+        { id: "fixture-good", review: "approved" },
+        { id: "ui", review: "approved" },
+      ],
     });
     const { lines } = readJson(result.out, "voice-manifest.json") as { lines: ManifestLine[] };
     expect(lines.some((l) => l.id.startsWith("fixture-draft."))).toBe(false);

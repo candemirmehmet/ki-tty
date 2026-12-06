@@ -38,7 +38,8 @@ inline parts, calm mode, and the draft badge. Rough cut item 10, part 1.
 - Commands: `npm test -- tests/component tests/unit/no-ui-literals.test.ts`, `npm run build`, `npm run typecheck`.
 
 ## Review gates remaining for a person
-- The parent decides whether the calm mode switch may sit in the shell until the parent corner exists (plan risk "Needs the parent").
+- Decided on 2026-12-06 (owner, gate 3): the calm mode switch may sit behind the settings button in the shell until the parent corner exists.
+- The draft child-facing lines listed in the Log.
 
 ## Log
 - 2026-12-05 splitter: written from plan 0001 (approved at gate 1 on 2026-12-05).
@@ -94,3 +95,37 @@ inline parts, calm mode, and the draft badge. Rough cut item 10, part 1.
     `ui.languageToggle` de `{tr:Türkçe}`, tr `{de:Deutsch}`; `ui.settings` de `Einstellungen`,
     tr `Ayarlar`; `ui.calmMode` de `Ruhiger Modus`, tr `Sakin mod` (`nativeCheck: true`);
     `ui.draft` de `Entwurf`, tr `Taslak`. Plus the parent gate on the calm switch placement.
+- 2026-12-06 coder, fix round after gate 3 (review approved with fixes; main merged in at cef380d).
+  Before any change: 46 files, 1 failed (`ui-module.test.ts:17`, the new `review` folder), 1401 passed.
+  Each new test failed once before its fix (B1, B2, S1, S3), or was shown able to fail by a mutation
+  in a scratch copy (S4, nits).
+  - **B1.** `TARGET_LABEL` in `src/ui/target.ts` (`display: inline-flex`, `alignItems: center`, the
+    48 px minimums); the calm switch's label uses it. The target tests assert computed `display` is
+    not `inline`.
+  - **B2.** The ui fixture's expected file list has `review`. The review sheet has a ui branch: after
+    the summary, "## Interface lines" with a table of every ui line (Line, Deutsch, Türkçe, Marks),
+    no scenario or generator sections; a draft ui sheet says a release stops until it is approved.
+    The task 0011 snapshot did not change.
+  - **S1.** A release build that keeps any module fails when `ui` is missing or a draft, with a
+    message naming which. Consequence: `content/fixtures/compiler/good/` gets an approved `ui.yaml`
+    (test text only, same words as the shell fixture), and the expected file and module lists in
+    `output.test.ts`, `release.test.ts`, `review-sheet.test.ts` and the buildSite source in
+    `output-folder.test.ts` include it. `tests/property/generators.test.ts` skips a ui module (it
+    parsed every yaml as a story module and would also break once task 0014 adds `content/src/ui.yaml`).
+  - **S2.** `docs/content/schema.md` section 2.1, the ui module.
+  - **S3.** The loader requires `line === "ui." + name` for every structure line and refuses a module
+    listed twice in `modules.json`.
+  - **S4.** Settings panel's first style checked in and out of calm mode, through `aria-controls`;
+    `calmMode` dropped from all three files; `lang` asserted on the frame element; `aria-busy` while
+    loading and after an error; under system reduced motion the switch is checked and disabled, a
+    click changes nothing, a stored `off` survives and applies once the system setting goes; the
+    stored calm values are near misses of `on` (`ON`, ` on`, `"on"`, `1`, `true`...).
+  - **Nits.** `index.html` `lang="de-CH"`; load.ts comment says placeholders; the ui parse note
+    names only the checks a ui module has; the compiler takes `COMPILED_ID_PATTERN` from
+    `src/schemas/story.ts`.
+  - **Mutations** (scratch copy): all 15 killed, including the five the reviewer saw survive
+    (panel spring, shell-line loop, frame `lang`, `aria-controls`, `aria-busy`).
+  - **Checks.** `vitest run` 46 files, 1414 passed. `npm run typecheck` exit 0 (three projects).
+    `npm run build` exit 0.
+  - **For human review:** no new child-facing text. The approved compiler fixture `good/ui.yaml`
+    is test fiction, not an approval of those lines.

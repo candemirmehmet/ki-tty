@@ -5,7 +5,7 @@
 import { renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
 import type { PlaceholderValues } from "../../src/engine/line/index.ts";
 import { instantiate } from "../../src/practice/index.ts";
-import { Level } from "../../src/schemas/story.ts";
+import { Level, UI_MODULE_ID } from "../../src/schemas/story.ts";
 import type { ChannelOption, Lang, Line, Module, PracticeEntry, ScenarioEntry, Step } from "../../src/schemas/story.ts";
 import type { SourceLine } from "./checks.ts";
 import type { Diagnostic } from "./compiler.ts";
@@ -31,6 +31,9 @@ export interface ReviewInput {
 const SAY = { de: "sayDe", tr: "sayTr" } as const;
 const LANGS: readonly Lang[] = ["de", "tr"];
 const LINE_HEAD = ["Line", "Mood", "Deutsch", "Türkçe", "Marks"];
+const DRAFT_NOTE = (id: string) =>
+  id === UI_MODULE_ID ? " (a release build stops until this module is approved)" : " (a release build leaves this module out)";
+const UI_LINE_HEAD = ["Line", "Deutsch", "Türkçe", "Marks"];
 const LANG_NAME = { de: "German", tr: "Turkish" } as const;
 
 export function reviewSheet({ module, lines, practice, warnings }: ReviewInput): string {
@@ -40,14 +43,18 @@ export function reviewSheet({ module, lines, practice, warnings }: ReviewInput):
   const out = [
     `# Review sheet: ${code(module.id)}`,
     "",
-    `Review state: **${module.review}**${module.review === "draft" ? " (a release build leaves this module out)" : ""}`,
+    `Review state: **${module.review}**${module.review === "draft" ? DRAFT_NOTE(module.id) : ""}`,
     "",
     `Written by \`npm run content\` from ${code(`${module.id}.yaml`)}; change the source, not this sheet.`,
     "",
     ...summary(scenarios.length, generators.length, lines, warnings),
-    "## Scenarios",
-    "",
   ];
+  // The ui module has lines but no entries, so the entry sections below would show none of them.
+  if (module.id === UI_MODULE_ID) {
+    out.push("## Interface lines", "", ...uiLineTable(lines));
+    return `${out.join("\n").trimEnd()}\n`;
+  }
+  out.push("## Scenarios", "");
   if (scenarios.length === 0) out.push("None in this module.", "");
   for (const entry of scenarios) {
     out.push(`### ${code(entry.id)}`, "", `Level ${entry.level}, big idea ${code(entry.bigIdea)}, purpose ${entry.purpose}.`, "");
@@ -364,6 +371,11 @@ function lineTable(lines: readonly SourceLine[]): string[] {
     LINE_HEAD,
     lines.map(({ id, line }) => [cellCode(id), line.mood ?? "", lineCell(line, "de"), lineCell(line, "tr"), marks(line)]),
   );
+}
+
+function uiLineTable(lines: readonly SourceLine[]): string[] {
+  if (lines.length === 0) return ["None."];
+  return table(UI_LINE_HEAD, lines.map(({ id, line }) => [cellCode(id), lineCell(line, "de"), lineCell(line, "tr"), marks(line)]));
 }
 
 function marks(line: Line): string {

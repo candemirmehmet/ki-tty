@@ -16,6 +16,7 @@ describe("App", () => {
   it("renders the app name as the main heading while loading and once loaded", async () => {
     render(<App load={load()} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("KI-tty");
+    expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
     expect(await screen.findByRole("button", { name: "Türkçe" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("KI-tty");
   });
@@ -24,6 +25,7 @@ describe("App", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     render(<App load={Promise.reject(new Error("offline"))} />);
     await waitFor(() => expect(screen.getByRole("main")).toHaveAttribute("data-state", "error"));
+    expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "false");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("KI-tty");
     expect(screen.queryByRole("button")).toBeNull();
   });

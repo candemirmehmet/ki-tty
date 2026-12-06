@@ -35,11 +35,13 @@ describe("loadShellData", () => {
 
   it("needs every line the shell shows", async () => {
     expect(SHELL_LINES).toEqual(["languageToggle", "settings", "calmMode", "draft"]);
-    const drop = (json: any) => {
-      delete json.lines["ui.calmMode"];
+    // From all three files, so the line sets still agree and only the shell's own check can catch it.
+    const drop = (key: string) => (json: any) => {
+      delete json.lines[key];
       return json;
     };
-    await expect(load({ "ui.tr.json": drop }).result).rejects.toThrow(/ui\.calmMode/);
+    const change = { "ui.structure.json": drop("calmMode"), "ui.de.json": drop("ui.calmMode"), "ui.tr.json": drop("ui.calmMode") };
+    await expect(load(change).result).rejects.toThrow(/ui\.calmMode/);
   });
 
   it("fails when the ui module is not compiled", async () => {
@@ -64,6 +66,21 @@ describe("loadShellData", () => {
     ["a broken language part", "ui.tr.json", (j: any) => ({ ...j, lines: { ...j.lines, "ui.languageToggle": { text: "{de:Deutsch", hash: "0123456789abcdef" } } })],
   ])("rejects %s", async (_, file, change) => {
     await expect(load({ [file]: change }).result).rejects.toThrow();
+  });
+
+  it("needs every structure line to be ui.<its name>, not only the shell's own lines", async () => {
+    const line = (id: string) => (j: any) => ({ ...j, lines: { ...j.lines, [id]: { text: "x", hash: "0123456789abcdef" } } });
+    const evil = (j: any) => ({ ...j, lines: { ...j.lines, evil: { line: "constructor" } } });
+    await expect(load({ "ui.structure.json": evil, "ui.de.json": line("constructor"), "ui.tr.json": line("constructor") }).result).rejects.toThrow(
+      /evil/,
+    );
+    const twice = (j: any) => ({ ...j, lines: { ...j.lines, extra: { line: "ui.settings" } } });
+    await expect(load({ "ui.structure.json": twice }).result).rejects.toThrow(/extra/);
+  });
+
+  it("rejects a module list that names the ui module twice", async () => {
+    const twice = (j: any) => ({ ...j, modules: [...j.modules, { id: "ui", review: "approved" }] });
+    await expect(load({ "modules.json": twice }).result).rejects.toThrow(/twice/);
   });
 
   it("rejects a __proto__ line id rather than dropping it", async () => {
