@@ -1,6 +1,7 @@
 # Compiler fixture (task 0008 fix round): two entries of one module whose ids plus field paths meet:
-# entry `line-collision.t` with a step bubble and entry `line-collision.t.steps.0` with its bubble
-# both make the line id line-collision.t.steps.0.bubble. Test text only.
+# entry `line-collision.t` with a bubble on its second step and entry `line-collision.t.steps.1` with
+# its bubble both make the line id line-collision.t.steps.1.bubble. (A first answer step may not carry
+# its own bubble, task 0013.) Test text only.
 id: line-collision
 review: draft
 entries:
@@ -23,6 +24,9 @@ entries:
       - { de: "Fallhinweis eins", tr: "Durum ipucu bir" }
       - { de: "Fallhinweis zwei", tr: "Durum ipucu iki" }
     steps:
+      - kind: scene
+        lines:
+          - { de: "Fallszene", tr: "Durum sahnesi" }
       - kind: do
         widget: number-input
         bubble: { de: "Fallschrittblase", tr: "Durum adım balonu" }
@@ -30,7 +34,7 @@ entries:
         rightReaction: { de: "Fallrichtig", tr: "Durum doğru" }
         gentleReaction: { de: "Fallsanft", tr: "Durum nazik" }
   - kind: scenario
-    id: line-collision.t.steps.0
+    id: line-collision.t.steps.1
     module: line-collision
     bigIdea: fixture.case
     level: warmup

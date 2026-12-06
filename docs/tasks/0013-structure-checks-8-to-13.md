@@ -1,7 +1,7 @@
 ---
 id: 0013
 title: Content checks 8 to 13 (structure)
-status: todo
+status: in-review
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0010]
 branch: task/0013-structure-checks-8-to-13
@@ -43,3 +43,20 @@ Checks 8 to 13 of `docs/content/schema.md` section 6: `WEAK_WHY`, `SUMMIT_GATE`,
 
 ## Log
 - 2026-12-05 splitter: written from plan 0001 (approved at gate 1 on 2026-12-05).
+- 2026-12-06 coder: tests first (`tests/checks/structure-checks.test.ts`, 63 tests; seen failing: 57 failed, 6 passed, the 6 asserting what already held), then the code. Baseline before any change: 37 files, 1307 passed.
+  - **Checks** in `tools/content/structure/`, one module each, registered through `structureChecks` in `tools/content/checks.ts`, all errors. `WEAK_WHY` and `CLAIM` run on scenarios and on every test-drawn item (an item's level is its band, its why reasons right or wrong by the draw, its claim scene marked by `instantiate`). `SUMMIT_GATE`, `TWIN` and `SPOKEN_NUMBER` run once on the source (skip items). `META` reads the source text through a new optional `ContentCheck.source` hook (run by `compileFile` before the YAML reader), so a list, a repeated `metaMoment` key (which the reader refuses) or a second `meta...` field fails with the code; its `run` catches a task object that skipped the schema.
+  - **Choices the task did not settle**: `SUMMIT_GATE` counts earlier entries of the same big idea in the same module only (both kinds), and treats a practice entry with a `summit` band as a summit task; `CLAIM` accepts a `claim: true` line in the task's bubble, any line of an earlier step, or the step's own bubble (not its reactions, not the card); `SPOKEN_NUMBER` treats every line of a practice entry except `card` as spoken (`isCardText` is where task 0022's face texts join); `TWIN`'s checker half holds by construction (test documents it).
+  - **Gate 3 rules**: a first answer step with its own `bubble` or `card` is a compiler error naming the entry; expected slips are one option id for CHOICE, a list of option ids for MULTI (schema, in the answer step's refine; NUM and other checkers unchanged); `materials` are Lines; `misconception` is kebab-case; a practice entry's duplicate why option ids, and all-fixed why options with not exactly one right, are compiler errors before any draw (`tools/content/structure/entry-rules.ts`, called from `compileFile`).
+  - **Existing tests adjusted to the new rules**: `tests/unit/schema.test.ts` (misconception `order-never-matters`), `content/fixtures/compiler/cases/line-collision.yaml` and `tests/compiler/line-ids.test.ts` (the colliding bubble moved to step 1), `tests/compiler/test-draws.test.ts` (the unknown placeholder moved from the bubble to the card's `sayDe`). `vite.config.ts`: `tests/checks/**` added to the compiler project. `schema.md` sections 3, 4 and 6 updated.
+  - **Not done**: criterion "SPOKEN_NUMBER treats a MULTI face text as card text" needs task 0022's face texts, not on main; adding them is one line in `isCardText` plus a test.
+  - **Checks**: `npm run typecheck` exit 0. `node_modules/.bin/vitest run`: 38 files, 1370 passed. `npm test -- tests/checks/structure-checks.test.ts`: 63 passed. `npm run content -- --src content/fixtures/checks/<fixture> --out <tmp>`: each `-fail` exit 1 printing its code, each `-pass` exit 0. About 290 lines added under `src` and `tools` (comments included).
+  - **For review:** no child-facing text; all new lines are fixture text. Found, not fixed (older code, fits task 0024): a YAML alias bomb makes `readYaml` throw a raw `ReferenceError` from `toJS`, so the compiler crashes instead of reporting.
+- 2026-12-06 coder, fix round after gate 3 (reviewer's findings, recommended options taken):
+  - **S1**: an expected slip of a CHOICE step must be a string (`answer: 5` with option `id: "5"` compiled and never matched, since the checker compares strictly); the `String()` coercion is gone and MULTI ids are checked the same way (`src/schemas/story.ts`). Tests first: the CHOICE test failed before the fix (no error reported); a numeric id in a MULTI slip was already refused by the `ExpectedSlip` union (lists are of strings), so its test pins that, at the `answer` path.
+  - **S3**: tests that kill the five surviving mutations: summit task with the three channels after it; claim in a later step's own bubble passes; claim marks on the card, a hint or a channel prompt are refused; a number placeholder in `sayTr`; `WEAK_WHY` at steep and summit.
+  - **N1**: `META` counts only the keys `metaMoment` and `metaMoments`; `metadata: x` beside one `metaMoment` is the schema's unknown-key error (test failed before the change). `schema.md` check 11 row and the slip id note updated.
+  - **N5**: header comment of `tools/content/checks.ts` no longer says the checks arrive with tasks 0012 and 0013.
+  - **S2**: `vite.config.ts` gets a separate `checks` project (the block task 0012 adds, byte for byte); the `compiler` project's `include` is back to `["tests/compiler/**/*.test.ts"]`.
+  - **Mutation rerun** (reviewer's `mutate.py` in a scratch copy, M5 and M7 adjusted to the changed code, M14 and M15 added for S1 and N1): all 15 killed, the five survivors M1, M2, M3, M4 and M10 included.
+  - **Checks**: `tsc --noEmit -p tsconfig.app.json` exit 0, `tsc --noEmit -p tsconfig.node.json` exit 0. `node_modules/.bin/vitest run`: 38 files, 1380 passed (`checks` project 73, `compiler` 78).
+  - **For review:** no child-facing text; new lines are fixture or test text only.

@@ -1,0 +1,32 @@
+# Check fixture of task 0013 (META, fails: two meta moments in one task, as a list). Test text only, never shown to her.
+id: meta-fail
+review: draft
+entries:
+
+  - kind: scenario
+    id: meta-fail.two
+    module: meta-fail
+    bigIdea: fixture.check
+    level: warmup
+    purpose: training
+    production: false
+    metaMoment: [tool-pick, compare]
+    bubble: { de: "Probeblase Aufgabe", tr: "Deneme görev balonu" }
+    card: { de: "Probekarte Aufgabe", tr: "Deneme görev kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Bildschirm", tr: "Deneme ekran görevi" }
+    hints:
+      - { de: "Probehinweis eins", tr: "Deneme ipucu bir" }
+      - { de: "Probehinweis zwei", tr: "Deneme ipucu iki" }
+    steps:
+      - kind: decide
+        widget: select-cards
+        options:
+          - { id: left, text: { de: "Probeoption links", tr: "Deneme seçenek sol" } }
+          - { id: right, text: { de: "Probeoption rechts", tr: "Deneme seçenek sağ" } }
+        check: { type: CHOICE, correct: left }
+        rightReaction: { de: "Proberichtig Aufgabe", tr: "Deneme doğru görev" }
+        gentleReaction: { de: "Probesanft Aufgabe", tr: "Deneme nazik görev" }
