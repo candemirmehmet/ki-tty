@@ -1,0 +1,17 @@
+{
+  // Node tools, tests and configs: Node types and no DOM. src/engine/ and src/practice/ are
+  // checked here too, so they stay free of both browser and Node APIs.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": [
+    "tools/content",
+    "tests",
+    "src/engine",
+    "src/practice",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ]
+}

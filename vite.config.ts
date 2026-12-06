@@ -25,6 +25,14 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "property",
+          environment: "node",
+          include: ["tests/property/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "component",
           environment: "jsdom",
           include: ["tests/component/**/*.test.tsx"],
