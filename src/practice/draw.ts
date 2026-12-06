@@ -60,7 +60,7 @@ export function draw(entry: PracticeEntry, band: Level, seed: number, context: D
   if (ranges === undefined) {
     throw new PracticeError("missing-band", `${entry.id} has no band ${band}`, { entryId: entry.id, band });
   }
-  checkNames(entry, band, ranges);
+  checkNames(entry, band);
   const random = createRandom(seed);
   const generator = entry.generator === undefined ? undefined : namedGenerator(entry, context.generators);
   const symbols = symbolsOf(entry);
@@ -100,10 +100,10 @@ export function draw(entry: PracticeEntry, band: Level, seed: number, context: D
 }
 
 // The schema's naming rule again, for an entry that reaches draw without passing the schema: the
-// parameter, derived value, band range, card face and card prop names (task 0022). In an entry with cards, card
+// parameter, derived value, range names of every band, card face and card prop names (task 0022). In an entry with cards, card
 // expressions see the card's face as `face` and face names as words, so neither may share a name
 // with a parameter or derived value; the schema leaves that to the compiler and to this check.
-function checkNames(entry: PracticeEntry, band: Level, ranges: BandRanges): void {
+function checkNames(entry: PracticeEntry, band: Level): void {
   const fail = (message: string): never => {
     throw new PracticeError("name", `${entry.id}: ${message}`, { entryId: entry.id, band });
   };
@@ -112,7 +112,9 @@ function checkNames(entry: PracticeEntry, band: Level, ranges: BandRanges): void
   const faces = Object.entries(entry.cards?.faces ?? {});
   const named: [string, string][] = [
     ...[...params, ...derived].map((name): [string, string] => [name, "a parameter or derived value name"]),
-    ...Object.keys(ranges).map((name): [string, string] => [name, `a range name of band ${band}`]),
+    ...Object.entries(entry.bands).flatMap(([level, ranges]) =>
+      Object.keys(ranges ?? {}).map((name): [string, string] => [name, `a range name of band ${level}`]),
+    ),
     ...faces.map(([name]): [string, string] => [name, "a card face name"]),
     ...faces.flatMap(([face, { props }]) => Object.keys(props ?? {}).map((name): [string, string] => [name, `a prop name of the ${face} card`])),
   ];

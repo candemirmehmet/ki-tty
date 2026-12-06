@@ -447,24 +447,46 @@ describe("gate 4 fix round of task 0022", () => {
   const protoKeys = () => Object.getOwnPropertyNames(Object.prototype).sort().join(",");
 
   it.each([
-    ["a prop named constructor", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: JSON.parse('{"left": "a", "constructor": "b"}') } } } })],
-    ["a prop named __proto__", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: JSON.parse('{"left": "a", "__proto__": "b"}') } } } })],
-    ["a prop named de", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: { de: "a" } } } } })],
-    ["a prop named 1st", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: { "1st": "a" } } } } })],
-    ["a face named constructor", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: { constructor: plusOf(e), times: e.cards?.faces.times, minus: e.cards?.faces.minus } } })],
-    ["a face named prototype", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: { prototype: plusOf(e), times: e.cards?.faces.times, minus: e.cards?.faces.minus } } })],
-    ["a face named __proto__", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: JSON.parse(`{"__proto__": ${JSON.stringify(plusOf(e))}, "times": ${JSON.stringify(e.cards?.faces.times)}, "minus": ${JSON.stringify(e.cards?.faces.minus)}}`) } })],
-    ["a face named tr", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: { tr: plusOf(e), times: e.cards?.faces.times, minus: e.cards?.faces.minus } } })],
-    ["a band range named constructor", (e: PracticeEntry) => ({ ...e, bands: { warmup: JSON.parse('{"a": [2, 9], "b": [2, 9], "cards": [3, 3], "constructor": [1, 2]}') } })],
-    ["a band range named __proto__", (e: PracticeEntry) => ({ ...e, bands: { warmup: JSON.parse('{"a": [2, 9], "b": [2, 9], "cards": [3, 3], "__proto__": [1, 2]}') } })],
-  ])("instantiate refuses %s, as the schema does", (_what, change) => {
+    ["a prop named constructor", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: JSON.parse('{"left": "a", "constructor": "b"}') } } } }), "constructor"],
+    ["a prop named __proto__", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: JSON.parse('{"left": "a", "__proto__": "b"}') } } } }), "__proto__"],
+    ["a prop named de", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: { de: "a" } } } } }), "de"],
+    ["a prop named 1st", (e: PracticeEntry) => ({ ...e, cards: { ...e.cards, faces: { ...e.cards?.faces, plus: { ...plusOf(e), props: { "1st": "a" } } } } }), "1st"],
+    ["a face named constructor", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: { constructor: plusOf(e), times: e.cards?.faces.times, minus: e.cards?.faces.minus } } }), "constructor"],
+    ["a face named prototype", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: { prototype: plusOf(e), times: e.cards?.faces.times, minus: e.cards?.faces.minus } } }), "prototype"],
+    ["a face named __proto__", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: JSON.parse(`{"__proto__": ${JSON.stringify(plusOf(e))}, "times": ${JSON.stringify(e.cards?.faces.times)}, "minus": ${JSON.stringify(e.cards?.faces.minus)}}`) } }), "__proto__"],
+    ["a face named tr", (e: PracticeEntry) => ({ ...e, cards: { generator: "face-cards", faces: { tr: plusOf(e), times: e.cards?.faces.times, minus: e.cards?.faces.minus } } }), "tr"],
+    ["a band range named constructor", (e: PracticeEntry) => ({ ...e, bands: { warmup: JSON.parse('{"a": [2, 9], "b": [2, 9], "cards": [3, 3], "constructor": [1, 2]}') } }), "constructor"],
+    ["a band range named __proto__", (e: PracticeEntry) => ({ ...e, bands: { warmup: JSON.parse('{"a": [2, 9], "b": [2, 9], "cards": [3, 3], "__proto__": [1, 2]}') } }), "__proto__"],
+  ])("instantiate refuses %s, as the schema does", (_what, change, name) => {
     const before = protoKeys();
     const entry = raw((e) => change({ ...e, bands: { warmup: { a: [2, 9], b: [2, 9], cards: [3, 3] } } } as PracticeEntry));
     expect(PracticeEntry.safeParse(entry).success).toBe(false);
     const error = errorOf(() => instantiate(entry, "warmup", 1));
     expect(error.kind).toBe("name");
+    expect(error.message).toContain(JSON.stringify(name));
     expect(error.entryId).toBe("fixture.swap-multi");
     expect(protoKeys()).toBe(before);
+  });
+
+  // Fix round 0 (review N1): the names rule covers every band's range names, as schema.md says, not only the drawn band's.
+  it("instantiate refuses a bad range name in a band it does not draw", () => {
+    const entry = raw((e) => ({ ...e, bands: { warmup: { a: [2, 9], b: [2, 9], cards: [3, 3] }, climb: JSON.parse('{"a": [2, 20], "b": [2, 20], "cards": [3, 4], "constructor": [1, 2]}') } }));
+    expect(PracticeEntry.safeParse(entry).success).toBe(false);
+    const error = errorOf(() => instantiate(entry, "warmup", 1));
+    expect(error.kind).toBe("name");
+    expect(error.message).toContain('"constructor" is not a range name of band climb');
+  });
+
+  // Fix round 1 (review N11): an entry that reaches draw without the schema may hold a band with no ranges;
+  // the names check skips it, and drawing another band still builds an item.
+  it.each([
+    ["undefined", undefined],
+    ["null", null],
+  ])("instantiate draws warmup when the climb band is %s", (_what, climb) => {
+    const entry = raw((e) => ({ ...e, bands: { warmup: { a: [2, 9], b: [2, 9], cards: [3, 3] }, climb } }));
+    const item = instantiate(entry, "warmup", 1);
+    expect(item.band).toBe("warmup");
+    expect(Object.keys(item.params).sort()).toEqual(["a", "b"]);
   });
 
   it.each([

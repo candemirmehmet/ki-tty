@@ -336,10 +336,17 @@ function sampleItem(source: PracticeSource, templates: readonly SourceLine[], ba
 
   // The entry's own lines whose text depends on the draw, under the same ids as in the tables above;
   // every other line reads as written there. A MULTI face text is shown filled as a card above, only
-  // for the cards drawn (and it may name card values that the item's values do not hold).
-  const drawn = templates.filter(({ field, line }) => !field.startsWith("cards.") && hasPlaceholder(line));
+  // for the cards drawn (and it may name card values that the item's values do not hold). The reaction of
+  // a MULTI slip left out of the item cannot play in it, so `playing` drops its row; that filter is the
+  // fix for the dropped-slip crash. Filling from the whole draw is only a guard, as on the Drawn line.
+  const playing = (field: string) => {
+    const slip = /^slips\.(\d+)\.reaction$/.exec(field);
+    return slip === null || item.slipSources.includes(Number(slip[1]));
+  };
+  const drawn = templates.filter(({ field, line }) => !field.startsWith("cards.") && playing(field) && hasPlaceholder(line));
+  const whole: PlaceholderValues = { ...item.params, ...item.derived };
   const rows = drawn.map(({ id, line }) => {
-    const filled = fillLine(line, item.values);
+    const filled = fillLine(line, whole);
     return [cellCode(id), lineCell(filled, "de"), lineCell(filled, "tr")];
   });
   if (rows.length === 0) out.push("No line of this item depends on the draw.");
