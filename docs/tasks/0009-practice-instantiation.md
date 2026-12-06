@@ -15,7 +15,7 @@ Turn a practice entry, a band and a seed into a complete task that the runner pl
 scenario, and keep the next item's numbers different from the last few. Rough cut item 8, part 2.
 
 ## Acceptance criteria
-- [ ] `instantiate(entry, band, seed)` in `src/practice/` returns a task that passes the schema: draw and derived values (task 0004), card text in German and Turkish (task 0005), checker parameters, expected slips with their reactions, the claim when there is one, why options and hints, all from the draw. The item records generator id, band and seed.
+- [ ] `instantiate(entry, band, seed)` in `src/practice/` returns a task that passes the schema plus its drawn values: draw and derived values (task 0004), card lines kept as templates with placeholders and filled in per language on screen by `renderLine` of task 0005 from the values passed to the runner as `start(task, { seed, values })` (owner, gate 3 of task 0007), checker parameters, expected slips with their reactions, the claim when there is one, why options and hints, all from the draw. The item records generator id, band and seed.
 - [ ] A draw where a slip's answer equals the answer or another slip's answer is rejected and counts toward the rejection cap of task 0004.
 - [ ] The same entry, band and seed give a deep-equal task in a fresh Node process (plan criterion).
 - [ ] Recent draws: a store keeps the parameter values of the last N items per generator (N a named constant), with a memory and a localStorage implementation behind one interface. `nextItem(entry, band, seedSource, store)` skips seeds whose values equal any of the last N. It stores no counts and nothing of it reaches the UI view.

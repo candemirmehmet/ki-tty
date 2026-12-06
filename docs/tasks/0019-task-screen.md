@@ -17,9 +17,9 @@ item 14, part 2.
 
 ## Acceptance criteria
 - [ ] `src/ui/TaskScreen` shows KI-tty with the bubble, the card, the step's widget from `src/ui/widgets/index.ts`, "Prüfen", "Zurück", "Tipp", the reactions, the committed path, the why step and the end, all driven by the runner of task 0007.
-- [ ] The first widget, `select-cards`, built on task 0017, serves MULTI, CHOICE and the why step.
+- [ ] The first widget, `select-cards`, built on task 0017, serves MULTI, CHOICE and the why step. Widget actions are typed as plain data (JSON values only: no Date, Map, function or cycle), since the runner's view copies them (owner, gate 3 of task 0007).
 - [ ] Hints appear only after "Tipp", in order, at most three; nothing appears by itself.
-- [ ] Committed attempts stay visible as steps on the path after later attempts.
+- [ ] Committed attempts stay visible as steps on the path after later attempts, with no tally anywhere: no count of right, slip or gentle attempts (ADR-0007; owner, gate 3 of task 0007).
 - [ ] A warmup task shows "Ich bin schon warm" / "Ben zaten ısındım"; skipping ends the task with no comment (plan criterion).
 - [ ] Switching language mid-task keeps her selection, the task state and, for a practice item, the numbers (component test with a fixture scenario and a fixture practice item; plan criterion).
 - [ ] No timer, score, point, star, streak or count is rendered in any state: no element with the role timer, progressbar or meter, and no digit outside the task's own text (component test; plan criterion).
