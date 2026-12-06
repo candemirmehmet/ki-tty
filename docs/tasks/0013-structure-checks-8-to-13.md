@@ -16,6 +16,7 @@ Checks 8 to 13 of `docs/content/schema.md` section 6: `WEAK_WHY`, `SUMMIT_GATE`,
 
 ## Acceptance criteria
 - [ ] The six checks are registered in the check list of task 0008, all as errors.
+- [ ] An expected slip's answer has the shape of its step's check type (a list of ids for MULTI, one id for CHOICE), and every id in it is an option id of that step; otherwise an error naming the step and slip (owner, gate 3 of task 0006).
 - [ ] Each has a fixture in `content/fixtures/checks/` that triggers it and one that passes; compiling a failing fixture exits non-zero and prints the code (plan criterion).
 - [ ] `WEAK_WHY`: above warmup, a wrong why option without both `misconception` and `reaction` fails; at warmup it passes.
 - [ ] `SUMMIT_GATE`: a big idea with a summit task whose earlier tasks use fewer than three channels, or none away from the screen, or none with `production: true`, fails; a fixture meeting all three passes.
