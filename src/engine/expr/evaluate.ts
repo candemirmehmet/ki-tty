@@ -22,8 +22,11 @@ import {
 } from "./rational.ts";
 import type { Rational } from "./rational.ts";
 
-/** Parameter values of one draw: whole numbers, or symbols such as "plus" for a choice parameter. */
-export type Params = Readonly<Record<string, number | string>>;
+/**
+ * Values of one draw: whole numbers, symbols such as "plus" for a choice parameter, and yes/no values
+ * (derived values, which an item's answer, claim and why options may use).
+ */
+export type Params = Readonly<Record<string, number | string | boolean>>;
 export type Symbols = readonly string[] | ReadonlySet<string>;
 
 type Value =
@@ -70,6 +73,7 @@ export function evaluate(tree: Expr, params: Params, symbols: Symbols): number |
     if (Object.hasOwn(params, name)) {
       const value = params[name];
       if (typeof value === "string") return { kind: "symbol", value };
+      if (typeof value === "boolean") return { kind: "boolean", value };
       if (typeof value !== "number" || !Number.isSafeInteger(value)) {
         return fail("type", position, `Parameter "${name}" is not a whole number`);
       }

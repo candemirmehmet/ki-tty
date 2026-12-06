@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { draw, generators, PracticeError } from "../../src/practice/index.ts";
+import { createRandom, draw, generators, PracticeError } from "../../src/practice/index.ts";
 import type { BandRanges, NamedGenerator, RandomSource } from "../../src/practice/index.ts";
 import type { PracticeEntry } from "../../src/schemas/story.ts";
 import { practiceFixture, root, toyPair } from "../helpers/practice-fixtures.ts";
@@ -36,6 +36,25 @@ describe("named generators", () => {
     for (const [name, generator] of Object.entries(generators)) {
       expect(typeof generator, name).toBe("function");
     }
+  });
+
+  it("registers the fixture generator of task 0009 as fixture-pairs: two different numbers from the band range pair", () => {
+    const fixturePairs = generators["fixture-pairs"];
+    if (fixturePairs === undefined) throw new Error("fixture-pairs is registered");
+    for (let seed = 0; seed < 200; seed++) {
+      const { first, second } = fixturePairs(createRandom(seed), { pair: [1, 3] });
+      expect([1, 2, 3]).toContain(first);
+      expect([1, 2, 3]).toContain(second);
+      expect(first).not.toBe(second);
+    }
+  });
+
+  it.each([
+    ["no range pair", {}],
+    ["a range of one number", { pair: [4, 4] as const }],
+  ])("fixture-pairs refuses a band with %s", (_what, band) => {
+    const fixturePairs = generators["fixture-pairs"];
+    expect(() => fixturePairs?.(createRandom(1), band)).toThrow(PracticeError);
   });
 
   it("the toy generator is registered only in tests", () => {
@@ -95,6 +114,21 @@ describe("named generators", () => {
     expect(error.kind).toBe("generator-output");
     expect(error.message).toContain("toy-pair");
     expect(error.message).toContain(JSON.stringify(name));
+  });
+
+  it.each(["__proto__", "constructor", "prototype"])("refuses the output name %s, naming the generator and the name", (name) => {
+    // A computed key makes an own property, as JSON.parse would.
+    const bad: NamedGenerator = () => ({ a: 1, b: 2, [name]: [1, 2] });
+    const error = errorOf(() => draw(generated, "warmup", 1, { generators: { "toy-pair": bad } }));
+    expect(error.kind).toBe("generator-output");
+    expect(error.message).toContain("toy-pair");
+    expect(error.message).toContain(name);
+  });
+
+  it("builds params as a plain object whose prototype no output can change", () => {
+    const result = draw(generated, "warmup", 1, { generators: testGenerators });
+    expect(Object.getPrototypeOf(result.params)).toBe(Object.prototype);
+    expect(Object.getPrototypeOf(result.derived)).toBe(Object.prototype);
   });
 
   it("an unknown name is an error naming the entry", () => {

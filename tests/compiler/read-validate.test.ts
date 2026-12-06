@@ -114,6 +114,13 @@ describe("expressions", () => {
     expect(errors[1]?.message).toMatch(/yes or no/);
   });
 
+  it("an item's answer, slips and distractors are numbers, its claim and why reasons yes or no (task 0009)", () => {
+    const errors = errorsOf(compile(srcWith("cases/item-types.yaml")));
+    expect(errors.map((e) => e.field)).toEqual(["answer", "slips.0.answer", "distractors.1", "claim.holds", "why.options.1.correct"]);
+    expect(errors[0]?.message).toMatch(/"big" is yes or no; it must be a number/);
+    expect(errors[3]?.message).toMatch(/"a \+ 1" is a number; it must be yes or no/);
+  });
+
   it("a parameter or derived value named like a symbol of the same module is an error", () => {
     const errors = errorsOf(compile(srcWith("cases/expr-symbol-param.yaml")));
     expect(errors.map((e) => [e.entryId, e.field])).toEqual([

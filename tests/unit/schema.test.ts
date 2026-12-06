@@ -456,6 +456,54 @@ describe("practice entries (schema.md section 4)", () => {
     expectFailureAt(PracticeEntry.safeParse(entry), field);
   });
 
+  describe("what an item needs to become a task (task 0009)", () => {
+    const line = { de: "Probe", tr: "Deneme" };
+    const item = {
+      purpose: "training",
+      production: false,
+      metaMoment: "none",
+      channels: [{ channel: "screen", awayFromScreen: false, safety: "none", prompt: line }],
+      step: "do",
+      answer: "a + b",
+      distractors: ["a + b + 1"],
+      claim: { line, holds: "a > b" },
+      why: {
+        widget: "why-cards",
+        prompt: line,
+        options: [
+          { id: "x", text: line, correct: "a > b" },
+          { id: "y", text: line, correct: false, misconception: "order" },
+        ],
+        rightReaction: line,
+        gentleReaction: line,
+      },
+    };
+
+    it("parses an entry with every item field, a why reason's correctness as an expression or yes/no", () => {
+      expect(PracticeEntry.safeParse({ ...clone(validPractice), ...item }).error?.issues).toBeUndefined();
+    });
+
+    it("parses an entry without them, for entries that only draw", () => {
+      expect(PracticeEntry.safeParse(clone(validPractice)).error?.issues).toBeUndefined();
+    });
+
+    it.each([
+      ["claim", { claim: { ...item.claim, wrong: true } }, "wrong"],
+      ["why", { why: { ...item.why, hint: line } }, "hint"],
+    ] as const)("rejects an unknown key in %s", (path, fields, key) => {
+      expectUnknownKey(PracticeEntry.safeParse({ ...clone(validPractice), ...item, ...fields }), path, key);
+    });
+
+    it.each([
+      ["a step kind that is not an answer step", { step: "scene" }, "step"],
+      ["a why step with one reason", { why: { ...item.why, options: [item.why.options[0]] } }, "why.options"],
+      ["empty channels", { channels: [] }, "channels"],
+      ["an empty answer", { answer: "" }, "answer"],
+    ] as const)("rejects %s", (_what, fields, path) => {
+      expectFailureAt(PracticeEntry.safeParse({ ...clone(validPractice), ...item, ...fields }), path);
+    });
+  });
+
   it("requires params unless it names a generator", () => {
     const entry: Record<string, unknown> = clone(validPractice);
     delete entry.params;

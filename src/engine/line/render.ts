@@ -14,10 +14,17 @@ export interface LinePart {
   text: string;
 }
 
-/** A draw's values by name. Derived values may be truth values or symbols; only numbers fill text. */
-export type PlaceholderValues = Readonly<Record<string, number | string | boolean>>;
+/**
+ * A draw's values by name. Derived values may be truth values or symbols; only numbers fill text,
+ * and a list from a verified set fills `{name}` as its digits.
+ */
+export type PlaceholderValues = Readonly<Record<string, number | string | boolean | readonly number[]>>;
 
 type Placeholder = Extract<LineToken, { kind: "placeholder" }>;
+
+function isWholeNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
 
 function fill(line: string, token: Placeholder, values: PlaceholderValues): string {
   const { source, name, form, position } = token;
@@ -25,7 +32,13 @@ function fill(line: string, token: Placeholder, values: PlaceholderValues): stri
     throw new LineError("unknown-name", line, position, `unknown name in ${source}`, source);
   }
   const value = values[name];
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+  if (Array.isArray(value)) {
+    if (form !== "digits" || !value.every(isWholeNumber)) {
+      throw new LineError("not-a-number", line, position, `${source}: a list shows only as {name}, of whole numbers 0 or above`, source);
+    }
+    return value.join(", ");
+  }
+  if (!isWholeNumber(value)) {
     throw new LineError("not-a-number", line, position, `${source} is not a whole number 0 or above`, source);
   }
   if (form === "digits") return String(value);

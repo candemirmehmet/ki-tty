@@ -100,9 +100,61 @@ describe("rejection cap", () => {
     expect(error.rejections?.map((r) => r.constraint)).toEqual(["a > 20", "a != b"]);
   });
 
+  it("pins a constraint that rejected nothing with 0", () => {
+    // `a >= 0` never fails; `a > 100` fails every draw of the band.
+    const entry: PracticeEntry = { ...unmeetable, constraints: ["a >= 0", "a > 100"] };
+    expect(errorOf(() => draw(entry, "warmup", 1)).rejections).toEqual([
+      { constraint: "a > 100", count: MAX_DRAW_ATTEMPTS },
+      { constraint: "a >= 0", count: 0 },
+    ]);
+  });
+
   it("names the constraint that rejected most draws, wherever it is in the list", () => {
     const entry: PracticeEntry = { ...unmeetable, constraints: ["a > 20", "a != b"] };
     expect(errorOf(() => draw(entry, "warmup", 5)).constraint).toBe("a > 20");
+  });
+});
+
+describe("extra rejection tests (task 0009)", () => {
+  it("rejects a draw an extra test rejects and draws again, after the constraints and the derived values", () => {
+    const seen: number[] = [];
+    const result = draw(good, "warmup", 3, {
+      rejectionTests: [
+        {
+          name: "sum is even",
+          rejects: (d) => {
+            seen.push(Number(d.derived.sum));
+            return Number(d.derived.sum) % 2 === 1;
+          },
+        },
+      ],
+    });
+    expect(Number(result.derived.sum) % 2).toBe(0);
+    expect(seen.length).toBeGreaterThan(0);
+  });
+
+  it("counts an extra test's rejections toward the cap and lists them with the constraints", () => {
+    const error = errorOf(() => draw(good, "warmup", 1, { rejectionTests: [{ name: "never", rejects: () => true }] }));
+    expect(error.kind).toBe("rejection-cap");
+    const counts = error.rejections ?? [];
+    expect(counts.map((r) => r.constraint)).toContain("never");
+    expect(counts.map((r) => r.constraint).slice(0, 1)).toEqual(["never"]);
+    expect(counts.reduce((sum, r) => sum + r.count, 0)).toBe(MAX_DRAW_ATTEMPTS);
+    expect(error.message).toContain('"never"');
+  });
+
+  it("asks a later extra test only when the earlier ones pass", () => {
+    let asked = 0;
+    const error = errorOf(() =>
+      draw(good, "warmup", 1, {
+        rejectionTests: [
+          { name: "first", rejects: () => true },
+          { name: "second", rejects: () => (asked++, false) },
+        ],
+      }),
+    );
+    expect(asked).toBe(0);
+    expect(error.rejections?.find((r) => r.constraint === "second")).toEqual({ constraint: "second", count: 0 });
   });
 });
 
@@ -140,6 +192,8 @@ describe("derived values", () => {
     expect(error.message).toContain("q");
     expect(error.message).toContain("2.5");
     expect(error.message).toContain("seed 17");
+    expect(error.band).toBe("warmup");
+    expect(error.message).toContain("band warmup");
   });
 
   it("accepts whole numbers and yes/no values", () => {

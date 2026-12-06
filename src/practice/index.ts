@@ -1,10 +1,21 @@
 // Practice draws (schema.md section 4, ADR-0022): one seeded random source, parameter draws from a
 // level band, constraints with a rejection cap, derived values, named verified sets and the
-// named-generator registry. No React, no browser API and no Node API, so the compiler and the app
+// named-generator registry; items built from a draw, and the recent draws they avoid. No React, no browser API and no Node API, so the compiler and the app
 // share this code.
 
 export { draw, MAX_DRAW_ATTEMPTS } from "./draw.ts";
-export type { Draw, DrawContext } from "./draw.ts";
+export type { Draw, DrawContext, RejectionTest } from "./draw.ts";
+export { DISTRACTOR_COLLISION, instantiate, SLIP_COLLISION, WHY_NOT_ONE } from "./instantiate.ts";
+export type { InstantiateContext, PracticeItem } from "./instantiate.ts";
+export {
+  localStorageRecentDraws,
+  MAX_SEED_TRIES,
+  memoryRecentDraws,
+  nextItem,
+  RECENT_DRAWS,
+  RECENT_DRAWS_KEY,
+} from "./recent.ts";
+export type { DrawnParams, RecentDraws, SeedSource, StringStorage } from "./recent.ts";
 export { PracticeError } from "./error.ts";
 export type { PracticeErrorDetails, PracticeErrorKind, Rejections } from "./error.ts";
 export { generators } from "./generators/index.ts";

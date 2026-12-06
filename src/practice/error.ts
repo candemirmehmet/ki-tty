@@ -14,7 +14,11 @@ export type PracticeErrorKind =
   | "rejection-cap"
   | "set-file"
   | "unknown-verifier"
-  | "set-entry";
+  | "set-entry"
+  | "incomplete-entry"
+  | "unsupported-checker"
+  | "card-value"
+  | "item-shape";
 
 export type Rejections = readonly { readonly constraint: string; readonly count: number }[];
 

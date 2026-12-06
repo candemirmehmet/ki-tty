@@ -1,0 +1,41 @@
+# Module fixture of task 0009: a practice type written in YAML only. Test text only, never shown
+# to her. a * b meets a + b at 2 and 2, and a + b + 1 at 2 and 3, so both collision tests reject.
+id: add-choice
+review: draft
+entries:
+  - kind: practice
+    id: fixture.add-choice
+    bigIdea: fixture.add
+    purpose: training
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Plus", tr: "Deneme artı görevi" }
+    step: do
+    widget: select-cards
+    checker: CHOICE
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9] }
+      climb: { a: [2, 20], b: [2, 20] }
+    constraints: []
+    derive:
+      sum: a + b
+    answer: sum
+    distractors: [sum + 1]
+    bubble: { de: "Probeblase Plus", tr: "Deneme artı balonu", mood: curious }
+    card: { de: "Probekarte {a} und {b}", tr: "Deneme kartı {a} ve {b:dat}" }
+    slips:
+      - answer: a * b
+        reaction: { de: "Probereaktion mal", tr: "Deneme çarpı tepkisi" }
+    rightReaction: { de: "Proberichtig Plus", tr: "Deneme doğru artı", mood: happy }
+    gentleReaction: { de: "Probesanft Plus", tr: "Deneme nazik artı" }
+    hints:
+      - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
+      - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }
+      - { de: "Probehinweis erster Schritt", tr: "Deneme ilk adım ipucu" }

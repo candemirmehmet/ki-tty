@@ -92,6 +92,12 @@ describe("numbers and names", () => {
     expect(run("plus == plus")).toBe(true);
   });
 
+  it("reads a yes/no value, such as a derived one, as a truth value (task 0009)", () => {
+    expect(run("keeps and a > 1", { keeps: true, a: 2 })).toBe(true);
+    expect(run("not keeps", { keeps: false })).toBe(true);
+    expect(evalError("keeps + 1", { keeps: true }).kind).toBe("type");
+  });
+
   it("lets a parameter shadow a symbol of the same name", () => {
     expect(run("plus + 1", { plus: 2 })).toBe(3);
   });

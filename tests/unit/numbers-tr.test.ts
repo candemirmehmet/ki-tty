@@ -5,8 +5,8 @@ import {
   TURKISH_CASES,
   turkishNumberWithSuffix,
   turkishNumberWord,
-  turkishSuffixAfter,
 } from "../../src/engine/numbers/index.ts";
+import * as numbers from "../../src/engine/numbers/index.ts";
 import type { TurkishCase } from "../../src/engine/numbers/index.ts";
 
 const tablePath = resolve(import.meta.dirname, "../numbers/tr-reference.tsv");
@@ -92,23 +92,27 @@ describe("turkishNumberWithSuffix", () => {
   });
 });
 
-describe("turkishSuffixAfter, the rule by last vowel and last sound", () => {
+describe("the suffix rule by last vowel and last sound", () => {
   it.each([
-    ["kırk", "acc", "ı"],
-    ["kırk", "loc", "ta"],
-    ["yüz", "acc", "ü"],
-    ["yüz", "loc", "de"],
-    ["dokuz", "acc", "u"],
-    ["altı", "acc", "yı"],
-    ["elli", "dat", "ye"],
-    ["beş", "abl", "ten"],
-    ["altmış", "abl", "tan"],
-    ["seksen", "abl", "den"],
-  ] as const)("after %s, %s is %s", (word, grammaticalCase, suffix) => {
-    expect(turkishSuffixAfter(word, grammaticalCase)).toBe(suffix);
+    [40, "acc", "40'ı"],
+    [40, "loc", "40'ta"],
+    [100, "acc", "100'ü"],
+    [100, "loc", "100'de"],
+    [9, "acc", "9'u"],
+    [6, "acc", "6'yı"],
+    [50, "dat", "50'ye"],
+    [5, "abl", "5'ten"],
+    [60, "abl", "60'tan"],
+    [80, "abl", "80'den"],
+  ] as const)("%i with %s is %s", (n, grammaticalCase, form) => {
+    expect(turkishNumberWithSuffix(n, grammaticalCase)).toBe(form);
   });
 
   it("uses only the last word of a compound", () => {
-    expect(turkishSuffixAfter("kırk dört", "acc")).toBe("ü");
+    expect(turkishNumberWithSuffix(44, "acc")).toBe("44'ü");
+  });
+
+  it("keeps the rule internal: it is right only for number words, not for loanwords such as saat", () => {
+    expect(Object.keys(numbers)).not.toContain("turkishSuffixAfter");
   });
 });
