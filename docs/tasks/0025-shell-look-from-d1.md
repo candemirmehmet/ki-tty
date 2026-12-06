@@ -17,9 +17,10 @@ Apply the frame look chosen in design session D1 to the working shell of task 00
 D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
 
 ## Acceptance criteria
-- [ ] The frame, toggle, settings button and draft badge match the D1 picks recorded in the sprint file (criteria filled in after D1).
+- [ ] The frame, toggle, settings button and draft badge match the D1 picks recorded in the sprint file (below).
 - [ ] Every target stays at least 48 by 48 px and reachable with Tab; calm mode and `prefers-reduced-motion` give fades only (component tests of task 0015 still pass).
 - [ ] No timer, score, point, star, streak or count appears.
+- [ ] D1 pick A, "Top bar": the logo, the draft badge as a pill and the controls sit in one bar at the top; the language toggle is a DE|TR pill whose highlight slides to the chosen language (a fade in calm mode); the settings button (gear) opens a small popover holding the calm mode switch, closed by Escape and by a click outside, with focus returning to the gear (component tests). Reference: variant A of tab 1 in the D1 prototype (`prototype/src/d1/frame.tsx`), redrawn in `src/ui/`, nothing imported from `prototype/`.
 
 ## Spec and ADR references
 - ADR-0018, ADR-0026; task 0015
