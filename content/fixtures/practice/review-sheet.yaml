@@ -1,0 +1,122 @@
+# Module fixture of task 0011: one scenario and one practice generator, whose review sheet is the
+# snapshot tests/compiler/__snapshots__/review-sheet.md. Test text only, never shown to her.
+id: review-sheet
+review: draft
+entries:
+  - kind: scenario
+    id: fixture.review-scene
+    module: review-sheet
+    bigIdea: fixture.review
+    level: warmup
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase Rückblick", tr: "Deneme gözden geçirme balonu", mood: curious }
+    card: { de: "Probekarte Rückblick", tr: "Deneme kartı gözden geçirme" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Rückblick", tr: "Deneme gözden geçirme görevi" }
+      - channel: hands
+        awayFromScreen: true
+        safety: together
+        materials: [Probepapier, Probestift]
+        twin: seated
+        prompt: { de: "Probeauftrag Hände", tr: "Deneme eller görevi" }
+    hints:
+      - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
+      - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }
+    steps:
+      - kind: scene
+        lines:
+          - de: "Probeszene 3 * 4"
+            tr: "Deneme sahne 3 * 4"
+            sayDe: "Probeszene drei mal vier"
+            sayTr: "Deneme sahne üç çarpı dört"
+            mood: thinking
+          - de: "Probeszene mit {tr:elma} gemischt"
+            tr: "Deneme karışık sahne"
+            nativeCheck: true
+          - { de: "Probebehauptung Katze", tr: "Deneme kedi iddiası", claim: true, audio: parent }
+      - kind: decide
+        widget: select-cards
+        options:
+          - { id: agree, text: { de: "Probeoption stimmt", tr: "Deneme seçenek doğru" } }
+          - { id: disagree, text: { de: "Probeoption stimmt nicht", tr: "Deneme seçenek yanlış" } }
+        check: { type: CHOICE, correct: disagree }
+        expectedSlips:
+          - answer: agree
+            reaction: { de: "Probereaktion zugestimmt", tr: "Deneme katılma tepkisi" }
+        kittyWrong: true
+        rightReaction: { de: "Proberichtig Rückblick", tr: "Deneme doğru gözden geçirme", mood: proud }
+        gentleReaction: { de: "Probesanft Rückblick", tr: "Deneme nazik gözden geçirme" }
+      - kind: why
+        widget: why-cards
+        prompt: { de: "Probefrage Warum Rückblick", tr: "Deneme neden sorusu gözden geçirme" }
+        options:
+          - { id: count, correct: true, text: { de: "Probegrund gezählt", tr: "Deneme sebebi sayıldı" } }
+          - id: guess
+            correct: false
+            misconception: guessing
+            text: { de: "Probegrund geraten", tr: "Deneme sebebi tahmin" }
+            reaction: { de: "Probereaktion geraten", tr: "Deneme tahmin tepkisi" }
+        rightReaction: { de: "Proberichtig Warum Rückblick", tr: "Deneme doğru neden gözden geçirme" }
+        gentleReaction: { de: "Probesanft Warum Rückblick", tr: "Deneme nazik neden gözden geçirme" }
+
+  - kind: practice
+    id: fixture.review-choice
+    bigIdea: fixture.review
+    purpose: training
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Summe", tr: "Deneme toplam görevi" }
+    step: compare
+    widget: select-cards
+    checker: CHOICE
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9] }
+      climb: { a: [2, 20], b: [2, 20] }
+    constraints:
+      - a != b
+    derive:
+      sum: a + b
+      bigger: a > b
+    answer: sum
+    distractors: [sum + 2]
+    claim:
+      line: { de: "Probebehauptung erste grösser", tr: "Deneme iddiası ilk büyük", mood: thinking }
+      holds: bigger
+    bubble: { de: "Probeblase Summe", tr: "Deneme toplam balonu", mood: curious }
+    card: { de: "Probekarte {a} und {b}", tr: "Deneme kartı {a:acc} ve {b:dat}" }
+    slips:
+      - answer: sum + 1
+        reaction: { de: "Probereaktion eins zu viel", tr: "Deneme bir fazla tepkisi" }
+    rightReaction: { de: "Proberichtig Summe", tr: "Deneme doğru toplam", mood: proud }
+    gentleReaction: { de: "Probesanft Summe", tr: "Deneme nazik toplam", nativeCheck: true }
+    hints:
+      - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
+      - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }
+    why:
+      widget: why-cards
+      prompt: { de: "Probefrage Warum", tr: "Deneme neden sorusu" }
+      options:
+        - id: first-bigger
+          correct: bigger
+          misconception: order
+          text: { de: "Probegrund erste grösser", tr: "Deneme sebebi ilk büyük" }
+          reaction: { de: "Probereaktion erste", tr: "Deneme ilk tepkisi" }
+        - id: second-bigger
+          correct: not bigger
+          misconception: order
+          text: { de: "Probegrund zweite grösser", tr: "Deneme sebebi ikinci büyük" }
+          reaction: { de: "Probereaktion zweite", tr: "Deneme ikinci tepkisi" }
+      rightReaction: { de: "Proberichtig Warum", tr: "Deneme doğru neden" }
+      gentleReaction: { de: "Probesanft Warum", tr: "Deneme nazik neden" }
