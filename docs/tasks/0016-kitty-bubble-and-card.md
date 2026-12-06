@@ -23,6 +23,8 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
 - [ ] The spoken bubble sits by KI-tty and shows the bubble line with its mood from data; the task card is a separate element with a slot for "Nochmal hören" (SPEC 16: spoken bubble and task card are separate).
 - [ ] Showing a task never plays the card: no play call is made on mount (test with a stubbed audio module; SPEC 16, plan criterion).
 - [ ] Motion 15 is tried for the KI-tty animation: if it builds, passes the tests and keeps calm mode, it replaces 14.14.0 with the result in the Log; otherwise 14.14.0 stays and the Log says why (owner, gate 3 of task 0001)
+- [ ] D1 pick A, "Comic and paper": the spoken bubble is white with a dark outline and a tail pointing down to KI-tty; the task card is cream paper with a teal band and a soft shadow, so the two never read as one element (component test: different roles and labels; owner's live look at gate 3).
+- [ ] KI-tty's look is the one she picks in D1 (peach, calico or lavender; ADR-0005). Until she has picked, this task does not start its KI-tty drawing; the bubble and card criteria may be built first.
 
 ## Spec and ADR references
 - SPEC sections 5 (rule 2), 7, 8 and 16; ADR-0005, ADR-0018
