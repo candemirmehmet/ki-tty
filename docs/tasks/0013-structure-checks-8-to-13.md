@@ -27,6 +27,7 @@ Checks 8 to 13 of `docs/content/schema.md` section 6: `WEAK_WHY`, `SUMMIT_GATE`,
 - [ ] `CLAIM`: a task in which KI-tty is deliberately wrong whose claim line lacks `claim: true` fails.
 - [ ] `SPOKEN_NUMBER`: a number placeholder in a spoken line of a practice generator (bubble, reactions, hints) fails; the same placeholder on the card passes (ADR-0022).
 - [ ] Follow-ups of task 0009 (owner, gate 3): duplicate why option ids in a practice entry are an error, as for scenarios, and a why step whose options are all fixed must have exactly one right reason at compile time, not only at instantiate; the checks cover the practice entry's new lines (`claim.line`, `why.*`, `channels[].prompt`), check 13 included.
+- [ ] `SPOKEN_NUMBER` treats a MULTI face text (with its `sayDe` and `sayTr`) as card text, so number placeholders in face texts pass, while the entry's bubble, reactions and hints stay number-free (owner, gate 3 of task 0022).
 
 ## Spec and ADR references
 - `docs/content/schema.md` section 6; SPEC sections 5, 6 and 16 (one meta moment; three channels, one away, each with a twin)

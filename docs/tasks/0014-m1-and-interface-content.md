@@ -27,6 +27,7 @@ shared interface lines. All compile with zero errors. Rough cut item 14, part 1.
 - [ ] `npm run content -- --show m1.swap-or-not --band warmup --seed 1` prints that item in both languages (plan criterion).
 - [ ] Unit tests run M1-W and at least five `m1.swap-or-not` items through the runner of task 0007: swap, select, undo before "Prüfen", commit, right and gentle reactions, a slip reaction, the why step, hints in order strategy, picture, first step and never a fourth (plan criterion).
 - [ ] `content/src/ui.yaml` follows the `ui` schema shape of task 0015 and replaces the fixture `ui` module the shell ran on; the search test of task 0015 runs against the real `ui.yaml` (parallel tracks, 2026-12-06).
+- [ ] `m1.swap-or-not` uses the MULTI item shape of task 0022: a `cards` block with `face-cards`, the section 4 constraints as card constraints, `belongs` per face; the "chose the minus card" slip is written as `face == minus` alone, so items without a minus card stay possible, and its oracle reads each card's face from the item (owner, gate 3 of task 0022).
 
 ## Spec and ADR references
 - `docs/content/v1-threads.md` sections 1, 2, 3.0 and 3.1; `docs/content/schema.md` sections 2 to 6; `docs/style-guide.md`
