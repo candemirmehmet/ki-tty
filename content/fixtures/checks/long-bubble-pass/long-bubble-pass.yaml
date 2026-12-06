@@ -1,0 +1,41 @@
+# Check fixture (task 0012): LONG_BUBBLE gives nothing at 10 German and 8 Turkish words at warmup, and at 22 and 18 at steep.
+# Test text only, never shown to her; a draft, never approved.
+id: long-bubble-pass
+review: draft
+entries:
+  - kind: scenario
+    id: long-bubble-pass.t1
+    module: long-bubble-pass
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Wir zählen heute die roten Äpfel und Birnen im Korb.", tr: "Bugün annem babam dedem ve babaannem ile birlikte." }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene", tr: "Deneme sahnesi" }
+  - kind: scenario
+    id: long-bubble-pass.t2
+    module: long-bubble-pass
+    bigIdea: fixture.checks
+    level: steep
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Wir zählen heute die roten Äpfel und Birnen im Korb beim Fenster neben dem Tisch mit Mama Papa Dede und Babaanne zusammen.", tr: "Bugün annem babam dedem ve babaannem ile birlikte büyük sepetteki kırmızı elmaları ve armutları masanın yanında yavaşça sayıyoruz." }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene", tr: "Deneme sahnesi" }

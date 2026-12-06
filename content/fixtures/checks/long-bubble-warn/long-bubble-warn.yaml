@@ -1,0 +1,41 @@
+# Check fixture (task 0012): LONG_BUBBLE warns at 11 German words at warmup and 9 Turkish words at climb.
+# Test text only, never shown to her; a draft, never approved.
+id: long-bubble-warn
+review: draft
+entries:
+  - kind: scenario
+    id: long-bubble-warn.t1
+    module: long-bubble-warn
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Wir zählen heute die roten Äpfel und Birnen im Korb beim.", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene", tr: "Deneme sahnesi" }
+  - kind: scenario
+    id: long-bubble-warn.t2
+    module: long-bubble-warn
+    bigIdea: fixture.checks
+    level: climb
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Bugün annem babam dedem ve babaannem ile birlikte büyük." }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene", tr: "Deneme sahnesi" }

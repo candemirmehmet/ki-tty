@@ -58,7 +58,7 @@ child-facing text. Summary:
 
 | Object | Fields |
 |---|---|
-| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck` |
+| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck`, `aboutWord` (a language task's line about a relative's word, rule 5 exception) |
 | `ChannelOption` | `channel`, `awayFromScreen` (pauses the hint lantern), `safety`, `materials`, `twin` (`screen`, `seated`, `silent`), `prompt` |
 | `Task` | `id`, `module`, `bigIdea`, `level`, `purpose`, `tool`, `production`, `metaMoment` (one value), `bubble` (KI-tty's spoken line), `card` (the quiet task card), `channels` (at least one), `reportBack`, `hints` (two or three: strategy, picture, first step), `steps` (at least one), `callbackTo`, `lifeBridge` |
 | Scene step | `kind: scene`, `lines`, optional widget; no check, no reactions |
@@ -315,10 +315,30 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 - **TONE:** KI-tty may own her own slip ("Mein Fehler!", "Benim hatam!"); "Fair-Test" in the X1
   module name; "aferin" is a warning, not an error, because C5 says "sparingly".
 - **CAST:** inside the tool name *Kleine Schwester / Küçük kardeş* (KS), and in a language task that
-  is about the word itself.
+  is about the word itself: that line carries `aboutWord: true`.
 
 Each exception is written in the checker with this file as its reason. A new exception needs a line
 here first.
+
+How the text checks read (task 0012): every text of a line (`de`, `tr`, `sayDe`, `sayTr`), each
+language part by its own language. `TONE` and `TR_ASCII` match whole words, in any case; `CAST`
+also matches German endings (Tanten) and Turkish suffixes (ablası). `TONE` applies a C5 word marked
+"as a reaction" only in reactions. Besides the relatives, `CAST` flags the friend names of earlier
+drafts (Lena, Emre, Noa, Mia, Elif) unless `content/friends.json`, the owner's list of real friends,
+names them. `TTS_SYMBOL` reads the spoken form, and a colon only between numbers. `DASH` also reads
+every other string of an entry.
+
+### 6.2 Further text checks
+
+Errors, on every text of a line, also on test-drawn items (owner, gate 3 of tasks 0005 and 0011).
+
+| Code | Kind | Rule |
+|---|---|---|
+| `DE_WORD_START` | error | A German practice line or card that starts a sentence with a word placeholder (`{a:word.m}`, `{a:word.f}`): the number word would stay lower case |
+| `LINK` | error | A web address (`https://`, any `scheme://`, `www.`, `mailto:`) or an e-mail address |
+| `INVISIBLE_CHAR` | error | An invisible or direction character: U+200B to U+200F, U+202A to U+202E, U+2066 to U+2069, and U+2060 to U+2064, U+FEFF |
+| `BLANK_TEXT` | error | A text of whitespace only |
+| `DOUBLE_SPACE` | error | Two or more spaces in a row |
 
 ## 7. What this file does not decide
 

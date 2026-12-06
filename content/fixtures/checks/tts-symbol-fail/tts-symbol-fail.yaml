@@ -1,0 +1,24 @@
+# Check fixture (task 0012): TTS_SYMBOL fails on a symbol in a spoken line without sayDe or sayTr.
+# Test text only, never shown to her; a draft, never approved.
+id: tts-symbol-fail
+review: draft
+entries:
+  - kind: scenario
+    id: tts-symbol-fail.t1
+    module: tts-symbol-fail
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    card: { de: "3 + 4", tr: "3 + 4" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene", tr: "Deneme sahnesi" }

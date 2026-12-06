@@ -1,0 +1,23 @@
+# Check fixture (task 0012): allowed by schema.md section 6.1: aferin is a warning, not an error.
+# Test text only, never shown to her; a draft, never approved.
+id: tone-exception-aferin
+review: draft
+entries:
+  - kind: scenario
+    id: tone-exception-aferin.t1
+    module: tone-exception-aferin
+    bigIdea: fixture.checks
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase", tr: "Deneme balonu" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Schnurr! Genau!", tr: "Aferin!" }
