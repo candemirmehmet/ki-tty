@@ -10,7 +10,7 @@ import type { z } from "zod";
 import { ExprError, parse, typeOf } from "../../src/engine/expr/index.ts";
 import type { ExprType } from "../../src/engine/expr/index.ts";
 import { LineError, renderLine, tokenizeLine } from "../../src/engine/line/index.ts";
-import { Module, Task } from "../../src/schemas/story.ts";
+import { Module, Task, UI_MODULE_ID, UiModule } from "../../src/schemas/story.ts";
 import type { Lang, Line, PracticeEntry, ScenarioEntry } from "../../src/schemas/story.ts";
 import type { Verifiers } from "../../src/practice/index.ts";
 import { checks as shippedChecks } from "./checks.ts";
@@ -166,6 +166,7 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
     diagnostics.push({ kind: "note", file, message: SECOND_ROUND });
     return undefined;
   }
+  if (isRecord(raw) && raw.id === UI_MODULE_ID) return compileUiFile(file, raw, checks, diagnostics);
   const parsed = Module.safeParse(raw);
   if (!parsed.success) {
     reportIssues(raw, parsed.error.issues, [], report);
@@ -225,6 +226,34 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
   // Items are built only from a module without errors: their expressions and lines are then valid.
   const clean = diagnostics.filter((d) => d.kind === "error").length === errorsBefore;
   return { file, module, lines, practice: clean ? testDraws(file, module, draws, diagnostics) : [] };
+}
+
+// The ui module (task 0015): lines keyed by name, no entries. Its lines are ui.<name>, checked like
+// scenario lines (no placeholders); the content checks see them with an empty entry list.
+function compileUiFile(file: string, raw: unknown, checks: readonly ContentCheck[], diagnostics: Diagnostic[]): CompiledModule | undefined {
+  const report = (entryId: string | undefined, field: string, message: string): void => {
+    diagnostics.push({ kind: "error", file, ...(entryId === undefined ? {} : { entryId }), field, message });
+  };
+  const parsed = UiModule.safeParse(raw);
+  if (!parsed.success) {
+    reportIssues(raw, parsed.error.issues, [], report);
+    diagnostics.push({ kind: "note", file, message: SECOND_ROUND });
+    return undefined;
+  }
+  const { id, review } = parsed.data;
+  if (basename(file, ".yaml") !== id) report(undefined, "id", `the module id ${id} is not its file name ${basename(file)}; rename the file ${id}.yaml`);
+  const module: Module = { id, review, entries: [] };
+  const lines = Object.entries(parsed.data.lines).map(([name, line]) => ({ id: `${id}.${name}`, entryId: id, field: name, line }));
+  findMarks(parsed.data.lines, id, [], (entryId, field, message) =>
+    diagnostics.push({ kind: "error", file, code: MARK_CODE, entryId, field, message }),
+  );
+  for (const source of lines) checkLineSyntax(source, true, report);
+  for (const check of checks) {
+    for (const finding of check.run({ file, module, tasks: [], practice: [], lines })) {
+      diagnostics.push({ kind: check.kind, file, code: check.code, ...finding });
+    }
+  }
+  return { file, module, lines, practice: [] };
 }
 
 function reportIssues(
@@ -434,7 +463,9 @@ function writeOutputs(out: string, kept: readonly CompiledModule[], release: boo
     writeJson(join(out, structure), {
       id: module.id,
       review: module.review,
-      entries: module.entries.map((entry) => structureOf(entry, entry.id, [])),
+      ...(module.id === UI_MODULE_ID
+        ? { lines: Object.fromEntries(lines.map(({ entryId, field, line }) => [field, structureOf(line, entryId, [field])])) }
+        : { entries: module.entries.map((entry) => structureOf(entry, entry.id, [])) }),
     });
     for (const [lang, name] of [["de", de], ["tr", tr]] as const) {
       const texts = lines.map(({ id, line }) => [id, { text: line[lang], hash: lineHash(spokenOf(line, lang), line.mood) }]);
