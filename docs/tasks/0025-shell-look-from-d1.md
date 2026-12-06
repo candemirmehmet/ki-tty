@@ -1,0 +1,34 @@
+---
+id: 0025
+title: Shell look from design session D1
+status: todo
+plan: docs/plans/0001-walking-skeleton.md
+depends_on: [0015]
+branch: task/0025-shell-look-from-d1
+---
+
+## Story
+As the child, I want the frame around every screen to look and feel the way we chose together, so that the app feels like mine.
+
+## Goal
+Apply the frame look chosen in design session D1 to the working shell of task 0015: layout of the frame, the language toggle, the calm mode switch behind the settings button, the draft badge. Split from task 0015 on 2026-12-06 so the shell's behaviour need not wait for D1.
+
+## Design session
+D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
+
+## Acceptance criteria
+- [ ] The frame, toggle, settings button and draft badge match the D1 picks recorded in the sprint file (criteria filled in after D1).
+- [ ] Every target stays at least 48 by 48 px and reachable with Tab; calm mode and `prefers-reduced-motion` give fades only (component tests of task 0015 still pass).
+- [ ] No timer, score, point, star, streak or count appears.
+
+## Spec and ADR references
+- ADR-0018, ADR-0026; task 0015
+
+## Test plan
+- Extend the component tests of task 0015 with the D1 picks; `npm run typecheck`.
+
+## Review gates remaining for a person
+- Live look with the owner at gate 3 (ADR-0026).
+
+## Log
+- 2026-12-06 main session: split from task 0015 (owner asked for more parallel work; recommended option until v1).

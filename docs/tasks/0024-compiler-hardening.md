@@ -1,0 +1,34 @@
+---
+id: 0024
+title: Compiler hardening from the reviews of tasks 0010, 0011 and 0022
+status: todo
+plan: docs/plans/0001-walking-skeleton.md
+depends_on: [0011, 0012, 0022]
+branch: task/0024-compiler-hardening
+---
+
+## Story
+As the parent, I want the compiler to fail loudly and precisely on every authoring mistake, so that nothing broken or misleading reaches her or my review sheet.
+
+## Goal
+The compiler follow-ups collected at gate 3 of tasks 0010, 0011 and 0022, split from task 0012 on 2026-12-06 so the text checks can start in parallel while those tasks merge.
+
+## Acceptance criteria
+- [ ] Compiler follow-ups of task 0010 (owner, gate 3): `fixture-*` generators are allowed only for sources under `content/fixtures/` (real paths compared, rule in an exported function with a unit test), so `--src content/SRC` or a symlink cannot bypass it; a check that throws becomes an error naming the check, entry, band and seed instead of escaping `compileContent`; findings for earlier seeds are printed before a band stops on a seed that cannot be built; the property test globs all of `content/fixtures/` minus `draw`, `compiler/cases` and `compiler/bad`, and passes verified sets; a comment or test keeps the build config of `tools/content/site.ts` from drifting from the default export of `vite.config.ts`; the dev server's 404 body does not echo the requested name.
+- [ ] Test gaps of task 0010 (owner, gate 3; the code was right, the tests did not prove it): tests, written first, fail when test-drawn items are checked without their filled `sayDe` or `sayTr`, when only the first registered check runs on items, and when `NARROW_BAND` fires at `RECENT_DRAWS` instead of below `RECENT_DRAWS + 1` distinct draws (try exactly 3). The tester's draft, `/private/tmp/claude-501/s/080274080229/scratchpad/probe/r0010-test/proposed/test-draws-spoken.test.ts`, may serve as a reference if it still exists.
+- [ ] Compiler follow-ups of task 0022 (owner, gate 3): a parameter or derived value named `face`, and a face named like a parameter, are refused by the schema as well as the compiler (one rule, matching `schema.md` section 4); a `cards` range above the face count or missing is a static error naming `bands.<band>.cards`; the static face-text check refuses `{face}` and yes/no derived names; `TEXT_LANG` in `tools/content/test-draws.ts` reuses `LINE_TEXTS`.
+- [ ] Warnings reach the review sheet without a machine path and with the entry's own field, never an item path (`steps.N...`); a test holds both for a per-item check (owner, gate 3 of task 0011).
+
+## Spec and ADR references
+- `docs/content/schema.md` sections 3, 4, 4.1 and 6; ADR-0021, ADR-0022
+- Logs of tasks 0010, 0011 and 0022
+
+## Test plan
+- Write first: one failing test per criterion, in `tests/compiler/` and `tests/unit/`.
+- Commands: `npm test -- tests/compiler tests/unit`, `npm run typecheck`.
+
+## Review gates remaining for a person
+- None: no child-facing text.
+
+## Log
+- 2026-12-06 main session: split from task 0012 to run the text checks in parallel (owner asked for more parallel work; recommended option until v1).

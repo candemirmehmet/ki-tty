@@ -3,7 +3,7 @@ id: 0019
 title: Task screen for any compiled task
 status: todo
 plan: docs/plans/0001-walking-skeleton.md
-depends_on: [0009, 0016, 0017, 0018]
+depends_on: [0009, 0016, 0017, 0018, 0025]
 branch: task/0019-task-screen
 ---
 
