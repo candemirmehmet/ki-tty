@@ -8,6 +8,9 @@ Usage:
   .venv/bin/python kitty_voice.py scan        # find the brightest speakers in the 236-speaker German model
   .venv/bin/python kitty_voice.py samples     # build the listening-test samples and samples.json
   KITTY_F0=230 .venv/bin/python kitty_voice.py samples   # add a set at another target pitch
+  KITTY_NATURAL=1 .venv/bin/python kitty_voice.py samples # add a set at each voice's own pitch (no shift)
+
+Natural mode also renders every installed Apple "(Premium)" or "(Enhanced)" German and Turkish voice.
 """
 import io, json, os, re, subprocess, sys, wave
 from pathlib import Path
@@ -20,6 +23,8 @@ OUT = HERE.parents[1] / "prototype" / "voice-samples"
 SR = 24000            # output sample rate
 # 300 Hz is bright and cartoon-like; lower targets distort less (the male Turkish voice shifts about 2.5x at 300).
 TARGET_F0 = float(os.environ.get("KITTY_F0", "230"))
+# No pitch shift and no brightening: the voice's own pitch, with only the small mood lift.
+NATURAL = os.environ.get("KITTY_NATURAL") == "1"
 MAX_SHIFT = 2.4
 
 MOODS = {             # length_scale (pacing), pitch multiplier on top of TARGET_F0, emotional-voice speaker
@@ -84,6 +89,11 @@ def ffmpeg(a: np.ndarray, sr: int, af: str) -> np.ndarray:
 
 def kittyfy(a: np.ndarray, sr: int, factor: float) -> np.ndarray:
     """Raise pitch by `factor` at constant speed, brighten slightly, and even out loudness."""
+    if NATURAL:  # gentle: no brightening, light compression
+        if abs(factor - 1) < 0.01:
+            return ffmpeg(a, sr, f"aresample={SR},acompressor=threshold=-20dB:ratio=2,loudnorm=I=-16:TP=-1.5")
+        return ffmpeg(a, sr, f"asetrate={sr * factor:.0f},aresample={SR},atempo={1 / factor:.4f},"
+                              "acompressor=threshold=-20dB:ratio=2,loudnorm=I=-16:TP=-1.5")
     tempo = 1 / factor
     chain = []
     while tempo < 0.5:
@@ -151,7 +161,10 @@ def line_audio(model: str, lang: str, text: str, mood: str, fixed_speaker: int |
     m = MOODS[mood]
     spk = speaker_id(model, mood, fixed_speaker)
     natural = calibrate(model, lang, spk if fixed_speaker is not None else speaker_id(model, "curious", None))
-    factor = min(MAX_SHIFT, max(1.0, TARGET_F0 * m["pitch"] / natural)) if natural else 1.3
+    if NATURAL:
+        factor = m["pitch"]
+    else:
+        factor = min(MAX_SHIFT, max(1.0, TARGET_F0 * m["pitch"] / natural)) if natural else 1.3
     parts: list[np.ndarray] = []
     for pattern, sound in CAT_SOUNDS:
         hit = re.match(pattern, text)
@@ -193,8 +206,22 @@ SAMPLE_LINES = {
 }
 
 
+def apple_hq_voices() -> list[tuple[str, str, None, str]]:
+    """Installed Apple Premium and Enhanced voices for German and Turkish (downloaded in System Settings)."""
+    out = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
+    found = []
+    for line in out.splitlines():
+        m = re.match(r"^(.+?\((?:Premium|Enhanced)\))\s+(de|tr)_", line)
+        if m:
+            found.append((m.group(2), f"say:{m.group(1)}", None, f"Mac voice {m.group(1)}"))
+    return found
+
+
 def samples() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    if NATURAL:
+        natural_samples()
+        return
     mls = scan()[:3]
     candidates = [("de", "de_DE-kerstin-medium", None, "Kerstin"),
                   ("de", "de_DE-ramona-low", None, "Ramona"),
@@ -223,6 +250,32 @@ def samples() -> None:
             m["voice"] = f"{m['voice']} at 300 Hz"
     meta += [m for m in old if m["target"] != hz]
     meta.sort(key=lambda m: (m["lang"], m["model"], m["speaker"] or 0, -m["target"], m["line"]))
+    (OUT / "samples.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+
+
+def natural_samples() -> None:
+    """Each voice at its own pitch: Apple Premium/Enhanced voices if installed, the compact Mac voices,
+    and the German Piper women's voices. The male Turkish Piper voice is left out (no shift, no cat)."""
+    candidates = apple_hq_voices() + [
+        ("de", "say:Anna", None, "Mac voice Anna (compact)"),
+        ("tr", "say:Yelda", None, "Mac voice Yelda (compact)"),
+        ("de", "de_DE-kerstin-medium", None, "Kerstin"),
+        ("de", "de_DE-eva_k-x_low", None, "Eva"),
+        ("de", "de_DE-ramona-low", None, "Ramona")]
+    meta = []
+    for lang, model, sid, label in candidates:
+        label = f"{label}, natural pitch"
+        natural = calibrate(model, lang, sid)
+        slug = re.sub(r"[^A-Za-z0-9_]+", "-", model.replace("say:", "mac-")).strip("-")
+        for line_id, mood, text in SAMPLE_LINES[lang]:
+            name = f"N-{slug}-{line_id}.mp3"
+            save_mp3(line_audio(model, lang, text, mood, sid), OUT / name)
+            meta.append(dict(file=name, voice=label, model=model, speaker=sid, lang=lang, line=line_id,
+                             mood=mood, text=text, natural_f0=round(natural), target=0))
+            print(name, f"natural {natural:.0f} Hz")
+    old = json.loads((OUT / "samples.json").read_text()) if (OUT / "samples.json").exists() else []
+    meta += [m for m in old if m.get("target") != 0]
+    meta.sort(key=lambda m: (m["lang"], m["target"] != 0, m["model"], m["speaker"] or 0, -m["target"], m["line"]))
     (OUT / "samples.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 
 
