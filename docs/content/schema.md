@@ -49,6 +49,30 @@ the range of every value over all test draws and the items of `REVIEW_SAMPLE_SEE
 (`tools/content/review-sheet.ts`) in every band. The same source gives the same bytes. `review/` is
 never served or copied into a build.
 
+### 2.1 The ui module
+
+The interface's own lines (button labels, the draft badge) live in one module with its own shape
+(task 0015), `content/src/ui.yaml`, never in code:
+
+```yaml
+id: ui
+review: draft            # or approved, as for every module
+lines:                   # at least one; keyed by a camelCase name the app asks for
+  settings: { de: "Einstellungen", tr: "Ayarlar" }
+  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: true }
+```
+
+- `id` is always `ui`. There are no `entries`: no scenarios, no practice generators.
+- Each value is a line (section 3) with the usual marks. Its line id is `ui.<name>`, for example
+  `ui.calmMode`.
+- No placeholders: a ui line holds no `{n}`-style value. Language parts such as `{tr:Türkçe}` are
+  allowed. "[CHECK]" and the content checks apply as to every line.
+- It compiles to `ui.structure.json` (`lines: { <name>: { line, ...marks } }`, no text) and the two
+  language files. Its review sheet lists every line with id, German, Turkish and marks.
+- A release build that keeps any module fails unless the `ui` module is there and approved.
+- The `ui` module does not count as the module a release keeps (plan 0001 decision D7): a release
+  build with an approved `ui` module and no approved story module fails.
+
 ## 3. Task shape
 
 Internal ids are English; the child sees the German and Turkish names.

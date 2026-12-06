@@ -30,15 +30,19 @@ describe("compiled files", () => {
       "fixture-good.tr.json",
       "modules.json",
       "review",
+      "ui.de.json",
+      "ui.structure.json",
+      "ui.tr.json",
       "voice-manifest.json",
     ]);
     // Task 0011: one review sheet per module, inside the new folder.
-    expect(filesIn(join(good.out, "review"))).toEqual(["fixture-draft.md", "fixture-good.md"]);
+    expect(filesIn(join(good.out, "review"))).toEqual(["fixture-draft.md", "fixture-good.md", "ui.md"]);
     expect(readJson(good.out, "modules.json")).toEqual({
       release: false,
       modules: [
         { id: "fixture-draft", review: "draft" },
         { id: "fixture-good", review: "approved" },
+        { id: "ui", review: "approved" },
       ],
     });
   });

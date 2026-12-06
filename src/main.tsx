@@ -1,12 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./ui/App.tsx";
+import { loadShellData } from "./ui/data/load.ts";
 
 const container = document.getElementById("root");
 if (!container) throw new Error("index.html has no #root element");
 
+// Started once, here: StrictMode's second effect run must not fetch again (ADR-0003).
+const load = loadShellData();
+
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <App load={load} />
   </StrictMode>,
 );
