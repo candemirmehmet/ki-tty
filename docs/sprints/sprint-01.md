@@ -30,6 +30,7 @@
 | [0019](../tasks/0019-task-screen.md) | As an author, I want any compiled task to play on one task screen, so that a new task needs data, not code. |
 | [0020](../tasks/0020-swap-cards-and-m1-flow.md) | As the child, I want to play the M1 warm-up and then swap practice with new numbers, so that I can practise as long as I like. |
 | [0022](../tasks/0022-multi-practice-items.md) | As the child, I want swap practice to ask "which cards stay the same?" with new cards each round, so that I can practise the swap idea, not only single answers. |
+| [0023](../tasks/0023-review-sheet-layout.md) | As the parent, I want the review sheet laid out in the order she meets things, with the text as she sees it, so that I can approve a module quickly and safely. |
 | [0021](../tasks/0021-offline.md) | As the parent, I want the app to work without internet after the first visit and contact no other site, so that she can use it anywhere, safely. |
 
 ## Design sessions

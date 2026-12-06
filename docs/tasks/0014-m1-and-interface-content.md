@@ -3,7 +3,7 @@ id: 0014
 title: M1 and interface content
 status: todo
 plan: docs/plans/0001-walking-skeleton.md
-depends_on: [0011, 0012, 0013, 0022]
+depends_on: [0011, 0012, 0013, 0022, 0023]
 branch: task/0014-m1-and-interface-content
 ---
 
