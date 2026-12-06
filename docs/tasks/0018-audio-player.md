@@ -24,6 +24,7 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
 - [ ] The card plays only on request; the bubble's audio may play when it appears.
 - [ ] The replay of a generated practice card is hidden (ADR-0022; assembled speech is plan 0004).
 - [ ] Cat sounds go through one path that is silent in calm mode (unit test); no cat sound file ships in this plan (plan criterion: calm mode plays no cat sound).
+- [ ] D1 pick A, "Speaker pill": "Nochmal hören" is a pill with a speaker icon and the words; while playing it turns teal and its sound waves pulse (a steady teal fill with no pulse in calm mode); pressing it again stops playback (component test with the media element stubbed).
 
 ## Spec and ADR references
 - SPEC sections 7 and 16; ADR-0002, ADR-0018, ADR-0019, ADR-0022

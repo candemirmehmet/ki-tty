@@ -24,6 +24,7 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
 - [ ] Selection is controlled from outside, so the runner's working state and undo drive it.
 - [ ] Every card and button has a minimum size of 48 by 48 px in its styles; the measured size is checked in the browser tests of tasks 0019 and 0020.
 - [ ] The component receives no `correct` mark.
+- [ ] D1 pick B, "Box tiles", at 72 px: cream tiles 72 px high with a visible box at the left for MULTI and a dot for CHOICE and why; the selected state turns mint and fills the box or dot; keyboard focus is a yellow and dark double ring visible on every background (component tests for box versus dot, selected state and focus style).
 
 ## Spec and ADR references
 - SPEC sections 5 (rule 8) and 16 (keyboard part); ADR-0010

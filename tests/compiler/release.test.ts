@@ -15,8 +15,10 @@ describe("release", () => {
       "fixture-good.structure.json",
       "fixture-good.tr.json",
       "modules.json",
+      "review",
       "voice-manifest.json",
     ]);
+    expect(filesIn(join(result.out, "review"))).toEqual(["fixture-good.md"]);
     expect(readJson(result.out, "modules.json")).toEqual({
       release: true,
       modules: [{ id: "fixture-good", review: "approved" }],
