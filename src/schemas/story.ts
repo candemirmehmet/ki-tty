@@ -342,6 +342,20 @@ export const PracticeEntry = z
   });
 export type PracticeEntry = z.infer<typeof PracticeEntry>;
 
+// A named verified set, content/sets/<name>.json: the list a `set` parameter picks from, and the
+// verifier that produced it. Loading a set re-runs that verifier on every entry (task 0004). One kind
+// per set (owner, task 0004 review): all whole numbers, or all lists of whole numbers (four numbers
+// for a Mach 24 card). Words are refused; a choice of words is a oneOf parameter.
+const setList = z.array(wholeNumber).min(1);
+export const SetEntry = z.union([wholeNumber, setList]);
+export type SetEntry = z.infer<typeof SetEntry>;
+
+export const SetFile = z.strictObject({
+  verifier: z.string().min(1),
+  entries: z.union([z.array(wholeNumber).min(1), z.array(setList).min(1)]),
+});
+export type SetFile = z.infer<typeof SetFile>;
+
 // ---------------------------------------------------------------------------------------------
 // Module: one source file (decision D7: a release build leaves out draft modules).
 
