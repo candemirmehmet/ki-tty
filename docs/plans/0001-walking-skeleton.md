@@ -596,7 +596,8 @@ In order; each gets its own planning pass, and the order can change after the pl
    brute-force solver and its verified solvable and impossible sets as a named generator, NUM,
    PROOF, expected slips, the tool-pick meta moment, the number street, voice channel with
    listen-back microphone (off by default), parking a Gipfel; M1-B1, M1-B2, M1-G; Mach 24 and
-   rewind practice.
+   rewind practice. The first named generator for stories declares its output names, as card
+   generators do, so the compiler checks expressions beside it strictly (owner, gate 3 of task 0022).
 5. **0006 Sessions and progress** (needs ADR-0020 accepted): energy check, session shape, Weg
    reviews drawn from generators, bands chosen from her level per subject, steeper and easier
    offers, wind-down after two struggle signs, Wanderkarte, Basislager, Gipfelbuch, one reflection
