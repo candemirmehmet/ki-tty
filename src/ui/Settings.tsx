@@ -9,7 +9,7 @@ import { TARGET, TARGET_LABEL } from "./target.ts";
 /** A small settings button with the calm mode switch behind it, until the parent corner exists. */
 export function Settings({ ui }: { ui: UiTexts }) {
   const { lang } = useLanguage();
-  const { calm, system, setCalm } = useCalmMode();
+  const { calm, system: systemReduced, setCalm } = useCalmMode();
   const [open, setOpen] = useState(false);
   const panel = useId();
   return (
@@ -21,7 +21,7 @@ export function Settings({ ui }: { ui: UiTexts }) {
         {open && (
           <motion.div id={panel} {...shellTransition(calm)}>
             <label style={TARGET_LABEL}>
-              <input type="checkbox" role="switch" checked={calm} disabled={system} onChange={(e) => setCalm(e.target.checked)} />
+              <input type="checkbox" role="switch" checked={calm} disabled={systemReduced} onChange={(e) => setCalm(e.target.checked)} />
               <Line text={ui.text("calmMode", lang)} lang={lang} />
             </label>
           </motion.div>
