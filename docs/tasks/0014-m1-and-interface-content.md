@@ -23,6 +23,7 @@ shared interface lines. All compile with zero errors. Rough cut item 14, part 1.
 - [ ] `npm run content` compiles both modules with zero errors (SPEC 16: no "ß", no ASCII stand-ins for Turkish letters, no em or en dashes); no compiled file contains "[CHECK]"; the review sheets list every `nativeCheck` line (plan criteria).
 - [ ] `npm run content -- --show m1.swap-or-not --band warmup --seed 1` prints that item in both languages (plan criterion).
 - [ ] Unit tests run M1-W and at least five `m1.swap-or-not` items through the runner of task 0007: swap, select, undo before "Prüfen", commit, right and gentle reactions, a slip reaction, the why step, hints in order strategy, picture, first step and never a fourth (plan criterion).
+- [ ] `ui.yaml` gets its own schema shape (shared interface lines, not scenario or practice entries), added to `src/schemas/story.ts` with tests, since the module schema is strict and rejects other keys (owner, gate 3 of task 0002)
 
 ## Spec and ADR references
 - `docs/content/v1-threads.md` sections 1, 2, 3.0 and 3.1; `docs/content/schema.md` sections 2 to 6; `docs/style-guide.md`

@@ -22,6 +22,7 @@ checks, and handle draft and approved modules. Rough cut item 5, part 1.
 - [ ] Review state (D7): `npm run build` runs `npm run content` first and includes draft modules, which the app marks with the badge of task 0015. `npm run build:release` compiles with `--release`, leaves out every draft module, and fails with a plain message when no module is left. Tested with one approved and one draft fixture module.
 - [ ] `--src <dir>` and `--out <dir>` let tests compile `content/fixtures/` into a temporary directory; fixtures never reach `public/data/`.
 - [ ] `tools/content/compile.ts` runs with plain `node` (Node's own TypeScript support), with no build step.
+- [ ] Duplicate entry ids in a module and duplicate why-option ids in a step are errors with their path; a scenario's `kind` key is stripped before it is validated as a `Task`; when schema refinements could not run because of earlier errors, the message says a second round may follow; the tester's 31 schema probe cases from task 0002 (`/private/tmp/claude-501/s/080274080229/scratchpad/probe/probe.ts`, if still present; otherwise re-derived from the task 0002 Test log) are added as regression tests (owner, gate 3 of task 0002)
 
 ## Spec and ADR references
 - `docs/content/schema.md` sections 1, 2 and 6; SPEC sections 11, 14 and 16 ("The content checks pass with zero errors on every story")

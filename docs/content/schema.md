@@ -2,7 +2,7 @@
 
 Status: **accepted** with [ADR-0021](../adr/0021-content-source-format-and-checks.md) and
 [ADR-0022](../adr/0022-static-scenarios-and-generated-practice.md) (owner, 2026-12-05)
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 The contract between authors (people and agents) and the story engine: what a task looks like in
 data, which answer checkers exist, and which deterministic checks run before any person reviews a
@@ -51,66 +51,25 @@ Internal ids are English; the child sees the German and Turkish names.
 | `steep` | Berg | dağ | S |
 | `summit` | Gipfel | zirve | Su |
 
-```ts
-export type Lang = "de" | "tr";
-export type Level = "warmup" | "climb" | "steep" | "summit";
-export type Channel = "screen" | "body" | "hands" | "voice" | "rhythm" | "story" | "together" | "outside";
-export type Purpose = "werkzeug" | "training" | "staunen";
-// All 13 tools of content/strategy-toolbox.md. Version 1 uses the first 7 (SPEC section 18).
-export type ToolId = "ZE" | "ZI" | "LI" | "MU" | "KS" | "RW" | "VE"
-                   | "SW" | "AU" | "RP" | "WB" | "GL" | "EX";
-export type Mood = "curious" | "thinking" | "confused" | "happy" | "proud" | "sleepy";
-export type MetaMoment = "none" | "tool-pick" | "compare" | "steepness"; // one per task at most
+**Source of truth:** [`src/schemas/story.ts`](../../src/schemas/story.ts) (Zod; the TypeScript
+types are inferred from it). Every object is strict: an unknown or misspelled key is an error, never
+silently dropped. The one open object is a widget's `props`, which holds layout only and never
+child-facing text. Summary:
 
-export interface Line {
-  de: string;
-  tr: string;
-  sayDe?: string;    // spoken form; required when de has a symbol or a number to inflect (rule 6)
-  sayTr?: string;
-  mood?: Mood;
-  claim?: boolean;   // KI-tty's deliberate claim: shown in the claim frame (detective hat)
-  audio?: "tts" | "parent"; // "parent": a family recording for stress, irony, tongue twisters
-}
+| Object | Fields |
+|---|---|
+| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck` |
+| `ChannelOption` | `channel`, `awayFromScreen` (pauses the hint lantern), `safety`, `materials`, `twin` (`screen`, `seated`, `silent`), `prompt` |
+| `Task` | `id`, `module`, `bigIdea`, `level`, `purpose`, `tool`, `production`, `metaMoment` (one value), `bubble` (KI-tty's spoken line), `card` (the quiet task card), `channels` (at least one), `reportBack`, `hints` (two or three: strategy, picture, first step), `steps` (at least one), `callbackTo`, `lifeBridge` |
+| Scene step | `kind: scene`, `lines`, optional widget; no check, no reactions |
+| Answer step | `kind` (do, compare, predict, try, decide, react, create, reflect), `widget`, `props`, optional per-step `bubble` and `card`, `options` (CHOICE and MULTI only), `check`, `expectedSlips`, `rightReaction`, `gentleReaction`, `kittyWrong` |
+| Why step | `kind: why`, `widget`, `prompt`, `options` (two or more `WhyOption`, exactly one correct), `rightReaction`, `gentleReaction` |
+| `AnswerOption` | `id` (unique in the step), `text: Line`. A CHOICE or MULTI check's correct ids must be option ids |
+| `WhyOption` | `id`, `text`, `correct`, `misconception` (required on a wrong reason above warmup, rule 8), `reaction` |
 
-export interface ChannelOption {
-  channel: Channel;
-  awayFromScreen: boolean;  // true pauses the hint lantern; Space means "Ich bin zurück" / "Döndüm"
-  safety: "none" | "together" | "grown-up";
-  materials?: string[];
-  twin?: "screen" | "seated" | "silent"; // same question, same checker as the option it twins
-  prompt: Line;
-}
-
-export interface WhyOption {
-  id: string;
-  text: Line;
-  correct: boolean;
-  misconception?: string; // required on a wrong reason above warmup: the real idea it stands for
-  reaction?: Line;        // a concrete next step, never "wrong"
-}
-
-export interface Task {
-  id: string;               // "m1.climb.swap-detective"
-  module: string;           // catalogue id: "M1", "D1", "L1"
-  bigIdea: string;
-  level: Level;
-  purpose: Purpose;
-  tool?: ToolId;
-  production: boolean;      // she makes something: a rule, a problem, a story, a design
-  metaMoment: MetaMoment;
-  bubble: Line;             // KI-tty's short spoken line (rule 7)
-  card: Line;               // the quiet task card; replayed on return from an away task
-  channels: [ChannelOption, ...ChannelOption[]];
-  reportBack?: Line;        // what she brings back from an away task, checkable by `check`
-  check: Check;
-  expectedSlips?: { answer: string; reaction: Line }[];
-  why?: { prompt: Line; options: [WhyOption, WhyOption, ...WhyOption[]] };
-  hints: [Line, Line, Line?]; // strategy, picture, first step; never the answer
-  rightReaction: Line;        // at warmup brief and plain ("Mhm, genau.")
-  callbackTo?: string;        // an earlier task or creation this one returns to
-  lifeBridge?: Line;          // optional "where you will meet this at home"
-}
-```
+A **scene-only task** (an opener) may leave out `card` and `hints`; any task with an answer step
+needs both. ORDER, SORT and PROOF will get typed answer cards the same way (`options` with id rules)
+when the plan that adds their checkers is written; until then their card texts have no typed place.
 
 **Steps.** A task may chain several answers (M1-B2: a number, then an order, then a choice, then
 why). The compiled task then holds an ordered list of `steps`, each with its own widget and check;
