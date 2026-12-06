@@ -23,8 +23,10 @@ The plan has these sections:
 3. **Approach**: how it will work, at the level of modules, files and data, not line by line.
 4. **Acceptance criteria**: testable statements, linked to SPEC section 16 where they apply.
 5. **Out of scope**: what this plan deliberately does not do.
-6. **Risks and unknowns**: including things that need the child, the parent or a native speaker.
-7. **Decisions needed**: anything the spec and ADRs do not settle. For each, two or more options
+6. **Screens**: which screens and components the plan adds or changes, so the splitter can group
+   them into design sessions (ADR-0026). "None" for a plan without screen work.
+7. **Risks and unknowns**: including things that need the child, the parent or a native speaker.
+8. **Decisions needed**: anything the spec and ADRs do not settle. For each, two or more options
    and a recommendation. Do not decide them yourself, and do not write ADR files.
 
 ## Rules

@@ -15,6 +15,9 @@ One input primitive for selectable cards, reused by MULTI, CHOICE and the why st
 visible focus, at least 48 px. Click-to-place and drag are not built here (plan 0003). Rough cut
 item 11.
 
+## Design session
+D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
+
 ## Acceptance criteria
 - [ ] `SelectableCards` renders as a group of checkboxes for MULTI and of radio buttons for CHOICE and why, with the matching roles.
 - [ ] Tab moves into the group, arrow keys move between cards, Space or Enter toggles; focus is always visible (component test with keyboard events).

@@ -16,6 +16,13 @@ One sprint is one approved plan (ADR-0025). One file per sprint: `sprint-NN.md`.
 |---|---|
 | [NNNN](../tasks/NNNN-....md) | As ..., I want ..., so that ... |
 
+## Design sessions
+One per group of screen tasks, held before the group's first task (ADR-0026).
+
+| Session | Covers tasks | Before | Held (date, who) | Decided, and the criteria it changed |
+|---|---|---|---|---|
+| D1 | NNNN, NNNN | NNNN | | |
+
 ## Sprint review (playtest with the child)
 Date, what she played, what she said and did, what the parent noticed. Protocol:
 `docs/guides/co-design-with-children.md`.

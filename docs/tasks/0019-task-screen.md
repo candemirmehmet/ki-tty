@@ -15,6 +15,9 @@ One task screen that plays any compiled task through the runner, with a widget r
 generic widget, so a new task that uses existing widgets and checkers needs no code. Rough cut
 item 14, part 2.
 
+## Design session
+D2 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
+
 ## Acceptance criteria
 - [ ] `src/ui/TaskScreen` shows KI-tty with the bubble, the card, the step's widget from `src/ui/widgets/index.ts`, "Prüfen", "Zurück", "Tipp", the reactions, the committed path, the why step and the end, all driven by the runner of task 0007.
 - [ ] The first widget, `select-cards`, built on task 0017, serves MULTI, CHOICE and the why step. Widget actions are typed as plain data (JSON values only: no Date, Map, function or cycle), since the runner's view copies them (owner, gate 3 of task 0007).

@@ -14,6 +14,9 @@ As the child, I want to see KI-tty speak in a bubble and my task on a quiet card
 KI-tty as layered SVG with six moods, mined from `prototype/src/KiTty.tsx`, and the two separate text
 places: the spoken bubble by KI-tty and the quiet task card. Rough cut item 10, part 2.
 
+## Design session
+D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
+
 ## Acceptance criteria
 - [ ] `src/ui/KiTty.tsx` draws KI-tty as layered SVG with the moods curious, thinking, confused, happy, proud and sleepy, chosen by a prop; it imports nothing from `prototype/` (component test per mood; search test).
 - [ ] Outside calm mode KI-tty blinks and breathes; in calm mode a mood change is a fade and no idle animation runs (component test).

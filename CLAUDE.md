@@ -39,6 +39,8 @@ Plans live in `docs/plans/`, tasks in `docs/tasks/` (format in `docs/tasks/READM
 No agent reviews or tests its own work.
 Light Scrum (ADR-0025): every task has a Story; each plan is a sprint in `docs/sprints/`, reviewed
 by a playtest with the child and closed by a retro whose lessons go into these instructions.
+Screen work (ADR-0026): a task that changes what she sees waits for its design session, held with
+the owner (and the child for her choices) before the group's first task.
 
 ## Lessons from retros
 

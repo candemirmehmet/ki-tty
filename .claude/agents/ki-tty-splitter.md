@@ -26,6 +26,9 @@ Each task:
 - Lists `depends_on` so the tasks form an order with no cycles.
 - Names its branch: `task/NNNN-<kebab-title>`.
 - Content tasks (stories, KI-tty lines) say which review gates of ADR-0015 remain for a person.
+- A task that changes what she sees on screen gets a `## Design session` section naming its
+  session (ADR-0026). Group the plan's screen tasks into as few sessions as keep one picture each,
+  each held before its group's first task, and list the sessions in your reply.
 
 ## Rules
 - Write only task files. Never write code and never edit the plan, SPEC.md or ADRs.
@@ -34,4 +37,5 @@ Each task:
 - No em or en dashes.
 
 ## Reply
-A table of tasks (number, title, story, depends on) and any plan criterion you could not cover.
+A table of tasks (number, title, story, depends on, design session) and any plan criterion you
+could not cover.

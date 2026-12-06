@@ -14,6 +14,9 @@ As the child, I want to hear KI-tty's line and press "Nochmal hören" to hear it
 `src/audio/` plays a line's pre-rendered file when it exists and stays silent when it does not, and
 wires "Nochmal hören" on the task card. Rough cut item 12.
 
+## Design session
+D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
+
 ## Acceptance criteria
 - [ ] For a line, the player plays `public/audio/<lang>/<lineId>-<hash>.mp3` when that file exists (ADR-0019; the app never synthesises speech).
 - [ ] With every audio file missing the app runs with no console error and no failed request, and "Nochmal hören" is hidden (plan criterion).

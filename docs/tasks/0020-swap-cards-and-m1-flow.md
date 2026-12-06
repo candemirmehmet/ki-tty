@@ -14,6 +14,9 @@ As the child, I want to play the M1 warm-up and then swap practice with new numb
 The `swap-cards` widget, and M1 playable end to end: the opener, M1-W as written, then practice rounds
 from `m1.swap-or-not` with new numbers each time. Rough cut item 14, part 3.
 
+## Design session
+D2 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
+
 ## Acceptance criteria
 - [ ] `swap-cards` shows each card's calculation with a swap button; a swap moves the numbers to each other's place and shows both results; a minus card whose swapped result is below zero shows a small thermometer at that value. In calm mode the swap is a fade. The same widget serves M1-W and `m1.swap-or-not` unchanged.
 - [ ] Flow: the opener, then M1-W as written; after it, a calm offer of another round with new numbers from `m1.swap-or-not` at the warmup band, and a way to stop with no comment. The offer comes again after each round.

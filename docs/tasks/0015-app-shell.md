@@ -14,6 +14,9 @@ As the child, I want to switch between German and Turkish on every screen and tu
 The frame every screen sits in: loading compiled data, the language toggle, `lang` attributes down to
 inline parts, calm mode, and the draft badge. Rough cut item 10, part 1.
 
+## Design session
+D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner has approved the criteria it changes (ADR-0026).
+
 ## Acceptance criteria
 - [ ] First, `tests/component` and `tests/setup` get their own TypeScript project with DOM and Node types, `tsconfig.node.json` no longer includes them, and `npm run typecheck` checks all three projects, so a DOM type in `src/ui` cannot break the Node project (owner, gate 3 of task 0003).
 - [ ] The app loads `public/data/<module>.structure.json` and the chosen language's file from its own origin only.
