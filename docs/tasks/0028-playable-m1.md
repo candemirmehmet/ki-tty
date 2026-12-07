@@ -1,7 +1,7 @@
 ---
 id: 0028
 title: Playable M1: opener, warm-up and swap practice in one slice
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0013, 0016, 0017, 0023, 0025]
 branch: task/0028-playable-m1
@@ -66,3 +66,4 @@ The shortest path to something she can play (owner, 2026-12-07, "Working order u
   - Tests, written first and seen failing: `tests/component/TaskScreen.test.tsx` (every why option is a Tab stop and Space chooses the last one), `tests/component/M1Flow.test.tsx` (seed 47 would draw 8 and 5; the first round shows other numbers).
   - Checks: `npm run typecheck` (clean), `node_modules/.bin/vitest run --maxWorkers=4 --testTimeout=30000 --reporter=dot` (60 files, 1903 tests pass), `npm run e2e -- tests/e2e/m1-playable.spec.ts` (2 pass). No child-facing line was added or changed.
   - Left out: after "stop" only a reload starts again; no focus move when the screen changes; no live region after a swap.
+- 2026-12-07 owner (recommended option, taken by the main session under the standing rule): merged into main. Open for a person: approval of every child-facing line of `m1.yaml` and `ui.yaml` (both stay `review: draft`), the native check, the first playtest. Parked: the browser test plays one practice round, the second is covered by the component test.
