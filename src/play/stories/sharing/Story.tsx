@@ -1,0 +1,328 @@
+import { useRef, useState } from "react";
+import {
+  Actions,
+  BigButton,
+  Hint,
+  KIT,
+  MathCard,
+  PracticeBar,
+  Scene,
+  TitleCard,
+  Txt,
+  WhyChooser,
+  sfx,
+  useCounting,
+  useKitty,
+  usePractice,
+  useSteps,
+} from "../../kit/index.ts";
+import type { Band, Practice, StepDef } from "../../kit/index.ts";
+import { BackButton, GuetzliSvg, Look, countEach, countTotals } from "./art.tsx";
+import { EXAMPLES, SharingExample } from "./Example.tsx";
+import { PRACTICE, SharingRound } from "./Round.tsx";
+import { BagScene, DealScene, IdeaRows, RestPlates } from "./Scenes.tsx";
+import { T } from "./text.ts";
+
+type Step = "intro" | "deal" | "bags" | "decide" | "why" | "idea" | "examples" | "practice";
+
+// Title, dealing 12 onto 3 plates, the same 12 in bags of 4, KI-tty's claim about 13 on 4 plates,
+// the why, the idea (3 rows of 4, dividing is multiplying backwards), the extra examples, practice.
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "deal", line: T.deal },
+  { id: "bags", line: T.bagsScene },
+  { id: "decide" }, // the scene, the claim and the question come from onEnter
+  { id: "why" }, // WhyChooser asks on mount
+  { id: "idea", line: T.ideaIntro },
+  { id: "examples" }, // the example says its own opening line
+  { id: "practice" }, // the round says its own opening line
+];
+
+type Keys = "g" | "q" | "r";
+/** Where an example run started: `seq` is the example on screen, `start` the first of this run. */
+interface ExNav {
+  readonly seq: number;
+  readonly start: number;
+  readonly from: "idea" | "practice";
+}
+/** Where practice goes back to. */
+type PBack = { readonly kind: "idea" } | { readonly kind: "examples"; readonly nav: ExNav };
+const EX0: ExNav = { seq: 0, start: 0, from: "idea" };
+const PBACK0: PBack = { kind: "examples", nav: EX0 };
+
+export function SharingStory() {
+  const k = useKitty();
+  const count = useCounting();
+  const practice = usePractice(PRACTICE);
+  const [fixed, setFixed] = useState(false);
+  const [solved, setSolved] = useState(false);
+  const [ideaReady, setIdeaReady] = useState(false);
+  const [exSeq, setExSeq] = useState(0);
+  const exNav = useRef<ExNav>(EX0);
+  const pendEx = useRef<ExNav | null>(null);
+  const seen = useRef(0);
+  const pBack = useRef<PBack>(PBACK0);
+  const pendP = useRef<{ back?: PBack; band?: Band } | null>(null);
+
+  const sayDecide = () => {
+    k.react("search");
+    k.say(T.claimScene, {
+      mood: "curious",
+      then: () =>
+        k.say(T.claim, {
+          mood: "proud",
+          then: () => k.say(T.question, { mood: "thinking", then: () => k.say(T.countHint, { mood: "thinking" }) }),
+        }),
+    });
+  };
+
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      // Every step starts fresh, as if every step before it were done.
+      count.clear();
+      setFixed(false);
+      setSolved(false);
+      setIdeaReady(false);
+      k.setHat(null);
+      if (id === "decide") sayDecide();
+      if (id === "examples") {
+        const nav = pendEx.current ?? EX0;
+        pendEx.current = null;
+        exNav.current = nav;
+        seen.current = Math.max(seen.current, nav.seq + 1);
+        setExSeq(nav.seq);
+      }
+      if (id === "practice") {
+        const p = pendP.current;
+        pendP.current = null;
+        pBack.current = p ? (p.back ?? pBack.current) : PBACK0;
+        practice.next(p?.band);
+      }
+    },
+  });
+
+  const showExample = (nav: ExNav) => {
+    pendEx.current = nav;
+    s.go("examples");
+  };
+  const goPractice = (back: PBack | undefined, band?: Band) => {
+    pendP.current = { back, band };
+    s.go("practice");
+  };
+
+  const dealDone = () =>
+    k.say(T.dealt, {
+      mood: "proud",
+      then: () => {
+        sfx.page();
+        s.to("bags");
+        k.say(T.bagsScene, { mood: "curious" });
+      },
+    });
+  const bagsDone = () => {
+    sfx.page();
+    s.to("decide");
+    sayDecide();
+  };
+
+  const countPlate = (i: number, n: number) => {
+    if (s.step === "decide" || s.step === "why") count.run(`p${i}`, n, { speak: true });
+  };
+
+  const decide = (fair: boolean) => {
+    count.clear();
+    if (!fair) {
+      k.react("hop");
+      setFixed(true);
+      k.say(T.fixedMe, {
+        mood: "happy",
+        then: () => {
+          sfx.page();
+          s.to("why");
+        },
+      });
+      return;
+    }
+    sfx.lookAgain();
+    k.setMood("thinking");
+    k.say(T.gentleFair, { then: () => countEach(count, "p", [4, 3, 3, 3], () => k.say(T.countedFair, { mood: "curious", queue: true })) });
+  };
+
+  const why = (id: string) => {
+    count.clear();
+    if (id === "a") {
+      k.react("cheer");
+      setSolved(true);
+      k.say(T.right, {
+        mood: "happy",
+        then: () =>
+          k.say(T.restUse, {
+            mood: "proud",
+            then: () => {
+              sfx.page();
+              s.to("idea");
+              k.say(T.ideaIntro, { mood: "curious" });
+            },
+          }),
+      });
+      return;
+    }
+    sfx.lookAgain();
+    k.setMood("confused");
+    k.react("tumble", { item: <GuetzliSvg size={36} /> });
+    const calmDown = () => k.setMood("curious");
+    if (id === "b") k.say(T.gentleB, { then: () => countEach(count, "p", [3, 3, 3, 3], calmDown) });
+    else {
+      k.say(T.gentleC, {
+        then: () =>
+          countTotals(k, count, "tot", 4, 3, 1000, () => {
+            count.run("rest", 1);
+            k.say(T.restCount, { queue: true, then: calmDown });
+          }),
+      });
+    }
+  };
+
+  const showRows = () => {
+    count.clear();
+    setIdeaReady(true);
+    countTotals(k, count, "rows", 3, 4, 1000, () =>
+      k.say(T.idea, { mood: "proud", queue: true, then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.moreOrPractice) }) }),
+    );
+  };
+
+  // The ways on and back. Practice entered from here remembers where it came from.
+  const practiceFrom = (back: PBack | undefined): Practice<Keys> => ({
+    ...practice,
+    next: (band) => goPractice(back, band),
+  });
+  const moreBtn = (onClick: () => void) => (
+    <BigButton tone="plain" onClick={onClick}>
+      <Txt line={T.moreBtn} />
+    </BigButton>
+  );
+
+  if (s.step === "examples") {
+    const ex = EXAMPLES[exSeq % EXAMPLES.length];
+    const nav = exNav.current;
+    const back = () => {
+      if (nav.seq > nav.start) showExample({ ...nav, seq: nav.seq - 1 });
+      else if (nav.from === "practice") goPractice(undefined);
+      else s.go("idea");
+    };
+    if (ex) {
+      return (
+        <SharingExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
+          {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
+          <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+        </SharingExample>
+      );
+    }
+  }
+
+  if (s.step === "practice" && practice.nums) {
+    const back = () => {
+      const b = pBack.current;
+      if (b.kind === "idea") s.go("idea");
+      else showExample(b.nav);
+    };
+    const { g, q, r } = practice.nums;
+    return (
+      <SharingRound key={`${s.visit}-${practice.round}`} g={g} q={q} r={r} steep={practice.band === "steep"}>
+        <BackButton onClick={back} />
+        <PracticeBar practice={practiceFrom(undefined)} />
+        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+      </SharingRound>
+    );
+  }
+
+  if (s.step === "deal") return <DealScene key={s.visit} onDone={dealDone} />;
+  if (s.step === "bags") return <BagScene key={s.visit} onDone={bagsDone} />;
+
+  const step = s.step;
+  return (
+    <>
+      <Scene>
+        {step === "intro" && (
+          <TitleCard title={T.title}>
+            <GuetzliSvg size={56} />
+            <GuetzliSvg size={56} />
+            <GuetzliSvg size={56} />
+          </TitleCard>
+        )}
+
+        {(step === "decide" || step === "why") && (
+          <>
+            <RestPlates key={s.visit} extraOnPapa={step === "decide"} count={count} onCount={countPlate} />
+            {solved && (
+              <div className="sh-eqs">
+                <MathCard delay={0.2}>
+                  13 : 4 = 3 {k.t(T.rest)} 1
+                </MathCard>
+                <MathCard delay={0.5}>4 × 3 + 1 = 13</MathCard>
+              </div>
+            )}
+          </>
+        )}
+
+        {step === "idea" && (
+          <div className="sh-col">
+            <IdeaRows count={count} />
+            <div className="sh-eqs">
+              <MathCard delay={0.3}>3 × 4 = 12</MathCard>
+              <MathCard delay={0.6}>12 : 3 = 4</MathCard>
+              <MathCard delay={0.9}>12 : 4 = 3</MathCard>
+            </div>
+          </div>
+        )}
+      </Scene>
+      <Actions>
+        {step === "intro" && (
+          <BigButton
+            onClick={() => {
+              sfx.meow();
+              s.go("deal");
+            }}
+          >
+            {k.t(KIT.start)} ▶
+          </BigButton>
+        )}
+        {step === "decide" && !fixed && (
+          <>
+            <BigButton tone="plain" onClick={() => decide(true)}>
+              <Txt line={T.fairBtn} />
+            </BigButton>
+            <BigButton tone="plain" onClick={() => decide(false)}>
+              <Txt line={T.unfairBtn} />
+            </BigButton>
+            {/* spoken in sayDecide after the question; a click says it again */}
+            <Hint line={T.countHint} silent />
+          </>
+        )}
+        {step === "why" && !solved && (
+          <WhyChooser
+            key={s.visit}
+            reasons={[
+              { id: "a", text: T.whyA },
+              { id: "b", text: T.whyB },
+              { id: "c", text: T.whyC },
+            ]}
+            onPick={why}
+          />
+        )}
+        {step === "idea" && (
+          <BigButton tone="sun" onClick={showRows}>
+            <Txt line={T.showBtn} />
+          </BigButton>
+        )}
+        {step === "idea" && ideaReady && (
+          <>
+            {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
+            <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+          </>
+        )}
+      </Actions>
+      <Look />
+    </>
+  );
+}

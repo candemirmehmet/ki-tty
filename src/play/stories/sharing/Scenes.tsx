@@ -1,0 +1,256 @@
+// The hands-on parts of the main scene: dealing 12 Guetzli onto 3 plates, packing them in bags of 4,
+// the 13 Guetzli on 4 plates (KI-tty's claim) and the 3 rows of 4 for the idea.
+import { motion } from "motion/react";
+import { useState } from "react";
+import { Actions, BigButton, CountBadge, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import type { Counting } from "../../kit/index.ts";
+import { BagSvg, GuetzliSvg, Look, OwnerPic, SPRING, ownerName } from "./art.tsx";
+import type { Owner } from "./art.tsx";
+import { T } from "./text.ts";
+
+const DEAL_WHO: readonly Owner[] = ["papa", "mama", "you"];
+const COOKIES = Array.from({ length: 12 }, (_, i) => `g${i}`);
+const BAG_COOKIES = Array.from({ length: 12 }, (_, i) => `b${i}`);
+
+/** 12 Guetzli dealt like cards: a plate takes its next one only when every plate has as many. */
+export function DealScene({ onDone }: { onDone: () => void }) {
+  const k = useKitty();
+  const [on, setOn] = useState<Readonly<Record<string, number>>>({});
+  const counts = DEAL_WHO.map((_, i) => Object.values(on).filter((p) => p === i).length);
+
+  const place = (piece: string, spot: string): boolean => {
+    const p = Number(spot.slice(1));
+    const mine = counts[p];
+    if (mine === undefined || on[piece] !== undefined) return false;
+    if (mine > Math.min(...counts)) {
+      k.say(T.dealRule, { mood: "thinking" });
+      return false;
+    }
+    const next = { ...on, [piece]: p };
+    setOn(next);
+    const total = Object.keys(next).length;
+    if (total === COOKIES.length) {
+      sfx.group();
+      k.react("cheer");
+      k.say(T.num(total), { mood: "proud", then: onDone });
+    } else if (total % DEAL_WHO.length === 0) {
+      sfx.group();
+      k.react("hop");
+      k.say(T.num(total), { then: () => k.say(T.roundDone, { mood: "happy" }) });
+    } else k.say(T.num(total));
+    return true;
+  };
+
+  return (
+    <>
+      <Scene>
+        <PickPlace onPlace={place}>
+          <div className="sh-row2">
+            <div className="sh-tray">
+              {COOKIES.filter((c) => on[c] === undefined).map((c, i) => (
+                <Piece key={c} id={c} label={T.guetzli} layoutId={k.calm ? undefined : c} wiggle={i === 0} className="sh-cookie">
+                  <GuetzliSvg size={40} />
+                </Piece>
+              ))}
+            </div>
+            <div className="sh-plates">
+              {DEAL_WHO.map((o, i) => (
+                <div key={o} className="sh-seat">
+                  <span className="sh-who">
+                    <OwnerPic o={o} size={40} />
+                    <Txt line={ownerName(o)} />
+                  </span>
+                  <Spot id={`d${i}`} label={T.plateOf(ownerName(o))} className="sh-plate">
+                    {COOKIES.filter((c) => on[c] === i).map((c) => (
+                      <motion.span key={c} className="sh-c" layoutId={k.calm ? undefined : c} transition={SPRING}>
+                        <GuetzliSvg size={28} />
+                      </motion.span>
+                    ))}
+                  </Spot>
+                </div>
+              ))}
+            </div>
+          </div>
+        </PickPlace>
+      </Scene>
+      <Actions>
+        <Hint line={T.doDeal} />
+      </Actions>
+      <Look />
+    </>
+  );
+}
+
+/** The same 12 Guetzli into bags of 4. She guesses the number of bags first, then packs to see. */
+export function BagScene({ onDone }: { onDone: () => void }) {
+  const k = useKitty();
+  const [guess, setGuess] = useState<number | null>(null);
+  const [packed, setPacked] = useState<readonly string[]>([]);
+  const n = packed.length;
+  const full = Math.floor(n / 4);
+
+  const pick = (g: number) => {
+    sfx.pop();
+    setGuess(g);
+    k.say(T.packCheck, { mood: "happy", then: () => k.say(T.doPack) });
+  };
+
+  const place = (piece: string, spot: string): boolean => {
+    if (spot !== "bag" || guess === null || packed.includes(piece)) return false;
+    const next = [...packed, piece];
+    setPacked(next);
+    const inBag = next.length % 4 || 4;
+    if (next.length === BAG_COOKIES.length) {
+      sfx.group();
+      sfx.done();
+      k.react("cheer");
+      k.say(T.num(inBag), {
+        then: () => k.say(T.bagsDone(guess === 3), { mood: "proud", then: () => k.say(T.bothWays, { mood: "happy", then: onDone }) }),
+      });
+    } else if (inBag === 4) {
+      sfx.group();
+      k.react("hop");
+      k.say(T.num(inBag), { then: () => k.say(T.bagFull, { mood: "happy" }) });
+    } else k.say(T.num(inBag));
+    return true;
+  };
+
+  return (
+    <>
+      <Scene>
+        <PickPlace onPlace={place}>
+          <div className="sh-row2">
+            <div className="sh-tray">
+              {BAG_COOKIES.filter((c) => !packed.includes(c)).map((c, i) => (
+                <Piece key={c} id={c} label={T.guetzli} disabled={guess === null} wiggle={guess !== null && i === 0} className="sh-cookie">
+                  <GuetzliSvg size={40} />
+                </Piece>
+              ))}
+            </div>
+            <div className="sh-bags">
+              {Array.from({ length: full }, (_, b) => (
+                <motion.span
+                  key={b}
+                  className="sh-bag"
+                  role="img"
+                  aria-label={k.t(T.bagsN(b + 1))}
+                  initial={k.calm ? { opacity: 0 } : { scale: 0.8 }}
+                  animate={k.calm ? { opacity: 1 } : { scale: 1 }}
+                >
+                  <BagSvg size={84} closed />
+                  <span className="sh-total" data-on="true" style={{ position: "absolute", bottom: 20 }}>
+                    4
+                  </span>
+                </motion.span>
+              ))}
+              {guess !== null && n < BAG_COOKIES.length && (
+                <Spot id="bag" label={T.openBag} className="sh-bag">
+                  <BagSvg size={84} />
+                  <span className="sh-bag-in">
+                    {packed.slice(full * 4).map((c) => (
+                      <span key={c} className="sh-c">
+                        <GuetzliSvg size={24} />
+                      </span>
+                    ))}
+                  </span>
+                </Spot>
+              )}
+            </div>
+          </div>
+        </PickPlace>
+      </Scene>
+      <Actions>
+        {guess === null ? (
+          <div className="sh-guess">
+            {[2, 3, 4].map((g) => (
+              <BigButton key={g} tone="plain" onClick={() => pick(g)}>
+                <Txt line={T.bagsN(g)} />
+              </BigButton>
+            ))}
+          </div>
+        ) : (
+          <Hint line={T.doPack} silent />
+        )}
+      </Actions>
+      <Look />
+    </>
+  );
+}
+
+export const REST_WHO: readonly Owner[] = ["papa", "mama", "dede", "you"];
+
+/**
+ * 13 Guetzli on 4 plates: 3 each, and the one left over either on Papa's plate (KI-tty's idea) or in
+ * the rest box. A click on a plate counts it. Count keys: `p0..p3` per plate, `tot` running totals, `rest`.
+ */
+export function RestPlates({ extraOnPapa, count, onCount }: { extraOnPapa: boolean; count: Counting; onCount?: (i: number, n: number) => void }) {
+  const k = useKitty();
+  return (
+    <div className="sh-row2">
+      <div className="sh-plates">
+        {REST_WHO.map((o, i) => {
+          const n = 3 + (extraOnPapa && i === 0 ? 1 : 0);
+          const shown = count.shown(`p${i}`);
+          return (
+            <div key={o} className="sh-seat">
+              <span className="sh-who">
+                <OwnerPic o={o} size={38} />
+                <Txt line={ownerName(o)} />
+              </span>
+              <button
+                type="button"
+                className="sh-plate"
+                data-extra={extraOnPapa && i === 0}
+                aria-label={k.t(T.plateCount(ownerName(o), n))}
+                disabled={!onCount}
+                onClick={() => onCount?.(i, n)}
+              >
+                {Array.from({ length: n }, (_, j) => (
+                  <span key={j} className="sh-c" data-extra={j === 3}>
+                    <GuetzliSvg size={28} />
+                    {shown > j && <CountBadge n={j + 1} />}
+                  </span>
+                ))}
+              </button>
+              <span className="sh-total" data-on={count.shown("tot") > i}>
+                {(i + 1) * 3}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="sh-restbox" role="img" aria-label={k.t(T.restBox)}>
+        {!extraOnPapa && (
+          <motion.span className="sh-c" layoutId={k.calm ? undefined : "extra"} transition={SPRING}>
+            <GuetzliSvg size={34} />
+            {count.shown("rest") > 0 && <CountBadge n={13} />}
+          </motion.span>
+        )}
+        <Txt line={T.rest} />
+      </div>
+    </div>
+  );
+}
+
+/** The 12 Guetzli from the deal, plate under plate: 3 rows of 4 with running totals (count key `rows`). */
+export function IdeaRows({ count }: { count: Counting }) {
+  const k = useKitty();
+  return (
+    <div className="sh-rows" role="img" aria-label={k.t(T.rowsPic)}>
+      {DEAL_WHO.map((o, r) => (
+        <div key={o} className="sh-rowline">
+          <span className="sh-who">
+            <OwnerPic o={o} size={34} />
+            <Txt line={ownerName(o)} />
+          </span>
+          {Array.from({ length: 4 }, (_, c) => (
+            <GuetzliSvg key={c} size={40} />
+          ))}
+          <span className="sh-total" data-on={count.shown("rows") > r}>
+            {(r + 1) * 4}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}

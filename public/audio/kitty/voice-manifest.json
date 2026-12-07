@@ -1,11 +1,4461 @@
 {
   "mascot": "KI-tty",
-  "generatedAt": null,
+  "generatedAt": "2026-12-07T11:01:08.425Z",
   "format": "mp3",
   "bitrateKbps": 64,
   "languages": [
     "de",
     "tr"
   ],
-  "cues": {}
+  "cues": {
+    "kit.greeting": {
+      "cueId": "kit.greeting",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "de": {
+          "file": "de/kit.greeting.mp3",
+          "durationSec": 4.47,
+          "bytes": 36288,
+          "voice": "Puck",
+          "text": "Miau! Schön, dass du da bist."
+        },
+        "tr": {
+          "file": "tr/kit.greeting.mp3",
+          "durationSec": 2.53,
+          "bytes": 20736,
+          "voice": "Puck",
+          "text": "Miyav! İyi ki geldin."
+        }
+      }
+    },
+    "kit.home_ask": {
+      "cueId": "kit.home_ask",
+      "category": "kit",
+      "emotion": "curious",
+      "tracks": {
+        "de": {
+          "file": "de/kit.home_ask.mp3",
+          "durationSec": 6.45,
+          "bytes": 52032,
+          "voice": "Puck",
+          "text": "Was wollen wir heute herausfinden? Such dir eine Geschichte aus."
+        },
+        "tr": {
+          "file": "tr/kit.home_ask.mp3",
+          "durationSec": 3.5,
+          "bytes": 28416,
+          "voice": "Puck",
+          "text": "Bugün neyi keşfedelim? Bir hikâye seç."
+        }
+      }
+    },
+    "kit.home": {
+      "cueId": "kit.home",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "tr": {
+          "file": "tr/kit.home.mp3",
+          "durationSec": 1.18,
+          "bytes": 9984,
+          "voice": "Puck",
+          "text": "Eve dön"
+        }
+      }
+    },
+    "kit.start": {
+      "cueId": "kit.start",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.next": {
+      "cueId": "kit.next",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.back": {
+      "cueId": "kit.back",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "de": {
+          "file": "de/kit.back.mp3",
+          "durationSec": 0.7,
+          "bytes": 6144,
+          "voice": "Puck",
+          "text": "Zurück"
+        }
+      }
+    },
+    "kit.steps": {
+      "cueId": "kit.steps",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.replay": {
+      "cueId": "kit.replay",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "tr": {
+          "file": "tr/kit.replay.mp3",
+          "durationSec": 1.39,
+          "bytes": 11520,
+          "voice": "Puck",
+          "text": "Tekrar dinle"
+        }
+      }
+    },
+    "kit.same": {
+      "cueId": "kit.same",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "de": {
+          "file": "de/kit.same.mp3",
+          "durationSec": 1.71,
+          "bytes": 14208,
+          "voice": "Puck",
+          "text": "gleich"
+        }
+      }
+    },
+    "kit.different": {
+      "cueId": "kit.different",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "de": {
+          "file": "de/kit.different.mp3",
+          "durationSec": 1.47,
+          "bytes": 12288,
+          "voice": "Puck",
+          "text": "anders"
+        }
+      }
+    },
+    "kit.why_prompt": {
+      "cueId": "kit.why_prompt",
+      "category": "kit",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "kit.again": {
+      "cueId": "kit.again",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.steeper": {
+      "cueId": "kit.steeper",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.papa": {
+      "cueId": "kit.papa",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.mama": {
+      "cueId": "kit.mama",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.dede": {
+      "cueId": "kit.dede",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.babaanne": {
+      "cueId": "kit.babaanne",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.sneeze": {
+      "cueId": "kit.sneeze",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "tr": {
+          "file": "tr/kit.sneeze.mp3",
+          "durationSec": 1.01,
+          "bytes": 8640,
+          "voice": "Puck",
+          "text": "Hapşu!"
+        }
+      }
+    },
+    "kit.wake": {
+      "cueId": "kit.wake",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.zzz": {
+      "cueId": "kit.zzz",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.sound": {
+      "cueId": "kit.sound",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.calm": {
+      "cueId": "kit.calm",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.calm_locked": {
+      "cueId": "kit.calm_locked",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {
+        "tr": {
+          "file": "tr/kit.calm_locked.mp3",
+          "durationSec": 4.91,
+          "bytes": 39744,
+          "voice": "Puck",
+          "text": "Cihazın az hareket istiyor. Bu yüzden sakin kalıyor."
+        }
+      }
+    },
+    "kit.settings": {
+      "cueId": "kit.settings",
+      "category": "kit",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "kit.which_cat": {
+      "cueId": "kit.which_cat",
+      "category": "kit",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "kit.voice_missing": {
+      "cueId": "kit.voice_missing",
+      "category": "kit",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples.title": {
+      "cueId": "apples.title",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {
+        "tr": {
+          "file": "tr/apples.title.mp3",
+          "durationSec": 1.72,
+          "bytes": 14208,
+          "voice": "Puck",
+          "text": "Sıra önemli mi?"
+        }
+      }
+    },
+    "apples.intro": {
+      "cueId": "apples.intro",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.scene1": {
+      "cueId": "apples.scene1",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.scene2": {
+      "cueId": "apples.scene2",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.do_it": {
+      "cueId": "apples.do_it",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.question": {
+      "cueId": "apples.question",
+      "category": "apples",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "apples.why_a": {
+      "cueId": "apples.why_a",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {
+        "tr": {
+          "file": "tr/apples.why_a.mp3",
+          "durationSec": 3.64,
+          "bytes": 29568,
+          "voice": "Zephyr",
+          "text": "Elmalar aynı. Sadece sıra farklı."
+        }
+      }
+    },
+    "apples.why_b": {
+      "cueId": "apples.why_b",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.why_c": {
+      "cueId": "apples.why_c",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.right": {
+      "cueId": "apples.right",
+      "category": "apples",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples.gentle_same": {
+      "cueId": "apples.gentle_same",
+      "category": "apples",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples.gentle_why_c": {
+      "cueId": "apples.gentle_why_c",
+      "category": "apples",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples.gentle_why_b": {
+      "cueId": "apples.gentle_why_b",
+      "category": "apples",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples.papa_first": {
+      "cueId": "apples.papa_first",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.mama_first": {
+      "cueId": "apples.mama_first",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.wait_papa": {
+      "cueId": "apples.wait_papa",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.wait_mama": {
+      "cueId": "apples.wait_mama",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.count_hint": {
+      "cueId": "apples.count_hint",
+      "category": "apples",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples.idea": {
+      "cueId": "apples.idea",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.useful": {
+      "cueId": "apples.useful",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.apple": {
+      "cueId": "apples.apple",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.empty_basket": {
+      "cueId": "apples.empty_basket",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.p_do": {
+      "cueId": "apples.p_do",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.p_question": {
+      "cueId": "apples.p_question",
+      "category": "apples",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "apples.p_doubt": {
+      "cueId": "apples.p_doubt",
+      "category": "apples",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "apples.p_doubt_fixed": {
+      "cueId": "apples.p_doubt_fixed",
+      "category": "apples",
+      "emotion": "surprised",
+      "tracks": {}
+    },
+    "apples.next_example": {
+      "cueId": "apples.next_example",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.to_examples": {
+      "cueId": "apples.to_examples",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.to_practice": {
+      "cueId": "apples.to_practice",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.back_to_idea": {
+      "cueId": "apples.back_to_idea",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.prev_example": {
+      "cueId": "apples.prev_example",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.dede_first": {
+      "cueId": "apples.dede_first",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.babaanne_first": {
+      "cueId": "apples.babaanne_first",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.turn.papa": {
+      "cueId": "apples.turn.papa",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.turn.mama": {
+      "cueId": "apples.turn.mama",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.turn.dede": {
+      "cueId": "apples.turn.dede",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.turn.babaanne": {
+      "cueId": "apples.turn.babaanne",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.ex_question": {
+      "cueId": "apples.ex_question",
+      "category": "apples",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "apples.ex_gentle": {
+      "cueId": "apples.ex_gentle",
+      "category": "apples",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples.same_idea": {
+      "cueId": "apples.same_idea",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.n_scene1": {
+      "cueId": "apples.n_scene1",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.n_scene2": {
+      "cueId": "apples.n_scene2",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.n_do": {
+      "cueId": "apples.n_do",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.n_right": {
+      "cueId": "apples.n_right",
+      "category": "apples",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples.nut": {
+      "cueId": "apples.nut",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.s_scene1": {
+      "cueId": "apples.s_scene1",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.s_scene2": {
+      "cueId": "apples.s_scene2",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.s_do": {
+      "cueId": "apples.s_do",
+      "category": "apples",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples.s_right": {
+      "cueId": "apples.s_right",
+      "category": "apples",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples_away.title": {
+      "cueId": "apples_away.title",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.intro": {
+      "cueId": "apples_away.intro",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.scene_a": {
+      "cueId": "apples_away.scene_a",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.do_a": {
+      "cueId": "apples_away.do_a",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.left_a": {
+      "cueId": "apples_away.left_a",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.enough": {
+      "cueId": "apples_away.enough",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.scene_b": {
+      "cueId": "apples_away.scene_b",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.do_b": {
+      "cueId": "apples_away.do_b",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.empty_b": {
+      "cueId": "apples_away.empty_b",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.do_ghost": {
+      "cueId": "apples_away.do_ghost",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.hole_one": {
+      "cueId": "apples_away.hole_one",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.hole_two": {
+      "cueId": "apples_away.hole_two",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.empty_done": {
+      "cueId": "apples_away.empty_done",
+      "category": "apples_away",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples_away.claim": {
+      "cueId": "apples_away.claim",
+      "category": "apples_away",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "apples_away.question": {
+      "cueId": "apples_away.question",
+      "category": "apples_away",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "apples_away.count_hint": {
+      "cueId": "apples_away.count_hint",
+      "category": "apples_away",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples_away.gentle_same": {
+      "cueId": "apples_away.gentle_same",
+      "category": "apples_away",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples_away.why_a": {
+      "cueId": "apples_away.why_a",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.why_b": {
+      "cueId": "apples_away.why_b",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.why_c": {
+      "cueId": "apples_away.why_c",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.gentle_b": {
+      "cueId": "apples_away.gentle_b",
+      "category": "apples_away",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples_away.gentle_c": {
+      "cueId": "apples_away.gentle_c",
+      "category": "apples_away",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples_away.right": {
+      "cueId": "apples_away.right",
+      "category": "apples_away",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples_away.idea": {
+      "cueId": "apples_away.idea",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.useful": {
+      "cueId": "apples_away.useful",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.apple": {
+      "cueId": "apples_away.apple",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.your_basket": {
+      "cueId": "apples_away.your_basket",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.dede_basket": {
+      "cueId": "apples_away.dede_basket",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ghost": {
+      "cueId": "apples_away.ghost",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.missing": {
+      "cueId": "apples_away.missing",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.thermo": {
+      "cueId": "apples_away.thermo",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.count_apples": {
+      "cueId": "apples_away.count_apples",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.count_holes": {
+      "cueId": "apples_away.count_holes",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.p_do": {
+      "cueId": "apples_away.p_do",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.p_empty": {
+      "cueId": "apples_away.p_empty",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.p_question": {
+      "cueId": "apples_away.p_question",
+      "category": "apples_away",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "apples_away.p_opt_zero": {
+      "cueId": "apples_away.p_opt_zero",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.p_doubt_fixed": {
+      "cueId": "apples_away.p_doubt_fixed",
+      "category": "apples_away",
+      "emotion": "surprised",
+      "tracks": {}
+    },
+    "apples_away.p_gentle_zero": {
+      "cueId": "apples_away.p_gentle_zero",
+      "category": "apples_away",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples_away.p_gentle_same": {
+      "cueId": "apples_away.p_gentle_same",
+      "category": "apples_away",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples_away.same_idea": {
+      "cueId": "apples_away.same_idea",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.more_example": {
+      "cueId": "apples_away.more_example",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.see_examples": {
+      "cueId": "apples_away.see_examples",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.to_practice": {
+      "cueId": "apples_away.to_practice",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.intro": {
+      "cueId": "apples_away.ex_ten.intro",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.do": {
+      "cueId": "apples_away.ex_ten.do",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.left": {
+      "cueId": "apples_away.ex_ten.left",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.swap": {
+      "cueId": "apples_away.ex_ten.swap",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.do_b": {
+      "cueId": "apples_away.ex_ten.do_b",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.empty": {
+      "cueId": "apples_away.ex_ten.empty",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.do_ghost": {
+      "cueId": "apples_away.ex_ten.do_ghost",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.done": {
+      "cueId": "apples_away.ex_ten.done",
+      "category": "apples_away",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.spot": {
+      "cueId": "apples_away.ex_ten.spot",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.yours": {
+      "cueId": "apples_away.ex_ten.yours",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.item": {
+      "cueId": "apples_away.ex_ten.item",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.ghost": {
+      "cueId": "apples_away.ex_ten.ghost",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_ten.thermo": {
+      "cueId": "apples_away.ex_ten.thermo",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.intro": {
+      "cueId": "apples_away.ex_guetzli.intro",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.do": {
+      "cueId": "apples_away.ex_guetzli.do",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.left": {
+      "cueId": "apples_away.ex_guetzli.left",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.swap": {
+      "cueId": "apples_away.ex_guetzli.swap",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.do_b": {
+      "cueId": "apples_away.ex_guetzli.do_b",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.empty": {
+      "cueId": "apples_away.ex_guetzli.empty",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.do_ghost": {
+      "cueId": "apples_away.ex_guetzli.do_ghost",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.done": {
+      "cueId": "apples_away.ex_guetzli.done",
+      "category": "apples_away",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.spot": {
+      "cueId": "apples_away.ex_guetzli.spot",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.yours": {
+      "cueId": "apples_away.ex_guetzli.yours",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.item": {
+      "cueId": "apples_away.ex_guetzli.item",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.ghost": {
+      "cueId": "apples_away.ex_guetzli.ghost",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.ex_guetzli.thermo": {
+      "cueId": "apples_away.ex_guetzli.thermo",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.b_opened": {
+      "cueId": "apples_away.b_opened",
+      "category": "apples_away",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "apples_away.b_not_needed": {
+      "cueId": "apples_away.b_not_needed",
+      "category": "apples_away",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "apples_away.b_only_bags": {
+      "cueId": "apples_away.b_only_bags",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.b_too_many_bags": {
+      "cueId": "apples_away.b_too_many_bags",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.b_enough_singles": {
+      "cueId": "apples_away.b_enough_singles",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.b_do_all": {
+      "cueId": "apples_away.b_do_all",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.b_question": {
+      "cueId": "apples_away.b_question",
+      "category": "apples_away",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "apples_away.crate": {
+      "cueId": "apples_away.crate",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.bag": {
+      "cueId": "apples_away.bag",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.board": {
+      "cueId": "apples_away.board",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "apples_away.board_text": {
+      "cueId": "apples_away.board_text",
+      "category": "apples_away",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.title": {
+      "cueId": "fish.title",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.scene": {
+      "cueId": "fish.scene",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.scene1": {
+      "cueId": "fish.scene1",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.scene2": {
+      "cueId": "fish.scene2",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.do_it": {
+      "cueId": "fish.do_it",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.left4": {
+      "cueId": "fish.left4",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.empty": {
+      "cueId": "fish.empty",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.question": {
+      "cueId": "fish.question",
+      "category": "fish",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "fish.why_a": {
+      "cueId": "fish.why_a",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.why_b": {
+      "cueId": "fish.why_b",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.why_c": {
+      "cueId": "fish.why_c",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.right": {
+      "cueId": "fish.right",
+      "category": "fish",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "fish.gentle_same": {
+      "cueId": "fish.gentle_same",
+      "category": "fish",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "fish.gentle_why_c": {
+      "cueId": "fish.gentle_why_c",
+      "category": "fish",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "fish.gentle_why_b": {
+      "cueId": "fish.gentle_why_b",
+      "category": "fish",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "fish.idea": {
+      "cueId": "fish.idea",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.useful": {
+      "cueId": "fish.useful",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.fish": {
+      "cueId": "fish.fish",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.guess_left": {
+      "cueId": "fish.guess_left",
+      "category": "fish",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "fish.guess_exact": {
+      "cueId": "fish.guess_exact",
+      "category": "fish",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "fish.guess_short": {
+      "cueId": "fish.guess_short",
+      "category": "fish",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "fish.p_feed": {
+      "cueId": "fish.p_feed",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.p_yes": {
+      "cueId": "fish.p_yes",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.more": {
+      "cueId": "fish.more",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.to_practice": {
+      "cueId": "fish.to_practice",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.same_idea": {
+      "cueId": "fish.same_idea",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.stairs_a": {
+      "cueId": "fish.stairs_a",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.stairs_do": {
+      "cueId": "fish.stairs_do",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.stairs_left": {
+      "cueId": "fish.stairs_left",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.stairs_b": {
+      "cueId": "fish.stairs_b",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.stairs_end": {
+      "cueId": "fish.stairs_end",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.token": {
+      "cueId": "fish.token",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.money_a": {
+      "cueId": "fish.money_a",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.money_do": {
+      "cueId": "fish.money_do",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.money_left": {
+      "cueId": "fish.money_left",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.money_b": {
+      "cueId": "fish.money_b",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.money_end": {
+      "cueId": "fish.money_end",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.coin": {
+      "cueId": "fish.coin",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.till": {
+      "cueId": "fish.till",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.big_do": {
+      "cueId": "fish.big_do",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.big_need": {
+      "cueId": "fish.big_need",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.open_ten": {
+      "cueId": "fish.open_ten",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.open_hundred": {
+      "cueId": "fish.open_hundred",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.opened10": {
+      "cueId": "fish.opened10",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.opened100": {
+      "cueId": "fish.opened100",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.crate": {
+      "cueId": "fish.crate",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.bundle": {
+      "cueId": "fish.bundle",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.open_crate": {
+      "cueId": "fish.open_crate",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "fish.open_bundle": {
+      "cueId": "fish.open_bundle",
+      "category": "fish",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.title": {
+      "cueId": "garden.title",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.intro": {
+      "cueId": "garden.intro",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.scene": {
+      "cueId": "garden.scene",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.do_count": {
+      "cueId": "garden.do_count",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.count_btn": {
+      "cueId": "garden.count_btn",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.count_join": {
+      "cueId": "garden.count_join",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.dizzy": {
+      "cueId": "garden.dizzy",
+      "category": "garden",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "garden.string_idea": {
+      "cueId": "garden.string_idea",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.do_cut_row": {
+      "cueId": "garden.do_cut_row",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.do_cut_col": {
+      "cueId": "garden.do_cut_col",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.cut1_done": {
+      "cueId": "garden.cut1_done",
+      "category": "garden",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "garden.strip_hard": {
+      "cueId": "garden.strip_hard",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.cut2_done": {
+      "cueId": "garden.cut2_done",
+      "category": "garden",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "garden.strip_sum": {
+      "cueId": "garden.strip_sum",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.gentle_total": {
+      "cueId": "garden.gentle_total",
+      "category": "garden",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "garden.claim": {
+      "cueId": "garden.claim",
+      "category": "garden",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "garden.question": {
+      "cueId": "garden.question",
+      "category": "garden",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "garden.fixed_me": {
+      "cueId": "garden.fixed_me",
+      "category": "garden",
+      "emotion": "surprised",
+      "tracks": {}
+    },
+    "garden.why_a": {
+      "cueId": "garden.why_a",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.why_b": {
+      "cueId": "garden.why_b",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.why_c": {
+      "cueId": "garden.why_c",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.gentle_b": {
+      "cueId": "garden.gentle_b",
+      "category": "garden",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "garden.gentle_c": {
+      "cueId": "garden.gentle_c",
+      "category": "garden",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "garden.right": {
+      "cueId": "garden.right",
+      "category": "garden",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "garden.idea": {
+      "cueId": "garden.idea",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.useful": {
+      "cueId": "garden.useful",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.seedling": {
+      "cueId": "garden.seedling",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.knob": {
+      "cueId": "garden.knob",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.p_big_first": {
+      "cueId": "garden.p_big_first",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.p_cut_col_now": {
+      "cueId": "garden.p_cut_col_now",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.p_cut_col_strip": {
+      "cueId": "garden.p_cut_col_strip",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.p_pieces": {
+      "cueId": "garden.p_pieces",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.more_btn": {
+      "cueId": "garden.more_btn",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.practice_btn": {
+      "cueId": "garden.practice_btn",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.back_idea": {
+      "cueId": "garden.back_idea",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.back_example": {
+      "cueId": "garden.back_example",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.back_practice": {
+      "cueId": "garden.back_practice",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_cut": {
+      "cueId": "garden.ex_cut",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_tiles.name": {
+      "cueId": "garden.ex_tiles.name",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_tiles.intro": {
+      "cueId": "garden.ex_tiles.intro",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_tiles.hint": {
+      "cueId": "garden.ex_tiles.hint",
+      "category": "garden",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "garden.ex_tiles.cut_hint": {
+      "cueId": "garden.ex_tiles.cut_hint",
+      "category": "garden",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "garden.ex_tiles.thing": {
+      "cueId": "garden.ex_tiles.thing",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_tiles.label": {
+      "cueId": "garden.ex_tiles.label",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_tiles.done": {
+      "cueId": "garden.ex_tiles.done",
+      "category": "garden",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "garden.ex_stickers.name": {
+      "cueId": "garden.ex_stickers.name",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_stickers.intro": {
+      "cueId": "garden.ex_stickers.intro",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_stickers.hint": {
+      "cueId": "garden.ex_stickers.hint",
+      "category": "garden",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "garden.ex_stickers.cut_hint": {
+      "cueId": "garden.ex_stickers.cut_hint",
+      "category": "garden",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "garden.ex_stickers.thing": {
+      "cueId": "garden.ex_stickers.thing",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_stickers.label": {
+      "cueId": "garden.ex_stickers.label",
+      "category": "garden",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "garden.ex_stickers.done": {
+      "cueId": "garden.ex_stickers.done",
+      "category": "garden",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "halves.title": {
+      "cueId": "halves.title",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.intro": {
+      "cueId": "halves.intro",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.slow_start": {
+      "cueId": "halves.slow_start",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.slow_hint": {
+      "cueId": "halves.slow_hint",
+      "category": "halves",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "halves.empty1": {
+      "cueId": "halves.empty1",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.empty2": {
+      "cueId": "halves.empty2",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.giggle": {
+      "cueId": "halves.giggle",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.slow_long": {
+      "cueId": "halves.slow_long",
+      "category": "halves",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "halves.clever_btn": {
+      "cueId": "halves.clever_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.fence_intro": {
+      "cueId": "halves.fence_intro",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.do_fence": {
+      "cueId": "halves.do_fence",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.fence": {
+      "cueId": "halves.fence",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.opa_key": {
+      "cueId": "halves.opa_key",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.ask_btn": {
+      "cueId": "halves.ask_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.left": {
+      "cueId": "halves.left",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.right": {
+      "cueId": "halves.right",
+      "category": "halves",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "halves.one_left": {
+      "cueId": "halves.one_left",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.open_btn": {
+      "cueId": "halves.open_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.strip_label": {
+      "cueId": "halves.strip_label",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.claim": {
+      "cueId": "halves.claim",
+      "category": "halves",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "halves.claim_ask": {
+      "cueId": "halves.claim_ask",
+      "category": "halves",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "halves.claim_card": {
+      "cueId": "halves.claim_card",
+      "category": "halves",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "halves.yes_btn": {
+      "cueId": "halves.yes_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.no_btn": {
+      "cueId": "halves.no_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.gentle_yes": {
+      "cueId": "halves.gentle_yes",
+      "category": "halves",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "halves.fixed_me": {
+      "cueId": "halves.fixed_me",
+      "category": "halves",
+      "emotion": "surprised",
+      "tracks": {}
+    },
+    "halves.replay_done": {
+      "cueId": "halves.replay_done",
+      "category": "halves",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "halves.n16": {
+      "cueId": "halves.n16",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.n32": {
+      "cueId": "halves.n32",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.why_a": {
+      "cueId": "halves.why_a",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.why_b": {
+      "cueId": "halves.why_b",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.why_c": {
+      "cueId": "halves.why_c",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.gentle_b": {
+      "cueId": "halves.gentle_b",
+      "category": "halves",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "halves.gentle_c": {
+      "cueId": "halves.gentle_c",
+      "category": "halves",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "halves.why_right": {
+      "cueId": "halves.why_right",
+      "category": "halves",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "halves.idea": {
+      "cueId": "halves.idea",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.idea_short": {
+      "cueId": "halves.idea_short",
+      "category": "halves",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "halves.useful": {
+      "cueId": "halves.useful",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.million": {
+      "cueId": "halves.million",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.use_dict": {
+      "cueId": "halves.use_dict",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.use_page": {
+      "cueId": "halves.use_page",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.use_guess": {
+      "cueId": "halves.use_guess",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.use_computer": {
+      "cueId": "halves.use_computer",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.steps20": {
+      "cueId": "halves.steps20",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.more_btn": {
+      "cueId": "halves.more_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.more_or_practice": {
+      "cueId": "halves.more_or_practice",
+      "category": "halves",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "halves.b_intro": {
+      "cueId": "halves.b_intro",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.b_goal": {
+      "cueId": "halves.b_goal",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.b_open_btn": {
+      "cueId": "halves.b_open_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.b_front": {
+      "cueId": "halves.b_front",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.b_back": {
+      "cueId": "halves.b_back",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.x_intro": {
+      "cueId": "halves.x_intro",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.x_pick": {
+      "cueId": "halves.x_pick",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.x_guess_btn": {
+      "cueId": "halves.x_guess_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.x_your": {
+      "cueId": "halves.x_your",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.x_minus": {
+      "cueId": "halves.x_minus",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.x_plus": {
+      "cueId": "halves.x_plus",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.g_ready_btn": {
+      "cueId": "halves.g_ready_btn",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.g_guess_card": {
+      "cueId": "halves.g_guess_card",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.g_bigger": {
+      "cueId": "halves.g_bigger",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.g_smaller": {
+      "cueId": "halves.g_smaller",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.g_hit": {
+      "cueId": "halves.g_hit",
+      "category": "halves",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "halves.g_empty": {
+      "cueId": "halves.g_empty",
+      "category": "halves",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "halves.g_restart": {
+      "cueId": "halves.g_restart",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.prev_example": {
+      "cueId": "halves.prev_example",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.back_to_game": {
+      "cueId": "halves.back_to_game",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.back_to_idea": {
+      "cueId": "halves.back_to_idea",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.back_to_practice": {
+      "cueId": "halves.back_to_practice",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.back_to_examples": {
+      "cueId": "halves.back_to_examples",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.to_practice": {
+      "cueId": "halves.to_practice",
+      "category": "halves",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "halves.more_or_next": {
+      "cueId": "halves.more_or_next",
+      "category": "halves",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "halves.go_on": {
+      "cueId": "halves.go_on",
+      "category": "halves",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "halves.lets_practice": {
+      "cueId": "halves.lets_practice",
+      "category": "halves",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "make_ten.title": {
+      "cueId": "make_ten.title",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.intro": {
+      "cueId": "make_ten.intro",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.scene": {
+      "cueId": "make_ten.scene",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.claim": {
+      "cueId": "make_ten.claim",
+      "category": "make_ten",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "make_ten.kitty9": {
+      "cueId": "make_ten.kitty9",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.kitty_hard": {
+      "cueId": "make_ten.kitty_hard",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.your_turn": {
+      "cueId": "make_ten.your_turn",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.own_ten": {
+      "cueId": "make_ten.own_ten",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.own_not_ten": {
+      "cueId": "make_ten.own_not_ten",
+      "category": "make_ten",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "make_ten.retry": {
+      "cueId": "make_ten.retry",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.retry_go": {
+      "cueId": "make_ten.retry_go",
+      "category": "make_ten",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "make_ten.easier_q": {
+      "cueId": "make_ten.easier_q",
+      "category": "make_ten",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "make_ten.kitty_way": {
+      "cueId": "make_ten.kitty_way",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.my_way": {
+      "cueId": "make_ten.my_way",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.easier_gentle": {
+      "cueId": "make_ten.easier_gentle",
+      "category": "make_ten",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "make_ten.claim_again": {
+      "cueId": "make_ten.claim_again",
+      "category": "make_ten",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "make_ten.allowed": {
+      "cueId": "make_ten.allowed",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.cheated": {
+      "cueId": "make_ten.cheated",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.cheat_gentle": {
+      "cueId": "make_ten.cheat_gentle",
+      "category": "make_ten",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "make_ten.why_a": {
+      "cueId": "make_ten.why_a",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.why_b": {
+      "cueId": "make_ten.why_b",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.why_c": {
+      "cueId": "make_ten.why_c",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.why_gentle_b": {
+      "cueId": "make_ten.why_gentle_b",
+      "category": "make_ten",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "make_ten.why_gentle_c": {
+      "cueId": "make_ten.why_gentle_c",
+      "category": "make_ten",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "make_ten.right": {
+      "cueId": "make_ten.right",
+      "category": "make_ten",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "make_ten.idea": {
+      "cueId": "make_ten.idea",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.useful": {
+      "cueId": "make_ten.useful",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.kitty_bowl": {
+      "cueId": "make_ten.kitty_bowl",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.my_bowl": {
+      "cueId": "make_ten.my_bowl",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.empty_bowl": {
+      "cueId": "make_ten.empty_bowl",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.do_main": {
+      "cueId": "make_ten.do_main",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.count_hint": {
+      "cueId": "make_ten.count_hint",
+      "category": "make_ten",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "make_ten.ex_more": {
+      "cueId": "make_ten.ex_more",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.ex_back": {
+      "cueId": "make_ten.ex_back",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.to_idea": {
+      "cueId": "make_ten.to_idea",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.ex_prev": {
+      "cueId": "make_ten.ex_prev",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.coins.scene": {
+      "cueId": "make_ten.coins.scene",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.coins.same": {
+      "cueId": "make_ten.coins.same",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.coins.do_it": {
+      "cueId": "make_ten.coins.do_it",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.coins.box": {
+      "cueId": "make_ten.coins.box",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.coins.empty": {
+      "cueId": "make_ten.coins.empty",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.coins.clear": {
+      "cueId": "make_ten.coins.clear",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.eggs.scene": {
+      "cueId": "make_ten.eggs.scene",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.eggs.same": {
+      "cueId": "make_ten.eggs.same",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.eggs.do_it": {
+      "cueId": "make_ten.eggs.do_it",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.eggs.box": {
+      "cueId": "make_ten.eggs.box",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.eggs.empty": {
+      "cueId": "make_ten.eggs.empty",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.eggs.clear": {
+      "cueId": "make_ten.eggs.clear",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.p_do": {
+      "cueId": "make_ten.p_do",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.p_do_steep": {
+      "cueId": "make_ten.p_do_steep",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.p_no_partner": {
+      "cueId": "make_ten.p_no_partner",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "make_ten.empty": {
+      "cueId": "make_ten.empty",
+      "category": "make_ten",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.title": {
+      "cueId": "neighbours.title",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.intro": {
+      "cueId": "neighbours.intro",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.scene": {
+      "cueId": "neighbours.scene",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.visit_hint": {
+      "cueId": "neighbours.visit_hint",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.house_info.0": {
+      "cueId": "neighbours.house_info.0",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.house_info.1": {
+      "cueId": "neighbours.house_info.1",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.house_info.2": {
+      "cueId": "neighbours.house_info.2",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.house_info.3": {
+      "cueId": "neighbours.house_info.3",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.rule": {
+      "cueId": "neighbours.rule",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.next": {
+      "cueId": "neighbours.next",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.add_done": {
+      "cueId": "neighbours.add_done",
+      "category": "neighbours",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "neighbours.sub1_done": {
+      "cueId": "neighbours.sub1_done",
+      "category": "neighbours",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "neighbours.claim": {
+      "cueId": "neighbours.claim",
+      "category": "neighbours",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "neighbours.claim_ask": {
+      "cueId": "neighbours.claim_ask",
+      "category": "neighbours",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "neighbours.yes": {
+      "cueId": "neighbours.yes",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.no": {
+      "cueId": "neighbours.no",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.gentle_yes": {
+      "cueId": "neighbours.gentle_yes",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.gentle_yes_after": {
+      "cueId": "neighbours.gentle_yes_after",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.caught": {
+      "cueId": "neighbours.caught",
+      "category": "neighbours",
+      "emotion": "surprised",
+      "tracks": {}
+    },
+    "neighbours.why_a": {
+      "cueId": "neighbours.why_a",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.why_b": {
+      "cueId": "neighbours.why_b",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.why_c": {
+      "cueId": "neighbours.why_c",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.gentle_b": {
+      "cueId": "neighbours.gentle_b",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.gentle_c": {
+      "cueId": "neighbours.gentle_c",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.right": {
+      "cueId": "neighbours.right",
+      "category": "neighbours",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "neighbours.idea": {
+      "cueId": "neighbours.idea",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.useful": {
+      "cueId": "neighbours.useful",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.menu": {
+      "cueId": "neighbours.menu",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.menu_title": {
+      "cueId": "neighbours.menu_title",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.easy": {
+      "cueId": "neighbours.easy",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.hard": {
+      "cueId": "neighbours.hard",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.back": {
+      "cueId": "neighbours.back",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.next_example": {
+      "cueId": "neighbours.next_example",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.to_practice": {
+      "cueId": "neighbours.to_practice",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.1234_213": {
+      "cueId": "neighbours.extra_intro.1234_213",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.123_14": {
+      "cueId": "neighbours.extra_intro.123_14",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.245_68": {
+      "cueId": "neighbours.extra_intro.245_68",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.500_123": {
+      "cueId": "neighbours.extra_intro.500_123",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.1234_534": {
+      "cueId": "neighbours.extra_intro.1234_534",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.1234_567": {
+      "cueId": "neighbours.extra_intro.1234_567",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.1000_1": {
+      "cueId": "neighbours.extra_intro.1000_1",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.2003_1456": {
+      "cueId": "neighbours.extra_intro.2003_1456",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.58_67": {
+      "cueId": "neighbours.extra_intro.58_67",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.123_89": {
+      "cueId": "neighbours.extra_intro.123_89",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.478_356": {
+      "cueId": "neighbours.extra_intro.478_356",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.999_1": {
+      "cueId": "neighbours.extra_intro.999_1",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_intro.4567_2845": {
+      "cueId": "neighbours.extra_intro.4567_2845",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.extra_done": {
+      "cueId": "neighbours.extra_done",
+      "category": "neighbours",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "neighbours.right_done": {
+      "cueId": "neighbours.right_done",
+      "category": "neighbours",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "neighbours.idea_label": {
+      "cueId": "neighbours.idea_label",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.not_there": {
+      "cueId": "neighbours.not_there",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.op_plus": {
+      "cueId": "neighbours.op_plus",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.op_minus": {
+      "cueId": "neighbours.op_minus",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.p_new": {
+      "cueId": "neighbours.p_new",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.p_choose": {
+      "cueId": "neighbours.p_choose",
+      "category": "neighbours",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "neighbours.carried": {
+      "cueId": "neighbours.carried",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.hint.bring": {
+      "cueId": "neighbours.hint.bring",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.hint.bundle": {
+      "cueId": "neighbours.hint.bundle",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.hint.carry": {
+      "cueId": "neighbours.hint.carry",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.hint.borrow": {
+      "cueId": "neighbours.hint.borrow",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.hint.open": {
+      "cueId": "neighbours.hint.open",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.hint.pay": {
+      "cueId": "neighbours.hint.pay",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.hint.digit": {
+      "cueId": "neighbours.hint.digit",
+      "category": "neighbours",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "neighbours.bundle_btn": {
+      "cueId": "neighbours.bundle_btn",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.open_btn": {
+      "cueId": "neighbours.open_btn",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "neighbours.digits_label": {
+      "cueId": "neighbours.digits_label",
+      "category": "neighbours",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.title": {
+      "cueId": "pattern.title",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.repeats": {
+      "cueId": "pattern.repeats",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.intro": {
+      "cueId": "pattern.intro",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.scene1": {
+      "cueId": "pattern.scene1",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.do_build": {
+      "cueId": "pattern.do_build",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.built2": {
+      "cueId": "pattern.built2",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.predict_q": {
+      "cueId": "pattern.predict_q",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.lupe": {
+      "cueId": "pattern.lupe",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.hint1": {
+      "cueId": "pattern.hint1",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.hint2": {
+      "cueId": "pattern.hint2",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.check_right": {
+      "cueId": "pattern.check_right",
+      "category": "pattern",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "pattern.check14": {
+      "cueId": "pattern.check14",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.check18": {
+      "cueId": "pattern.check18",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.why_q": {
+      "cueId": "pattern.why_q",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.why_a": {
+      "cueId": "pattern.why_a",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.why_b": {
+      "cueId": "pattern.why_b",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.why_c": {
+      "cueId": "pattern.why_c",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.gentle_b": {
+      "cueId": "pattern.gentle_b",
+      "category": "pattern",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "pattern.gentle_c": {
+      "cueId": "pattern.gentle_c",
+      "category": "pattern",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "pattern.right": {
+      "cueId": "pattern.right",
+      "category": "pattern",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "pattern.kitty_wrong": {
+      "cueId": "pattern.kitty_wrong",
+      "category": "pattern",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "pattern.yes": {
+      "cueId": "pattern.yes",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.no": {
+      "cueId": "pattern.no",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.kitty_yes": {
+      "cueId": "pattern.kitty_yes",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.kitty_ask": {
+      "cueId": "pattern.kitty_ask",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.jump7": {
+      "cueId": "pattern.jump7",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.jump9": {
+      "cueId": "pattern.jump9",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.idea": {
+      "cueId": "pattern.idea",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.useful": {
+      "cueId": "pattern.useful",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.jar": {
+      "cueId": "pattern.jar",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.same_idea": {
+      "cueId": "pattern.same_idea",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.more_example": {
+      "cueId": "pattern.more_example",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.to_practice": {
+      "cueId": "pattern.to_practice",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.to_examples_first": {
+      "cueId": "pattern.to_examples_first",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.next_example": {
+      "cueId": "pattern.next_example",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.prev_example": {
+      "cueId": "pattern.prev_example",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.back_to_idea": {
+      "cueId": "pattern.back_to_idea",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.to_examples": {
+      "cueId": "pattern.to_examples",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.stairs_predict": {
+      "cueId": "pattern.stairs_predict",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.stairs9": {
+      "cueId": "pattern.stairs9",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.stairs12": {
+      "cueId": "pattern.stairs12",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.stairs_right": {
+      "cueId": "pattern.stairs_right",
+      "category": "pattern",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "pattern.stairs_rule": {
+      "cueId": "pattern.stairs_rule",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.pond_predict": {
+      "cueId": "pattern.pond_predict",
+      "category": "pattern",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "pattern.pond6": {
+      "cueId": "pattern.pond6",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.pond7": {
+      "cueId": "pattern.pond7",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.pond_right": {
+      "cueId": "pattern.pond_right",
+      "category": "pattern",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "pattern.pond_rule": {
+      "cueId": "pattern.pond_rule",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.pond_hint": {
+      "cueId": "pattern.pond_hint",
+      "category": "pattern",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "pattern.pond_piece": {
+      "cueId": "pattern.pond_piece",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.p_do": {
+      "cueId": "pattern.p_do",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.block": {
+      "cueId": "pattern.block",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.p_check": {
+      "cueId": "pattern.p_check",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "pattern.p_ten_off": {
+      "cueId": "pattern.p_ten_off",
+      "category": "pattern",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.title": {
+      "cueId": "recipe.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.intro": {
+      "cueId": "recipe.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.scene1": {
+      "cueId": "recipe.scene1",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.do_build": {
+      "cueId": "recipe.do_build",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.go": {
+      "cueId": "recipe.go",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.full": {
+      "cueId": "recipe.full",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.tray": {
+      "cueId": "recipe.tray",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich_oops": {
+      "cueId": "recipe.sandwich_oops",
+      "category": "recipe",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "recipe.sandwich_done": {
+      "cueId": "recipe.sandwich_done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.claim": {
+      "cueId": "recipe.claim",
+      "category": "recipe",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "recipe.question": {
+      "cueId": "recipe.question",
+      "category": "recipe",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "recipe.yes": {
+      "cueId": "recipe.yes",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.no": {
+      "cueId": "recipe.no",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.lets_try": {
+      "cueId": "recipe.lets_try",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.what_now": {
+      "cueId": "recipe.what_now",
+      "category": "recipe",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "recipe.fixed_me": {
+      "cueId": "recipe.fixed_me",
+      "category": "recipe",
+      "emotion": "surprised",
+      "tracks": {}
+    },
+    "recipe.why_a": {
+      "cueId": "recipe.why_a",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.why_b": {
+      "cueId": "recipe.why_b",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.why_c": {
+      "cueId": "recipe.why_c",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.gentle_b": {
+      "cueId": "recipe.gentle_b",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.gentle_bend": {
+      "cueId": "recipe.gentle_bend",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.gentle_c": {
+      "cueId": "recipe.gentle_c",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.gentle_cend": {
+      "cueId": "recipe.gentle_cend",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.why_right": {
+      "cueId": "recipe.why_right",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.swap_intro": {
+      "cueId": "recipe.swap_intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.swap_btn": {
+      "cueId": "recipe.swap_btn",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.swapped": {
+      "cueId": "recipe.swapped",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.before": {
+      "cueId": "recipe.before",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.after": {
+      "cueId": "recipe.after",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.compare_ask": {
+      "cueId": "recipe.compare_ask",
+      "category": "recipe",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "recipe.compare_gentle": {
+      "cueId": "recipe.compare_gentle",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.compare_right": {
+      "cueId": "recipe.compare_right",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.idea": {
+      "cueId": "recipe.idea",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.idea_short": {
+      "cueId": "recipe.idea_short",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.useful": {
+      "cueId": "recipe.useful",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.repeat_label": {
+      "cueId": "recipe.repeat_label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.repeat_nothing": {
+      "cueId": "recipe.repeat_nothing",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.extra_end": {
+      "cueId": "recipe.extra_end",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.p_oops": {
+      "cueId": "recipe.p_oops",
+      "category": "recipe",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "recipe.p_extra_intro": {
+      "cueId": "recipe.p_extra_intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.p_repeat_intro": {
+      "cueId": "recipe.p_repeat_intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.again": {
+      "cueId": "recipe.again",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.title": {
+      "cueId": "recipe.sandwich.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.plate.label": {
+      "cueId": "recipe.sandwich.plate.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.plate.say": {
+      "cueId": "recipe.sandwich.plate.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.plate.late.bread": {
+      "cueId": "recipe.sandwich.plate.late.bread",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.sandwich.bread.label": {
+      "cueId": "recipe.sandwich.bread.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.bread.say": {
+      "cueId": "recipe.sandwich.bread.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.bread.needs.plate": {
+      "cueId": "recipe.sandwich.bread.needs.plate",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.sandwich.butter.label": {
+      "cueId": "recipe.sandwich.butter.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.butter.say": {
+      "cueId": "recipe.sandwich.butter.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.butter.needs.bread": {
+      "cueId": "recipe.sandwich.butter.needs.bread",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.sandwich.butter.late.cheese": {
+      "cueId": "recipe.sandwich.butter.late.cheese",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.sandwich.butter.late.tomato": {
+      "cueId": "recipe.sandwich.butter.late.tomato",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.sandwich.cheese.label": {
+      "cueId": "recipe.sandwich.cheese.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.cheese.say": {
+      "cueId": "recipe.sandwich.cheese.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.cheese.needs.butter": {
+      "cueId": "recipe.sandwich.cheese.needs.butter",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.sandwich.tomato.label": {
+      "cueId": "recipe.sandwich.tomato.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.tomato.say": {
+      "cueId": "recipe.sandwich.tomato.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.sandwich.tomato.needs.butter": {
+      "cueId": "recipe.sandwich.tomato.needs.butter",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.dress.title": {
+      "cueId": "recipe.dress.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.intro": {
+      "cueId": "recipe.dress.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.done": {
+      "cueId": "recipe.dress.done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.dress.socks.label": {
+      "cueId": "recipe.dress.socks.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.socks.say": {
+      "cueId": "recipe.dress.socks.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.socks.late.shoes": {
+      "cueId": "recipe.dress.socks.late.shoes",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.dress.pants.label": {
+      "cueId": "recipe.dress.pants.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.pants.say": {
+      "cueId": "recipe.dress.pants.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.pants.late.shoes": {
+      "cueId": "recipe.dress.pants.late.shoes",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.dress.shoes.label": {
+      "cueId": "recipe.dress.shoes.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.shoes.say": {
+      "cueId": "recipe.dress.shoes.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.shoes.needs.socks": {
+      "cueId": "recipe.dress.shoes.needs.socks",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.dress.shoes.needs.pants": {
+      "cueId": "recipe.dress.shoes.needs.pants",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.dress.hat.label": {
+      "cueId": "recipe.dress.hat.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.dress.hat.say": {
+      "cueId": "recipe.dress.hat.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.title": {
+      "cueId": "recipe.teeth.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.intro": {
+      "cueId": "recipe.teeth.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.goal": {
+      "cueId": "recipe.teeth.goal",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.done": {
+      "cueId": "recipe.teeth.done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.teeth.cup.label": {
+      "cueId": "recipe.teeth.cup.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.cup.say": {
+      "cueId": "recipe.teeth.cup.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.paste.label": {
+      "cueId": "recipe.teeth.paste.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.paste.say": {
+      "cueId": "recipe.teeth.paste.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.paste.late.scrub": {
+      "cueId": "recipe.teeth.paste.late.scrub",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.teeth.scrub.label": {
+      "cueId": "recipe.teeth.scrub.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.scrub.say": {
+      "cueId": "recipe.teeth.scrub.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.scrub.needs.paste": {
+      "cueId": "recipe.teeth.scrub.needs.paste",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.teeth.rinse.label": {
+      "cueId": "recipe.teeth.rinse.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.rinse.say": {
+      "cueId": "recipe.teeth.rinse.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.teeth.rinse.needs.cup": {
+      "cueId": "recipe.teeth.rinse.needs.cup",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.teeth.rinse.needs.scrub": {
+      "cueId": "recipe.teeth.rinse.needs.scrub",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.seed.title": {
+      "cueId": "recipe.seed.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.intro": {
+      "cueId": "recipe.seed.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.goal": {
+      "cueId": "recipe.seed.goal",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.done": {
+      "cueId": "recipe.seed.done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.seed.earth.label": {
+      "cueId": "recipe.seed.earth.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.earth.say": {
+      "cueId": "recipe.seed.earth.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.seed.label": {
+      "cueId": "recipe.seed.seed.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.seed.say": {
+      "cueId": "recipe.seed.seed.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.seed.needs.earth": {
+      "cueId": "recipe.seed.seed.needs.earth",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.seed.water.label": {
+      "cueId": "recipe.seed.water.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.water.say": {
+      "cueId": "recipe.seed.water.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.water.needs.earth": {
+      "cueId": "recipe.seed.water.needs.earth",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.seed.water.needs.seed": {
+      "cueId": "recipe.seed.water.needs.seed",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.seed.sun.label": {
+      "cueId": "recipe.seed.sun.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.seed.sun.say": {
+      "cueId": "recipe.seed.sun.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.title": {
+      "cueId": "recipe.tea.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.intro": {
+      "cueId": "recipe.tea.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.done": {
+      "cueId": "recipe.tea.done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.tea.boil.label": {
+      "cueId": "recipe.tea.boil.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.boil.say": {
+      "cueId": "recipe.tea.boil.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.cup.label": {
+      "cueId": "recipe.tea.cup.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.cup.say": {
+      "cueId": "recipe.tea.cup.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.cup.late.pour": {
+      "cueId": "recipe.tea.cup.late.pour",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.tea.bag.label": {
+      "cueId": "recipe.tea.bag.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.bag.say": {
+      "cueId": "recipe.tea.bag.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.bag.needs.cup": {
+      "cueId": "recipe.tea.bag.needs.cup",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.tea.pour.label": {
+      "cueId": "recipe.tea.pour.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.pour.say": {
+      "cueId": "recipe.tea.pour.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.tea.pour.needs.cup": {
+      "cueId": "recipe.tea.pour.needs.cup",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.tea.pour.needs.boil": {
+      "cueId": "recipe.tea.pour.needs.boil",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.cat.title": {
+      "cueId": "recipe.cat.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.intro": {
+      "cueId": "recipe.cat.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.goal": {
+      "cueId": "recipe.cat.goal",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.done": {
+      "cueId": "recipe.cat.done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.cat.bowl.label": {
+      "cueId": "recipe.cat.bowl.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.bowl.say": {
+      "cueId": "recipe.cat.bowl.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.bowl.late.spoon": {
+      "cueId": "recipe.cat.bowl.late.spoon",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.cat.can.label": {
+      "cueId": "recipe.cat.can.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.can.say": {
+      "cueId": "recipe.cat.can.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.spoon.label": {
+      "cueId": "recipe.cat.spoon.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.spoon.say": {
+      "cueId": "recipe.cat.spoon.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.spoon.needs.bowl": {
+      "cueId": "recipe.cat.spoon.needs.bowl",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.cat.spoon.needs.can": {
+      "cueId": "recipe.cat.spoon.needs.can",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.cat.call.label": {
+      "cueId": "recipe.cat.call.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.call.say": {
+      "cueId": "recipe.cat.call.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.cat.call.needs.spoon": {
+      "cueId": "recipe.cat.call.needs.spoon",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.slot_taken": {
+      "cueId": "recipe.slot_taken",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.more": {
+      "cueId": "recipe.more",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.to_practice": {
+      "cueId": "recipe.to_practice",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.ex_try": {
+      "cueId": "recipe.ex_try",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.ex_fix": {
+      "cueId": "recipe.ex_fix",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.title": {
+      "cueId": "recipe.oma_tea.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.intro": {
+      "cueId": "recipe.oma_tea.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.done": {
+      "cueId": "recipe.oma_tea.done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.oma_tea.cup.label": {
+      "cueId": "recipe.oma_tea.cup.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.cup.say": {
+      "cueId": "recipe.oma_tea.cup.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.bag.label": {
+      "cueId": "recipe.oma_tea.bag.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.bag.say": {
+      "cueId": "recipe.oma_tea.bag.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.bag.needs.cup": {
+      "cueId": "recipe.oma_tea.bag.needs.cup",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.oma_tea.pour.label": {
+      "cueId": "recipe.oma_tea.pour.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.pour.say": {
+      "cueId": "recipe.oma_tea.pour.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.pour.needs.cup": {
+      "cueId": "recipe.oma_tea.pour.needs.cup",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.oma_tea.cookie.label": {
+      "cueId": "recipe.oma_tea.cookie.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.oma_tea.cookie.say": {
+      "cueId": "recipe.oma_tea.cookie.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.title": {
+      "cueId": "recipe.snow.title",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.intro": {
+      "cueId": "recipe.snow.intro",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.done": {
+      "cueId": "recipe.snow.done",
+      "category": "recipe",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "recipe.snow.sweater.label": {
+      "cueId": "recipe.snow.sweater.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.sweater.say": {
+      "cueId": "recipe.snow.sweater.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.sweater.late.jacket": {
+      "cueId": "recipe.snow.sweater.late.jacket",
+      "category": "recipe",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "recipe.snow.jacket.label": {
+      "cueId": "recipe.snow.jacket.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.jacket.say": {
+      "cueId": "recipe.snow.jacket.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.hat.label": {
+      "cueId": "recipe.snow.hat.label",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "recipe.snow.hat.say": {
+      "cueId": "recipe.snow.hat.say",
+      "category": "recipe",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.title": {
+      "cueId": "rows.title",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.intro": {
+      "cueId": "rows.intro",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {
+        "de": {
+          "file": "de/rows.intro.mp3",
+          "durationSec": 12.84,
+          "bytes": 103104,
+          "voice": "Puck",
+          "text": "Miau! Heute spiele ich Puppentheater. Papa, Mama, Opa und Oma kommen zuschauen. Hilfst du mir mit den Stühlen?"
+        },
+        "tr": {
+          "file": "tr/rows.intro.mp3",
+          "durationSec": 10.83,
+          "bytes": 87168,
+          "voice": "Puck",
+          "text": "Miyav! Bugün kukla tiyatrosu oynuyorum. Baba, anne, dede ve babaanne izlemeye geliyor. Sandalyeleri dizmeme yardım eder misin?"
+        }
+      }
+    },
+    "rows.scene1": {
+      "cueId": "rows.scene1",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.do_build": {
+      "cueId": "rows.do_build",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.row_full": {
+      "cueId": "rows.row_full",
+      "category": "rows",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "rows.built": {
+      "cueId": "rows.built",
+      "category": "rows",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "rows.turn_btn": {
+      "cueId": "rows.turn_btn",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.do_turn": {
+      "cueId": "rows.do_turn",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.claim": {
+      "cueId": "rows.claim",
+      "category": "rows",
+      "emotion": "playful",
+      "tracks": {}
+    },
+    "rows.question": {
+      "cueId": "rows.question",
+      "category": "rows",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "rows.count_hint": {
+      "cueId": "rows.count_hint",
+      "category": "rows",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "rows.gentle_diff": {
+      "cueId": "rows.gentle_diff",
+      "category": "rows",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "rows.fixed_me": {
+      "cueId": "rows.fixed_me",
+      "category": "rows",
+      "emotion": "surprised",
+      "tracks": {}
+    },
+    "rows.why_a": {
+      "cueId": "rows.why_a",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.why_b": {
+      "cueId": "rows.why_b",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.why_c": {
+      "cueId": "rows.why_c",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.gentle_b": {
+      "cueId": "rows.gentle_b",
+      "category": "rows",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "rows.gentle_c": {
+      "cueId": "rows.gentle_c",
+      "category": "rows",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "rows.right": {
+      "cueId": "rows.right",
+      "category": "rows",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "rows.egg": {
+      "cueId": "rows.egg",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.egg_btn": {
+      "cueId": "rows.egg_btn",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.egg_box": {
+      "cueId": "rows.egg_box",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.egg_side": {
+      "cueId": "rows.egg_side",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.egg_front": {
+      "cueId": "rows.egg_front",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.idea": {
+      "cueId": "rows.idea",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.useful": {
+      "cueId": "rows.useful",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.chair": {
+      "cueId": "rows.chair",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.before": {
+      "cueId": "rows.before",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.after": {
+      "cueId": "rows.after",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.waiting": {
+      "cueId": "rows.waiting",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.taken": {
+      "cueId": "rows.taken",
+      "category": "rows",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "rows.p_ask": {
+      "cueId": "rows.p_ask",
+      "category": "rows",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "rows.p_predict_right": {
+      "cueId": "rows.p_predict_right",
+      "category": "rows",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "rows.p_predict_same": {
+      "cueId": "rows.p_predict_same",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.p_more": {
+      "cueId": "rows.p_more",
+      "category": "rows",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "rows.p_gentle": {
+      "cueId": "rows.p_gentle",
+      "category": "rows",
+      "emotion": "encouraging",
+      "tracks": {}
+    },
+    "rows.more_btn": {
+      "cueId": "rows.more_btn",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.more_or_practice": {
+      "cueId": "rows.more_or_practice",
+      "category": "rows",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "rows.ex_do_place": {
+      "cueId": "rows.ex_do_place",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.choco.intro": {
+      "cueId": "rows.ex.choco.intro",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.choco.built": {
+      "cueId": "rows.ex.choco.built",
+      "category": "rows",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "rows.ex.choco.turn_btn": {
+      "cueId": "rows.ex.choco.turn_btn",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.choco.turned": {
+      "cueId": "rows.ex.choco.turned",
+      "category": "rows",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "rows.ex.choco.counted": {
+      "cueId": "rows.ex.choco.counted",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.choco.same": {
+      "cueId": "rows.ex.choco.same",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.choco.piece": {
+      "cueId": "rows.ex.choco.piece",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.choco.unit": {
+      "cueId": "rows.ex.choco.unit",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.muffin.intro": {
+      "cueId": "rows.ex.muffin.intro",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.muffin.built": {
+      "cueId": "rows.ex.muffin.built",
+      "category": "rows",
+      "emotion": "enthusiastic",
+      "tracks": {}
+    },
+    "rows.ex.muffin.turn_btn": {
+      "cueId": "rows.ex.muffin.turn_btn",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.muffin.turned": {
+      "cueId": "rows.ex.muffin.turned",
+      "category": "rows",
+      "emotion": "curious",
+      "tracks": {}
+    },
+    "rows.ex.muffin.counted": {
+      "cueId": "rows.ex.muffin.counted",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.muffin.same": {
+      "cueId": "rows.ex.muffin.same",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.muffin.piece": {
+      "cueId": "rows.ex.muffin.piece",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    },
+    "rows.ex.muffin.unit": {
+      "cueId": "rows.ex.muffin.unit",
+      "category": "rows",
+      "emotion": "warm",
+      "tracks": {}
+    }
+  }
 }
