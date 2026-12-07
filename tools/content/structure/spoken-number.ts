@@ -1,15 +1,18 @@
 // Check 13 (schema.md section 6, ADR-0022): KI-tty's spoken practice lines carry no number
-// placeholders; numbers sit on the card. Every line of a practice entry except its card text counts
-// as spoken, shown and `say` forms alike. Checked on the source: an item's lines are already filled.
+// placeholders; numbers sit on the card. Every line of a practice entry except its card text (the card,
+// MULTI face texts) counts as spoken, shown and `say` forms alike. Checked on the source: an item's
+// lines are already filled.
 import { LineError, tokenizeLine } from "../../../src/engine/line/index.ts";
 import type { Lang } from "../../../src/schemas/story.ts";
 import type { ContentCheck, Finding } from "../checks.ts";
 
 const TEXTS: readonly (readonly ["de" | "tr" | "sayDe" | "sayTr", Lang])[] = [["de", "de"], ["tr", "tr"], ["sayDe", "de"], ["sayTr", "tr"]];
 
-// Card text may hold numbers. Task 0022's MULTI face texts join here.
+// Card text may hold numbers: the entry's card and the face texts of its MULTI cards (task 0022),
+// whose `sayDe` and `sayTr` read the card aloud.
+const FACE_TEXT = /^cards\.faces\.[^.]+\.text$/;
 function isCardText(field: string): boolean {
-  return field === "card";
+  return field === "card" || FACE_TEXT.test(field);
 }
 
 export const spokenNumber: ContentCheck = {

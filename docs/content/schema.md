@@ -398,7 +398,7 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 | 10 | `TWIN` | error | An away option without a seated or silent twin, or a twin with a different checker (holds by construction: a channel option has no checker) |
 | 11 | `META` | error | More than one meta moment in a task (the type allows only one; this catches hand-edited JSON). Read from the source text, so a list, a repeated `metaMoment` key or a `metaMoments` field fails with the code; any other `meta...` key is an unknown key |
 | 12 | `CLAIM` | error | A task where KI-tty is deliberately wrong whose claim line is not marked `claim: true`: a step with `kittyWrong: true` needs such a line in the task's bubble, an earlier step or the step's own bubble |
-| 13 | `SPOKEN_NUMBER` | error | A number placeholder in a spoken line of a practice generator (ADR-0022): every line of the entry except its `card`, shown and `say` forms |
+| 13 | `SPOKEN_NUMBER` | error | A number placeholder in a spoken line of a practice generator (ADR-0022): every line of the entry except its card text (the `card` and a MULTI entry's face texts `cards.faces.*.text`), shown and `say` forms |
 
 ### 6.1 Allowed exceptions
 

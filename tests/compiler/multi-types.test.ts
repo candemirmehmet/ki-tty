@@ -7,6 +7,7 @@ import { cardGenerators, instantiate, MULTI_SLIP_COLLISION } from "../../src/pra
 import type { CardGenerator } from "../../src/practice/index.ts";
 import { Module } from "../../src/schemas/story.ts";
 import type { PracticeEntry } from "../../src/schemas/story.ts";
+import { checks } from "../../tools/content/checks.ts";
 import type { Diagnostic } from "../../tools/content/compiler.ts";
 import { showItem } from "../../tools/content/show.ts";
 import { testDraws } from "../../tools/content/test-draws.ts";
@@ -202,6 +203,21 @@ describe("the review sheet of a MULTI module", () => {
     expect(sheet).not.toMatch(/^\| `fixture\.swap-multi\.cards\.faces\.\w+\.text` \| \d/m);
   });
 
+  // Task 0013: SPOKEN_NUMBER refuses a number placeholder in a slip's reaction, which KI-tty speaks, so the
+  // shipped checks refuse every source below. The sheet still copes with such a reaction when the check list
+  // leaves SPOKEN_NUMBER out (CompileOptions.checks), so these tests first show the refusal, then compile
+  // with every other check.
+  const WITHOUT_SPOKEN_NUMBER = checks.filter((check) => check.code !== "SPOKEN_NUMBER");
+  const compileSheet = (edits: readonly (readonly [string, string])[]) => {
+    const refused = errorsOf(compile(srcFrom({ [SWAP]: edits })));
+    expect(refused.length).toBeGreaterThan(0);
+    for (const error of refused) {
+      expect([error.code, error.entryId]).toEqual(["SPOKEN_NUMBER", "fixture.swap-multi"]);
+      expect(error.field).toMatch(/^slips\.\d+\.reaction\.(de|tr)$/);
+    }
+    return compile(srcFrom({ [SWAP]: edits }), { checks: WITHOUT_SPOKEN_NUMBER });
+  };
+
   // Fix round 0 (review B1): a slip that picks no card is left out of the item, and so are the names only its
   // reaction shows; the sheet fills from the whole draw and skips that reaction instead of throwing.
   const DIVIDE_SLIP: readonly (readonly [string, string])[] = [
@@ -214,7 +230,7 @@ describe("the review sheet of a MULTI module", () => {
   ] as const)("writes a sheet when a sometimes dropped slip's reaction shows %s no other line shows", (_what, edits) => {
     let result: ReturnType<typeof compile> | undefined;
     expect(() => {
-      result = compile(srcFrom({ [SWAP]: edits }));
+      result = compileSheet(edits);
     }).not.toThrow();
     expect(errorsOf(result!)).toEqual([]);
     const sheet = readFileSync(join(result!.out, "review", "swap-multi.md"), "utf8");
@@ -239,7 +255,7 @@ describe("the review sheet of a MULTI module", () => {
           '      - answer: face == plus or face == times or face == minus\n        reaction: { de: "Probereaktion Minuskarte {a}", tr: "Deneme eksi kartı tepkisi {a}" }\n',
       ],
     ];
-    const result = compile(srcFrom({ [SWAP]: edits }));
+    const result = compileSheet(edits);
     expect(errorsOf(result)).toEqual([]);
     const sheet = readFileSync(join(result.out, "review", "swap-multi.md"), "utf8");
     const samples = sheet.split(/^Drawn: /m).slice(1);
@@ -290,7 +306,7 @@ describe("the review sheet of a MULTI module", () => {
         `${slips.join("")}      - answer: face == k8 and a > 5\n        reaction: { de: "Probereaktion elf {total}", tr: "Deneme on bir {total}" }\n`,
       ],
     ];
-    const result = compile(srcFrom({ [SWAP]: edits }));
+    const result = compileSheet(edits);
     expect(errorsOf(result)).toEqual([]);
     const sheet = readFileSync(join(result.out, "review", "swap-multi.md"), "utf8");
     expect(sheet).toContain("Slip 11: `face == k8 and a > 5`");

@@ -17,20 +17,25 @@ function linesIn(value: unknown): Line[] {
   return Object.entries(value).flatMap(([key, v]) => (key === "props" ? [] : linesIn(v)));
 }
 
+const hasClaim = (value: unknown): boolean => linesIn(value).some((line) => line.claim === true);
+
 export const claim: ContentCheck = {
   code: "CLAIM",
   kind: "error",
   run: ({ tasks }) =>
-    tasks.flatMap((task) =>
-      task.steps.flatMap((step, s): Finding[] => {
-        if (step.kind === "scene" || step.kind === "why" || step.kittyWrong !== true) return [];
-        const before = linesIn([task.bubble, task.steps.slice(0, s), step.bubble]);
-        if (before.some((line) => line.claim === true)) return [];
+    tasks.flatMap((task) => {
+      // Whether a claim came before the current step: carried along, so each step is read once.
+      let claimed = hasClaim(task.bubble);
+      return task.steps.flatMap((step, s): Finding[] => {
+        const wrong = step.kind !== "scene" && step.kind !== "why" && step.kittyWrong === true;
+        const missing = wrong && !claimed && !hasClaim(step.bubble);
+        claimed = claimed || hasClaim(step);
+        if (!missing) return [];
         return [{
           entryId: task.id,
           field: `steps.${s}.kittyWrong`,
           message: `KI-tty is deliberately wrong in step ${s}, so her claim needs a line marked claim: true before she answers (the task's bubble, an earlier step or this step's bubble)`,
         }];
-      }),
-    ),
+      });
+    }),
 };

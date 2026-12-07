@@ -25,6 +25,7 @@ const checkDir = (name: string) => join(root, "content/fixtures/checks", name);
 const checkFile = (name: string) => `checks/${name}/${name}.yaml`;
 const PAIRS_CHOICE = "practice/pairs-choice.yaml";
 const ADD_CHOICE = "practice/add-choice.yaml";
+const SWAP_MULTI = "practice/swap-multi.yaml";
 const GOOD = "compiler/good/fixture-good.yaml";
 
 type Result = ReturnType<typeof compile>;
@@ -65,6 +66,14 @@ describe("WEAK_WHY (check 8)", () => {
     const result = compile(checkDir("weak-why-fail"));
     expect(where(result, "WEAK_WHY")).toEqual([["weak-why-fail.climb", "steps.0.options.1", undefined]]);
     expect(found(result, "WEAK_WHY")[0]?.message).toMatch(/misconception/);
+  });
+
+  it("names both parts when a wrong reason has neither a misconception nor a reaction", () => {
+    const result = compileEdited({
+      [checkFile("weak-why-fail")]: [['            reaction: { de: "Probereaktion Grösse", tr: "Deneme büyüklük tepkisi" }\n', ""]],
+    });
+    expect(where(result, "WEAK_WHY")).toEqual([["weak-why-fail.climb", "steps.0.options.1", undefined]]);
+    expect(found(result, "WEAK_WHY")[0]?.message).toMatch(/it has no misconception and no reaction$/);
   });
 
   it("above warmup, a wrong reason without a reaction fails", () => {
@@ -118,7 +127,7 @@ describe("SUMMIT_GATE (check 9)", () => {
       ],
     });
     expect(where(result, "SUMMIT_GATE")).toEqual([["summit-gate-pass.screen", "level", undefined]]);
-    expect(found(result, "SUMMIT_GATE")[0]?.message).toMatch(/0 channels/);
+    expect(found(result, "SUMMIT_GATE")[0]?.message).toMatch(/use 0 channels \(none\), not 3/);
   });
 
   it("treats a practice entry with a summit band as a summit task", () => {
@@ -186,9 +195,19 @@ describe("META (check 11)", () => {
 
   it("catches a hand-edited task object that skipped the schema", () => {
     const meta = checks.find((c) => c.code === "META");
-    const task = { id: "hand.edited", metaMoment: ["compare", "steepness"], steps: [] } as unknown as Task;
-    const input = { file: "hand.json", module: { id: "hand", review: "draft", entries: [] }, tasks: [task], practice: [], lines: [] } as CheckInput;
-    expect(meta?.run(input).map((f) => [f.entryId, f.field])).toEqual([["hand.edited", "metaMoment"]]);
+    const tasks = [
+      { id: "hand.edited", metaMoment: ["compare", "steepness"], steps: [] },
+      { id: "hand.both", metaMoment: "both", steps: [] },
+      { id: "hand.one", metaMoment: "compare", steps: [] },
+    ] as unknown as Task[];
+    const input = { file: "hand.json", module: { id: "hand", review: "draft", entries: [] }, tasks, practice: [], lines: [] } as CheckInput;
+    expect(meta?.run(input).map((f) => [f.entryId, f.field])).toEqual([["hand.edited", "metaMoment"], ["hand.both", "metaMoment"]]);
+  });
+
+  it("skips an entry that is not a map in the source scan and still checks the others", () => {
+    const meta = checks.find((c) => c.code === "META");
+    const text = "id: hand\nreview: draft\nentries:\n  - just a word\n  - [a, list]\n  - id: hand.two\n    metaMoment: [compare, steepness]\n";
+    expect(meta?.source?.({ file: "hand.yaml", text }).map((f) => [f.entryId, f.field])).toEqual([["hand.two", "metaMoment"]]);
   });
 });
 
@@ -224,6 +243,41 @@ describe("CLAIM (check 12)", () => {
   ])("does not count a claim mark on %s, which is not KI-tty speaking before her answer", (_name, from, to) => {
     const result = compileEdited({ [checkFile("claim-fail")]: [[from, to]] });
     expect(where(result, "CLAIM")).toEqual([["claim-fail.wrong", "steps.0.kittyWrong", undefined]]);
+  });
+
+  it("does not count a line marked claim: false", () => {
+    const result = compileEdited({
+      [checkFile("claim-fail")]: [['bubble: { de: "Probeblase Aufgabe", tr: "Deneme görev balonu" }', 'bubble: { de: "Probeblase Aufgabe", tr: "Deneme görev balonu", claim: false }']],
+    });
+    expect(where(result, "CLAIM")).toEqual([["claim-fail.wrong", "steps.0.kittyWrong", undefined]]);
+  });
+
+  describe("on task objects", () => {
+    const run = (steps: unknown[]) => {
+      const task = { id: "hand.claim", bubble: { de: "a", tr: "b" }, steps } as unknown as Task;
+      const input = { file: "hand.json", module: { id: "hand", review: "draft", entries: [] }, tasks: [task], practice: [], lines: [] } as CheckInput;
+      return checks.find((c) => c.code === "CLAIM")?.run(input).map((f) => f.field);
+    };
+
+    it("does not count a claim mark inside a widget's props, which are layout only", () => {
+      const marked = { de: "c", tr: "d", claim: true };
+      expect(run([{ kind: "do", widget: "w", props: { note: marked } }, { kind: "decide", widget: "w", kittyWrong: true }])).toEqual(["steps.1.kittyWrong"]);
+      expect(run([{ kind: "do", widget: "w", bubble: marked }, { kind: "decide", widget: "w", kittyWrong: true }])).toEqual([]);
+    });
+
+    // A long task: each step's lines are read once, not once per later step (the plan's 5 s limit).
+    it("reads each step once, however many steps KI-tty is wrong in", () => {
+      const count = 1000;
+      let reads = 0;
+      const steps = Array.from({ length: count }, () =>
+        new Proxy(
+          { kind: "decide", widget: "w", kittyWrong: true, rightReaction: { de: "e", tr: "f" } },
+          { ownKeys: (target) => { reads += 1; return Reflect.ownKeys(target); } },
+        ),
+      );
+      expect(run(steps)).toHaveLength(count);
+      expect(reads).toBeLessThanOrEqual(2 * count);
+    });
   });
 
   it("does not count a claim mark on a reaction, which comes after her answer", () => {
@@ -278,6 +332,29 @@ describe("SPOKEN_NUMBER (check 13)", () => {
 
   it("passes the same placeholders on the card, shown and spoken (covered by the passing fixture)", () => {
     expect(errorsOf(compile(checkDir("spoken-number-pass")))).toEqual([]);
+  });
+
+  it("leaves a broken brace in a spoken line to the compiler's line syntax error, without throwing", () => {
+    const result = compileEdited({ [PAIRS_CHOICE]: [['de: "Probeblase Abstand"', 'de: "Probeblase Abstand {first"']] });
+    expect(found(result, "SPOKEN_NUMBER")).toEqual([]);
+    expect(errorsOf(result).filter((d) => d.field === "bubble.de").map((d) => [d.entryId, d.code])).toEqual([["fixture.pairs-choice", undefined]]);
+  });
+
+  it("treats a MULTI face text, shown and spoken, as card text: its number placeholders pass", () => {
+    const result = compileEdited({ [SWAP_MULTI]: [] });
+    expect(found(result, "SPOKEN_NUMBER")).toEqual([]);
+    expect(errorsOf(result)).toEqual([]);
+  });
+
+  it.each([
+    ["bubble.de", 'de: "Probeblase Tauschen"'],
+    ["rightReaction.de", 'de: "Proberichtig Tauschen"'],
+    ["gentleReaction.de", 'de: "Probesanft Tauschen"'],
+    ["hints.0.de", 'de: "Probehinweis Strategie"'],
+    ["slips.0.reaction.de", 'de: "Probereaktion Minuskarte"'],
+  ])("keeps a MULTI entry's %s number-free", (field, text) => {
+    const result = compileEdited({ [SWAP_MULTI]: [[text, `${text.slice(0, -1)} {a}"`]] });
+    expect(where(result, "SPOKEN_NUMBER")).toEqual([["fixture.swap-multi", field, undefined]]);
   });
 });
 
