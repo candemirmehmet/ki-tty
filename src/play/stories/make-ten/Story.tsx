@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   Actions,
@@ -20,16 +20,35 @@ import {
   useCounting,
   useKitty,
   usePractice,
+  useSteps,
 } from "../../kit/index.ts";
-import type { Band, Bi, Draw, Practice, PracticeSpec, Who } from "../../kit/index.ts";
+import type { Band, Bi, Counting, Draw, Kitty, Practice, PracticeSpec, StepDef, Who } from "../../kit/index.ts";
 import { BowlSvg, EggSvg, FrankenSvg, MARBLE, MarbleSvg, TenStickSvg, TenTokenSvg } from "./art.tsx";
 import { T } from "./text.ts";
 import type { ExampleText, Named } from "./text.ts";
 
-type Step = "intro" | "kitty" | "own" | "retry" | "easier" | "claim" | "why" | "done";
+/**
+ * The steps, in story order: the title, the scene in two parts (KI-tty's way, her own way), the
+ * decision in two parts (which way was easier, KI-tty's "cheated" claim), the WHY, the idea and what it
+ * is good for, the extra examples, practice.
+ */
+type Step = "intro" | "kitty" | "own" | "easier" | "claim" | "why" | "idea" | "examples" | "practice";
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "kitty" }, // onEnter: the scene, then KI-tty's claim
+  { id: "own", line: T.yourTurn },
+  { id: "easier", line: T.easierQ },
+  { id: "claim", line: T.claimAgain, mood: "proud" },
+  { id: "why" }, // the WhyChooser asks "Warum?"
+  { id: "idea", mood: "proud" }, // onEnter: the idea, then what it is good for
+  { id: "examples" }, // the example scene says its own opening lines
+  { id: "practice" }, // the round says its own opening line
+];
 type Main = "dede" | "babaanne" | "mama";
 
 const WRITTEN: readonly Main[] = ["dede", "babaanne", "mama"];
+/** Her bowl after the scene: the pair that makes 10 first. */
+const TEN_FIRST: readonly Main[] = ["dede", "mama", "babaanne"];
 const MAIN_N: Readonly<Record<Main, number>> = { dede: 6, babaanne: 3, mama: 4 };
 const SPRING = { type: "spring", stiffness: 320, damping: 14 } as const;
 
@@ -66,7 +85,6 @@ const EXAMPLES: readonly Example[] = [
     t: T.eggs,
   },
 ];
-type Mode = "main" | "practice" | number;
 
 // Practice numbers. Normal: three piles, exactly one pair makes 10 and it is never the first two as
 // written. Steep: four piles in two crossed pairs, 10 and 20, or (t = 1) tens that make 100 each.
@@ -98,44 +116,87 @@ function roundPairs(v: readonly number[]): number {
   return c;
 }
 
+const num = (x: number): Bi => ({ de: String(x), tr: String(x) });
+
+/**
+ * Counting aloud where the number on a cell is not simply 1, 2, 3 (counting on from 10, or bags of ten):
+ * the kit's counting ticks the cells, KI-tty says each number at the same beat.
+ */
+function countAloud(k: Kitty, c: Counting, key: string, n: number, label: (i: number) => number, then?: () => void) {
+  c.run(key, n, { then });
+  const beat = n > 12 ? 350 : 650;
+  for (let i = 1; i <= n; i++) k.later(i * beat, () => k.say(num(label(i)), { queue: true }));
+}
+
 export function MakeTenStory() {
   const k = useKitty();
   const count = useCounting();
   const practice = usePractice(SPEC);
-  const [step, setStep] = useState<Step>("intro");
   const [left, setLeft] = useState<readonly Main[]>([]);
   const [right, setRight] = useState<readonly Main[]>([]);
-  const [help, setHelp] = useState(false);
-  const [mode, setMode] = useState<Mode>("main");
-  // The practice buttons also leave an example screen.
-  const bar: Practice<K> = {
+  const [retry, setRetry] = useState(false);
+  const [exIdx, setExIdx] = useState(0);
+  const [from, setFrom] = useState<"idea" | "examples">("examples");
+  // Set just before s.go: which example to open, which band to practise, where practice was opened from.
+  const exStart = useRef(0);
+  const lastEx = useRef(0);
+  const nextBand = useRef<Band | undefined>(undefined);
+  const nextFrom = useRef<"idea" | "examples" | null>(null);
+
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      // As if every step before this one were done: KI-tty's bowl full as written, hers ten-first.
+      setRetry(false);
+      setLeft(id === "intro" || id === "kitty" ? [] : WRITTEN);
+      setRight(id === "intro" || id === "kitty" || id === "own" ? [] : TEN_FIRST);
+      if (id === "kitty") k.say(T.scene, { then: () => k.say(T.claim, { mood: "proud" }) });
+      if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) });
+      if (id === "examples") {
+        setExIdx(exStart.current);
+        exStart.current = 0;
+      }
+      if (id === "practice") {
+        setFrom(nextFrom.current ?? "examples");
+        if (nextFrom.current === null) lastEx.current = EXAMPLES.length - 1;
+        nextFrom.current = null;
+        practice.next(nextBand.current);
+        nextBand.current = undefined;
+      }
+    },
+  });
+
+  // The practice buttons on the idea and example screens open the practice step.
+  const toPractice: Practice<K> = {
     ...practice,
     next: (band) => {
-      setMode("practice");
-      practice.next(band);
+      nextBand.current = band;
+      nextFrom.current = s.step === "examples" ? "examples" : "idea";
+      lastEx.current = exIdx;
+      s.go("practice");
     },
   };
-
-  useEffect(() => {
-    k.say(T.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const openExample = (i: number) => {
+    exStart.current = i;
+    s.go("examples");
+  };
+  const backFromPractice = () => {
+    if (from === "idea") s.go("idea");
+    else openExample(lastEx.current);
+  };
 
   const start = () => {
     sfx.meow();
-    setStep("kitty");
-    k.say(T.scene, { then: () => k.say(T.claim, { mood: "proud" }) });
+    s.go("kitty");
   };
 
-  const placeLeft = (who: Main) => {
-    if (left.includes(who)) return;
+  const placeLeft = (who: Main): boolean => {
+    if (left.includes(who)) return false;
     const expected = WRITTEN[left.length];
     if (who !== expected) {
-      sfx.boing();
       k.react("hop");
       k.say(T.kittyOrder(expected), { mood: "proud" });
-      return;
+      return false;
     }
-    sfx.clack();
     const next = [...left, who];
     setLeft(next);
     if (next.length === 2) k.say(T.kitty9, { mood: "proud" });
@@ -143,70 +204,72 @@ export function MakeTenStory() {
       k.say(T.kittyHard, {
         mood: "thinking",
         then: () => {
-          setStep("own");
+          sfx.page();
+          s.to("own");
           k.say(T.yourTurn, { mood: "curious" });
         },
       });
     }
+    return true;
   };
 
-  const placeRight = (who: Main) => {
-    if (right.includes(who)) return;
-    sfx.clack();
+  const placeRight = (who: Main): boolean => {
+    if (right.includes(who)) return false;
     const next = [...right, who];
     setRight(next);
-    const s = next.length >= 2 ? MAIN_N[next[0]] + MAIN_N[next[1]] : 0;
+    const sum = next.length >= 2 ? MAIN_N[next[0]] + MAIN_N[next[1]] : 0;
     if (next.length === 2) {
-      if (s === 10) {
-        k.react("cheer");
+      k.react("hop");
+      if (sum === 10) {
+        sfx.group();
         k.say(T.ownTen, { mood: "happy" });
-      } else {
-        k.react("hop");
-        k.say(T.ownPair(s), { mood: "curious" });
-      }
+      } else k.say(T.ownPair(sum), { mood: "curious" });
     }
     if (next.length === 3) {
       const z = MAIN_N[next[2]];
-      if (s === 10) {
-        k.say(T.add(s, z), {
+      if (sum === 10) {
+        k.react("cheer");
+        k.say(T.add(sum, z), {
           mood: "happy",
           queue: true,
           then: () => {
-            setStep("easier");
+            sfx.page();
+            s.to("easier");
             k.say(T.easierQ, { mood: "curious" });
           },
         });
       } else {
-        k.say(T.add(s, z), {
+        k.say(T.add(sum, z), {
           queue: true,
           then: () => {
-            setStep("retry");
-            setHelp(true);
+            setRetry(true);
+            sfx.lookAgain();
             k.say(T.ownNotTen, { mood: "thinking", then: () => count.run("help", 4, { speak: true }) });
           },
         });
       }
     }
+    return true;
   };
 
-  const place = (piece: string, spot: string) => {
+  const place = (piece: string, spot: string): boolean => {
     const [side, who] = piece.split(":") as ["L" | "R", Main];
-    if (side === "L" && spot === "left" && step === "kitty") placeLeft(who);
-    else if (side === "R" && spot === "right" && step === "own") placeRight(who);
+    if (side === "L" && spot === "left" && s.step === "kitty") return placeLeft(who);
+    if (side === "R" && spot === "right" && s.step === "own" && !retry) return placeRight(who);
+    return false;
   };
 
-  const retry = () => {
-    sfx.whoosh();
+  const again = () => {
+    sfx.page();
     count.clear();
     setRight([]);
-    setHelp(false);
-    setStep("own");
+    setRetry(false);
     k.say(T.retryGo, { mood: "curious" });
   };
 
   const countBowl = (side: "left" | "right") => {
     const list = side === "left" ? left : right;
-    const n = list.reduce((s, w) => s + MAIN_N[w], 0);
+    const n = list.reduce((a, w) => a + MAIN_N[w], 0);
     if (n === 0) return;
     count.clear();
     k.setMood("curious");
@@ -214,70 +277,91 @@ export function MakeTenStory() {
   };
 
   const pickEasier = (which: "kitty" | "mine") => {
+    count.clear();
     if (which === "mine") {
-      sfx.pop();
-      count.clear();
-      setStep("claim");
+      sfx.page();
+      s.to("claim");
       k.say(T.claimAgain, { mood: "proud" });
       return;
     }
-    count.clear();
+    sfx.lookAgain();
     k.react("tumble", { item: <MarbleSvg size={34} color={MARBLE.babaanne} /> });
-    k.say(T.easierGentle, { mood: "thinking", then: () => count.run("leftOn", 4) });
+    k.say(T.easierGentle, { mood: "thinking", then: () => countAloud(k, count, "leftOn", 4, (i) => 9 + i) });
   };
 
   const pickClaim = (which: "allowed" | "cheated") => {
     count.clear();
     if (which === "allowed") {
-      sfx.pop();
-      setStep("why");
+      sfx.page();
+      s.to("why");
       return;
     }
+    sfx.lookAgain();
     k.setMood("thinking");
-    k.say(T.cheatGentle, { then: () => count.run("left", 13, { then: () => count.run("right", 13) }) });
+    k.say(T.cheatGentle, {
+      then: () => count.run("left", 13, { speak: true, then: () => count.run("right", 13, { speak: true }) }),
+    });
   };
 
   const why = (id: string) => {
     count.clear();
     if (id === "a") {
       k.react("cheer");
-      setStep("done");
+      s.to("idea");
       k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
       return;
     }
+    sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble", { item: <MarbleSvg size={34} color={MARBLE.mama} /> });
-    if (id === "b") k.say(T.whyGentleB, { then: () => count.run("left", 13, { then: () => count.run("right", 13) }) });
-    else k.say(T.whyGentleC, { then: () => count.run("right", 13) });
+    if (id === "b")
+      k.say(T.whyGentleB, {
+        then: () => count.run("left", 13, { speak: true, then: () => count.run("right", 13, { speak: true }) }),
+      });
+    else k.say(T.whyGentleC, { then: () => count.run("right", 13, { speak: true }) });
     k.later(4000, () => k.setMood("curious"));
   };
 
-  if (typeof mode === "number") {
-    return <ExampleScene key={mode} ex={EXAMPLES[mode]} onMore={() => setMode((mode + 1) % EXAMPLES.length)} practice={bar} />;
+  if (s.step === "examples") {
+    const last = exIdx >= EXAMPLES.length - 1;
+    return (
+      <ExampleScene
+        key={`${s.visit}:${exIdx}`}
+        ex={EXAMPLES[exIdx]}
+        backLine={exIdx === 0 ? T.toIdea : T.exPrev}
+        onBack={() => (exIdx === 0 ? s.go("idea") : openExample(exIdx - 1))}
+        onMore={last ? undefined : () => openExample(exIdx + 1)}
+        practice={toPractice}
+      />
+    );
   }
 
-  if (mode === "practice" && practice.nums) {
+  if (s.step === "practice") {
     return (
       <>
-        <Round key={practice.round} draw={practice.nums} band={practice.band} />
+        {practice.nums ? <Round key={practice.round} draw={practice.nums} band={practice.band} /> : <Scene>{null}</Scene>}
         <Actions>
-          <PracticeBar practice={bar} />
-          <BigButton tone="plain" onClick={() => setMode(0)}>
-            <Txt line={T.exBack} />
+          <BigButton tone="plain" quiet onClick={backFromPractice}>
+            ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
           </BigButton>
+          <PracticeBar practice={practice} />
         </Actions>
+        <style href="ki-tty-make-ten" precedence="default">
+          {LOOK}
+        </style>
       </>
     );
   }
 
+  const step = s.step;
   const panel = (side: "left" | "right") => {
     const list = side === "left" ? left : right;
-    const active = side === "left" ? step === "kitty" : step === "own";
+    const active = side === "left" ? step === "kitty" : step === "own" && !retry;
     const expected = side === "left" ? WRITTEN[left.length] : undefined;
     const parts = list.map((w) => ({ who: w as Who, n: MAIN_N[w] }));
     const pairTen = list.length >= 2 && MAIN_N[list[0]] + MAIN_N[list[1]] === 10;
     const on = side === "left" ? count.shown("leftOn") : 0;
-    const total = parts.reduce((s, p) => s + p.n, 0);
+    const total = parts.reduce((a, p) => a + p.n, 0);
     return (
       <motion.div key={side} animate={{ opacity: side === "right" && step === "kitty" ? 0.45 : 1 }}>
         <Card active={active} className="mt-card">
@@ -285,7 +369,7 @@ export function MakeTenStory() {
             <Txt line={side === "left" ? T.kittyBowl : T.myBowl} />
           </h3>
           <div className="mt-row">
-            {side === "right" && help ? (
+            {side === "right" && retry ? (
               <HelpFrame have={{ who: "dede", n: 6 }} need={4} unit={1} shown={count.shown("help")} />
             ) : (
               WRITTEN.map((w) =>
@@ -338,8 +422,8 @@ export function MakeTenStory() {
           </TitleCard>
         ) : (
           <>
-            <Board piles={WRITTEN.map((w) => ({ who: w, n: MAIN_N[w] }))} unit={1} result={step === "done" ? 13 : null}>
-              {step === "done" && (
+            <Board piles={WRITTEN.map((w) => ({ who: w, n: MAIN_N[w] }))} unit={1} result={step === "idea" ? 13 : null}>
+              {step === "idea" && (
                 <>
                   <span>=</span>
                   <Num who="dede" n={6} /> + <Num who="mama" n={4} /> + <Num who="babaanne" n={3} />
@@ -356,10 +440,14 @@ export function MakeTenStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {(step === "kitty" || step === "own") && <Hint line={T.doMain} />}
-        {step === "retry" && (
-          <BigButton tone="sun" onClick={retry}>
+        {step === "intro" && (
+          <BigButton quiet onClick={start}>
+            {k.t(KIT.start)} ▶
+          </BigButton>
+        )}
+        {(step === "kitty" || (step === "own" && !retry)) && <Hint key={`${step}:${s.visit}`} line={T.doMain} />}
+        {step === "own" && retry && (
+          <BigButton tone="sun" quiet onClick={again}>
             <Txt line={T.retry} />
           </BigButton>
         )}
@@ -371,9 +459,7 @@ export function MakeTenStory() {
             <BigButton tone="sun" onClick={() => pickEasier("mine")}>
               <Txt line={T.myWay} />
             </BigButton>
-            <p className="mt-small">
-              <Txt line={T.countHint} />
-            </p>
+            <Hint key={s.visit} line={T.countHint} />
           </>
         )}
         {step === "claim" && (
@@ -388,6 +474,7 @@ export function MakeTenStory() {
         )}
         {step === "why" && (
           <WhyChooser
+            key={s.visit}
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },
@@ -396,12 +483,12 @@ export function MakeTenStory() {
             onPick={why}
           />
         )}
-        {step === "done" && (
+        {step === "idea" && (
           <>
-            <BigButton tone="sun" onClick={() => setMode(0)}>
-              <Txt line={T.exMore} />
+            <BigButton tone="sun" quiet onClick={() => openExample(0)}>
+              <Txt line={T.exMore} /> ▶
             </BigButton>
-            <PracticeBar practice={bar} />
+            <PracticeBar practice={toPractice} />
           </>
         )}
       </Actions>
@@ -415,8 +502,21 @@ export function MakeTenStory() {
 /**
  * One extra worked example: the same idea with coins or eggs. Shorter than the first scene: she
  * fills one box by hand, gets the missing-to-ten help if the first pair is not 10, and no WHY round.
+ * A back button is always there; "Noch ein Beispiel" and practice once the box is done.
  */
-function ExampleScene({ ex, onMore, practice }: { ex: Example; onMore: () => void; practice: Practice<K> }) {
+function ExampleScene({
+  ex,
+  backLine,
+  onBack,
+  onMore,
+  practice,
+}: {
+  ex: Example;
+  backLine: Bi;
+  onBack: () => void;
+  onMore?: () => void;
+  practice: Practice<K>;
+}) {
   const k = useKitty();
   const count = useCounting();
   const { piles, t, item, look } = ex;
@@ -430,10 +530,9 @@ function ExampleScene({ ex, onMore, practice }: { ex: Example; onMore: () => voi
     k.say(t.scene, { mood: "curious", then: () => k.say(t.same, { mood: "proud" }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const place = (piece: string, spot: string) => {
+  const place = (piece: string, spot: string): boolean => {
     const i = Number(piece.split(":")[1]);
-    if (done || spot !== "box" || inBox.includes(i) || inBox.length >= 3) return;
-    sfx.clack();
+    if (done || spot !== "box" || inBox.includes(i) || inBox.length >= 3) return false;
     const list = [...inBox, i];
     setInBox(list);
     setHelp(null);
@@ -441,15 +540,17 @@ function ExampleScene({ ex, onMore, practice }: { ex: Example; onMore: () => voi
     const s = list.length >= 2 ? v[list[0]] + v[list[1]] : 0;
     if (list.length === 2) {
       if (s === 10) {
-        k.react("cheer");
+        sfx.group();
+        k.react("hop");
         k.say(t.ten(v[list[0]], v[list[1]]), { mood: "happy" });
       } else {
         k.setMood("thinking");
+        sfx.lookAgain();
         const c = list.find((a) => v.some((x, j) => !list.includes(j) && v[a] + x === 10));
         const p = c === undefined ? -1 : v.findIndex((x, j) => !list.includes(j) && v[c] + x === 10);
         if (c !== undefined && p >= 0) {
           setHelp({ have: piles[c], need: v[p] });
-          k.say(T.pMissing(v[c], v[p], 10), { then: () => count.run("help", v[p]) });
+          k.say(T.pMissing(v[c], v[p], 10), { then: () => count.run("help", v[p], { speak: true }) });
         } else k.say(T.pNoPartner);
       }
     }
@@ -459,10 +560,14 @@ function ExampleScene({ ex, onMore, practice }: { ex: Example; onMore: () => voi
       const total = s + v[list[2]];
       k.say(T.add(s, v[list[2]]), { queue: true });
       if (s === 10) {
-        k.later(900, () => k.react("dance"));
+        k.later(900, () => k.react("cheer"));
         k.say(t.done(total), { mood: "proud", queue: true });
-      } else k.say(T.pDoneOther(total), { mood: "curious", queue: true });
+      } else {
+        sfx.done();
+        k.say(T.pDoneOther(total), { mood: "curious", queue: true });
+      }
     }
+    return true;
   };
 
   const empty = () => {
@@ -527,12 +632,17 @@ function ExampleScene({ ex, onMore, practice }: { ex: Example; onMore: () => voi
         </PickPlace>
       </Scene>
       <Actions>
+        <BigButton tone="plain" quiet onClick={onBack}>
+          ◀ <Txt line={backLine} />
+        </BigButton>
         {!done && <Hint line={t.doIt} />}
         {done && (
           <>
-            <BigButton tone="sun" onClick={onMore}>
-              <Txt line={T.exMore} />
-            </BigButton>
+            {onMore && (
+              <BigButton tone="sun" quiet onClick={onMore}>
+                <Txt line={T.exMore} /> ▶
+              </BigButton>
+            )}
             <PracticeBar practice={practice} />
           </>
         )}
@@ -565,10 +675,15 @@ function Round({ draw, band }: { draw: Draw<K>; band: Band }) {
     k.say(steep ? T.pSceneSteep(real) : T.pScene(real), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const place = (piece: string, spot: string) => {
+  /** Count n cells aloud: 1, 2, 3 for marbles, 10, 20, 30 for bags of ten. */
+  const countN = (key: string, n: number) => {
+    if (unit === 1) count.run(key, n, { speak: true });
+    else countAloud(k, count, key, n, (i) => i * unit);
+  };
+
+  const place = (piece: string, spot: string): boolean => {
     const i = Number(piece.split(":")[1]);
-    if (done || used(i) || !(spot in inB) || inB[spot].length >= cap) return;
-    sfx.clack();
+    if (done || used(i) || !(spot in inB) || inB[spot].length >= cap) return false;
     const list = [...inB[spot], i];
     const next = { ...inB, [spot]: list };
     setInB(next);
@@ -577,10 +692,12 @@ function Round({ draw, band }: { draw: Draw<K>; band: Band }) {
     if (list.length === 2) {
       const s = v[list[0]] + v[list[1]];
       if (round(s)) {
-        k.react("cheer");
+        sfx.group();
+        k.react("hop");
         k.say(T.pRound(s * unit), { mood: "happy" });
       } else {
         k.setMood("thinking");
+        sfx.lookAgain();
         const free = v.map((_, j) => j).filter((j) => !bowls.some((b) => next[b].includes(j)));
         let hint: { c: number; p: number } | null = null;
         for (const c of list) {
@@ -594,12 +711,12 @@ function Round({ draw, band }: { draw: Draw<K>; band: Band }) {
           const have = v[hint.c];
           const need = v[hint.p];
           setHelp({ have: piles[hint.c], need });
-          k.say(T.pMissing(have * unit, need * unit, (have + need) * unit), { then: () => count.run("help", need) });
+          k.say(T.pMissing(have * unit, need * unit, (have + need) * unit), { then: () => countN("help", need) });
         } else k.say(T.pNoPartner);
       }
     }
     const finished = steep ? next.b0.length === 2 && next.b1.length === 2 : list.length === 3;
-    if (!finished) return;
+    if (!finished) return true;
     setDone(true);
     setHelp(null);
     if (steep) {
@@ -608,16 +725,23 @@ function Round({ draw, band }: { draw: Draw<K>; band: Band }) {
       if (round(s1) && round(s2)) {
         k.later(900, () => k.react("cheer"));
         k.say(T.pBoth(s1 * unit, s2 * unit), { mood: "proud", queue: true });
-      } else k.say(T.pDoneOther((s1 + s2) * unit), { mood: "curious", queue: true });
+      } else {
+        sfx.done();
+        k.say(T.pDoneOther((s1 + s2) * unit), { mood: "curious", queue: true });
+      }
     } else {
       const s = v[list[0]] + v[list[1]];
       const t = s + v[list[2]];
       k.say(T.add(s * unit, v[list[2]] * unit), { queue: true });
       if (round(s)) {
-        k.later(900, () => k.react("dance"));
+        k.later(900, () => k.react("cheer"));
         k.say(T.pDone(t * unit), { mood: "proud", queue: true });
-      } else k.say(T.pDoneOther(t * unit), { mood: "curious", queue: true });
+      } else {
+        sfx.done();
+        k.say(T.pDoneOther(t * unit), { mood: "curious", queue: true });
+      }
     }
+    return true;
   };
 
   const empty = (b: string) => {
@@ -631,7 +755,7 @@ function Round({ draw, band }: { draw: Draw<K>; band: Band }) {
     const n = inB[b].reduce((s, i) => s + v[i], 0);
     if (n === 0) return;
     count.clear();
-    count.run(b, n, { speak: unit === 1 });
+    countN(b, n);
   };
 
   const total = v.reduce((s, x) => s + x, 0) * unit;

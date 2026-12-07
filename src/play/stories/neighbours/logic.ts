@@ -100,6 +100,44 @@ export function settle(sum: Sum, s: State): State {
 
 export const setAt = <T>(xs: readonly T[], i: number, v: T): T[] => xs.map((x, j) => (j === i ? v : x));
 
+/** Do the current phase: what her action (or the digit she writes) changes. */
+export function advance(sum: Sum, s: State): State {
+  const cur = s.cur;
+  const ph = s.phase;
+  const give = get(sum.bd, cur);
+  switch (ph.k) {
+    case "bring":
+      return settle(sum, { ...s, h: setAt(s.h, cur, get(s.h, cur) + give), brought: setAt(s.brought, cur, true) });
+    case "bundle":
+      return { ...s, h: setAt(s.h, cur, get(s.h, cur) - 10), phase: { k: "carry" } };
+    case "carry":
+      return settle(sum, { ...s, h: setAt(s.h, cur + 1, get(s.h, cur + 1) + 1), carry: setAt(s.carry, cur + 1, 1) });
+    case "borrow": {
+      const left = get(s.h, ph.from) - 1;
+      const marks = setAt(s.marks, ph.from, [...(s.marks[ph.from] ?? []), left]);
+      return { ...s, h: setAt(s.h, ph.from, left), marks, phase: { k: "open", at: ph.from - 1 } };
+    }
+    case "open": {
+      const now = get(s.h, ph.at) + 10;
+      const marks = setAt(s.marks, ph.at, [...(s.marks[ph.at] ?? []), now]);
+      return settle(sum, { ...s, h: setAt(s.h, ph.at, now), marks });
+    }
+    case "pay":
+      return settle(sum, { ...s, h: setAt(s.h, cur, get(s.h, cur) - give), paid: setAt(s.paid, cur, true) });
+    case "digit":
+      return settle(sum, { ...s, res: setAt(s.res, cur, get(s.h, cur)), cur: cur + 1 });
+    default:
+      return s;
+  }
+}
+
+/** The sum worked to the end, as if she had done every step. */
+export function solve(sum: Sum): State {
+  let s = startState(sum);
+  for (let i = 0; i < 200 && s.phase.k !== "done"; i++) s = advance(sum, s);
+  return s;
+}
+
 /** Carries in a + b, and whether two follow each other (a chain). */
 export function carryInfo(a: number, b: number): { n: number; chain: boolean } {
   const da = digits(a);

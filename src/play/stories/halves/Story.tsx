@@ -1,7 +1,7 @@
 // Divide and conquer: find KI-tty in 16 sheds, first one by one, then by halving with a fence.
-import { useEffect, useState } from "react";
-import { Actions, BigButton, Hint, KIT, PracticeBar, Scene, TitleCard, Txt, sfx, useKitty } from "../../kit/index.ts";
-import type { Practice } from "../../kit/index.ts";
+import { useRef, useState } from "react";
+import { Actions, BigButton, Hint, KIT, PracticeBar, Scene, TitleCard, Txt, sfx, useKitty, useSteps } from "../../kit/index.ts";
+import type { StepDef } from "../../kit/index.ts";
 import { BookExample } from "./Book.tsx";
 import { GuessExample } from "./Guess.tsx";
 import { FenceSvg, LOOK, ShedSvg } from "./parts.tsx";
@@ -10,30 +10,79 @@ import { Opa, ShedGame, ShedRow } from "./ShedGame.tsx";
 import { Think } from "./Think.tsx";
 import { T } from "./text.ts";
 
-type Step = "intro" | "slow" | "game" | "think";
+type Step = "intro" | "slow" | "game" | "decide" | "why" | "idea" | "examples" | "practice";
+
+// In story order: the title, the two parts of the scene (one by one, then the fence), the decision, the why,
+// the idea, the extra examples, practice. Steps without a line speak from their own screen when it mounts
+// (the fence game, Think, the example, the round); WhyChooser asks "Warum?" itself.
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "slow", line: T.slowStart },
+  { id: "game" },
+  { id: "decide", mood: "proud" },
+  { id: "why", mood: "thinking" },
+  { id: "idea", mood: "happy" },
+  { id: "examples" },
+  { id: "practice" },
+];
 
 const N = 16;
 // Not among the first four from the left, and not in the middle, so every cut matters.
 const HIDE = 11;
 const SLOW_LINES = [T.empty1, T.empty2, T.giggle, T.slowLong] as const;
+const SLOW_ALL = [1, 2, 3, 4] as const;
 const EXAMPLES = ["book", "guess"] as const;
+
+/** Where she opened the examples from, so "back" returns there and "forward" goes on from there. */
+type ExFrom = "game" | "idea" | "practice";
+type PracticeFrom = "idea" | "examples";
+interface Pending {
+  readonly exFrom?: ExFrom;
+  readonly keepEx?: boolean;
+  readonly practiceFrom?: PracticeFrom;
+  readonly keepFrom?: boolean;
+  readonly solved?: boolean;
+}
 
 export function HalvesStory() {
   const k = useKitty();
   const practice = useHalvesPractice();
-  const [step, setStep] = useState<Step>("intro");
   const [opened, setOpened] = useState<readonly number[]>([]);
-  // The worked example on screen, and how many were opened, so the next one follows on.
-  const [ex, setEx] = useState<number | null>(null);
-  const [seen, setSeen] = useState(0);
+  const [solved, setSolved] = useState(false);
+  const [exIndex, setExIndex] = useState(0);
+  const [exFrom, setExFrom] = useState<ExFrom>("idea");
+  const [practiceFrom, setPracticeFrom] = useState<PracticeFrom>("examples");
+  // What the button that starts the next step wants that step to know; read once in onEnter.
+  const pending = useRef<Pending>({});
 
-  useEffect(() => {
-    k.say(T.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      const p = pending.current;
+      pending.current = {};
+      k.setHat(null);
+      setOpened(id === "intro" || id === "slow" ? [] : SLOW_ALL);
+      setSolved(id === "game" && p.solved === true);
+      if (id === "examples") {
+        if (p.exFrom) setExFrom(p.exFrom);
+        else if (!p.keepEx) setExFrom("idea");
+        if (!p.keepEx) setExIndex(0);
+      }
+      if (id === "practice") {
+        if (p.practiceFrom) setPracticeFrom(p.practiceFrom);
+        else if (!p.keepFrom) setPracticeFrom("examples");
+        practice.next();
+      }
+    },
+  });
+  const goWith = (id: Step, p: Pending) => {
+    pending.current = p;
+    s.go(id);
+  };
 
   const start = () => {
     sfx.meow();
-    setStep("slow");
+    sfx.page();
+    s.to("slow");
     k.say(T.slowStart, { mood: "curious" });
   };
 
@@ -43,69 +92,135 @@ export function HalvesStory() {
     const next = [...opened, i];
     setOpened(next);
     if (next.length >= 3) k.react("hop");
+    if (next.length === SLOW_LINES.length) k.later(300, () => sfx.group());
     k.say(SLOW_LINES[next.length - 1] ?? T.slowLong, { mood: next.length >= 3 ? "happy" : "curious" });
   };
 
-  const openExample = () => {
-    sfx.pop();
-    setEx(seen % EXAMPLES.length);
-    setSeen(seen + 1);
-  };
-  // Practice as it is, but leaving an example when she starts a round.
-  const toPractice: Practice<"size" | "at"> = {
-    ...practice,
-    next: (band) => {
-      setEx(null);
-      practice.next(band);
-    },
-  };
-  const moreBtn = (
-    <BigButton tone="plain" onClick={openExample}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
+  const look = (
+    <style href="ki-tty-halves" precedence="default">
+      {LOOK}
+    </style>
   );
 
-  const shown = ex === null ? undefined : EXAMPLES[ex];
-  if (shown) {
-    const ways = (
+  // Practice: always a way back to where she came from, plus new numbers and steeper.
+  if (s.step === "practice" && practice.nums) {
+    const back =
+      practiceFrom === "idea" ? (
+        <BigButton tone="plain" onClick={() => s.go("idea")}>
+          ◀ <Txt line={T.backToIdea} />
+        </BigButton>
+      ) : (
+        <BigButton tone="plain" onClick={() => goWith("examples", { keepEx: true })}>
+          ◀ <Txt line={T.backToExamples} />
+        </BigButton>
+      );
+    return (
+      <HalvesRound key={`${s.visit}-${practice.round}`} band={practice.band} nums={practice.nums} back={back} bar={<PracticeBar practice={practice} />} />
+    );
+  }
+
+  // The two extra examples, one after the other; back goes to the one before, then to where she came from.
+  if (s.step === "examples") {
+    const shown = EXAMPLES[exIndex] ?? "book";
+    const last = exIndex === EXAMPLES.length - 1;
+    const toExample = (i: number) => {
+      sfx.page();
+      setExIndex(i);
+    };
+    const back =
+      exIndex > 0 ? (
+        <BigButton tone="plain" onClick={() => toExample(exIndex - 1)}>
+          ◀ <Txt line={T.prevExample} />
+        </BigButton>
+      ) : exFrom === "game" ? (
+        <BigButton tone="plain" onClick={() => goWith("game", { solved: true })}>
+          ◀ <Txt line={T.backToGame} />
+        </BigButton>
+      ) : exFrom === "practice" ? (
+        <BigButton tone="plain" onClick={() => goWith("practice", { keepFrom: true })}>
+          ◀ <Txt line={T.backToPractice} />
+        </BigButton>
+      ) : (
+        <BigButton tone="plain" onClick={() => s.go("idea")}>
+          ◀ <Txt line={T.backToIdea} />
+        </BigButton>
+      );
+    const menu = (
       <>
-        {moreBtn}
-        <PracticeBar practice={toPractice} />
+        {!last && (
+          <BigButton tone="sun" onClick={() => toExample(exIndex + 1)}>
+            <Txt line={T.moreBtn} /> ▶
+          </BigButton>
+        )}
+        {exFrom === "game" ? (
+          <BigButton tone="go" onClick={() => s.go("decide")}>
+            <Txt line={KIT.next} /> ▶
+          </BigButton>
+        ) : (
+          <BigButton tone="go" onClick={() => goWith("practice", { practiceFrom: "examples" })}>
+            <Txt line={T.toPractice} /> ▶
+          </BigButton>
+        )}
       </>
     );
-    return shown === "book" ? <BookExample key={seen}>{ways}</BookExample> : <GuessExample key={seen}>{ways}</GuessExample>;
-  }
-
-  if (practice.nums) {
-    return (
-      <HalvesRound key={practice.round} band={practice.band} nums={practice.nums}>
-        <PracticeBar practice={practice} />
-        {moreBtn}
-      </HalvesRound>
+    const after = last ? (exFrom === "game" ? T.goOn : T.letsPractice) : exFrom === "game" ? T.moreOrNext : T.moreOrPractice;
+    const key = `${shown}-${s.visit}`;
+    return shown === "book" ? (
+      <BookExample key={key} back={back} menu={menu} after={after} />
+    ) : (
+      <GuessExample key={key} back={back} menu={menu} after={after} />
     );
   }
 
-  if (step === "game") {
+  if (s.step === "game") {
     return (
       <ShedGame
+        key={s.visit}
         n={N}
         at={HIDE}
         intro={T.fenceIntro}
+        afterLine={T.moreOrNext}
+        solved={solved}
         after={
-          <BigButton onClick={() => setStep("think")}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <>
+            <BigButton tone="plain" onClick={() => goWith("examples", { exFrom: "game" })}>
+              <Txt line={T.moreBtn} />
+            </BigButton>
+            <BigButton
+              onClick={() => {
+                sfx.page();
+                s.to("decide");
+              }}
+            >
+              <Txt line={KIT.next} /> ▶
+            </BigButton>
+          </>
         }
       />
     );
   }
 
-  if (step === "think") {
+  if (s.step === "decide" || s.step === "why" || s.step === "idea") {
     return (
-      <Think>
-        {moreBtn}
-        <PracticeBar practice={practice} />
-      </Think>
+      <Think
+        key={`think-${s.visit}`}
+        stage={s.step}
+        onDecided={() => {
+          sfx.page();
+          s.to("why");
+        }}
+        onRight={() => s.to("idea")}
+        actions={
+          <>
+            <BigButton tone="plain" onClick={() => goWith("examples", { exFrom: "idea" })}>
+              <Txt line={T.moreBtn} />
+            </BigButton>
+            <BigButton tone="go" onClick={() => goWith("practice", { practiceFrom: "idea" })}>
+              <Txt line={T.toPractice} /> ▶
+            </BigButton>
+          </>
+        }
+      />
     );
   }
 
@@ -114,14 +229,14 @@ export function HalvesStory() {
   return (
     <>
       <Scene>
-        {step === "intro" && (
+        {s.step === "intro" && (
           <TitleCard title={T.title}>
             <ShedSvg w={60} />
             <FenceSvg h={70} />
             <ShedSvg w={60} state="found" />
           </TitleCard>
         )}
-        {step === "slow" && (
+        {s.step === "slow" && (
           <div className="hv-board">
             <div className="hv-top">
               <Opa />
@@ -131,17 +246,25 @@ export function HalvesStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {step === "slow" && !slowDone && <Hint line={T.slowHint} />}
-        {step === "slow" && slowDone && (
-          <BigButton tone="sun" onClick={() => setStep("game")}>
+        {s.step === "intro" && (
+          <BigButton onClick={start}>
+            <Txt line={KIT.start} /> ▶
+          </BigButton>
+        )}
+        {s.step === "slow" && !slowDone && <Hint line={T.slowHint} />}
+        {s.step === "slow" && slowDone && (
+          <BigButton
+            tone="sun"
+            onClick={() => {
+              sfx.page();
+              s.to("game");
+            }}
+          >
             <Txt line={T.cleverBtn} />
           </BigButton>
         )}
       </Actions>
-      <style href="ki-tty-halves" precedence="default">
-        {LOOK}
-      </style>
+      {look}
     </>
   );
 }

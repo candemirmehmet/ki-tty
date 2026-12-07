@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Home } from "./Home.tsx";
 import { useKittyControl } from "./kit/kitty.tsx";
+import { sfx } from "./kit/sound.ts";
 import { PlayProviders, Stage } from "./kit/Stage.tsx";
+import { handleStepBack } from "./kit/steps.tsx";
 import { STORIES } from "./registry.ts";
 
 /** The open story lives in the address (#apples), so the browser's back button goes home. */
@@ -16,6 +18,8 @@ function Screens() {
 
   useEffect(() => {
     const onPop = () => {
+      // Inside a story the browser's back button goes one step back first.
+      if (handleStepBack()) return;
       kitty.reset();
       setOpen(storyFromHash());
     };
@@ -25,6 +29,7 @@ function Screens() {
 
   // Reset before the next screen mounts, so its first line is not cleared.
   const go = (id: string | null) => {
+    sfx.page();
     kitty.reset();
     const url = id ? `#${encodeURIComponent(id)}` : window.location.pathname + window.location.search;
     window.history.pushState(null, "", url);

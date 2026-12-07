@@ -23,7 +23,26 @@ const STEP_W = 76;
 const STEP_GAP = 4;
 const stepHeight = (i: number) => 48 + i * 30;
 
-export function Example({ kind, onMore, onPractice }: { kind: ExampleKind; onMore: () => void; onPractice: () => void }) {
+/** The visible way back inside an example or a practice round. Quiet: the caller plays the page sound (s.go does). */
+export function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <BigButton tone="plain" quiet onClick={onClick}>
+      ◀ <Txt line={KIT.back} />
+    </BigButton>
+  );
+}
+
+export function Example({
+  kind,
+  onBack,
+  onMore,
+  onPractice,
+}: {
+  kind: ExampleKind;
+  onBack: () => void;
+  onMore: () => void;
+  onPractice: () => void;
+}) {
   const k = useKitty();
   const L = LINES[kind];
   const [round, setRound] = useState<"a" | "b">("a");
@@ -41,20 +60,23 @@ export function Example({ kind, onMore, onPractice }: { kind: ExampleKind; onMor
     k.say(L.a, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const place = (pieceId: string) => {
-    if (over || paidRef.current.length >= stop || paidRef.current.includes(pieceId)) return;
+  // The kit plays "place" on true and "look again" on false.
+  const place = (pieceId: string): boolean => {
+    if (over || paidRef.current.length >= stop || paidRef.current.includes(pieceId)) {
+      k.say(L.doIt, { mood: "thinking" });
+      return false;
+    }
     const next = [...paidRef.current, kind === "stairs" ? `step-${paidRef.current.length}` : pieceId];
     paidRef.current = next;
     setPaid(next);
-    if (kind === "stairs") sfx.pop();
-    else sfx.clack();
     k.setMood("happy");
     if (next.length < stop) {
       k.later(500, () => k.setMood("curious"));
-      return;
+      return true;
     }
     setOver(true);
     if (round === "a") {
+      sfx.group();
       k.later(500, () => {
         k.react("cheer");
         k.say(L.left, { mood: "happy" });
@@ -63,17 +85,26 @@ export function Example({ kind, onMore, onPractice }: { kind: ExampleKind; onMor
       k.later(500, () => {
         k.react("search");
         setDone(true);
-        k.say(L.end, { mood: "confused", then: () => k.say(T.sameIdea, { mood: "proud" }) });
+        k.say(L.end, {
+          mood: "confused",
+          then: () => {
+            sfx.done();
+            k.say(T.sameIdea, { mood: "proud" });
+          },
+        });
       });
     }
+    return true;
   };
 
-  const toRoundB = () => {
+  const startRound = (r: "a" | "b") => {
+    sfx.page();
     paidRef.current = [];
     setPaid([]);
     setOver(false);
-    setRound("b");
-    k.say(L.b, { mood: "curious" });
+    setDone(false);
+    setRound(r);
+    k.say(r === "a" ? L.a : L.b, { mood: "curious" });
   };
 
   const [aHave, aTake] = NUMS[kind].a;
@@ -98,18 +129,19 @@ export function Example({ kind, onMore, onPractice }: { kind: ExampleKind; onMor
         </div>
       </Scene>
       <Actions>
-        {!over && <Hint line={L.doIt} />}
+        <BackButton onClick={round === "b" ? () => startRound("a") : onBack} />
+        {!over && <Hint key={round} line={L.doIt} />}
         {over && round === "a" && (
-          <BigButton onClick={toRoundB}>
+          <BigButton quiet onClick={() => startRound("b")}>
             {k.t(KIT.next)} ▶
           </BigButton>
         )}
         {done && (
           <>
-            <BigButton tone="plain" onClick={onMore}>
+            <BigButton tone="plain" quiet onClick={onMore}>
               <Txt line={T.more} />
             </BigButton>
-            <BigButton onClick={onPractice}>
+            <BigButton quiet onClick={onPractice}>
               <Txt line={T.toPractice} /> ▶
             </BigButton>
           </>

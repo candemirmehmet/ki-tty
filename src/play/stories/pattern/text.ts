@@ -111,6 +111,12 @@ export const T = {
   }, // NEW
   moreExample: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   toPractice: { de: "Jetzt üben", tr: "Şimdi alıştırma yap" }, // NEW
+  // NEW: the ways between the idea, the examples and practice.
+  toExamplesFirst: { de: "Beispiele anschauen", tr: "Örneklere bak" }, // NEW
+  nextExample: { de: "Nächstes Beispiel", tr: "Sonraki örnek" }, // NEW
+  prevExample: { de: "Voriges Beispiel", tr: "Önceki örnek" }, // NEW
+  backToIdea: { de: "Zurück zur Idee", tr: "Fikre geri dön" }, // NEW
+  toExamples: { de: "Zu den Beispielen", tr: "Örneklere dön" }, // NEW
 
   stairsIntro: (who: Bi): Bi => ({
     de: `${who.de} baut Treppen aus Klötzen. Jede Treppe hat eine Stufe mehr als die letzte. Bau die dritte Treppe fertig!`,

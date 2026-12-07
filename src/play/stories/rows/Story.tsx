@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
@@ -20,19 +20,34 @@ import {
   useCounting,
   useKitty,
   usePractice,
+  useSteps,
 } from "../../kit/index.ts";
-import type { Practice, PracticeSpec } from "../../kit/index.ts";
+import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { EXAMPLES, RowsExample } from "./Example.tsx";
-import { ChairGrid, ChairSvg, EggBoxSvg, LOOK, TurnIcon, rowColor, seatsOriginal, seatsTurned } from "./parts.tsx";
+import { BackButton, ChairGrid, ChairSvg, EggBoxSvg, LOOK, TurnIcon, countRows, rowColor, seatsOriginal, seatsTurned } from "./parts.tsx";
 import { RowsRound } from "./Round.tsx";
 import { T } from "./text.ts";
 
-type Step = "intro" | "build" | "turn" | "decide" | "fixed" | "why" | "egg" | "done";
+type Step = "intro" | "build" | "turn" | "decide" | "why" | "idea" | "examples" | "practice";
+
+// The title, the two parts of the scene (set up the chairs, turn the picture), the decision, the why,
+// the idea (Oma's egg box, the idea and what it is good for), the extra examples, practice.
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "build", line: T.scene1 },
+  { id: "turn", line: T.built },
+  { id: "decide" }, // the claim and the question come from onEnter
+  { id: "why" }, // WhyChooser asks on mount
+  { id: "idea", line: T.egg },
+  { id: "examples" }, // the example says its own opening line
+  { id: "practice" }, // the round says its own opening line
+];
 
 const R = 3;
 const C = 2;
 const SLOTS = Array.from({ length: R * C }, (_, i) => ({ id: `s${i}`, row: Math.floor(i / C) }));
 const CHAIRS = Array.from({ length: R * C }, (_, i) => `c${i}`);
+const FULL: Readonly<Record<string, string>> = Object.fromEntries(SLOTS.map((s, i) => [s.id, `c${i}`]));
 const FAMILY = ["papa", "mama", "dede", "babaanne"] as const;
 const SPRING = { type: "spring", stiffness: 320, damping: 14 } as const;
 
@@ -43,48 +58,103 @@ export const PRACTICE: PracticeSpec<"r" | "c"> = {
   where: (n) => n.r !== n.c,
 };
 
+/** Where an example run started: `seq` is the example on screen, `start` the first of this run. */
+interface ExNav {
+  readonly seq: number;
+  readonly start: number;
+  readonly from: "idea" | "practice";
+}
+/** Where practice goes back to. */
+type PBack = { readonly kind: "idea" } | { readonly kind: "examples"; readonly nav: ExNav };
+const EX0: ExNav = { seq: 0, start: 0, from: "idea" };
+const PBACK0: PBack = { kind: "examples", nav: EX0 };
+
 export function RowsStory() {
   const k = useKitty();
   const count = useCounting();
   const practice = usePractice(PRACTICE);
-  const [step, setStep] = useState<Step>("intro");
   const [placed, setPlaced] = useState<Readonly<Record<string, string>>>({});
   const [turning, setTurning] = useState(false);
+  const [fixed, setFixed] = useState(false);
   const [eggTurns, setEggTurns] = useState(0);
-  // NEW: the worked examples. `ex` is the one on screen; `seen` counts how many were opened, so the
-  // next one follows on and they come round again later (also from practice).
-  const [ex, setEx] = useState<number | null>(null);
-  const [seen, setSeen] = useState(0);
+  const [exSeq, setExSeq] = useState(0);
+  const exNav = useRef<ExNav>(EX0);
+  const pendEx = useRef<ExNav | null>(null);
+  const seen = useRef(0);
+  const pBack = useRef<PBack>(PBACK0);
+  const pendP = useRef<{ back?: PBack; band?: Band } | null>(null);
 
-  useEffect(() => {
-    k.say(T.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const sayDecide = () => {
+    k.react("search");
+    k.say(T.claim, {
+      mood: "proud",
+      then: () => k.say(T.question, { mood: "thinking", then: () => k.say(T.countHint, { mood: "thinking" }) }),
+    });
+  };
+
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      // Every step starts fresh, as if every step before it were done.
+      count.clear();
+      setTurning(false);
+      setFixed(false);
+      setEggTurns(0);
+      setPlaced(id === "intro" || id === "build" ? {} : FULL);
+      if (id === "decide") sayDecide();
+      if (id === "examples") {
+        const nav = pendEx.current ?? EX0;
+        pendEx.current = null;
+        exNav.current = nav;
+        seen.current = Math.max(seen.current, nav.seq + 1);
+        setExSeq(nav.seq);
+      }
+      if (id === "practice") {
+        const p = pendP.current;
+        pendP.current = null;
+        pBack.current = p ? (p.back ?? pBack.current) : PBACK0;
+        practice.next(p?.band);
+      }
+    },
+  });
+
+  const showExample = (nav: ExNav) => {
+    pendEx.current = nav;
+    s.go("examples");
+  };
+  const goPractice = (back: PBack | undefined, band?: Band) => {
+    pendP.current = { back, band };
+    s.go("practice");
+  };
 
   const start = () => {
     sfx.meow();
-    setStep("build");
-    k.say(T.scene1);
+    s.go("build");
   };
 
-  const place = (piece: string, spot: string) => {
-    const slot = SLOTS.find((s) => s.id === spot);
-    if (step !== "build" || !slot || placed[spot] || Object.values(placed).includes(piece)) return;
-    sfx.pop();
+  const place = (piece: string, spot: string): boolean => {
+    const slot = SLOTS.find((x) => x.id === spot);
+    if (s.step !== "build" || !slot || placed[spot] || Object.values(placed).includes(piece)) {
+      k.say(T.taken, { mood: "thinking" });
+      return false;
+    }
     const next = { ...placed, [spot]: piece };
     setPlaced(next);
     const filled = Object.keys(next).length;
-    const rowFull = SLOTS.filter((s) => s.row === slot.row).every((s) => next[s.id]);
+    const rowFull = SLOTS.filter((x) => x.row === slot.row).every((x) => next[x.id]);
     if (filled === R * C) {
+      sfx.group();
+      sfx.done();
       k.react("dance");
       k.later(800, () => {
-        setStep("turn");
+        s.to("turn");
         k.say(T.built, { mood: "curious" });
       });
     } else if (rowFull) {
-      sfx.clack();
+      sfx.group();
       k.react("hop");
       k.say(T.rowFull, { mood: "happy" });
     }
+    return true;
   };
 
   const turn = () => {
@@ -92,9 +162,8 @@ export function RowsStory() {
     sfx.whoosh();
     const after = () => {
       setTurning(false);
-      setStep("decide");
-      k.react("search");
-      k.say(T.claim, { mood: "proud", then: () => k.say(T.question, { mood: "thinking" }) });
+      s.to("decide");
+      sayDecide();
     };
     if (k.calm) after();
     else {
@@ -104,23 +173,31 @@ export function RowsStory() {
   };
 
   const countPic = (key: "before" | "after") => {
-    if (step === "decide" || step === "why") count.run(key, R * C, { speak: true });
+    if (s.step === "decide" || s.step === "why") count.run(key, R * C, { speak: true });
   };
 
   const decide = (choice: "same" | "different") => {
     count.clear();
     if (choice === "same") {
-      sfx.pop();
-      setStep("fixed");
-      k.say(T.fixedMe, { mood: "happy", then: () => setStep("why") });
+      k.react("hop");
+      setFixed(true);
+      k.say(T.fixedMe, {
+        mood: "happy",
+        then: () => {
+          sfx.page();
+          s.to("why");
+        },
+      });
     } else {
+      sfx.lookAgain();
       k.setMood("thinking");
-      k.say(T.gentleDiff);
-      k.later(1800, () =>
-        count.run("before", R * C, {
-          then: () => count.run("after", R * C, { then: () => k.say(T.counted(R * C), { mood: "curious" }) }),
-        }),
-      );
+      k.say(T.gentleDiff, {
+        then: () =>
+          count.run("before", R * C, {
+            speak: true,
+            then: () => count.run("after", R * C, { speak: true, then: () => k.say(T.counted(R * C), { mood: "curious", queue: true }) }),
+          }),
+      });
     }
   };
 
@@ -128,20 +205,21 @@ export function RowsStory() {
     count.clear();
     if (id === "a") {
       k.react("cheer");
-      setStep("egg");
+      s.to("idea");
       k.say(T.right, { mood: "happy", then: () => k.say(T.egg, { mood: "curious" }) });
       return;
     }
+    sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble", { item: <ChairSvg size={40} seat={rowColor(0)} /> });
+    const calmDown = () => k.setMood("curious");
     if (id === "b") {
-      k.say(T.gentleB);
-      k.later(1600, () => count.run("after", R * C));
+      k.say(T.gentleB, { then: () => count.run("after", R * C, { speak: true, then: calmDown }) });
     } else {
-      k.say(T.gentleC);
-      k.later(1600, () => count.run("beforeRows", R, { step: 1000, then: () => count.run("afterRows", C, { step: 1000 }) }));
+      k.say(T.gentleC, {
+        then: () => countRows(k, count, "beforeRows", R, C, 1000, () => countRows(k, count, "afterRows", C, R, 1000, calmDown)),
+      });
     }
-    k.later(6000, () => k.setMood("curious"));
   };
 
   const turnEgg = () => {
@@ -149,52 +227,63 @@ export function RowsStory() {
     const n = eggTurns + 1;
     setEggTurns(n);
     if (n === 1) {
-      setStep("done");
       k.react("hop");
-      k.say(T.eggSide, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { then: () => k.say(T.moreOrPractice) }) }) });
+      k.say(T.eggSide, {
+        mood: "happy",
+        then: () => {
+          sfx.group();
+          k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { then: () => k.say(T.moreOrPractice) }) });
+        },
+      });
     } else k.say(n % 2 === 1 ? T.eggSide : T.eggFront, { mood: "happy" });
   };
 
-  const openExample = () => {
-    sfx.pop();
-    count.clear();
-    setEx(seen % EXAMPLES.length);
-    setSeen(seen + 1);
-  };
-  // Practice as it is, but leaving an example when she starts a round.
-  const toPractice: Practice<"r" | "c"> = {
+  // The ways on and back. Practice entered from here remembers where it came from.
+  const practiceFrom = (back: PBack | undefined): Practice<"r" | "c"> => ({
     ...practice,
-    next: (band) => {
-      setEx(null);
-      practice.next(band);
-    },
-  };
-  const moreBtn = (
-    <BigButton tone="plain" onClick={openExample}>
+    next: (band) => goPractice(back, band),
+  });
+  const moreBtn = (onClick: () => void) => (
+    <BigButton tone="plain" onClick={onClick}>
       <Txt line={T.moreBtn} />
     </BigButton>
   );
 
-  const shown = ex === null ? undefined : EXAMPLES[ex];
-  if (shown) {
-    return (
-      <RowsExample key={seen} ex={shown}>
-        {moreBtn}
-        <PracticeBar practice={toPractice} />
-      </RowsExample>
-    );
+  if (s.step === "examples") {
+    const ex = EXAMPLES[exSeq % EXAMPLES.length];
+    const nav = exNav.current;
+    const back = () => {
+      if (nav.seq > nav.start) showExample({ ...nav, seq: nav.seq - 1 });
+      else if (nav.from === "practice") goPractice(undefined);
+      else s.go("idea");
+    };
+    if (ex) {
+      return (
+        <RowsExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
+          {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
+          <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+        </RowsExample>
+      );
+    }
   }
 
-  if (practice.nums) {
+  if (s.step === "practice" && practice.nums) {
+    const back = () => {
+      const b = pBack.current;
+      if (b.kind === "idea") s.go("idea");
+      else showExample(b.nav);
+    };
     return (
-      <RowsRound key={practice.round} r={practice.nums.r} c={practice.nums.c}>
-        <PracticeBar practice={practice} />
-        {moreBtn}
+      <RowsRound key={`${s.visit}-${practice.round}`} r={practice.nums.r} c={practice.nums.c}>
+        <BackButton onClick={back} />
+        <PracticeBar practice={practiceFrom(undefined)} />
+        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
       </RowsRound>
     );
   }
 
-  const comparing = step === "decide" || step === "fixed" || step === "why";
+  const step = s.step;
+  const comparing = step === "decide" || step === "why";
   const eggSide = eggTurns % 2 === 1;
 
   return (
@@ -223,18 +312,19 @@ export function RowsStory() {
                 </small>
               </div>
               <motion.div
+                key={s.visit}
                 className="rw-pic"
                 animate={{ rotate: turning ? 90 : 0 }}
                 transition={{ duration: 0.95, ease: "easeInOut" }}
               >
                 {Array.from({ length: R }, (_, row) => (
                   <div key={row} className="rw-pic-row" style={{ background: `${rowColor(row)}22` }}>
-                    {SLOTS.filter((s) => s.row === row).map((s) => {
-                      const chair = placed[s.id];
+                    {SLOTS.filter((x) => x.row === row).map((x) => {
+                      const chair = placed[x.id];
                       return (
                         <Spot
-                          key={s.id}
-                          id={s.id}
+                          key={x.id}
+                          id={x.id}
                           label={chair ? T.chairIn(row + 1) : T.slot(row + 1)}
                           accepts={step === "build" && !chair}
                           className="rw-slot"
@@ -301,7 +391,7 @@ export function RowsStory() {
           </div>
         )}
 
-        {(step === "egg" || step === "done") && (
+        {step === "idea" && (
           <>
             <div className="rw-egg">
               <Person who="babaanne" size={80} />
@@ -311,7 +401,7 @@ export function RowsStory() {
                     <EggBoxSvg rows={eggSide ? 3 : 2} cols={eggSide ? 2 : 3} size={0.95} />
                   </motion.div>
                 ) : (
-                  <motion.div animate={{ rotate: eggTurns * 90 }} transition={{ duration: 0.8, ease: "easeInOut" }}>
+                  <motion.div key={s.visit} animate={{ rotate: eggTurns * 90 }} transition={{ duration: 0.8, ease: "easeInOut" }}>
                     <EggBoxSvg rows={2} cols={3} size={0.95} />
                   </motion.div>
                 )}
@@ -329,22 +419,25 @@ export function RowsStory() {
         {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
         {step === "build" && <Hint line={T.doBuild} />}
         {step === "turn" && (
-          <BigButton tone="sun" onClick={turn} disabled={turning}>
-            <span className="rw-turnlabel">
-              <TurnIcon /> <Txt line={T.turnBtn} />
-            </span>
-          </BigButton>
+          <>
+            <BigButton tone="sun" onClick={turn} disabled={turning}>
+              <span className="rw-turnlabel">
+                <TurnIcon /> <Txt line={T.turnBtn} />
+              </span>
+            </BigButton>
+            <Hint line={T.doTurn} />
+          </>
         )}
-        {step === "decide" && (
+        {step === "decide" && !fixed && (
           <>
             <SameOrDifferent onPick={decide} />
-            <p className="rw-small">
-              <Txt line={T.countHint} />
-            </p>
+            {/* spoken in sayDecide after the question; a click says it again */}
+            <Hint line={T.countHint} silent />
           </>
         )}
         {step === "why" && (
           <WhyChooser
+            key={s.visit}
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },
@@ -353,17 +446,17 @@ export function RowsStory() {
             onPick={why}
           />
         )}
-        {(step === "egg" || step === "done") && (
+        {step === "idea" && (
           <BigButton tone="sun" onClick={turnEgg}>
             <span className="rw-turnlabel">
               <TurnIcon /> <Txt line={T.eggBtn} />
             </span>
           </BigButton>
         )}
-        {step === "done" && (
+        {step === "idea" && eggTurns > 0 && (
           <>
-            {moreBtn}
-            <PracticeBar practice={practice} />
+            {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
+            <PracticeBar practice={practiceFrom({ kind: "idea" })} />
           </>
         )}
       </Actions>

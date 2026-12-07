@@ -170,4 +170,75 @@ export const T = {
     ghost: { de: "Leerer Platz, kein Guetzli mehr", tr: "Boş yer, kurabiye kalmadı" }, // NEW
     thermo: { de: "Deine Guetzli", tr: "Kurabiyelerin" }, // NEW
   },
+
+  // Big numbers, the owner's 123 - 14: crates of a hundred, bags of ten, single apples. A bag is opened
+  // to get enough single apples. All NEW (drafts).
+  parts: partsBi,
+  bIntroEx: (a: number, b: number, p: Bi): Bi => ({
+    de: `Jetzt mit grossen Zahlen! Du hast ${a} Äpfel: ${p.de}. Opa braucht ${b}.`,
+    tr: `Şimdi büyük sayılarla! ${a} elman var: ${p.tr}. Dede'nin ${b} elmaya ihtiyacı var.`,
+  }), // NEW
+  bIntroP: (a: number, b: number, p: Bi): Bi => ({
+    de: `Jetzt du, mit grossen Zahlen! Du hast ${a} Äpfel: ${p.de}. Opa braucht ${b}.`,
+    tr: `Şimdi sen, büyük sayılarla! ${a} elman var: ${p.tr}. Dede'nin ${b} elmaya ihtiyacı var.`,
+  }), // NEW
+  bDo: (bt: number, bo: number): Bi => ({
+    de: `Gib Opa ${bt} ${bt === 1 ? "Sack" : "Säcke"} und ${bo} ${bo === 1 ? "einzelnen Apfel" : "einzelne Äpfel"}.`,
+    tr: `Dede'ye ${bt} torba ve ${bo} tek elma ver.`,
+  }), // NEW
+  bOpenHint: (rest: number): Bi => ({
+    de: `Zu wenig einzelne Äpfel! Opa braucht noch ${rest}. Mach einen Sack auf: Zieh ihn auf das Brett.`,
+    tr: `Tek elma yetmiyor! Dede'ye ${rest} tane daha lazım. Bir torbayı aç: Onu tahtaya sürükle.`,
+  }), // NEW
+  bOpened: { de: "Ritsch! Der Sack ist offen: 10 einzelne Äpfel mehr.", tr: "Cırt! Torba açıldı: 10 tek elma daha." }, // NEW
+  bNotNeeded: { de: "Du hast noch genug einzelne Äpfel. Gib zuerst die.", tr: "Hâlâ yeterince tek elman var. Önce onları ver." }, // NEW
+  bOnlyBags: { de: "Aufmachen kann man nur einen Sack.", tr: "Sadece torba açılabilir." }, // NEW
+  bTooManyBags: { de: "Opa hat schon genug Säcke. Er braucht jetzt einzelne Äpfel.", tr: "Dede'nin yeterince torbası var. Şimdi tek elma lazım." }, // NEW
+  bEnoughSingles: { de: "Opa hat schon genug einzelne Äpfel.", tr: "Dede'nin yeterince tek elması var." }, // NEW
+  bLeft: (a: number, b: number, d: number, p: Bi): Bi => ({
+    de: `Danke! Übrig sind: ${p.de}. Das sind ${d}. ${a} minus ${b} gibt ${d}.`,
+    tr: `Teşekkürler! Geriye kalan: ${p.tr}. Bu ${d} eder. ${a} eksi ${b}, ${d} eder.`,
+  }), // NEW
+  bSwap: (a: number, b: number): Bi => ({
+    de: `Und jetzt andersherum! Du hast ${b} Äpfel, und Opa braucht ${a}. Kannst du ihm ${a} geben?`,
+    tr: `Şimdi tersini yapalım! ${b} elman var ve Dede'nin ${a} elmaya ihtiyacı var. Ona ${a} elma verebilir misin?`,
+  }), // NEW
+  bDoAll: { de: "Gib Opa alle deine Äpfel.", tr: "Dede'ye bütün elmalarını ver." }, // NEW
+  bEmpty: (d: number): Bi => ({
+    de: `Leer! Aber Opa braucht noch ${d}. Zieh den leeren Platz zu Opa.`,
+    tr: `Boş! Ama Dede'ye hâlâ ${d} elma lazım. Boş yeri Dede'ye sürükle.`,
+  }), // NEW
+  bQuestion: { de: "Oh, leer! Was meinst du: Wie viele Äpfel fehlen Opa jetzt?", tr: "Aa, boş! Ne dersin: Dede'nin şimdi kaç elması eksik?" }, // NEW
+  bMissing: (b: number, a: number, d: number, p: Bi): Bi => ({
+    de: `Es fehlen ${d} Äpfel: ${p.de}. ${b} minus ${a} gibt ${d} unter null.`,
+    tr: `${d} elma eksik: ${p.tr}. ${b} eksi ${a}, sıfırın ${d} altı eder.`,
+  }), // NEW
+  crate: { de: "Kiste mit 100 Äpfeln", tr: "100 elmalık kasa" }, // NEW
+  bag: { de: "Sack mit 10 Äpfeln", tr: "10 elmalık torba" }, // NEW
+  board: { de: "Brett zum Aufmachen", tr: "Açma tahtası" }, // NEW
+  boardText: { de: "Hier aufmachen", tr: "Burada aç" }, // NEW
 };
+
+function list(items: readonly string[], and: string): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} ${and} ${items[items.length - 1]}`;
+}
+
+/** "1 Kiste mit 100, 2 Säcke mit 10 und 3 einzelne Äpfel"; parts that are 0 are left out. */
+function partsBi({ h, t, o }: { h: number; t: number; o: number }): Bi {
+  const de: string[] = [];
+  const tr: string[] = [];
+  if (h > 0) {
+    de.push(`${h} ${h === 1 ? "Kiste" : "Kisten"} mit 100`);
+    tr.push(`100'lük ${h} kasa`);
+  }
+  if (t > 0) {
+    de.push(`${t} ${t === 1 ? "Sack" : "Säcke"} mit 10`);
+    tr.push(`10'luk ${t} torba`);
+  }
+  if (o > 0) {
+    de.push(`${o} ${o === 1 ? "einzelner Apfel" : "einzelne Äpfel"}`);
+    tr.push(`${o} tek elma`);
+  }
+  return { de: list(de, "und"), tr: list(tr, "ve") };
+}

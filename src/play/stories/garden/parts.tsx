@@ -1,11 +1,16 @@
 // The cuttable vegetable bed, the piece list and the pictures for the garden story.
 import { motion } from "motion/react";
-import { useRef, useState } from "react";
-import type { KeyboardEvent as KEvent, PointerEvent as PEvent } from "react";
-import { BigButton, shuffle, useKitty } from "../../kit/index.ts";
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent as KEvent, PointerEvent as PEvent, ReactNode } from "react";
+import { BigButton, shuffle, useCounting, useKitty } from "../../kit/index.ts";
+import type { Bi } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export type Axis = "row" | "col";
+/** What the grid shows: seedlings in a bed, bathroom floor tiles, or a sheet of stickers. */
+export type Look = "bed" | "tiles" | "stickers";
+const BASE: Record<Look, string> = { bed: "#5FB04A", tiles: "#8EC5E8", stickers: "#F59AC0" };
+const GROUND: Record<Look, string> = { bed: "#9C6B45", tiles: "#B8C2CA", stickers: "#FDF3DC" };
 
 /** A rectangle of the bed: rows r0..r1 and columns c0..c1, end excluded. */
 export interface Patch {
@@ -55,6 +60,14 @@ export function colSpanOf(rows: number, rowCut: number | null, across: boolean):
  * (10 x 14 stays whole because it is already easy). Colours stay with a piece when it is cut further.
  */
 export function makePatches(rows: number, cols: number, rowCut: number | null, colCut: number | null, across: boolean): Patch[] {
+  if (rowCut === null && colCut !== null) {
+    const wideLeft = colCut >= cols - colCut;
+    const cut: Patch[] = [
+      { key: `0-${rows}-0-${colCut}`, r0: 0, r1: rows, c0: 0, c1: colCut, color: wideLeft ? TEAL : SUN },
+      { key: `0-${rows}-${colCut}-${cols}`, r0: 0, r1: rows, c0: colCut, c1: cols, color: wideLeft ? SUN : TEAL },
+    ];
+    return cut.sort((x, y) => pValue(y) - pValue(x));
+  }
   if (rowCut === null) return [{ key: "all", r0: 0, r1: rows, c0: 0, c1: cols, color: UNCUT }];
   const top = smallTop(rows, rowCut);
   const bands: (readonly [number, number, boolean])[] = [
@@ -152,6 +165,9 @@ interface BedProps {
   readonly railCols?: number | undefined;
   readonly onCut?: ((axis: Axis, gap: number) => void) | undefined;
   readonly onBedClick?: (() => void) | undefined;
+  readonly look?: Look | undefined;
+  /** The picture's name for screen readers (default: the bed). */
+  readonly label?: Bi | undefined;
 }
 
 /**
@@ -174,6 +190,8 @@ export function CutBed({
   railCols = 0,
   onCut,
   onBedClick,
+  look = "bed",
+  label,
 }: BedProps) {
   const k = useKitty();
   const box = useRef<HTMLDivElement>(null);
@@ -235,16 +253,31 @@ export function CutBed({
       const p = patchAt(r, c);
       const i = r * cols + c;
       const hi = (glow && p && p.key === glow.key && r - p.r0 < glow.rows) || r < railRows || c < railCols;
+      const fill = lit > i ? "#FFE066" : p && p.key !== "all" ? p.color : BASE[look];
       dots.push(
-        <circle
-          key={i}
-          cx={(c + 0.5) * pitch}
-          cy={(r + 0.5) * pitch}
-          r={pitch * (hi ? 0.38 : 0.28)}
-          fill={lit > i ? "#FFE066" : (p?.color ?? UNCUT)}
-          stroke={hi ? "#fff" : "#3d2a18"}
-          strokeWidth={hi ? 2 : 1}
-        />,
+        look === "tiles" ? (
+          <rect
+            key={i}
+            x={c * pitch + 1}
+            y={r * pitch + 1}
+            width={pitch - 2}
+            height={pitch - 2}
+            rx={Math.max(1, pitch * 0.12)}
+            fill={fill}
+            stroke={hi ? "#fff" : "#6f7d88"}
+            strokeWidth={hi ? 2.5 : 1}
+          />
+        ) : (
+          <circle
+            key={i}
+            cx={(c + 0.5) * pitch}
+            cy={(r + 0.5) * pitch}
+            r={pitch * (hi ? 0.4 : look === "stickers" ? 0.36 : 0.28)}
+            fill={fill}
+            stroke={hi ? (look === "stickers" ? "#4b58b8" : "#fff") : look === "stickers" ? "#fff" : "#3d2a18"}
+            strokeWidth={hi || look === "stickers" ? 2 : 1}
+          />
+        ),
       );
     }
   }
@@ -321,11 +354,11 @@ export function CutBed({
         pressed.current = false;
       }}
     >
-      <svg width={RAIL + W + RIGHT} height={TOP + H + RAIL} role="img" aria-label={k.t(T.bed(rows, cols))}>
+      <svg width={RAIL + W + RIGHT} height={TOP + H + RAIL} role="img" aria-label={k.t(label ?? T.bed(rows, cols))}>
         <rect x={6} y={TOP} width={RAIL - 14} height={H} rx={14} fill={active === "row" ? "#fff3c4" : "#efe6d6"} />
         <rect x={RAIL} y={TOP + H + 8} width={W} height={RAIL - 16} rx={14} fill={active === "col" ? "#fff3c4" : "#efe6d6"} />
         <g transform={`translate(${RAIL} ${TOP})`}>
-          <rect x={-4} y={-4} width={W + 8} height={H + 8} rx={Math.max(6, pitch * 0.5)} fill="#9C6B45" />
+          <rect x={-4} y={-4} width={W + 8} height={H + 8} rx={Math.max(6, pitch * 0.5)} fill={GROUND[look]} />
           {patches.length > 1 &&
             patches.map((p) => (
               <rect
@@ -424,7 +457,9 @@ export function Legend({
   total,
   whole,
   counter,
+  look = "bed",
 }: {
+  look?: Look | undefined;
   rows: number;
   cols: number;
   patches: readonly Patch[];
@@ -443,7 +478,7 @@ export function Legend({
   return (
     <div className="gd-legend">
       <div className="gd-chip gd-whole">
-        <span className="gd-sw" style={{ background: UNCUT }} />
+        <span className="gd-sw" style={{ background: BASE[look] }} />
         <span>
           {rows} × {cols} = {whole ?? "?"}
         </span>
@@ -469,6 +504,99 @@ export function Legend({
         </div>
       )}
     </div>
+  );
+}
+
+/** A number as a line KI-tty says (the same in both languages). */
+export const num = (n: number): Bi => ({ de: String(n), tr: String(n) });
+/** 1, 2, ..., n. */
+export const upTo = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1);
+/** q, 2q, ..., nq: counting row by row. */
+export const runSums = (q: number, n: number): number[] => Array.from({ length: n }, (_, i) => (i + 1) * q);
+/** The running sums of the pieces: 140, 170, 182. */
+export const partialSums = (values: readonly number[]): number[] => values.map((_, i) => values.slice(0, i + 1).reduce((x, y) => x + y, 0));
+
+/**
+ * The kit's counting help, spoken: every tick lights the next number and KI-tty says it. `clear` (and
+ * leaving) stops the ticks and the numbers still to come.
+ */
+export function useTalkCount() {
+  const k = useKitty();
+  const c = useCounting();
+  const token = useRef(0);
+  useEffect(
+    () => () => {
+      token.current += 1;
+    },
+    [],
+  );
+  return {
+    shown: c.shown,
+    clear() {
+      token.current += 1;
+      c.clear();
+    },
+    run(key: string, labels: readonly number[], step: number, opts: { delay?: number; then?: () => void } = {}) {
+      const t = token.current;
+      const live = () => token.current === t;
+      const go = () => {
+        if (!live()) return;
+        const then = opts.then;
+        c.run(key, labels.length, then ? { step, then: () => live() && then() } : { step });
+        labels.forEach((v, i) =>
+          k.later((i + 1) * step, () => {
+            if (live()) k.say(num(v), { queue: true });
+          }),
+        );
+      };
+      if (opts.delay) k.later(opts.delay, go);
+      else go();
+    },
+  };
+}
+export type TalkCount = ReturnType<typeof useTalkCount>;
+
+/** A small way-back or way-on button in the corner of an example or a practice round (48 px high). */
+export function NavBtn({ line, dir, onClick }: { line: Bi; dir: "back" | "on"; onClick: () => void }) {
+  const k = useKitty();
+  return (
+    <button type="button" className="gd-nav" onClick={onClick}>
+      {dir === "back" && <span aria-hidden="true">◀</span>} {k.t(line)} {dir === "on" && <span aria-hidden="true">▶</span>}
+    </button>
+  );
+}
+
+/** The side column: the way back on top, then the piece list. */
+export function Side({ nav, title, children }: { nav?: ReactNode; title?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="gd-side">
+      {nav && <div className="gd-navrow">{nav}</div>}
+      {title && <div className="gd-extitle">{title}</div>}
+      {children}
+    </div>
+  );
+}
+
+/** A bathroom floor tile. */
+export function TileSvg({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="3" y="3" width="34" height="34" rx="3" fill="#B8C2CA" />
+      <rect x="5" y="5" width="14" height="14" rx="2" fill="#8EC5E8" />
+      <rect x="21" y="5" width="14" height="14" rx="2" fill="#8EC5E8" />
+      <rect x="5" y="21" width="14" height="14" rx="2" fill="#8EC5E8" />
+      <rect x="21" y="21" width="14" height="14" rx="2" fill="#8EC5E8" />
+    </svg>
+  );
+}
+
+/** A round sticker with a little star. */
+export function StickerSvg({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="16" fill="#F59AC0" stroke="#fff" strokeWidth="3" />
+      <path d="M20 10 L23 17 L30 17 L24.5 21.5 L26.5 29 L20 24.5 L13.5 29 L15.5 21.5 L10 17 L17 17 Z" fill="#FFE066" />
+    </svg>
   );
 }
 
@@ -530,5 +658,11 @@ export const LOOK = `
 .gd-sum { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 14px; font-size: 22px; font-weight: 700; background: #fff8dd; border-radius: 18px; }
 .gd-sum[data-active="true"] { outline: 4px solid #F4B942; outline-offset: 2px; }
 .gd-choices { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.gd-side { display: flex; flex-direction: column; gap: 8px; }
+.gd-navrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-nav { min-height: 48px; padding: 6px 14px; font: inherit; font-size: 17px; font-weight: 700; color: #3b2a1a; background: #fff; border: 3px solid #e8d9bf; border-radius: 24px; cursor: pointer; }
+.gd-nav:hover { background: #fff8dd; }
+.gd-nav:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
+.gd-extitle { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
 .gd-ask { padding: 6px 18px; font-size: 30px; font-weight: 700; background: #fff; border-radius: 18px; }
 `;

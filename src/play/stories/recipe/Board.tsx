@@ -237,7 +237,8 @@ export function Board({
   locked: boolean;
   active: number | null;
   layers: readonly Layer[];
-  onPlace: (cardId: string, slot: number) => void;
+  /** True keeps the card (the kit plays `place`), false refuses it (the kit plays `lookAgain`). */
+  onPlace: (cardId: string, slot: number) => boolean;
   onTakeBack: (slot: number) => void;
 }) {
   const k = useKitty();
@@ -248,7 +249,7 @@ export function Board({
     <PickPlace
       onPlace={(piece, spot) => {
         const i = Number(spot.replace("slot-", ""));
-        if (Number.isInteger(i)) onPlace(piece, i);
+        return Number.isInteger(i) ? onPlace(piece, i) : false;
       }}
     >
       <div className="rc-board">
@@ -308,31 +309,60 @@ export function RecipeBar({ practice }: { practice: Practice<"r"> }) {
   const steep = practice.band === "steep";
   return (
     <div className="pl-practice">
-      <BigButton tone="go" onClick={() => practice.next()}>
+      <BigButton
+        tone="go"
+        quiet
+        onClick={() => {
+          sfx.page();
+          practice.next();
+        }}
+      >
         <Txt line={T.again} />
       </BigButton>
-      <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => practice.next(steep ? "normal" : "steep")}>
+      <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => {
+          sfx.page();
+          practice.next(steep ? "normal" : "steep");
+        }}
+      >
         <MountainIcon /> <Txt line={KIT.steeper} />
       </button>
     </div>
   );
 }
 
+/** A small way-finding button: back to where she came from, on to another example or to practice. */
+export function NavBtn({ line, back = false, onClick }: { line: Bi; back?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="pl-steep rc-nav"
+      onClick={() => {
+        sfx.tap();
+        onClick();
+      }}
+    >
+      {back && <span aria-hidden="true">◀ </span>}
+      <Txt line={line} />
+      {!back && <span aria-hidden="true"> ▶</span>}
+    </button>
+  );
+}
+
 export const LOOK = `
-.rc-board { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.rc-board { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .rc-top { display: flex; align-items: center; justify-content: center; gap: 18px; }
-.rc-kitchen { position: relative; width: 280px; height: 175px; flex: none; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 20px; overflow: hidden; }
+.rc-kitchen { position: relative; width: 256px; height: 160px; flex: none; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 20px; overflow: hidden; }
 .rc-kitchen svg { display: block; width: 100%; height: 100%; }
 .rc-who { position: absolute; left: 4px; top: 2px; }
-.rc-tray { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; width: 488px; min-height: 108px; padding: 8px; background: #f3ede3; border-radius: 20px; box-sizing: border-box; }
-.pl-piece.rc-piece { width: 88px; height: 92px; padding: 2px; background: #fff; border: 3px solid #e0d3bd; border-radius: 14px; box-shadow: 0 3px 0 #0001; }
-.rc-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 80px; height: 84px; }
-.rc-face svg { width: 74px; height: 46px; }
+.rc-tray { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px; width: 470px; min-height: 100px; padding: 6px; background: #f3ede3; border-radius: 20px; box-sizing: border-box; }
+.pl-piece.rc-piece { width: 82px; height: 86px; padding: 2px; background: #fff; border: 3px solid #e0d3bd; border-radius: 14px; box-shadow: 0 3px 0 #0001; }
+.rc-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; height: 78px; }
+.rc-face svg { width: 68px; height: 42px; }
 .rc-face.is-repeat svg { width: 60px; }
-.rc-label { font-size: 13px; line-height: 1.12; text-align: center; }
-.rc-slots { display: flex; align-items: center; gap: 4px; padding-top: 8px; }
+.rc-label { font-size: 12.5px; line-height: 1.12; text-align: center; }
+.rc-slots { display: flex; align-items: center; gap: 4px; padding-top: 10px; }
 .rc-arrow { color: #b9a98e; flex: none; }
-.pl-spot.rc-slot { display: grid; place-items: center; width: 96px; height: 102px; background: #fffdf7; border: 3px dashed #cdbfa6; border-radius: 16px; }
+.pl-spot.rc-slot { display: grid; place-items: center; width: 88px; height: 94px; background: #fffdf7; border: 3px dashed #cdbfa6; border-radius: 16px; }
 .pl-spot.rc-slot.is-filled { background: #fff; border-style: solid; border-color: #e0d3bd; cursor: pointer; }
 .pl-spot.rc-slot.is-active { background: #fff7d1; border-color: #F4B942; outline: 4px solid #F4B942; outline-offset: 2px; }
 .rc-num { position: absolute; top: -12px; left: -10px; display: grid; place-items: center; width: 26px; height: 26px; font-size: 15px; color: #fff; background: #6c7bd9; border-radius: 13px; }
@@ -343,4 +373,8 @@ export const LOOK = `
 .rc-done { display: flex; align-items: center; justify-content: center; gap: 28px; }
 .rc-idea { max-width: 300px; font-size: 22px; text-align: center; }
 .rc-sum { display: flex; align-items: center; gap: 16px; }
+.rc-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.rc-row .pl-big { min-height: 60px; padding: 8px 26px; }
+.rc-row .pl-hint { max-width: 560px; font-size: 19px; }
+.pl-steep.rc-nav { min-height: 60px; }
 `;

@@ -116,3 +116,51 @@ export function GuetzliHole({ size = 44 }: { size?: number }) {
     </svg>
   );
 }
+
+/** A wooden crate of 100 apples; `ghost` draws it dashed (wanted, not there). */
+export function CrateSvg({ size = 56, ghost = false }: { size?: number; ghost?: boolean }) {
+  const line = ghost ? "#b07a52" : "#8a5a2b";
+  const dash = ghost ? "4 3" : undefined;
+  return (
+    <svg width={size} height={size * 0.8} viewBox="0 0 60 48" aria-hidden="true">
+      {!ghost && [12, 24, 36, 48].map((x) => <circle key={x} cx={x} cy={11} r={6} fill="#ff6b5b" />)}
+      <rect x="3" y="14" width="54" height="31" rx="4" fill={ghost ? "#fff8" : "#d9a066"} stroke={line} strokeWidth="2.5" strokeDasharray={dash} />
+      <line x1="3" x2="57" y1="24" y2="24" stroke={line} strokeWidth="2" strokeDasharray={dash} />
+      <text x="30" y="41" textAnchor="middle" fontSize="14" fontWeight="700" fill={ghost ? "#b07a52" : "#5a3a1a"}>
+        100
+      </text>
+    </svg>
+  );
+}
+
+/** A tied bag of 10 apples; `ghost` draws it dashed. */
+export function BagSvg({ size = 40, ghost = false }: { size?: number; ghost?: boolean }) {
+  const line = ghost ? "#b07a52" : "#7a5a2e";
+  return (
+    <svg width={size} height={size * 1.1} viewBox="0 0 40 44" aria-hidden="true">
+      <path
+        d="M13 9 L27 9 L25 15 C35 20 38 33 33 39 C27 44 13 44 7 39 C2 33 5 20 15 15 Z"
+        fill={ghost ? "#fff8" : "#e9cf94"}
+        stroke={line}
+        strokeWidth="2.5"
+        strokeDasharray={ghost ? "4 3" : undefined}
+      />
+      <path d="M14 14 Q20 11 26 14" fill="none" stroke={ghost ? "#b07a52" : "#c43f30"} strokeWidth="2.5" />
+      <text x="20" y="34" textAnchor="middle" fontSize="13" fontWeight="700" fill={ghost ? "#b07a52" : "#5a3a1a"}>
+        10
+      </text>
+    </svg>
+  );
+}
+
+/** A board with scissors: where a bag is opened. */
+export function BoardSvg({ size = 60 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.8} viewBox="0 0 60 48" aria-hidden="true">
+      <rect x="2" y="10" width="56" height="34" rx="8" fill="#e3b77a" stroke="#a0703a" strokeWidth="2.5" />
+      <circle cx="18" cy="32" r="6" fill="none" stroke="#6c7bd9" strokeWidth="3" />
+      <circle cx="42" cy="32" r="6" fill="none" stroke="#6c7bd9" strokeWidth="3" />
+      <path d="M22 28 L38 6 M38 28 L22 6" stroke="#6c7bd9" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}

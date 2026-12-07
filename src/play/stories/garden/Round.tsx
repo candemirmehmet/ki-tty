@@ -1,8 +1,25 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, Scene, sfx, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, Scene, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { Choices, CutBed, LOOK, Legend, askFor, askTotalFor, colSpanOf, fitPitch, goodCut, makePatches, pValue } from "./parts.tsx";
+import {
+  Choices,
+  CutBed,
+  LOOK,
+  Legend,
+  Side,
+  askFor,
+  askTotalFor,
+  colSpanOf,
+  fitPitch,
+  goodCut,
+  makePatches,
+  pValue,
+  partialSums,
+  runSums,
+  upTo,
+  useTalkCount,
+} from "./parts.tsx";
 import type { Ask, Axis } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -12,9 +29,9 @@ type Phase = "cutRow" | "pickBig" | "cutCol" | "pick" | "total" | "done";
  * A practice round on an a x b bed. Normal: she cuts off 10 rows, names the easy big piece, then cuts
  * the thin strip. Steep: she places both strings through the whole bed (tens first), then names four pieces.
  */
-export function GardenRound({ a, b, steep, children }: { a: number; b: number; steep: boolean; children: ReactNode }) {
+export function GardenRound({ a, b, steep, nav, children }: { a: number; b: number; steep: boolean; nav: ReactNode; children: ReactNode }) {
   const k = useKitty();
-  const count = useCounting();
+  const count = useTalkCount();
   const [phase, setPhase] = useState<Phase>("cutRow");
   const [rowCut, setRowCut] = useState<number | null>(null);
   const [colCut, setColCut] = useState<number | null>(null);
@@ -34,11 +51,11 @@ export function GardenRound({ a, b, steep, children }: { a: number; b: number; s
   const values = patches.map(pValue);
 
   const refuse = (line: Bi, key: string, n: number) => {
-    sfx.boing();
+    sfx.lookAgain();
     count.clear();
     k.setMood("thinking");
     k.say(line);
-    k.later(1400, () => count.run(key, n, { step: n > 12 ? 220 : 300 }));
+    count.run(key, upTo(n), n > 12 ? 500 : 650, { delay: 1400 });
   };
 
   const cut = (axis: Axis, gap: number) => {
@@ -85,27 +102,30 @@ export function GardenRound({ a, b, steep, children }: { a: number; b: number; s
     if (q.key === "total") {
       const s = values.reduce((x, y) => x + y, 0);
       if (n !== s) {
+        sfx.lookAgain();
         k.setMood("thinking");
         k.say(T.gentleTotal);
-        k.later(1500, () => count.run("sum", patches.length, { step: 1100 }));
+        count.run("sum", partialSums(values), 1500, { delay: 1500 });
         return;
       }
       setTotal(s);
       setAsk(null);
       setPhase("done");
+      sfx.done();
       k.react("cheer");
       k.say(T.pDone(a, b, s), { mood: "happy" });
       return;
     }
     const v = q.p * q.q;
     if (n !== v) {
+      sfx.lookAgain();
       k.setMood("thinking");
       setGlowKey(q.key);
       k.say(T.gentleProduct(q.p, q.q));
-      k.later(1600, () => count.run("g", q.p, { step: q.p > 12 ? 350 : 550 }));
+      count.run("g", runSums(q.q, q.p), q.p > 12 ? 650 : 850, { delay: 1600 });
       return;
     }
-    sfx.pop();
+    sfx.group();
     setGlowKey(null);
     const nextKnown = new Set(known).add(q.key);
     setKnownList([...nextKnown]);
@@ -150,6 +170,7 @@ export function GardenRound({ a, b, steep, children }: { a: number; b: number; s
             railCols={count.shown("railc")}
             onCut={cut}
           />
+          <Side nav={nav}>
           <Legend
             rows={a}
             cols={b}
@@ -161,6 +182,7 @@ export function GardenRound({ a, b, steep, children }: { a: number; b: number; s
             total={total}
             whole={total}
           />
+          </Side>
         </div>
       </Scene>
       <Actions>

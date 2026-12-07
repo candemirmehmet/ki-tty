@@ -110,4 +110,67 @@ export const T = {
   coin: { de: "Münze, 1 Franken", tr: "Madeni para, 1 lira" }, // NEW
   till: { de: "Kasse", tr: "Kasa" }, // NEW
   price: (n: number): Bi => ({ de: `${n} Franken`, tr: `${n} lira` }), // NEW
+
+  // Steep practice: big numbers in boxes of 100, bundles of 10 and single fish (123 - 14 against 14 - 123).
+  bigA: (have: number, want: number): Bi => ({
+    de: `Grosse Zahlen! Ich habe ${have} Fische: ${partsDe(have)}. Ich will ${want} essen.`,
+    tr: `Büyük sayılar! ${have} balığım var: ${partsTr(have)}. ${want} balık yemek istiyorum.`,
+  }), // NEW
+  bigDo: { de: "Gib mir die Fische: einzelne, Bündel oder Kisten.", tr: "Balıkları bana ver: tek tek, deste ya da kasa." }, // NEW
+  bigNeed: { de: "Ich will noch:", tr: "Daha istediğim:" }, // NEW
+  openTen: {
+    de: "Oh, zu wenig einzelne Fische! Mach ein Bündel auf: Aus 1 Bündel werden 10 einzelne Fische.",
+    tr: "Aa, tek balık yetmiyor! Bir desteyi aç: 1 desteden 10 tek balık çıkar.",
+  }, // NEW
+  openHundred: {
+    de: "Oh, zu wenig Bündel! Mach eine Kiste auf: Aus 1 Kiste werden 10 Bündel.",
+    tr: "Aa, deste yetmiyor! Bir kasayı aç: 1 kasadan 10 deste çıkar.",
+  }, // NEW
+  opened10: { de: "Schau: 10 einzelne Fische!", tr: "Bak: 10 tek balık!" }, // NEW
+  opened100: { de: "Schau: 10 Bündel mit je 10 Fischen!", tr: "Bak: 10'ar balıklık 10 deste!" }, // NEW
+  bigLeft: (have: number, want: number): Bi => ({
+    de: `Mmh, satt! Es bleiben ${have - want} Fische. ${have} minus ${want} gibt ${have - want}.`,
+    tr: `Mmm, doydum! ${have - want} balık kaldı. ${have} eksi ${want}, ${have - want} eder.`,
+  }), // NEW
+  bigB: (have: number, want: number): Bi => ({
+    de: `Und jetzt umgekehrt! Ich habe ${have} Fische und will ${want} essen. Was passiert?`,
+    tr: `Şimdi tersi! ${have} balığım var ve ${want} balık yemek istiyorum. Ne olur?`,
+  }), // NEW
+  bigLook: (have: number, want: number): Bi => ({
+    de: `Hmm, vergleich mal: ${have} sind ${partsDe(have)}. ${want} sind ${partsDe(want)}.`,
+    tr: `Hmm, karşılaştır: ${have} demek ${partsTr(have)}. ${want} demek ${partsTr(want)}.`,
+  }), // NEW
+  bigShort: (have: number, want: number): Bi => ({
+    de: `Oh! Hier gibt es kein Bündel und keine Kiste mehr zum Aufmachen. Mit ${have} Fischen kann ich keine ${want} essen.`,
+    tr: `Aa! Açacak deste ya da kasa kalmadı. ${have} balıkla ${want} balık yiyemem.`,
+  }), // NEW
+  bigEnd: (big: number, small: number): Bi => ({
+    de: `${big} minus ${small} geht. ${small} minus ${big} geht nicht. Auch bei grossen Zahlen spielt die Reihenfolge eine Rolle.`,
+    tr: `${big} eksi ${small} olur. ${small} eksi ${big} olmaz. Büyük sayılarda da sıra önemlidir.`,
+  }), // NEW
+  crate: { de: "Kiste mit 100 Fischen", tr: "100 balıklık kasa" }, // NEW
+  bundle: { de: "Bündel mit 10 Fischen", tr: "10 balıklık deste" }, // NEW
+  openCrate: { de: "Kiste aufmachen", tr: "Kasayı aç" }, // NEW
+  openBundle: { de: "Bündel aufmachen", tr: "Desteyi aç" }, // NEW
 };
+
+const digits = (n: number) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10] as const;
+const join = (parts: string[], and: string) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}`);
+
+function partsDe(n: number): string {
+  const [h, t, o] = digits(n);
+  const p: string[] = [];
+  if (h) p.push(`${h} ${h === 1 ? "Kiste" : "Kisten"} mit 100`);
+  if (t) p.push(`${t} Bündel mit 10`);
+  if (o) p.push(o === 1 ? "1 einzelner Fisch" : `${o} einzelne Fische`);
+  return join(p, "und");
+}
+
+function partsTr(n: number): string {
+  const [h, t, o] = digits(n);
+  const p: string[] = [];
+  if (h) p.push(`100'lük ${h} kasa`);
+  if (t) p.push(`10'luk ${t} deste`);
+  if (o) p.push(`${o} tek balık`);
+  return join(p, "ve");
+}

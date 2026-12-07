@@ -87,7 +87,8 @@ function itemSeq(spec: ExampleSpec, panel: PanelId): string[] {
 const whoOf = (unit: string) => unit.replace(/\d+$/, "") as Who;
 
 /** A shorter worked example of the same idea: fill both in the two orders, decide, see the sums. No WHY round. */
-export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) {
+/** `back` is always on screen (the way she came); `menu` appears when the example is done. */
+export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNode; menu: ReactNode }) {
   const spec = EXAMPLES[id];
   const k = useKitty();
   const count = useCounting();
@@ -105,25 +106,28 @@ export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) 
     spec.grouped ? list.reduce((s, w) => s + (spec.amounts[w as Who] ?? 0), 0) : list.length;
   const sum = total(units("left"));
 
-  const place = (piece: string, spot: string) => {
+  const place = (piece: string, spot: string): boolean => {
     const panel = spot as PanelId;
     const [from, unit] = piece.split(":") as [PanelId, string];
     const active = panel === "left" ? "a" : "b";
-    if (from !== panel || step !== active) return;
+    if (from !== panel || step !== active) return false;
     const list = placed[panel];
-    if (list.includes(unit)) return;
+    if (list.includes(unit)) return false;
     const expected = whoOf(units(panel)[list.length]);
     if (whoOf(unit) !== expected) {
-      sfx.boing();
       k.react("hop");
       k.say(T.turn[expected]);
-      return;
+      return false;
     }
-    sfx.pop();
     const next = [...list, unit];
     setPlaced((p) => ({ ...p, [panel]: next }));
+    const nextWho = next.length < units(panel).length ? whoOf(units(panel)[next.length]) : null;
+    // A new giver's turn is said aloud, so she hears whose turn it is without a wrong try.
+    if (nextWho && nextWho !== whoOf(unit)) k.say(T.turn[nextWho]);
     if (next.length === units(panel).length) {
-      k.later(800, () => {
+      k.later(300, () => sfx.group());
+      k.later(900, () => {
+        sfx.page();
         if (panel === "left") {
           setStep("b");
           k.say(spec.scene2);
@@ -133,6 +137,7 @@ export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) 
         }
       });
     }
+    return true;
   };
 
   const countHolder = (panel: PanelId) => {
@@ -146,12 +151,15 @@ export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) 
       k.react("cheer");
       k.say(spec.right, { mood: "happy", then: () => k.say(T.sameIdea, { mood: "proud" }) });
     } else {
-      k.say(T.exGentle, { mood: "thinking" });
-      k.later(1600, () => count.run("left", sum, { then: () => count.run("right", sum) }));
+      sfx.lookAgain();
+      k.say(T.exGentle, {
+        mood: "thinking",
+        then: () => count.run("left", sum, { speak: true, then: () => count.run("right", sum, { speak: true }) }),
+      });
     }
   };
 
-  const itemSize = spec.grouped ? 24 : 46;
+  const itemSize = spec.grouped ? 24 : 42;
   return (
     <>
       <Scene>
@@ -164,7 +172,7 @@ export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) 
               const placedWho = spec.orders[panel].filter((w) => list.some((u) => whoOf(u) === w));
               let badge = 0;
               return (
-                <motion.div key={panel} animate={{ opacity: panel === "right" && step === "a" ? 0.4 : 1 }}>
+                <motion.div key={panel} animate={{ opacity: panel === "right" && step === "a" ? 0.4 : 1 }} transition={k.calm ? { duration: 0 } : undefined}>
                   <Card active={active}>
                     <h3>
                       <Txt line={spec.titles[panel]} />
@@ -201,12 +209,12 @@ export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) 
                         )}
                       </div>
                     ) : (
-                      <div className="ap-givers">
+                      <div className="ap-givers" data-done={list.length === units(panel).length}>
                         {spec.orders[panel].map((w, wi) => (
                           <div key={w} className="ap-giver" data-turn={active && expected === w}>
                             <div className="ap-avatar">
                               <span className="ap-order">{wi + 1}</span>
-                              <Person who={w} size={52} />
+                              <Person who={w} size={list.length === units(panel).length ? 36 : 46} />
                               <span className="ap-name">
                                 <Txt line={KIT[w]} />
                               </span>
@@ -278,13 +286,12 @@ export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) 
         )}
       </Scene>
       <Actions>
-        {(step === "a" || step === "b") && <Hint line={spec.doIt} />}
+        {back}
+        {(step === "a" || step === "b") && <Hint key={step} line={spec.doIt} />}
         {step === "decide" && (
           <>
             <SameOrDifferent onPick={decide} />
-            <p className="ap-small">
-              <Txt line={T.countHint} />
-            </p>
+            <Hint line={T.countHint} />
           </>
         )}
         {step === "done" && menu}

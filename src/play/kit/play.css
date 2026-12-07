@@ -40,6 +40,10 @@
   font-size: 23px; line-height: 1.35; background: #fff; border: 3px solid var(--ink); border-radius: 26px;
 }
 .pl-bubble p { margin: 0 0 8px; }
+/* A long line gets smaller letters, and scrolls inside the bubble before it can push the cat off the screen. */
+.pl-bubble[data-long="1"] { font-size: 17px; }
+.pl-bubble[data-long="2"] { font-size: 15px; }
+.pl-bubble p { max-height: calc(100vh - 34vh - 240px); overflow-y: auto; }
 .pl-bubble-tail {
   position: absolute; top: 100%; left: 44%; width: 0; height: 0;
   border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 20px solid var(--ink);
@@ -57,6 +61,8 @@
 .pl-kitty-wrap { position: relative; width: min(100%, 280px, 34vh); }
 @media (max-height: 700px) {
   .pl-bubble { margin-bottom: 20px; padding: 10px 16px 6px; font-size: 19px; line-height: 1.3; }
+  .pl-bubble[data-long="1"] { font-size: 16px; }
+  .pl-bubble[data-long="2"] { font-size: 14px; }
   .pl-bubble p { margin-bottom: 4px; }
   .pl-replay { min-height: 48px; padding: 2px 12px; font-size: 15px; }
 }
@@ -88,7 +94,23 @@
 .pl-frame .pl-big[data-tone="sun"], .pl-frame .pl-big[data-tone="plain"] { color: var(--ink); }
 .pl-big[data-tone="plain"] { background: #fff; }
 .pl-big:disabled { opacity: 0.5; }
-.pl-hint { margin: 0; padding: 10px 24px; font-size: 24px; background: #ffffffcc; border-radius: 999px; }
+.pl-hint { margin: 0; min-height: 48px; padding: 10px 24px; font: inherit; font-size: 24px; border: 0; background: #ffffffcc; border-radius: 999px; }
+button.pl-hint:hover { background: #fff; }
+
+/* The step bar, in the top bar next to the home button */
+.pl-steps { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px; background: #ffffffcc; border-radius: 999px; }
+.pl-step-arrow {
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--teal); box-shadow: 0 3px 0 #0000001a;
+}
+.pl-frame .pl-step-arrow { color: #fff; }
+.pl-step-arrow:disabled { opacity: 0.3; box-shadow: none; }
+.pl-step-dots { display: flex; margin: 0; padding: 0; list-style: none; }
+.pl-step-dot { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+.pl-step-dot span { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--violet); border-radius: 50%; background: #fff; }
+.pl-step-dot[data-reached="true"] span { background: #c9cff5; }
+.pl-step-dot[aria-current="step"] span { width: 24px; height: 24px; background: var(--violet); }
+.pl-step-dot:hover span { background: var(--sun); }
 .pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
 .pl-card[data-active="true"] { border-color: var(--sun); }
 .pl-card h3 { margin: 0 0 8px; font-size: 26px; text-align: center; }

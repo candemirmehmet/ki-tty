@@ -149,7 +149,8 @@ export function ExampleIcon({ id, size = 28 }: { id: ExampleId; size?: number })
   return id === "stairs" ? <StairsSvg size={size} /> : <LilyPadSvg size={size} fresh flower />;
 }
 
-export function PatternExample({ id, onMore, onPractice }: { id: ExampleId; onMore: () => void; onPractice: () => void }) {
+/** `back` is always shown (the way she came); `menu` (next example, practice) once the rule is said. */
+export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactNode; menu: ReactNode }) {
   const spec = SPECS[id];
   const k = useKitty();
   const count = useCounting();
@@ -174,27 +175,30 @@ export function PatternExample({ id, onMore, onPractice }: { id: ExampleId; onMo
       return;
     }
     const w = spec.wrong.find((x) => x.n === guess);
+    sfx.lookAgain();
     k.setMood("confused");
     if (w) k.say(w.line);
     count.run("new4", d - c, { speak: true });
   };
 
-  const place = (_piece: string, spot: string) => {
+  const place = (_piece: string, spot: string): boolean | void => {
     const n = building;
     if (!n || spot !== `ex${n}`) return;
     const have = filled[n] ?? 0;
     if (have >= size(n)) return;
-    sfx.pop();
     setFilled((f) => ({ ...f, [n]: have + 1 }));
-    if (have + 1 < size(n)) return;
+    if (have + 1 < size(n)) return true;
+    sfx.group();
     k.react("hop");
     k.later(600, () => {
       if (n === 4) judge();
       else {
+        sfx.page();
         setPhase("predict");
         k.say(spec.predict, { mood: "thinking" });
       }
     });
+    return true;
   };
 
   const pick = (n: number) => {
@@ -206,6 +210,7 @@ export function PatternExample({ id, onMore, onPractice }: { id: ExampleId; onMo
 
   const toRule = () => {
     count.clear();
+    sfx.page();
     setPhase("rule");
     k.say(spec.rule, { mood: "happy", then: () => k.say(T.sameIdea, { mood: "proud" }) });
   };
@@ -286,27 +291,18 @@ export function PatternExample({ id, onMore, onPractice }: { id: ExampleId; onMo
         )}
       </Scene>
       <Actions>
-        {building > 0 && <Hint line={spec.hint} />}
-        {phase === "predict" && (
-          <div className="pa-choices">
-            {choices.map((n) => (
+        <div className="pa-choices">
+          {back}
+          {building > 0 && <Hint line={spec.hint} />}
+          {phase === "predict" &&
+            choices.map((n) => (
               <BigButton key={n} tone="plain" onClick={() => pick(n)}>
                 {n}
               </BigButton>
             ))}
-          </div>
-        )}
-        {phase === "checked" && <BigButton onClick={toRule}>{k.t(KIT.next)} ▶</BigButton>}
-        {phase === "rule" && (
-          <div className="pa-choices">
-            <BigButton tone="sun" onClick={onMore}>
-              <ExampleIcon id={id === "stairs" ? "pond" : "stairs"} /> <Txt line={T.moreExample} />
-            </BigButton>
-            <BigButton tone="go" onClick={onPractice}>
-              <Txt line={T.toPractice} /> ▶
-            </BigButton>
-          </div>
-        )}
+          {phase === "checked" && <BigButton onClick={toRule}>{k.t(KIT.next)} ▶</BigButton>}
+          {phase === "rule" && menu}
+        </div>
       </Actions>
       <style href="ki-tty-pattern" precedence="default">
         {LOOK}

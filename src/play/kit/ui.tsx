@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
 import { MountainIcon } from "./art.tsx";
-import { useKitty } from "./kitty.tsx";
+import { onKittyInterrupt, useKitty } from "./kitty.tsx";
 import { shuffle } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
@@ -29,12 +29,25 @@ export function Actions({ children }: { children?: ReactNode }) {
   return <div className="pl-actions">{children}</div>;
 }
 
-export function Hint({ line }: { line: Bi }) {
+/** A short instruction under the scene. It is read aloud once after KI-tty's current line, and again on a click. */
+export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
+  const { lang } = useKitty();
+  const said = useRef("");
+  useEffect(() => {
+    const key = `${lang}:${line.de}`;
+    if (silent || said.current === key) return;
+    // After this render's own lines (a parent's effect may still speak), so the hint queues behind them.
+    const t = window.setTimeout(() => {
+      said.current = key;
+      speak(line[lang], lang, { queue: true });
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [line, lang, silent]);
   return (
-    <p className="pl-hint">
+    <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => speak(line[lang], lang)}>
       <span aria-hidden="true">👆 </span>
-      <Txt line={line} />
-    </p>
+      {line[lang]}
+    </button>
   );
 }
 
@@ -98,11 +111,14 @@ export function BigButton({
   onClick,
   disabled = false,
   label,
+  quiet = false,
   children,
 }: {
   tone?: Tone;
   onClick: () => void;
   disabled?: boolean;
+  /** No tap sound (the button plays its own). */
+  quiet?: boolean;
   /** For a button that shows only a picture or a sign. */
   label?: Bi;
   children: ReactNode;
@@ -115,7 +131,10 @@ export function BigButton({
       data-tone={tone}
       disabled={disabled}
       aria-label={label?.[lang]}
-      onClick={onClick}
+      onClick={() => {
+        if (!quiet) sfx.tap();
+        onClick();
+      }}
       initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
       whileHover={calm || disabled ? undefined : { scale: 1.06, rotate: -1 }}
@@ -167,7 +186,10 @@ export function WhyChooser({ reasons, onPick, prompt = KIT.whyPrompt }: { reason
           lang={HTML_LANG[k.lang]}
           whileHover={k.calm ? undefined : { y: -4, rotate: -1 }}
           whileTap={k.calm ? undefined : { scale: 0.95 }}
-          onClick={() => onPick(r.id)}
+          onClick={() => {
+            sfx.tap();
+            onPick(r.id);
+          }}
         >
           {r.text[k.lang]}
         </motion.button>
@@ -226,6 +248,16 @@ export function useCounting(): Counting {
   const [shown, setShown] = useState<Readonly<Record<string, number>>>({});
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  // A step change or the home button stops the counting too.
+  useEffect(
+    () =>
+      onKittyInterrupt(() => {
+        timers.current.forEach((t) => window.clearTimeout(t));
+        timers.current = [];
+        setShown({});
+      }),
+    [],
+  );
   return {
     run(key, n, opts = {}) {
       const step = opts.step ?? (n > 12 ? 350 : 650);
@@ -256,10 +288,21 @@ export function PracticeBar<K extends string>({ practice }: { practice: Practice
   const steep = practice.band === "steep";
   return (
     <div className="pl-practice">
-      <BigButton tone="go" onClick={() => practice.next()}>
+      <BigButton
+        tone="go"
+        quiet
+        onClick={() => {
+          sfx.page();
+          practice.next();
+        }}
+      >
         <Txt line={KIT.again} />
       </BigButton>
-      <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => practice.next(steep ? "normal" : "steep")}>
+      <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => {
+          sfx.page();
+          practice.next(steep ? "normal" : "steep");
+        }}
+      >
         <MountainIcon /> <Txt line={KIT.steeper} />
       </button>
     </div>

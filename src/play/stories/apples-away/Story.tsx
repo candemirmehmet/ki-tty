@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Actions,
   AppleSvg,
@@ -26,10 +26,13 @@ import {
   useCounting,
   useKitty,
   usePractice,
+  useSteps,
 } from "../../kit/index.ts";
-import type { Counting, PracticeSpec } from "../../kit/index.ts";
+import type { Counting, PracticeSpec, StepDef } from "../../kit/index.ts";
 import type { ReactNode } from "react";
 import { ArrowSvg, GhostApple, GhostGuetzli, GuetzliHole, GuetzliSvg, HoleSvg, Thermo } from "./art.tsx";
+import { BIG_LOOK, BigAway } from "./Big.tsx";
+import type { BigNums } from "./Big.tsx";
 import { T } from "./text.ts";
 
 type ExText = (typeof T)["exTen"];
@@ -68,95 +71,94 @@ const EXAMPLES: readonly ExDef[] = [
   },
 ];
 
-type Step = "intro" | "a" | "b" | "claim" | "why" | "done";
+/** The owner's big example: 123 - 14. */
+const BIG_EX: BigNums = { h: 1, at: 2, ao: 3, bt: 1, bo: 4 };
+
+type Step = "intro" | "a" | "b" | "claim" | "why" | "idea" | "ex0" | "ex1" | "exBig" | "practice";
+
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "a", line: T.sceneA, mood: "curious" },
+  { id: "b", line: T.sceneB, mood: "thinking" },
+  { id: "claim" },
+  { id: "why", line: KIT.whyPrompt, mood: "curious" },
+  { id: "idea", mood: "proud" },
+  { id: "ex0", line: T.exTen.intro, mood: "curious" },
+  { id: "ex1", line: T.exGuetzli.intro, mood: "curious" },
+  { id: "exBig", line: T.bIntroEx(123, 14, T.parts({ h: 1, t: 2, o: 3 })), mood: "curious" },
+  { id: "practice" },
+];
+const stepIndex = (id: Step) => STEPS.findIndex((d) => d.id === id);
 
 const A_IDS = ["a0", "a1", "a2", "a3", "a4"] as const;
 const B_IDS = ["b0", "b1"] as const;
 const SPRING = { type: "spring", stiffness: 320, damping: 13 } as const;
 
-// At least 2 given and 2 missing, so German never needs "1 Apfel" in the shared lines.
-const PRACTICE: PracticeSpec<"a" | "b"> = {
-  normal: { a: [4, 10], b: [2, 8] },
-  steep: { a: [11, 20], b: [4, 15] },
-  where: (n, band) => n.a - n.b >= 2 && n.a - n.b <= (band === "steep" ? 9 : 6),
+// At least 2 given and 2 missing, so German never needs "1 Apfel" in the shared lines. "Steiler" mixes
+// the small steep rounds (kind 0) with big-number rounds (kind 1) of crates, bags and single apples.
+type PKey = "a" | "b" | "kind" | "h" | "at" | "ao" | "bt" | "bo";
+const PRACTICE: PracticeSpec<PKey> = {
+  normal: { a: [4, 10], b: [2, 8], kind: [0, 0], h: [1, 1], at: [2, 2], ao: [0, 0], bt: [1, 1], bo: [1, 1] },
+  steep: { a: [11, 20], b: [4, 15], kind: [0, 1], h: [1, 2], at: [2, 5], ao: [0, 5], bt: [1, 4], bo: [1, 9] },
+  where: (n, band) => (n.kind === 1 ? n.bt < n.at && n.bo > n.ao : n.a - n.b >= 2 && n.a - n.b <= (band === "steep" ? 9 : 6)),
 };
 
 export function ApplesAwayStory() {
   const k = useKitty();
   const count = useCounting();
   const practice = usePractice(PRACTICE);
-  const [step, setStep] = useState<Step>("intro");
   const [aGiven, setAGiven] = useState<readonly string[]>([]);
   const [bGiven, setBGiven] = useState<readonly string[]>([]);
   const [holes, setHoles] = useState(0);
-  const [ex, setEx] = useState<number | null>(null);
+  const fromWhy = useRef(false);
   const lid = (s: string) => (k.calm ? undefined : s);
 
-  useEffect(() => {
-    k.say(T.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      const i = stepIndex(id);
+      const pastA = i > stepIndex("a");
+      const pastB = i > stepIndex("b");
+      setAGiven(pastA ? ["a0", "a1"] : []);
+      setBGiven(pastB ? [...B_IDS] : []);
+      setHoles(pastB ? 3 : 0);
+      k.setHat(id === "claim" || id === "why" ? <AppleSvg size={30} /> : null);
+      if (id === "claim") {
+        k.react("hop");
+        k.say(T.claim, { mood: "proud", then: () => k.say(T.question, { mood: "curious", then: () => k.say(T.countHint) }) });
+      }
+      if (id === "idea") {
+        const rest = () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) });
+        if (fromWhy.current) {
+          fromWhy.current = false;
+          k.react("cheer");
+          k.say(T.right, { mood: "happy", then: rest });
+        } else rest();
+      }
+      if (id === "practice") practice.next();
+    },
+  });
+  const step = s.step;
 
-  if (ex !== null) {
-    const last = ex + 1 >= EXAMPLES.length;
-    return (
-      <>
-        <Example
-          key={ex}
-          def={EXAMPLES[ex]!}
-          onMore={() => setEx(last ? 0 : ex + 1)}
-          onPractice={() => {
-            setEx(null);
-            practice.next();
-          }}
-        />
-        <style href="ki-tty-apples-away" precedence="default">
-          {LOOK}
-        </style>
-      </>
-    );
-  }
-
-  const start = () => {
-    sfx.meow();
-    setStep("a");
-    k.say(T.sceneA, { mood: "curious" });
-  };
-
-  const toB = () => {
-    sfx.whoosh();
-    setStep("b");
-    k.say(T.sceneB, { mood: "thinking" });
-  };
-
-  const toClaim = () => {
-    setStep("claim");
-    k.setHat(<AppleSvg size={30} />);
-    k.react("hop");
-    k.say(T.claim, { mood: "proud", then: () => k.say(T.question, { mood: "curious" }) });
-  };
-
-  const place = (piece: string, spot: string) => {
+  const place = (piece: string, spot: string): boolean | void => {
     if (spot !== "dede") return;
     if (step === "a") {
       if (aGiven.includes(piece)) return;
       if (aGiven.length >= 2) {
-        sfx.boing();
         k.say(T.enough);
-        return;
+        return false;
       }
-      sfx.pop();
       const next = [...aGiven, piece];
       setAGiven(next);
       if (next.length === 2) {
+        sfx.group();
         k.react("hop");
         k.later(700, () => k.say(T.leftA, { mood: "happy" }));
       }
-      return;
+      return true;
     }
     if (step !== "b") return;
     if (piece === "ghost") {
-      if (holes >= 3) return;
-      sfx.boing();
+      if (holes >= 3) return false;
       const n = holes + 1;
       setHoles(n);
       if (n === 1) {
@@ -166,13 +168,13 @@ export function ApplesAwayStory() {
         k.react("squash");
         k.say(T.holeTwo, { mood: "confused" });
       } else {
+        sfx.group();
         k.react("tumble", { item: <GhostApple size={30} /> });
         k.say(T.emptyDone, { mood: "thinking" });
       }
-      return;
+      return true;
     }
     if (bGiven.includes(piece)) return;
-    sfx.pop();
     const next = [...bGiven, piece];
     setBGiven(next);
     if (next.length === 2) {
@@ -181,52 +183,106 @@ export function ApplesAwayStory() {
         k.say(T.emptyB, { mood: "confused" });
       });
     }
+    return true;
   };
+
+  const both = () => () => count.run("left", 3, { speak: true, then: () => count.run("holes", 3, { speak: true }) });
 
   const decide = (choice: "same" | "different") => {
     if (choice === "different") {
-      sfx.pop();
-      setStep("why");
+      s.go("why");
       return;
     }
+    sfx.lookAgain();
     k.react("tumble");
-    k.say(T.gentleSame, { mood: "thinking" });
-    k.later(3200, () => count.run("left", 3, { speak: true, then: () => count.run("holes", 3, { speak: true }) }));
+    k.say(T.gentleSame, { mood: "thinking", then: both() });
   };
 
   const why = (id: string) => {
     if (id === "a") {
-      k.setHat(null);
-      k.react("cheer");
-      setStep("done");
-      k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) }) });
+      fromWhy.current = true;
+      s.go("idea");
       return;
     }
+    sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble");
-    if (id === "b") {
-      k.say(T.gentleB);
-      count.run("left", 3, { then: () => count.run("holes", 3) });
-    } else {
-      k.say(T.gentleC);
-      count.run("holes", 3, { speak: true });
-    }
-    k.later(3000, () => k.setMood("curious"));
+    const help = id === "b" ? both() : () => count.run("holes", 3, { speak: true });
+    k.say(id === "b" ? T.gentleB : T.gentleC, {
+      then: () => {
+        k.setMood("curious");
+        help();
+      },
+    });
   };
 
-  if (practice.nums) {
+  const style = (
+    <style href="ki-tty-apples-away" precedence="default">
+      {LOOK + BIG_LOOK}
+    </style>
+  );
+  const backBtn = (
+    <BigButton tone="plain" onClick={() => s.back()}>
+      ◀ <Txt line={KIT.back} />
+    </BigButton>
+  );
+  const toPractice = (
+    <BigButton onClick={() => s.go("practice")}>
+      <Txt line={T.toPractice} /> ▶
+    </BigButton>
+  );
+
+  if (step === "ex0" || step === "ex1") {
     return (
       <>
-        <AwayRound key={practice.round} a={practice.nums.a} b={practice.nums.b} steep={practice.band === "steep"} />
-        <Actions>
-          <PracticeBar practice={practice} />
-          <BigButton tone="plain" onClick={() => setEx(0)}>
-            <Txt line={T.seeExamples} />
-          </BigButton>
-        </Actions>
-        <style href="ki-tty-apples-away" precedence="default">
-          {LOOK}
-        </style>
+        <Example
+          key={s.visit}
+          def={EXAMPLES[step === "ex0" ? 0 : 1]!}
+          back={backBtn}
+          after={
+            <>
+              <BigButton tone="sun" onClick={() => s.next()}>
+                <Txt line={T.moreExample} /> ▶
+              </BigButton>
+              {toPractice}
+            </>
+          }
+        />
+        {style}
+      </>
+    );
+  }
+
+  if (step === "exBig") {
+    return (
+      <>
+        <BigAway key={s.visit} mode="example" {...BIG_EX} extra={backBtn} doneExtra={toPractice} />
+        {style}
+      </>
+    );
+  }
+
+  if (step === "practice") {
+    const n = practice.nums;
+    const bar = (
+      <>
+        {backBtn}
+        <PracticeBar practice={practice} />
+      </>
+    );
+    if (n && n.kind === 1) {
+      return (
+        <>
+          <BigAway key={practice.round} mode="practice" h={n.h} at={n.at} ao={n.ao} bt={n.bt} bo={n.bo} extra={bar} />
+          {style}
+        </>
+      );
+    }
+    return (
+      <>
+        {n && <AwayRound key={practice.round} a={n.a} b={n.b} steep={practice.band === "steep"} />}
+        <Actions>{bar}</Actions>
+        {style}
       </>
     );
   }
@@ -323,24 +379,31 @@ export function ApplesAwayStory() {
             </div>
           </PickPlace>
         )}
-        {(step === "claim" || step === "why" || step === "done") && <Compare count={count} done={step === "done"} />}
+        {(step === "claim" || step === "why" || step === "idea") && <Compare count={count} done={step === "idea"} />}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {step === "intro" && (
+          <BigButton
+            onClick={() => {
+              sfx.meow();
+              s.go("a");
+            }}
+          >
+            {k.t(KIT.start)} ▶
+          </BigButton>
+        )}
         {inA && !aReady && <Hint line={T.doA} />}
         {step === "b" && !showGhost && !bReady && <Hint line={T.doB} />}
-        {showGhost && <Hint line={T.doGhost} />}
+        {showGhost && <Hint line={T.doGhost} silent />}
         {(aReady || bReady) && (
-          <BigButton onClick={aReady ? toB : toClaim}>
+          <BigButton onClick={() => s.go(aReady ? "b" : "claim")}>
             <Txt line={KIT.next} /> ▶
           </BigButton>
         )}
         {step === "claim" && (
           <>
             <SameOrDifferent onPick={decide} />
-            <p className="aa-small">
-              <Txt line={T.countHint} />
-            </p>
+            <Hint line={T.countHint} silent />
           </>
         )}
         {step === "why" && (
@@ -351,20 +414,19 @@ export function ApplesAwayStory() {
               { id: "c", text: T.whyC },
             ]}
             onPick={why}
+            prompt={null}
           />
         )}
-        {step === "done" && (
+        {step === "idea" && (
           <>
-            <BigButton tone="sun" onClick={() => setEx(0)}>
+            <BigButton tone="sun" onClick={() => s.go("ex0")}>
               <Txt line={T.moreExample} /> ▶
             </BigButton>
-            <PracticeBar practice={practice} />
+            {toPractice}
           </>
         )}
       </Actions>
-      <style href="ki-tty-apples-away" precedence="default">
-        {LOOK}
-      </style>
+      {style}
     </>
   );
 }
@@ -411,8 +473,9 @@ function Compare({ count, done }: { count: Counting; done: boolean }) {
   );
 }
 
-/** A shorter worked example: give `give` of `have`, then the swap, then one line that it is the same idea. */
-function Example({ def, onMore, onPractice }: { def: ExDef; onMore: () => void; onPractice: () => void }) {
+/** A shorter worked example: give `give` of `have`, then the swap, then one line that it is the same idea.
+ *  Its opening line is the step's line. */
+function Example({ def, back, after }: { def: ExDef; back: ReactNode; after: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
   const { have: big, give: small, t } = def;
@@ -421,11 +484,6 @@ function Example({ def, onMore, onPractice }: { def: ExDef; onMore: () => void; 
   const [gave, setGave] = useState<readonly string[]>([]);
   const [missing, setMissing] = useState(false);
   const lid = (s: string) => (k.calm ? undefined : s);
-
-  useEffect(() => {
-    k.setHat(null);
-    k.say(t.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inA = phase === "a";
   const has = inA ? big : small;
@@ -439,36 +497,39 @@ function Example({ def, onMore, onPractice }: { def: ExDef; onMore: () => void; 
   const who = def.who;
 
   const toB = () => {
-    sfx.whoosh();
+    sfx.page();
     setGave([]);
     setPhase("b");
     k.say(t.swap, { mood: "thinking" });
   };
 
-  const place = (piece: string, spot: string) => {
+  const place = (piece: string, spot: string): boolean | void => {
     if (spot !== "to" || locked) return;
     if (piece === "ghost") {
-      if (!showGhost) return;
-      sfx.boing();
+      if (!showGhost) return false;
       setMissing(true);
       k.react("tumble", { item: def.ghost(30) });
-      count.run("holes", d);
-      k.say(t.done, {
-        mood: "thinking",
-        then: () => {
-          setPhase("done");
-          k.react("cheer");
-          k.say(T.sameIdea, { mood: "proud" });
-        },
+      count.run("holes", d, {
+        speak: true,
+        then: () =>
+          k.say(t.done, {
+            queue: true,
+            mood: "thinking",
+            then: () => {
+              setPhase("done");
+              k.react("cheer");
+              k.say(T.sameIdea, { mood: "proud" });
+            },
+          }),
       });
-      return;
+      return true;
     }
-    if (gave.includes(piece) || gave.length >= small) return;
-    sfx.pop();
+    if (gave.includes(piece) || gave.length >= small) return false;
     const next = [...gave, piece];
     setGave(next);
-    if (next.length < small) return;
+    if (next.length < small) return true;
     if (inA) {
+      sfx.group();
       k.react("hop");
       k.later(600, () => k.say(t.left, { mood: "happy" }));
     } else {
@@ -477,6 +538,7 @@ function Example({ def, onMore, onPractice }: { def: ExDef; onMore: () => void; 
         k.say(t.empty, { mood: "confused" });
       });
     }
+    return true;
   };
 
   return (
@@ -554,24 +616,16 @@ function Example({ def, onMore, onPractice }: { def: ExDef; onMore: () => void; 
         </PickPlace>
       </Scene>
       <Actions>
+        {back}
         {inA && !aReady && <Hint line={t.do} />}
         {phase === "b" && !showGhost && !missing && <Hint line={t.doB} />}
-        {showGhost && <Hint line={t.doGhost} />}
+        {showGhost && <Hint line={t.doGhost} silent />}
         {aReady && (
           <BigButton onClick={toB}>
             <Txt line={KIT.next} /> ▶
           </BigButton>
         )}
-        {phase === "done" && (
-          <>
-            <BigButton tone="sun" onClick={onMore}>
-              <Txt line={T.moreExample} /> ▶
-            </BigButton>
-            <BigButton onClick={onPractice}>
-              <Txt line={T.toPractice} /> ▶
-            </BigButton>
-          </>
-        )}
+        {phase === "done" && after}
       </Actions>
     </>
   );
@@ -594,10 +648,9 @@ function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolean }) {
     k.say(T.pScene(a, b), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const place = (piece: string, spot: string) => {
+  const place = (piece: string, spot: string): boolean | void => {
     const panel = piece as Panel;
     if (panel !== spot || phase !== "fill" || given[panel]) return;
-    sfx.pop();
     const next = { ...given, [panel]: true };
     setGiven(next);
     if (panel === "right") {
@@ -607,7 +660,9 @@ function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolean }) {
       k.react("hop");
     }
     if (next.left && next.right) {
+      sfx.group();
       k.later(1400, () => {
+        sfx.page();
         setPhase("ask");
         if (steep) {
           k.setHat(<AppleSvg size={30} />);
@@ -617,25 +672,28 @@ function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolean }) {
         }
       });
     }
+    return true;
   };
 
   const pick = (id: string) => {
     setHolesShown(true);
     if (id === "d") {
-      sfx.boing();
       setPhase("done");
       k.setHat(null);
       k.react("cheer");
-      count.run("holes", d);
-      if (steep) k.say(T.pDoubtFixed, { mood: "happy", then: () => k.say(T.pRight(a, b)) });
-      else k.say(T.pRight(a, b), { mood: "happy" });
+      const right = () => k.say(T.pRight(a, b), { queue: true, mood: "happy" });
+      count.run("holes", d, { speak: true, then: steep ? () => k.say(T.pDoubtFixed, { queue: true, mood: "happy", then: right }) : right });
       return;
     }
+    sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble");
-    k.say(id === "zero" ? T.pGentleZero : id === "a" ? T.pGentleA(b) : T.pGentleSame);
-    count.run("holes", d, { speak: true });
-    k.later(3000, () => k.setMood("curious"));
+    k.say(id === "zero" ? T.pGentleZero : id === "a" ? T.pGentleA(b) : T.pGentleSame, {
+      then: () => {
+        k.setMood("curious");
+        count.run("holes", d, { speak: true });
+      },
+    });
   };
 
   const appleSize = a > 12 ? 18 : a > 7 ? 22 : 28;

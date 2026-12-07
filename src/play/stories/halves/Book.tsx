@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, KIT, Person, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
 import { LOOK, NumberLine, OpenBookSvg, Strip, last, size } from "./parts.tsx";
+import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -11,7 +12,8 @@ const PAGE = 37;
 
 type Phase = "open" | "choose" | "found";
 
-export function BookExample({ children }: { children: ReactNode }) {
+/** `back` is always in the bar; `menu` and `after` (her next line) come once the page is found. */
+export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; menu: ReactNode; after: Bi }) {
   const k = useKitty();
   const [steps, setSteps] = useState<readonly Span[]>([{ lo: 1, hi: TOTAL }]);
   const [marks, setMarks] = useState<readonly Mark[]>([]);
@@ -34,7 +36,7 @@ export function BookExample({ children }: { children: ReactNode }) {
       setMarks([...marks, { v: p, dir: "hit" }]);
       setSteps([...steps, { lo: p, hi: p }]);
       k.react("cheer");
-      k.say(T.bFound(marks.length + 1), { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
+      k.say(T.bFound(marks.length + 1), { mood: "proud", then: () => k.say(after, { mood: "happy" }) });
     } else {
       setPhase("choose");
       k.say(T.bOpened(p), { mood: "thinking" });
@@ -44,7 +46,7 @@ export function BookExample({ children }: { children: ReactNode }) {
   const choose = (back: boolean) => {
     if (phase !== "choose" || page === null) return;
     if (back !== PAGE > page) {
-      sfx.boing();
+      sfx.lookAgain();
       k.say(back ? T.bGentleBack(page) : T.bGentleFront(page), { mood: "thinking" });
       return;
     }
@@ -77,6 +79,7 @@ export function BookExample({ children }: { children: ReactNode }) {
         </div>
       </Scene>
       <Actions>
+        {backBtn}
         {phase === "open" && (
           <BigButton tone="sun" onClick={openMiddle}>
             <Txt line={T.bOpenBtn} />
@@ -92,7 +95,7 @@ export function BookExample({ children }: { children: ReactNode }) {
             </BigButton>
           </>
         )}
-        {phase === "found" && children}
+        {phase === "found" && menu}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

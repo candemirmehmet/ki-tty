@@ -3,13 +3,15 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, Scene, Txt, randInt, sfx, useKitty } from "../../kit/index.ts";
 import { LOOK, NumberLine, Strip, last, size } from "./parts.tsx";
+import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
 
 const TOTAL = 100;
 const mid = (s: Span) => Math.floor((s.lo + s.hi) / 2);
 
-export function GuessExample({ children }: { children: ReactNode }) {
+/** `back` is always in the bar; `menu` and `after` (her next line) come once the number is found. */
+export function GuessExample({ back, menu, after }: { back: ReactNode; menu: ReactNode; after: Bi }) {
   const k = useKitty();
   // Never the starting value of the slider, so the first guess always teaches something.
   const [secret] = useState(() => {
@@ -36,7 +38,7 @@ export function GuessExample({ children }: { children: ReactNode }) {
       setMarks([...marks, { v: g, dir: "hit" }]);
       setSteps([...steps, { lo: g, hi: g }]);
       k.react("cheer");
-      k.say(T.xFound(g, marks.length + 1), { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
+      k.say(T.xFound(g, marks.length + 1), { mood: "proud", then: () => k.say(after, { mood: "happy" }) });
       return;
     }
     const up = secret > g;
@@ -48,7 +50,10 @@ export function GuessExample({ children }: { children: ReactNode }) {
     k.say(up ? T.xBigger(g, size(next)) : T.xSmaller(g, size(next)), { mood: "curious" });
   };
 
-  const nudge = (d: number) => setPick(Math.min(span.hi, Math.max(span.lo, pick + d)));
+  const nudge = (d: number) => {
+    sfx.tap();
+    setPick(Math.min(span.hi, Math.max(span.lo, pick + d)));
+  };
 
   return (
     <>
@@ -81,6 +86,7 @@ export function GuessExample({ children }: { children: ReactNode }) {
         </div>
       </Scene>
       <Actions>
+        {back}
         {!found && (
           <>
             <BigButton tone="sun" onClick={guess}>
@@ -89,7 +95,7 @@ export function GuessExample({ children }: { children: ReactNode }) {
             <Hint line={T.xPick} />
           </>
         )}
-        {found && children}
+        {found && menu}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

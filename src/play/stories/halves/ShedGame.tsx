@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { FenceSvg, KeySvg, LOOK, ShedSvg, Strip, last, size } from "./parts.tsx";
+import { FenceSvg, KeySvg, LOOK, ShedSvg, Strip, halving, last, size } from "./parts.tsx";
 import type { ShedState, Span } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -87,12 +87,30 @@ type Phase = "place" | "ask" | "open" | "found";
 /**
  * KI-tty hides in shed `at` of n. Each round she places the fence, asks, and the half without
  * KI-tty fades. `after` shows once KI-tty is found; `children` are always in the bar (practice).
+ * `afterLine` is said once she has found KI-tty. `solved` starts with KI-tty already found by middle cuts
+ * (coming back to this step from an example).
  */
-export function ShedGame({ n, at, intro, after, children }: { n: number; at: number; intro: Bi; after?: ReactNode; children?: ReactNode }) {
+export function ShedGame({
+  n,
+  at,
+  intro,
+  after,
+  afterLine,
+  solved = false,
+  children,
+}: {
+  n: number;
+  at: number;
+  intro: Bi;
+  after?: ReactNode;
+  afterLine?: Bi;
+  solved?: boolean;
+  children?: ReactNode;
+}) {
   const k = useKitty();
-  const [steps, setSteps] = useState<readonly Span[]>([{ lo: 1, hi: n }]);
+  const [steps, setSteps] = useState<readonly Span[]>(() => (solved ? halving(n, at) : [{ lo: 1, hi: n }]));
   const [fence, setFence] = useState<number | null>(null);
-  const [phase, setPhase] = useState<Phase>("place");
+  const [phase, setPhase] = useState<Phase>(solved ? "found" : "place");
   const span = last(steps);
   const cuts = steps.length - 1;
   const p = pitchFor(n);
@@ -102,15 +120,17 @@ export function ShedGame({ n, at, intro, after, children }: { n: number; at: num
 
   useEffect(() => {
     k.setHat(null);
-    k.say(intro, { mood: "curious" });
+    if (solved) k.say(afterLine ?? intro, { mood: "happy" });
+    else k.say(intro, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const place = (_piece: string, spot: string) => {
+  // true: the kit plays the place sound; false: its gentle look-again sound.
+  const place = (_piece: string, spot: string): boolean => {
     const g = Number(spot.replace("gap-", ""));
-    if (phase !== "place" || !(g >= span.lo && g < span.hi)) return;
-    sfx.clack();
+    if (phase !== "place" || !(g >= span.lo && g < span.hi)) return false;
     setFence(g);
     setPhase("ask");
+    return true;
   };
 
   const ask = () => {
@@ -122,6 +142,7 @@ export function ShedGame({ n, at, intro, after, children }: { n: number; at: num
     const kept = isLeft ? leftN : rightN;
     const other = isLeft ? rightN : leftN;
     sfx.whoosh();
+    if (kept === 1) k.later(400, () => sfx.group());
     setSteps([...steps, isLeft ? { lo: span.lo, hi: g } : { lo: g + 1, hi: span.hi }]);
     setFence(null);
     setPhase(kept === 1 ? "open" : "place");
@@ -143,7 +164,11 @@ export function ShedGame({ n, at, intro, after, children }: { n: number; at: num
     sfx.meow();
     setPhase("found");
     k.react("cheer");
-    k.say(T.found(cuts), { mood: "proud", then: cuts > best ? () => k.say(T.middleTip(n, best), { mood: "curious" }) : undefined });
+    const sayAfter = afterLine ? () => k.say(afterLine, { mood: "happy" }) : undefined;
+    k.say(T.found(cuts), {
+      mood: "proud",
+      then: cuts > best ? () => k.say(T.middleTip(n, best), { mood: "curious", then: sayAfter }) : sayAfter,
+    });
   };
 
   const gaps = phase === "place" ? Array.from({ length: size(span) - 1 }, (_, i) => span.lo + i) : [];

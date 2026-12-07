@@ -89,6 +89,9 @@ export const T = {
   // More worked examples of the same idea
   nextExample: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   toExamples: { de: "Zu den Beispielen", tr: "Örneklere dön" }, // NEW
+  toPractice: { de: "Jetzt üben", tr: "Şimdi alıştırma yapalım" }, // NEW
+  backToIdea: { de: "Zurück zur Idee", tr: "Fikre geri dön" }, // NEW
+  prevExample: { de: "Voriges Beispiel", tr: "Önceki örnek" }, // NEW
   dedeFirst: { de: "Zuerst Opa", tr: "Önce dede" }, // NEW
   babaanneFirst: { de: "Zuerst Oma", tr: "Önce babaanne" }, // NEW
   turn: {

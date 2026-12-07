@@ -1,7 +1,7 @@
 // Practice: plus or minus with new numbers, done by her in the houses like the worked sums.
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { PracticeBar, usePractice, useKitty } from "../../kit/index.ts";
+import { PracticeBar, sfx, usePractice, useKitty } from "../../kit/index.ts";
 import type { Practice } from "../../kit/index.ts";
 import { MINUS, PLUS } from "./logic.ts";
 import type { Op } from "./logic.ts";
@@ -25,6 +25,7 @@ export function useNbPractice(): NbPractice {
     p,
     choose(next) {
       if (next === op) return;
+      sfx.page();
       setOp(next);
       if (p.nums) (next === "+" ? plus : minus).next(p.band);
     },
