@@ -14,7 +14,8 @@ function show(...args: string[]) {
   return runCli("--src", SRC, ...args);
 }
 
-// Each case starts several Node processes, each compiling with its test draws.
+// Each case starts several Node processes, each compiling with its test draws. Every run is kept
+// (task 0027): the command line is the subject, and no two runs are the same but the repeat in the first test.
 describe("--show", { timeout: 60_000 }, () => {
   it("prints the item of a fixture generator in both languages, the same text every time", () => {
     const out = join(tempDir(), "out");
