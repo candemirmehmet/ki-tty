@@ -97,7 +97,7 @@ const validScenario = {
           id: "b",
           text: line("Grund B", "Sebep B"),
           correct: false,
-          misconception: "order never matters",
+          misconception: "order-never-matters",
           reaction: line("Test Reaktion", "Test tepki"),
         },
       ],

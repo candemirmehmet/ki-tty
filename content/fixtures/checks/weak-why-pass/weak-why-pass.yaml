@@ -1,0 +1,64 @@
+# Check fixture of task 0013 (WEAK_WHY, passes): at warmup a wrong why reason may stand alone; above
+# warmup it carries both a misconception and a reaction. Test text only, never shown to her.
+id: weak-why-pass
+review: draft
+entries:
+  - kind: scenario
+    id: weak-why-pass.warmup
+    module: weak-why-pass
+    bigIdea: fixture.why
+    level: warmup
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase Weg", tr: "Deneme yol balonu" }
+    card: { de: "Probekarte Weg", tr: "Deneme yol kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Weg", tr: "Deneme yol görevi" }
+    hints:
+      - { de: "Probehinweis eins", tr: "Deneme ipucu bir" }
+      - { de: "Probehinweis zwei", tr: "Deneme ipucu iki" }
+    steps:
+      - kind: why
+        widget: why-cards
+        prompt: { de: "Probefrage Warum", tr: "Deneme neden sorusu" }
+        options:
+          - { id: order, correct: true, text: { de: "Probegrund Reihenfolge", tr: "Deneme sıra sebebi" } }
+          - { id: size, correct: false, text: { de: "Probegrund Grösse", tr: "Deneme büyüklük sebebi" } }
+        rightReaction: { de: "Proberichtig Warum", tr: "Deneme doğru neden" }
+        gentleReaction: { de: "Probesanft Warum", tr: "Deneme nazik neden" }
+
+  - kind: scenario
+    id: weak-why-pass.climb
+    module: weak-why-pass
+    bigIdea: fixture.why
+    level: climb
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase Hügel", tr: "Deneme tepe balonu" }
+    card: { de: "Probekarte Hügel", tr: "Deneme tepe kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Hügel", tr: "Deneme tepe görevi" }
+    hints:
+      - { de: "Probehinweis eins", tr: "Deneme ipucu bir" }
+      - { de: "Probehinweis zwei", tr: "Deneme ipucu iki" }
+    steps:
+      - kind: why
+        widget: why-cards
+        prompt: { de: "Probefrage Warum", tr: "Deneme neden sorusu" }
+        options:
+          - { id: order, correct: true, text: { de: "Probegrund Reihenfolge", tr: "Deneme sıra sebebi" } }
+          - id: size
+            correct: false
+            misconception: bigger-first
+            text: { de: "Probegrund Grösse", tr: "Deneme büyüklük sebebi" }
+            reaction: { de: "Probereaktion Grösse", tr: "Deneme büyüklük tepkisi" }
+        rightReaction: { de: "Proberichtig Warum", tr: "Deneme doğru neden" }
+        gentleReaction: { de: "Probesanft Warum", tr: "Deneme nazik neden" }

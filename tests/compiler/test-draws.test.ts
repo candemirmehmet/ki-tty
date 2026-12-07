@@ -94,11 +94,12 @@ describe("test draws", () => {
     }
   });
 
+  // The card's spoken form: a placeholder in any other spoken line is SPOKEN_NUMBER before any draw (task 0013).
   it("an unknown placeholder in a spoken line fails the build, naming the seed", () => {
-    const result = compile(srcFrom({ [ADD]: [['bubble: { de: "Probeblase Plus"', 'bubble: { de: "Probeblase {zzz}"']] }));
+    const result = compile(srcFrom({ [ADD]: [['card: { de: "Probekarte {a} und {b}",', 'card: { de: "Probekarte {a} und {b}", sayDe: "Probekarte {zzz}",']] }));
     expect(result.ok).toBe(false);
     const [error] = errorsOf(result);
-    expect(error).toMatchObject({ entryId: "fixture.add-choice", band: "warmup", seed: TEST_DRAW_SEEDS[0], field: "bubble.de" });
+    expect(error).toMatchObject({ entryId: "fixture.add-choice", band: "warmup", seed: TEST_DRAW_SEEDS[0], field: "card.sayDe" });
     expect(error?.message).toMatch(/unknown name in \{zzz\}/);
   });
 
