@@ -1,0 +1,5 @@
+chatterbox-tts
+lameenc
+numpy
+torch
+torchaudio
