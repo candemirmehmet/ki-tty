@@ -1,0 +1,102 @@
+// Worked example (a): find page 37 of 64 by opening in the middle and keeping the front or the back half.
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { Actions, BigButton, KIT, Person, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { LOOK, NumberLine, OpenBookSvg, Strip, last, size } from "./parts.tsx";
+import type { Mark, Span } from "./parts.tsx";
+import { T } from "./text.ts";
+
+const TOTAL = 64;
+const PAGE = 37;
+
+type Phase = "open" | "choose" | "found";
+
+export function BookExample({ children }: { children: ReactNode }) {
+  const k = useKitty();
+  const [steps, setSteps] = useState<readonly Span[]>([{ lo: 1, hi: TOTAL }]);
+  const [marks, setMarks] = useState<readonly Mark[]>([]);
+  const [page, setPage] = useState<number | null>(null);
+  const [phase, setPhase] = useState<Phase>("open");
+  const span = last(steps);
+
+  useEffect(() => {
+    k.setHat(null);
+    k.say(T.bIntro, { mood: "curious" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const openMiddle = () => {
+    if (phase !== "open") return;
+    const p = Math.ceil((span.lo + span.hi) / 2);
+    sfx.whoosh();
+    setPage(p);
+    if (p === PAGE) {
+      setPhase("found");
+      setMarks([...marks, { v: p, dir: "hit" }]);
+      setSteps([...steps, { lo: p, hi: p }]);
+      k.react("cheer");
+      k.say(T.bFound(marks.length + 1), { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
+    } else {
+      setPhase("choose");
+      k.say(T.bOpened(p), { mood: "thinking" });
+    }
+  };
+
+  const choose = (back: boolean) => {
+    if (phase !== "choose" || page === null) return;
+    if (back !== PAGE > page) {
+      sfx.boing();
+      k.say(back ? T.bGentleBack(page) : T.bGentleFront(page), { mood: "thinking" });
+      return;
+    }
+    sfx.pop();
+    const next = back ? { lo: page + 1, hi: span.hi } : { lo: span.lo, hi: page - 1 };
+    setSteps([...steps, next]);
+    setMarks([...marks, { v: page, dir: back ? "up" : "down" }]);
+    setPhase("open");
+    k.say(T.bKept(size(next)), { mood: "happy" });
+  };
+
+  return (
+    <>
+      <Scene>
+        <div className="hv-board">
+          <div className="hv-bookrow">
+            <span className="hv-who">
+              <Person who="papa" size={64} />
+              <Txt line={KIT.papa} />
+            </span>
+            <span role="img" aria-label={k.t(T.bPage(page))}>
+              <OpenBookSvg page={page} />
+            </span>
+            <span className="hv-goal">
+              <Txt line={T.bGoal} />
+            </span>
+          </div>
+          <NumberLine total={TOTAL} span={span} marks={marks} label={T.pages(span.lo, span.hi)} />
+          <Strip total={TOTAL} steps={steps} />
+        </div>
+      </Scene>
+      <Actions>
+        {phase === "open" && (
+          <BigButton tone="sun" onClick={openMiddle}>
+            <Txt line={T.bOpenBtn} />
+          </BigButton>
+        )}
+        {phase === "choose" && (
+          <>
+            <BigButton tone="plain" onClick={() => choose(false)}>
+              ‹ <Txt line={T.bFront} />
+            </BigButton>
+            <BigButton tone="plain" onClick={() => choose(true)}>
+              <Txt line={T.bBack} /> ›
+            </BigButton>
+          </>
+        )}
+        {phase === "found" && children}
+      </Actions>
+      <style href="ki-tty-halves" precedence="default">
+        {LOOK}
+      </style>
+    </>
+  );
+}
