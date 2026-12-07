@@ -1,3 +1,5 @@
+// Task 0025: before the ui module is loaded no interface text exists, so the loading and the failed
+// states show a KI-tty picture and no words (review of task 0015).
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadShellData } from "../../src/ui/data/load.ts";
@@ -34,6 +36,52 @@ describe("App", () => {
   });
 });
 
+// The picture in the main landmark while loading or after a failed load: an svg with no text in it.
+function picture(): SVGElement {
+  const main = screen.getByRole("main");
+  expect(main.textContent).toBe("");
+  const svg = main.querySelector("svg");
+  expect(svg).not.toBeNull();
+  expect(svg).toHaveAttribute("aria-hidden", "true");
+  expect(svg?.querySelector("text, title, desc, foreignObject")).toBeNull();
+  return svg as SVGElement;
+}
+
+describe("the wordless fallback", () => {
+  it("while loading: a waiting KI-tty, no words", () => {
+    render(<App load={new Promise(() => undefined)} />);
+    expect(picture()).toHaveAttribute("data-picture", "waiting");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("after a failed load: a different, sleepy KI-tty, no words", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    render(<App load={Promise.reject(new Error("offline"))} />);
+    await waitFor(() => expect(screen.getByRole("main")).toHaveAttribute("data-state", "error"));
+    expect(picture()).toHaveAttribute("data-picture", "failed");
+  });
+
+  it("once loaded, the picture is gone", async () => {
+    render(<App load={load()} />);
+    await screen.findByRole("button", { name: "Türkçe" });
+    expect(screen.getByRole("main").querySelector("[data-picture]")).toBeNull();
+  });
+
+  it("in calm mode the waiting picture does not move", () => {
+    stubReducedMotion(true);
+    render(<App load={new Promise(() => undefined)} />);
+    expect(picture().querySelector("animate, animateTransform, animateMotion, set")).toBeNull();
+  });
+
+  // The logo's cursor blinks by CSS; the frame tells it calm mode, switched by hand before the load too.
+  it("the fallback frame knows calm mode, so the logo's cursor stays still", () => {
+    stubReducedMotion(false);
+    localStorage.setItem("ki-tty.calm", "on");
+    render(<App load={new Promise(() => undefined)} />);
+    expect(screen.getByRole("banner").parentElement).toHaveAttribute("data-calm", "true");
+  });
+});
+
 // ADR-0007, SPEC 16: nothing she can see counts, times or rates her.
 describe("the shell shows no timer, score, point, star, streak or count", () => {
   it("in either language, with the settings open", async () => {
@@ -47,5 +95,15 @@ describe("the shell shows no timer, score, point, star, streak or count", () => 
     expect(text).not.toMatch(/[★☆⭐✩✪✫✬✭✮✯🌟🔥🏆⏱⏲⌛⏳]/u);
     expect(text).not.toMatch(/punkt|stern|serie|zeit|sekunde|minute|puan|yıldız|seri|süre|saniye|dakika|score|streak/i);
     expect(document.querySelector("progress, meter, time, [role=timer], [role=progressbar], [role=meter]")).toBeNull();
+  });
+
+  it("with the switch locked by the system setting, its line shown", async () => {
+    stubReducedMotion(true);
+    render(<App load={load()} />);
+    (await screen.findByRole("button", { name: "Einstellungen" })).click();
+    await screen.findByText("Das hat der Computer eingeschaltet.");
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/\p{Nd}/u);
+    expect(text).not.toMatch(/punkt|stern|serie|zeit|sekunde|minute|puan|yıldız|seri|süre|saniye|dakika|score|streak/i);
   });
 });

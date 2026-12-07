@@ -1,4 +1,6 @@
 # Check fixture (task 0012): LONG_BUBBLE is an error at 23 German words (steep) and 19 Turkish words (summit).
+# t1 uses three channels, one away from the screen, with production: true, so the summit task t2
+# passes SUMMIT_GATE (task 0013) and LONG_BUBBLE stays the only error here.
 # Test text only, never shown to her; a draft, never approved.
 id: long-bubble-fail
 review: draft
@@ -9,7 +11,7 @@ entries:
     bigIdea: fixture.checks
     level: steep
     purpose: staunen
-    production: false
+    production: true
     metaMoment: none
     bubble: { de: "Wir zählen heute die roten Äpfel und Birnen im Korb beim Fenster neben dem Tisch mit Mama Papa Dede und Babaanne zusammen gerne.", tr: "Deneme balonu" }
     channels:
@@ -17,6 +19,17 @@ entries:
         awayFromScreen: false
         safety: none
         prompt: { de: "Probeauftrag", tr: "Deneme görevi" }
+      - channel: hands
+        awayFromScreen: true
+        safety: none
+        materials:
+          - { de: "Probematerial Becher", tr: "Deneme malzeme bardak" }
+        twin: seated
+        prompt: { de: "Probeauftrag Hände", tr: "Deneme eller görevi" }
+      - channel: voice
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Stimme", tr: "Deneme ses görevi" }
     steps:
       - kind: scene
         lines:

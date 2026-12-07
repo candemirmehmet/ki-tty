@@ -2,10 +2,12 @@
 # content/src/ui.yaml with the reviewed lines. Draft text, never approved here (ADR-0015).
 # Compile it for the dev server with: npm run content -- --src content/fixtures/ui
 # The toggle names the other language in that language, as a language part, so it carries its lang.
+# calmLocked (task 0025, draft): shown under the locked calm switch when the system asks for reduced motion.
 id: ui
 review: draft
 lines:
   languageToggle: { de: "{tr:Türkçe}", tr: "{de:Deutsch}" }
   settings: { de: "Einstellungen", tr: "Ayarlar" }
   calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: tr }
+  calmLocked: { de: "Das hat der Computer eingeschaltet.", tr: "Bunu bilgisayar açtı.", nativeCheck: tr }
   draft: { de: "Entwurf", tr: "Taslak" }

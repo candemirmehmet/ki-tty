@@ -4,7 +4,7 @@
 // Nothing is written when any error is found, and nothing is ever deleted or overwritten: each run
 // writes into a new folder it creates itself (see writeOutputs).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { z } from "zod";
 import { ExprError, parse, typeOf } from "../../src/engine/expr/index.ts";
@@ -20,7 +20,8 @@ import { REVIEW_FOLDER } from "./folders.ts";
 import { reviewSheet, sourceFolderLabel } from "./review-sheet.ts";
 import { testDraws } from "./test-draws.ts";
 import type { PracticeSource, TestDrawOptions } from "./test-draws.ts";
-import { readYamlFile, YamlError } from "./yaml.ts";
+import { checkFirstStep, checkPracticeWhy } from "./structure/index.ts";
+import { readYaml, YamlError } from "./yaml.ts";
 
 export interface CompileOptions {
   readonly src: string;
@@ -182,9 +183,13 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
     diagnostics.push({ kind: "error", file, ...(entryId === undefined ? {} : { entryId }), field, message });
   };
 
+  const text = readFileSync(file, "utf8");
+  for (const check of checks) {
+    for (const finding of check.source?.({ file, text }) ?? []) diagnostics.push({ kind: check.kind, file, code: check.code, ...finding });
+  }
   let raw: unknown;
   try {
-    raw = readYamlFile(file);
+    raw = readYaml(text);
   } catch (error) {
     if (!(error instanceof YamlError)) throw error;
     report(undefined, `line ${error.line}, column ${error.column}`, error.message);
@@ -223,9 +228,11 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
     if (entry.kind === "practice") {
       practice.push(entry);
       checkPracticeExpressions(entry, symbols, at);
+      checkPracticeWhy(entry, at);
       return;
     }
     checkScenario(entry, at);
+    checkFirstStep(entry, at);
     // The compiled Task has no `kind` (task 0002 tester's note), so strip it before validating.
     const { kind: _kind, ...rest } = entry;
     const task = Task.safeParse(rest);

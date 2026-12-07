@@ -7,7 +7,7 @@ import { LanguageFile, ModulesFile, UI_MODULE_ID, UiStructureFile } from "../../
 import type { Lang, Review } from "../../schemas/story.ts";
 
 /** The ui lines the shell shows; the ui module must have every one. */
-export const SHELL_LINES = ["languageToggle", "settings", "calmMode", "draft"] as const;
+export const SHELL_LINES = ["languageToggle", "settings", "calmMode", "calmLocked", "draft"] as const;
 export type ShellLine = (typeof SHELL_LINES)[number];
 
 export interface UiTexts {

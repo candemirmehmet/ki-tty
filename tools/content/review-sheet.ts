@@ -196,13 +196,14 @@ function andList(items: readonly string[]): string {
   return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
+// A material is a Line, so both languages are in the line table; the channel names each by its
+// field, one per line, so "paper, pen" written as one material reads as one.
 function channels(options: readonly ChannelOption[]): string[] {
-  // Materials one per line, so "paper, pen" written as one material reads as one, and a blank one shows.
   return options.map((c, i) => {
     const materials =
       c.materials === undefined || c.materials.length === 0
         ? " none"
-        : c.materials.map((m) => `\n  - ${m.trim() === "" ? "*(blank)*" : cellText(m)}`).join("");
+        : c.materials.map((m, j) => `\n  - ${code(`channels.${i}.materials.${j}`)} (${seenText(m, "de")})`).join("");
     return (
       `${code(`channels.${i}`)}: ${c.channel}; safety ${c.safety}; away from the screen: ${c.awayFromScreen ? "**yes**" : "no"}; ` +
       `${c.twin === undefined ? "" : `twin ${c.twin}; `}materials:${materials}`

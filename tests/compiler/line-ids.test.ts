@@ -62,8 +62,8 @@ describe("line ids", () => {
     const result = compile(srcWith("cases/line-collision.yaml"));
     const errors = result.diagnostics.filter((d) => d.kind === "error");
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatchObject({ entryId: "line-collision.t.steps.0", field: "bubble" });
-    expect(errors[0]?.message).toMatch(/line-collision\.t\.steps\.0\.bubble.*entry line-collision\.t, field steps\.0\.bubble/);
+    expect(errors[0]).toMatchObject({ entryId: "line-collision.t.steps.1", field: "bubble" });
+    expect(errors[0]?.message).toMatch(/line-collision\.t\.steps\.1\.bubble.*entry line-collision\.t, field steps\.1\.bubble/);
     expect(errors[0]?.message).not.toMatch(/across modules|line-collision\.yaml/);
   });
 });

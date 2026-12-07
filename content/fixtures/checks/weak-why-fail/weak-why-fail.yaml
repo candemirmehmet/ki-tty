@@ -1,0 +1,35 @@
+# Check fixture of task 0013 (WEAK_WHY, fails): above warmup, a wrong why reason has a reaction but
+# no misconception. Test text only, never shown to her.
+id: weak-why-fail
+review: draft
+entries:
+  - kind: scenario
+    id: weak-why-fail.climb
+    module: weak-why-fail
+    bigIdea: fixture.why
+    level: climb
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase Hügel", tr: "Deneme tepe balonu" }
+    card: { de: "Probekarte Hügel", tr: "Deneme tepe kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Hügel", tr: "Deneme tepe görevi" }
+    hints:
+      - { de: "Probehinweis eins", tr: "Deneme ipucu bir" }
+      - { de: "Probehinweis zwei", tr: "Deneme ipucu iki" }
+    steps:
+      - kind: why
+        widget: why-cards
+        prompt: { de: "Probefrage Warum", tr: "Deneme neden sorusu" }
+        options:
+          - { id: order, correct: true, text: { de: "Probegrund Reihenfolge", tr: "Deneme sıra sebebi" } }
+          - id: size
+            correct: false
+            text: { de: "Probegrund Grösse", tr: "Deneme büyüklük sebebi" }
+            reaction: { de: "Probereaktion Grösse", tr: "Deneme büyüklük tepkisi" }
+        rightReaction: { de: "Proberichtig Warum", tr: "Deneme doğru neden" }
+        gentleReaction: { de: "Probesanft Warum", tr: "Deneme nazik neden" }

@@ -6,7 +6,7 @@ Written by `npm run content` from `review-sheet.yaml`; change the source, not th
 
 ## Summary
 
-- 1 scenario, 1 practice generator, 36 lines.
+- 1 scenario, 1 practice generator, 38 lines.
 - Native check (a native speaker reads these before approval):
   - `fixture.review-scene.steps.0.lines.1`: Turkish (the German text holds a Turkish part)
   - `fixture.review-choice.gentleReaction`: German and Turkish
@@ -25,6 +25,8 @@ Tool none, production no, meta moment `none`, callback to none.
 | `bubble` | curious | Probeblase Rückblick | Deneme gözden geçirme balonu |  |
 | `card` |  | Probekarte Rückblick | Deneme kartı gözden geçirme |  |
 | `channels.0.prompt` |  | Probeauftrag Rückblick | Deneme gözden geçirme görevi |  |
+| `channels.1.materials.0` |  | Probepapier | Deneme kağıdı |  |
+| `channels.1.materials.1` |  | Probestift | Deneme kalemi |  |
 | `channels.1.prompt` |  | Probeauftrag Hände | Deneme eller görevi |  |
 | `hints.0` |  | Probehinweis Strategie | Deneme strateji ipucu |  |
 | `hints.1` |  | Probehinweis Bild | Deneme resim ipucu |  |
@@ -52,8 +54,8 @@ Tool none, production no, meta moment `none`, callback to none.
 
 - `channels.0`: screen; safety none; away from the screen: no; materials: none
 - `channels.1`: hands; safety together; away from the screen: **yes**; twin seated; materials:
-  - Probepapier
-  - Probestift
+  - `channels.1.materials.0` (Probepapier)
+  - `channels.1.materials.1` (Probestift)
 
 ## Practice generators
 

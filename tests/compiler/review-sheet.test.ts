@@ -348,34 +348,14 @@ describe("the review sheet", () => {
     expect(sheet).toContain("Why reason ``a|b`c`` (Probegrund erste grösser) is right when: `bigger`");
   });
 
-  // Review of round 1 of task 0011 (blocking): a sample line carries the field of its template line.
-  it("fills the entry's other draw-dependent lines per sample, under the same fields as their templates", () => {
-    const sheet = fixtureSheet([
-      ['line: { de: "Probebehauptung erste grösser", tr: "Deneme iddiası ilk büyük", mood: thinking }',
-        'line: { de: "Probebehauptung {a} grösser", tr: "Deneme iddiası {a:abl} büyük", mood: thinking }'],
-      ['gentleReaction: { de: "Probesanft Summe", tr: "Deneme nazik toplam", nativeCheck: both }',
-        'gentleReaction: { de: "Probesanft {b}", tr: "Deneme nazik {b:loc}", sayDe: "Probesanft {b:word.f}", nativeCheck: both }'],
-    ]);
-    const entry = fixtureEntry();
-    const seed = REVIEW_SAMPLE_SEEDS[1]!;
-    const drawn = instantiate(entry, "climb", seed).values;
+  // Since task 0013 (SPOKEN_NUMBER) only the card of a practice entry may hold a number placeholder,
+  // so the card, in the sample table itself, is the one draw-dependent line: no second table of lines.
+  it("has no second table of draw-dependent lines: the card in the sample table is the only one", () => {
+    const sheet = fixtureSheet();
     const band = section(section(sheet, CHOICE), "##### climb");
-    expect(band).toContain("| Sample | Line | Deutsch | Türkçe |\n");
-    const rows = tableRows(band).filter((row) => row.startsWith("| climb 2 of 5 | `"));
-    expect(rows.map(cellsOf)).toEqual([
-      ["climb 2 of 5", "`claim.line`", filled("Probebehauptung {a} grösser", "de", drawn), filled("Deneme iddiası {a:abl} büyük", "tr", drawn)],
-      [
-        "climb 2 of 5",
-        "`gentleReaction`",
-        `${filled("Probesanft {b}", "de", drawn)}<br>*spoken:* ${filled("Probesanft {b:word.f}", "de", drawn)}`,
-        filled("Deneme nazik {b:loc}", "tr", drawn),
-      ],
-    ]);
-    // The card is in the sample table itself, and every field is one of the entry's own.
+    expect(band).not.toContain("| Sample | Line |");
     expect(band).not.toContain("| `card` |");
     expect(section(sheet, CHOICE)).not.toMatch(/steps\.\d+\.gentleReaction/);
-    // Without such lines there is no second table.
-    expect(section(fixtureSheet(), "##### climb")).not.toContain("| Sample | Line |");
   });
 
   it("gives each scenario's answer key: right options, expected slips and why reasons with their German text, KI-tty wrong on purpose, misconceptions", () => {
@@ -420,34 +400,18 @@ describe("the review sheet", () => {
     expect(key).not.toContain("{");
   });
 
-  it("prints nothing for an empty misconception", () => {
-    const sheet = fixtureSheet([["misconception: guessing", 'misconception: ""'], ["misconception: order", 'misconception: ""']]);
-    expect(section(section(sheet, SCENE), "#### Answer key")).toContain("reason `guess` (Probegrund geraten) wrong\n");
-    const derived = section(section(sheet, CHOICE), "#### Derived values");
-    expect(derived).toContain("- Why reason `first-bigger` (Probegrund erste grösser) is right when: `bigger`\n");
-    expect(derived).toContain("- Why reason `second-bigger` (Probegrund zweite grösser) is right when: `not bigger`; misconception `order`\n");
-    expect(sheet).not.toContain("misconception ``");
-  });
-
-  // Fix round 1 of task 0023: the schema takes a blank misconception, and it names nothing either.
-  it("prints nothing for a blank misconception", () => {
-    const blank = 'misconception: "   "';
-    const sheet = fixtureSheet([["misconception: guessing", blank], ["misconception: order", blank], ["misconception: order", blank]]);
-    expect(section(section(sheet, SCENE), "#### Answer key")).toContain("reason `guess` (Probegrund geraten) wrong\n");
-    const derived = section(section(sheet, CHOICE), "#### Derived values");
-    expect(derived).toContain("- Why reason `first-bigger` (Probegrund erste grösser) is right when: `bigger`\n");
-    expect(derived).toContain("- Why reason `second-bigger` (Probegrund zweite grösser) is right when: `not bigger`\n");
-    expect(sheet).not.toContain("misconception");
-  });
+  // An empty or blank misconception no longer reaches the sheet: since task 0013 the compiler rejects
+  // it (a misconception is a kebab-case identifier), tested in tests/checks/structure-checks.test.ts.
 
   // Fix round 1 of task 0023 (review should-fix): a generator's why reason carries its German text wherever
-  // the sheet names it: the source text in Derived values and Ranges, the filled text in the samples.
-  it("names a generator's why reason with its German text: the source in Derived values and Ranges, filled in the samples", () => {
-    const sheet = fixtureSheet([['text: { de: "Probegrund erste grösser"', 'text: { de: "Probegrund {a} grösser"']]);
+  // the sheet names it. Since task 0013 (SPOKEN_NUMBER) a why reason holds no placeholder, so the text
+  // in the samples is the source text.
+  it("names a generator's why reason with its German text in Derived values, Ranges and the samples", () => {
+    const sheet = fixtureSheet();
     const generator = section(sheet, CHOICE);
-    expect(section(generator, "#### Derived values")).toContain("- Why reason `first-bigger` (Probegrund {a} grösser) is right when: `bigger`");
+    expect(section(generator, "#### Derived values")).toContain("- Why reason `first-bigger` (Probegrund erste grösser) is right when: `bigger`");
     const ranges = section(generator, "#### Ranges over the test draws");
-    expect(ranges).toMatch(/^\| Why reason `first-bigger` \(Probegrund \{a\} grösser\) right \|/m);
+    expect(ranges).toMatch(/^\| Why reason `first-bigger` \(Probegrund erste grösser\) right \|/m);
     expect(ranges).toMatch(/^\| Why reason `second-bigger` \(Probegrund zweite grösser\) right \|/m);
     let first = 0;
     for (const band of ["warmup", "climb"] as const) {
@@ -456,7 +420,7 @@ describe("the review sheet", () => {
       rows.forEach((row, i) => {
         const { a, b } = instantiate(fixtureEntry(), band, REVIEW_SAMPLE_SEEDS[i]!).params as { a: number; b: number };
         if (a > b) first++;
-        expect(cellsOf(row)[5], row).toBe(a > b ? `\`first-bigger\` (Probegrund ${a} grösser)` : "`second-bigger` (Probegrund zweite grösser)");
+        expect(cellsOf(row)[5], row).toBe(a > b ? "`first-bigger` (Probegrund erste grösser)" : "`second-bigger` (Probegrund zweite grösser)");
       });
     }
     expect(first).toBeGreaterThan(0);
@@ -486,16 +450,23 @@ describe("the review sheet", () => {
     const sheet = fixtureSheet();
     const scene = section(section(sheet, SCENE), "#### Channels");
     expect(scene).toContain("- `channels.0`: screen; safety none; away from the screen: no; materials: none\n");
-    expect(scene).toContain("- `channels.1`: hands; safety together; away from the screen: **yes**; twin seated; materials:\n  - Probepapier\n  - Probestift\n");
+    // A material is a Line (task 0013): the channel names each by its field, one per line.
+    expect(scene).toContain(
+      "- `channels.1`: hands; safety together; away from the screen: **yes**; twin seated; materials:\n  - `channels.1.materials.0` (Probepapier)\n  - `channels.1.materials.1` (Probestift)\n",
+    );
     expect(section(section(sheet, CHOICE), "#### Channels")).toContain("- `channels.0`: screen; safety none");
-    const odd = section(section(fixtureSheet([["materials: [Probepapier, Probestift]", 'materials: ["Probepapier, Probestift", " "]']]), SCENE), "#### Channels");
-    expect(odd).toContain("; materials:\n  - Probepapier, Probestift\n  - *(blank)*\n");
+  });
+
+  it("shows a material as a Line in the line table, with its field and both languages", () => {
+    const scene = section(fixtureSheet(), SCENE);
+    expect(cellsOf(fieldRow(scene, "channels.1.materials.0"))).toEqual(["`channels.1.materials.0`", "", "Probepapier", "Deneme kağıdı", ""]);
+    expect(cellsOf(fieldRow(scene, "channels.1.materials.1")).slice(2, 4)).toEqual(["Probestift", "Deneme kalemi"]);
   });
 
   it("starts with a summary: counts, the native-check lines with their language, and the compiler warnings", () => {
     const sheet = fixtureSheet();
     const top = section(sheet, "## Summary");
-    expect(top).toContain("- 1 scenario, 1 practice generator, 36 lines.\n");
+    expect(top).toContain("- 1 scenario, 1 practice generator, 38 lines.\n");
     expect(top).toContain("  - `fixture.review-scene.steps.0.lines.1`: Turkish (the German text holds a Turkish part)\n");
     expect(top).toContain("  - `fixture.review-choice.gentleReaction`: German and Turkish\n");
     expect(top).toContain("- Compiler warnings: none.\n");

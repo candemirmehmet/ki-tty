@@ -1,0 +1,85 @@
+# Check fixture of task 0013 (SUMMIT_GATE, passes): before the summit task of fixture.gate, earlier
+# tasks use three channels (screen, hands, voice), one away from the screen (hands, with a seated
+# twin) and one with production: true. Test text only, never shown to her.
+id: summit-gate-pass
+review: draft
+entries:
+
+  - kind: scenario
+    id: summit-gate-pass.screen
+    module: summit-gate-pass
+    bigIdea: fixture.gate
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase eins", tr: "Deneme balonu bir" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Bildschirm", tr: "Deneme ekran görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene eins", tr: "Deneme sahnesi bir" }
+
+  - kind: scenario
+    id: summit-gate-pass.hands
+    module: summit-gate-pass
+    bigIdea: fixture.gate
+    level: climb
+    purpose: staunen
+    production: true
+    metaMoment: none
+    bubble: { de: "Probeblase zwei", tr: "Deneme balonu iki" }
+    channels:
+      - channel: hands
+        awayFromScreen: true
+        safety: none
+        materials:
+          - { de: "Probematerial Becher", tr: "Deneme malzeme bardak" }
+        twin: seated
+        prompt: { de: "Probeauftrag Hände", tr: "Deneme eller görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene zwei", tr: "Deneme sahnesi iki" }
+
+  - kind: scenario
+    id: summit-gate-pass.voice
+    module: summit-gate-pass
+    bigIdea: fixture.gate
+    level: steep
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase drei", tr: "Deneme balonu üç" }
+    channels:
+      - channel: voice
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Stimme", tr: "Deneme ses görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene drei", tr: "Deneme sahnesi üç" }
+
+  - kind: scenario
+    id: summit-gate-pass.summit
+    module: summit-gate-pass
+    bigIdea: fixture.gate
+    level: summit
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase Gipfel", tr: "Deneme balonu zirve" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Bildschirm", tr: "Deneme ekran görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene Gipfel", tr: "Deneme sahnesi zirve" }
