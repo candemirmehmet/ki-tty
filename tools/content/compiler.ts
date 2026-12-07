@@ -17,7 +17,7 @@ import type { Verifiers } from "../../src/practice/index.ts";
 import { checks as shippedChecks } from "./checks.ts";
 import type { ContentCheck, SourceLine } from "./checks.ts";
 import { REVIEW_FOLDER } from "./folders.ts";
-import { reviewSheet } from "./review-sheet.ts";
+import { reviewSheet, sourceFolderLabel } from "./review-sheet.ts";
 import { testDraws } from "./test-draws.ts";
 import type { PracticeSource, TestDrawOptions } from "./test-draws.ts";
 import { checkFirstStep, checkPracticeWhy } from "./structure/index.ts";
@@ -160,7 +160,7 @@ export function compileContent(options: CompileOptions): CompileResult {
   // Before the folder exists, so a sheet that cannot be written leaves nothing behind.
   const sheets = kept.map((c) => {
     const warnings = diagnostics.filter((d) => d.file === c.file && d.kind === "warning");
-    return [c.module.id, reviewSheet({ ...c, warnings })] as const;
+    return [c.module.id, reviewSheet({ ...c, warnings, sourceFolder: sourceFolderLabel(options.src) })] as const;
   });
   try {
     // Only now, so a failed compile leaves no new empty parent folder behind.
@@ -491,7 +491,7 @@ function findMarks(value: unknown, entryId: string, path: readonly (string | num
     if (!value.includes(MARK)) return;
     const last = String(path.at(-1));
     const where = TEXT_KEYS.includes(last) ? `line ${entryId}.${path.slice(0, -1).join(".")}` : path.join(".");
-    report(entryId, path.join("."), `${where} still carries "${MARK}"; take it out and mark the line with nativeCheck: true`);
+    report(entryId, path.join("."), `${where} still carries "${MARK}"; take it out and mark the line with nativeCheck: de, tr or both`);
   } else if (Array.isArray(value)) value.forEach((v, i) => findMarks(v, entryId, [...path, i], report));
   else if (isRecord(value)) for (const [key, v] of Object.entries(value)) findMarks(v, entryId, [...path, key], report);
 }
