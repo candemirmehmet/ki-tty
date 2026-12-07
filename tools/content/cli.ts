@@ -1,13 +1,13 @@
 // One compile as `npm run content` runs it: prints every diagnostic and a summary, and returns the
 // folder it wrote. Without `out`, the folder is a new one under the content root (folders.ts).
 // With `--show`, the same compile writes nothing and prints one item instead (show.ts).
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { APP_NAME } from "../../src/app-info.ts";
 import { isSeed } from "../../src/practice/index.ts";
 import { Level } from "../../src/schemas/story.ts";
 import { compileContent, formatDiagnostic } from "./compiler.ts";
 import type { CompileResult } from "./compiler.ts";
-import { CONTENT_ROOT, nextContentFolder } from "./folders.ts";
+import { CONTENT_ROOT, nextContentFolder, REVIEW_FOLDER } from "./folders.ts";
 import { findPractice, showItem } from "./show.ts";
 
 export interface ContentRun {
@@ -65,6 +65,8 @@ export function runContent(run: ContentRun): { ok: true; out: string } | { ok: f
   if (!result.ok) return failed(result);
   const warnings = result.diagnostics.filter((d) => d.kind === "warning").length;
   console.log(`${APP_NAME} content: ${plural(result.modules.length, "module")} compiled into ${out}, ${plural(warnings, "warning")}.`);
+  // One line per sheet, so the parent can open each from the terminal (task 0023).
+  for (const id of result.modules) console.log(`${APP_NAME} content: review sheet ${join(out, REVIEW_FOLDER, `${id}.md`)}`);
   return { ok: true, out };
 }
 

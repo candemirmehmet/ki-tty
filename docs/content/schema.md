@@ -38,16 +38,33 @@ data and engine cannot drift apart.
 Both compile into the same task shape (section 3), so the engine has one runner. Every entry in a
 source file carries `kind: scenario` or `kind: practice`, and every module `review: draft |
 approved`; a production build leaves out draft modules. A line that needs a native check carries
-`nativeCheck: true`; the text "[CHECK]" never reaches the compiled JSON.
+`nativeCheck` with the language a native speaker reads: `de`, `tr` or `both` (task 0023; any other
+value is an error). The text "[CHECK]" never reaches the compiled JSON.
 
 **Review sheet** (task 0011): every compile also writes `review/<moduleId>.md` inside its new output
-folder, the sheet the parent reads at gate 2 of ADR-0015. It holds the review state, a summary
-(counts, native-check lines, the compiler's warnings), every scenario line (id, mood, spoken form,
-marks) with German and Turkish side by side, each scenario's answer key and channels, and for each
-practice generator its card template, lines, channels, parameters, bands, constraints, derived values,
-the range of every value over all test draws and the items of `REVIEW_SAMPLE_SEEDS`
-(`tools/content/review-sheet.ts`) in every band. The same source gives the same bytes. `review/` is
-never served or copied into a build.
+folder, the sheet the parent reads at gate 2 of ADR-0015, and `npm run content` prints each sheet's
+path. It holds the review state, a summary (counts, native-check lines with their language, the
+compiler's warnings), then per entry its metadata (scenario: level, big idea, purpose, `tool`,
+`production`, `metaMoment`, `callbackTo`; generator: big idea, checker, widget, step, `purpose`,
+`tool`, `production`, `metaMoment`). Under an entry heading a line is named by its field (`hints.0`),
+with mood, German and Turkish side by side, the spoken form and its marks (native check with its
+language, claim, audio, about the word). Scenario lines are shown as she sees them, language parts
+filled, with the source under them where it differs; each scenario has its answer key (right options,
+slips and why reasons with their German text; a COMPARE check in words) and its channels (materials
+one per line). A practice generator's templates keep the source text, with a one-line legend for the
+placeholder forms and language parts, in the order she meets them (bubble, card, prompt, claim, hints,
+each slip's reaction beside its slip, right and gentle reaction, the why block); a MULTI generator's
+cards (faces with text, `belongs` and props, the card constraints) follow. Then its channels,
+parameters, bands, constraints, derived values, the range of every value over all test draws, and one
+table per band of the items of `REVIEW_SAMPLE_SEEDS` (`tools/content/review-sheet.ts`), one row per
+seed: the draw, the cards (right ones bold, a number equal in both languages once), whether KI-tty's
+claim holds, the right why reason with its German text and the card in German and Turkish; a second
+table per band holds each drawn card's spoken form (a MULTI face) and the other lines that depend on
+the draw, filled. A generator's why reason is named with its German text wherever the sheet names it.
+Slips have one numbering,
+`slips.0`, everywhere on the sheet. The `--show` hint names the source folder relative to the
+repository, or `<source folder>` outside it, so the same source gives the same bytes on every
+machine. `review/` is never served or copied into a build.
 
 ### 2.1 The ui module
 
@@ -59,7 +76,7 @@ id: ui
 review: draft            # or approved, as for every module
 lines:                   # at least one; keyed by a camelCase name the app asks for
   settings: { de: "Einstellungen", tr: "Ayarlar" }
-  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: true }
+  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: tr }
 ```
 
 - `id` is always `ui`. There are no `entries`: no scenarios, no practice generators.
@@ -91,7 +108,7 @@ child-facing text. Summary:
 
 | Object | Fields |
 |---|---|
-| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck`, `aboutWord` (a language task's line about a relative's word, rule 5 exception) |
+| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck` (`de`, `tr` or `both`), `aboutWord` (a language task's line about a relative's word, rule 5 exception) |
 | `ChannelOption` | `channel`, `awayFromScreen` (pauses the hint lantern), `safety`, `materials`, `twin` (`screen`, `seated`, `silent`), `prompt` |
 | `Task` | `id`, `module`, `bigIdea`, `level`, `purpose`, `tool`, `production`, `metaMoment` (one value), `bubble` (KI-tty's spoken line), `card` (the quiet task card), `channels` (at least one), `reportBack`, `hints` (two or three: strategy, picture, first step), `steps` (at least one), `callbackTo`, `lifeBridge` |
 | Scene step | `kind: scene`, `lines`, optional widget; no check, no reactions |

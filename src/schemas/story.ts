@@ -39,8 +39,9 @@ export const Line = z.strictObject({
   mood: Mood.optional(),
   claim: z.boolean().optional(),
   audio: z.enum(["tts", "parent"]).optional(),
-  // Replaces the "[CHECK]" mark of the drafts (decision D7); the text itself never carries it.
-  nativeCheck: z.boolean().optional(),
+  // Replaces the "[CHECK]" mark of the drafts (decision D7); the text itself never carries it. Names
+  // the language a native speaker reads (task 0023), since German and Turkish may be read by different people.
+  nativeCheck: z.enum(["de", "tr", "both"]).optional(),
   // A line of a language task about a relative's word itself; CAST lets it name it (schema.md 6.1).
   aboutWord: z.boolean().optional(),
 });

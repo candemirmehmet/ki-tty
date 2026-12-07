@@ -24,7 +24,7 @@ entries:
           - { de: "Probeszene Zeile eins", tr: "Deneme sahne satırı bir", mood: happy }
           - de: "Probeszene mit {tr:elma} gemischt"
             tr: "Deneme karışık sahne satırı"
-            nativeCheck: true
+            nativeCheck: tr
 
   - kind: scenario
     id: fixture-good.swap

@@ -26,7 +26,7 @@ describe("the ui module", () => {
       lines: {
         languageToggle: { line: "ui.languageToggle" },
         settings: { line: "ui.settings" },
-        calmMode: { line: "ui.calmMode", nativeCheck: true },
+        calmMode: { line: "ui.calmMode", nativeCheck: "tr" },
         draft: { line: "ui.draft" },
       },
     });
@@ -97,7 +97,7 @@ describe("the ui module", () => {
     expect(rows).toEqual([
       "| `ui.languageToggle` | {tr:Türkçe} | {de:Deutsch} |  |",
       "| `ui.settings` | Einstellungen | Ayarlar |  |",
-      "| `ui.calmMode` | Ruhiger Modus | Sakin mod | **native check** |",
+      "| `ui.calmMode` | Ruhiger Modus | Sakin mod | **native check: Turkish** |",
       "| `ui.draft` | Entwurf | Taslak |  |",
     ]);
   });
