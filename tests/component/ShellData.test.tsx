@@ -22,6 +22,7 @@ describe("loadShellData", () => {
     expect(data.ui.text("settings", "de")).toBe("Einstellungen");
     expect(data.ui.text("settings", "tr")).toBe("Ayarlar");
     expect(data.ui.text("languageToggle", "de")).toBe("{tr:Türkçe}");
+    expect(data.ui.text("calmLocked", "de")).toBe("Das hat der Computer eingeschaltet.");
   });
 
   it("asks only its own origin, follows no redirect and sends no other site's cookies", async () => {
@@ -34,7 +35,7 @@ describe("loadShellData", () => {
   });
 
   it("needs every line the shell shows", async () => {
-    expect(SHELL_LINES).toEqual(["languageToggle", "settings", "calmMode", "draft", "bubble", "taskCard"]);
+    expect(SHELL_LINES).toEqual(["languageToggle", "settings", "calmMode", "calmLocked", "draft", "bubble", "taskCard"]);
     // From all three files, so the line sets still agree and only the shell's own check can catch it.
     const drop = (key: string) => (json: any) => {
       delete json.lines[key];

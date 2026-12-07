@@ -1,0 +1,37 @@
+# Check fixture of task 0013 (TWIN, passes: the away option has a silent twin). Test text only, never shown to her.
+id: twin-pass
+review: draft
+entries:
+
+  - kind: scenario
+    id: twin-pass.away
+    module: twin-pass
+    bigIdea: fixture.check
+    level: warmup
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase Aufgabe", tr: "Deneme görev balonu" }
+    card: { de: "Probekarte Aufgabe", tr: "Deneme görev kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Bildschirm", tr: "Deneme ekran görevi" }
+      - channel: body
+        awayFromScreen: true
+        safety: none
+        twin: silent
+        prompt: { de: "Probeauftrag Bewegung", tr: "Deneme hareket görevi" }
+    hints:
+      - { de: "Probehinweis eins", tr: "Deneme ipucu bir" }
+      - { de: "Probehinweis zwei", tr: "Deneme ipucu iki" }
+    steps:
+      - kind: decide
+        widget: select-cards
+        options:
+          - { id: left, text: { de: "Probeoption links", tr: "Deneme seçenek sol" } }
+          - { id: right, text: { de: "Probeoption rechts", tr: "Deneme seçenek sağ" } }
+        check: { type: CHOICE, correct: left }
+        rightReaction: { de: "Proberichtig Aufgabe", tr: "Deneme doğru görev" }
+        gentleReaction: { de: "Probesanft Aufgabe", tr: "Deneme nazik görev" }

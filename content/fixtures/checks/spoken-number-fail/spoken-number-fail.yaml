@@ -1,0 +1,38 @@
+# Check fixture of task 0013 (SPOKEN_NUMBER, fails: KI-tty's spoken bubble carries the number placeholder {a}). Test text only, never shown to her.
+id: spoken-number-fail
+review: draft
+entries:
+  - kind: practice
+    id: spoken-number-fail.add
+    bigIdea: fixture.add
+    purpose: training
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Plus", tr: "Deneme artı görevi" }
+    step: do
+    widget: select-cards
+    checker: CHOICE
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 9], b: [2, 9] }
+    constraints: []
+    derive:
+      sum: a + b
+    answer: sum
+    distractors: [sum + 1]
+    bubble: { de: "Probeblase mit {a}", tr: "Deneme artı balonu" }
+    card: { de: "Probekarte {a} und {b}", tr: "Deneme kartı {a} ve {b:dat}", sayDe: "Probekarte {a:word.m} und {b}", sayTr: "Deneme kartı {a:acc} ve {b:dat}" }
+    slips:
+      - answer: a * b
+        reaction: { de: "Probereaktion mal", tr: "Deneme çarpı tepkisi" }
+    rightReaction: { de: "Proberichtig Plus", tr: "Deneme doğru artı" }
+    gentleReaction: { de: "Probesanft Plus", tr: "Deneme nazik artı" }
+    hints:
+      - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
+      - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }

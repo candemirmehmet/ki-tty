@@ -154,8 +154,9 @@ describe("DASH", () => {
   });
 
   it("finds a dash anywhere in an entry, not only in lines", () => {
-    const src = srcFrom({ "compiler/good/fixture-good.yaml": [["misconception: bigger-first", "misconception: bigger\u2014first"]] });
-    expect(at(found(compile(src), "DASH"))).toEqual([["error", "fixture-good.swap", "steps.1.options.1.misconception"]]);
+    // A misconception is a kebab-case identifier (task 0013), so the dash goes into the big idea.
+    const src = srcFrom({ "compiler/good/fixture-good.yaml": [["    bigIdea: fixture.swap\n    level: warmup\n    purpose: training\n", "    bigIdea: fixture\u2014swap\n    level: warmup\n    purpose: training\n"]] });
+    expect(at(found(compile(src), "DASH"))).toEqual([["error", "fixture-good.swap", "bigIdea"]]);
   });
 });
 
@@ -363,6 +364,8 @@ describe("LONG_BUBBLE", () => {
       ["error", "long-bubble-fail.t1", "bubble.de"],
       ["error", "long-bubble-fail.t2", "bubble.tr"],
     ]);
+    // The fixture fails on its bubbles only: its summit task passes SUMMIT_GATE (task 0013).
+    expect([...new Set(result.diagnostics.filter((d) => d.kind === "error").map((d) => d.code))]).toEqual(["LONG_BUBBLE"]);
   });
 
   it("counts the shown text: a language part counts its own words, not its braces", () => {

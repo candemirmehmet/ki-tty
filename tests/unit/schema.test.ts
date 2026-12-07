@@ -97,7 +97,7 @@ const validScenario = {
           id: "b",
           text: line("Grund B", "Sebep B"),
           correct: false,
-          misconception: "order never matters",
+          misconception: "order-never-matters",
           reaction: line("Test Reaktion", "Test tepki"),
         },
       ],
@@ -267,9 +267,20 @@ describe("Line", () => {
       mood: "curious",
       claim: true,
       audio: "parent",
-      nativeCheck: true,
+      nativeCheck: "both",
+      aboutWord: true,
     };
     expect(Line.safeParse(full).error?.issues).toBeUndefined();
+  });
+
+  // Task 0023 (owner, gate 3 of task 0011): the mark says which language the native speaker reads.
+  it("takes nativeCheck as de, tr or both, and nothing else", () => {
+    for (const lang of ["de", "tr", "both"]) {
+      expect(Line.safeParse({ de: "Hallo", tr: "Merhaba", nativeCheck: lang }).success, lang).toBe(true);
+    }
+    for (const value of [true, false, "", "DE", "german", ["de", "tr"]]) {
+      expectFailureAt(Line.safeParse({ de: "Hallo", tr: "Merhaba", nativeCheck: value }), "nativeCheck");
+    }
   });
 
   it("rejects any other key, so a typo cannot pass silently", () => {

@@ -7,6 +7,7 @@ import { cardGenerators, instantiate, MULTI_SLIP_COLLISION } from "../../src/pra
 import type { CardGenerator } from "../../src/practice/index.ts";
 import { Module } from "../../src/schemas/story.ts";
 import type { PracticeEntry } from "../../src/schemas/story.ts";
+import { checks } from "../../tools/content/checks.ts";
 import type { Diagnostic } from "../../tools/content/compiler.ts";
 import { showItem } from "../../tools/content/show.ts";
 import { testDraws } from "../../tools/content/test-draws.ts";
@@ -179,8 +180,21 @@ describe("--show of a MULTI item", () => {
   });
 });
 
-// The merge with task 0011: a MULTI module gets a review sheet that names its cards' rules. The full
-// MULTI layout of the sheet is task 0023.
+// The merge with task 0011: a MULTI module gets a review sheet that names its cards' rules. Read in the
+// layout of task 0023: one sample row per seed (cards in one cell, each slip named by its source field
+// `slips.N`) and the draw-dependent lines in a second table under the same label.
+const cellsOfRow = (row: string) => row.slice(2, -2).split(/(?<!\\) \| /);
+
+function samplesOf(sheet: string) {
+  const rows = sheet.split("\n").filter((line) => /^\| (warmup|climb) \d+ of \d+ \|/.test(line)).map(cellsOfRow);
+  const items = rows
+    .filter((cells) => /^\d+$/.test(cells[1]!))
+    // A comma inside a card's note, "(slip `slips.0`, slip `slips.1`)", does not split the cards.
+    .map((cells) => ({ label: cells[0]!, drawn: cells[2]!, cards: cells[3]!.split(/, (?![^()]*\))/) }));
+  const lines = rows.filter((cells) => cells[1]!.startsWith("`")).map((cells) => ({ label: cells[0]!, field: cells[1]!, de: cells[2]!, tr: cells[3]! }));
+  return { items, lines: (label: string, field: string) => lines.filter((l) => l.label === label && l.field === `\`${field}\``) };
+}
+
 describe("the review sheet of a MULTI module", () => {
   it("compiles the MULTI fixture and states the answer key of its cards", () => {
     const result = compile(srcFrom({ [SWAP]: [] }));
@@ -188,19 +202,30 @@ describe("the review sheet of a MULTI module", () => {
     const sheet = readFileSync(join(result.out, "review", "swap-multi.md"), "utf8");
     expect(sheet).not.toContain("[object Object]");
     const derived = sheet.slice(sheet.indexOf("#### Derived values"), sheet.indexOf("#### Ranges over the test draws"));
+    // The faces' belongs rules and the card constraints are in the Templates part (task 0023).
     expect(derived.split("\n").filter((line) => line.startsWith("- "))).toEqual([
       "- `total = a + b`",
-      "- Answer: every card whose face's belongs holds; the cards come from the card generator `face-cards`",
-      "- Face `plus` belongs when: `a + b == b + a`",
-      "- Face `times` belongs when: `a * b == b * a`",
-      "- Face `minus` belongs when: `a - b == b - a`",
-      "- Face `divide` belongs when: `a / b == b / a`",
-      "- Card constraint: `face != divide or whole(a / b)`",
-      "- Slip 1: `face == plus or face == times or face == minus`",
+      "- Answer: every card whose face's belongs holds (see the cards above)",
+      "- Slip `slips.0`: `face == plus or face == times or face == minus`",
     ]);
-    // Each sample lists only the item's own cards; face templates of cards it did not draw stay in the tables above.
-    expect(sheet).not.toMatch(/^\| `fixture\.swap-multi\.cards\.faces\.\w+\.text` \| \d/m);
+    // Each sample lists only the item's own cards; face templates of cards it did not draw stay in the table above.
+    expect(sheet).not.toContain("cards.faces");
   });
+
+  // Task 0013: SPOKEN_NUMBER refuses a number placeholder in a slip's reaction, which KI-tty speaks, so the
+  // shipped checks refuse every source below. The sheet still copes with such a reaction when the check list
+  // leaves SPOKEN_NUMBER out (CompileOptions.checks), so these tests first show the refusal, then compile
+  // with every other check.
+  const WITHOUT_SPOKEN_NUMBER = checks.filter((check) => check.code !== "SPOKEN_NUMBER");
+  const compileSheet = (edits: readonly (readonly [string, string])[]) => {
+    const refused = errorsOf(compile(srcFrom({ [SWAP]: edits })));
+    expect(refused.length).toBeGreaterThan(0);
+    for (const error of refused) {
+      expect([error.code, error.entryId]).toEqual(["SPOKEN_NUMBER", "fixture.swap-multi"]);
+      expect(error.field).toMatch(/^slips\.\d+\.reaction\.(de|tr)$/);
+    }
+    return compile(srcFrom({ [SWAP]: edits }), { checks: WITHOUT_SPOKEN_NUMBER });
+  };
 
   // Fix round 0 (review B1): a slip that picks no card is left out of the item, and so are the names only its
   // reaction shows; the sheet fills from the whole draw and skips that reaction instead of throwing.
@@ -214,24 +239,28 @@ describe("the review sheet of a MULTI module", () => {
   ] as const)("writes a sheet when a sometimes dropped slip's reaction shows %s no other line shows", (_what, edits) => {
     let result: ReturnType<typeof compile> | undefined;
     expect(() => {
-      result = compile(srcFrom({ [SWAP]: edits }));
+      result = compileSheet(edits);
     }).not.toThrow();
     expect(errorsOf(result!)).toEqual([]);
     const sheet = readFileSync(join(result!.out, "review", "swap-multi.md"), "utf8");
-    expect(sheet).toContain("Slip 1: `face == divide`");
-    // The slip's reaction is a sample row exactly in the samples that drew a divide card, and some did not.
-    const samples = sheet.match(/^Drawn: /gm)?.length ?? 0;
-    const slipCards = sheet.match(/\| slip 1: `face == divide` \|$/gm)?.length ?? 0;
-    const reactions = sheet.match(/^\| `fixture\.swap-multi\.slips\.0\.reaction` \| Probereaktion \d/gm)?.length ?? 0;
+    expect(sheet).toContain("Slip `slips.0`: `face == divide`");
+    // The slip's reaction is a line row exactly in the samples that drew a divide card, and some did not.
+    const { items, lines } = samplesOf(sheet);
+    let slipCards = 0;
+    for (const { label, cards } of items) {
+      const divide = cards.filter((card) => card.endsWith(" (slip `slips.0`)"));
+      if (divide.length > 0) slipCards++;
+      expect(lines(label, "slips.0.reaction").filter((l) => /^Probereaktion \d/.test(l.de))).toHaveLength(divide.length);
+    }
     expect(slipCards).toBeGreaterThan(0);
-    expect(reactions).toBe(slipCards);
-    expect(samples).toBeGreaterThan(slipCards);
+    expect(items.length).toBeGreaterThan(slipCards);
   });
 
-  // Fix round 1 (review should-fix): with two slips, the rows and the Role labels follow each slip's source
-  // index, not its position among the slips the item kept. Slip 1 is dropped when no divide card is drawn;
-  // slip 2 picks a plus, times or minus card, and every item draws at least two of those.
-  it("keeps the reaction and the Role label of each slip by its source index when an earlier slip is dropped", () => {
+  // Fix round 1 (review should-fix): with two slips, the rows and the slip names follow each slip's source
+  // index, not its position among the slips the item kept. Slip `slips.0` is dropped when no divide card is
+  // drawn; slip `slips.1` picks a plus, times or minus card, and every item draws at least two of those.
+  // A slip is named on the cards it adds to the right ones: divide for `slips.0`, minus for `slips.1`.
+  it("keeps the reaction and the name of each slip by its source index when an earlier slip is dropped", () => {
     const edits: readonly (readonly [string, string])[] = [
       [
         '      - answer: face == plus or face == times or face == minus\n        reaction: { de: "Probereaktion Minuskarte", tr: "Deneme eksi kartı tepkisi" }\n',
@@ -239,35 +268,29 @@ describe("the review sheet of a MULTI module", () => {
           '      - answer: face == plus or face == times or face == minus\n        reaction: { de: "Probereaktion Minuskarte {a}", tr: "Deneme eksi kartı tepkisi {a}" }\n',
       ],
     ];
-    const result = compile(srcFrom({ [SWAP]: edits }));
+    const result = compileSheet(edits);
     expect(errorsOf(result)).toEqual([]);
     const sheet = readFileSync(join(result.out, "review", "swap-multi.md"), "utf8");
-    const samples = sheet.split(/^Drawn: /m).slice(1);
-    const slip1 = "slip 1: `face == divide`";
-    const slip2 = "slip 2: `face == plus or face == times or face == minus`";
-    const reactionRows = (text: string, index: number) =>
-      text.split("\n").filter((line) => line.startsWith(`| \`fixture.swap-multi.slips.${index}.reaction\` |`));
+    const { items, lines } = samplesOf(sheet);
     let withDivide = 0;
-    for (const sample of samples) {
-      const [, a, total] = /^`a = (\d+)`, `b = \d+`\. Derived: `total = (\d+)`\./.exec(sample) ?? [];
+    for (const { label, drawn, cards } of items) {
+      const [, a, total] = /^`a = (\d+)`, `b = \d+`; `total = (\d+)`$/.exec(drawn) ?? [];
       expect(a).toBeDefined();
-      const cards = sample.split("\n").filter((line) => /^\| \d+ [+×−:] \d+<br>/.test(line));
       expect(cards.length).toBeGreaterThanOrEqual(3);
-      // Each card is picked by exactly one slip, named by that slip's own number and expression.
-      const isDivide = (row: string) => /^\| \d+ : \d+<br>/.test(row);
-      for (const row of cards) {
-        expect(row.endsWith(` ${isDivide(row) ? slip1 : slip2} |`)).toBe(true);
-        expect(row.includes(isDivide(row) ? slip2 : slip1)).toBe(false);
+      for (const card of cards) {
+        if (/^\d+ : \d+/.test(card)) expect(card, label).toMatch(/ \(slip `slips\.0`\)$/);
+        else if (/^\d+ − \d+/.test(card)) expect(card, label).toMatch(/ \(slip `slips\.1`\)$/);
+        else expect(card, label).toMatch(/^\*\*\d+ [+×] \d+\*\*$/);
       }
-      const divide = cards.some(isDivide);
+      const divide = cards.some((card) => /^\d+ : \d+/.test(card));
       if (divide) withDivide++;
-      expect(reactionRows(sample, 0)).toEqual(divide ? [`| \`fixture.swap-multi.slips.0.reaction\` | Probereaktion geteilt ${total} | Deneme bölü ${total} |`] : []);
-      expect(reactionRows(sample, 1)).toEqual([`| \`fixture.swap-multi.slips.1.reaction\` | Probereaktion Minuskarte ${a} | Deneme eksi kartı tepkisi ${a} |`]);
+      const row = (l: { de: string; tr: string }) => [l.de, l.tr];
+      expect(lines(label, "slips.0.reaction").map(row)).toEqual(divide ? [[`Probereaktion geteilt ${total}`, `Deneme bölü ${total}`]] : []);
+      expect(lines(label, "slips.1.reaction").map(row)).toEqual([[`Probereaktion Minuskarte ${a}`, `Deneme eksi kartı tepkisi ${a}`]]);
     }
     // Both kinds of sample occur among the sheet's samples.
-    expect(samples.length).toBeGreaterThan(withDivide);
+    expect(items.length).toBeGreaterThan(withDivide);
     expect(withDivide).toBeGreaterThan(0);
-    expect(samples.flatMap((sample) => reactionRows(sample, 0)).length).toBe(withDivide);
   });
 
   // Fix round 1 (review N06): a slip index of two digits is matched too. Thirteen faces, all drawn; slips 1 to
@@ -290,21 +313,22 @@ describe("the review sheet of a MULTI module", () => {
         `${slips.join("")}      - answer: face == k8 and a > 5\n        reaction: { de: "Probereaktion elf {total}", tr: "Deneme on bir {total}" }\n`,
       ],
     ];
-    const result = compile(srcFrom({ [SWAP]: edits }));
+    const result = compileSheet(edits);
     expect(errorsOf(result)).toEqual([]);
     const sheet = readFileSync(join(result.out, "review", "swap-multi.md"), "utf8");
-    expect(sheet).toContain("Slip 11: `face == k8 and a > 5`");
-    const samples = sheet.split(/^Drawn: /m).slice(1);
+    expect(sheet).toContain("Slip `slips.10`: `face == k8 and a > 5`");
+    const { items, lines } = samplesOf(sheet);
     let kept = 0;
-    for (const sample of samples) {
-      const [, a, total] = /^`a = (\d+)`, `b = \d+`\. Derived: `total = (\d+)`\./.exec(sample) ?? [];
+    for (const { label, drawn, cards } of items) {
+      const [, a, total] = /^`a = (\d+)`, `b = \d+`; `total = (\d+)`$/.exec(drawn) ?? [];
       const plays = Number(a) > 5;
       if (plays) kept++;
-      expect(sample.includes("| slip 11: `face == k8 and a > 5` |")).toBe(plays);
-      const rows = sample.split("\n").filter((line) => line.startsWith("| `fixture.swap-multi.slips.10.reaction` |"));
-      expect(rows).toEqual(plays ? [`| \`fixture.swap-multi.slips.10.reaction\` | Probereaktion elf ${total} | Deneme on bir ${total} |`] : []);
+      const k8 = cards.find((card) => card.startsWith(`Probe ${a} acht / `));
+      expect(k8, label).toBeDefined();
+      expect(k8!.endsWith(" (slip `slips.10`)"), label).toBe(plays);
+      expect(lines(label, "slips.10.reaction").map((l) => [l.de, l.tr])).toEqual(plays ? [[`Probereaktion elf ${total}`, `Deneme on bir ${total}`]] : []);
     }
     expect(kept).toBeGreaterThan(0);
-    expect(samples.length).toBeGreaterThan(kept);
+    expect(items.length).toBeGreaterThan(kept);
   });
 });

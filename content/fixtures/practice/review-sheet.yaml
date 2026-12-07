@@ -21,7 +21,9 @@ entries:
       - channel: hands
         awayFromScreen: true
         safety: together
-        materials: [Probepapier, Probestift]
+        materials:
+          - { de: "Probepapier", tr: "Deneme kağıdı" }
+          - { de: "Probestift", tr: "Deneme kalemi" }
         twin: seated
         prompt: { de: "Probeauftrag Hände", tr: "Deneme eller görevi" }
     hints:
@@ -37,7 +39,7 @@ entries:
             mood: thinking
           - de: "Probeszene mit {tr:elma} gemischt"
             tr: "Deneme karışık sahne"
-            nativeCheck: true
+            nativeCheck: tr
           - { de: "Probebehauptung Katze", tr: "Deneme kedi iddiası", claim: true, audio: parent }
       - kind: decide
         widget: select-cards
@@ -100,7 +102,7 @@ entries:
       - answer: sum + 1
         reaction: { de: "Probereaktion eins zu viel", tr: "Deneme bir fazla tepkisi" }
     rightReaction: { de: "Proberichtig Summe", tr: "Deneme doğru toplam", mood: proud }
-    gentleReaction: { de: "Probesanft Summe", tr: "Deneme nazik toplam", nativeCheck: true }
+    gentleReaction: { de: "Probesanft Summe", tr: "Deneme nazik toplam", nativeCheck: both }
     hints:
       - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
       - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }

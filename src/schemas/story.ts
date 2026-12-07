@@ -39,8 +39,9 @@ export const Line = z.strictObject({
   mood: Mood.optional(),
   claim: z.boolean().optional(),
   audio: z.enum(["tts", "parent"]).optional(),
-  // Replaces the "[CHECK]" mark of the drafts (decision D7); the text itself never carries it.
-  nativeCheck: z.boolean().optional(),
+  // Replaces the "[CHECK]" mark of the drafts (decision D7); the text itself never carries it. Names
+  // the language a native speaker reads (task 0023), since German and Turkish may be read by different people.
+  nativeCheck: z.enum(["de", "tr", "both"]).optional(),
   // A line of a language task about a relative's word itself; CAST lets it name it (schema.md 6.1).
   aboutWord: z.boolean().optional(),
 });
@@ -50,7 +51,8 @@ export const ChannelOption = z.strictObject({
   channel: Channel,
   awayFromScreen: z.boolean(),
   safety: z.enum(["none", "together", "grown-up"]),
-  materials: z.array(z.string()).optional(),
+  // Shown and spoken like every other text, so they are Lines (owner, gate 3 of task 0008).
+  materials: z.array(Line).optional(),
   twin: z.enum(["screen", "seated", "silent"]).optional(),
   prompt: Line,
 });
@@ -60,7 +62,8 @@ export const WhyOption = z.strictObject({
   id: z.string().min(1),
   text: Line,
   correct: z.boolean(),
-  misconception: z.string().optional(),
+  // An identifier naming the misconception, never free text: what she reads is the reaction.
+  misconception: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { message: "a misconception is a kebab-case identifier (bigger-first)" }).optional(),
   reaction: Line.optional(),
 });
 export type WhyOption = z.infer<typeof WhyOption>;
@@ -208,6 +211,24 @@ const AnswerStep = z.strictObject({
       }
     });
   }
+  // An expected slip is an answer she could give: one option id for CHOICE, a list of them for MULTI.
+  // Ids are strings and the checkers compare strictly, so a slip written as the number 5 is refused
+  // rather than coerced: it would never match the option "5".
+  step.expectedSlips?.forEach(({ answer }, s) => {
+    const path = ["expectedSlips", s, "answer"];
+    const multi = check.type === "MULTI";
+    const ids = multi ? (Array.isArray(answer) ? answer : undefined) : typeof answer === "string" ? [answer] : undefined;
+    if (ids === undefined) {
+      const want = multi ? "a list of option ids" : "one option id (quote an id written as a number)";
+      ctx.addIssue({ code: "custom", path, message: `expected slip ${s} of a ${check.type} step is ${want}` });
+      return;
+    }
+    ids.forEach((id, i) => {
+      if (!known.has(id)) {
+        ctx.addIssue({ code: "custom", path: multi ? [...path, i] : path, message: `expected slip ${s}: ${id} is not an option id` });
+      }
+    });
+  });
 });
 
 const WhyStep = z.strictObject({

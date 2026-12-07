@@ -4,7 +4,7 @@
 // Nothing is written when any error is found, and nothing is ever deleted or overwritten: each run
 // writes into a new folder it creates itself (see writeOutputs).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { z } from "zod";
 import { ExprError, parse, typeOf } from "../../src/engine/expr/index.ts";
@@ -17,10 +17,11 @@ import type { Verifiers } from "../../src/practice/index.ts";
 import { checks as shippedChecks } from "./checks.ts";
 import type { ContentCheck, SourceLine } from "./checks.ts";
 import { REVIEW_FOLDER } from "./folders.ts";
-import { reviewSheet } from "./review-sheet.ts";
+import { reviewSheet, sourceFolderLabel } from "./review-sheet.ts";
 import { testDraws } from "./test-draws.ts";
 import type { PracticeSource, TestDrawOptions } from "./test-draws.ts";
-import { readYamlFile, YamlError } from "./yaml.ts";
+import { checkFirstStep, checkPracticeWhy } from "./structure/index.ts";
+import { readYaml, YamlError } from "./yaml.ts";
 
 export interface CompileOptions {
   readonly src: string;
@@ -159,7 +160,7 @@ export function compileContent(options: CompileOptions): CompileResult {
   // Before the folder exists, so a sheet that cannot be written leaves nothing behind.
   const sheets = kept.map((c) => {
     const warnings = diagnostics.filter((d) => d.file === c.file && d.kind === "warning");
-    return [c.module.id, reviewSheet({ ...c, warnings })] as const;
+    return [c.module.id, reviewSheet({ ...c, warnings, sourceFolder: sourceFolderLabel(options.src) })] as const;
   });
   try {
     // Only now, so a failed compile leaves no new empty parent folder behind.
@@ -182,9 +183,13 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
     diagnostics.push({ kind: "error", file, ...(entryId === undefined ? {} : { entryId }), field, message });
   };
 
+  const text = readFileSync(file, "utf8");
+  for (const check of checks) {
+    for (const finding of check.source?.({ file, text }) ?? []) diagnostics.push({ kind: check.kind, file, code: check.code, ...finding });
+  }
   let raw: unknown;
   try {
-    raw = readYamlFile(file);
+    raw = readYaml(text);
   } catch (error) {
     if (!(error instanceof YamlError)) throw error;
     report(undefined, `line ${error.line}, column ${error.column}`, error.message);
@@ -223,9 +228,11 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
     if (entry.kind === "practice") {
       practice.push(entry);
       checkPracticeExpressions(entry, symbols, at);
+      checkPracticeWhy(entry, at);
       return;
     }
     checkScenario(entry, at);
+    checkFirstStep(entry, at);
     // The compiled Task has no `kind` (task 0002 tester's note), so strip it before validating.
     const { kind: _kind, ...rest } = entry;
     const task = Task.safeParse(rest);
@@ -484,7 +491,7 @@ function findMarks(value: unknown, entryId: string, path: readonly (string | num
     if (!value.includes(MARK)) return;
     const last = String(path.at(-1));
     const where = TEXT_KEYS.includes(last) ? `line ${entryId}.${path.slice(0, -1).join(".")}` : path.join(".");
-    report(entryId, path.join("."), `${where} still carries "${MARK}"; take it out and mark the line with nativeCheck: true`);
+    report(entryId, path.join("."), `${where} still carries "${MARK}"; take it out and mark the line with nativeCheck: de, tr or both`);
   } else if (Array.isArray(value)) value.forEach((v, i) => findMarks(v, entryId, [...path, i], report));
   else if (isRecord(value)) for (const [key, v] of Object.entries(value)) findMarks(v, entryId, [...path, key], report);
 }

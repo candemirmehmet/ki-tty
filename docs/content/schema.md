@@ -38,16 +38,33 @@ data and engine cannot drift apart.
 Both compile into the same task shape (section 3), so the engine has one runner. Every entry in a
 source file carries `kind: scenario` or `kind: practice`, and every module `review: draft |
 approved`; a production build leaves out draft modules. A line that needs a native check carries
-`nativeCheck: true`; the text "[CHECK]" never reaches the compiled JSON.
+`nativeCheck` with the language a native speaker reads: `de`, `tr` or `both` (task 0023; any other
+value is an error). The text "[CHECK]" never reaches the compiled JSON.
 
 **Review sheet** (task 0011): every compile also writes `review/<moduleId>.md` inside its new output
-folder, the sheet the parent reads at gate 2 of ADR-0015. It holds the review state, a summary
-(counts, native-check lines, the compiler's warnings), every scenario line (id, mood, spoken form,
-marks) with German and Turkish side by side, each scenario's answer key and channels, and for each
-practice generator its card template, lines, channels, parameters, bands, constraints, derived values,
-the range of every value over all test draws and the items of `REVIEW_SAMPLE_SEEDS`
-(`tools/content/review-sheet.ts`) in every band. The same source gives the same bytes. `review/` is
-never served or copied into a build.
+folder, the sheet the parent reads at gate 2 of ADR-0015, and `npm run content` prints each sheet's
+path. It holds the review state, a summary (counts, native-check lines with their language, the
+compiler's warnings), then per entry its metadata (scenario: level, big idea, purpose, `tool`,
+`production`, `metaMoment`, `callbackTo`; generator: big idea, checker, widget, step, `purpose`,
+`tool`, `production`, `metaMoment`). Under an entry heading a line is named by its field (`hints.0`),
+with mood, German and Turkish side by side, the spoken form and its marks (native check with its
+language, claim, audio, about the word). Scenario lines are shown as she sees them, language parts
+filled, with the source under them where it differs; each scenario has its answer key (right options,
+slips and why reasons with their German text; a COMPARE check in words) and its channels (materials
+one per line). A practice generator's templates keep the source text, with a one-line legend for the
+placeholder forms and language parts, in the order she meets them (bubble, card, prompt, claim, hints,
+each slip's reaction beside its slip, right and gentle reaction, the why block); a MULTI generator's
+cards (faces with text, `belongs` and props, the card constraints) follow. Then its channels,
+parameters, bands, constraints, derived values, the range of every value over all test draws, and one
+table per band of the items of `REVIEW_SAMPLE_SEEDS` (`tools/content/review-sheet.ts`), one row per
+seed: the draw, the cards (right ones bold, a number equal in both languages once), whether KI-tty's
+claim holds, the right why reason with its German text and the card in German and Turkish; a second
+table per band holds each drawn card's spoken form (a MULTI face) and the other lines that depend on
+the draw, filled. A generator's why reason is named with its German text wherever the sheet names it.
+Slips have one numbering,
+`slips.0`, everywhere on the sheet. The `--show` hint names the source folder relative to the
+repository, or `<source folder>` outside it, so the same source gives the same bytes on every
+machine. `review/` is never served or copied into a build.
 
 ### 2.1 The ui module
 
@@ -59,7 +76,7 @@ id: ui
 review: draft            # or approved, as for every module
 lines:                   # at least one; keyed by a camelCase name the app asks for
   settings: { de: "Einstellungen", tr: "Ayarlar" }
-  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: true }
+  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: tr }
 ```
 
 - `id` is always `ui`. There are no `entries`: no scenarios, no practice generators.
@@ -91,14 +108,14 @@ child-facing text. Summary:
 
 | Object | Fields |
 |---|---|
-| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck`, `aboutWord` (a language task's line about a relative's word, rule 5 exception) |
-| `ChannelOption` | `channel`, `awayFromScreen` (pauses the hint lantern), `safety`, `materials`, `twin` (`screen`, `seated`, `silent`), `prompt` |
+| `Line` | `de`, `tr` (both non-empty); optional `sayDe`, `sayTr` (spoken form, required by rule 6 for symbols), `mood`, `claim` (claim frame), `audio` (`tts` or `parent`), `nativeCheck` (`de`, `tr` or `both`), `aboutWord` (a language task's line about a relative's word, rule 5 exception) |
+| `ChannelOption` | `channel`, `awayFromScreen` (pauses the hint lantern), `safety`, `materials` (a list of Lines, shown and spoken like every other text), `twin` (`screen`, `seated`, `silent`), `prompt`. No checker of its own: every option of a task is answered by the task's steps |
 | `Task` | `id`, `module`, `bigIdea`, `level`, `purpose`, `tool`, `production`, `metaMoment` (one value), `bubble` (KI-tty's spoken line), `card` (the quiet task card), `channels` (at least one), `reportBack`, `hints` (two or three: strategy, picture, first step), `steps` (at least one), `callbackTo`, `lifeBridge` |
 | Scene step | `kind: scene`, `lines`, optional widget; no check, no reactions |
-| Answer step | `kind` (do, compare, predict, try, decide, react, create, reflect), `widget`, `props`, optional per-step `bubble` and `card`, `options` (CHOICE and MULTI only), `check`, `expectedSlips`, `rightReaction`, `gentleReaction`, `kittyWrong` |
+| Answer step | `kind` (do, compare, predict, try, decide, react, create, reflect), `widget`, `props`, optional per-step `bubble` and `card` (never on the first step, which the task's bubble and card open; an error naming the entry), `options` (CHOICE and MULTI only), `check`, `expectedSlips` (each `answer` one option id for CHOICE, a list of option ids for MULTI; ids are strings, so an id written as a number is quoted), `rightReaction`, `gentleReaction`, `kittyWrong` |
 | Why step | `kind: why`, `widget`, `prompt`, `options` (two or more `WhyOption`, exactly one correct), `rightReaction`, `gentleReaction` |
 | `AnswerOption` | `id` (unique in the step), `text: Line`. A CHOICE or MULTI check's correct ids must be option ids |
-| `WhyOption` | `id`, `text`, `correct`, `misconception` (required on a wrong reason above warmup, rule 8), `reaction` |
+| `WhyOption` | `id`, `text`, `correct`, `misconception` (a kebab-case identifier such as `bigger-first`, never free text; required on a wrong reason above warmup, rule 8), `reaction` |
 
 A **scene-only task** (an opener) may leave out `card` and `hints`; any task with an answer step
 needs both. ORDER, SORT and PROOF will get typed answer cards the same way (`options` with id rules)
@@ -282,7 +299,8 @@ when a distractor equals the answer, a slip or another distractor. A MULTI draw 
 order, by each card constraint (named by its text), when two cards show the same German or Turkish
 text, when no card belongs, and when a slip's set equals the right set or another slip's set. Any
 draw is rejected when not exactly one why reason is right. Each counts toward the cap of 10,000
-attempts under its own name in the error.
+attempts under its own name in the error. Before any draw, the compiler refuses a practice entry whose why option ids repeat, or whose why
+options are all fixed (`true` or `false`) with not exactly one right (task 0013).
 
 **Error kinds** added for items: `incomplete-entry`, `unsupported-checker`, `card-value` (a card
 that is not a whole number 0 or above, naming entry, band and seed; for MULTI also a face text that
@@ -392,12 +410,12 @@ missing letter, never "wrong": in Turkish it is a different word. Every Turkish 
 | 5 | `CAST` | error | A relative or name outside the family rule (SPEC section 9): Cousin, Cousine, kuzen, Bruder, Schwester, Geschwister, kardeş, ağabey, abla, Onkel, Tante, amca, dayı, teyze, hala, Oma, Opa, Grosi, Grossvater, anneanne, and friend names other than Lina, Deniz and the owner's list of real friends |
 | 6 | `TTS_SYMBOL` | error | A symbol (+, −, ×, :, =, ½, %, CHF, Fr.) in a spoken line without a `sayDe` or `sayTr` |
 | 7 | `LONG_BUBBLE` | warning, error | KI-tty's `bubble` at warmup or climb: warning above 10 German or 8 Turkish words (SPEC section 5, rule 2); error above 22 or 18 words at any level |
-| 8 | `WEAK_WHY` | error | Above warmup, a wrong why reason without `misconception` and `reaction` |
-| 9 | `SUMMIT_GATE` | error | A big idea with a summit task whose earlier tasks use fewer than 3 channels, none away from the screen, or none with `production: true` |
-| 10 | `TWIN` | error | An away option without a seated or silent twin, or a twin with a different checker |
-| 11 | `META` | error | More than one meta moment in a task (the type allows only one; this catches hand-edited JSON) |
-| 12 | `CLAIM` | error | A task where KI-tty is deliberately wrong whose claim line is not marked `claim: true` |
-| 13 | `SPOKEN_NUMBER` | error | A number placeholder in a spoken line of a practice generator (ADR-0022) |
+| 8 | `WEAK_WHY` | error | Above warmup, a wrong why reason without `misconception` and `reaction`. Practice: on every test-drawn item, whose level is its band |
+| 9 | `SUMMIT_GATE` | error | A big idea with a summit task whose earlier tasks use fewer than 3 channels, none away from the screen, or none with `production: true`. Earlier means before it in the same module; a practice entry with a `summit` band is a summit task too |
+| 10 | `TWIN` | error | An away option without a seated or silent twin, or a twin with a different checker (holds by construction: a channel option has no checker) |
+| 11 | `META` | error | More than one meta moment in a task (the type allows only one; this catches hand-edited JSON). Read from the source text, so a list, a repeated `metaMoment` key or a `metaMoments` field fails with the code; any other `meta...` key is an unknown key |
+| 12 | `CLAIM` | error | A task where KI-tty is deliberately wrong whose claim line is not marked `claim: true`: a step with `kittyWrong: true` needs such a line in the task's bubble, an earlier step or the step's own bubble |
+| 13 | `SPOKEN_NUMBER` | error | A number placeholder in a spoken line of a practice generator (ADR-0022): every line of the entry except its card text (the `card` and a MULTI entry's face texts `cards.faces.*.text`), shown and `say` forms |
 
 ### 6.1 Allowed exceptions
 

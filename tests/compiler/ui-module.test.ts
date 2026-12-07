@@ -26,10 +26,11 @@ describe("the ui module", () => {
       lines: {
         languageToggle: { line: "ui.languageToggle" },
         settings: { line: "ui.settings" },
-        calmMode: { line: "ui.calmMode", nativeCheck: true },
+        calmMode: { line: "ui.calmMode", nativeCheck: "tr" },
+        calmLocked: { line: "ui.calmLocked", nativeCheck: "tr" },
         draft: { line: "ui.draft" },
-        bubble: { line: "ui.bubble", nativeCheck: true },
-        taskCard: { line: "ui.taskCard", nativeCheck: true },
+        bubble: { line: "ui.bubble", nativeCheck: "both" },
+        taskCard: { line: "ui.taskCard", nativeCheck: "both" },
       },
     });
   });
@@ -76,7 +77,7 @@ describe("the ui module", () => {
       },
     };
     compile(uiFixture, { checks: [spy] });
-    expect(seen).toEqual(["ui.languageToggle", "ui.settings", "ui.calmMode", "ui.draft", "ui.bubble", "ui.taskCard"]);
+    expect(seen).toEqual(["ui.languageToggle", "ui.settings", "ui.calmMode", "ui.calmLocked", "ui.draft", "ui.bubble", "ui.taskCard"]);
   });
 
   it("leaves a draft ui module out of a release build", () => {
@@ -99,10 +100,11 @@ describe("the ui module", () => {
     expect(rows).toEqual([
       "| `ui.languageToggle` | {tr:Türkçe} | {de:Deutsch} |  |",
       "| `ui.settings` | Einstellungen | Ayarlar |  |",
-      "| `ui.calmMode` | Ruhiger Modus | Sakin mod | **native check** |",
+      "| `ui.calmMode` | Ruhiger Modus | Sakin mod | **native check: Turkish** |",
+      "| `ui.calmLocked` | Das hat der Computer eingeschaltet. | Bunu bilgisayar açtı. | **native check: Turkish** |",
       "| `ui.draft` | Entwurf | Taslak |  |",
-      "| `ui.bubble` | Sprechblase | Konuşma balonu | **native check** |",
-      "| `ui.taskCard` | Aufgabe | Görev | **native check** |",
+      "| `ui.bubble` | Sprechblase | Konuşma balonu | **native check: German and Turkish** |",
+      "| `ui.taskCard` | Aufgabe | Görev | **native check: German and Turkish** |",
     ]);
   });
 });

@@ -1,0 +1,70 @@
+# Check fixture of task 0013 (SUMMIT_GATE, fails): before the summit task of fixture.gate, earlier
+# tasks use two channels only, none away from the screen and none with production: true. The summit
+# task's own channels do not count. Test text only, never shown to her.
+id: summit-gate-fail
+review: draft
+entries:
+
+  - kind: scenario
+    id: summit-gate-fail.screen
+    module: summit-gate-fail
+    bigIdea: fixture.gate
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase eins", tr: "Deneme balonu bir" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Bildschirm", tr: "Deneme ekran görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene eins", tr: "Deneme sahnesi bir" }
+
+  - kind: scenario
+    id: summit-gate-fail.story
+    module: summit-gate-fail
+    bigIdea: fixture.gate
+    level: climb
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase zwei", tr: "Deneme balonu iki" }
+    channels:
+      - channel: story
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Geschichte", tr: "Deneme öykü görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene zwei", tr: "Deneme sahnesi iki" }
+
+  - kind: scenario
+    id: summit-gate-fail.summit
+    module: summit-gate-fail
+    bigIdea: fixture.gate
+    level: summit
+    purpose: staunen
+    production: true
+    metaMoment: none
+    bubble: { de: "Probeblase Gipfel", tr: "Deneme balonu zirve" }
+    channels:
+      - channel: hands
+        awayFromScreen: true
+        safety: none
+        materials:
+          - { de: "Probematerial Becher", tr: "Deneme malzeme bardak" }
+        twin: seated
+        prompt: { de: "Probeauftrag Hände", tr: "Deneme eller görevi" }
+      - channel: voice
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Stimme", tr: "Deneme ses görevi" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Probeszene Gipfel", tr: "Deneme sahnesi zirve" }

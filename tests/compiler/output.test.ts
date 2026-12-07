@@ -57,7 +57,7 @@ describe("compiled files", () => {
     expect(parsed.review).toBe("approved");
     const opener = parsed.entries[0];
     expect(opener.bubble).toEqual({ line: "fixture-good.opener.bubble", mood: "curious" });
-    expect(opener.steps[0].lines[1]).toEqual({ line: "fixture-good.opener.steps.0.lines.1", nativeCheck: true });
+    expect(opener.steps[0].lines[1]).toEqual({ line: "fixture-good.opener.steps.0.lines.1", nativeCheck: "tr" });
     expect(parsed.entries[2].constraints).toEqual(["a != b", "op != times or a * b <= 50"]);
   });
 
