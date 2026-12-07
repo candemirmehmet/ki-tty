@@ -82,8 +82,9 @@ lines:                   # at least one; keyed by a camelCase name the app asks 
 - `id` is always `ui`. There are no `entries`: no scenarios, no practice generators.
 - Each value is a line (section 3) with the usual marks. Its line id is `ui.<name>`, for example
   `ui.calmMode`.
-- No placeholders: a ui line holds no `{n}`-style value. Language parts such as `{tr:Türkçe}` are
-  allowed. "[CHECK]" and the content checks apply as to every line.
+- A ui line may hold a number placeholder (`"{n} unter null"`, task 0028); the screen that shows the
+  line fills it, and the compiled text keeps it. The shell's own lines hold none. Language parts
+  such as `{tr:Türkçe}` are allowed. "[CHECK]" and the content checks apply as to every line.
 - It compiles to `ui.structure.json` (`lines: { <name>: { line, ...marks } }`, no text) and the two
   language files. Its review sheet lists every line with id, German, Turkish and marks.
 - A release build that keeps any module fails unless the `ui` module is there and approved.

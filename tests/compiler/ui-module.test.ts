@@ -59,11 +59,16 @@ describe("the ui module", () => {
     expect(bad.diagnostics).toContainEqual(expect.objectContaining({ code: "CHECK_MARK", field: "calmMode.tr" }));
   });
 
-  it("refuses a number placeholder and a broken language part in a ui line", () => {
-    const bad = compile(srcFrom({ "ui/ui.yaml": [['"Entwurf"', '"Entwurf {n}"'], ['"{de:Deutsch}"', '"{de:Deutsch"']] }));
+  it("keeps a number placeholder in a ui line for the screen to fill (task 0028)", () => {
+    const filled = compile(srcFrom({ "ui/ui.yaml": [['"Entwurf"', '"Entwurf {n}"']] }));
+    expect(filled.diagnostics).toEqual([]);
+    expect((readJson(filled.out, "ui.de.json") as LanguageFile).lines["ui.draft"]?.text).toBe("Entwurf {n}");
+  });
+
+  it("refuses a broken language part in a ui line", () => {
+    const bad = compile(srcFrom({ "ui/ui.yaml": [['"{de:Deutsch}"', '"{de:Deutsch"']] }));
     expect(bad.ok).toBe(false);
-    const fields = bad.diagnostics.filter((d) => d.kind === "error").map((d) => d.field);
-    expect(fields).toEqual(expect.arrayContaining(["draft.de", "languageToggle.tr"]));
+    expect(bad.diagnostics.filter((d) => d.kind === "error").map((d) => d.field)).toContain("languageToggle.tr");
   });
 
   it("runs the content checks over the ui lines", () => {

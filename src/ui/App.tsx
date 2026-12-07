@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CalmModeProvider, useCalmMode } from "./calm.tsx";
 import type { ShellData } from "./data/load.ts";
+import { Flow } from "./Flow.tsx";
 import { KiTtyPicture } from "./KiTtyPicture.tsx";
 import { Logo, Shell } from "./Shell.tsx";
 
@@ -41,7 +42,16 @@ export function App({ load }: { load: Promise<ShellData> }) {
       live = false;
     };
   }, [load]);
-  if (state.kind === "ready") return <Shell data={state.data} />;
+  if (state.kind === "ready") {
+    // One story module is playable so far (task 0028); with none compiled the frame is shown alone.
+    const story = state.data.stories[0];
+    if (story === undefined) return <Shell data={state.data} />;
+    return (
+      <Shell data={state.data} moduleReview={story.review}>
+        <Flow story={story} ui={state.data.ui} />
+      </Shell>
+    );
+  }
   return (
     <CalmModeProvider>
       <Fallback kind={state.kind} />

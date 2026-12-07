@@ -1,0 +1,55 @@
+# The interface's own lines (task 0028). Draft text, never approved here (ADR-0015).
+# The toggle names the other language in that language, as a language part, so it carries its lang.
+id: ui
+review: draft
+lines:
+  # The shell (SHELL_LINES in src/ui/data/load.ts), as in content/fixtures/ui/ui.yaml.
+  languageToggle: { de: "{tr:Türkçe}", tr: "{de:Deutsch}" }
+  settings: { de: "Einstellungen", tr: "Ayarlar" }
+  calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: tr }
+  calmLocked: { de: "Das hat der Computer eingeschaltet.", tr: "Bunu bilgisayar açtı.", nativeCheck: tr }
+  draft: { de: "Entwurf", tr: "Taslak" }
+  bubble: { de: "Sprechblase", tr: "Konuşma balonu", nativeCheck: both }
+  taskCard: { de: "Aufgabe", tr: "Görev", nativeCheck: both }
+
+  # docs/content/v1-threads.md section 2, word for word; a row with " / " is one line per item.
+  skipWarmup: { de: "Ich bin schon warm", tr: "Ben zaten ısındım" }
+  check: { de: "Prüfen", tr: "Kontrol et" }
+  undo: { de: "Zurück", tr: "Geri al" }
+  hint: { de: "Tipp", tr: "İpucu" }
+  backFromAway: { de: "Ich bin zurück", tr: "Döndüm", nativeCheck: tr }
+  twinSeated: { de: "im Sitzen", tr: "oturarak" }
+  twinSilent: { de: "leise", tr: "sessiz", nativeCheck: tr }
+  hearAgain: { de: "Nochmal hören", tr: "Tekrar dinle" }
+  claimLabel: { de: "KI-tty behauptet", tr: "KI-tty iddia ediyor", nativeCheck: tr }
+  toolPick: { de: "Werkzeug wählen", tr: "Alet seç", nativeCheck: tr }
+  toolPickUnsure: { de: "Ich weiss noch nicht", tr: "Henüz bilmiyorum" }
+  toolPickSkip: { de: "Ich lege los", tr: "Hemen başlıyorum", nativeCheck: tr }
+  steepFlat: { de: "flach", tr: "düz", nativeCheck: tr }
+  steepHill: { de: "schöner Hügel", tr: "güzel tepe", nativeCheck: tr }
+  steepWall: { de: "Wand", tr: "duvar", nativeCheck: tr }
+  explained: { de: "Ich habe es erklärt", tr: "Anlattım" }
+  micSpeak: { de: "Sprechen", tr: "Konuş" }
+  micListen: { de: "Anhören", tr: "Dinle" }
+  claimQuestion: { de: "Hat KI-tty recht?", tr: "KI-tty haklı mı?" }
+  claimYes: { de: "Ja, sie hat recht", tr: "Evet, haklı" }
+  claimNo: { de: "Nein, sie hat nicht recht", tr: "Hayır, haklı değil" }
+  purposeTool: { de: "Werkzeug", tr: "alet", nativeCheck: tr }
+  purposeTraining: { de: "Training", tr: "antrenman", nativeCheck: tr }
+  purposeWonder: { de: "Staunen", tr: "merak", nativeCheck: tr }
+
+  # D2 task screen and swap cards (task 0014, last criterion); all need the Turkish native check.
+  next: { de: "Weiter", tr: "Devam", nativeCheck: tr }
+  lookAgain: { de: "Nochmal schauen", tr: "Bir daha bakalım", nativeCheck: tr }
+  pickFirst: { de: "Wähle zuerst eine Karte.", tr: "Önce bir kart seç.", nativeCheck: tr }
+  staysSame: { de: "bleibt gleich", tr: "aynı kalıyor", nativeCheck: tr }
+  same: { de: "gleich", tr: "aynı", nativeCheck: tr }
+  notSame: { de: "nicht gleich", tr: "aynı değil", nativeCheck: tr }
+  swap: { de: "Tauschen", tr: "Değiştir", nativeCheck: tr }
+  # The thermometer's text alternative; the widget fills {n}, how far below zero the result is.
+  belowZero: { de: "{n} unter null", tr: "sıfırın altında {n}", nativeCheck: tr }
+
+  # After a round: the calm offer of another one and the way to stop. New drafts.
+  anotherRound: { de: "Noch eine Runde mit neuen Zahlen?", tr: "Yeni sayılarla bir tur daha?", nativeCheck: both }
+  anotherRoundYes: { de: "Ja, neue Zahlen", tr: "Evet, yeni sayılar", nativeCheck: both }
+  stop: { de: "Für heute reicht es", tr: "Bugünlük yeter", nativeCheck: both }

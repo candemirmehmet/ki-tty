@@ -74,7 +74,6 @@ describe("loadShellData", () => {
     ["a line that is not in the structure file", "ui.de.json", (j: any) => ({ ...j, lines: { ...j.lines, "ui.extra": { text: "x", hash: "0123456789abcdef" } } })],
     ["a review state that differs from the module list", "ui.structure.json", (j: any) => ({ ...j, review: "approved" })],
     ["a text that is not a string", "ui.tr.json", (j: any) => ({ ...j, lines: { ...j.lines, "ui.draft": { text: 7, hash: "0123456789abcdef" } } })],
-    ["a number placeholder in a ui text", "ui.de.json", (j: any) => ({ ...j, lines: { ...j.lines, "ui.draft": { text: "Entwurf {n}", hash: "0123456789abcdef" } } })],
     ["a broken language part", "ui.tr.json", (j: any) => ({ ...j, lines: { ...j.lines, "ui.languageToggle": { text: "{de:Deutsch", hash: "0123456789abcdef" } } })],
   ])("rejects %s", async (_, file, change) => {
     await expect(load({ [file]: change }).result).rejects.toThrow();

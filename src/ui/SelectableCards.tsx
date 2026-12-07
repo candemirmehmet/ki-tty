@@ -1,6 +1,7 @@
 // Selectable cards: the one input primitive for MULTI, CHOICE and the why step (task 0017, plan 0001
 // section 3.7). Keyboard first: Tab enters the group at one stop, the arrow keys (and Home, End) move
 // between cards, Space or Enter chooses. A click chooses too. Click-to-place and drag come with plan 0003.
+// With `everyCardTabStop` Tab stops at each card instead (task 0028).
 //
 // Controlled: the cards show `selected` as given and only ask for a change through `onSelect` and
 // `onDeselect`, so the runner's working state and undo decide what is chosen. The component gets no
@@ -47,6 +48,11 @@ export interface SelectableCardsProps {
   readonly onDeselect: (id: string) => void;
   /** "row" wraps short tiles side by side (numbers); "column" stacks long ones (why sentences). */
   readonly layout?: "row" | "column";
+  /**
+   * True: Tab stops at every card, so Tab with Space or Enter is enough and the arrow keys are an
+   * extra (task 0028, the why step). Left out: the group is one Tab stop.
+   */
+  readonly everyCardTabStop?: boolean;
 }
 
 /** The mark's fill appears with a small spring, or only fades in calm mode (ADR-0018). */
@@ -65,7 +71,7 @@ const KEYS_NEXT = new Set(["ArrowRight", "ArrowDown"]);
 const KEYS_PREVIOUS = new Set(["ArrowLeft", "ArrowUp"]);
 const KEYS_CHOOSE = new Set([" ", "Enter"]);
 
-export function SelectableCards({ multiple, label, options, selected, lang, onSelect, onDeselect, layout = "row" }: SelectableCardsProps) {
+export function SelectableCards({ multiple, label, options, selected, lang, onSelect, onDeselect, layout = "row", everyCardTabStop = false }: SelectableCardsProps) {
   const { calm } = useCalmMode();
   const cards = useRef(new Map<string, HTMLElement>());
   // The card last focused or clicked: it keeps the Tab stop, so Tab out and back in returns to it.
@@ -125,7 +131,7 @@ export function SelectableCards({ multiple, label, options, selected, lang, onSe
             }}
             role={multiple ? "checkbox" : "radio"}
             aria-checked={on}
-            tabIndex={option.id === tabStop ? 0 : -1}
+            tabIndex={everyCardTabStop || option.id === tabStop ? 0 : -1}
             style={cardStyle({ on, ring: keyboard && focused === option.id, hover: hovered === option.id, layout })}
             onPointerDown={() => {
               pressed.current = option.id;
