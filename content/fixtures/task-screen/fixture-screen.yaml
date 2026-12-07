@@ -1,0 +1,50 @@
+# Task screen fixture (task 0028): one scenario with a MULTI step, an expected slip, a why step and
+# three hints, played by tests/component/TaskScreen.test.tsx. Test text only, never shown to her.
+# No text holds a digit, so the test can see that the screen renders no count.
+id: fixture-screen
+review: approved
+entries:
+  - kind: scenario
+    id: fixture-screen.play
+    module: fixture-screen
+    bigIdea: fixture.swap
+    level: warmup
+    purpose: training
+    production: false
+    metaMoment: none
+    bubble: { de: "Probeblase Anfang", tr: "Deneme başlangıç balonu", mood: curious }
+    card: { de: "Probekarte Auftrag", tr: "Deneme görev kartı" }
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Probeauftrag Auswahl", tr: "Deneme seçim görevi" }
+    hints:
+      - { de: "Probehinweis Strategie", tr: "Deneme strateji ipucu" }
+      - { de: "Probehinweis Bild", tr: "Deneme resim ipucu" }
+      - { de: "Probehinweis Schritt", tr: "Deneme adım ipucu" }
+    steps:
+      - kind: do
+        widget: select-cards
+        options:
+          - { id: plus, text: { de: "Probeoption plus", tr: "Deneme seçenek artı" } }
+          - { id: times, text: { de: "Probeoption mal", tr: "Deneme seçenek kere" } }
+          - { id: minus, text: { de: "Probeoption minus", tr: "Deneme seçenek eksi" } }
+        check: { type: MULTI, correct: [plus, times] }
+        expectedSlips:
+          - answer: [plus, times, minus]
+            reaction: { de: "Probeausrutscher alle", tr: "Deneme kayma hepsi", mood: thinking }
+        rightReaction: { de: "Proberichtig Auswahl", tr: "Deneme doğru seçim", mood: happy }
+        gentleReaction: { de: "Probesanft Auswahl", tr: "Deneme nazik seçim", mood: thinking }
+      - kind: why
+        widget: select-cards
+        prompt: { de: "Probefrage Warum", tr: "Deneme neden sorusu" }
+        options:
+          - { id: order, correct: true, text: { de: "Probegrund Reihenfolge", tr: "Deneme sıra sebebi" } }
+          - id: size
+            correct: false
+            misconception: bigger-first
+            text: { de: "Probegrund Grösse", tr: "Deneme büyüklük sebebi" }
+            reaction: { de: "Probereaktion Grösse", tr: "Deneme büyüklük tepkisi" }
+        rightReaction: { de: "Proberichtig Warum", tr: "Deneme doğru neden", mood: proud }
+        gentleReaction: { de: "Probesanft Warum", tr: "Deneme nazik neden" }

@@ -260,8 +260,9 @@ function compileFile(file: string, draws: TestDrawOptions, diagnostics: Diagnost
   return { file, module, lines, practice: clean ? testDraws(file, module, draws, diagnostics) : [] };
 }
 
-// The ui module (task 0015): lines keyed by name, no entries. Its lines are ui.<name>, checked like
-// scenario lines (no placeholders); the content checks see them with an empty entry list.
+// The ui module (task 0015): lines keyed by name, no entries. Its lines are ui.<name>; the content
+// checks see them with an empty entry list. A line may hold a number placeholder, which the screen
+// that shows it fills (task 0028: "{n} unter null").
 function compileUiFile(file: string, raw: unknown, checks: readonly ContentCheck[], diagnostics: Diagnostic[]): CompiledModule | undefined {
   const report = (entryId: string | undefined, field: string, message: string): void => {
     diagnostics.push({ kind: "error", file, ...(entryId === undefined ? {} : { entryId }), field, message });
@@ -279,7 +280,7 @@ function compileUiFile(file: string, raw: unknown, checks: readonly ContentCheck
   findMarks(parsed.data.lines, id, [], (entryId, field, message) =>
     diagnostics.push({ kind: "error", file, code: MARK_CODE, entryId, field, message }),
   );
-  for (const source of lines) checkLineSyntax(source, true, report);
+  for (const source of lines) checkLineSyntax(source, false, report);
   for (const check of checks) {
     for (const finding of check.run({ file, module, tasks: [], practice: [], lines })) {
       diagnostics.push({ kind: check.kind, file, code: check.code, ...finding });

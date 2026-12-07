@@ -1,6 +1,6 @@
 // The quiet task card (SPEC section 5 rule 2, section 7): the full problem, read in her own time. It is
 // a separate element from KI-tty's bubble, and showing it never plays it: replay happens only when she
-// asks, through the "Nochmal hören" slot (task 0018). D1 pick A, "Comic and paper": cream paper with a
+// asks, through the replay slot (ui line hearAgain, task 0018). D1 pick A, "Comic and paper": cream paper with a
 // teal band and a soft shadow. The card's name comes from the ui module, its text from the task.
 import { isValidElement } from "react";
 import type { ReactElement } from "react";
@@ -16,7 +16,7 @@ const LOOK = `
 `;
 
 /**
- * The task card with `text` in `lang`; `replay` goes in the slot after the text (the "Nochmal hören" button).
+ * The task card with `text` in `lang`; `replay` goes in the slot after the text (the hearAgain button).
  * The slot exists only for an element: false, null, "" or 0 from "cond && <Button/>" leave no empty slot.
  */
 export function TaskCard({ text, lang, ui, replay }: { text: string; lang: Lang; ui: UiTexts; replay?: ReactElement | false | null }) {

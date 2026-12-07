@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { renderLine } from "../../src/engine/line/index.ts";
+import { tokenizeLine } from "../../src/engine/line/index.ts";
 import { UiModule } from "../../src/schemas/story.ts";
 import { readYaml } from "../../tools/content/yaml.ts";
 
@@ -11,14 +11,19 @@ const root = resolve(import.meta.dirname, "../..");
 const real = join(root, "content/src/ui.yaml");
 const source = existsSync(real) ? real : join(root, "content/fixtures/ui/ui.yaml");
 
+// Words of the real ui module that ordinary code also writes: the app's name ("KI-tty behauptet")
+// and a keyword ("unter null").
+const CODE_WORDS: readonly string[] = ["tty", "null"];
+
 // Every word of three letters or more in the module's German and Turkish texts (two-letter words
 // such as "im" or "de" would match ordinary code).
 function uiWords(): string[] {
   const ui = UiModule.parse(readYaml(readFileSync(source, "utf8")));
   const texts = Object.values(ui.lines).flatMap((line) =>
-    (["de", "tr"] as const).flatMap((lang) => renderLine(line[lang], lang).map((part) => part.text)),
+    // Tokens, not renderLine: a ui line may hold a number placeholder (task 0028), which has no words.
+    (["de", "tr"] as const).flatMap((lang) => tokenizeLine(line[lang], lang).flatMap((token) => (token.kind === "placeholder" ? [] : [token.text]))),
   );
-  return [...new Set(texts.flatMap((text) => text.match(/\p{L}{3,}/gu) ?? []))];
+  return [...new Set(texts.flatMap((text) => text.match(/\p{L}{3,}/gu) ?? []))].filter((word) => !CODE_WORDS.includes(word));
 }
 
 function filesUnder(dir: string): string[] {

@@ -1,0 +1,150 @@
+# Thread M1 (task 0028): the opener and M1-W, word for word from docs/content/v1-threads.md sections
+# 3.0 and 3.1, and the practice generator m1.swap-or-not. Draft text, never approved here (ADR-0015).
+# A swap-cards step hands the widget each card as props.cards[<option id>]: left, right, sign.
+id: m1
+review: draft
+entries:
+  # The opener's one spoken line is split at its full stop: `bubble` and the scene's line show together.
+  - kind: scenario
+    id: m1.opener
+    module: m1
+    bigIdea: m1.swap
+    level: warmup
+    purpose: staunen
+    production: false
+    metaMoment: none
+    bubble: { de: "Dede hat ein Rätsel.", tr: "Dede bir bilmece sordu.", mood: curious, nativeCheck: tr }
+    card:
+      de: "Dede spielt gern ein Kartenspiel. Vier Karten liegen da, und man muss genau 24 machen. Dede sagt: Mit 2, 3, 4 und 5 geht es. Mit 2, 2, 2 und 2 geht es nie. Am Ende dieses Weges kannst du beides zeigen."
+      tr: "Dede bir kart oyunu oynamayı seviyor. Masada dört kart var ve tam 24 yapmak gerekiyor. Dede diyor ki: 2, 3, 4 ve 5 ile olur. 2, 2, 2 ve 2 ile asla olmaz. Bu yolun sonunda ikisini de gösterebileceksin."
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Spielt die Reihenfolge eine Rolle?", tr: "Sıra önemli mi?" }
+    steps:
+      - kind: scene
+        lines:
+          - { de: "Dafür brauchen wir Werkzeug.", tr: "Alet lazım.", mood: curious, nativeCheck: tr }
+
+  - kind: scenario
+    id: m1.w
+    module: m1
+    bigIdea: m1.swap
+    level: warmup
+    purpose: training
+    tool: VE
+    production: false
+    metaMoment: none
+    callbackTo: "prototype stories 1 and 7"
+    bubble: { de: "Tauschen, schauen, prüfen. Wo bleibt es gleich?", tr: "Değiştir, bak, kontrol et. Nerede aynı kalıyor?", mood: curious }
+    card:
+      de: "Drei Karten: 8 + 5, 8 × 5 und 8 − 5. Jede Karte hat einen Tausch-Knopf. Klick ihn an: Die Zahlen tauschen den Platz. Bei welchen Karten bleibt das Ergebnis gleich?"
+      tr: "Üç kart var: 8 + 5, 8 × 5 ve 8 − 5. Her kartta bir değiştirme düğmesi var. Tıklayınca sayılar yer değiştiriyor. Hangi kartlarda sonuç aynı kalıyor?"
+      sayDe: "Drei Karten: 8 plus 5, 8 mal 5 und 8 minus 5. Jede Karte hat einen Tausch-Knopf. Klick ihn an: Die Zahlen tauschen den Platz. Bei welchen Karten bleibt das Ergebnis gleich?"
+      sayTr: "Üç kart var: 8 artı 5, 8 kere 5 ve 8 eksi 5. Her kartta bir değiştirme düğmesi var. Tıklayınca sayılar yer değiştiriyor. Hangi kartlarda sonuç aynı kalıyor?"
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Tauschen oder nicht?", tr: "Yer değiştirince ne olur?" }
+    hints:
+      - { de: "Schau auf das Ergebnis vor und nach dem Tauschen.", tr: "Değiştirmeden önceki ve sonraki sonuca bak." }
+      - { de: "Ein Thermometer: von 8 Grad 5 runter. Dann von 5 Grad 8 runter.", tr: "Bir termometre: 8 dereceden 5 aşağı. Sonra 5 dereceden 8 aşağı." }
+      - { de: "8 minus 5 gibt 3. Wo landet 5 minus 8 auf dem Thermometer?", tr: "8 eksi 5, 3 eder. 5 eksi 8 termometrede nereye geliyor?" }
+    steps:
+      - kind: do
+        widget: swap-cards
+        props:
+          cards:
+            plus: { left: 8, right: 5, sign: plus }
+            times: { left: 8, right: 5, sign: times }
+            minus: { left: 8, right: 5, sign: minus }
+        options:
+          - { id: plus, text: { de: "8 + 5", tr: "8 + 5", sayDe: "8 plus 5", sayTr: "8 artı 5" } }
+          - { id: times, text: { de: "8 × 5", tr: "8 × 5", sayDe: "8 mal 5", sayTr: "8 kere 5" } }
+          - { id: minus, text: { de: "8 − 5", tr: "8 − 5", sayDe: "8 minus 5", sayTr: "8 eksi 5" } }
+        check: { type: MULTI, correct: [plus, times] }
+        # Native check of the Turkish line: "kere" or "çarpı".
+        rightReaction: { de: "Plus und mal bleiben gleich. Minus nicht.", tr: "Artı ve kere aynı kalıyor. Eksi kalmıyor.", mood: happy, nativeCheck: tr }
+        gentleReaction: { de: "Hmm, schau auf das Ergebnis vor und nach dem Tauschen.", tr: "Hmm, değiştirmeden önceki ve sonraki sonuca bak.", mood: thinking }
+      - kind: why
+        widget: select-cards
+        # v1-threads gives the why step no prompt; this is the "asking why" line of the style guide (C2).
+        prompt: { de: "Warum ist das so?", tr: "Peki neden?" }
+        options:
+          - id: same-things
+            text: { de: "Bei plus und mal sind es dieselben Dinge, nur anders herum gezählt.", tr: "Artıda ve kerede aynı şeyler var, sadece tersten sayılıyor.", nativeCheck: tr }
+            correct: true
+            reaction: { de: "Genau. Dieselben Äpfel, andere Reihenfolge.", tr: "Aynen. Aynı elmalar, farklı sıra." }
+          - id: never-changes
+            text: { de: "Tauschen ändert nie etwas. Das war doch bei den Äpfeln so.", tr: "Yer değiştirmek hiçbir şeyi değiştirmez. Elmalarda öyleydi." }
+            correct: false
+            misconception: swap-always
+            reaction: { de: "Hmm, schau auf die Minus-Karte. Ist es dort auch gleich?", tr: "Hmm, eksi kartına bak. Orada da aynı mı?" }
+        rightReaction: { de: "Genau. Dieselben Äpfel, andere Reihenfolge.", tr: "Aynen. Aynı elmalar, farklı sıra.", mood: happy }
+        gentleReaction: { de: "Hmm, schau auf die Minus-Karte. Ist es dort auch gleich?", tr: "Hmm, eksi kartına bak. Orada da aynı mı?", mood: thinking }
+
+  # Practice rounds after M1-W: the same three cards with new numbers. Warm-up band only, always
+  # plus, times and minus (no divide until its swapped view is designed, D2). Spoken lines hold no
+  # number (ADR-0022). Lines not taken from M1-W are new drafts and carry nativeCheck.
+  - kind: practice
+    id: m1.swap-or-not
+    bigIdea: m1.swap
+    purpose: training
+    tool: VE
+    production: false
+    metaMoment: none
+    channels:
+      - channel: screen
+        awayFromScreen: false
+        safety: none
+        prompt: { de: "Tauschen oder nicht?", tr: "Yer değiştirince ne olur?" }
+    step: do
+    widget: swap-cards
+    checker: MULTI
+    params:
+      a: { int: band.a }
+      b: { int: band.b }
+    bands:
+      warmup: { a: [2, 12], b: [2, 12], cards: [3, 3] }
+    constraints:
+      # As in M1-W (8 and 5): the minus card starts above zero and only its swap goes below.
+      # schema.md section 4 shows `a != b`; with that, half the rounds would open on a card below zero.
+      - a > b
+    derive: {}
+    cards:
+      generator: face-cards
+      constraints:
+        - face != times or a * b <= 100
+      faces:
+        plus:
+          text: { de: "{a} + {b}", tr: "{a} + {b}", sayDe: "{a} plus {b}", sayTr: "{a} artı {b}" }
+          belongs: a + b == b + a
+          props: { left: a, right: b, sign: face }
+        times:
+          text: { de: "{a} × {b}", tr: "{a} × {b}", sayDe: "{a} mal {b}", sayTr: "{a} kere {b}" }
+          belongs: a * b == b * a
+          props: { left: a, right: b, sign: face }
+        minus:
+          text: { de: "{a} − {b}", tr: "{a} − {b}", sayDe: "{a} minus {b}", sayTr: "{a} eksi {b}" }
+          belongs: a - b == b - a
+          props: { left: a, right: b, sign: face }
+    bubble: { de: "Neue Zahlen. Wo bleibt es gleich?", tr: "Yeni sayılar. Nerede aynı kalıyor?", mood: curious, nativeCheck: both }
+    card:
+      de: "Neue Zahlen, neue Karten. Tausche die Zahlen auf jeder Karte. Bei welchen Karten bleibt das Ergebnis gleich?"
+      tr: "Yeni sayılar, yeni kartlar. Her kartta sayıların yerini değiştir. Hangi kartlarda sonuç aynı kalıyor?"
+      nativeCheck: both
+    slips:
+      # She ticked every card.
+      - answer: face == plus or face == times or face == minus
+        reaction: { de: "Hmm, schau auf die Minus-Karte. Ist es dort auch gleich?", tr: "Hmm, eksi kartına bak. Orada da aynı mı?", mood: thinking }
+      # She ticked the minus card alone.
+      - answer: face == minus
+        reaction: { de: "Hmm, tausch die Minus-Karte noch einmal. Bleibt das Ergebnis dort gleich?", tr: "Hmm, eksi kartını bir daha değiştir. Orada sonuç aynı kalıyor mu?", mood: thinking, nativeCheck: both }
+    rightReaction: { de: "Plus und mal bleiben gleich. Minus nicht.", tr: "Artı ve kere aynı kalıyor. Eksi kalmıyor.", mood: happy, nativeCheck: tr }
+    gentleReaction: { de: "Hmm, schau auf das Ergebnis vor und nach dem Tauschen.", tr: "Hmm, değiştirmeden önceki ve sonraki sonuca bak.", mood: thinking }
+    hints:
+      - { de: "Schau auf das Ergebnis vor und nach dem Tauschen.", tr: "Değiştirmeden önceki ve sonraki sonuca bak." }
+      - { de: "Denk an ein Thermometer. Bei minus geht es nach unten.", tr: "Bir termometre düşün. Eksi olunca aşağı iniyor.", nativeCheck: both }
+      - { de: "Fang mit der Minus-Karte an. Tausche und schau, wo es landet.", tr: "Eksi kartıyla başla. Değiştir ve nereye geldiğine bak.", nativeCheck: both }
