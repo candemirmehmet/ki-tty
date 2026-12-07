@@ -52,6 +52,23 @@ by a playtest with the child and closed by a retro whose lessons go into these i
 Screen work (ADR-0026): a task that changes what she sees waits for its design session, held with
 the owner (and the child for her choices) before the group's first task.
 
+## The play app comes first (owner, 2026-12-07, overrides what conflicts below)
+
+"So much effort and even less content than the prototype." From now on:
+
+- **Build an enriched, extended version of the prototype** (`prototype/`): hand-built interactive
+  scenes with pictures, drag and click-to-place, sound, spoken lines and a cat that reacts. It lives
+  in `src/play/`, one folder per story under `src/play/stories/`, on a small shared kit.
+- **The owner's examples first:** apples from Papa and Mama (2 + 3 and 3 + 2), giving away 3 of 10
+  apples and 5 - 2 against 2 - 5, 3 x 2 and 2 x 3, 13 x 14 cut into 10 x 14, 3 x 10 and 3 x 4
+  (divide and conquer), patterns, algorithms. Each story: a static scene that explains, then
+  practice that repeats with new random numbers.
+- **No tests and no test runs for now.** Typecheck, build and a look at the screen only. The old
+  suite is not run and may fail.
+- A story's text sits in its own `text.ts` in both languages, draft until the owner approves it.
+  Coding a story as a component is allowed (this relaxes ADR-0011 until the owner says otherwise).
+- The engine, compiler, checks and review sheet get no new work.
+
 ## Working order until the first playable version (owner, 2026-12-07)
 
 After four days nothing was playable: most code and tests guarded content that did not exist yet,
