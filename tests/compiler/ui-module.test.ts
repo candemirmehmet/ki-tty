@@ -28,6 +28,8 @@ describe("the ui module", () => {
         settings: { line: "ui.settings" },
         calmMode: { line: "ui.calmMode", nativeCheck: true },
         draft: { line: "ui.draft" },
+        bubble: { line: "ui.bubble", nativeCheck: true },
+        taskCard: { line: "ui.taskCard", nativeCheck: true },
       },
     });
   });
@@ -74,7 +76,7 @@ describe("the ui module", () => {
       },
     };
     compile(uiFixture, { checks: [spy] });
-    expect(seen).toEqual(["ui.languageToggle", "ui.settings", "ui.calmMode", "ui.draft"]);
+    expect(seen).toEqual(["ui.languageToggle", "ui.settings", "ui.calmMode", "ui.draft", "ui.bubble", "ui.taskCard"]);
   });
 
   it("leaves a draft ui module out of a release build", () => {
@@ -99,6 +101,8 @@ describe("the ui module", () => {
       "| `ui.settings` | Einstellungen | Ayarlar |  |",
       "| `ui.calmMode` | Ruhiger Modus | Sakin mod | **native check** |",
       "| `ui.draft` | Entwurf | Taslak |  |",
+      "| `ui.bubble` | Sprechblase | Konuşma balonu | **native check** |",
+      "| `ui.taskCard` | Aufgabe | Görev | **native check** |",
     ]);
   });
 });

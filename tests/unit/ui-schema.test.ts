@@ -20,7 +20,7 @@ describe("UiModule", () => {
     const parsed = UiModule.parse(fixture);
     expect(parsed.id).toBe(UI_MODULE_ID);
     expect(parsed.review).toBe("draft");
-    expect(Object.keys(parsed.lines)).toEqual(["languageToggle", "settings", "calmMode", "draft"]);
+    expect(Object.keys(parsed.lines)).toEqual(["languageToggle", "settings", "calmMode", "draft", "bubble", "taskCard"]);
   });
 
   it("is not a story module, and a story module is not a ui module", () => {

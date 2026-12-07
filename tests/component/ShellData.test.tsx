@@ -34,7 +34,7 @@ describe("loadShellData", () => {
   });
 
   it("needs every line the shell shows", async () => {
-    expect(SHELL_LINES).toEqual(["languageToggle", "settings", "calmMode", "draft"]);
+    expect(SHELL_LINES).toEqual(["languageToggle", "settings", "calmMode", "draft", "bubble", "taskCard"]);
     // From all three files, so the line sets still agree and only the shell's own check can catch it.
     const drop = (key: string) => (json: any) => {
       delete json.lines[key];
@@ -42,6 +42,17 @@ describe("loadShellData", () => {
     };
     const change = { "ui.structure.json": drop("calmMode"), "ui.de.json": drop("ui.calmMode"), "ui.tr.json": drop("ui.calmMode") };
     await expect(load(change).result).rejects.toThrow(/ui\.calmMode/);
+  });
+
+  // Each one, not only the first: a check that stops early (mutation M1, fix round 1 of task 0016) lets the
+  // bubble and card labels go missing at load.
+  it.each(SHELL_LINES)("fails at load when ui.%s is missing from all three files", async (name) => {
+    const drop = (key: string) => (json: any) => {
+      delete json.lines[key];
+      return json;
+    };
+    const change = { "ui.structure.json": drop(name), "ui.de.json": drop(`ui.${name}`), "ui.tr.json": drop(`ui.${name}`) };
+    await expect(load(change).result).rejects.toThrow(new RegExp(`no line ui\\.${name}\\b`));
   });
 
   it("fails when the ui module is not compiled", async () => {

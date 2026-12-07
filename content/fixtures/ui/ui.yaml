@@ -9,3 +9,6 @@ lines:
   settings: { de: "Einstellungen", tr: "Ayarlar" }
   calmMode: { de: "Ruhiger Modus", tr: "Sakin mod", nativeCheck: true }
   draft: { de: "Entwurf", tr: "Taslak" }
+  # Task 0016: the accessible names of KI-tty's spoken bubble and of the quiet task card (drafts).
+  bubble: { de: "Sprechblase", tr: "Konuşma balonu", nativeCheck: true }
+  taskCard: { de: "Aufgabe", tr: "Görev", nativeCheck: true }
