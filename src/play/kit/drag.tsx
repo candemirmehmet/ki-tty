@@ -1,0 +1,263 @@
+// Drag, click and keyboard as one (ADR-0010). A Piece can be dragged onto a Spot, or clicked (or Enter)
+// to pick it up and a Spot clicked to put it down. With exactly one Spot accepting, a click on a Piece
+// puts it there at once. Escape drops what is held.
+import { motion } from "motion/react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { isOnKitty, kittyMouthDelta, useKitty } from "./kitty.tsx";
+import { sfx } from "./sound.ts";
+import type { Bi } from "./types.ts";
+
+interface SpotEntry {
+  readonly el: HTMLElement;
+  readonly accepts: boolean;
+}
+
+interface PickCtx {
+  readonly held: string | null;
+  hold(piece: string | null): void;
+  readonly spots: Map<string, SpotEntry>;
+  place(piece: string, spot: string): void;
+}
+
+const Pick = createContext<PickCtx | undefined>(undefined);
+
+function usePick(): PickCtx {
+  const c = useContext(Pick);
+  if (c === undefined) throw new Error("Piece and Spot need a PickPlace around them");
+  return c;
+}
+
+/** One drag area. `onPlace` is called with the ids of the piece and the spot; the story decides what happens. */
+export function PickPlace({ onPlace, children }: { onPlace: (piece: string, spot: string) => void; children: ReactNode }) {
+  const [held, hold] = useState<string | null>(null);
+  const spots = useRef(new Map<string, SpotEntry>()).current;
+  const onPlaceRef = useRef(onPlace);
+  onPlaceRef.current = onPlace;
+
+  useEffect(() => {
+    if (held === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") hold(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [held]);
+
+  const value = useMemo<PickCtx>(
+    () => ({
+      held,
+      hold,
+      spots,
+      place(piece, spot) {
+        hold(null);
+        onPlaceRef.current(piece, spot);
+      },
+    }),
+    [held, spots],
+  );
+  return (
+    <Pick value={value}>
+      <div className="pl-pickplace">{children}</div>
+    </Pick>
+  );
+}
+
+function spotAt(spots: Map<string, SpotEntry>, x: number, y: number): string | null {
+  for (const [id, s] of spots) {
+    if (!s.accepts) continue;
+    const r = s.el.getBoundingClientRect();
+    if (x >= r.left - 24 && x <= r.right + 24 && y >= r.top - 40 && y <= r.bottom + 24) return id;
+  }
+  return null;
+}
+
+interface PieceProps {
+  readonly id: string;
+  /** Read by screen readers; the picture carries no words. */
+  readonly label: Bi;
+  readonly disabled?: boolean;
+  /** A small wiggle saying "me next" (never in calm mode). */
+  readonly wiggle?: boolean;
+  /** Give the placed copy in the Spot the same layoutId and it flies there. */
+  readonly layoutId?: string;
+  readonly className?: string;
+  readonly style?: CSSProperties;
+  readonly children: ReactNode;
+}
+
+export function Piece({ id, label, disabled = false, wiggle = false, layoutId, className, style, children }: PieceProps) {
+  const ctx = usePick();
+  const { lang, calm } = useKitty();
+  const dragged = useRef(false);
+  const held = ctx.held === id;
+
+  const activate = () => {
+    if (disabled) return;
+    const open = [...ctx.spots].filter(([, s]) => s.accepts);
+    if (open.length === 1) {
+      ctx.place(id, open[0][0]);
+      return;
+    }
+    sfx.pop();
+    ctx.hold(held ? null : id);
+  };
+
+  const moving = wiggle && !calm && !disabled;
+  return (
+    <motion.button
+      type="button"
+      layoutId={layoutId}
+      className={`pl-piece${held ? " is-held" : ""}${className ? ` ${className}` : ""}`}
+      style={style}
+      aria-label={label[lang]}
+      aria-pressed={held}
+      disabled={disabled}
+      drag={!disabled}
+      dragSnapToOrigin
+      dragMomentum={false}
+      whileDrag={{ scale: 1.2, zIndex: 50 }}
+      whileHover={disabled || calm ? undefined : { scale: 1.12, rotate: 6 }}
+      animate={moving ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }}
+      transition={moving ? { repeat: Infinity, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
+      onDragStart={() => {
+        dragged.current = true;
+        if (ctx.held !== null) ctx.hold(null);
+      }}
+      onDragEnd={(_e, info) => {
+        const hit = spotAt(ctx.spots, info.point.x - window.scrollX, info.point.y - window.scrollY);
+        if (hit) ctx.place(id, hit);
+      }}
+      onClick={() => {
+        if (dragged.current) {
+          dragged.current = false;
+          return;
+        }
+        activate();
+      }}
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+interface SpotProps {
+  readonly id: string;
+  readonly label: Bi;
+  /** False: nothing can be put here now (a click still runs `onClick`). */
+  readonly accepts?: boolean;
+  /** A click when nothing is held, for example to count what is inside. */
+  readonly onClick?: () => void;
+  readonly className?: string;
+  readonly style?: CSSProperties;
+  readonly children?: ReactNode;
+}
+
+export function Spot({ id, label, accepts = true, onClick, className, style, children }: SpotProps) {
+  const ctx = usePick();
+  const { lang } = useKitty();
+  const ref = useRef<HTMLButtonElement>(null);
+  const { spots } = ctx;
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    spots.set(id, { el, accepts });
+    return () => {
+      spots.delete(id);
+    };
+  }, [id, accepts, spots]);
+
+  const ready = ctx.held !== null && accepts;
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`pl-spot${ready ? " is-ready" : ""}${className ? ` ${className}` : ""}`}
+      style={style}
+      aria-label={label[lang]}
+      onClick={() => {
+        if (ctx.held !== null && accepts) ctx.place(ctx.held, id);
+        else onClick?.();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+interface ToKittyProps {
+  readonly label: Bi;
+  readonly disabled?: boolean;
+  /** Called once she has it; then stop rendering this piece. */
+  readonly onArrive: () => void;
+  /** A gentle bob while it waits (never in calm mode). */
+  readonly bob?: boolean;
+  readonly className?: string;
+  readonly children: ReactNode;
+}
+
+/** Something for KI-tty: click (or Enter) and it flies into her mouth; dragged onto her, it is hers too. In calm mode it fades. */
+export function ToKitty({ label, disabled = false, onArrive, bob = true, className, children }: ToKittyProps) {
+  const { lang, calm } = useKitty();
+  const ref = useRef<HTMLButtonElement>(null);
+  const [flight, setFlight] = useState<{ x: number; y: number } | "fade" | null>(null);
+  const arrived = useRef(false);
+  const dragged = useRef(false);
+
+  const send = () => {
+    if (disabled || flight) return;
+    sfx.whoosh();
+    setFlight((calm ? null : kittyMouthDelta(ref.current)) ?? "fade");
+  };
+
+  const animate =
+    flight === "fade"
+      ? { opacity: 0 }
+      : flight
+        ? { x: flight.x, y: flight.y, scale: 0.25, rotate: -40 }
+        : bob && !calm && !disabled
+          ? { y: [0, -6, 0] }
+          : { y: 0 };
+  return (
+    <motion.button
+      ref={ref}
+      type="button"
+      className={`pl-piece pl-to-kitty${className ? ` ${className}` : ""}`}
+      aria-label={label[lang]}
+      disabled={disabled && !flight}
+      drag={!disabled && !flight}
+      dragSnapToOrigin
+      dragMomentum={false}
+      whileDrag={{ scale: 1.2, zIndex: 50 }}
+      whileHover={disabled || calm ? undefined : { scale: 1.12, rotate: -6 }}
+      animate={animate}
+      transition={
+        flight === "fade" ? { duration: 0.3 } : flight ? { duration: 0.6, ease: "easeIn" } : { y: { repeat: Infinity, duration: 1.6 } }
+      }
+      onDragStart={() => {
+        dragged.current = true;
+      }}
+      onDragEnd={(_e, info) => {
+        if (isOnKitty(info.point.x - window.scrollX, info.point.y - window.scrollY)) {
+          sfx.whoosh();
+          setFlight("fade");
+        }
+      }}
+      onClick={() => {
+        if (dragged.current) {
+          dragged.current = false;
+          return;
+        }
+        send();
+      }}
+      onAnimationComplete={() => {
+        if (!flight || arrived.current) return;
+        arrived.current = true;
+        onArrive();
+      }}
+    >
+      {children}
+    </motion.button>
+  );
+}

@@ -295,7 +295,7 @@ function lidPath([cx, cy]: Pt, [rx, ry]: Pt, f: number) {
   return { d: `M${cx - w} ${y0} A${rx} ${ry} 0 ${f > 0.5 ? 1 : 0} 1 ${cx + w} ${y0} Z`, y0, w };
 }
 
-function Eyes({ d, mood, blink }: { d: Design; mood: Mood; blink: boolean }) {
+function Eyes({ d, mood, blink, pointer }: { d: Design; mood: Mood; blink: boolean; pointer?: Pt }) {
   const w = Math.min(d.eyeR[0], 15);
   const state = blink ? "closed" : "open";
   if (mood === "happy" || mood === "sleepy") {
@@ -308,7 +308,9 @@ function Eyes({ d, mood, blink }: { d: Design; mood: Mood; blink: boolean }) {
       </g>
     );
   }
-  const look: Pt = mood === "thinking" ? [-d.lookMax[0] * 0.8, -d.lookMax[1]] : mood === "proud" ? [0, 1] : [0, 0];
+  // `pointer` (each part -1 to 1) turns the open eyes towards the pointer; thinking and proud keep their own look.
+  const look: Pt =
+    mood === "thinking" ? [-d.lookMax[0] * 0.8, -d.lookMax[1]] : mood === "proud" ? [0, 1] : pointer ? [pointer[0] * d.lookMax[0], pointer[1] * d.lookMax[1]] : [0, 0];
   return (
     <g data-part="eyes" data-blink={state}>
       {d.eyes.map((c, i) => {
@@ -499,7 +501,7 @@ function Extras({ d, mood, idle }: { d: Design; mood: Mood; idle: boolean }) {
 }
 
 /** One drawing of one cat in one mood. `idle` runs her idle life; without it nothing moves. */
-function Drawing({ cat, mood, idle, blink }: { cat: CatId; mood: Mood; idle: boolean; blink: boolean }) {
+function Drawing({ cat, mood, idle, blink, pointer }: { cat: CatId; mood: Mood; idle: boolean; blink: boolean; pointer?: Pt }) {
   const d = DESIGNS[cat];
   const tilt = TILT[mood];
   const rep = (duration: number) => (idle ? { repeat: Infinity, duration, ease: "easeInOut" as const } : { duration: 0 });
@@ -563,7 +565,7 @@ function Drawing({ cat, mood, idle, blink }: { cat: CatId; mood: Mood; idle: boo
               animate={{ scale: 1 }}
               transition={spring}
             >
-              <Eyes d={d} mood={mood} blink={blink} />
+              <Eyes d={d} mood={mood} blink={blink} pointer={pointer} />
               <Brows d={d} mood={mood} />
             </motion.g>
             {d.noseAndWhiskers}
@@ -607,7 +609,7 @@ const LOOK = `
 `;
 
 /** KI-tty, `cat` in `mood`. Outside calm mode she is alive; in calm mode she is still and a change fades. */
-export function KiTty({ cat, mood }: { cat: CatId; mood: Mood }) {
+export function KiTty({ cat, mood, look }: { cat: CatId; mood: Mood; look?: readonly [number, number] }) {
   const { calm } = useCalmMode();
   const blink = useBlink(!calm && OPEN_EYES.has(mood));
   return (
@@ -632,7 +634,7 @@ export function KiTty({ cat, mood }: { cat: CatId; mood: Mood }) {
         </AnimatePresence>
       ) : (
         <span className="kt-kitty-layer" data-layer="" data-mood={mood}>
-          <Drawing cat={cat} mood={mood} idle blink={blink} />
+          <Drawing cat={cat} mood={mood} idle blink={blink} pointer={look} />
         </span>
       )}
     </span>

@@ -1,0 +1,219 @@
+// Story: learning to detect patterns (the magnifying glass). Base: docs/content/strategy-toolbox.md
+// section 4.9, task MU-W (Guetzli squares). Lines without a mark come from the docs (the toolbox
+// table gives the tool name and its question in both languages, Turkish marked [CHECK] there);
+// NEW lines are drafts for the owner, without a native-speaker review.
+import type { Bi } from "../../kit/index.ts";
+
+export const T = {
+  title: { de: "Muster suchen", tr: "Örüntü ara" },
+  repeats: { de: "Was wiederholt sich?", tr: "Ne tekrar ediyor?" },
+
+  intro: {
+    de: "Miau! Oma backt Guetzli. Sie legt sie immer in Quadraten aufs Blech. Hilfst du ihr?",
+    tr: "Miyav! Babaanne kurabiye pişiriyor. Onları tepsiye hep kare şeklinde diziyor. Ona yardım eder misin?",
+  }, // NEW
+  scene1: {
+    de: "Auf dem ersten Blech liegt 1 Guetzli. Auf dem zweiten liegt auch schon 1. Mach daraus das nächste Quadrat!",
+    tr: "İlk tepside 1 kurabiye var. İkinci tepside de şimdiden 1 tane var. Onu bir sonraki kareye çevir!",
+  }, // NEW
+  doBuild: {
+    de: "Klick auf die Dose, oder zieh ein Guetzli aufs Blech.",
+    tr: "Kavanoza tıkla ya da bir kurabiyeyi tepsiye sürükle.",
+  }, // NEW
+  built2: {
+    de: "4 Guetzli! Auf dem dritten Blech liegt das alte Quadrat. Mach es eine Reihe grösser.",
+    tr: "4 kurabiye! Üçüncü tepside eski kare duruyor. Onu bir sıra daha büyüt.",
+  }, // NEW
+  predictQ: {
+    de: "Schau die Zahlen an: 1, 4, 9. Wie viele Guetzli hat das nächste Quadrat? Rate zuerst, dann bauen wir.",
+    tr: "Sayılara bak: 1, 4, 9. Bir sonraki karede kaç kurabiye var? Önce tahmin et, sonra yapalım.",
+  }, // NEW (from MU-W: "How many Guetzli in the next square?")
+  lupe: { de: "Mit der Lupe schauen", tr: "Büyüteçle bak" }, // NEW
+  hint1: { de: "Wie viel wächst es jedes Mal?", tr: "Her seferinde ne kadar büyüyor?" }, // NEW (MU-W hint 1)
+  hint2: { de: "Oder: Wie lang ist jede Seite?", tr: "Ya da: Her kenar ne kadar uzun?" }, // NEW (MU-W hint 2)
+  predicted: (n: number): Bi => ({
+    de: `Du sagst ${n}. Bau es und schau nach!`,
+    tr: `Sen ${n} diyorsun. Yap ve bak bakalım!`,
+  }), // NEW
+  checkRight: {
+    de: "Schnurr! 16 Guetzli, genau wie du gesagt hast!",
+    tr: "Mır mır! 16 kurabiye, tam dediğin gibi!",
+  }, // NEW
+  check14: {
+    de: "Hmm, du dachtest, es kommen wieder 5 dazu. Zähl die neuen Guetzli: diesmal sind es 7.",
+    tr: "Hmm, yine 5 tane eklenir diye düşündün. Yeni kurabiyeleri say: bu sefer 7 tane.",
+  }, // NEW (MU-W slip: "Look at the jumps: 3, 5, 7...")
+  check18: {
+    de: "Hmm, doppelt so viele wie 9 wären 18. Zähl mit: es sind 16.",
+    tr: "Hmm, 9'un iki katı 18 olurdu. Benimle say: 16 tane.",
+  }, // NEW
+  whyQ: { de: "Warum sind es 16?", tr: "Neden 16?" }, // NEW
+  whyA: {
+    de: "Die Seite wird jedes Mal 1 länger: 4 Reihen mit je 4 Guetzli.",
+    tr: "Kenar her seferinde 1 uzuyor: 4 sırada 4'er kurabiye.",
+  }, // NEW
+  whyB: { de: "Es kommen immer gleich viele dazu.", tr: "Her seferinde aynı sayıda ekleniyor." }, // NEW
+  whyC: { de: "Die Zahl verdoppelt sich jedes Mal.", tr: "Sayı her seferinde ikiye katlanıyor." }, // NEW
+  gentleB: {
+    de: "Hmm, schau die neuen Guetzli an: zuerst 3, dann 5, dann 7. Es kommen jedes Mal 2 mehr dazu.",
+    tr: "Hmm, yeni kurabiyelere bak: önce 3, sonra 5, sonra 7. Her seferinde 2 tane daha fazla ekleniyor.",
+  }, // NEW
+  gentleC: {
+    de: "Hmm, doppelt so viele wie 4 wären 8. Zähl das dritte Blech: es sind 9.",
+    tr: "Hmm, 4'ün iki katı 8 olurdu. Üçüncü tepsiyi say: 9 tane.",
+  }, // NEW
+  right: {
+    de: "Genau! 1 mal 1, 2 mal 2, 3 mal 3, 4 mal 4. Solche Zahlen heissen Quadratzahlen.",
+    tr: "Bildin! 1 kere 1, 2 kere 2, 3 kere 3, 4 kere 4. Bu sayılara kare sayılar denir.",
+  }, // NEW
+  kittyWrong: {
+    de: "Jetzt weiss ich das fünfte Blech! 16 und nochmal 7 dazu, das sind 23. Stimmt's?",
+    tr: "Beşinci tepsiyi şimdi biliyorum! 16'ya yine 7 eklenir, 23 eder. Doğru mu?",
+  }, // NEW
+  yes: { de: "Ja, stimmt", tr: "Evet, doğru" }, // NEW
+  no: { de: "Nein, KI-tty!", tr: "Hayır, KI-tty!" }, // NEW
+  kittyYes: {
+    de: "Hmm, nimm die Lupe: 3, 5, 7. Bleibt der Sprung gleich, oder wächst er?",
+    tr: "Hmm, büyüteci al: 3, 5, 7. Atlama aynı mı kalıyor, yoksa büyüyor mu?",
+  }, // NEW
+  kittyAsk: {
+    de: "Oh! Hilf mir. Was kommt nach 3, 5, 7?",
+    tr: "Aa! Bana yardım et. 3, 5, 7'den sonra ne gelir?",
+  }, // NEW
+  jump7: {
+    de: "Hmm, schau: 3, 5, 7. Jeder Sprung ist 2 grösser als der letzte.",
+    tr: "Hmm, bak: 3, 5, 7. Her atlama bir öncekinden 2 büyük.",
+  }, // NEW
+  jump9: {
+    de: "Natürlich, 9! 16 und 9 sind 25, ein Quadrat 5 mal 5. Danke, du hast mich gerettet!",
+    tr: "Tabii ya, 9! 16 artı 9, 25 eder, 5'e 5 bir kare. Teşekkürler, beni kurtardın!",
+  }, // NEW
+  idea: {
+    de: "Das ist die Lupe: Schau, was sich wiederholt. Dann weisst du, was kommt, ohne alles zu bauen.",
+    tr: "İşte büyüteç: Neyin tekrar ettiğine bak. O zaman her şeyi yapmadan neyin geleceğini bilirsin.",
+  }, // NEW
+  useful: {
+    de: "So weiss Oma, wie viele Guetzli auf ein grosses Blech passen. Das hilft auch bei Fliesen, Treppen und Zahlenreihen. Aber ein Muster ist zuerst nur eine Vermutung, darum prüfen wir es nach.",
+    tr: "Babaanne böylece büyük bir tepsiye kaç kurabiye sığacağını bilir. Fayanslarda, merdivenlerde ve sayı dizilerinde de işe yarar. Ama bir örüntü önce sadece bir tahmindir, o yüzden kontrol ederiz.",
+  }, // NEW
+
+  jar: { de: "Guetzli aus der Dose", tr: "Kavanozdan kurabiye" }, // NEW
+  tray: (n: number, have: number): Bi => ({
+    de: `Blech ${n} mit ${have} Guetzli`,
+    tr: `${n}. tepside ${have} kurabiye`,
+  }), // NEW
+  fig: (n: number): Bi => ({ de: `Figur ${n}`, tr: `${n}. şekil` }), // NEW
+
+  // NEW: two shorter worked examples of the same idea, and the way between them and practice.
+  sameIdea: {
+    de: "Das ist wieder die Lupe: Schau, was sich wiederholt, dann weisst du, was kommt.",
+    tr: "Yine aynı büyüteç: Neyin tekrar ettiğine bak, o zaman neyin geleceğini bilirsin.",
+  }, // NEW
+  moreExample: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
+  toPractice: { de: "Jetzt üben", tr: "Şimdi alıştırma yap" }, // NEW
+
+  stairsIntro: (who: Bi): Bi => ({
+    de: `${who.de} baut Treppen aus Klötzen. Jede Treppe hat eine Stufe mehr als die letzte. Bau die dritte Treppe fertig!`,
+    tr: `${who.tr} küplerle merdiven yapıyor. Her merdivenin bir öncekinden bir basamağı fazla. Üçüncü merdiveni sen tamamla!`,
+  }), // NEW
+  stairsPredict: {
+    de: "Schau die Zahlen an: 1, 3, 6. Wie viele Klötze hat die vierte Treppe? Rate zuerst, dann bauen wir.",
+    tr: "Sayılara bak: 1, 3, 6. Dördüncü merdivende kaç küp var? Önce tahmin et, sonra yapalım.",
+  }, // NEW
+  stairs9: {
+    de: "Hmm, du dachtest, es kommen wieder 3 dazu. Aber die neue Stufe ist 1 höher: diesmal kommen 4 Klötze dazu.",
+    tr: "Hmm, yine 3 tane eklenir diye düşündün. Ama yeni basamak 1 daha yüksek: bu sefer 4 küp ekleniyor.",
+  }, // NEW
+  stairs12: {
+    de: "Hmm, doppelt so viele wie 6 wären 12. Zähl die neuen Klötze: es sind nur 4.",
+    tr: "Hmm, 6'nın iki katı 12 olurdu. Yeni küpleri say: sadece 4 tane.",
+  }, // NEW
+  stairsRight: { de: "Schnurr! 10 Klötze, genau wie du gesagt hast!", tr: "Mır mır! 10 küp, tam dediğin gibi!" }, // NEW
+  stairsRule: {
+    de: "Jede neue Stufe ist 1 höher: es kommen 2, dann 3, dann 4 Klötze dazu. Die nächste Treppe bekommt 5.",
+    tr: "Her yeni basamak 1 daha yüksek: önce 2, sonra 3, sonra 4 küp ekleniyor. Bir sonraki merdivene 5 küp eklenir.",
+  }, // NEW
+  stairsSpot: (n: number, have: number): Bi => ({
+    de: `Treppe ${n} mit ${have} Klötzen`,
+    tr: `${have} küplü ${n}. merdiven`,
+  }), // NEW
+  stairsCaption: (n: number): Bi => ({ de: `Treppe ${n}`, tr: `${n}. merdiven` }), // NEW
+
+  pondIntro: (who: Bi): Bi => ({
+    de: `Schau mit ${who.de} in den Teich: Dort wachsen Seerosen. Am Tag 1 ist es 1, am Tag 2 sind es 2. Leg die Seerosen für Tag 3!`,
+    tr: `${who.tr} ile havuza bak: Orada nilüferler büyüyor. 1. günde 1 tane, 2. günde 2 tane var. 3. günün nilüferlerini sen koy!`,
+  }), // NEW
+  pondPredict: {
+    de: "Schau die Zahlen an: 1, 2, 4. Wie viele Seerosen sind es am Tag 4? Rate zuerst, dann legen wir.",
+    tr: "Sayılara bak: 1, 2, 4. 4. günde kaç nilüfer olur? Önce tahmin et, sonra koyalım.",
+  }, // NEW
+  pond6: {
+    de: "Hmm, du dachtest, es kommen wieder 2 dazu. Aber jede Seerose bekommt eine neue: es kommen 4 dazu.",
+    tr: "Hmm, yine 2 tane eklenir diye düşündün. Ama her nilüferin yanına yeni bir tane geliyor: 4 tane ekleniyor.",
+  }, // NEW
+  pond7: {
+    de: "Hmm, du dachtest, der Sprung wird 1 grösser. Zähl die neuen Seerosen: es sind 4, so viele, wie schon da waren.",
+    tr: "Hmm, atlama 1 büyür diye düşündün. Yeni nilüferleri say: 4 tane, önceden ne kadar varsa o kadar.",
+  }, // NEW
+  pondRight: { de: "Schnurr! 8 Seerosen, genau wie du gesagt hast!", tr: "Mır mır! 8 nilüfer, tam dediğin gibi!" }, // NEW
+  pondRule: {
+    de: "Jeden Tag verdoppelt es sich: aus 1 werden 2, aus 2 werden 4, aus 4 werden 8. Morgen sind es 16.",
+    tr: "Her gün iki katına çıkıyor: 1'den 2, 2'den 4, 4'ten 8 olur. Yarın 16 tane olur.",
+  }, // NEW
+  pondHint: { de: "Klick auf die Seerose, oder zieh sie in den Teich.", tr: "Nilüfere tıkla ya da onu havuza sürükle." }, // NEW
+  pondPiece: { de: "Neue Seerose", tr: "Yeni nilüfer" }, // NEW
+  pondSpot: (n: number, have: number): Bi => ({
+    de: `Teich am Tag ${n} mit ${have} Seerosen`,
+    tr: `${n}. günde havuzda ${have} nilüfer`,
+  }), // NEW
+  pondCaption: (n: number): Bi => ({ de: `Tag ${n}`, tr: `${n}. gün` }), // NEW
+
+  // Practice
+  pScene: (who: Bi): Bi => ({
+    de: `${who.de} baut Klötzchentürme. Schau dir Figur 1 und 2 an, dann bau Figur 3.`,
+    tr: `${who.tr} küplerle kuleler yapıyor. 1. ve 2. şekle bak, sonra 3. şekli sen yap.`,
+  }), // NEW
+  pSteepScene: (who: Bi): Bi => ({
+    de: `${who.de} baut Klötzchentürme. Bau Figur 3, dann denken wir weit voraus.`,
+    tr: `${who.tr} küplerle kuleler yapıyor. 3. şekli yap, sonra çok ileriyi düşünelim.`,
+  }), // NEW
+  pDo: { de: "Hol Klötze aus der Kiste.", tr: "Kutudan küp al." }, // NEW
+  block: { de: "Klotz aus der Kiste", tr: "Kutudan küp" }, // NEW
+  pFig: (n: number, have: number): Bi => ({
+    de: `Figur ${n} mit ${have} Klötzen`,
+    tr: `${have} küplü ${n}. şekil`,
+  }), // NEW
+  pPredict: (a: number, b: number, c: number): Bi => ({
+    de: `${a}, ${b}, ${c}. Wie viele Klötze hat Figur 4? Rate zuerst!`,
+    tr: `${a}, ${b}, ${c}. 4. şekilde kaç küp var? Önce tahmin et!`,
+  }), // NEW
+  pCheck: { de: "Bau Figur 4 und schau nach!", tr: "4. şekli yap ve bak!" }, // NEW
+  pRight: (n: number, d: number): Bi => ({
+    de: `Schnurr! ${n}! Jede Figur bekommt ${d} Klötze dazu.`,
+    tr: `Mır mır! ${n}! Her şekle ${d} küp ekleniyor.`,
+  }), // NEW
+  pGentleDouble: (x: number, d: number): Bi => ({
+    de: `Hmm, doppelt so viele wären ${x}. Zähl die neuen Klötze: es kommen nur ${d} dazu.`,
+    tr: `Hmm, iki katı ${x} olurdu. Yeni küpleri say: sadece ${d} tane ekleniyor.`,
+  }), // NEW
+  pGentlePlusOne: (d: number): Bi => ({
+    de: `Hmm, es kommt nicht nur 1 Klotz dazu. Zähl die neuen: es sind ${d}.`,
+    tr: `Hmm, sadece 1 küp eklenmiyor. Yenileri say: ${d} tane.`,
+  }), // NEW
+  pTen: (a: number, b: number, c: number): Bi => ({
+    de: `${a}, ${b}, ${c}. Figur 10 bauen wir nicht, das wären zu viele Klötze. Wie viele hat sie?`,
+    tr: `${a}, ${b}, ${c}. 10. şekli yapmayacağız, çok fazla küp olur. Kaç küpü var?`,
+  }), // NEW
+  pTenRight: (s: number, d: number, c: number): Bi => ({
+    de: `Genau! Figur 1 hat ${s}, dann kommen 9 Sprünge von ${d}. Das sind ${c} Klötze, ohne einen zu bauen!`,
+    tr: `Bildin! 1. şekilde ${s} küp var, sonra 9 kere ${d} küp eklenir. Hiç küp koymadan ${c} küp!`,
+  }), // NEW
+  pTenOff: {
+    de: "Hmm, zähl die Sprünge mit: Von Figur 1 bis Figur 10 sind es nur 9.",
+    tr: "Hmm, atlamaları benimle say: 1. şekilden 10. şekle sadece 9 atlama var.",
+  }, // NEW
+  pTenNoStart: (s: number): Bi => ({
+    de: `Hmm, vergiss den Anfang nicht: Figur 1 hat schon ${s} Klötze.`,
+    tr: `Hmm, başlangıcı unutma: 1. şekilde zaten ${s} küp var.`,
+  }), // NEW
+};

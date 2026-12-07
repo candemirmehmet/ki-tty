@@ -1,0 +1,316 @@
+// Two shorter worked examples of the same idea (spot the pattern, continue it, say its rule):
+// Papa's block staircases (1, 3, 6, 10) and the lily pads in Dede's pond (1, 2, 4, 8).
+// She builds figure 3 and figure 4 by hand, guesses figure 4 first; no WHY round.
+import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
+import {
+  Actions,
+  BLOCK_COLORS,
+  BigButton,
+  BlockSvg,
+  Hint,
+  KIT,
+  MathCard,
+  Person,
+  PickPlace,
+  Piece,
+  Scene,
+  Spot,
+  Txt,
+  WHO_NAME,
+  sfx,
+  shuffle,
+  useCounting,
+  useKitty,
+} from "../../kit/index.ts";
+import type { Bi, Counting, Who } from "../../kit/index.ts";
+import { CrateSvg, LilyPadSvg, MagnifierSvg, StairsSvg } from "./art.tsx";
+import { LOOK } from "./Round.tsx";
+import { T } from "./text.ts";
+
+export type ExampleId = "stairs" | "pond";
+type Phase = "b3" | "predict" | "b4" | "checked" | "rule";
+
+const STEP = 24;
+const PAD = 30;
+
+interface FigProps {
+  readonly n: number;
+  readonly filled: number;
+  readonly building: boolean;
+  readonly count: Counting;
+}
+
+/** Staircase n: columns of height 1..n, built column by column, so the old staircase is the start. */
+function Stairs({ n, filled, building, count }: FigProps) {
+  const { calm } = useKitty();
+  let index = 0;
+  return (
+    <div className="pa-stairs">
+      {Array.from({ length: n }, (_, c) => (
+        <div key={c} className="pa-stair-col">
+          {Array.from({ length: c + 1 }, (_, i) => {
+            const at = index++;
+            if (at >= filled) return <span key={i} className="pa-ghost pa-ghost-block" data-show={building} style={{ width: STEP, height: STEP }} />;
+            const badge = c === n - 1 && n > 1 && count.shown(`new${n}`) > i ? i + 1 : null;
+            return (
+              <motion.span key={i} className="pa-block" initial={calm ? { opacity: 0 } : { scale: 0 }} animate={calm ? { opacity: 1 } : { scale: 1 }}>
+                <BlockSvg size={STEP} color={BLOCK_COLORS[c % BLOCK_COLORS.length]} />
+                {badge !== null && <span className="pa-badge">{badge}</span>}
+              </motion.span>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The pond on day n: 2^(n-1) lily pads; the second half are the new ones of that day. */
+function Pond({ n, filled, building, count }: FigProps) {
+  const { calm } = useKitty();
+  const total = 2 ** (n - 1);
+  const half = total / 2;
+  const cols = total >= 8 ? 4 : total >= 2 ? 2 : 1;
+  return (
+    <div className="pa-pond" style={{ gridTemplateColumns: `repeat(${cols}, ${PAD}px)` }}>
+      {Array.from({ length: total }, (_, i) => {
+        if (i >= filled) return <span key={i} className="pa-ghost" data-show={building} style={{ width: PAD, height: PAD }} />;
+        const fresh = n > 1 && i >= half;
+        const badge = fresh && count.shown(`new${n}`) > i - half ? i - half + 1 : null;
+        return (
+          <motion.span key={i} className="pa-block" initial={calm ? { opacity: 0 } : { scale: 0 }} animate={calm ? { opacity: 1 } : { scale: 1 }}>
+            <LilyPadSvg size={PAD} fresh={fresh} />
+            {badge !== null && <span className="pa-badge">{badge}</span>}
+          </motion.span>
+        );
+      })}
+    </div>
+  );
+}
+
+interface ExampleSpec {
+  readonly who: Who;
+  readonly seq: readonly [number, number, number, number];
+  readonly wrong: readonly { readonly n: number; readonly line: Bi }[];
+  readonly intro: (who: Bi) => Bi;
+  readonly predict: Bi;
+  readonly right: Bi;
+  readonly rule: Bi;
+  readonly hint: Bi;
+  readonly piece: Bi;
+  readonly source: ReactNode;
+  readonly spot: (n: number, have: number) => Bi;
+  readonly caption: (n: number) => Bi;
+  readonly Figure: ComponentType<FigProps>;
+}
+
+const SPECS: Readonly<Record<ExampleId, ExampleSpec>> = {
+  stairs: {
+    who: "papa",
+    seq: [1, 3, 6, 10],
+    wrong: [
+      { n: 9, line: T.stairs9 },
+      { n: 12, line: T.stairs12 },
+    ],
+    intro: T.stairsIntro,
+    predict: T.stairsPredict,
+    right: T.stairsRight,
+    rule: T.stairsRule,
+    hint: T.pDo,
+    piece: T.block,
+    source: <CrateSvg size={76} />,
+    spot: T.stairsSpot,
+    caption: T.stairsCaption,
+    Figure: Stairs,
+  },
+  pond: {
+    who: "dede",
+    seq: [1, 2, 4, 8],
+    wrong: [
+      { n: 6, line: T.pond6 },
+      { n: 7, line: T.pond7 },
+    ],
+    intro: T.pondIntro,
+    predict: T.pondPredict,
+    right: T.pondRight,
+    rule: T.pondRule,
+    hint: T.pondHint,
+    piece: T.pondPiece,
+    source: <LilyPadSvg size={64} fresh flower />,
+    spot: T.pondSpot,
+    caption: T.pondCaption,
+    Figure: Pond,
+  },
+};
+
+export function ExampleIcon({ id, size = 28 }: { id: ExampleId; size?: number }) {
+  return id === "stairs" ? <StairsSvg size={size} /> : <LilyPadSvg size={size} fresh flower />;
+}
+
+export function PatternExample({ id, onMore, onPractice }: { id: ExampleId; onMore: () => void; onPractice: () => void }) {
+  const spec = SPECS[id];
+  const k = useKitty();
+  const count = useCounting();
+  const [a, b, c, d] = spec.seq;
+  const size = (n: number) => spec.seq[n - 1] ?? 0;
+  const [phase, setPhase] = useState<Phase>("b3");
+  const [filled, setFilled] = useState<Readonly<Record<number, number>>>({ 1: a, 2: b, 3: b, 4: c });
+  const [guess, setGuess] = useState<number | null>(null);
+  const [choices] = useState(() => shuffle([d, ...spec.wrong.map((w) => w.n)]));
+
+  useEffect(() => {
+    k.say(spec.intro(WHO_NAME[spec.who]), { mood: "curious" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const building = phase === "b3" ? 3 : phase === "b4" ? 4 : 0;
+
+  const judge = () => {
+    setPhase("checked");
+    if (guess === d) {
+      k.react("cheer");
+      k.say(spec.right, { mood: "proud" });
+      return;
+    }
+    const w = spec.wrong.find((x) => x.n === guess);
+    k.setMood("confused");
+    if (w) k.say(w.line);
+    count.run("new4", d - c, { speak: true });
+  };
+
+  const place = (_piece: string, spot: string) => {
+    const n = building;
+    if (!n || spot !== `ex${n}`) return;
+    const have = filled[n] ?? 0;
+    if (have >= size(n)) return;
+    sfx.pop();
+    setFilled((f) => ({ ...f, [n]: have + 1 }));
+    if (have + 1 < size(n)) return;
+    k.react("hop");
+    k.later(600, () => {
+      if (n === 4) judge();
+      else {
+        setPhase("predict");
+        k.say(spec.predict, { mood: "thinking" });
+      }
+    });
+  };
+
+  const pick = (n: number) => {
+    setGuess(n);
+    setPhase("b4");
+    k.react("search");
+    k.say(T.predicted(n), { mood: "curious" });
+  };
+
+  const toRule = () => {
+    count.clear();
+    setPhase("rule");
+    k.say(spec.rule, { mood: "happy", then: () => k.say(T.sameIdea, { mood: "proud" }) });
+  };
+
+  const figs = phase === "b3" || phase === "predict" ? 3 : 4;
+  const Figure = spec.Figure;
+
+  return (
+    <>
+      <Scene>
+        <PickPlace onPlace={place}>
+          <div className="pa-stage">
+            <div className="pa-source">
+              <Person who={spec.who} size={60} />
+              <Piece id="ex" label={spec.piece} disabled={!building} wiggle={!!building} className="pa-jar">
+                {spec.source}
+              </Piece>
+            </div>
+            <div className="pa-row">
+              {Array.from({ length: figs }, (_, i) => i + 1).map((n) => {
+                const have = filled[n] ?? 0;
+                const fig = <Figure n={n} filled={have} building={building === n} count={count} />;
+                return (
+                  <div key={n} className="pa-fig">
+                    {building === n ? (
+                      <Spot id={`ex${n}`} label={spec.spot(n, have)} accepts className="pa-tray pa-tray-active">
+                        {fig}
+                      </Spot>
+                    ) : (
+                      <div className="pa-tray">{fig}</div>
+                    )}
+                    <span className="pa-caption">
+                      <Txt line={spec.caption(n)} />
+                    </span>
+                    <span className="pa-num" data-done={have === size(n)}>
+                      {have === size(n) ? have : "..."}
+                    </span>
+                  </div>
+                );
+              })}
+              {phase === "predict" && (
+                <div className="pa-fig">
+                  <div className="pa-mystery">?</div>
+                  <span className="pa-caption">
+                    <Txt line={spec.caption(4)} />
+                  </span>
+                  <span className="pa-num">?</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </PickPlace>
+        {phase === "rule" && (
+          <>
+            <div className="pa-jumps">
+              <MagnifierSvg size={34} />
+              {[b - a, c - b, d - c].map((j, i) => (
+                <motion.span
+                  key={i}
+                  className="pa-jump"
+                  initial={k.calm ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: k.calm ? 0 : i * 0.25 }}
+                >
+                  +{j}
+                </motion.span>
+              ))}
+            </div>
+            <div className="pa-equations">
+              <MathCard delay={0.3}>
+                {a}, {b}, {c}, {d}
+              </MathCard>
+              <span className="pa-tool">
+                <MagnifierSvg size={40} /> <Txt line={T.repeats} />
+              </span>
+            </div>
+          </>
+        )}
+      </Scene>
+      <Actions>
+        {building > 0 && <Hint line={spec.hint} />}
+        {phase === "predict" && (
+          <div className="pa-choices">
+            {choices.map((n) => (
+              <BigButton key={n} tone="plain" onClick={() => pick(n)}>
+                {n}
+              </BigButton>
+            ))}
+          </div>
+        )}
+        {phase === "checked" && <BigButton onClick={toRule}>{k.t(KIT.next)} ▶</BigButton>}
+        {phase === "rule" && (
+          <div className="pa-choices">
+            <BigButton tone="sun" onClick={onMore}>
+              <ExampleIcon id={id === "stairs" ? "pond" : "stairs"} /> <Txt line={T.moreExample} />
+            </BigButton>
+            <BigButton tone="go" onClick={onPractice}>
+              <Txt line={T.toPractice} /> ▶
+            </BigButton>
+          </div>
+        )}
+      </Actions>
+      <style href="ki-tty-pattern" precedence="default">
+        {LOOK}
+      </style>
+    </>
+  );
+}
