@@ -6,4 +6,5 @@ lines:
   languageToggle: { de: "{tr:Türkçe}", tr: "{de:Deutsch}" }
   settings: { de: "Einstellungen", tr: "Ayarlar" }
   calmMode: { de: "Ruhiger Modus", tr: "Sakin mod" }
+  calmLocked: { de: "Das hat der Computer eingeschaltet.", tr: "Bunu bilgisayar açtı." }
   draft: { de: "Entwurf", tr: "Taslak" }
