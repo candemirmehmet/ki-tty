@@ -71,8 +71,9 @@ play module 1:
   playtest: 0024 compiler hardening, 0018 audio, 0026 cat picker, 0021 offline.
 - **Work runs through Workflow pipelines** (task file, worktree, coder, one review, test run); the
   main session merges and reports.
-- **Models:** Sonnet for coders, fix rounds, test runs and the review of a small task. Fable only
-  for a really difficult task or an extensive review, named as such in the workflow script.
+- **Models:** Opus for coders and their fix rounds. Sonnet for test runs and the review of a small
+  task. Fable only for a really difficult task or an extensive review, named as such in the
+  workflow script.
 
 ## Lessons from retros
 
