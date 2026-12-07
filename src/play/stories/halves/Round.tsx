@@ -38,12 +38,14 @@ export function useHalvesPractice(): Practice<K> {
   };
 }
 
-export function HalvesRound({ band, nums, children }: { band: Band; nums: Draw<K>; children: ReactNode }) {
+/** `back` (the way she came) and `bar` (new numbers, steeper) sit in the bar of every round. */
+export function HalvesRound({ band, nums, back, bar }: { band: Band; nums: Draw<K>; back: ReactNode; bar: ReactNode }) {
   const n = sizeOf(band, nums.size);
-  if (band === "steep") return <KittyGuess total={n}>{children}</KittyGuess>;
+  if (band === "steep") return <KittyGuess total={n} back={back} bar={bar} />;
   return (
     <ShedGame n={n} at={nums.at} intro={T.pScene(n)}>
-      {children}
+      {back}
+      {bar}
     </ShedGame>
   );
 }

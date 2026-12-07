@@ -130,6 +130,8 @@ export const T = {
   // More worked examples, same idea in other situations
   exMore: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   exBack: { de: "Beispiele", tr: "Örnekler" }, // NEW
+  toIdea: { de: "Zurück zum Trick", tr: "Numaraya geri dön" }, // NEW
+  exPrev: { de: "Beispiel davor", tr: "Önceki örnek" }, // NEW
   coins: {
     scene: {
       de: "Wir gehen einkaufen! Papa hat 7 Franken, Mama 5 und Opa 3. Wie viele Franken sind es zusammen?",

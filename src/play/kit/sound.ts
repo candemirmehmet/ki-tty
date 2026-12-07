@@ -161,6 +161,38 @@ export const sfx = {
       const f = 523.25 * Math.pow(2, s / 12);
       tone("triangle", f, f, 0.2, 0.18, i * 0.09);
     }),
+  /** Picked up: a small rising pop. Automatic in PickPlace (click to hold, or start of a drag). */
+  pickUp: () => tone("sine", 520, 980, 0.08, 0.24),
+  /** Put down where it belongs: a soft falling pop with a little thud. Automatic when `onPlace` returns true. */
+  place: () => {
+    tone("sine", 820, 420, 0.1, 0.26);
+    noise(0.07, "lowpass", 380, 0.25, 0.02, 0.7);
+  },
+  /** A row or a group is complete: two bright notes. The story calls it. */
+  group: () => {
+    tone("triangle", 659.25, 659.25, 0.16, 0.18);
+    tone("triangle", 987.77, 987.77, 0.26, 0.18, 0.12);
+  },
+  /** The whole task is done: a rising chord with a sparkle. The story calls it (`k.react("cheer")` plays tada and purr). */
+  done: () => {
+    [0, 4, 7, 12].forEach((s, i) => {
+      const f = 523.25 * Math.pow(2, s / 12);
+      tone("triangle", f, f, 0.22, 0.18, i * 0.09);
+    });
+    [0, 1, 2].forEach((i) => tone("sine", 2093 * Math.pow(2, (i * 4) / 12), 2093 * Math.pow(2, (i * 4) / 12), 0.12, 0.07, 0.45 + i * 0.08));
+  },
+  /** Look again: a soft "hm hm", never a buzzer. Automatic when `onPlace` returns false. */
+  lookAgain: () => {
+    tone("sine", 392, 370, 0.16, 0.14);
+    tone("sine", 349.23, 330, 0.22, 0.14, 0.2);
+  },
+  /** A page turns: a new step, a new round, another screen. Automatic in StepNav, PracticeBar, home tiles and the home button. */
+  page: () => {
+    noise(0.18, "bandpass", 2600, 0.12, 0, 0.6);
+    noise(0.12, "highpass", 4200, 0.06, 0.1, 0.8);
+  },
+  /** A button press: a tiny tick. Automatic in BigButton, the why cards and the top bar. */
+  tap: () => tone("sine", 660, 560, 0.05, 0.12),
 };
 
 export type SoundName = keyof typeof sfx;

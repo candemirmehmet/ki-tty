@@ -777,3 +777,144 @@ export const PRACTICE_ROUTINES: readonly Routine[] = [DRESS, TEETH, SEED, TEA, C
 export function findStep(routineId: string, stepId: string): StepDef | undefined {
   return PRACTICE_ROUTINES.find((r) => r.id === routineId)?.steps.find((s) => s.id === stepId);
 }
+
+// ---------- Extra examples: shorter, KI-tty lays the cards first. Not part of practice. ----------
+const COOKIE = (
+  <g>
+    <circle cx="190" cy="110" r="10" fill="#D9A066" stroke="#A0522D" strokeWidth="2" />
+    <circle cx="187" cy="107" r="1.8" fill="#6B4226" />
+    <circle cx="193" cy="112" r="1.8" fill="#6B4226" />
+    <circle cx="186" cy="114" r="1.6" fill="#6B4226" />
+  </g>
+);
+
+export const OMA_TEA: Routine = {
+  id: "omatea",
+  title: T.omaTea.title,
+  intro: T.omaTea.intro,
+  done: T.omaTea.done,
+  who: "babaanne",
+  backdrop: (
+    <g>
+      {TABLE}
+      {KETTLE}
+      {steam(94, 80, 1)}
+    </g>
+  ),
+  odd: [],
+  steps: [
+    { id: "cup", ...T.omaTea.cup, box: [88, 86, 72, 42], draw: () => CUP },
+    {
+      id: "bag",
+      ...T.omaTea.bag,
+      box: [108, 68, 52, 36],
+      draw: (ok) => (ok ? BAG : <g transform="translate(60 26)">{BAG}</g>),
+    },
+    {
+      id: "pour",
+      ...T.omaTea.pour,
+      box: [96, 70, 56, 30],
+      icon: {
+        box: [70, 58, 92, 70],
+        pic: (
+          <g>
+            {CUP}
+            <path d="M78 62 Q102 66 114 92" fill="none" stroke="#9AD0F5" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        ),
+      },
+      draw: (ok) =>
+        ok ? (
+          <g>
+            <ellipse cx="123" cy="95" rx="21" ry="4" fill="#A0522D" />
+            {steam(116, 86, 1)}
+            {steam(130, 84, 2)}
+          </g>
+        ) : (
+          <g>
+            <path d="M92 86 Q104 100 110 124" fill="none" stroke="#9AD0F5" strokeWidth="4" strokeLinecap="round" />
+            <ellipse cx="124" cy="128" rx="44" ry="6" fill="#9AD0F5" opacity="0.85" />
+          </g>
+        ),
+    },
+    { id: "cookie", ...T.omaTea.cookie, box: [176, 96, 28, 28], draw: () => COOKIE },
+  ],
+};
+
+const FLAKES: readonly (readonly [number, number])[] = [
+  [20, 20],
+  [52, 46],
+  [30, 90],
+  [198, 24],
+  [214, 70],
+  [186, 104],
+  [70, 14],
+  [170, 50],
+];
+const SNOWFALL = (
+  <g>
+    <rect x="0" y="0" width="240" height="150" fill="#EAF4FF" />
+    {FLAKES.map(([x, y]) => (
+      <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" fill="#fff" stroke="#c6dcf2" strokeWidth="1" />
+    ))}
+    {TEDDY}
+    <rect x="0" y="136" width="240" height="14" fill="#fff" />
+  </g>
+);
+const SWEATER = (
+  <g>
+    <path d="M100 56 Q120 50 140 56 L150 82 L141 86 L139 98 H101 L99 86 L90 82 Z" fill="#F25F5C" stroke="#C0392B" strokeWidth="2" />
+    <path d="M104 66 H136 M103 74 H137" stroke="#fff" strokeWidth="2.5" />
+  </g>
+);
+
+export const SNOW: Routine = {
+  id: "snow",
+  title: T.snow.title,
+  intro: T.snow.intro,
+  done: T.snow.done,
+  backdrop: SNOWFALL,
+  odd: [],
+  steps: [
+    {
+      id: "sweater",
+      ...T.snow.sweater,
+      box: [86, 48, 68, 54],
+      draw: (ok) =>
+        ok ? (
+          SWEATER
+        ) : (
+          <g>
+            <g transform="translate(120 72) scale(1.08 0.86) translate(-120 -72)">{SWEATER}</g>
+            <path d="M86 60 l-6 -4 M154 60 l6 -4 M84 70 l-8 0 M156 70 l8 0" stroke="#C0392B" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+        ),
+    },
+    {
+      id: "jacket",
+      ...T.snow.jacket,
+      box: [82, 44, 76, 62],
+      draw: () => (
+        <g>
+          <path d="M96 54 Q120 46 144 54 L156 88 L144 92 L142 102 H98 L96 92 L84 88 Z" fill="#4FA3E0" stroke="#2b6ca3" strokeWidth="2" />
+          <line x1="120" y1="52" x2="120" y2="102" stroke="#2b6ca3" strokeWidth="2" />
+          <circle cx="126" cy="66" r="2.5" fill="#2b6ca3" />
+          <circle cx="126" cy="80" r="2.5" fill="#2b6ca3" />
+          <circle cx="126" cy="94" r="2.5" fill="#2b6ca3" />
+        </g>
+      ),
+    },
+    {
+      id: "hat",
+      ...T.snow.hat,
+      box: [94, 2, 52, 36],
+      draw: () => (
+        <g>
+          <path d="M100 30 A20 20 0 0 1 140 30 Z" fill="#F25F5C" stroke="#C0392B" strokeWidth="2" />
+          <rect x="98" y="26" width="44" height="7" rx="3" fill="#fff" stroke="#ddd" />
+          <circle cx="120" cy="10" r="6" fill="#fff" stroke="#ddd" />
+        </g>
+      ),
+    },
+  ],
+};

@@ -80,8 +80,8 @@ export const T = {
   }, // NEW
   fixedMe: { de: "Du hast recht! Schauen wir es an.", tr: "Haklısın! Bir bakalım." }, // NEW
   replayDone: {
-    de: "32, 16, 8, 4, 2, 1. Nur 5 Mal, nicht 8! Ich habe mich vertan.",
-    tr: "32, 16, 8, 4, 2, 1. Sadece 5 kere, 8 değil! Yanılmışım.",
+    de: "Nur 5 Mal, nicht 8! Ich habe mich vertan.",
+    tr: "Sadece 5 kere, 8 değil! Yanılmışım.",
   }, // NEW
   n16: { de: "16 Hütten", tr: "16 kulübe" }, // NEW
   n32: { de: "32 Hütten", tr: "32 kulübe" }, // NEW
@@ -103,8 +103,8 @@ export const T = {
     tr: "Hmm, bak: Tek bir çit 32'yi hemen 16 yapar. İki kat kulübe için sadece bir çit fazlası gerekir.",
   }, // NEW
   gentleC: {
-    de: "Hmm, einzeln aufmachen geht schon, aber das sind bis zu 32 Versuche. Mit dem Zaun in der Mitte: 32, 16, 8, 4, 2, 1.",
-    tr: "Hmm, tek tek açmak da olur, ama 32 denemeye kadar sürebilir. Çit ortadayken: 32, 16, 8, 4, 2, 1.",
+    de: "Hmm, einzeln aufmachen geht schon, aber das sind bis zu 32 Versuche. Schau, mit dem Zaun in der Mitte:",
+    tr: "Hmm, tek tek açmak da olur, ama 32 denemeye kadar sürebilir. Bak, çit ortadayken:",
   }, // NEW
   whyRight: {
     de: "Schnurr! Genau! Jeder Zaun macht die Reihe halb so gross. Doppelt so viele Hütten: nur ein Zaun mehr.",
@@ -233,4 +233,18 @@ export const T = {
     tr: "Hmm, hiç sayı kalmadı. Belki başka bir düğmeye bastın. Baştan başlayalım mı?",
   }, // NEW
   gRestart: { de: "Nochmal von vorne", tr: "Baştan başla" }, // NEW
+
+  // Moving between the screens (step navigation, the examples, practice)
+  prevExample: { de: "Voriges Beispiel", tr: "Önceki örnek" }, // NEW
+  backToGame: { de: "Zurück zu den Hütten", tr: "Kulübelere dön" }, // NEW
+  backToIdea: { de: "Zurück zur Idee", tr: "Fikre dön" }, // NEW
+  backToPractice: { de: "Zurück zum Üben", tr: "Alıştırmaya dön" }, // NEW
+  backToExamples: { de: "Zurück zu den Beispielen", tr: "Örneklere dön" }, // NEW
+  toPractice: { de: "Selber üben", tr: "Kendin dene" }, // NEW
+  moreOrNext: {
+    de: "Willst du noch ein Beispiel sehen? Oder gehen wir weiter?",
+    tr: "Bir örnek daha görmek ister misin? Yoksa devam mı edelim?",
+  }, // NEW
+  goOn: { de: "Super! Gehen wir weiter?", tr: "Süper! Devam edelim mi?" }, // NEW
+  letsPractice: { de: "Super! Magst du jetzt selber üben?", tr: "Süper! Şimdi kendin denemek ister misin?" }, // NEW
 };

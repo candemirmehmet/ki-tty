@@ -149,30 +149,83 @@ export const T = {
     tr: "Her büyük işlemi böyle yaparsın. Parada da aynı: On tane 1 liralığı bir 10 liralık banknotla değiştirirsin. Hesap makinesi de içinde tam bunu yapar: Basamak basamak komşuya aktarır, sadece şimşek gibi hızlı.",
   }, // NEW
   menu: {
-    de: "Willst du eine schwierige Rechnung ansehen? Oder neue Zahlen üben?",
-    tr: "Zor bir işleme bakmak ister misin? Yoksa yeni sayılarla mı çalışalım?",
+    de: "Such dir eine Rechnung aus! Bei Minus und bei Plus geht es von leicht nach schwer. Oder übe mit neuen Zahlen.",
+    tr: "Bir işlem seç! Eksi de artı da kolaydan zora doğru gidiyor. Ya da yeni sayılarla alıştırma yap.",
   }, // NEW
-  menuTitle: { de: "Schwierige Nachbarn", tr: "Zor komşular" }, // NEW
+  menuTitle: { de: "Noch mehr Nachbarn", tr: "Daha çok komşu" }, // NEW
+  easy: { de: "leicht", tr: "kolay" }, // NEW
+  hard: { de: "schwer", tr: "zor" }, // NEW
   back: { de: "Zur Auswahl", tr: "Seçime dön" }, // NEW
-  extraIntro: [
-    {
+  nextExample: { de: "Nächste Rechnung", tr: "Sonraki işlem" }, // NEW
+  toPractice: { de: "Üben", tr: "Alıştırma yap" }, // NEW
+  /** Said when an extra example opens, keyed "a op b". */
+  extraIntro: {
+    "1234−213": {
+      de: "1234 minus 213. Schau gut: Hat jedes Haus genug zum Hergeben? Dann braucht es keinen Nachbarn.",
+      tr: "1234 eksi 213. İyi bak: Her evde vermeye yetecek kadar var mı? O zaman komşuya gerek yok.",
+    }, // NEW
+    "123−14": {
+      de: "123 minus 14. Das Einerhaus hat 3 und muss 4 hergeben. Der Nachbar im Zehnerhaus hilft.",
+      tr: "123 eksi 14. Birler evinde 3 var ama 4 vermesi lazım. Onlar evindeki komşu yardım edecek.",
+    }, // NEW
+    "245−68": {
+      de: "245 minus 68. Hier fragen zwei Häuser nacheinander ihren Nachbarn.",
+      tr: "245 eksi 68. Burada iki ev art arda komşusuna soruyor.",
+    }, // NEW
+    "500−123": {
+      de: "500 minus 123. Der Nachbar ist leer! Er fragt zuerst seinen eigenen Nachbarn.",
+      tr: "500 eksi 123. Komşu boş! Önce o da kendi komşusuna soruyor.",
+    }, // NEW
+    "1234−534": {
+      de: "1234 minus 534. Diesmal hat das Hunderterhaus zu wenig.",
+      tr: "1234 eksi 534. Bu sefer yüzler evinde yeterince yok.",
+    }, // NEW
+    "1234−567": {
+      de: "1234 minus 567. Bei dieser Rechnung habe ich mich vertan. Jetzt machst du sie!",
+      tr: "1234 eksi 567. Bu işlemde ben yanılmıştım. Şimdi sen yap!",
+    }, // NEW
+    "1000−1": {
       de: "1000 minus 1. Das Einerhaus ist leer und muss 1 hergeben. Und alle Nachbarn bis zum Tausenderhaus sind auch leer!",
       tr: "1000 eksi 1. Birler evi boş ama 1 vermesi lazım. Binler evine kadar bütün komşular da boş!",
     }, // NEW
-    {
-      de: "302 minus 157. Hier ist der Zehner-Nachbar leer. Was macht er wohl?",
-      tr: "302 eksi 157. Burada onlar evi boş. Acaba ne yapacak?",
+    "2003−1456": {
+      de: "2003 minus 1456. Zwei leere Häuser in der Mitte und viel zu tun!",
+      tr: "2003 eksi 1456. Ortada iki boş ev ve yapacak çok iş var!",
     }, // NEW
-    {
+    "58+67": {
+      de: "58 plus 67. Zweimal werden 10 gebündelt.",
+      tr: "58 artı 67. İki kere 10 tanesini demet yapacağız.",
+    }, // NEW
+    "123+89": {
+      de: "123 plus 89. Die kennst du schon. Diesmal rechnest du sie allein.",
+      tr: "123 artı 89. Bunu biliyorsun. Bu sefer kendin hesapla.",
+    }, // NEW
+    "478+356": {
+      de: "478 plus 356. Zwei Häuser hintereinander bekommen ein Bündel.",
+      tr: "478 artı 356. Art arda iki ev bir demet alıyor.",
+    }, // NEW
+    "999+1": {
       de: "999 plus 1. Achtung, eine Kette: Ein Bündel schiebt das nächste an!",
       tr: "999 artı 1. Dikkat, bir zincir: Bir demet bir sonrakini itiyor!",
     }, // NEW
-    {
+    "4567+2845": {
       de: "4567 plus 2845. Vier Häuser und viele Bündel!",
       tr: "4567 artı 2845. Dört ev ve bir sürü demet!",
     }, // NEW
-  ] as const,
+  } as Readonly<Record<string, Bi>>,
   extraDone: { de: "Toll gemacht! Noch eine?", tr: "Harika! Bir tane daha?" }, // NEW
+  rightDone: {
+    de: "Siehst du? 667, nicht 1333. Die Nachbarn haben geholfen.",
+    tr: "Gördün mü? 667, 1333 değil. Komşular yardım etti.",
+  }, // NEW
+  ideaLabel: {
+    de: "10 Würfel sind ein Zehnerstab, 10 Zehnerstäbe sind eine Hunderterplatte, 10 Hunderterplatten sind ein Tausenderblock.",
+    tr: "10 küp bir onluk çubuk, 10 onluk çubuk bir yüzlük plaka, 10 yüzlük plaka bir binlik blok eder.",
+  }, // NEW
+  notThere: {
+    de: "Hmm, das gehört woanders hin. Schau, welches Haus gelb leuchtet.",
+    tr: "Hmm, bu başka bir yere gidiyor. Bak, hangi ev sarı parlıyor.",
+  }, // NEW
   opPlus: { de: "Plus", tr: "Artı" }, // NEW
   opMinus: { de: "Minus", tr: "Eksi" }, // NEW
   pNew: { de: "Neue Zahlen!", tr: "Yeni sayılar!" }, // NEW

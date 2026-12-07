@@ -401,4 +401,83 @@ export const T = {
       },
     },
   },
+
+  // Finding the way: extra examples and practice
+  slotTaken: { de: "Da liegt schon eine Karte. Such einen freien Platz.", tr: "Orada zaten bir kart var. Boş bir yer bul." }, // NEW
+  more: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
+  toPractice: { de: "Jetzt üben", tr: "Şimdi alıştırma" }, // NEW
+  exTry: {
+    de: "Ich habe die Karten schon hingelegt. Drück «Los» und schau, ob es klappt.",
+    tr: "Kartları ben dizdim bile. «Başla» düğmesine bas ve bak, oluyor mu.",
+  }, // NEW
+  exFix: {
+    de: "Hmm, das hat nicht geklappt. Kannst du meine Reihe reparieren? Klick eine Karte in der Reihe an, dann geht sie zurück. Leg sie neu hin und drück «Los».",
+    tr: "Hmm, olmadı. Sıramı düzeltebilir misin? Sıradaki bir karta tıklarsan geri gider. Onu yeniden yerleştir ve «Başla» düğmesine bas.",
+  }, // NEW
+
+  // Extra example: Oma's tea
+  omaTea: {
+    title: { de: "Omas Tee", tr: "Babaannenin çayı" }, // NEW
+    intro: {
+      de: "Oma möchte jetzt auch einen Tee. Das Wasser im Kocher ist schon heiss.",
+      tr: "Babaanne de şimdi çay istiyor. Su ısıtıcıdaki su zaten sıcak.",
+    }, // NEW
+    done: {
+      de: "Oma trinkt ihren Tee. Die Tasse muss zuerst dastehen. Teebeutel, Wasser und Keks darfst du tauschen.",
+      tr: "Babaanne çayını içiyor. Önce fincan orada olmalı. Poşet çay, su ve kurabiyenin yerini değiştirebilirsin.",
+    }, // NEW
+    cup: {
+      label: { de: "Tasse hinstellen", tr: "Fincanı koy" }, // NEW
+      say: { de: "Ich stelle die Tasse hin.", tr: "Fincanı koyuyorum." }, // NEW
+    },
+    bag: {
+      label: { de: "Teebeutel hinein", tr: "Poşet çayı koy" }, // NEW
+      say: { de: "Ich hänge den Teebeutel in die Tasse.", tr: "Poşet çayı fincana koyuyorum." }, // NEW
+      needs: {
+        cup: { de: "Ich lege den Teebeutel hin. Oh, auf den Tisch! Die Tasse fehlt noch.", tr: "Poşet çayı koyuyorum. Aa, masaya! Fincan daha yok." }, // NEW
+      },
+    },
+    pour: {
+      label: { de: "Wasser eingiessen", tr: "Suyu dök" }, // NEW
+      say: { de: "Ich giesse das heisse Wasser ein.", tr: "Sıcak suyu döküyorum." }, // NEW
+      needs: {
+        cup: {
+          de: "Ich giesse ein. Oh nein, alles läuft über den Tisch! Die Tasse fehlt noch.",
+          tr: "Suyu döküyorum. Eyvah, hepsi masaya akıyor! Fincan daha yok.",
+        }, // NEW
+      },
+    },
+    cookie: {
+      label: { de: "Keks dazulegen", tr: "Kurabiye koy" }, // NEW
+      say: { de: "Ich lege einen Keks neben die Tasse. Mmh!", tr: "Fincanın yanına bir kurabiye koyuyorum. Mmm!" }, // NEW
+    },
+  },
+
+  // Extra example: dressing the teddy for the snow
+  snow: {
+    title: { de: "Ab in den Schnee", tr: "Kara çıkıyoruz" }, // NEW
+    intro: {
+      de: "Draussen schneit es! Der Teddy will in den Schnee. Ich ziehe ihn warm an.",
+      tr: "Dışarıda kar yağıyor! Ayıcık kara çıkmak istiyor. Onu sıcacık giydiriyorum.",
+    }, // NEW
+    done: {
+      de: "Der Teddy ist warm angezogen! Die Mütze passt überall hin. Aber der Pullover kommt vor der Jacke.",
+      tr: "Ayıcık sıcacık giyindi! Bere her yere uyar. Ama kazak montdan önce gelir.",
+    }, // NEW
+    sweater: {
+      label: { de: "Pullover anziehen", tr: "Kazağı giy" }, // NEW
+      say: { de: "Ich ziehe den Pullover an.", tr: "Kazağı giydiriyorum." }, // NEW
+      late: {
+        jacket: { de: "Ich ziehe den Pullover an. Über die Jacke! Das ist viel zu eng.", tr: "Kazağı giydiriyorum. Montun üstüne! Bu çok dar." }, // NEW
+      },
+    },
+    jacket: {
+      label: { de: "Jacke anziehen", tr: "Montu giy" }, // NEW
+      say: { de: "Ich ziehe die Jacke an. Schön warm!", tr: "Montu giydiriyorum. Sıcacık!" }, // NEW
+    },
+    hat: {
+      label: { de: "Mütze aufsetzen", tr: "Bereyi tak" }, // NEW
+      say: { de: "Ich setze die Mütze auf.", tr: "Bereyi takıyorum." }, // NEW
+    },
+  },
 };

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LOOK, PlaceSvg, Pieces } from "./art.tsx";
-import { get, makeSum, setAt, settle, startState } from "./logic.ts";
+import { advance, get, makeSum, startState } from "./logic.ts";
 import type { Op, State, Sum } from "./logic.ts";
 import { DigitPad, Street, Written } from "./Street.tsx";
 import { T, join } from "./text.ts";
@@ -65,41 +65,35 @@ export function Worker({
   const cur = s.cur;
   const give = get(sum.bd, cur);
 
-  const place = (piece: string, spot: string) => {
-    if (ph.k === "bring" && piece === "cart" && spot === `house${cur}`) {
-      sfx.pop();
-      const next = settle(sum, { ...s, h: setAt(s.h, cur, get(s.h, cur) + give), brought: setAt(s.brought, cur, true) });
-      go(next, enterLine(sum, next));
-    } else if (ph.k === "carry" && piece === "bundle" && spot === `house${cur + 1}`) {
-      sfx.whoosh();
-      const next = settle(sum, { ...s, h: setAt(s.h, cur + 1, get(s.h, cur + 1) + 1), carry: setAt(s.carry, cur + 1, 1) });
-      go(next, join(T.carried, enterLine(sum, next)));
-    } else if (ph.k === "borrow" && piece === "loan" && spot === `house${ph.from - 1}`) {
-      sfx.whoosh();
-      const left = get(s.h, ph.from) - 1;
-      const marks = setAt(s.marks, ph.from, [...(s.marks[ph.from] ?? []), left]);
-      go({ ...s, h: setAt(s.h, ph.from, left), marks, phase: { k: "open", at: ph.from - 1 } }, T.openGo(ph.from - 1));
-    } else if (ph.k === "pay" && piece === "pay" && spot === `bag${cur}`) {
-      sfx.pop();
-      const next = settle(sum, { ...s, h: setAt(s.h, cur, get(s.h, cur) - give), paid: setAt(s.paid, cur, true) });
-      go(next, enterLine(sum, next));
+  const place = (piece: string, spot: string): boolean => {
+    const ok =
+      (ph.k === "bring" && piece === "cart" && spot === `house${cur}`) ||
+      (ph.k === "carry" && piece === "bundle" && spot === `house${cur + 1}`) ||
+      (ph.k === "borrow" && piece === "loan" && spot === `house${ph.from - 1}`) ||
+      (ph.k === "pay" && piece === "pay" && spot === `bag${cur}`);
+    if (!ok) {
+      k.say(T.notThere, { mood: "thinking" });
+      return false;
     }
+    const next = advance(sum, s);
+    if (ph.k === "borrow") go(next, T.openGo(ph.from - 1));
+    else if (ph.k === "carry") go(next, join(T.carried, enterLine(sum, next)));
+    else go(next, enterLine(sum, next));
+    return true;
   };
 
   const bundle = () => {
     if (ph.k !== "bundle") return;
-    sfx.clack();
+    sfx.group();
     k.react("hop");
-    go({ ...s, h: setAt(s.h, cur, get(s.h, cur) - 10), phase: { k: "carry" } }, T.carryGo(cur));
+    go(advance(sum, s), T.carryGo(cur));
   };
 
   const open = () => {
     if (ph.k !== "open") return;
     sfx.snip();
     const at = ph.at;
-    const now = get(s.h, at) + 10;
-    const marks = setAt(s.marks, at, [...(s.marks[at] ?? []), now]);
-    const next = settle(sum, { ...s, h: setAt(s.h, at, now), marks });
+    const next = advance(sum, s);
     const np = next.phase;
     const line = np.k === "borrow" ? T.borrowGo(np.from) : np.k === "pay" ? T.payGo(cur, give, get(next.h, cur)) : enterLine(sum, next);
     go(next, join(T.opened(at), line));
@@ -120,15 +114,15 @@ export function Worker({
     if (ph.k !== "digit") return;
     const n = get(s.h, cur);
     if (d !== n) {
-      sfx.boing();
+      sfx.lookAgain();
       k.setMood("thinking");
       k.say(T.digitGentle(cur));
       k.later(1400, () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(T.counted(n), { mood: "curious" }) }));
       return;
     }
     count.clear();
-    sfx.pop();
-    const next = settle(sum, { ...s, res: setAt(s.res, cur, d), cur: cur + 1 });
+    sfx.group();
+    const next = advance(sum, s);
     go(next, join(T.digitRight(d), enterLine(sum, next)));
   };
 
@@ -219,13 +213,17 @@ export function Worker({
             <div className="nb-right">
               <Written sum={sum} res={s.res} carry={s.carry} marks={s.marks} cur={ph.k === "done" ? null : cur} />
               {ph.k === "digit" && <DigitPad onPick={digit} />}
+              {hint && (
+                <div className="nb-hintbox">
+                  <Hint key={`${cur}${ph.k}`} line={hint} />
+                </div>
+              )}
             </div>
           </div>
         </PickPlace>
       </Scene>
       <Actions>
-        {!children && hint && <Hint line={hint} />}
-        {children}
+        {children && <div className="nb-row">{children}</div>}
       </Actions>
       <style href="ki-tty-neighbours" precedence="default">
         {LOOK}

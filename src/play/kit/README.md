@@ -21,7 +21,7 @@ export default defineStory({ id: "coins", order: 30, title: T.title, icon: <Coin
 
 **Hands on.** `<PickPlace onPlace={(pieceId, spotId) => ...}>` around `<Piece id label={bi} disabled? wiggle? layoutId?>pic</Piece>`
 and `<Spot id label={bi} accepts? onClick?>contents</Spot>`. Drag, click-then-click and Enter all work; with one
-accepting Spot a click places at once. You decide in `onPlace` (refuse with `sfx.boing()` and a line).
+accepting Spot a click places at once. You decide in `onPlace`: return `true` to keep it, `false` to refuse (add a line); the kit plays the sound.
 `<ToKitty label={bi} disabled? onArrive={fn}>pic</ToKitty>` feeds KI-tty (click, drag onto her, Enter).
 Give the placed copy the same `layoutId` and it flies. All targets are at least 48 px.
 
@@ -43,8 +43,56 @@ Also `drawNumbers`, `randInt`, `shuffle`.
 (`BLOCK_COLORS`), `Person who="papa" | "mama" | "dede" | "babaanne"` (`WHO_NAME`), `HeartSvg`. Your own SVG: a
 component in your folder; any ReactNode works as a picture. Names: `KIT.papa` and so on.
 
-**Sound.** `sfx.pop | ding(n) | boing | meow | purr | chomp | sneeze | whoosh | snip | clack | tumble | tada`.
-Silent in calm mode by itself.
+**Sound.** `sfx.pickUp | place | group | done | lookAgain | page | tap` for the usual moments, and
+`pop | ding(n) | boing | meow | purr | chomp | sneeze | whoosh | snip | clack | tumble | tada`. All follow
+the sound switch and are silent in calm mode by themselves.
+
+| Moment | Sound | Who plays it |
+|---|---|---|
+| pick up a Piece (click to hold, or start a drag) | `pickUp` | kit, automatic |
+| put down | `place` | kit, when `onPlace` returns `true` |
+| a gentle "look again" | `lookAgain` | kit, when `onPlace` returns `false`; else the story |
+| button press | `tap` | kit: `BigButton` (`quiet` turns it off), `SameOrDifferent`, why cards, top bar |
+| step change, new round, other screen | `page` | kit: StepNav, browser back, `PracticeBar`, home tiles, home button |
+| feeding KI-tty, counting | `whoosh`, `ding(n)` | kit: `ToKitty`, `useCounting` |
+| a row or group complete | `group` | **story** calls it |
+| the whole task done | `done`, or `k.react("cheer")` (tada and purr) | **story** calls it |
+| `s.to()` in the story's own flow | `page` if wanted | **story** calls it |
+
+`onPlace` may return nothing (as before): then the kit plays nothing and the story plays its own.
+
+**Voice.** Every `k.say` line is spoken. `Hint` reads its line once, after KI-tty's current line, and again on
+a click (`silent` turns that off). Lines in your own markup are not spoken: put KI-tty's words in `k.say`.
+
+**Steps.** Every story keeps its steps with `useSteps`. The stage then shows the step bar in the top bar next
+to the home button: a back arrow, one dot per step, a next arrow (48 px or more, labelled "Zurück", "Weiter").
+Back is off only on the first step, next only on the last; every dot jumps, also ahead. The browser's back
+button goes one step back, and from the first step home. The bar hides for a story with fewer than two steps.
+
+```tsx
+type Step = "intro" | "build" | "decide" | "why" | "practice";
+const STEPS: readonly StepDef<Step>[] = [            // module constant, in story order
+  { id: "intro", line: T.intro, mood: "curious" },   // said when the story opens: drop your mount say
+  { id: "build", line: T.scene1 },
+  { id: "decide" },                                  // no line: speak in onEnter instead
+  { id: "why", line: KIT.whyPrompt },
+  { id: "practice", line: T.practice },
+];
+const s = useSteps(STEPS, {
+  onEnter: (id) => {                                  // the bar brought her here: set up this step fresh,
+    setPlaced(id === "build" || id === "intro" ? {} : FULL); // as if every step before it were done
+    if (id === "decide") k.say(T.claim, { mood: "proud", then: () => k.say(T.question) });
+    if (id === "practice") practice.next();
+  },
+});
+// in your own flow (a click, a `then`): s.to("decide") instead of setStep("decide")
+return <>{s.step === "build" && <Board key={s.visit} />}</>;
+```
+
+`s.step`, `s.index`, `s.count`, `s.reached` (furthest index), `s.visit` (key that changes on every fresh start).
+`s.go(id)`, `s.next()`, `s.back()` start a step fresh: speech, pending `then` and `later` and kit counting stop,
+mood goes to the step's `mood` (default curious), `onEnter(id)` runs, then the step's `line` is said.
+`s.to(id)` only changes the step, for the story's own flow. The hat stays: clear it in `onEnter` if needed.
 
 **Rules.** Shape: scene, hands on, decide, WHY, the idea and what it is good for, practice; KI-tty wrong on purpose
 once where it fits. No timers, scores, stars or counts of right and wrong. In calm mode (`k.calm`) nothing moves:

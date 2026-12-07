@@ -55,6 +55,41 @@ export function PurseSvg({ size = 56 }: { size?: number }) {
   );
 }
 
+/** NEW: a bundle of 10 fish tied with a ribbon, for the big-number practice. */
+export function BundleSvg({ size = 46 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" aria-hidden="true">
+      {[12, 26, 40].map((y) => (
+        <g key={y}>
+          <path d={`M8 ${y} Q24 ${y - 9} 42 ${y} Q24 ${y + 9} 8 ${y} Z`} fill="#5BA8E0" />
+          <path d={`M42 ${y} L54 ${y - 7} L54 ${y + 7} Z`} fill="#3D86C4" />
+          <circle cx="15" cy={y - 1} r="1.8" fill="#1F3550" />
+        </g>
+      ))}
+      <rect x="26" y="2" width="7" height="46" rx="2" fill="#E8574A" />
+      <circle cx="30" cy="51" r="8" fill="#fff" stroke="#E8574A" strokeWidth="2" />
+      <text x="30" y="54.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#B23A2F">
+        10
+      </text>
+    </svg>
+  );
+}
+
+/** NEW: a box of 100 fish (ten bundles), tails peeking out. */
+export function CrateSvg({ size = 64 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" aria-hidden="true">
+      <path d="M14 14 L10 4 L20 6 Z M30 13 L27 3 L36 5 Z M44 14 L42 4 L51 7 Z" fill="#3D86C4" />
+      <rect x="4" y="12" width="52" height="44" rx="5" fill="#C98B4E" />
+      <path d="M4 26 H56 M4 42 H56" stroke="#9C6532" strokeWidth="2.5" />
+      <rect x="14" y="23" width="32" height="17" rx="5" fill="#FFF7E6" />
+      <text x="30" y="36" textAnchor="middle" fontSize="13" fontWeight="700" fill="#7A4A1E">
+        100
+      </text>
+    </svg>
+  );
+}
+
 /** The till of the toy shop. */
 export function TillSvg({ size = 56 }: { size?: number }) {
   return (

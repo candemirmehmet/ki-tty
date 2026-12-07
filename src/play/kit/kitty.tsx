@@ -58,6 +58,18 @@ interface Inner extends Kitty {
   setSoundOn(on: boolean): void;
   setOverride(text: string | null): void;
   reset(): void;
+  /** Stops speech, pending `then` and `later`, and kit counting; keeps mood and hat. */
+  interrupt(): void;
+}
+
+// Kit parts that run their own timers (counting) stop with KI-tty.
+const stoppers = new Set<() => void>();
+/** Run `fn` whenever KI-tty is interrupted or reset; returns the unsubscribe. */
+export function onKittyInterrupt(fn: () => void): () => void {
+  stoppers.add(fn);
+  return () => {
+    stoppers.delete(fn);
+  };
 }
 
 const CAT_KEY = "ki-tty.cat";
@@ -77,7 +89,7 @@ export function useKitty(): Kitty {
 }
 
 /** For the app shell only: clear KI-tty between screens. */
-export function useKittyControl(): { reset(): void } {
+export function useKittyControl(): { reset(): void; interrupt(): void } {
   return useInner();
 }
 
@@ -216,11 +228,21 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         writeStored(SOUND_KEY, on ? "on" : "off");
         setSoundState(on);
       },
+      interrupt() {
+        epoch.current += 1;
+        seq.current += 1;
+        timers.current.forEach((t) => window.clearTimeout(t));
+        timers.current = [];
+        stopSpeech();
+        setOverride(null);
+        stoppers.forEach((fn) => fn());
+      },
       reset() {
         epoch.current += 1;
         timers.current.forEach((t) => window.clearTimeout(t));
         timers.current = [];
         stopSpeech();
+        stoppers.forEach((fn) => fn());
         setOverride(null);
         setMood("curious");
         setHat(null);
@@ -327,6 +349,7 @@ export function KittyPanel() {
       k.react("sneeze");
       sfx.sneeze();
       k.setOverride(KIT.sneeze[lang]);
+      speak(KIT.sneeze[lang], lang);
       window.clearTimeout(sneezeTimer.current);
       sneezeTimer.current = window.setTimeout(() => k.setOverride(null), 1400);
     } else {
@@ -344,6 +367,7 @@ export function KittyPanel() {
         <motion.div
           key={`${lang}:${text}`}
           className="pl-bubble"
+          data-long={text.length > 230 ? "2" : text.length > 130 ? "1" : undefined}
           lang={HTML_LANG[lang]}
           initial={calm ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.92 }}
           animate={calm ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}

@@ -1,7 +1,10 @@
 // Everything a story needs, from one place: import from "../../kit/index.ts".
 export * from "./art.tsx";
 export { PickPlace, Piece, Spot, ToKitty } from "./drag.tsx";
+export type { OnPlace } from "./drag.tsx";
 export { useKitty } from "./kitty.tsx";
+export { useSteps } from "./steps.tsx";
+export type { StepDef, Steps, StepsOptions } from "./steps.tsx";
 export type { Kitty, Reaction, SayOptions } from "./kitty.tsx";
 export { drawNumbers, randInt, shuffle, usePractice } from "./practice.ts";
 export type { Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";

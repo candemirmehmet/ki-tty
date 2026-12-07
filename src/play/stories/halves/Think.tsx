@@ -1,13 +1,16 @@
 // After the sheds: KI-tty claims 32 sheds need 8 cuts, she decides, picks WHY, then the idea and its uses.
+// One component for the three steps decide, why and idea.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Scene, Txt, WhyChooser, sfx, useCounting, useKitty } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
-import { BookSvg, ComputerSvg, DictSvg, GuessSvg, LOOK, ShedSvg, Strip, halving } from "./parts.tsx";
+import { BookSvg, ComputerSvg, DictSvg, GuessSvg, LOOK, ShedSvg, Strip, halving, size } from "./parts.tsx";
 import { T } from "./text.ts";
 
-type Phase = "claim" | "replay" | "why" | "idea";
+/** The three steps this screen serves: the decision, the why, the idea. */
+export type ThinkStage = "decide" | "why" | "idea";
+const REPLAY_STEP = 900;
 
 const S16 = halving(16, 11);
 const S32 = halving(32, 23);
@@ -31,53 +34,66 @@ const USES: readonly { id: string; pic: ReactNode; text: Bi }[] = [
   { id: "pc", pic: <ComputerSvg />, text: T.useComputer },
 ];
 
-/** `children` (another example, practice) show once the idea is told. */
-export function Think({ children }: { children: ReactNode }) {
+/**
+ * Stays mounted from the decision to the idea; the story moves `stage` on. Mounted fresh on a later stage
+ * (the step bar), it shows what the earlier stages produced. `actions` show once the idea is told.
+ */
+export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStage; onDecided: () => void; onRight: () => void; actions: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
-  const [phase, setPhase] = useState<Phase>("claim");
+  const [sub, setSub] = useState<"claim" | "replay">("claim");
+  // Entered on the why or the idea: the 32 row is already halved all the way.
+  const [fresh, setFresh] = useState(stage !== "decide");
+
+  const sayIdea = () =>
+    k.say(T.idea, {
+      mood: "proud",
+      then: () => k.say(T.useful, { then: () => k.say(T.million, { then: () => k.say(T.moreOrPractice, { mood: "happy" }) }) }),
+    });
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.claim, { mood: "proud", then: () => k.say(T.claimAsk, { mood: "thinking" }) });
+    if (stage === "decide") k.say(T.claim, { mood: "proud", then: () => k.say(T.claimAsk, { mood: "thinking" }) });
+    if (stage === "idea") sayIdea();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The 32 row halves step by step with a ding, and KI-tty says each number: 32, 16, 8, 4, 2, 1.
   const replay = (then?: () => void) => {
+    setFresh(false);
     count.clear();
-    count.run("r32", S32.length, { step: 900, then });
+    count.run("r32", S32.length, { step: REPLAY_STEP, then });
+    S32.forEach((sp, i) => {
+      const v = String(size(sp));
+      k.later((i + 1) * REPLAY_STEP, () => k.say({ de: v, tr: v }, { queue: true }));
+    });
   };
 
   const decide = (agrees: boolean) => {
-    if (phase !== "claim") return;
-    sfx.pop();
-    setPhase("replay");
-    k.say(agrees ? T.gentleYes : T.fixedMe, { mood: agrees ? "thinking" : "happy" });
-    k.later(1600, () => replay(() => k.say(T.replayDone, { mood: "curious", then: () => setPhase("why") })));
+    if (stage !== "decide" || sub !== "claim") return;
+    if (agrees) sfx.lookAgain();
+    setSub("replay");
+    k.say(agrees ? T.gentleYes : T.fixedMe, {
+      mood: agrees ? "thinking" : "happy",
+      then: () => replay(() => k.say(T.replayDone, { mood: "curious", queue: true, then: onDecided })),
+    });
   };
 
   const why = (id: string) => {
     if (id === "a") {
       count.clear();
       k.react("cheer");
-      setPhase("idea");
-      k.say(T.whyRight, {
-        mood: "happy",
-        then: () =>
-          k.say(T.idea, {
-            mood: "proud",
-            then: () => k.say(T.useful, { then: () => k.say(T.million, { then: () => k.say(T.moreOrPractice, { mood: "happy" }) }) }),
-          }),
-      });
+      onRight();
+      k.say(T.whyRight, { mood: "happy", then: sayIdea });
       return;
     }
+    sfx.lookAgain();
     k.setMood("confused");
-    k.say(id === "b" ? T.gentleB : T.gentleC);
-    k.later(1400, () => replay());
-    k.later(7500, () => k.setMood("curious"));
+    k.say(id === "b" ? T.gentleB : T.gentleC, { then: () => replay(() => k.setMood("curious")) });
   };
 
-  const r32 = phase === "claim" ? 1 : Math.max(1, count.shown("r32"));
-  const replayed = phase !== "claim" && count.shown("r32") >= S32.length;
+  const r32 = stage === "decide" && sub === "claim" ? 1 : fresh ? S32.length : Math.max(1, count.shown("r32"));
+  const replayed = stage !== "decide" || count.shown("r32") >= S32.length;
+  const phase = stage === "idea" ? "idea" : stage === "why" ? "why" : sub;
 
   return (
     <>
@@ -94,7 +110,7 @@ export function Think({ children }: { children: ReactNode }) {
               <span className="hv-label">
                 <ShedSvg w={30} /> <Txt line={T.n32} />
               </span>
-              <Strip total={32} steps={S32} shown={r32} caption={replayed || phase === "why" ? T.times(S32.length - 1) : undefined} />
+              <Strip total={32} steps={S32} shown={r32} caption={replayed ? T.times(S32.length - 1) : undefined} />
             </div>
             {phase === "claim" && (
               <motion.div className="hv-claim" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -156,7 +172,7 @@ export function Think({ children }: { children: ReactNode }) {
             onPick={why}
           />
         )}
-        {phase === "idea" && children}
+        {phase === "idea" && actions}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, MathCard, SameOrDifferent, Scene, Txt, sfx, shuffle, useCounting, useKitty } from "../../kit/index.ts";
-import { ChairGrid, LOOK, TurnIcon, fitCell, seatsOriginal, seatsTurned } from "./parts.tsx";
+import { ChairGrid, LOOK, TurnIcon, countRows, fitCell, seatsOriginal, seatsTurned } from "./parts.tsx";
 import { T } from "./text.ts";
 
 type Phase = "predict" | "turn" | "decide" | "done";
@@ -22,14 +22,17 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(r, c), { mood: "curious" });
+    k.say(T.pScene(r, c), { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking" }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const predict = (id: string) => {
     sfx.pop();
     setPhase("turn");
     if (id === "turned") k.say(T.pPredictRight, { mood: "happy" });
-    else k.say(T.pPredictSame, { mood: "thinking" });
+    else {
+      sfx.lookAgain();
+      k.say(T.pPredictSame, { mood: "thinking" });
+    }
   };
 
   const turn = () => {
@@ -53,16 +56,18 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
     if (choice === "same") {
       setPhase("done");
       k.react("cheer");
-      k.say(T.pRight(r, c), { mood: "happy" });
+      sfx.done();
+      k.say(T.pRight(r, c), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
+      sfx.lookAgain();
       k.setMood("thinking");
-      k.say(T.pGentle);
-      k.later(1500, () =>
-        count.run("pb", r, {
-          step: 800,
-          then: () => count.run("pa", c, { step: 800, then: () => k.say(T.counted(r * c), { mood: "curious" }) }),
-        }),
-      );
+      // Row by row: the totals light up and KI-tty says each one (before: rows of c, turned: rows of r).
+      k.say(T.pGentle, {
+        then: () =>
+          countRows(k, count, "pb", r, c, 900, () =>
+            countRows(k, count, "pa", c, r, 900, () => k.say(T.counted(r * c), { mood: "curious", queue: true })),
+          ),
+      });
     }
   };
 

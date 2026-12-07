@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
@@ -12,21 +12,66 @@ import {
   Txt,
   WhyChooser,
   sfx,
-  useCounting,
   useKitty,
   usePractice,
+  useSteps,
 } from "../../kit/index.ts";
-import type { Bi, PracticeSpec } from "../../kit/index.ts";
-import { Choices, CutBed, LOOK, Legend, SeedlingSvg, askFor, askTotalFor, colSpanOf, fitPitch, goodCut, makePatches, pRows, pValue } from "./parts.tsx";
+import type { Bi, PracticeSpec, StepDef } from "../../kit/index.ts";
+import {
+  Choices,
+  CutBed,
+  LOOK,
+  Legend,
+  NavBtn,
+  SeedlingSvg,
+  Side,
+  askFor,
+  askTotalFor,
+  colSpanOf,
+  fitPitch,
+  goodCut,
+  makePatches,
+  num,
+  pRows,
+  pValue,
+  partialSums,
+  runSums,
+  upTo,
+  useTalkCount,
+} from "./parts.tsx";
 import type { Ask, Axis } from "./parts.tsx";
+import { EXAMPLES, GardenExample } from "./Example.tsx";
 import { GardenRound } from "./Round.tsx";
 import { T } from "./text.ts";
 
-type Step = "intro" | "count" | "dizzy" | "cut1" | "p1" | "cut2" | "p2" | "p3" | "total" | "claim" | "fixed" | "why" | "done";
+/** The steps of the step bar: the title, the parts of the scene, the decision, the why, the idea, the extra examples, practice. */
+type Step = "intro" | "count" | "cut1" | "cut2" | "total" | "decide" | "why" | "idea" | "example" | "practice";
+/** Where she is inside a step. */
+type Phase = "intro" | "count" | "dizzy" | "cut1" | "p1" | "cut2" | "p2" | "p3" | "total" | "claim" | "fixed" | "why" | "idea";
 
 const R = 13;
 const C = 14;
 const PITCH = fitPitch(R, C);
+const CUT = 10;
+const WHOLE = R * C;
+/** After the first string: 10 x 14 (known) and the thin strip. */
+const HALF_BIG = makePatches(R, C, CUT, null, false)[0]?.key ?? "";
+/** After both strings: 10 x 14, 3 x 10 and 3 x 4. */
+const FULL_KEYS = makePatches(R, C, CUT, CUT, false).map((p) => p.key);
+const FULL_VALUES = makePatches(R, C, CUT, CUT, false).map(pValue);
+
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "count", line: T.scene },
+  { id: "cut1", line: T.stringIdea },
+  { id: "cut2", line: T.stripHard },
+  { id: "total", line: T.askTotal(FULL_VALUES) },
+  { id: "decide", mood: "proud" }, // onEnter says the claim and the question
+  { id: "why" }, // WhyChooser asks "Warum?"
+  { id: "idea", mood: "proud" }, // onEnter says the idea and the use
+  { id: "example" }, // the example says its own opening line
+  { id: "practice" }, // the round says its own opening line
+];
 
 // No side is a whole ten, so there is always a tens piece to cut off. Steep reaches 29 x 29.
 export const PRACTICE: PracticeSpec<"a" | "b"> = {
@@ -37,9 +82,9 @@ export const PRACTICE: PracticeSpec<"a" | "b"> = {
 
 export function GardenStory() {
   const k = useKitty();
-  const count = useCounting();
+  const count = useTalkCount();
   const practice = usePractice(PRACTICE);
-  const [step, setStep] = useState<Step>("intro");
+  const [phase, setPhase] = useState<Phase>("intro");
   const [tapped, setTapped] = useState(0);
   const [joined, setJoined] = useState(false);
   const [rowCut, setRowCut] = useState<number | null>(null);
@@ -49,57 +94,116 @@ export function GardenStory() {
   const [total, setTotal] = useState<number | null>(null);
   const [whole, setWhole] = useState<number | null>(null);
   const [glowKey, setGlowKey] = useState<string | null>(null);
+  const [exIdx, setExIdx] = useState(0);
+  const [exRound, setExRound] = useState(0);
+  const [exFrom, setExFrom] = useState<"idea" | "practice">("idea");
+  const [prFrom, setPrFrom] = useState<"idea" | "example">("idea");
+  // The step on screen before a step change: onEnter runs before the new step renders.
+  const shown = useRef<Step>("intro");
 
-  useEffect(() => {
-    k.say(T.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const setBed = (rc: number | null, cc: number | null, keys: readonly string[]) => {
+    setRowCut(rc);
+    setColCut(cc);
+    setKnownList(keys);
+  };
+
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      const prev = shown.current;
+      count.clear();
+      setTapped(0);
+      setJoined(false);
+      setGlowKey(null);
+      setAsk(null);
+      setTotal(null);
+      setWhole(null);
+      if (id === "intro" || id === "count" || id === "cut1") {
+        setBed(null, null, []);
+        setPhase(id);
+        return;
+      }
+      if (id === "cut2") {
+        setBed(CUT, null, [HALF_BIG]);
+        setPhase("cut2");
+        return;
+      }
+      setBed(CUT, CUT, FULL_KEYS);
+      if (id === "total") {
+        setAsk(askTotalFor(FULL_VALUES));
+        setPhase("total");
+        return;
+      }
+      setTotal(WHOLE);
+      if (id === "decide") {
+        setPhase("claim");
+        k.say(T.claim, { mood: "proud", then: () => k.say(T.question, { mood: "thinking" }) });
+      } else if (id === "why") {
+        setPhase("why");
+      } else {
+        setPhase("idea");
+        setWhole(WHOLE);
+      }
+      if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) });
+      if (id === "example") {
+        setExFrom(prev === "practice" ? "practice" : "idea");
+        setExRound((r) => r + 1);
+      }
+      if (id === "practice") {
+        setPrFrom(prev === "example" ? "example" : "idea");
+        practice.next();
+      }
+    },
+  });
+  shown.current = s.step;
 
   const known = new Set(knownList);
   const patches = makePatches(R, C, rowCut, colCut, false);
   const values = patches.map(pValue);
 
-  const start = () => {
-    sfx.meow();
-    setStep("count");
-    k.say(T.scene, { mood: "curious" });
+  /** The story's own flow moves to the next step. */
+  const flowTo = (id: Step, p: Phase) => {
+    sfx.page();
+    setPhase(p);
+    s.to(id);
   };
 
   const dizzy = () => {
     count.clear();
     setTapped(0);
-    setStep("dizzy");
+    setPhase("dizzy");
     k.react("tumble", { item: <SeedlingSvg size={44} /> });
     k.say(T.dizzy, {
       mood: "confused",
       then: () => {
-        setStep("cut1");
+        flowTo("cut1", "cut1");
         k.say(T.stringIdea, { mood: "curious" });
       },
     });
   };
 
-  // She counts three by hand; then KI-tty joins, counts fast and gets dizzy.
+  // She counts three by hand, each number said aloud; then KI-tty joins, counts fast and gets dizzy.
   const tap = () => {
-    if (step !== "count" || joined) return;
+    if (phase !== "count" || joined) return;
     const n = tapped + 1;
     setTapped(n);
     sfx.ding(n);
+    k.say(num(n), { mood: "happy" });
     if (n < 3) return;
     setJoined(true);
-    k.say(T.countJoin, { mood: "happy" });
-    count.run("slow", 26, { step: 230, then: dizzy });
+    k.say(T.countJoin, { mood: "happy", queue: true });
+    count.run("slow", upTo(12).map((i) => i + 3), 420, { delay: 1400, then: dizzy });
   };
 
   const refuse = (line: Bi, key: string, n: number) => {
-    sfx.boing();
+    sfx.lookAgain();
     count.clear();
     k.setMood("thinking");
     k.say(line);
-    k.later(1400, () => count.run(key, n, { step: 300 }));
+    count.run(key, upTo(n), 650, { delay: 1400 });
   };
 
   const cut = (axis: Axis, gap: number) => {
-    if (step === "cut1" && axis === "row") {
+    if (phase === "cut1" && axis === "row") {
       if (!goodCut(R, gap)) return refuse(T.cutHint(gap, R - gap, C), "rails", 10);
       sfx.snip();
       count.clear();
@@ -109,11 +213,11 @@ export function GardenStory() {
       if (!big) return;
       const a = askFor(big);
       setAsk(a);
-      setStep("p1");
+      setPhase("p1");
       k.say(T.cut1Done, { mood: "happy", then: () => k.say(T.askProduct(a.p, a.q), { mood: "curious" }) });
       return;
     }
-    if (step === "cut2" && axis === "col" && rowCut !== null) {
+    if (phase === "cut2" && axis === "col" && rowCut !== null) {
       const [s0, s1] = colSpanOf(R, rowCut, false);
       if (!goodCut(C, gap)) return refuse(T.cutHintCol(s1 - s0, gap, C - gap), "railc", 10);
       sfx.snip();
@@ -124,25 +228,26 @@ export function GardenStory() {
       if (!first) return;
       const a = askFor(first);
       setAsk(a);
-      setStep("p2");
+      setPhase("p2");
       k.say(T.cut2Done, { mood: "happy", then: () => k.say(T.askProduct(a.p, a.q), { mood: "curious" }) });
     }
   };
 
   const pickTotal = (n: number) => {
-    const s = values.reduce((x, y) => x + y, 0);
+    const sum = values.reduce((x, y) => x + y, 0);
     count.clear();
-    if (n !== s) {
+    if (n !== sum) {
+      sfx.lookAgain();
       k.setMood("thinking");
       k.say(T.gentleTotal);
-      k.later(1500, () => count.run("sum", patches.length, { step: 1100 }));
+      count.run("sum", partialSums(values), 1500, { delay: 1500 });
       return;
     }
-    sfx.pop();
-    setTotal(s);
+    sfx.group();
+    setTotal(sum);
     setAsk(null);
-    setStep("claim");
-    k.say(T.rightTotal(s), {
+    flowTo("decide", "claim");
+    k.say(T.rightTotal(sum), {
       mood: "happy",
       then: () => k.say(T.claim, { mood: "proud", then: () => k.say(T.question, { mood: "thinking" }) }),
     });
@@ -155,20 +260,21 @@ export function GardenStory() {
     const v = a.p * a.q;
     count.clear();
     if (n !== v) {
+      sfx.lookAgain();
       k.setMood("thinking");
       setGlowKey(a.key);
       k.say(T.gentleProduct(a.p, a.q));
-      k.later(1600, () => count.run("g", a.p, { step: 550 }));
+      count.run("g", runSums(a.q, a.p), 850, { delay: 1600 });
       return;
     }
-    sfx.pop();
+    sfx.group();
     setGlowKey(null);
     const nextKnown = new Set(known).add(a.key);
     setKnownList([...nextKnown]);
     const right = T.rightProduct(a.p, a.q, v);
-    if (step === "p1") {
+    if (phase === "p1") {
       setAsk(null);
-      setStep("cut2");
+      flowTo("cut2", "cut2");
       k.react("hop");
       k.say(right, { mood: "happy", then: () => k.say(T.stripHard, { mood: "curious" }) });
       return;
@@ -177,12 +283,12 @@ export function GardenStory() {
     if (next) {
       const b = askFor(next);
       setAsk(b);
-      setStep("p3");
+      setPhase("p3");
       k.say(right, { mood: "happy", then: () => k.say(T.askProduct(b.p, b.q), { mood: "curious" }) });
       return;
     }
     setAsk(askTotalFor(values));
-    setStep("total");
+    flowTo("total", "total");
     k.say(right, {
       mood: "happy",
       then: () => k.say(T.stripSum, { then: () => k.say(T.askTotal(values), { mood: "curious" }) }),
@@ -192,65 +298,114 @@ export function GardenStory() {
   const decide = (choice: "same" | "different") => {
     count.clear();
     if (choice === "same") {
-      sfx.pop();
-      setStep("fixed");
-      k.say(T.fixedMe, { mood: "happy", then: () => setStep("why") });
+      sfx.group();
+      setPhase("fixed");
+      k.say(T.fixedMe, { mood: "happy", then: () => flowTo("why", "why") });
       return;
     }
-    const top = rowCut ?? 10;
-    const left = colCut ?? 10;
+    const top = rowCut ?? CUT;
+    const left = colCut ?? CUT;
+    sfx.lookAgain();
     k.setMood("thinking");
     k.say(T.gentleDiff(top, R - top, left, C - left));
-    k.later(1800, () =>
-      count.run("rails", R, {
-        step: 380,
-        then: () => count.run("railc", C, { step: 320, then: () => k.say(T.counted(R, C), { mood: "curious" }) }),
-      }),
-    );
+    count.run("rails", upTo(R), 600, {
+      delay: 1800,
+      then: () =>
+        count.run("railc", upTo(C), 600, { then: () => k.say(T.counted(R, C), { mood: "curious", queue: true }) }),
+    });
   };
 
   const why = (id: string) => {
     count.clear();
     setGlowKey(null);
     if (id === "a") {
+      sfx.done();
       k.react("cheer");
-      setWhole(R * C);
-      setStep("done");
+      setWhole(WHOLE);
+      flowTo("idea", "idea");
       k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) }) });
       return;
     }
+    sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble", { item: <SeedlingSvg size={40} /> });
     if (id === "b") {
       k.say(T.gentleB);
-      k.later(1600, () => count.run("rails", R, { step: 380 }));
+      count.run("rails", upTo(R), 600, { delay: 1600 });
     } else {
       const small = patches[patches.length - 1];
       k.say(T.gentleC);
       if (small) {
         setGlowKey(small.key);
-        k.later(1600, () => count.run("g", pRows(small), { step: 900 }));
+        count.run("g", runSums(small.c1 - small.c0, pRows(small)), 900, { delay: 1600 });
       }
     }
     k.later(6000, () => k.setMood("curious"));
   };
 
-  if (practice.nums) {
+  const nextExample = () => {
+    sfx.page();
+    setExIdx((i) => i + 1);
+    setExRound((r) => r + 1);
+  };
+
+  const style = (
+    <style href="ki-tty-garden" precedence="default">
+      {LOOK}
+    </style>
+  );
+
+  if (s.step === "example") {
+    const ex = EXAMPLES[exIdx % EXAMPLES.length] ?? EXAMPLES[0];
+    if (!ex) return null;
     return (
-      <GardenRound key={practice.round} a={practice.nums.a} b={practice.nums.b} steep={practice.band === "steep"}>
+      <GardenExample
+        key={exRound}
+        ex={ex}
+        nav={
+          <>
+            <NavBtn dir="back" line={exFrom === "practice" ? T.backPractice : T.backIdea} onClick={() => s.go(exFrom)} />
+            <NavBtn dir="on" line={T.moreBtn} onClick={nextExample} />
+          </>
+        }
+      >
+        <BigButton tone="sun" quiet onClick={nextExample}>
+          <Txt line={T.moreBtn} />
+        </BigButton>
+        <BigButton tone="go" quiet onClick={() => s.go("practice")}>
+          <Txt line={T.practiceBtn} /> ▶
+        </BigButton>
+      </GardenExample>
+    );
+  }
+
+  if (s.step === "practice" && practice.nums) {
+    return (
+      <GardenRound
+        key={practice.round}
+        a={practice.nums.a}
+        b={practice.nums.b}
+        steep={practice.band === "steep"}
+        nav={
+          <>
+            <NavBtn dir="back" line={prFrom === "example" ? T.backExample : T.backIdea} onClick={() => s.go(prFrom)} />
+            <NavBtn dir="on" line={T.moreBtn} onClick={() => s.go("example")} />
+          </>
+        }
+      >
         <PracticeBar practice={practice} />
       </GardenRound>
     );
   }
 
-  const lit = step === "count" ? tapped + count.shown("slow") : 0;
+  const lit = phase === "count" || phase === "dizzy" ? tapped + count.shown("slow") : 0;
   const glow = glowKey ? { key: glowKey, rows: count.shown("g") } : null;
-  const active: Axis | null = step === "cut1" ? "row" : step === "cut2" ? "col" : null;
+  const active: Axis | null = phase === "cut1" ? "row" : phase === "cut2" ? "col" : null;
 
   return (
     <>
       <Scene>
-        {step === "intro" ? (
+        {phase === "intro" ? (
           <TitleCard title={T.title}>
             <Person who="dede" size={80} />
             <SeedlingSvg size={56} />
@@ -274,39 +429,52 @@ export function GardenStory() {
               railRows={count.shown("rails")}
               railCols={count.shown("railc")}
               onCut={cut}
-              onBedClick={step === "count" ? tap : undefined}
+              onBedClick={phase === "count" ? tap : undefined}
             />
-            <Legend
-              rows={R}
-              cols={C}
-              patches={patches}
-              known={known}
-              asking={ask?.key ?? null}
-              glow={glow}
-              sumShown={count.shown("sum")}
-              total={total}
-              whole={whole}
-              counter={step === "count" || step === "dizzy" ? lit : undefined}
-            />
+            <Side>
+              <Legend
+                rows={R}
+                cols={C}
+                patches={patches}
+                known={known}
+                asking={ask?.key ?? null}
+                glow={glow}
+                sumShown={count.shown("sum")}
+                total={total}
+                whole={whole}
+                counter={phase === "count" || phase === "dizzy" ? lit : undefined}
+              />
+            </Side>
           </div>
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {step === "count" && (
+        {phase === "intro" && (
+          <BigButton
+            quiet
+            onClick={() => {
+              sfx.meow();
+              s.go("count");
+            }}
+          >
+            {k.t(KIT.start)} ▶
+          </BigButton>
+        )}
+        {phase === "count" && (
           <>
             <Hint line={T.doCount} />
-            <BigButton tone="sun" onClick={tap} disabled={joined}>
+            <BigButton tone="sun" quiet onClick={tap} disabled={joined}>
               <Txt line={T.countBtn} />
             </BigButton>
           </>
         )}
-        {step === "cut1" && <Hint line={T.doCutRow} />}
-        {step === "cut2" && <Hint line={T.doCutCol} />}
+        {phase === "cut1" && <Hint line={T.doCutRow} />}
+        {phase === "cut2" && <Hint line={T.doCutCol} />}
         {ask && <Choices ask={ask} values={values} onPick={pick} />}
-        {step === "claim" && <SameOrDifferent onPick={decide} />}
-        {step === "why" && (
+        {phase === "claim" && <SameOrDifferent onPick={decide} />}
+        {phase === "why" && (
           <WhyChooser
+            key={s.visit}
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },
@@ -315,11 +483,18 @@ export function GardenStory() {
             onPick={why}
           />
         )}
-        {step === "done" && <PracticeBar practice={practice} />}
+        {phase === "idea" && (
+          <>
+            <BigButton tone="sun" quiet onClick={() => s.go("example")}>
+              <Txt line={T.moreBtn} />
+            </BigButton>
+            <BigButton tone="go" quiet onClick={() => s.go("practice")}>
+              <Txt line={T.practiceBtn} /> ▶
+            </BigButton>
+          </>
+        )}
       </Actions>
-      <style href="ki-tty-garden" precedence="default">
-        {LOOK}
-      </style>
+      {style}
     </>
   );
 }

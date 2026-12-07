@@ -11,7 +11,9 @@ import "../../ui/frame.css";
 import "./play.css";
 import { HouseIcon, SpeakerIcon } from "./art.tsx";
 import { KittyPanel, KittyProvider, useSoundSwitch } from "./kitty.tsx";
+import { sfx } from "./sound.ts";
 import { hasVoice, onVoicesChanged, voicesLoaded } from "./speech.ts";
+import { StepNav } from "./steps.tsx";
 import { KIT } from "./text.ts";
 import type { Lang } from "./types.ts";
 
@@ -41,6 +43,7 @@ export function Stage({ onHome, children }: { onHome?: () => void; children: Rea
             <HouseIcon /> <span>{KIT.home[lang]}</span>
           </button>
         )}
+        {onHome && <StepNav />}
         {missing && <p className="pl-voice-note">{KIT.voiceMissing[lang]}</p>}
         <div className="frame-controls">
           <LangPill />
@@ -68,7 +71,12 @@ function LangPill() {
         {LANGS.map((code) => {
           const chosen = code === lang;
           return (
-            <button key={code} type="button" aria-pressed={chosen} lang={HTML_LANG[code]} aria-label={NAMES[code]} onClick={() => chosen || setLang(code)}>
+            <button key={code} type="button" aria-pressed={chosen} lang={HTML_LANG[code]} aria-label={NAMES[code]} onClick={() => {
+                if (chosen) return;
+                sfx.tap();
+                setLang(code);
+              }}
+            >
               {calm ? (
                 <motion.span className="lang-pill-highlight" initial={false} animate={{ opacity: chosen ? 1 : 0 }} transition={FADE} />
               ) : (
@@ -117,7 +125,11 @@ function PlaySettings() {
 
   return (
     <div ref={box} className="settings">
-      <button ref={gear} type="button" className="gear" aria-expanded={open} aria-controls={open ? panel : undefined} aria-label={KIT.settings[lang]} onClick={() => setOpen(!open)}>
+      <button ref={gear} type="button" className="gear" aria-expanded={open} aria-controls={open ? panel : undefined} aria-label={KIT.settings[lang]} onClick={() => {
+          sfx.tap();
+          setOpen(!open);
+        }}
+      >
         <motion.span className="gear-picture" initial={false} animate={{ rotate: open && !calm ? 60 : 0 }} transition={calm ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }}>
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
             <path
@@ -144,7 +156,12 @@ function PlaySettings() {
 function Switch({ on, locked, onToggle, icon, label }: { on: boolean; locked: boolean; onToggle: () => void; icon: ReactNode; label: string }) {
   const { calm } = useCalmMode();
   return (
-    <button type="button" role="switch" className="calm-switch" aria-checked={on} aria-disabled={locked || undefined} onClick={() => locked || onToggle()}>
+    <button type="button" role="switch" className="calm-switch" aria-checked={on} aria-disabled={locked || undefined} onClick={() => {
+        if (locked) return;
+        sfx.tap();
+        onToggle();
+      }}
+    >
       {icon}
       <span className="calm-switch-label">{label}</span>
       <span className="calm-switch-track" aria-hidden="true">

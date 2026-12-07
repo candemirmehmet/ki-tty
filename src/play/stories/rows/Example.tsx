@@ -122,8 +122,11 @@ function ThingGrid({ rows, cols, cell, pic, tint, shown = 0 }: { rows: number; c
 
 type Phase = "build" | "turn" | "decide" | "done";
 
-/** One worked example. `children` are the ways on (next example, practice), shown when it is done. */
-export function RowsExample({ ex, children }: { ex: Example; children: ReactNode }) {
+/**
+ * One worked example. `back` is the way back to where she came from, always shown; `children` are the
+ * ways on (next example, practice), shown when it is done.
+ */
+export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNode; children: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
   const { rows: R, cols: C, text: X } = ex;
@@ -140,19 +143,22 @@ export function RowsExample({ ex, children }: { ex: Example; children: ReactNode
     k.say(X.intro, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const place = (piece: string, spot: string) => {
-    if (phase !== "build" || !slots.includes(spot) || placed[spot] || Object.values(placed).includes(piece)) return;
-    sfx.pop();
+  const place = (piece: string, spot: string): boolean => {
+    if (phase !== "build" || !slots.includes(spot) || placed[spot] || Object.values(placed).includes(piece)) {
+      k.say(T.taken, { mood: "thinking" });
+      return false;
+    }
     const next = { ...placed, [spot]: piece };
     setPlaced(next);
     if (Object.keys(next).length === C) {
-      sfx.clack();
+      sfx.group();
       k.react("dance");
       k.later(700, () => {
         setPhase("turn");
         k.say(X.built, { mood: "curious" });
       });
     }
+    return true;
   };
 
   const turn = () => {
@@ -161,7 +167,7 @@ export function RowsExample({ ex, children }: { ex: Example; children: ReactNode
     const after = () => {
       setTurning(false);
       setPhase("decide");
-      k.say(X.turned, { mood: "thinking" });
+      k.say(X.turned, { mood: "thinking", then: () => k.say(T.countHint, { mood: "thinking" }) });
     };
     if (k.calm) after();
     else {
@@ -178,14 +184,19 @@ export function RowsExample({ ex, children }: { ex: Example; children: ReactNode
     count.clear();
     if (choice === "same") {
       k.react("cheer");
+      sfx.done();
       setPhase("done");
       k.say(X.same, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
     } else {
+      sfx.lookAgain();
       k.setMood("thinking");
-      k.say(T.gentleDiff);
-      k.later(1800, () =>
-        count.run("before", n, { then: () => count.run("after", n, { then: () => k.say(X.counted, { mood: "curious" }) }) }),
-      );
+      k.say(T.gentleDiff, {
+        then: () =>
+          count.run("before", n, {
+            speak: true,
+            then: () => count.run("after", n, { speak: true, then: () => k.say(X.counted, { mood: "curious", queue: true }) }),
+          }),
+      });
     }
   };
 
@@ -291,20 +302,23 @@ export function RowsExample({ ex, children }: { ex: Example; children: ReactNode
         )}
       </Scene>
       <Actions>
+        {back}
         {phase === "build" && <Hint line={T.exDoPlace} />}
         {phase === "turn" && (
-          <BigButton tone="sun" onClick={turn} disabled={turning}>
-            <span className="rw-turnlabel">
-              <TurnIcon /> <Txt line={X.turnBtn} />
-            </span>
-          </BigButton>
+          <>
+            <BigButton tone="sun" onClick={turn} disabled={turning}>
+              <span className="rw-turnlabel">
+                <TurnIcon /> <Txt line={X.turnBtn} />
+              </span>
+            </BigButton>
+            <Hint line={T.doTurn} />
+          </>
         )}
         {phase === "decide" && (
           <>
             <SameOrDifferent onPick={decide} />
-            <p className="rw-small">
-              <Txt line={T.countHint} />
-            </p>
+            {/* spoken after the turned line; a click says it again */}
+            <Hint line={T.countHint} silent />
           </>
         )}
         {phase === "done" && children}

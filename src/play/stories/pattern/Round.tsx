@@ -93,31 +93,35 @@ export function PatternRound({ s, d, steep, round }: { s: number; d: number; ste
       k.react("cheer");
       k.say(T.pRight(size(4), d), { mood: "happy" });
     } else {
+      sfx.lookAgain();
       k.setMood("confused");
       k.say(guess === "double" ? T.pGentleDouble(2 * size(3), d) : T.pGentlePlusOne(d));
       count.run("new4", d, { speak: true });
     }
   };
 
-  const place = (_piece: string, spot: string) => {
+  const place = (_piece: string, spot: string): boolean | void => {
     const n = phase === "b3" ? 3 : phase === "b4" ? 4 : 0;
     if (!n || spot !== "fig") return;
     const have = built[n] ?? 0;
     if (have >= size(n)) return;
-    sfx.pop();
     setBuilt((b) => ({ ...b, [n]: have + 1 }));
-    if (have + 1 < size(n)) return;
+    if (have + 1 < size(n)) return true;
+    sfx.group();
     k.react("hop");
     k.later(600, () => {
       if (n === 4) judge();
       else if (steep) {
+        sfx.page();
         setPhase("ten");
         k.say(T.pTen(size(1), size(2), size(3)), { mood: "thinking" });
       } else {
+        sfx.page();
         setPhase("predict");
         k.say(T.pPredict(size(1), size(2), size(3)), { mood: "thinking" });
       }
     });
+    return true;
   };
 
   const pick = (id: Kind) => {
@@ -133,15 +137,17 @@ export function PatternRound({ s, d, steep, round }: { s: number; d: number; ste
       setPhase("done");
       k.react("cheer");
       k.say(T.pTenRight(s, d, s + 9 * d), { mood: "proud" });
-      count.run("jumps", 9, { step: 300 });
+      count.run("jumps", 9, { speak: true, step: 400 });
     } else if (id === "off") {
+      sfx.lookAgain();
       k.setMood("confused");
       k.say(T.pTenOff);
       count.run("jumps", 9, { speak: true });
     } else {
+      sfx.lookAgain();
       k.setMood("confused");
       k.say(T.pTenNoStart(s));
-      count.run("base", s, { step: 400, then: () => count.run("jumps", 9, { step: 350 }) });
+      count.run("base", s, { speak: true, step: 400, then: () => count.run("jumps", 9, { speak: true, step: 400 }) });
     }
   };
 

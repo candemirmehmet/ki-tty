@@ -20,6 +20,9 @@ interface PickCtx {
   place(piece: string, spot: string): void;
 }
 
+/** Return true when the piece may stay (the kit plays `place`), false to refuse (it plays `lookAgain`), nothing to play your own sound. */
+export type OnPlace = (piece: string, spot: string) => boolean | void;
+
 const Pick = createContext<PickCtx | undefined>(undefined);
 
 function usePick(): PickCtx {
@@ -29,7 +32,7 @@ function usePick(): PickCtx {
 }
 
 /** One drag area. `onPlace` is called with the ids of the piece and the spot; the story decides what happens. */
-export function PickPlace({ onPlace, children }: { onPlace: (piece: string, spot: string) => void; children: ReactNode }) {
+export function PickPlace({ onPlace, children }: { onPlace: OnPlace; children: ReactNode }) {
   const [held, hold] = useState<string | null>(null);
   const spots = useRef(new Map<string, SpotEntry>()).current;
   const onPlaceRef = useRef(onPlace);
@@ -51,7 +54,9 @@ export function PickPlace({ onPlace, children }: { onPlace: (piece: string, spot
       spots,
       place(piece, spot) {
         hold(null);
-        onPlaceRef.current(piece, spot);
+        const ok = onPlaceRef.current(piece, spot);
+        if (ok === true) sfx.place();
+        else if (ok === false) sfx.lookAgain();
       },
     }),
     [held, spots],
@@ -99,7 +104,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, c
       ctx.place(id, open[0][0]);
       return;
     }
-    sfx.pop();
+    if (!held) sfx.pickUp();
     ctx.hold(held ? null : id);
   };
 
@@ -122,6 +127,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, c
       transition={moving ? { repeat: Infinity, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
       onDragStart={() => {
         dragged.current = true;
+        sfx.pickUp();
         if (ctx.held !== null) ctx.hold(null);
       }}
       onDragEnd={(_e, info) => {

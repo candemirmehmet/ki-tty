@@ -137,10 +137,17 @@ export const LOOK = `
 .nb-pad { display: grid; grid-template-columns: repeat(5, 48px); gap: 6px; }
 .nb-frame .nb-pad button, .nb-pad button { min-width: 48px; min-height: 48px; padding: 0; font: inherit; font-size: 26px; font-weight: 700; background: #fff; border: 3px solid #e8d9bf; border-radius: 14px; cursor: pointer; }
 .nb-pad button:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
-.nb-menu { display: grid; justify-items: center; gap: 14px; }
+.nb-menu { display: grid; justify-items: center; gap: 10px; }
 .nb-menu h3 { margin: 0; font-size: 26px; }
-.nb-cards { display: grid; grid-template-columns: repeat(2, 230px); gap: 14px; }
-.nb-frame .nb-card, .nb-card { min-height: 84px; font: inherit; font-size: 32px; font-weight: 700; background: #fff8dd; border: 0; border-radius: 24px; box-shadow: 0 6px 0 #0001; cursor: pointer; }
+.nb-group { display: grid; justify-items: start; gap: 6px; }
+.nb-group h4 { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 22px; }
+.nb-scale { font-size: 16px; font-weight: 400; opacity: 0.75; }
+.nb-cards { display: grid; grid-template-columns: repeat(4, 176px); gap: 8px; }
+.nb-hintbox .pl-hint { max-width: 280px; padding: 8px 14px; font-size: 17px; border-radius: 18px; }
+.nb-idea { display: grid; gap: 12px; padding: 12px 16px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; }
+.nb-eq { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; }
+.nb-eq .nb-ten { border-color: transparent; }
+.nb-frame .nb-card, .nb-card { min-height: 56px; padding: 0 10px; font: inherit; font-size: 23px; font-weight: 700; background: #fff8dd; border: 0; border-radius: 24px; box-shadow: 0 6px 0 #0001; cursor: pointer; }
 .nb-card:hover { background: #fff1b8; }
 .nb-card:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .nb-ops { display: inline-flex; gap: 8px; }

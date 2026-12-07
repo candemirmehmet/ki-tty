@@ -1,5 +1,33 @@
 // Pictures and the chair grid for the rows story.
-import { CountBadge } from "../../kit/index.ts";
+import { CountBadge, KIT, sfx, useKitty } from "../../kit/index.ts";
+import type { Counting, Kitty } from "../../kit/index.ts";
+
+/** NEW: the way back inside an extra example or a practice round, to where she came from. */
+export function BackButton({ onClick }: { onClick: () => void }) {
+  const k = useKitty();
+  return (
+    <button
+      type="button"
+      className="rw-back"
+      onClick={() => {
+        sfx.tap();
+        onClick();
+      }}
+    >
+      <span aria-hidden="true">◀ </span>
+      {k.t(KIT.back)}
+    </button>
+  );
+}
+
+/** NEW: counting row by row; the row totals light up and KI-tty says each running total aloud. */
+export function countRows(k: Kitty, count: Counting, key: string, rows: number, per: number, step: number, then?: () => void): void {
+  count.run(key, rows, { step, then });
+  for (let i = 1; i <= rows; i++) {
+    const n = String(i * per);
+    k.later(i * step, () => k.say({ de: n, tr: n }, { queue: true }));
+  }
+}
 
 export const ROW_COLORS = ["#FF7A6B", "#2EC4B6", "#6C7BD9", "#F4B942", "#C77DDB", "#7BC86C", "#FF9F43", "#4FA3E0", "#E36FA6"] as const;
 export const rowColor = (i: number): string => ROW_COLORS[i % ROW_COLORS.length] ?? "#FF7A6B";
@@ -136,4 +164,6 @@ export const LOOK = `
 .rw-small { flex-basis: 100%; margin: 0; font-size: 17px; text-align: center; }
 .rw-turnlabel { display: inline-flex; align-items: center; gap: 10px; }
 .rw-pbox { display: grid; place-items: center; }
+.rw-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
+.rw-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 `;

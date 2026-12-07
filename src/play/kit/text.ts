@@ -8,6 +8,8 @@ export const KIT = {
   home: { de: "Nach Hause", tr: "Eve dön" }, // NEW
   start: { de: "Los geht's!", tr: "Hadi başlayalım!" }, // NEW
   next: { de: "Weiter", tr: "Devam" },
+  back: { de: "Zurück", tr: "Geri" }, // NEW
+  steps: { de: "Schritte", tr: "Adımlar" }, // NEW
   replay: { de: "Nochmal hören", tr: "Tekrar dinle" },
   same: { de: "gleich", tr: "aynı" },
   different: { de: "anders", tr: "farklı" },

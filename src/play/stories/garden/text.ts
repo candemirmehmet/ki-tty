@@ -3,6 +3,8 @@
 // (ADR-0015). KIT lines (start, same, different, again, steeper) come from the kit.
 import type { Bi } from "../../kit/index.ts";
 
+const SEEDLINGS: Bi = { de: "Setzlinge", tr: "fide" }; // NEW
+
 export const T = {
   title: { de: "Opas Gemüsebeet", tr: "Dedenin sebze tarhı" }, // NEW
   intro: {
@@ -15,7 +17,7 @@ export const T = {
   }, // NEW
   doCount: { de: "Klick auf das Beet und zähl mit.", tr: "Tarha tıkla ve birlikte sayalım." }, // NEW
   countBtn: { de: "Einen zählen", tr: "Bir tane say" }, // NEW
-  countJoin: { de: "Ich zähle mit! Vier, fünf, sechs ...", tr: "Ben de sayıyorum! Dört, beş, altı ..." }, // NEW
+  countJoin: { de: "Ich zähle mit, ganz schnell!", tr: "Ben de sayıyorum, hem de çok hızlı!" }, // NEW
   dizzy: {
     de: "Puh, mir dreht sich alles! Einzeln zählen dauert viel zu lange. Und jetzt weiss ich nicht mehr, wo ich war.",
     tr: "Of, başım döndü! Tek tek saymak çok uzun sürüyor. Şimdi de nerede kaldığımı unuttum.",
@@ -41,7 +43,7 @@ export const T = {
     tr: "Kırp! Şimdi iki parça var. Büyük parçada 10 sıra var, her sırada 14 fide. 10 kere 14, bu çabuk!",
   }, // NEW
   askProduct: (p: number, q: number): Bi => ({ de: `Wie viel ist ${p} mal ${q}?`, tr: `${p} kere ${q} kaç eder?` }), // NEW
-  gentleProduct: (p: number, q: number): Bi => {
+  gentleProduct: (p: number, q: number, thing: Bi = SEEDLINGS): Bi => {
     const tens = q % 10 === 0 ? q : p % 10 === 0 ? p : 0;
     const other = tens === q ? p : q;
     if (tens === 10)
@@ -55,8 +57,8 @@ export const T = {
         tr: `Hmm, ${tens} için bir yol var: Önce ${tens / 10} kere ${other} hesapla, sonra sonuna bir sıfır ekle. Kontrol için sıra sıra sayalım.`,
       };
     return {
-      de: `Hmm, zählen wir Reihe für Reihe. In jeder Reihe sind ${q} Setzlinge.`,
-      tr: `Hmm, sıra sıra sayalım. Her sırada ${q} fide var.`,
+      de: `Hmm, zählen wir Reihe für Reihe. In jeder Reihe sind ${q} ${thing.de}.`,
+      tr: `Hmm, sıra sıra sayalım. Her sırada ${q} ${thing.tr} var.`,
     };
   }, // NEW
   rightProduct: (p: number, q: number, v: number): Bi => ({ de: `Ja! ${p} mal ${q} gibt ${v}.`, tr: `Evet! ${p} kere ${q}, ${v} eder.` }), // NEW
@@ -182,4 +184,60 @@ export const T = {
     de: `Super! ${a} mal ${b} gibt ${total}. Aus lauter kleinen Stücken!`,
     tr: `Süper! ${a} kere ${b}, ${total} eder. Hepsi küçük parçalardan!`,
   }), // NEW
+
+  // Moving around (drafts)
+  moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
+  practiceBtn: { de: "Jetzt üben", tr: "Şimdi alıştırma yapalım" }, // NEW
+  backIdea: { de: "Zurück zur Idee", tr: "Fikre geri dön" }, // NEW
+  backExample: { de: "Zurück zum Beispiel", tr: "Örneğe geri dön" }, // NEW
+  backPractice: { de: "Zurück zum Üben", tr: "Alıştırmaya geri dön" }, // NEW
+
+  // Extra examples: the same cut in a different place
+  exCut: { de: "Schnipp! Zwei Stücke, und eins hat genau 10. Das ist leicht!", tr: "Kırp! İki parça oldu, biri tam 10. Bu kolay!" }, // NEW
+  exAskTotal: (parts: readonly number[], thing: Bi): Bi => ({
+    de: `Jetzt beide Stücke zusammen: ${parts.join(" plus ")}. Wie viele ${thing.de} sind es?`,
+    tr: `Şimdi iki parçayı topla: ${parts.join(" artı ")}. Kaç ${thing.tr} eder?`,
+  }), // NEW
+  exTiles: {
+    name: { de: "Plättli im Bad", tr: "Banyodaki fayanslar" }, // NEW
+    intro: {
+      de: "Noch ein Beispiel! Mama legt neue Plättli im Bad: 12 Reihen mit je 15 Plättli. Wie viele Plättli braucht sie?",
+      tr: "Bir örnek daha! Annen banyoya yeni fayans döşüyor: 12 sıra, her sırada 15 fayans. Kaç fayansa ihtiyacı var?",
+    }, // NEW
+    hint: {
+      de: "Zieh die Schnur links an den Plättli, oder klick zwischen zwei Reihen.",
+      tr: "İpi fayansların solunda sürükle ya da iki sıranın arasına tıkla.",
+    }, // NEW
+    cutHint: {
+      de: "Hmm, 10 Reihen sind leicht. Schneid so, dass ein Stück 10 Reihen hat. Zählen wir 10 Reihen.",
+      tr: "Hmm, 10 sıra kolay. Bir parça 10 sıra olacak şekilde kes. Hadi 10 sıra sayalım.",
+    }, // NEW
+    thing: { de: "Plättli", tr: "fayans" }, // NEW
+    label: { de: "Badboden mit 12 Reihen und je 15 Plättli", tr: "12 sıralı banyo zemini, her sırada 15 fayans" }, // NEW
+    done: {
+      de: "Super! 12 mal 15 gibt 180. Mama braucht 180 Plättli. Zwei leichte Stücke, und schon fertig!",
+      tr: "Süper! 12 kere 15, 180 eder. Annenin 180 fayansa ihtiyacı var. İki kolay parça, işte bitti!",
+    }, // NEW
+  },
+  exStickers: {
+    name: { de: "Stickerbogen", tr: "Çıkartma sayfası" }, // NEW
+    intro: {
+      de: "Noch ein Beispiel! Oma schenkt dir einen Stickerbogen: 16 Reihen mit je 11 Stickern. Wie viele Sticker sind es?",
+      tr: "Bir örnek daha! Babaannen sana bir çıkartma sayfası hediye ediyor: 16 sıra, her sırada 11 çıkartma. Hepsi kaç çıkartma?",
+    }, // NEW
+    hint: {
+      de: "Diesmal geht die Schnur von oben nach unten. Zieh sie unten am Bogen, oder klick zwischen zwei Sticker.",
+      tr: "Bu sefer ip yukarıdan aşağı gidiyor. Onu sayfanın altında sürükle ya da iki çıkartmanın arasına tıkla.",
+    }, // NEW
+    cutHint: {
+      de: "Hmm, 10 Sticker breit ist leicht. Schneid so, dass ein Stück 10 Sticker breit ist. Zählen wir 10 Sticker.",
+      tr: "Hmm, 10 çıkartma genişliği kolay. Bir parça 10 çıkartma genişliğinde olacak şekilde kes. Hadi 10 çıkartma sayalım.",
+    }, // NEW
+    thing: { de: "Sticker", tr: "çıkartma" }, // NEW
+    label: { de: "Stickerbogen mit 16 Reihen und je 11 Stickern", tr: "16 sıralı çıkartma sayfası, her sırada 11 çıkartma" }, // NEW
+    done: {
+      de: "Super! 16 mal 11 gibt 176. So viele Sticker! Zwei leichte Stücke, und schon fertig!",
+      tr: "Süper! 16 kere 11, 176 eder. Ne çok çıkartma! İki kolay parça, işte bitti!",
+    }, // NEW
+  },
 };

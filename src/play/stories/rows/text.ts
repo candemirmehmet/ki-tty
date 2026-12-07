@@ -97,6 +97,7 @@ export const T = {
     tr: `${what.tr}: ${r} sıra, her sırada ${c} sandalye. Saymak için tıkla.`,
   }), // NEW
   waiting: { de: "Sie warten auf ihre Plätze.", tr: "Yerlerini bekliyorlar." }, // NEW
+  taken: { de: "Da steht schon etwas. Nimm einen freien Platz.", tr: "Orada zaten bir şey var. Boş bir yer seç." }, // NEW
 
   // Practice
   rowsOf: (r: number, c: number): Bi => ({
@@ -121,6 +122,10 @@ export const T = {
     de: `Genau! ${r} mal ${c} gibt ${r * c}. ${c} mal ${r} gibt auch ${r * c}.`,
     tr: `Bildin! ${r} kere ${c}, ${r * c} eder. ${c} kere ${r} de ${r * c} eder.`,
   }), // NEW
+  pMore: {
+    de: "Willst du nochmal mit neuen Zahlen? Oder steiler?",
+    tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?",
+  }, // NEW
   pGentle: {
     de: "Hmm, zählen wir Reihe für Reihe. Schau, wo wir ankommen.",
     tr: "Hmm, sıra sıra sayalım. Bak, nereye varıyoruz.",
