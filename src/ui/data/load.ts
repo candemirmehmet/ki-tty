@@ -17,6 +17,7 @@ export const SCREEN_LINES = [
   "hint",
   "next",
   "lookAgain",
+  "pickFirst",
   "swap",
   "staysSame",
   "belowZero",

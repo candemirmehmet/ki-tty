@@ -1,7 +1,7 @@
 // The task screen (task 0028, D2): plays one task through the runner. Left KI-tty with her bubble,
 // right the task card, the step's widget and the action row. Everything KI-tty says comes from the
 // task's own lines and every button label from the ui module; the screen shows no count of anything.
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { fillPlaceholders } from "../engine/line/index.ts";
 import type { PlaceholderValues } from "../engine/line/index.ts";
@@ -63,11 +63,18 @@ const LOOK = `
 .kt-task-slot { margin-left: auto; min-width: 160px; min-height: 56px; }
 .kt-task-slot[data-does="check"]:not([aria-disabled="true"]) { background: #2EC4B6; }
 .kt-task-slot[data-does="continue"] { background: #FFD23F; }
+.kt-task-cue { margin: 0; min-height: 1.45em; font-size: 19px; line-height: 1.45; color: #2B1D12; }
 `;
 
 export function TaskScreen({ task, seed, values, ui, cat = "peach", onDone }: TaskScreenProps) {
   const { lang } = useLanguage();
-  const [{ run, said }, dispatch] = useReducer(play, { task, seed, values }, begin);
+  const [{ run, said }, commit] = useReducer(play, { task, seed, values }, begin);
+  // The check button pressed too early: the cue line under the row, until her next action.
+  const [cue, setCue] = useState(false);
+  const dispatch = (action: ScreenAction) => {
+    setCue(false);
+    commit(action);
+  };
   const shown = view(run);
   const done = shown.phase === "done";
   useEffect(() => {
@@ -114,12 +121,26 @@ export function TaskScreen({ task, seed, values, ui, cat = "peach", onDone }: Ta
           <div className="kt-task-row">
             {answering && (
               <>
-                <RowButton line="undo" off={!shown.canUndo} onPress={() => dispatch({ type: "undo" })} ui={ui} lang={lang} />
-                <RowButton line="hint" off={reacting || !shown.canAskHint} onPress={() => dispatch({ type: "hint" })} ui={ui} lang={lang} />
+                <RowButton line="undo" off={!shown.canUndo} onPress={() => dispatch({ type: "undo" })} onOff={() => setCue(false)} ui={ui} lang={lang} />
+                <RowButton line="hint" off={reacting || !shown.canAskHint} onPress={() => dispatch({ type: "hint" })} onOff={() => setCue(false)} ui={ui} lang={lang} />
               </>
             )}
-            <RowButton line={slot.line} off={slot.off} onPress={() => dispatch({ type: slot.does })} ui={ui} lang={lang} slot={slot.does} />
+            <RowButton
+              line={slot.line}
+              off={slot.off}
+              onPress={() => dispatch({ type: slot.does })}
+              onOff={() => setCue(slot.does === "check")}
+              ui={ui}
+              lang={lang}
+              slot={slot.does}
+            />
           </div>
+        )}
+        {!done && (
+          // Always there, so the cue takes reserved room and nothing below it moves.
+          <p className="kt-task-cue" aria-live="polite">
+            {cue && <Line text={ui.text("pickFirst", lang)} lang={lang} />}
+          </p>
         )}
       </div>
     </div>
@@ -136,15 +157,21 @@ interface RowButtonProps {
   /** Shown and still a Tab stop, but a press does nothing. */
   readonly off: boolean;
   readonly onPress: () => void;
+  /** A press while `off`. */
+  readonly onOff?: () => void;
   readonly ui: UiTexts;
   readonly lang: Lang;
   /** The one forward button: it changes its word in place, so a double press must not reach the next one. */
   readonly slot?: "check" | "continue";
 }
 
-function RowButton({ line, off, onPress, ui, lang, slot }: RowButtonProps) {
+function RowButton({ line, off, onPress, onOff, ui, lang, slot }: RowButtonProps) {
   const onClick = (event: MouseEvent) => {
-    if (off || (slot !== undefined && event.detail > 1)) return;
+    if (slot !== undefined && event.detail > 1) return;
+    if (off) {
+      onOff?.();
+      return;
+    }
     onPress();
   };
   const onKeyDown = (event: KeyboardEvent) => {
