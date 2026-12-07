@@ -1,7 +1,7 @@
 ---
 id: 0013
 title: Content checks 8 to 13 (structure)
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0010]
 branch: task/0013-structure-checks-8-to-13
@@ -87,3 +87,4 @@ Checks 8 to 13 of `docs/content/schema.md` section 6: `WEAK_WHY`, `SUMMIT_GATE`,
   - **Files**: this Log entry only; no source, test or fixture changed in this round.
   - **Checks**: `npm run typecheck` exit 0. No test run: no source or test file changed.
   - **For review:** no child-facing text. The owner rules on E25.
+- 2026-12-07 owner: approved, merged into main.

@@ -1,7 +1,7 @@
 ---
 id: 0023
 title: Review sheet layout and MULTI cards
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0011, 0022]
 branch: task/0023-review-sheet-layout
@@ -75,3 +75,4 @@ The layout half of the task 0011 review (owner, gate 3), split off to keep task 
   - **Draft strings for review:** no child-facing text. New parent-facing English: `card N of M` as a row label; the legend's example `6'da`.
   - **Checks:** `npm run typecheck` exit 0. `node_modules/.bin/vitest related --run --reporter=dot tools/content/review-sheet.ts tests/compiler/review-sheet.test.ts`: 21 files, 311 tests passed. The tests that read `docs/content/schema.md` from disk (`tests/unit/schema.test.ts`, `tests/unit/draw.test.ts`, `tests/unit/schema-probes.test.ts`, `tests/checks/text-checks.test.ts`): 4 files, 307 tests passed. No U+2013 or U+2014 in the touched files outside the test's DASHES pattern. The full suite was not run (the tester runs it).
   - **Environment:** a heredoc command that wrote and ran a Python script for the test edits was refused by a hook ("Could not parse a command that may remove files"). It was not retried; I made the edits with the editor. The editor dropped a trailing space in the legend once; the snapshot diff showed it and I put it back before the final snapshot update.
+- 2026-12-07 owner: approved, merged into main.

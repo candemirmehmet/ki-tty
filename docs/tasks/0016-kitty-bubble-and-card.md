@@ -1,7 +1,7 @@
 ---
 id: 0016
 title: KI-tty SVG, spoken bubble and task card
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0015]
 branch: task/0016-kitty-bubble-and-card
@@ -100,3 +100,4 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
   - No child-facing text changed.
   - Checks: `npm run typecheck` exit 0. `vitest related --run` on the changed files: 3 files, 86 passed,
     6 failed (the 6 new KiTty sign cases, blocker not fixed). `tests/unit/no-ui-literals.test.ts` 3 passed.
+- 2026-12-07 owner: approved, merged into main.
