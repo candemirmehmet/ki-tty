@@ -39,7 +39,7 @@ export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
     // After this render's own lines (a parent's effect may still speak), so the hint queues behind them.
     const t = window.setTimeout(() => {
       said.current = key;
-      speak(line[lang], lang, { queue: true });
+      speak(line[lang], lang, { queue: true, patient: true });
     }, 0);
     return () => window.clearTimeout(t);
   }, [line, lang, silent]);
