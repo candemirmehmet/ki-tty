@@ -1,0 +1,308 @@
+import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  Actions,
+  Card,
+  CountBadge,
+  Hint,
+  KIT,
+  MathCard,
+  Person,
+  PickPlace,
+  Piece,
+  PlateSvg,
+  SameOrDifferent,
+  Scene,
+  Spot,
+  Txt,
+  sfx,
+  useCounting,
+  useKitty,
+} from "../../kit/index.ts";
+import type { Bi } from "../../kit/index.ts";
+import { BowlSvg, StrawberrySvg, WalnutSvg } from "./art.tsx";
+import { T } from "./text.ts";
+
+type Who = "papa" | "mama" | "dede" | "babaanne";
+type PanelId = "left" | "right";
+export type ExampleId = "walnuts" | "strawberries";
+
+interface ExampleSpec {
+  scene1: Bi;
+  scene2: Bi;
+  doIt: Bi;
+  right: Bi;
+  amounts: Readonly<Partial<Record<Who, number>>>;
+  orders: Readonly<Record<PanelId, readonly Who[]>>;
+  titles: Readonly<Record<PanelId, Bi>>;
+  /** One piece per giver (a handful) instead of one per item, so nine items stay short. */
+  grouped: boolean;
+  item: (size: number) => ReactNode;
+  holder: ReactNode;
+  holderLabel: (n: number) => Bi;
+  pieceLabel: (who: Who, n: number) => Bi;
+  equations: readonly [string, string];
+}
+
+export const EXAMPLES: Readonly<Record<ExampleId, ExampleSpec>> = {
+  walnuts: {
+    scene1: T.nScene1,
+    scene2: T.nScene2,
+    doIt: T.nDo,
+    right: T.nRight,
+    amounts: { dede: 4, babaanne: 2 },
+    orders: { left: ["dede", "babaanne"], right: ["babaanne", "dede"] },
+    titles: { left: T.dedeFirst, right: T.babaanneFirst },
+    grouped: false,
+    item: (size) => <WalnutSvg size={size} />,
+    holder: <BowlSvg />,
+    holderLabel: T.bowl,
+    pieceLabel: () => T.nut,
+    equations: ["4 + 2 = 6", "2 + 4 = 6"],
+  },
+  strawberries: {
+    scene1: T.sScene1,
+    scene2: T.sScene2,
+    doIt: T.sDo,
+    right: T.sRight,
+    amounts: { papa: 2, mama: 3, dede: 4 },
+    orders: { left: ["papa", "mama", "dede"], right: ["dede", "papa", "mama"] },
+    titles: { left: T.papaFirst, right: T.dedeFirst },
+    grouped: true,
+    item: (size) => <StrawberrySvg size={size} />,
+    holder: <PlateSvg />,
+    holderLabel: T.plate,
+    pieceLabel: (who, n) => T.handful[who](n),
+    equations: ["2 + 3 + 4 = 9", "4 + 2 + 3 = 9"],
+  },
+};
+
+const SPRING = { type: "spring", stiffness: 320, damping: 13 } as const;
+
+/** Item ids in the order she must place them, for example ["dede0", "dede1", ..., "babaanne1"]. */
+function itemSeq(spec: ExampleSpec, panel: PanelId): string[] {
+  return spec.orders[panel].flatMap((who) => Array.from({ length: spec.amounts[who] ?? 0 }, (_, i) => `${who}${i}`));
+}
+const whoOf = (unit: string) => unit.replace(/\d+$/, "") as Who;
+
+/** A shorter worked example of the same idea: fill both in the two orders, decide, see the sums. No WHY round. */
+export function ApplesExample({ id, menu }: { id: ExampleId; menu: ReactNode }) {
+  const spec = EXAMPLES[id];
+  const k = useKitty();
+  const count = useCounting();
+  const [step, setStep] = useState<"a" | "b" | "decide" | "done">("a");
+  const [placed, setPlaced] = useState<Readonly<Record<PanelId, readonly string[]>>>({ left: [], right: [] });
+  const transition = k.calm ? { duration: 0 } : SPRING;
+
+  useEffect(() => {
+    k.setHat(null);
+    k.say(spec.scene1, { mood: "curious" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const units = (panel: PanelId): readonly string[] => (spec.grouped ? spec.orders[panel] : itemSeq(spec, panel));
+  const total = (list: readonly string[]) =>
+    spec.grouped ? list.reduce((s, w) => s + (spec.amounts[w as Who] ?? 0), 0) : list.length;
+  const sum = total(units("left"));
+
+  const place = (piece: string, spot: string) => {
+    const panel = spot as PanelId;
+    const [from, unit] = piece.split(":") as [PanelId, string];
+    const active = panel === "left" ? "a" : "b";
+    if (from !== panel || step !== active) return;
+    const list = placed[panel];
+    if (list.includes(unit)) return;
+    const expected = whoOf(units(panel)[list.length]);
+    if (whoOf(unit) !== expected) {
+      sfx.boing();
+      k.react("hop");
+      k.say(T.turn[expected]);
+      return;
+    }
+    sfx.pop();
+    const next = [...list, unit];
+    setPlaced((p) => ({ ...p, [panel]: next }));
+    if (next.length === units(panel).length) {
+      k.later(800, () => {
+        if (panel === "left") {
+          setStep("b");
+          k.say(spec.scene2);
+        } else {
+          setStep("decide");
+          k.say(T.exQuestion, { mood: "thinking" });
+        }
+      });
+    }
+  };
+
+  const countHolder = (panel: PanelId) => {
+    const n = total(placed[panel]);
+    if (n > 0) count.run(panel, n, { speak: true });
+  };
+
+  const decide = (choice: "same" | "different") => {
+    if (choice === "same") {
+      setStep("done");
+      k.react("cheer");
+      k.say(spec.right, { mood: "happy", then: () => k.say(T.sameIdea, { mood: "proud" }) });
+    } else {
+      k.say(T.exGentle, { mood: "thinking" });
+      k.later(1600, () => count.run("left", sum, { then: () => count.run("right", sum) }));
+    }
+  };
+
+  const itemSize = spec.grouped ? 24 : 46;
+  return (
+    <>
+      <Scene>
+        <PickPlace onPlace={place}>
+          <div className="ap-panels">
+            {(["left", "right"] as const).map((panel) => {
+              const active = (panel === "left" && step === "a") || (panel === "right" && step === "b");
+              const list = placed[panel];
+              const expected = list.length < units(panel).length ? whoOf(units(panel)[list.length]) : null;
+              const placedWho = spec.orders[panel].filter((w) => list.some((u) => whoOf(u) === w));
+              let badge = 0;
+              return (
+                <motion.div key={panel} animate={{ opacity: panel === "right" && step === "a" ? 0.4 : 1 }}>
+                  <Card active={active}>
+                    <h3>
+                      <Txt line={spec.titles[panel]} />
+                    </h3>
+                    {spec.grouped ? (
+                      <div className="ap-bags ap-bags-3">
+                        {spec.orders[panel].map((w, wi) =>
+                          list.includes(w) ? (
+                            <div key={w} className="ap-bag-slot" />
+                          ) : (
+                            <Piece
+                              key={w}
+                              id={`${panel}:${w}`}
+                              label={spec.pieceLabel(w, spec.amounts[w] ?? 0)}
+                              layoutId={`${id}-${panel}-${w}`}
+                              wiggle={active && expected === w}
+                              disabled={!active}
+                              className="ap-bag"
+                            >
+                              <span className="ap-bag-head">
+                                <span className="ap-order ap-order-inline">{wi + 1}</span>
+                                <Person who={w} size={40} />
+                              </span>
+                              <span className="ap-name">
+                                <Txt line={KIT[w]} />
+                              </span>
+                              <span className="ap-items">
+                                {Array.from({ length: spec.amounts[w] ?? 0 }, (_, i) => (
+                                  <span key={i}>{spec.item(itemSize)}</span>
+                                ))}
+                              </span>
+                            </Piece>
+                          ),
+                        )}
+                      </div>
+                    ) : (
+                      <div className="ap-givers">
+                        {spec.orders[panel].map((w, wi) => (
+                          <div key={w} className="ap-giver" data-turn={active && expected === w}>
+                            <div className="ap-avatar">
+                              <span className="ap-order">{wi + 1}</span>
+                              <Person who={w} size={52} />
+                              <span className="ap-name">
+                                <Txt line={KIT[w]} />
+                              </span>
+                            </div>
+                            <div className="ap-apples">
+                              {itemSeq(spec, panel)
+                                .filter((u) => whoOf(u) === w && !list.includes(u))
+                                .map((u) => (
+                                  <Piece
+                                    key={u}
+                                    id={`${panel}:${u}`}
+                                    label={spec.pieceLabel(w, 1)}
+                                    layoutId={`${id}-${panel}-${u}`}
+                                    disabled={!active}
+                                    wiggle={active && expected === w}
+                                  >
+                                    {spec.item(itemSize)}
+                                  </Piece>
+                                ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <Spot
+                      id={panel}
+                      label={spec.holderLabel(total(list))}
+                      accepts={active}
+                      onClick={() => countHolder(panel)}
+                      className="ap-basket"
+                    >
+                      <div className={`ap-pile${spec.grouped ? " ap-pile-groups" : ""}`}>
+                        {spec.grouped
+                          ? placedWho.map((w) => (
+                              <motion.div key={w} layoutId={`${id}-${panel}-${w}`} className="ap-group" data-giver={w} transition={transition}>
+                                {Array.from({ length: spec.amounts[w] ?? 0 }, (_, i) => {
+                                  const n = ++badge;
+                                  return (
+                                    <span key={i} className="ap-in">
+                                      {spec.item(itemSize)}
+                                      {count.shown(panel) >= n && <CountBadge n={n} />}
+                                    </span>
+                                  );
+                                })}
+                                {step === "done" && <span className="ap-group-n">{spec.amounts[w]}</span>}
+                              </motion.div>
+                            ))
+                          : list.map((u, i) => (
+                              <motion.div key={u} layoutId={`${id}-${panel}-${u}`} className="ap-in" transition={transition}>
+                                {spec.item(itemSize)}
+                                {count.shown(panel) > i && <CountBadge n={i + 1} />}
+                              </motion.div>
+                            ))}
+                      </div>
+                      {spec.holder}
+                    </Spot>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        </PickPlace>
+        {step === "done" && (
+          <div className="ap-equations">
+            <MathCard delay={0.3}>{spec.equations[0]}</MathCard>
+            <MathCard delay={0.9}>=</MathCard>
+            <MathCard delay={0.6}>{spec.equations[1]}</MathCard>
+          </div>
+        )}
+      </Scene>
+      <Actions>
+        {(step === "a" || step === "b") && <Hint line={spec.doIt} />}
+        {step === "decide" && (
+          <>
+            <SameOrDifferent onPick={decide} />
+            <p className="ap-small">
+              <Txt line={T.countHint} />
+            </p>
+          </>
+        )}
+        {step === "done" && menu}
+      </Actions>
+    </>
+  );
+}
+
+/** Extra rules for the examples; the story's LOOK holds the shared ones. */
+export const EXAMPLE_LOOK = `
+.ap-bags-3 { gap: 8px; }
+.ap-bags-3 .ap-bag { max-width: 32%; align-items: center; padding: 4px 6px; }
+.ap-bags-3 .ap-bag-slot { width: 32%; }
+.ap-bag-head { position: relative; display: flex; justify-content: center; }
+.ap-order-inline { top: -4px; left: -14px; }
+.ap-bags-3 ~ .ap-basket .ap-pile-groups { gap: 4px 6px; padding: 0 12px; }
+.ap-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.ap-group { display: flex; flex-wrap: wrap; justify-content: center; }
+.ap-group[data-giver="dede"] { background: #eceaff; }
+.ap-group[data-giver="babaanne"] { background: #fff3d6; }
+`;

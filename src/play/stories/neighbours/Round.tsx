@@ -1,0 +1,57 @@
+// Practice: plus or minus with new numbers, done by her in the houses like the worked sums.
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { PracticeBar, usePractice, useKitty } from "../../kit/index.ts";
+import type { Practice } from "../../kit/index.ts";
+import { MINUS, PLUS } from "./logic.ts";
+import type { Op } from "./logic.ts";
+import { T } from "./text.ts";
+import { Worker } from "./Worker.tsx";
+
+export interface NbPractice {
+  readonly op: Op;
+  readonly p: Practice<"a" | "b">;
+  choose(op: Op): void;
+}
+
+/** Two practice draws, one per operation; switching keeps the band and starts a round if one is running. */
+export function useNbPractice(): NbPractice {
+  const plus = usePractice(PLUS);
+  const minus = usePractice(MINUS);
+  const [op, setOp] = useState<Op>("+");
+  const p = op === "+" ? plus : minus;
+  return {
+    op,
+    p,
+    choose(next) {
+      if (next === op) return;
+      setOp(next);
+      if (p.nums) (next === "+" ? plus : minus).next(p.band);
+    },
+  };
+}
+
+export function PracticeControls({ pr }: { pr: NbPractice }) {
+  const k = useKitty();
+  return (
+    <div className="nb-row">
+      <span className="nb-ops" role="group">
+        <button type="button" className="nb-op" aria-pressed={pr.op === "+"} aria-label={k.t(T.opPlus)} onClick={() => pr.choose("+")}>
+          +
+        </button>
+        <button type="button" className="nb-op" aria-pressed={pr.op === "−"} aria-label={k.t(T.opMinus)} onClick={() => pr.choose("−")}>
+          −
+        </button>
+      </span>
+      <PracticeBar practice={pr.p} />
+    </div>
+  );
+}
+
+export function NbRound({ a, b, op, children }: { a: number; b: number; op: Op; children: ReactNode }) {
+  return (
+    <Worker a={op === "+" ? a : Math.max(a, b)} b={op === "+" ? b : Math.min(a, b)} op={op} intro={T.pNew}>
+      {children}
+    </Worker>
+  );
+}

@@ -1,0 +1,159 @@
+// The neighbours story without pictures: digits, the column steps and the practice rules.
+import type { PracticeSpec } from "../../kit/index.ts";
+
+export type Op = "+" | "−";
+export const HOUSES = 4;
+
+/** The four digits of n, ones first. */
+export function digits(n: number): number[] {
+  return Array.from({ length: HOUSES }, (_, i) => Math.floor(n / 10 ** i) % 10);
+}
+
+/** How many digits n has (0 has one). */
+export function width(n: number): number {
+  return Math.max(1, String(Math.abs(n)).length);
+}
+
+export const get = (xs: readonly number[], i: number): number => xs[i] ?? 0;
+
+export type Phase =
+  | { readonly k: "bring" }
+  | { readonly k: "bundle" }
+  | { readonly k: "carry" }
+  | { readonly k: "borrow"; readonly from: number }
+  | { readonly k: "open"; readonly at: number }
+  | { readonly k: "pay" }
+  | { readonly k: "digit" }
+  | { readonly k: "done" };
+
+export interface Sum {
+  readonly a: number;
+  readonly b: number;
+  readonly op: Op;
+  readonly bd: readonly number[];
+  readonly result: number;
+  /** Columns she works through. */
+  readonly ncols: number;
+  /** Digits the result has: no leading zero is written. */
+  readonly resLen: number;
+}
+
+export function makeSum(a: number, b: number, op: Op): Sum {
+  const result = op === "+" ? a + b : a - b;
+  const resLen = width(result);
+  return { a, b, op, bd: digits(b), result, resLen, ncols: op === "+" ? resLen : width(a) };
+}
+
+export interface State {
+  readonly cur: number;
+  readonly h: readonly number[];
+  readonly phase: Phase;
+  readonly brought: readonly boolean[];
+  readonly paid: readonly boolean[];
+  readonly res: readonly (number | null)[];
+  readonly carry: readonly number[];
+  readonly marks: readonly (readonly number[])[];
+  /** Columns passed without a digit because a 0 in front is not written. */
+  readonly skipped: readonly number[];
+}
+
+export function startState(sum: Sum): State {
+  const empty = Array.from({ length: HOUSES }, () => false);
+  return settle(sum, {
+    cur: 0,
+    h: digits(sum.a),
+    phase: { k: "digit" },
+    brought: empty,
+    paid: empty,
+    res: Array.from({ length: HOUSES }, () => null),
+    carry: Array.from({ length: HOUSES }, () => 0),
+    marks: Array.from({ length: HOUSES }, () => []),
+    skipped: [],
+  });
+}
+
+/** The next thing to do in the current column, moving left past columns with nothing left to do. */
+export function settle(sum: Sum, s: State): State {
+  let cur = s.cur;
+  const skipped: number[] = [];
+  for (;;) {
+    const base = { ...s, cur, skipped };
+    if (cur >= sum.ncols) return { ...base, phase: { k: "done" } };
+    const give = get(sum.bd, cur);
+    const have = get(s.h, cur);
+    if (sum.op === "+") {
+      if (!s.brought[cur] && give > 0) return { ...base, phase: { k: "bring" } };
+      if (have >= 10) return { ...base, phase: { k: "bundle" } };
+      return { ...base, phase: { k: "digit" } };
+    }
+    if (have < give) {
+      let from = cur + 1;
+      while (from < HOUSES - 1 && get(s.h, from) === 0) from++;
+      return { ...base, phase: { k: "borrow", from } };
+    }
+    if (!s.paid[cur] && give > 0) return { ...base, phase: { k: "pay" } };
+    if (cur < sum.resLen) return { ...base, phase: { k: "digit" } };
+    skipped.push(cur);
+    cur++;
+  }
+}
+
+export const setAt = <T>(xs: readonly T[], i: number, v: T): T[] => xs.map((x, j) => (j === i ? v : x));
+
+/** Carries in a + b, and whether two follow each other (a chain). */
+export function carryInfo(a: number, b: number): { n: number; chain: boolean } {
+  const da = digits(a);
+  const db = digits(b);
+  let c = 0;
+  let n = 0;
+  let chain = false;
+  for (let i = 0; i < HOUSES; i++) {
+    const s = get(da, i) + get(db, i) + c;
+    const next = s >= 10 ? 1 : 0;
+    if (next && c) chain = true;
+    n += next;
+    c = next;
+  }
+  return { n, chain };
+}
+
+/** Borrows in a − b, and whether a house had to ask while it was empty (across a zero). */
+export function borrowInfo(a: number, b: number): { n: number; acrossZero: boolean } {
+  const da = digits(a);
+  const db = digits(b);
+  let c = 0;
+  let n = 0;
+  let acrossZero = false;
+  for (let i = 0; i < HOUSES; i++) {
+    if (c && get(da, i) === 0) acrossZero = true;
+    const next = get(da, i) - c < get(db, i) ? 1 : 0;
+    n += next;
+    c = next;
+  }
+  return { n, acrossZero };
+}
+
+const hasZero = (n: number): boolean => digits(n).slice(0, width(n)).includes(0);
+
+// Normal: three digits, one or two carries. Steep: four digits, two or more carries with a chain or a zero.
+export const PLUS: PracticeSpec<"a" | "b"> = {
+  normal: { a: [100, 899], b: [11, 899] },
+  steep: { a: [1000, 8999], b: [1, 8999] },
+  where: (n, band) => {
+    const c = carryInfo(n.a, n.b);
+    if (band === "normal") return n.a + n.b <= 999 && c.n >= 1 && c.n <= 2;
+    return n.a + n.b <= 9999 && c.n >= 2 && (c.chain || hasZero(n.a) || hasZero(n.b));
+  },
+};
+
+// Normal: three digits, one or two borrows, never across a zero. Steep: four digits, across a zero or three borrows.
+export const MINUS: PracticeSpec<"a" | "b"> = {
+  normal: { a: [200, 999], b: [11, 899] },
+  steep: { a: [1000, 9999], b: [1, 8999] },
+  where: (n, band) => {
+    if (n.a <= n.b) return false;
+    const r = borrowInfo(n.a, n.b);
+    if (band === "normal") return r.n >= 1 && r.n <= 2 && !r.acrossZero;
+    return r.acrossZero || r.n >= 3;
+  },
+};

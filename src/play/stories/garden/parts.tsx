@@ -1,0 +1,534 @@
+// The cuttable vegetable bed, the piece list and the pictures for the garden story.
+import { motion } from "motion/react";
+import { useRef, useState } from "react";
+import type { KeyboardEvent as KEvent, PointerEvent as PEvent } from "react";
+import { BigButton, shuffle, useKitty } from "../../kit/index.ts";
+import { T } from "./text.ts";
+
+export type Axis = "row" | "col";
+
+/** A rectangle of the bed: rows r0..r1 and columns c0..c1, end excluded. */
+export interface Patch {
+  readonly key: string;
+  readonly r0: number;
+  readonly r1: number;
+  readonly c0: number;
+  readonly c1: number;
+  readonly color: string;
+}
+
+export const UNCUT = "#5FB04A";
+const TEAL = "#2EC4B6";
+const VIOLET = "#6C7BD9";
+const CORAL = "#FF7A6B";
+const SUN = "#F4B942";
+const RAIL = 56;
+const TOP = 20;
+const RIGHT = 32;
+
+export const pRows = (p: Patch): number => p.r1 - p.r0;
+export const pCols = (p: Patch): number => p.c1 - p.c0;
+export const pValue = (p: Patch): number => pRows(p) * pCols(p);
+const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n));
+
+/** A cut is good when it takes off the whole tens: 13 cut after 10 or after 3. */
+export function goodCut(n: number, gap: number): boolean {
+  const ones = n % 10;
+  return ones !== 0 && (gap === n - ones || gap === ones);
+}
+
+/** The bed fits about 262 by 360 px, so it stays inside 1280 by 600 with the rails. */
+export function fitPitch(rows: number, cols: number): number {
+  return clamp(Math.min(Math.floor(262 / rows), Math.floor(360 / cols)), 8, 22);
+}
+
+const smallTop = (rows: number, rowCut: number): boolean => rowCut <= rows - rowCut;
+
+/** The rows the up-down string runs through: the thin strip, or the whole bed when `across`. */
+export function colSpanOf(rows: number, rowCut: number | null, across: boolean): readonly [number, number] {
+  if (across || rowCut === null) return [0, rows];
+  return smallTop(rows, rowCut) ? [0, rowCut] : [rowCut, rows];
+}
+
+/**
+ * The pieces after the cuts, biggest first. Without `across` the up-down cut splits only the thin strip
+ * (10 x 14 stays whole because it is already easy). Colours stay with a piece when it is cut further.
+ */
+export function makePatches(rows: number, cols: number, rowCut: number | null, colCut: number | null, across: boolean): Patch[] {
+  if (rowCut === null) return [{ key: "all", r0: 0, r1: rows, c0: 0, c1: cols, color: UNCUT }];
+  const top = smallTop(rows, rowCut);
+  const bands: (readonly [number, number, boolean])[] = [
+    [0, rowCut, top],
+    [rowCut, rows, !top],
+  ];
+  const out: Patch[] = [];
+  for (const [r0, r1, strip] of bands) {
+    const spans: (readonly [number, number])[] =
+      colCut !== null && (across || strip) ? [[0, colCut], [colCut, cols]] : [[0, cols]];
+    for (const [c0, c1] of spans) {
+      const wide = c1 - c0 >= cols - (c1 - c0);
+      const color = strip ? (wide ? CORAL : SUN) : wide ? TEAL : VIOLET;
+      out.push({ key: `${r0}-${r1}-${c0}-${c1}`, r0, r1, c0, c1, color });
+    }
+  }
+  return out.sort((x, y) => pValue(y) - pValue(x));
+}
+
+function distinct(v: number, cands: readonly number[]): number[] {
+  const out: number[] = [];
+  for (const x of cands) if (x > 0 && x !== v && !out.includes(x)) out.push(x);
+  return out.slice(0, 2);
+}
+
+/** The product and two slips: adding instead of multiplying, and one row too many or a ten off. */
+export function productOptions(p: number, q: number): number[] {
+  const v = p * q;
+  return shuffle([v, ...distinct(v, [p + q, ...shuffle([v + q, v - q, v + 10, v - 10, v + p])])]);
+}
+
+/** The sum and two slips: one piece forgotten, and ten off. */
+export function totalOptions(parts: readonly number[]): number[] {
+  const s = parts.reduce((x, y) => x + y, 0);
+  const small = Math.min(...parts);
+  return shuffle([s, ...distinct(s, [s - small, ...shuffle([s + 10, s - 10, s + small])])]);
+}
+
+/** One question with options: a piece's product, or the total (key "total"). */
+export interface Ask {
+  readonly key: string;
+  readonly p: number;
+  readonly q: number;
+  readonly options: readonly number[];
+}
+export const askFor = (p: Patch): Ask => ({ key: p.key, p: pRows(p), q: pCols(p), options: productOptions(pRows(p), pCols(p)) });
+export const askTotalFor = (values: readonly number[]): Ask => ({ key: "total", p: 0, q: 0, options: totalOptions(values) });
+export const askText = (ask: Ask, values: readonly number[]): string =>
+  ask.key === "total" ? `${values.join(" + ")} = ?` : `${ask.p} × ${ask.q} = ?`;
+
+export function Choices({ ask, values, onPick }: { ask: Ask; values: readonly number[]; onPick: (n: number) => void }) {
+  return (
+    <div className="gd-choices">
+      <span className="gd-ask">{askText(ask, values)}</span>
+      {ask.options.map((n) => (
+        <BigButton key={n} tone="plain" onClick={() => onPick(n)}>
+          {n}
+        </BigButton>
+      ))}
+    </div>
+  );
+}
+
+function Pill({ x, y, w, h, text }: { x: number; y: number; w: number; h: number; text: string }) {
+  const fs = clamp(h * 0.55, 11, 16);
+  const tw = text.length * fs * 0.6 + 12;
+  if (w < tw * 0.75 || h < fs + 2) return null;
+  return (
+    <g pointerEvents="none">
+      <rect x={x + w / 2 - tw / 2} y={y + h / 2 - fs * 0.78} width={tw} height={fs * 1.56} rx={fs * 0.78} fill="#fff" opacity={0.94} />
+      <text x={x + w / 2} y={y + h / 2} dominantBaseline="central" textAnchor="middle" fontSize={fs} fontWeight={700} fill="#3b2a1a">
+        {text}
+      </text>
+    </g>
+  );
+}
+
+interface BedProps {
+  readonly rows: number;
+  readonly cols: number;
+  readonly pitch: number;
+  readonly patches: readonly Patch[];
+  readonly rowCut: number | null;
+  readonly colCut: number | null;
+  readonly colSpan: readonly [number, number];
+  /** Which string she is placing now, or null. */
+  readonly active: Axis | null;
+  readonly known: ReadonlySet<string>;
+  /** Seedlings counted one by one, in reading order. */
+  readonly lit?: number | undefined;
+  /** Counting help: the first `rows` rows of one piece light up. */
+  readonly glow?: { readonly key: string; readonly rows: number } | null | undefined;
+  /** Counting help: row and column numbers beside the bed. */
+  readonly railRows?: number | undefined;
+  readonly railCols?: number | undefined;
+  readonly onCut?: ((axis: Axis, gap: number) => void) | undefined;
+  readonly onBedClick?: (() => void) | undefined;
+}
+
+/**
+ * The bed as a dot grid. A string is placed by dragging (on the bed or its rail), by a click between
+ * two rows (or seedlings), or from the keyboard on the round knob (arrows move it, Enter places it).
+ */
+export function CutBed({
+  rows,
+  cols,
+  pitch,
+  patches,
+  rowCut,
+  colCut,
+  colSpan,
+  active,
+  known,
+  lit = 0,
+  glow = null,
+  railRows = 0,
+  railCols = 0,
+  onCut,
+  onBedClick,
+}: BedProps) {
+  const k = useKitty();
+  const box = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
+  const [pv, setPv] = useState<{ axis: Axis; gap: number } | null>(null);
+  const W = cols * pitch;
+  const H = rows * pitch;
+  const lim = active === "col" ? cols : rows;
+  const preview = active && pv && pv.axis === active ? pv.gap : Math.ceil(lim / 2);
+
+  const show = (gap: number) => {
+    if (active && (!pv || pv.axis !== active || pv.gap !== gap)) setPv({ axis: active, gap });
+  };
+  const gapAt = (e: PEvent<HTMLDivElement>): number => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return preview;
+    return active === "col"
+      ? clamp(Math.round((e.clientX - r.left - RAIL) / pitch), 1, cols - 1)
+      : clamp(Math.round((e.clientY - r.top - TOP) / pitch), 1, rows - 1);
+  };
+  const down = (e: PEvent<HTMLDivElement>) => {
+    if (!active) {
+      onBedClick?.();
+      return;
+    }
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pressed.current = true;
+    show(gapAt(e));
+  };
+  const move = (e: PEvent<HTMLDivElement>) => {
+    if (active && (pressed.current || e.pointerType === "mouse")) show(gapAt(e));
+  };
+  const up = (e: PEvent<HTMLDivElement>) => {
+    if (!active || !pressed.current) return;
+    pressed.current = false;
+    const g = gapAt(e);
+    show(g);
+    onCut?.(active, g);
+  };
+  const key = (e: KEvent<HTMLButtonElement>) => {
+    if (!active) return;
+    const d = e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : 0;
+    if (d) {
+      e.preventDefault();
+      show(clamp(preview + d, 1, lim - 1));
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      show(e.key === "Home" ? 1 : lim - 1);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onCut?.(active, preview);
+    }
+  };
+
+  const patchAt = (r: number, c: number) => patches.find((p) => r >= p.r0 && r < p.r1 && c >= p.c0 && c < p.c1);
+  const dots = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const p = patchAt(r, c);
+      const i = r * cols + c;
+      const hi = (glow && p && p.key === glow.key && r - p.r0 < glow.rows) || r < railRows || c < railCols;
+      dots.push(
+        <circle
+          key={i}
+          cx={(c + 0.5) * pitch}
+          cy={(r + 0.5) * pitch}
+          r={pitch * (hi ? 0.38 : 0.28)}
+          fill={lit > i ? "#FFE066" : (p?.color ?? UNCUT)}
+          stroke={hi ? "#fff" : "#3d2a18"}
+          strokeWidth={hi ? 2 : 1}
+        />,
+      );
+    }
+  }
+
+  const twine = (id: string, x1: number, y1: number, x2: number, y2: number) => (
+    <g key={id}>
+      <rect x={x1 - 3} y={y1 - 3} width={6} height={6} rx={1.5} fill="#7A4A24" />
+      <rect x={x2 - 3} y={y2 - 3} width={6} height={6} rx={1.5} fill="#7A4A24" />
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#5a3a1c" strokeWidth={5} strokeLinecap="round" />
+      <motion.line
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        stroke="#F6E7BE"
+        strokeWidth={3}
+        strokeLinecap="round"
+        initial={k.calm ? { opacity: 0 } : { pathLength: 0 }}
+        animate={k.calm ? { opacity: 1 } : { pathLength: 1 }}
+        transition={{ duration: 0.4 }}
+      />
+    </g>
+  );
+
+  const [s0, s1] = colSpan;
+  const spanBands: (readonly [number, number])[] =
+    rowCut !== null && rowCut > s0 && rowCut < s1
+      ? [
+          [s0, rowCut],
+          [rowCut, s1],
+        ]
+      : [[s0, s1]];
+
+  const previewPills =
+    active === "row"
+      ? [
+          [0, preview],
+          [preview, rows],
+        ].map(([a, b]) => (
+          <Pill key={`pr${a}`} x={0} y={(a ?? 0) * pitch} w={W} h={((b ?? 0) - (a ?? 0)) * pitch} text={`${(b ?? 0) - (a ?? 0)} × ${cols}`} />
+        ))
+      : active === "col"
+        ? spanBands.flatMap(([a, b]) =>
+            [
+              [0, preview],
+              [preview, cols],
+            ].map(([c0, c1]) => (
+              <Pill
+                key={`pc${a}-${c0}`}
+                x={(c0 ?? 0) * pitch}
+                y={a * pitch}
+                w={((c1 ?? 0) - (c0 ?? 0)) * pitch}
+                h={(b - a) * pitch}
+                text={`${b - a} × ${(c1 ?? 0) - (c0 ?? 0)}`}
+              />
+            )),
+          )
+        : null;
+
+  const numFont = clamp(pitch * 0.7, 9, 14);
+  const every = (i: number, minPitch: number) => pitch >= minPitch || (i + 1) % 5 === 0;
+
+  return (
+    <div
+      ref={box}
+      className="gd-bed"
+      data-active={active ?? undefined}
+      data-tap={!active && !!onBedClick}
+      style={{ width: RAIL + W + RIGHT, height: TOP + H + RAIL }}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={() => {
+        pressed.current = false;
+      }}
+    >
+      <svg width={RAIL + W + RIGHT} height={TOP + H + RAIL} role="img" aria-label={k.t(T.bed(rows, cols))}>
+        <rect x={6} y={TOP} width={RAIL - 14} height={H} rx={14} fill={active === "row" ? "#fff3c4" : "#efe6d6"} />
+        <rect x={RAIL} y={TOP + H + 8} width={W} height={RAIL - 16} rx={14} fill={active === "col" ? "#fff3c4" : "#efe6d6"} />
+        <g transform={`translate(${RAIL} ${TOP})`}>
+          <rect x={-4} y={-4} width={W + 8} height={H + 8} rx={Math.max(6, pitch * 0.5)} fill="#9C6B45" />
+          {patches.length > 1 &&
+            patches.map((p) => (
+              <rect
+                key={p.key}
+                x={p.c0 * pitch + 1}
+                y={p.r0 * pitch + 1}
+                width={pCols(p) * pitch - 2}
+                height={pRows(p) * pitch - 2}
+                rx={Math.max(3, pitch * 0.3)}
+                fill={p.color}
+                opacity={0.32}
+              />
+            ))}
+          {dots}
+          {rowCut !== null && twine("row", -6, rowCut * pitch, W + 6, rowCut * pitch)}
+          {colCut !== null && twine(`col${s0}`, colCut * pitch, s0 * pitch - 6, colCut * pitch, s1 * pitch + 6)}
+          {active === "row" && (
+            <line x1={-6} y1={preview * pitch} x2={W + 6} y2={preview * pitch} stroke="#fff" strokeWidth={3} strokeDasharray="8 6" pointerEvents="none" />
+          )}
+          {active === "col" && (
+            <line
+              x1={preview * pitch}
+              y1={s0 * pitch - 6}
+              x2={preview * pitch}
+              y2={s1 * pitch + 6}
+              stroke="#fff"
+              strokeWidth={3}
+              strokeDasharray="8 6"
+              pointerEvents="none"
+            />
+          )}
+          {!active &&
+            patches.length > 1 &&
+            patches.map((p) => (
+              <Pill
+                key={`l${p.key}`}
+                x={p.c0 * pitch}
+                y={p.r0 * pitch}
+                w={pCols(p) * pitch}
+                h={pRows(p) * pitch}
+                text={known.has(p.key) ? String(pValue(p)) : `${pRows(p)} × ${pCols(p)}`}
+              />
+            ))}
+          {previewPills}
+        </g>
+        {Array.from({ length: Math.min(railRows, rows) }, (_, i) =>
+          every(i, 14) ? (
+            <text key={`rn${i}`} x={RAIL + W + 16} y={TOP + (i + 0.5) * pitch} dominantBaseline="central" textAnchor="middle" fontSize={numFont} fontWeight={700} fill="#4b58b8">
+              {i + 1}
+            </text>
+          ) : null,
+        )}
+        {Array.from({ length: Math.min(railCols, cols) }, (_, j) =>
+          every(j, 18) ? (
+            <text key={`cn${j}`} x={RAIL + (j + 0.5) * pitch} y={TOP - 8} textAnchor="middle" fontSize={numFont} fontWeight={700} fill="#4b58b8">
+              {j + 1}
+            </text>
+          ) : null,
+        )}
+      </svg>
+      {active && (
+        <button
+          type="button"
+          role="slider"
+          className="gd-knob"
+          aria-label={k.t(T.knob)}
+          aria-orientation={active === "row" ? "vertical" : "horizontal"}
+          aria-valuemin={1}
+          aria-valuemax={lim - 1}
+          aria-valuenow={preview}
+          aria-valuetext={k.t(active === "row" ? T.knobRow(preview, rows - preview) : T.knobCol(preview, cols - preview))}
+          onKeyDown={key}
+          style={active === "row" ? { left: 1, top: TOP + preview * pitch - 26 } : { left: RAIL + preview * pitch - 26, top: TOP + H + 2 }}
+        >
+          <SpoolSvg />
+        </button>
+      )}
+    </div>
+  );
+}
+
+const runs = (q: number, n: number): string => {
+  const all = Array.from({ length: n }, (_, i) => (i + 1) * q);
+  return (n > 4 ? "… " : "") + all.slice(-4).join(", ");
+};
+
+/** The pieces as coloured cards with their small sums, and the big sum once every piece is known. */
+export function Legend({
+  rows,
+  cols,
+  patches,
+  known,
+  asking,
+  glow = null,
+  sumShown = 0,
+  total,
+  whole,
+  counter,
+}: {
+  rows: number;
+  cols: number;
+  patches: readonly Patch[];
+  known: ReadonlySet<string>;
+  asking: string | null;
+  glow?: { readonly key: string; readonly rows: number } | null | undefined;
+  sumShown?: number | undefined;
+  total: number | null;
+  whole: number | null;
+  counter?: number | undefined;
+}) {
+  const parts = patches.length > 1 ? patches : [];
+  const allKnown = parts.length > 0 && parts.every((p) => known.has(p.key));
+  const values = parts.map(pValue);
+  const partial = values.slice(0, sumShown).map((_, i) => values.slice(0, i + 1).reduce((x, y) => x + y, 0));
+  return (
+    <div className="gd-legend">
+      <div className="gd-chip gd-whole">
+        <span className="gd-sw" style={{ background: UNCUT }} />
+        <span>
+          {rows} × {cols} = {whole ?? "?"}
+        </span>
+      </div>
+      {counter !== undefined && counter > 0 && (
+        <div className="gd-counter" aria-live="polite">
+          {counter}
+        </div>
+      )}
+      {parts.map((p, i) => (
+        <div key={p.key} className="gd-chip" data-active={asking === p.key} data-lit={sumShown > i} style={{ borderColor: p.color }}>
+          <span className="gd-sw" style={{ background: p.color }} />
+          <span>
+            {pRows(p)} × {pCols(p)} = {known.has(p.key) ? pValue(p) : "?"}
+          </span>
+          {glow?.key === p.key && glow.rows > 0 && <small className="gd-help">{runs(pCols(p), glow.rows)}</small>}
+        </div>
+      ))}
+      {allKnown && (
+        <div className="gd-sum" data-active={asking === "total"}>
+          {values.join(" + ")} = {total ?? "?"}
+          {partial.length > 0 && <small className="gd-help">{partial.join(", ")}</small>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A seedling: two leaves on a stem. */
+export function SeedlingSvg({ size = 48 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <ellipse cx="20" cy="35" rx="13" ry="4" fill="#9C6B45" />
+      <path d="M20 35 V18" stroke="#3E8E2F" strokeWidth="3" strokeLinecap="round" />
+      <path d="M20 22 C10 22 7 14 8 9 C15 9 20 14 20 22 Z" fill="#5FB04A" stroke="#3E8E2F" strokeWidth="1.5" />
+      <path d="M20 19 C28 19 33 13 32 6 C25 6 20 11 20 19 Z" fill="#7BC86C" stroke="#3E8E2F" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/** A spool of garden string, the knob that moves the string. */
+export function SpoolSvg({ size = 36 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
+      <rect x="6" y="4" width="24" height="5" rx="2" fill="#A86B3C" />
+      <rect x="6" y="27" width="24" height="5" rx="2" fill="#A86B3C" />
+      <rect x="9" y="9" width="18" height="18" fill="#F6E7BE" stroke="#C9A77C" strokeWidth="1.5" />
+      <path d="M9 13 H27 M9 17 H27 M9 21 H27 M9 25 H27" stroke="#C9A77C" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+/** The home tile: a small bed cut by a string into three coloured pieces. */
+export function BedIcon({ size = 90 }: { size?: number }) {
+  const cells = Array.from({ length: 25 }, (_, i) => ({ r: Math.floor(i / 5), c: i % 5 }));
+  return (
+    <svg width={size} height={size} viewBox="0 0 90 90" aria-hidden="true">
+      <rect x="4" y="4" width="82" height="82" rx="14" fill="#9C6B45" />
+      {cells.map(({ r, c }) => (
+        <circle key={`${r}${c}`} cx={15 + c * 15} cy={15 + r * 15} r="5" fill={r < 3 ? TEAL : c < 3 ? CORAL : SUN} stroke="#3d2a18" strokeWidth="1" />
+      ))}
+      <line x1="6" y1="52" x2="84" y2="52" stroke="#F6E7BE" strokeWidth="3" strokeLinecap="round" />
+      <line x1="52" y1="52" x2="52" y2="84" stroke="#F6E7BE" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export const LOOK = `
+.gd-board { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.gd-bed { position: relative; flex: none; user-select: none; -webkit-user-select: none; }
+.gd-bed[data-active] { touch-action: none; cursor: pointer; }
+.gd-bed[data-tap="true"] { cursor: pointer; }
+.gd-bed svg { display: block; overflow: visible; }
+.gd-knob { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: #fff; border: 3px solid #8a5a2b; border-radius: 50%; box-shadow: 0 4px 0 #0002; cursor: grab; }
+.gd-knob:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
+.gd-legend { display: flex; flex-direction: column; gap: 8px; min-width: 250px; max-width: 330px; }
+.gd-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 5px 14px; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 18px; }
+.gd-chip[data-active="true"] { outline: 4px solid #F4B942; outline-offset: 2px; }
+.gd-chip[data-lit="true"] { background: #fff8dd; }
+.gd-whole { font-weight: 700; }
+.gd-sw { flex: none; width: 20px; height: 20px; border-radius: 6px; }
+.gd-help { flex-basis: 100%; font-size: 15px; color: #6b5a45; }
+.gd-counter { align-self: center; min-width: 72px; padding: 4px 16px; font-size: 40px; font-weight: 700; text-align: center; color: #b07a00; background: #fff3c4; border-radius: 20px; }
+.gd-sum { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 14px; font-size: 22px; font-weight: 700; background: #fff8dd; border-radius: 18px; }
+.gd-sum[data-active="true"] { outline: 4px solid #F4B942; outline-offset: 2px; }
+.gd-choices { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.gd-ask { padding: 6px 18px; font-size: 30px; font-weight: 700; background: #fff; border-radius: 18px; }
+`;

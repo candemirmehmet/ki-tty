@@ -1,0 +1,153 @@
+/* The play app's look, taken from prototype/src/styles.css; the frame itself is src/ui/frame.css. */
+.pl-frame {
+  --coral: #ff7a6b;
+  --sun: #ffd23f;
+  --violet: #6c7bd9;
+  --card: #ffffffee;
+  /* A story taller than the screen makes the page scroll; the top bar never slides out of view. */
+  height: auto;
+  overflow: clip;
+}
+
+.pl-frame button { color: var(--ink); }
+.pl-frame button:disabled { cursor: default; }
+
+.pl-home {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px;
+  border: 0; border-radius: 999px; background: #fff; font-size: 20px; box-shadow: 0 3px 0 #0000001a;
+}
+.pl-voice-note { margin: 0; padding: 6px 12px; border-radius: 12px; background: #fff3c4; font-size: 15px; }
+.pl-gap { height: 10px; }
+
+/* Layout: KI-tty left, story right */
+.pl-main {
+  display: grid; grid-template-columns: minmax(240px, 28%) 1fr; gap: 20px;
+  padding-bottom: 16px;
+}
+@media (max-width: 860px) { .pl-main { grid-template-columns: 200px 1fr; padding: 6px 16px 16px; } }
+.pl-story { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+.pl-scene { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 16px; min-height: 0; }
+.pl-actions {
+  position: relative; z-index: 2; display: flex; justify-content: center; align-items: center;
+  flex-wrap: wrap; gap: 24px; min-height: 110px; padding: 6px 0 4px;
+}
+
+/* KI-tty and her bubble */
+.pl-kitty-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; }
+.pl-bubble-slot { width: 100%; display: flex; justify-content: center; }
+.pl-bubble {
+  position: relative; box-sizing: border-box; max-width: 100%; margin-bottom: 24px; padding: 16px 22px 12px;
+  font-size: 23px; line-height: 1.35; background: #fff; border: 3px solid var(--ink); border-radius: 26px;
+}
+.pl-bubble p { margin: 0 0 8px; }
+.pl-bubble-tail {
+  position: absolute; top: 100%; left: 44%; width: 0; height: 0;
+  border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 20px solid var(--ink);
+}
+.pl-bubble-tail::after {
+  content: ""; position: absolute; left: -10px; top: -21px;
+  border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 15px solid #fff;
+}
+.pl-replay {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 14px;
+  border: 0; border-radius: 999px; background: #eef0ff; font-size: 16px;
+}
+.pl-frame .pl-replay { color: #4b58b8; }
+/* The cat shrinks on a low screen, so she and her bubble stay under the top bar. */
+.pl-kitty-wrap { position: relative; width: min(100%, 280px, 34vh); }
+@media (max-height: 700px) {
+  .pl-bubble { margin-bottom: 20px; padding: 10px 16px 6px; font-size: 19px; line-height: 1.3; }
+  .pl-bubble p { margin-bottom: 4px; }
+  .pl-replay { min-height: 48px; padding: 2px 12px; font-size: 15px; }
+}
+.pl-kitty-body { position: relative; }
+.pl-kitty { display: block; width: 100%; padding: 0; border: 0; background: transparent; }
+.pl-kitty .kt-kitty { display: block; }
+.pl-kitty-mouth { position: absolute; left: 50%; top: 54%; width: 8px; height: 8px; pointer-events: none; }
+.pl-hat { position: absolute; top: -7%; left: 14%; width: 72%; pointer-events: none; z-index: 3; }
+.pl-tumble { position: absolute; left: 50%; top: 0; pointer-events: none; }
+.pl-tumble-item { position: absolute; left: -19px; top: 0; }
+.pl-dizzy {
+  position: absolute; left: 50%; top: 2%; width: 120px; height: 30px; margin-left: -60px;
+  display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+}
+.pl-dizzy span { width: 16px; height: 16px; border-radius: 50%; background: var(--sun); border: 3px solid #e0a800; }
+.pl-hearts { position: absolute; left: 50%; bottom: 40%; pointer-events: none; }
+.pl-hearts span { position: absolute; }
+
+/* Buttons and text */
+.pl-big {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 72px; padding: 16px 36px;
+  border: 0; border-radius: 999px; font-size: 28px; box-shadow: 0 6px 0 #0002;
+}
+.pl-frame .pl-big { color: #fff; }
+.pl-big[data-tone="go"] { background: var(--teal); }
+.pl-big[data-tone="same"] { background: var(--mint); }
+.pl-big[data-tone="diff"] { background: var(--coral); }
+.pl-big[data-tone="sun"] { background: var(--sun); }
+.pl-frame .pl-big[data-tone="sun"], .pl-frame .pl-big[data-tone="plain"] { color: var(--ink); }
+.pl-big[data-tone="plain"] { background: #fff; }
+.pl-big:disabled { opacity: 0.5; }
+.pl-hint { margin: 0; padding: 10px 24px; font-size: 24px; background: #ffffffcc; border-radius: 999px; }
+.pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
+.pl-card[data-active="true"] { border-color: var(--sun); }
+.pl-card h3 { margin: 0 0 8px; font-size: 26px; text-align: center; }
+.pl-math {
+  display: inline-flex; align-items: center; gap: 12px; padding: 6px 24px; font-size: 44px;
+  background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #0001;
+}
+.pl-title-card { padding: 36px; text-align: center; background: var(--card); border-radius: 36px; box-shadow: 0 8px 0 #0001; }
+.pl-title-card h2 { margin: 16px 0 0; font-size: 44px; color: #e0781a; }
+.pl-title-pics { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
+
+.pl-why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: min(100%, 1100px); }
+.pl-why[data-count="2"] { grid-template-columns: repeat(2, 1fr); width: min(100%, 760px); }
+.pl-why-card {
+  min-height: 96px; padding: 18px; font-size: 21px; line-height: 1.3; text-align: left;
+  border: 0; border-radius: 24px; background: #fff8dd; box-shadow: 0 6px 0 #0001;
+}
+.pl-why-card:hover { background: #fff1b8; }
+
+.pl-practice { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.pl-steep {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 64px; padding: 10px 22px;
+  font-size: 22px; background: #fff; border: 3px solid var(--violet); border-radius: 999px;
+}
+.pl-frame .pl-steep { color: #4b58b8; }
+.pl-frame .pl-steep[aria-pressed="true"] { color: #fff; background: var(--violet); }
+
+/* Pieces, spots, piles */
+.pl-pickplace { display: contents; }
+.pl-piece {
+  position: relative; display: inline-grid; place-items: center; min-width: 52px; min-height: 52px; padding: 2px;
+  border: 0; border-radius: 16px; background: transparent; touch-action: none;
+}
+.pl-piece:disabled { opacity: 0.55; }
+.pl-piece.is-held { background: #eef0ff; outline: 4px dashed var(--violet); outline-offset: 2px; }
+.pl-to-kitty:disabled { opacity: 1; }
+.pl-spot { position: relative; min-width: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 24px; background: transparent; }
+.pl-spot:hover { background: #fff7d1; }
+.pl-spot.is-ready { background: #fff7d1; outline: 4px dashed var(--violet); outline-offset: 4px; }
+.pl-pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
+.pl-pile-item { position: relative; display: inline-flex; }
+.pl-pile-item[data-faded="true"] { opacity: 0.28; }
+.pl-badge {
+  position: absolute; top: -10px; right: -6px; display: grid; place-items: center; width: 28px; height: 28px;
+  font-size: 17px; color: #fff; background: var(--violet); border-radius: 50%; z-index: 2;
+}
+
+/* Home */
+.pl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; align-content: center; }
+/* A low screen: smaller tiles, so two rows of five stories fit without scrolling. */
+@media (max-height: 760px) {
+  .pl-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .pl-tiles .pl-tile { min-height: 170px; padding: 12px; gap: 8px; font-size: 18px; border-radius: 26px; }
+  .pl-tiles .pl-tile-icon { min-height: 76px; transform: scale(0.8); }
+}
+.pl-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  min-height: 210px; padding: 20px; font-size: 24px; line-height: 1.25; text-align: center;
+  border: 0; border-radius: 32px; background: var(--card); box-shadow: 0 8px 0 #0001;
+}
+.pl-tile:hover { background: #fff; }
+.pl-tile-icon { display: grid; place-items: center; min-height: 110px; }

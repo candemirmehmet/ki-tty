@@ -1,0 +1,30 @@
+// The kit's own lines. Lines without a mark come from prototype/src/text.ts, which took them from the
+// reviewed module text; lines marked NEW are drafts that no native speaker has reviewed yet (ADR-0015).
+import type { Bi } from "./types.ts";
+
+export const KIT = {
+  greeting: { de: "Miau! Schön, dass du da bist.", tr: "Miyav! İyi ki geldin." },
+  homeAsk: { de: "Was wollen wir heute herausfinden? Such dir eine Geschichte aus.", tr: "Bugün neyi keşfedelim? Bir hikâye seç." }, // NEW
+  home: { de: "Nach Hause", tr: "Eve dön" }, // NEW
+  start: { de: "Los geht's!", tr: "Hadi başlayalım!" }, // NEW
+  next: { de: "Weiter", tr: "Devam" },
+  replay: { de: "Nochmal hören", tr: "Tekrar dinle" },
+  same: { de: "gleich", tr: "aynı" },
+  different: { de: "anders", tr: "farklı" },
+  whyPrompt: { de: "Warum ist das so? Wähle einen Grund.", tr: "Peki neden? Bir sebep seç." },
+  again: { de: "Nochmal mit neuen Zahlen", tr: "Yeni sayılarla bir daha" }, // NEW
+  steeper: { de: "Steiler", tr: "Daha zor" }, // NEW
+  papa: { de: "Papa", tr: "Baba" },
+  mama: { de: "Mama", tr: "Anne" },
+  dede: { de: "Opa", tr: "Dede" }, // NEW
+  babaanne: { de: "Oma", tr: "Babaanne" }, // NEW
+  sneeze: { de: "Hatschi!", tr: "Hapşu!" },
+  wake: { de: "Miau? Ich bin wach!", tr: "Miyav? Uyandım!" }, // NEW
+  zzz: { de: "Zzz...", tr: "Zzz..." }, // NEW
+  sound: { de: "Ton", tr: "Ses" }, // NEW
+  calm: { de: "Ruhig", tr: "Sakin" }, // NEW
+  calmLocked: { de: "Dein Gerät wünscht wenig Bewegung. Darum bleibt es ruhig.", tr: "Cihazın az hareket istiyor. Bu yüzden sakin kalıyor." }, // NEW
+  settings: { de: "Einstellungen", tr: "Ayarlar" }, // NEW
+  whichCat: { de: "Welche KI-tty?", tr: "Hangi KI-tty?" }, // NEW
+  voiceMissing: { de: "Auf diesem Gerät fehlt die deutsche Stimme.", tr: "Bu cihazda Türkçe ses yok." }, // NEW
+} as const satisfies Record<string, Bi>;
