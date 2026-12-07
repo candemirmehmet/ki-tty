@@ -1,0 +1,22 @@
+import { defineStory } from "../../kit/index.ts";
+import { FenceSvg, ShedSvg } from "./parts.tsx";
+import { HalvesStory } from "./Story.tsx";
+import { T } from "./text.ts";
+
+export default defineStory({
+  id: "halves",
+  order: 45,
+  title: T.title,
+  icon: (
+    <span style={{ display: "flex", alignItems: "flex-end", gap: 2 }}>
+      <ShedSvg w={34} />
+      <ShedSvg w={34} />
+      <FenceSvg h={44} />
+      <span style={{ opacity: 0.25, display: "flex", gap: 2 }}>
+        <ShedSvg w={34} />
+        <ShedSvg w={34} />
+      </span>
+    </span>
+  ),
+  Component: HalvesStory,
+});

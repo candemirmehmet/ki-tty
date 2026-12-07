@@ -1,0 +1,108 @@
+// Steep practice: the roles turn. She thinks of a number, KI-tty guesses in the middle every time.
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { Actions, BigButton, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { LOOK, NumberLine, Strip, last, size } from "./parts.tsx";
+import type { Mark, Span } from "./parts.tsx";
+import { T } from "./text.ts";
+
+type Phase = "ready" | "guess" | "found" | "empty";
+
+export function KittyGuess({ total, children }: { total: number; children: ReactNode }) {
+  const k = useKitty();
+  const [steps, setSteps] = useState<readonly Span[]>([{ lo: 1, hi: total }]);
+  const [marks, setMarks] = useState<readonly Mark[]>([]);
+  const [phase, setPhase] = useState<Phase>("ready");
+  const span = last(steps);
+  const g = Math.floor((span.lo + span.hi) / 2);
+
+  useEffect(() => {
+    k.setHat(null);
+    k.say(T.gThink(total), { mood: "curious" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ready = () => {
+    sfx.pop();
+    setPhase("guess");
+    k.say(T.gFirst(g), { mood: "thinking" });
+  };
+
+  const answer = (a: Mark["dir"]) => {
+    if (phase !== "guess") return;
+    if (a === "hit") {
+      setPhase("found");
+      setMarks([...marks, { v: g, dir: "hit" }]);
+      setSteps([...steps, { lo: g, hi: g }]);
+      k.react("cheer");
+      k.say(T.gFound(g, marks.length + 1), { mood: "proud" });
+      return;
+    }
+    const next = a === "up" ? { lo: g + 1, hi: span.hi } : { lo: span.lo, hi: g - 1 };
+    setMarks([...marks, { v: g, dir: a }]);
+    // Her answers contradict each other: nothing is left. Gently start over.
+    if (next.lo > next.hi) {
+      sfx.boing();
+      setPhase("empty");
+      k.say(T.gEmpty, { mood: "confused" });
+      return;
+    }
+    sfx.pop();
+    setSteps([...steps, next]);
+    const g2 = Math.floor((next.lo + next.hi) / 2);
+    k.say(next.lo === next.hi ? T.gOnly(g2) : T.gIsIt(g2, size(next)), { mood: "thinking" });
+  };
+
+  const restart = () => {
+    sfx.pop();
+    setSteps([{ lo: 1, hi: total }]);
+    setMarks([]);
+    setPhase("ready");
+    k.say(T.gThink(total), { mood: "curious" });
+  };
+
+  return (
+    <>
+      <Scene>
+        <div className="hv-board">
+          {phase === "guess" && (
+            <div className="hv-guess">
+              <Txt line={T.gGuessCard} />
+              <span className="hv-big">{g}</span>
+            </div>
+          )}
+          <NumberLine total={total} span={span} marks={marks} label={T.numbers(span.lo, span.hi)} />
+          <Strip total={total} steps={steps} />
+        </div>
+      </Scene>
+      <Actions>
+        {phase === "ready" && (
+          <BigButton onClick={ready}>
+            <Txt line={T.gReadyBtn} />
+          </BigButton>
+        )}
+        {phase === "guess" && (
+          <>
+            <BigButton tone="plain" onClick={() => answer("down")}>
+              ‹ <Txt line={T.gSmaller} />
+            </BigButton>
+            <BigButton tone="sun" onClick={() => answer("hit")}>
+              <Txt line={T.gHit} />
+            </BigButton>
+            <BigButton tone="plain" onClick={() => answer("up")}>
+              <Txt line={T.gBigger} /> ›
+            </BigButton>
+          </>
+        )}
+        {phase === "empty" && (
+          <BigButton onClick={restart}>
+            <Txt line={T.gRestart} />
+          </BigButton>
+        )}
+        {children}
+      </Actions>
+      <style href="ki-tty-halves" precedence="default">
+        {LOOK}
+      </style>
+    </>
+  );
+}
