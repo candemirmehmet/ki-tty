@@ -141,9 +141,12 @@ function whyReasons(options: readonly { id: string; when: string; misconception?
     .join("; ");
 }
 
+// A material is a Line, so its text in both languages is in the line table under its id; the channel
+// names each one by that id, which keeps every material distinct and a blank one visible.
 function channels(options: readonly ChannelOption[]): string[] {
   return options.map((c, i) => {
-    const materials = c.materials === undefined || c.materials.length === 0 ? "none" : c.materials.map(cellText).join(", ");
+    const named = (c.materials ?? []).map((m, j) => `${code(`channels.${i}.materials.${j}`)} (${cellText(m.de)})`);
+    const materials = named.length === 0 ? "none" : named.join(", ");
     return (
       `${code(`channels.${i}`)}: ${c.channel}; safety ${c.safety}; away from the screen: ${c.awayFromScreen ? "**yes**" : "no"}; ` +
       `materials: ${materials}${c.twin === undefined ? "" : `; twin ${c.twin}`}`
