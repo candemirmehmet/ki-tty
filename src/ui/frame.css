@@ -1,0 +1,264 @@
+/* The frame around every screen, D1 pick A "Top bar" (docs/sprints/sprint-01.md, D1 row), redrawn
+   from the D1 prototype. Target sizes are also set inline (src/ui/target.ts), so the component tests
+   see them; the colours and shapes live here. */
+
+:root {
+  --ink: #2b1d12;
+  --teal: #2ec4b6;
+  --mint: #3ccf91;
+  --sky: #cdeaff;
+  --sand: #fff4dc;
+  --grass: #9ad66b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  background: linear-gradient(180deg, var(--sky) 0%, var(--sand) 70%);
+}
+
+.frame button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* The hill at the bottom of the frame. */
+.frame::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -70px;
+  height: 25%;
+  background: var(--grass);
+  border-radius: 50% 50% 0 0;
+  pointer-events: none;
+}
+
+.frame-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 28px;
+}
+
+.frame-main {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  padding: 6px 40px 30px;
+}
+
+.frame-fallback {
+  display: grid;
+  place-items: center;
+}
+
+/* Logo */
+.frame-logo {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 1px;
+  color: #e0781a;
+  text-shadow: 2px 2px 0 #fff;
+}
+
+.frame-logo-cursor::after {
+  content: "_";
+  animation: frame-blink 1s steps(1) infinite;
+}
+
+.frame[data-calm="true"] .frame-logo-cursor::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-logo-cursor::after {
+    animation: none;
+  }
+}
+
+@keyframes frame-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Draft badge */
+.draft-pill {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 15px;
+  font-weight: bold;
+  white-space: nowrap;
+  color: #7a5a00;
+  background: #fff3c4;
+  border: 2px dashed #e0b800;
+  border-radius: 999px;
+}
+
+/* Controls at the end of the bar */
+.frame-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* DE|TR pill */
+.lang-pill {
+  display: inline-flex;
+  padding: 4px;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #0000001a;
+}
+
+.lang-pill button {
+  position: relative;
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 19px;
+  font-weight: bold;
+  color: var(--ink);
+}
+
+.lang-pill-highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+.lang-pill-code {
+  position: relative;
+}
+
+/* Settings: the gear and its popover */
+.settings {
+  position: relative;
+}
+
+.gear {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #5b564e;
+  box-shadow: 0 3px 0 #0000001a;
+}
+
+.gear[aria-expanded="true"] {
+  background: #e8fbf8;
+  color: #1f8f84;
+}
+
+.gear-picture {
+  display: grid;
+}
+
+.settings-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 14px);
+  right: -6px;
+  width: 300px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 14px 40px #0000002e;
+  transform-origin: 90% 0;
+}
+
+.calm-switch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #f3fbf6;
+  font-size: 21px;
+  color: var(--ink);
+  text-align: start;
+}
+
+.calm-switch[aria-disabled="true"] {
+  cursor: default;
+}
+
+.calm-switch-track {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 34px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: #d5d0c8;
+}
+
+.calm-switch[aria-checked="true"] .calm-switch-track {
+  background: var(--mint);
+}
+
+.calm-switch[aria-disabled="true"] .calm-switch-track {
+  opacity: 0.6;
+}
+
+.calm-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 3px #0003;
+}
+
+.calm-locked {
+  margin: 10px 4px 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+/* Focus is always visible, on the sky and on white. */
+.frame button:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: 3px;
+}

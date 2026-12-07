@@ -8,7 +8,8 @@ import { readStored, writeStored } from "./storage.ts";
 
 const KEY = "ki-tty.calm";
 const QUERY = "(prefers-reduced-motion: reduce)";
-const FADE = { type: "tween", ease: "easeOut", duration: 0.2 } as const;
+/** The one transition calm mode allows: a short fade. */
+export const FADE = { type: "tween", ease: "easeOut", duration: 0.2 } as const;
 
 const media = (): MediaQueryList | undefined => (typeof window.matchMedia === "function" ? window.matchMedia(QUERY) : undefined);
 
@@ -36,6 +37,8 @@ export function CalmModeProvider({ children }: { children: ReactNode }) {
       calm,
       system,
       setCalm(on) {
+        // Locked by the system setting: nothing to switch, and nothing is written.
+        if (system) return;
         const next = on ? "on" : "off";
         writeStored(KEY, next);
         setManual(next);
@@ -58,14 +61,17 @@ export function useCalmMode(): CalmMode {
   return state;
 }
 
-/** Motion props for something the shell shows or hides: a fade in calm mode, a small spring otherwise. */
+/**
+ * Motion props for something the shell shows or hides, such as the settings popover: a fade in calm
+ * mode, otherwise it grows a little out of the gear with a small spring (D1 pick A).
+ */
 export function shellTransition(calm: boolean) {
   return calm
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: FADE }
     : {
-        initial: { opacity: 0, y: -8 },
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: -8 },
-        transition: { type: "spring", stiffness: 400, damping: 30 } as const,
+        initial: { opacity: 0, scale: 0.85, y: -8 },
+        animate: { opacity: 1, scale: 1, y: 0 },
+        exit: { opacity: 0, scale: 0.9, y: -6 },
+        transition: { type: "spring", stiffness: 380, damping: 30 } as const,
       };
 }
