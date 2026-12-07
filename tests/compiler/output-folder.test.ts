@@ -11,7 +11,7 @@ import { runContent } from "../../tools/content/cli.ts";
 import { contentFilesOf, newestContentFolder, newFolderName, nextContentFolder } from "../../tools/content/folders.ts";
 import { buildSite } from "../../tools/content/site.ts";
 import { contentData } from "../../tools/content/vite-plugin.ts";
-import { compile, filesIn, fixtures, readJson, root, srcWith, tempDir } from "./helpers.ts";
+import { compile, compiledCopy, filesIn, fixtures, readJson, root, srcWith, tempDir } from "./helpers.ts";
 
 const good = join(fixtures, "good");
 const DRAFT = /^fixture-draft\./;
@@ -39,11 +39,14 @@ function errorOf(fn: () => unknown): Error {
   throw new Error("expected an error");
 }
 
-/** A content root holding the folders `names`, each compiled from `src` (release when the name says so). */
+/**
+ * A content root holding the folders `names`, each compiled from `src` (release when the name says so).
+ * The tests damage these folders, so each is a fresh copy of the one normal or release compile of this file run.
+ */
 function contentRoot(...folders: [name: string, release: boolean][]): string {
   const dir = join(tempDir(), "content");
   mkdirSync(dir);
-  for (const [name, release] of folders) expect(compile(good, { out: join(dir, name), release }).ok).toBe(true);
+  for (const [name, release] of folders) expect(compiledCopy(good, join(dir, name), { release }).ok).toBe(true);
   return dir;
 }
 
@@ -51,6 +54,7 @@ const T1 = "2026-12-06T10-00-00-000Z";
 const T2 = "2026-12-06T10-00-01-000Z";
 const T3 = "2026-12-06T10-00-02-000Z";
 
+// Each test here compiles for itself: what the compile does to the folder it is given is the subject.
 describe("a fresh output folder", () => {
   it("is refused when it already exists, empty or not, and nothing in it changes", () => {
     const empty = join(tempDir(), "out");
@@ -208,6 +212,7 @@ describe("the Vite plugin in a build", () => {
   });
 });
 
+// buildSite and runContent compile for themselves, into the content root they are given: that is the subject.
 describe("npm run build and build:release (buildSite)", () => {
   // A source folder with fixture-good set back to draft and the approved yaml-words module.
   function draftedSource(): string {
@@ -300,7 +305,7 @@ describe("the Vite plugin in the dev server", () => {
     expect(res.body).toBe(readFileSync(join(dir, T1, "fixture-good.de.json"), "utf8"));
     expect(res.headers["Content-Type"]).toMatch(/json/);
 
-    // A newer compile is picked up without restarting.
+    // A newer compile is picked up without restarting: its own compile, written while the server runs.
     expect(compile(good, { out: join(dir, T2), release: true }).ok).toBe(true);
     const missing = new FakeResponse();
     handler!({ url: "/data/fixture-draft.de.json" }, missing, () => expect.unreachable());

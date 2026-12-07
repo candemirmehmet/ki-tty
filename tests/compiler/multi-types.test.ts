@@ -1,6 +1,6 @@
 // Task 0022: the compiler type-checks a MULTI entry's card expressions statically (task 0008), and
 // compiles the MULTI fixture of content/fixtures/practice/ with no error.
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cardGenerators, instantiate, MULTI_SLIP_COLLISION } from "../../src/practice/index.ts";
@@ -13,18 +13,19 @@ import { showItem } from "../../tools/content/show.ts";
 import { testDraws } from "../../tools/content/test-draws.ts";
 import type { PracticeSource } from "../../tools/content/test-draws.ts";
 import { readYamlFile } from "../../tools/content/yaml.ts";
-import { compile, root, srcFrom, srcWith, tempDir } from "./helpers.ts";
+import { compile, compileFromOnce, root, srcFrom, srcWith, tempDir } from "./helpers.ts";
 
 function errorsOf(result: ReturnType<typeof compile>) {
   return result.diagnostics.filter((d) => d.kind === "error");
 }
 
+// The unedited swap-multi fixture, which two tests read: compiled once per run of this file. Every
+// other compile here has edits or options of its own, so it runs once as it is.
+const swapMulti = () => compileFromOnce({ "practice/swap-multi.yaml": [] });
+
 describe("MULTI card expressions", () => {
   it("compiles the swap-multi fixture with no error", () => {
-    const src = join(tempDir(), "src");
-    mkdirSync(src);
-    copyFileSync(join(root, "content/fixtures/practice/swap-multi.yaml"), join(src, "swap-multi.yaml"));
-    const result = compile(src);
+    const result = swapMulti();
     expect(errorsOf(result)).toEqual([]);
     expect(result.ok).toBe(true);
   });
@@ -197,7 +198,7 @@ function samplesOf(sheet: string) {
 
 describe("the review sheet of a MULTI module", () => {
   it("compiles the MULTI fixture and states the answer key of its cards", () => {
-    const result = compile(srcFrom({ [SWAP]: [] }));
+    const result = swapMulti();
     expect(errorsOf(result)).toEqual([]);
     const sheet = readFileSync(join(result.out, "review", "swap-multi.md"), "utf8");
     expect(sheet).not.toContain("[object Object]");

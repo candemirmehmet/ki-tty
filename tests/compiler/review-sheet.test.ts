@@ -17,7 +17,7 @@ import { REVIEW_SAMPLE_SEEDS } from "../../tools/content/review-sheet.ts";
 import { renderItem, TEST_DRAW_SEEDS } from "../../tools/content/test-draws.ts";
 import { contentData } from "../../tools/content/vite-plugin.ts";
 import { readYamlFile } from "../../tools/content/yaml.ts";
-import { compile, fixtures, readJson, root, runCli, srcFrom, tempDir } from "./helpers.ts";
+import { compile, compiledCopy, compileFromOnce, compileOnce, fixtures, readJson, root, runCli, srcFrom, tempDir } from "./helpers.ts";
 import type { LanguageFile } from "./helpers.ts";
 
 const FIXTURE = "practice/review-sheet.yaml";
@@ -31,16 +31,30 @@ function sheetOf(out: string, id: string): string {
   return readFileSync(join(out, "review", `${id}.md`), "utf8");
 }
 
+// The same edits compile once per run of this file; a sheet is a string, so nothing shared can change.
 function fixtureSheet(edits: readonly (readonly [string, string])[] = []): string {
-  const result = compile(srcFrom({ [FIXTURE]: edits }));
+  const result = compileFromOnce({ [FIXTURE]: edits });
   expect(result.diagnostics.filter((d) => d.kind === "error")).toEqual([]);
   return sheetOf(result.out, "review-sheet");
 }
 
 function swapSheet(edits: readonly (readonly [string, string])[] = []): string {
-  const result = compile(srcFrom({ [SWAP]: edits }));
+  const result = compileFromOnce({ [SWAP]: edits });
   expect(result.diagnostics.filter((d) => d.kind === "error")).toEqual([]);
   return sheetOf(result.out, "swap-multi");
+}
+
+/** All fixture generators of content/fixtures/practice/, compiled in-process from inside the repository. */
+const practiceInside = () => compileOnce(join(root, "content/fixtures/practice"), { allowFixtureGenerators: true });
+
+// The same folder through `npm run content`: a new process on purpose, started once for the two tests that read it.
+let practiceRun: { cli: ReturnType<typeof runCli>; out: string } | undefined;
+function practiceCli(): { cli: ReturnType<typeof runCli>; out: string } {
+  if (practiceRun === undefined) {
+    const out = join(tempDir(), "out");
+    practiceRun = { cli: runCli("--src", "content/fixtures/practice", "--out", out), out };
+  }
+  return practiceRun;
 }
 
 /** The table row whose first cell is `first`, or starts with it before a line break. */
@@ -105,22 +119,22 @@ describe("the review sheet", () => {
   });
 
   it("is written for every module as review/<module>.md inside the new folder; a release only for approved ones", () => {
-    const all = compile(good);
+    const all = compileOnce(good);
     expect(all.ok).toBe(true);
     expect(readdirSync(join(all.out, "review")).sort()).toEqual(["fixture-draft.md", "fixture-good.md", "ui.md"]);
-    const release = compile(good, { release: true });
+    const release = compileOnce(good, { release: true });
     expect(release.ok).toBe(true);
     expect(readdirSync(join(release.out, "review")).sort()).toEqual(["fixture-good.md", "ui.md"]);
   });
 
   it("starts with the module id and its review state", () => {
-    const { out } = compile(good);
+    const { out } = compileOnce(good);
     expect(sheetOf(out, "fixture-good")).toMatch(/^# Review sheet: `fixture-good`\n\nReview state: \*\*approved\*\*/);
     expect(sheetOf(out, "fixture-draft")).toMatch(/^# Review sheet: `fixture-draft`\n\nReview state: \*\*draft\*\*/);
   });
 
   it("shows scenario lines in task and step order, German and Turkish side by side, with field, mood, spoken form and native check", () => {
-    const { out } = compile(good);
+    const { out } = compileOnce(good);
     const sheet = sheetOf(out, "fixture-good");
     const de = readJson(out, "fixture-good.de.json") as LanguageFile;
     const tr = readJson(out, "fixture-good.tr.json") as LanguageFile;
@@ -525,20 +539,19 @@ describe("the review sheet", () => {
     expect(hint(fixtureSheet())).toEqual([
       "5 seeds per band. Show one again with `npm run content -- --src <source folder> --show fixture.review-choice --band <band> --seed <seed>`.",
     ]);
-    const inside = compile(join(root, "content/fixtures/practice"), { allowFixtureGenerators: true });
+    const inside = practiceInside();
     expect(hint(sheetOf(inside.out, "review-sheet"))).toEqual([
       "5 seeds per band. Show one again with `npm run content -- --src content/fixtures/practice --show fixture.review-choice --band <band> --seed <seed>`.",
     ]);
   }, 30_000);
 
   it("is byte-identical for the same source, wherever it is compiled from, and one changed text changes one line", () => {
-    const src = srcFrom({ [FIXTURE]: [] });
-    const first = sheetOf(compile(src).out, "review-sheet");
-    expect(sheetOf(compile(src).out, "review-sheet")).toBe(first);
+    // A second compile of the shared source on purpose: a new run is what this test is about.
+    const first = fixtureSheet();
+    expect(sheetOf(compile(srcFrom({ [FIXTURE]: [] })).out, "review-sheet")).toBe(first);
     // Inside the repository: an absolute path in-process and a relative one on the command line.
-    const inside = sheetOf(compile(join(root, "content/fixtures/practice"), { allowFixtureGenerators: true }).out, "review-sheet");
-    const out = join(tempDir(), "out");
-    const cli = runCli("--src", "content/fixtures/practice", "--out", out);
+    const inside = sheetOf(practiceInside().out, "review-sheet");
+    const { cli, out } = practiceCli();
     expect(cli.status).toBe(0);
     expect(sheetOf(out, "review-sheet")).toBe(inside);
     expect(inside).toBe(first.replace("--src <source folder>", "--src content/fixtures/practice"));
@@ -553,8 +566,7 @@ describe("the review sheet", () => {
 
   // Task 0023, criterion 7.
   it("has its path printed by npm run content, one line per sheet", () => {
-    const out = join(tempDir(), "out");
-    const cli = runCli("--src", "content/fixtures/practice", "--out", out);
+    const { cli, out } = practiceCli();
     expect(cli.status).toBe(0);
     const printed = cli.stdout.split("\n").filter((line) => line.includes("review"));
     expect(printed).toEqual(
@@ -632,8 +644,8 @@ describe("the review sheet", () => {
 
   it("carries no em or en dash written by the compiler (DASH)", () => {
     expect(readFileSync(join(root, "tools/content/review-sheet.ts"), "utf8")).not.toMatch(DASHES);
-    const { out } = compile(good);
-    const practice = compile(join(root, "content/fixtures/practice"), { allowFixtureGenerators: true });
+    const { out } = compileOnce(good);
+    const practice = practiceInside();
     for (const [dir, id] of [[out, "fixture-good"], [out, "fixture-draft"], [practice.out, "review-sheet"], [practice.out, "add-choice"], [practice.out, "pairs-choice"], [practice.out, "swap-multi"]] as const) {
       expect(sheetOf(dir, id), id).not.toMatch(DASHES);
     }
@@ -643,7 +655,7 @@ describe("the review sheet", () => {
 describe("the review folder", () => {
   /** A copy of a compiled folder without review/, plus `extra` named review. */
   function folderWithReview(extra: (path: string) => void): string {
-    const { out } = compile(good);
+    const { out } = compileOnce(good);
     const copy = join(tempDir(), "copy");
     mkdirSync(copy);
     for (const file of contentFilesOf(out, { release: false })) copyFileSync(join(out, file), join(copy, file));
@@ -652,7 +664,7 @@ describe("the review folder", () => {
   }
 
   it("is never listed for serving; a file or a link named review makes the folder damaged", () => {
-    const { out } = compile(good);
+    const { out } = compileOnce(good);
     const files = contentFilesOf(out, { release: false });
     expect(files).not.toContain("review");
     expect(files.filter((f) => !f.endsWith(".json"))).toEqual([]);
@@ -666,7 +678,8 @@ describe("the review folder", () => {
   it("is not answered by the dev server", () => {
     const content = join(tempDir(), "content");
     mkdirSync(content);
-    expect(compile(good, { out: join(content, "2026-12-06T10-00-00-000Z") }).ok).toBe(true);
+    // The dev server needs the folder under a time name: a copy of the shared compile.
+    expect(compiledCopy(good, join(content, "2026-12-06T10-00-00-000Z")).ok).toBe(true);
     let handler: ((req: { url?: string }, res: FakeResponse, next: () => void) => void) | undefined;
     const plugin = contentData({ root: content }) as Plugin & { configureServer: (server: unknown) => void };
     plugin.configureServer({ middlewares: { use: (fn: typeof handler) => (handler = fn) } });
@@ -679,7 +692,7 @@ describe("the review folder", () => {
 
   it("never reaches dist/ in a build, normal or release", async () => {
     for (const release of [false, true]) {
-      const { out } = compile(good, { release });
+      const { out } = compileOnce(good, { release });
       expect(readdirSync(join(out, "review")).length).toBeGreaterThan(0);
       const outDir = join(tempDir(), "dist");
       await build({

@@ -8,7 +8,7 @@ import { ChannelOption, WhyOption } from "../../src/schemas/story.ts";
 import type { Task } from "../../src/schemas/story.ts";
 import { checks } from "../../tools/content/checks.ts";
 import type { CheckInput } from "../../tools/content/checks.ts";
-import { compile, readJson, root, runCli, srcFrom, tempDir } from "../compiler/helpers.ts";
+import { compileFromOnce, compileOnce, readJson, root, runCli, tempDir } from "../compiler/helpers.ts";
 import type { LanguageFile } from "../compiler/helpers.ts";
 
 const CODES = ["WEAK_WHY", "SUMMIT_GATE", "TWIN", "META", "CLAIM", "SPOKEN_NUMBER"] as const;
@@ -28,12 +28,14 @@ const ADD_CHOICE = "practice/add-choice.yaml";
 const SWAP_MULTI = "practice/swap-multi.yaml";
 const GOOD = "compiler/good/fixture-good.yaml";
 
+// No test here changes a compiled folder, so the same source and edits compile once per run of this file.
+const compile = compileOnce;
 type Result = ReturnType<typeof compile>;
 const errorsOf = (result: Result) => result.diagnostics.filter((d) => d.kind === "error");
 const found = (result: Result, code: string) => errorsOf(result).filter((d) => d.code === code);
 const where = (result: Result, code: string) => found(result, code).map((d) => [d.entryId, d.field, d.band]);
 // Fixture-generator entries (pairs-choice) compile outside content/src/ only.
-const compileEdited = (files: Parameters<typeof srcFrom>[0]) => compile(srcFrom(files), { allowFixtureGenerators: true });
+const compileEdited = (files: Parameters<typeof compileFromOnce>[0]) => compileFromOnce(files, { allowFixtureGenerators: true });
 
 describe("registry", () => {
   it("registers the six structure checks, all as errors", () => {
@@ -51,6 +53,7 @@ describe("fixture pairs in content/fixtures/checks/", () => {
     expect(passing.ok).toBe(true);
   });
 
+  // A new process each on purpose: the exit status and stderr of `npm run content`.
   it.each(CODES)("%s: npm run content exits non-zero on the failing fixture and prints the code, 0 on the passing one", (code) => {
     const failing = runCli("--src", `content/fixtures/checks/${PAIRS[code]}-fail`, "--out", join(tempDir(), "out"));
     expect(failing.status).not.toBe(0);
