@@ -1,7 +1,7 @@
 ---
 id: 0017
 title: Keyboard selectable cards
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0015]
 branch: task/0017-keyboard-selectable-cards
@@ -77,3 +77,4 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
   `npm run typecheck` pass; `vitest related --run` on the two changed files: 1 file, 31 tests
   pass (motion logs its reduced-motion notice for the calm render test). Not rerun in Chrome
   (B8); the tester's run decides. New draft strings: none.
+- 2026-12-07 owner: approved, merged into main.

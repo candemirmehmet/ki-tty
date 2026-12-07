@@ -1,7 +1,7 @@
 ---
 id: 0025
 title: Shell look from design session D1
-status: in-review
+status: done
 plan: docs/plans/0001-walking-skeleton.md
 depends_on: [0015]
 branch: task/0025-shell-look-from-d1
@@ -54,3 +54,4 @@ D1 in `docs/sprints/sprint-01.md`. Coding starts after it is held and the owner 
   - M1, M2 and M3 were killed; nothing to change.
   - No child-facing text changed.
   - Checks: `npm run typecheck` pass; `vitest related` on the changed files 7 files, 69 tests passed; `playwright test tests/e2e/targets.spec.ts` 11 passed.
+- 2026-12-07 owner: approved, merged into main.
