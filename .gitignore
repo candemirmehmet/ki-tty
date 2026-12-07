@@ -8,3 +8,8 @@ test-results/
 playwright-report/
 build/
 .vitest/
+
+# Local voice generator: its Python environment, model cache and reference voices
+scripts/voice/.venv/
+scripts/voice/.local-cache/
+scripts/voice/reference-*.wav
