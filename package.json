@@ -14,7 +14,9 @@
     "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p tsconfig.component.json",
     "test": "vitest run",
     "content": "node tools/content/compile.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "voice:cues": "tsx --tsconfig tsconfig.app.json scripts/voice/extract-cues.ts",
+    "voice:make": "tsx scripts/voice/generate-voices.ts"
   },
   "dependencies": {
     "motion": "14.14.0",
@@ -23,6 +25,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "@google/genai": "3.7.0",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
@@ -32,6 +36,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.0.1",
+    "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2",
