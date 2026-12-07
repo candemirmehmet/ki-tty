@@ -317,6 +317,8 @@ function bubbleOf(state: RunnerState, step: Step | undefined): Line[] {
 
 function cardOf(state: RunnerState, step: Step | undefined): Line | undefined {
   if (step === undefined) return undefined;
+  // A later why step shows no card: the task card is the instruction of the step before (task 0029).
+  if (state.step > 0 && step.kind === "why") return undefined;
   if (state.step > 0 && step.kind !== "scene" && step.kind !== "why" && step.card !== undefined) return step.card;
   return state.task.card;
 }

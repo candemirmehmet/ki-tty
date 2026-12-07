@@ -152,6 +152,30 @@ describe("TaskScreen", () => {
     await waitFor(() => expect(main()).not.toHaveTextContent("Probe"));
   });
 
+  it("answers an early Prüfen with the pickFirst cue, commits nothing, and drops the cue on her next action", () => {
+    play();
+    const cue = main().querySelector(".kt-task-cue")!;
+    expect(cue).toBeEmptyDOMElement();
+    expect(button("check")).toHaveAttribute("aria-disabled", "true");
+    expect(button("check")).not.toBeDisabled();
+    press("check");
+    expect(cue).toHaveTextContent(ui("pickFirst"));
+    expect(bubble()).toHaveTextContent("Probeblase Anfang");
+    expect(screen.queryByRole("button", { name: ui("next") })).toBeNull();
+    tick("Probeoption plus");
+    expect(cue).toBeEmptyDOMElement();
+  });
+
+  it("shows no task card on the why step", () => {
+    play();
+    tick("Probeoption plus");
+    tick("Probeoption mal");
+    press("check");
+    press("next");
+    expect(bubble()).toHaveTextContent("Probefrage Warum");
+    expect(screen.queryByRole("region", { name: ui("taskCard") })).toBeNull();
+  });
+
   it("renders no timer, score or count in any state", () => {
     play();
     const clean = () => {
