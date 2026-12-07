@@ -12,6 +12,16 @@ cat. Personal project, not client work.
 4. `docs/adr/README.md`: every decision and its status. Only **accepted** ADRs are binding;
    **proposed** ones are the current direction but may change.
 
+## Reading files
+
+- **Code you will not edit**: `rtk read <file> -l aggressive` (signatures only) or `rtk grep`.
+  Read the full body (`cat -n <file>`) only for a file you are about to change or must quote.
+- **Long documents** (`docs/SPEC.md`, `docs/catalogue.md`, a scenarios file, a long task): read
+  the sections you were pointed to, not the whole file. `rtk grep -n '^#' <file>` lists the
+  headings; `sed -n '<from>,<to>p' <file>` reads the range.
+- **Read a file once per session.** Read it again only after you changed it, and then only the
+  changed range.
+
 ## Stack
 
 React, Motion (`motion/react`), TypeScript and Vite (ADR-0012). KI-tty is layered SVG animated
