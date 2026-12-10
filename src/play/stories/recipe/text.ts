@@ -14,7 +14,7 @@ export const T = {
     tr: "Robot, kartlarda ne yazıyorsa tam olarak onu yapar. Hem de tam o sırayla. Yukarıdaki kartları aşağıdaki yerlere sürükle. Bütün yerler dolunca «Başla» düğmesine bas. İlk adımı sana göstereyim mi? O zaman «Göster bana» düğmesine bas.",
   }, // NEW
   doBuild: {
-    de: "Zieh eine Karte auf den nächsten freien Platz. Oder klick die Karte, dann den Platz.",
+    de: "Zieh eine Karte auf den nächsten freien Platz. Oder klick zuerst die Karte und dann den Platz.",
     tr: "Bir kartı sıradaki boş yere sürükle. Ya da önce karta, sonra yere tıkla.",
   }, // NEW
 
@@ -42,16 +42,16 @@ export const T = {
   }, // NEW
   helpBuildExtra: {
     de: "Oben liegen die Karten. Eine davon gehört nicht dazu: Lass sie oben liegen. Zieh die anderen der Reihe nach auf die Plätze unten.",
-    tr: "Kartlar yukarıda. Biri bu işe ait değil: Onu yukarıda bırak. Diğerlerini sırayla aşağıdaki yerlere sürükle.",
+    tr: "Kartlar yukarıda. Biri bu işe uymuyor: Onu yukarıda bırak. Diğerlerini sırayla aşağıdaki yerlere sürükle.",
   }, // NEW
   helpBuildRepeat: {
-    de: "Oben liegen die Karten. Die Karte «3 mal» macht den Schritt davor noch 2 mal. Leg sie direkt hinter die Karte, die 3 mal passieren soll.",
-    tr: "Kartlar yukarıda. «3 kez» kartı, önündeki adımı 2 kez daha yapar. Onu, 3 kez olması gereken kartın hemen arkasına koy.",
+    de: "Oben liegen die Karten. Die Karte «3 mal» macht den Schritt davor noch 2 mal. Leg sie direkt hinter den Schritt, der 3 mal passieren soll.",
+    tr: "Kartlar yukarıda. «3 kez» kartı, önündeki adımı 2 kez daha yapar. Onu, 3 kez yapılması gereken adımın hemen arkasına koy.",
   }, // NEW
   hWatch: { de: "Schau zu, was der Roboter macht.", tr: "Robotun ne yaptığını izle." }, // NEW
   helpWatch: {
     de: "Jetzt arbeitet der Roboter. Er macht eine Karte nach der anderen. Schau zu und hör gut hin.",
-    tr: "Şimdi robot çalışıyor. Kartları birer birer yapıyor. İzle ve iyi dinle.",
+    tr: "Şimdi robot çalışıyor. Kartlardaki adımları tek tek yapıyor. İzle ve iyi dinle.",
   }, // NEW
   helpGo: {
     de: "Alle Karten liegen in der Reihe. Drück den gelben Knopf «Los». Dann macht der Roboter alles der Reihe nach.",
@@ -59,8 +59,8 @@ export const T = {
   }, // NEW
   hFix: { de: "Klick eine Karte in der Reihe an. Dann geht sie zurück.", tr: "Sıradaki bir karta tıkla. O zaman geri gider." }, // NEW
   helpFix: {
-    de: "Eine Karte passt noch nicht an ihren Platz. Klick sie in der Reihe an, dann geht sie nach oben zurück. Leg sie neu hin und drück «Los».",
-    tr: "Bir kart henüz yerine uymuyor. Sıradaki o karta tıkla, yukarı geri gider. Onu yeniden koy ve «Başla» düğmesine bas.",
+    de: "Eine Karte liegt noch nicht am richtigen Platz. Klick sie in der Reihe an, dann geht sie nach oben zurück. Leg sie neu hin und drück «Los».",
+    tr: "Bir kart henüz doğru yerde değil. Sıradaki o karta tıkla, yukarı geri gider. Onu yeniden koy ve «Başla» düğmesine bas.",
   }, // NEW
   hStart: { de: "Drück «Los geht's!».", tr: "«Hadi başlayalım!» düğmesine bas." }, // NEW
   helpStart: {
@@ -77,13 +77,13 @@ export const T = {
   }, // NEW
   hWhy: { de: "Klick den Grund, der für dich passt.", tr: "Sana uygun gelen sebebe tıkla." }, // NEW
   helpWhy: {
-    de: "Unten sind Karten mit Gründen. Welcher Grund passt zum Sandwich? Du wählst: Klick diese Karte an.",
-    tr: "Aşağıda sebeplerin yazdığı kartlar var. Hangi sebep sandviçe uyuyor? Sen seç ve o karta tıkla.",
+    de: "Unten sind Karten mit Gründen. Welcher Grund passt zum Sandwich? Du wählst: Klick die Karte an, die für dich passt.",
+    tr: "Aşağıda sebeplerin yazdığı kartlar var. Hangi sebep sandviçe uyuyor? Sen seç: Sana uygun gelen karta tıkla.",
   }, // NEW
-  hSwap: { de: "Drück «Käse und Tomate tauschen».", tr: "«Peynirle domatesi değiştir» düğmesine bas." }, // NEW
+  hSwap: { de: "Drück «Käse und Tomate tauschen».", tr: "«Peynirle domatesin yerini değiştir» düğmesine bas." }, // NEW
   helpSwap: {
     de: "Schau auf die Reihe: Da liegen Käse und Tomate. Drück den Knopf «Käse und Tomate tauschen». Dann wechseln die zwei Karten den Platz.",
-    tr: "Sıraya bak: Orada peynir ve domates var. «Peynirle domatesi değiştir» düğmesine bas. O zaman iki kart yer değiştirir.",
+    tr: "Sıraya bak: Orada peynir ve domates var. «Peynirle domatesin yerini değiştir» düğmesine bas. O zaman iki kart yer değiştirir.",
   }, // NEW
   hGoOnly: { de: "Drück «Los».", tr: "«Başla» düğmesine bas." }, // NEW
   helpSwapGo: {
@@ -108,15 +108,15 @@ export const T = {
     de: "Das hat geklappt. Unten sind die Knöpfe. Drück «Jetzt üben», dann bekommst du eigene Aufgaben.",
     tr: "Oldu. Aşağıda düğmeler var. «Şimdi alıştırma» düğmesine bas, sana kendi görevlerin gelir.",
   }, // NEW
-  hPDone: { de: "Geschafft! Drück «Nochmal mit einer neuen Aufgabe».", tr: "Başardın! «Yeni bir işle bir daha» düğmesine bas." }, // NEW
+  hPDone: { de: "Geschafft! Drück «Nochmal mit einer neuen Aufgabe».", tr: "Başardın! «Yeni bir görevle tekrar» düğmesine bas." }, // NEW
   helpPDone: {
     de: "Das hat geklappt. Drück «Nochmal mit einer neuen Aufgabe». Oder drück «Steiler», dann wird es ein bisschen schwieriger.",
-    tr: "Oldu. «Yeni bir işle bir daha» düğmesine bas. Ya da «Daha zor» düğmesine bas, o zaman biraz daha zor olur.",
+    tr: "Oldu. «Yeni bir görevle tekrar» düğmesine bas. Ya da «Daha zor» düğmesine bas, o zaman görevler biraz zorlaşır.",
   }, // NEW
   pDo: { de: "Zieh die Karten auf die Plätze. Dann drück «Los».", tr: "Kartları yerlere sürükle. Sonra «Başla» düğmesine bas." }, // NEW
   pRepeatPlace: {
-    de: "Leg «3 mal» direkt hinter die Karte, die 3 mal passieren soll.",
-    tr: "«3 kez» kartını, 3 kez olması gereken kartın hemen arkasına koy.",
+    de: "Leg «3 mal» direkt hinter den Schritt, der 3 mal passieren soll.",
+    tr: "«3 kez» kartını, 3 kez yapılması gereken adımın hemen arkasına koy.",
   }, // NEW
   go: { de: "Los", tr: "Başla" }, // NEW
   full: { de: "Alle Plätze sind voll. Drück «Los»!", tr: "Bütün yerler doldu. «Başla» düğmesine bas!" }, // NEW
@@ -128,7 +128,7 @@ export const T = {
   tray: { de: "Karten, die noch keinen Platz haben", tr: "Henüz yeri olmayan kartlar" }, // NEW
   sandwichOops: {
     de: "So ist es passiert. Das ist noch kein Sandwich für Oma. Ändere die Reihenfolge und drück nochmal «Los».",
-    tr: "İşte böyle oldu. Bu daha babaanne için bir sandviç değil. Sırayı değiştir ve yine «Başla» düğmesine bas.",
+    tr: "İşte böyle oldu. Bu henüz babaanne için bir sandviç değil. Sırayı değiştir ve tekrar «Başla» düğmesine bas.",
   }, // NEW
   sandwichDone: {
     de: "Oma sagt: Mmh, ein feines Sandwich! Danke, kleiner Roboter.",
@@ -159,8 +159,8 @@ export const T = {
     de: "Manche Schritte brauchen einen Schritt davor. Die Butter braucht zuerst das Brot.",
     tr: "Bazı adımlar için önce başka bir adım gerekir. Tereyağı için önce ekmek lazım.",
   }, // NEW
-  whyB: { de: "Der Roboter war einfach zu schnell.", tr: "Robot sadece çok hızlıydı." }, // NEW
-  whyC: { de: "Das passiert nur, wenn es viele Schritte sind.", tr: "Bu sadece adım çok olunca olur." }, // NEW
+  whyB: { de: "Der Roboter war einfach zu schnell.", tr: "Robot sadece fazla hızlıydı." }, // NEW
+  whyC: { de: "Das passiert nur, wenn es viele Schritte sind.", tr: "Bu sadece çok adım olunca olur." }, // NEW
   gentleB: {
     de: "Hmm, ich mache es ganz langsam. Zuerst Butter, dann Brot. Schau, wo die Butter landet.",
     tr: "Hmm, bu sefer çok yavaş yapıyorum. Önce tereyağı, sonra ekmek. Bak, tereyağı nereye gidiyor.",
@@ -187,8 +187,8 @@ export const T = {
     de: "Aber pass auf: Manche Schritte darfst du tauschen. Tausch Käse und Tomate. Dann drück «Los».",
     tr: "Ama dikkat: Bazı adımların yerini değiştirebilirsin. Peynirle domatesin yerini değiştir. Sonra «Başla» düğmesine bas.",
   }, // NEW
-  swapBtn: { de: "Käse und Tomate tauschen", tr: "Peynirle domatesi değiştir" }, // NEW
-  swapped: { de: "Getauscht! Jetzt drück «Los».", tr: "Değiştirdim! Şimdi «Başla» düğmesine bas." }, // NEW
+  swapBtn: { de: "Käse und Tomate tauschen", tr: "Peynirle domatesin yerini değiştir" }, // NEW
+  swapped: { de: "Getauscht! Jetzt drück «Los».", tr: "Yerleri değişti! Şimdi «Başla» düğmesine bas." }, // NEW
   before: { de: "Vorher", tr: "Önce" }, // NEW
   after: { de: "Getauscht", tr: "Değiştirilmiş" }, // NEW
   compareAsk: { de: "Schau beide Sandwiches an. Gleich oder anders?", tr: "İki sandviçe de bak. Aynı mı, farklı mı?" }, // NEW
@@ -215,7 +215,7 @@ export const T = {
   // Running the cards: lines for any routine
   notBelong: (card: Bi): Bi => ({
     de: `«${card.de}»? Das gehört nicht hierher! Diese Karte lasse ich aus.`,
-    tr: `«${card.tr}»? Bu buraya ait değil! Bu kartı atlıyorum.`,
+    tr: `«${card.tr}»? Bu buraya uymuyor! Bu kartı atlıyorum.`,
   }), // NEW
   repeatLabel: { de: "3 mal: der Schritt davor", tr: "Önceki adım: 3 kez" }, // NEW
   repeatNothing: {
@@ -236,21 +236,21 @@ export const T = {
   }), // NEW
   extraEnd: {
     de: "Eine Karte gehört nicht dazu. Nimm sie aus der Reihe und leg die richtige hin.",
-    tr: "Bir kart bu işe ait değil. Onu sıradan çıkar ve doğru kartı koy.",
+    tr: "Bir kart bu işe uymuyor. Onu sıradan çıkar ve doğru kartı koy.",
   }, // NEW
   pOops: {
     de: "So ist es passiert. Ändere die Reihenfolge und drück nochmal «Los».",
-    tr: "İşte böyle oldu. Sırayı değiştir ve yine «Başla» düğmesine bas.",
+    tr: "İşte böyle oldu. Sırayı değiştir ve tekrar «Başla» düğmesine bas.",
   }, // NEW
   pExtraIntro: {
     de: "Achtung: Eine Karte ist zu viel. Sie gehört nicht dazu. Lass sie oben liegen.",
-    tr: "Dikkat: Bir kart fazla. Bu işe ait değil. Onu yukarıda bırak.",
+    tr: "Dikkat: Bir kart fazla. Bu işe uymuyor. Onu yukarıda bırak.",
   }, // NEW
   pRepeatIntro: {
     de: "Neu ist die Karte «3 mal». Sie macht den Schritt davor noch 2 mal, also 3 mal.",
     tr: "Yeni kart: «3 kez». Önündeki adımı 2 kez daha yapar, yani toplam 3 kez.",
   }, // NEW
-  again: { de: "Nochmal mit einer neuen Aufgabe", tr: "Yeni bir işle bir daha" }, // NEW
+  again: { de: "Nochmal mit einer neuen Aufgabe", tr: "Yeni bir görevle tekrar" }, // NEW
 
   // The sandwich
   sandwich: {
@@ -316,14 +316,14 @@ export const T = {
       tr: "Oyuncak ayım dışarı çıkmak istiyor. Onu giydiriyorum, tam senin kartlarına göre.",
     }, // NEW
     done: {
-      de: "Der Teddy ist fertig! Socken und Hose darfst du tauschen, die Mütze passt überall hin. Aber die Schuhe kommen nach den Socken und der Hose.",
-      tr: "Ayıcık hazır! Çorapla pantolonun yerini değiştirebilirsin, bere her yere uyar. Ama ayakkabılar çoraptan ve pantolondan sonra gelir.",
+      de: "Der Teddy ist fertig! Socken und Hose darfst du tauschen, die Mütze darf an jeden Platz. Aber die Schuhe kommen nach den Socken und der Hose.",
+      tr: "Ayıcık hazır! Çorapla pantolonun yerini değiştirebilirsin, bere de her yere gelebilir. Ama ayakkabılar çoraptan ve pantolondan sonra gelir.",
     }, // NEW
     socks: {
       label: { de: "Socken anziehen", tr: "Çorapları giy" }, // NEW
       say: { de: "Ich ziehe die Socken an.", tr: "Çorapları giydiriyorum." }, // NEW
       late: {
-        shoes: { de: "Ich ziehe die Socken an. Über die Schuhe! Sieht das lustig aus.", tr: "Çorapları giydiriyorum. Ayakkabıların üstüne! Ne komik görünüyor." }, // NEW
+        shoes: { de: "Ich ziehe die Socken an. Über die Schuhe! Sieht das lustig aus!", tr: "Çorapları giydiriyorum. Ayakkabıların üstüne! Ne komik görünüyor." }, // NEW
       },
     },
     pants: {
@@ -370,7 +370,7 @@ export const T = {
       label: { de: "Zahnpasta drauf", tr: "Macunu sür" }, // NEW
       say: { de: "Ich gebe Zahnpasta auf die Bürste.", tr: "Fırçaya diş macunu sürüyorum." }, // NEW
       late: {
-        scrub: { de: "Ich gebe Zahnpasta auf die Bürste. Aber geputzt ist schon!", tr: "Fırçaya macun sürüyorum. Ama fırçalama çoktan bitti!" }, // NEW
+        scrub: { de: "Ich gebe Zahnpasta auf die Bürste. Aber das Putzen ist schon vorbei!", tr: "Fırçaya macun sürüyorum. Ama fırçalama çoktan bitti!" }, // NEW
       },
     },
     scrub: {
@@ -400,7 +400,7 @@ export const T = {
     goal: { de: "Der Samen braucht 3 mal Wasser, dann wächst er.", tr: "Tohumun büyümesi için 3 kez su lazım." }, // NEW
     done: {
       de: "Gepflanzt! Wann der Topf an die Sonne kommt, ist egal. Aber Erde, Samen, Wasser: Da ist die Reihenfolge wichtig.",
-      tr: "Ektik! Saksının ne zaman güneşe çıktığı fark etmez. Ama toprak, tohum, su: Orada sıra önemli.",
+      tr: "Ektik! Saksının ne zaman güneşe çıktığı fark etmez. Ama toprak, tohum, su: Bunlarda sıra önemli.",
     }, // NEW
     earth: {
       label: { de: "Erde einfüllen", tr: "Toprak doldur" }, // NEW
@@ -479,7 +479,7 @@ export const T = {
     goal: { de: "Die Katze möchte 3 Löffel Futter.", tr: "Kedi 3 kaşık mama istiyor." }, // NEW
     done: {
       de: "Die Katze schnurrt! Napf und Dose darfst du tauschen. Aber das Rufen kommt zum Schluss.",
-      tr: "Kedi mırlıyor! Kapla kutunun yerini değiştirebilirsin. Ama çağırmak en sona gelir.",
+      tr: "Kedi mırlıyor! Kapla kutunun yerini değiştirebilirsin. Ama kediyi en son çağırırız.",
     }, // NEW
     bowl: {
       label: { de: "Napf hinstellen", tr: "Kabı koy" }, // NEW
@@ -568,8 +568,8 @@ export const T = {
       tr: "Dışarıda kar yağıyor! Ayıcık kara çıkmak istiyor. Onu sıcacık giydiriyorum.",
     }, // NEW
     done: {
-      de: "Der Teddy ist warm angezogen! Die Mütze passt überall hin. Aber der Pullover kommt vor der Jacke.",
-      tr: "Ayıcık sıcacık giyindi! Bere her yere uyar. Ama kazak montdan önce gelir.",
+      de: "Der Teddy ist warm angezogen! Die Mütze darf an jeden Platz. Aber der Pullover kommt vor der Jacke.",
+      tr: "Ayıcık sıcacık giyindi! Bere her yere gelebilir. Ama kazak montdan önce gelir.",
     }, // NEW
     sweater: {
       label: { de: "Pullover anziehen", tr: "Kazağı giy" }, // NEW

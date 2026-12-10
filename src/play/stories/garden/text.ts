@@ -40,7 +40,7 @@ export const T = {
   }), // NEW
   cut1Done: {
     de: "Schnipp! Jetzt sind es zwei Stücke. Das grosse hat 10 Reihen mit je 14 Setzlingen. 10 mal 14, das geht schnell!",
-    tr: "Kırp! Şimdi iki parça var. Büyük parçada 10 sıra var, her sırada 14 fide. 10 kere 14, bu çabuk!",
+    tr: "Kırt! Şimdi iki parça var. Büyük parçada 10 sıra var, her sırada 14 fide. 10 kere 14, bunu çabucak buluruz!",
   }, // NEW
   askProduct: (p: number, q: number): Bi => ({ de: `Wie viel ist ${p} mal ${q}?`, tr: `${p} kere ${q} kaç eder?` }), // NEW
   gentleProduct: (p: number, q: number, thing: Bi = SEEDLINGS): Bi => {
@@ -72,7 +72,7 @@ export const T = {
   }), // NEW
   cut2Done: {
     de: "Schnipp! Jetzt hat das schmale Stück zwei Teile: 3 mal 10 und 3 mal 4. Die kennst du!",
-    tr: "Kırp! Şimdi ince parça ikiye ayrıldı: 3 kere 10 ve 3 kere 4. Bunları biliyorsun!",
+    tr: "Kırt! Şimdi ince parça ikiye ayrıldı: 3 kere 10 ve 3 kere 4. Bunları biliyorsun!",
   }, // NEW
   stripSum: {
     de: "Siehst du? 3 mal 14 ist 30 plus 12, also 42.",
@@ -89,11 +89,11 @@ export const T = {
   rightTotal: (n: number): Bi => ({ de: `Genau, ${n}!`, tr: `Bildin, ${n}!` }), // NEW
   claim: {
     de: "Moment mal! Wir haben das Beet zerschnitten. Dabei sind bestimmt Setzlinge verloren gegangen. Im ganzen Beet sind sicher mehr als 182!",
-    tr: "Bir dakika! Tarhı kestik. Bu sırada kesin bazı fideler kayboldu. Bütün tarhta kesin 182'den fazla fide var!",
+    tr: "Bir dakika! Tarhı kestik. Bu sırada mutlaka bazı fideler kayboldu. Bütün tarhta kesin 182'den fazla fide var!",
   }, // NEW
   question: {
     de: "Hab ich recht? Sind im ganzen Beet gleich viele Setzlinge wie in allen Stücken zusammen? Gleich oder anders?",
-    tr: "Haklı mıyım? Bütün tarhta, bütün parçalardaki kadar mı fide var? Aynı mı, farklı mı?",
+    tr: "Haklı mıyım? Tarhın tamamında, bütün parçaların toplamı kadar mı fide var? Aynı mı, farklı mı?",
   }, // NEW
   gentleDiff: (top: number, bottom: number, left: number, right: number): Bi => ({
     de: `Hmm, zählen wir nach. Oben ${top} Reihen, unten ${bottom}: zusammen 13. In einer Reihe ${left} und ${right}: zusammen 14. Genau wie vorher.`,
@@ -105,13 +105,13 @@ export const T = {
   }), // NEW
   fixedMe: {
     de: "Du hast recht, ich habe mich vertan! Es sind gleich viele.",
-    tr: "Haklısın, yanılmışım! Sayıları aynı.",
+    tr: "Haklısın, yanılmışım! Aynı sayıda fide var.",
   }, // NEW
   whyA: {
     de: "Die Schnur liegt nur zwischen den Setzlingen. Keiner geht weg, keiner kommt dazu.",
-    tr: "İp sadece fidelerin arasında duruyor. Ne fide eksildi ne de eklendi.",
+    tr: "İp sadece fidelerin arasında duruyor. Hiç fide eksilmiyor, hiç fide eklenmiyor.",
   }, // NEW
-  whyB: { de: "Weil Opa gut aufpasst.", tr: "Çünkü dede çok dikkatli." }, // NEW
+  whyB: { de: "Weil Opa gut aufpasst.", tr: "Çünkü Dede çok dikkatli." }, // NEW
   whyC: { de: "Weil alle Stücke gleich gross sind.", tr: "Çünkü bütün parçalar aynı büyüklükte." }, // NEW
   gentleB: {
     de: "Opa passt gut auf, das stimmt! Aber schau die Schnur an: Sie liegt zwischen den Reihen, auf keinem Setzling. Zählen wir die Reihen.",
@@ -170,16 +170,16 @@ export const T = {
     de: `Hmm, schneid so, dass ein Stück ${tens} Setzlinge breit ist. Mit ganzen Zehnern geht es leicht.`,
     tr: `Hmm, bir parça ${tens} fide genişliğinde olacak şekilde kes. Tam onluklarla kolay olur.`,
   }), // NEW
-  pBigFirst: { de: "Schnipp! Zuerst das grosse Stück.", tr: "Kırp! Önce büyük parça." }, // NEW
+  pBigFirst: { de: "Schnipp! Zuerst das grosse Stück.", tr: "Kırt! Önce büyük parça." }, // NEW
   pCutColNow: {
     de: "Schnipp! Jetzt die Schnur von oben nach unten, durch das ganze Beet. Zieh die Spule unten zur Seite.",
-    tr: "Kırp! Şimdi ip yukarıdan aşağı, bütün tarhın içinden. Alttaki makarayı yana sürükle.",
+    tr: "Kırt! Şimdi ip yukarıdan aşağı, bütün tarhın içinden. Alttaki makarayı yana sürükle.",
   }, // NEW
   pCutColStrip: {
     de: "Das grosse Stück war leicht. Und das schmale? Schneid es von oben nach unten. Zieh die Spule unten zur Seite.",
     tr: "Büyük parça kolaydı. Ya ince olan? Onu yukarıdan aşağı kes. Alttaki makarayı yana sürükle.",
   }, // NEW
-  pPieces: { de: "Schnipp! Jetzt die kleinen Stücke, eins nach dem anderen.", tr: "Kırp! Şimdi küçük parçalar, tek tek." }, // NEW
+  pPieces: { de: "Schnipp! Jetzt die kleinen Stücke, eins nach dem anderen.", tr: "Kırt! Şimdi küçük parçalar, tek tek." }, // NEW
   pDone: (a: number, b: number, total: number): Bi => ({
     de: `Super! ${a} mal ${b} gibt ${total}. Aus lauter kleinen Stücken!`,
     tr: `Süper! ${a} kere ${b}, ${total} eder. Hepsi küçük parçalardan!`,
@@ -193,7 +193,7 @@ export const T = {
   backPractice: { de: "Zurück zum Üben", tr: "Alıştırmaya geri dön" }, // NEW
 
   // Extra examples: the same cut in a different place
-  exCut: { de: "Schnipp! Zwei Stücke, und eins hat genau 10. Das ist leicht!", tr: "Kırp! İki parça oldu, biri tam 10. Bu kolay!" }, // NEW
+  exCut: { de: "Schnipp! Zwei Stücke, und eins hat genau 10. Das ist leicht!", tr: "Kırt! İki parça oldu, biri tam 10. Bu kolay!" }, // NEW
   exAskTotal: (parts: readonly number[], thing: Bi): Bi => ({
     de: `Jetzt beide Stücke zusammen: ${parts.join(" plus ")}. Wie viele ${thing.de} sind es?`,
     tr: `Şimdi iki parçayı topla: ${parts.join(" artı ")}. Kaç ${thing.tr} eder?`,
@@ -286,8 +286,8 @@ export const T = {
     tr: "İzle, sana göstereyim. 10 sıra kolaydır. Yukarıdan 10 sıra sayıyorum.",
   }, // NEW
   showNow: {
-    de: "Hier, unter der 10. Reihe, kommt die Schnur hin. Jetzt du! Zieh die runde Spule links hierher. Oder klick hier zwischen die Reihen.",
-    tr: "İp buraya, 10. sıranın altına gelir. Şimdi sen! Soldaki yuvarlak makarayı buraya sürükle. Ya da tam buraya, iki sıranın arasına tıkla.",
+    de: "Hier, unter der zehnten Reihe, kommt die Schnur hin. Jetzt du! Zieh die runde Spule links hierher. Oder klick hier zwischen die Reihen.",
+    tr: "İp buraya, onuncu sıranın altına gelir. Şimdi sen! Soldaki yuvarlak makarayı buraya sürükle. Ya da tam buraya, iki sıranın arasına tıkla.",
   }, // NEW
   hintWatching: { de: "Schau KI-tty zu und zähl mit.", tr: "KI-tty'yi izle ve birlikte say." }, // NEW
   helpShow: {
@@ -298,7 +298,7 @@ export const T = {
     de: "Schau auf das Beet. Ich zähle die Reihen von oben. Gleich bist du dran.",
     tr: "Tarha bak. Sıraları yukarıdan sayıyorum. Birazdan sıra sende.",
   }, // NEW
-  doCutTen: { de: "Zieh die Spule links bis unter die 10. Reihe.", tr: "Soldaki makarayı 10. sıranın altına kadar sürükle." }, // NEW
+  doCutTen: { de: "Zieh die Spule links bis unter die zehnte Reihe.", tr: "Soldaki makarayı onuncu sıranın altına kadar sürükle." }, // NEW
   helpCut1: {
     de: "Links am Beet ist eine runde Spule mit der Schnur. Zieh sie nach unten, bis 10 Reihen darüber sind, und lass los. Oder klick dort zwischen zwei Reihen.",
     tr: "Tarhın solunda ipli yuvarlak bir makara var. Onu üstünde 10 sıra kalana kadar aşağı sürükle ve bırak. Ya da oraya, iki sıranın arasına tıkla.",
@@ -332,7 +332,7 @@ export const T = {
   doDecide: { de: "Du entscheidest: Klick auf gleich oder anders.", tr: "Sen karar ver: aynı ya da farklıya tıkla." }, // NEW
   helpDecide: {
     de: "Ich sage, beim Schneiden sind Setzlinge verloren gegangen. Stimmt das? Klick auf gleich oder auf anders. Du entscheidest.",
-    tr: "Kesince bazı fideler kayboldu diyorum. Doğru mu? Aynı ya da farklıya tıkla. Sen karar ver.",
+    tr: "Bence keserken bazı fideler kayboldu. Doğru mu? Aynı ya da farklıya tıkla. Sen karar ver.",
   }, // NEW
   doWhy: { de: "Klick auf die Karte, die du richtig findest.", tr: "Doğru bulduğun karta tıkla." }, // NEW
   helpWhy: {
@@ -342,7 +342,7 @@ export const T = {
   doNext: { de: "Du wählst: noch ein Beispiel oder üben.", tr: "Sen seç: bir örnek daha ya da alıştırma." }, // NEW
   helpNext: {
     de: "Willst du noch ein Beispiel sehen? Dann klick auf «Noch ein Beispiel». Willst du selber üben? Dann klick auf «Jetzt üben».",
-    tr: "Bir örnek daha görmek ister misin? O zaman «Bir örnek daha» düğmesine tıkla. Kendin denemek ister misin? O zaman «Şimdi alıştırma yapalım» düğmesine tıkla.",
+    tr: "Bir örnek daha görmek ister misin? O zaman «Bir örnek daha» düğmesine tıkla. Kendin alıştırma yapmak ister misin? O zaman «Şimdi alıştırma yapalım» düğmesine tıkla.",
   }, // NEW
   doPDone: {
     de: "Klick auf «Nochmal mit neuen Zahlen» oder auf «Steiler».",

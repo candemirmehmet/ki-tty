@@ -77,7 +77,7 @@ export const T = {
   ] as readonly Bi[],
   oneLeft: {
     de: "Hmm, mal 10 heisst: genau ein Haus nach links. Schau, welches Haus jetzt leuchtet, und zieh das Stück dorthin.",
-    tr: "Hmm, 10 kere demek: tam bir ev sola. Bak, şimdi hangi ev parlıyor, parçayı oraya taşı.",
+    tr: "Hmm, 10 kere demek: tam bir ev sola. Şimdi parlayan eve bak ve parçayı oraya taşı.",
   }, // NEW
   houseMoved: { de: "Ein ganzes Haus ist umgezogen!", tr: "Bütün bir ev taşındı!" }, // NEW
   moved1: {
@@ -100,7 +100,7 @@ export const T = {
   }, // NEW
   question: {
     de: "Stimmt das? Was meinst du? Drück auf «Stimmt» oder auf «Stimmt nicht».",
-    tr: "Doğru mu? Sence? «Doğru» ya da «Doğru değil» düğmesine bas.",
+    tr: "Doğru mu? Sen ne dersin? «Doğru» ya da «Doğru değil» düğmesine bas.",
   }, // NEW
   hintDecide: { de: "Drück auf «Stimmt» oder auf «Stimmt nicht».", tr: "«Doğru» ya da «Doğru değil» düğmesine bas." }, // NEW
   helpDecide: {
@@ -113,7 +113,7 @@ export const T = {
   }, // NEW
   agree: { de: "Stimmt", tr: "Doğru" }, // NEW
   disagree: { de: "Stimmt nicht", tr: "Doğru değil" }, // NEW
-  claimMath: { de: "10 × 2 Fr. 50 = 2 Fr. 500 ?", tr: "10 × 2 frank 50 = 2 frank 500 ?" }, // NEW
+  claimMath: { de: "10 × 2 Franken 50 = 2 Franken 500 ?", tr: "10 × 2 frank 50 = 2 frank 500 ?" }, // NEW
   weekly: { de: "jede Woche", tr: "her hafta" }, // NEW
   coins: { de: "2 Franken und 50 Rappen", tr: "2 frank ve 50 rappen" }, // NEW
   twoFr: (week: number): Bi => ({ de: `Zweifränkler aus Woche ${week}`, tr: `${week}. haftanın 2 franklığı` }), // NEW
@@ -183,7 +183,7 @@ export const T = {
   }, // NEW
   useful: {
     de: "Das brauchst du jeden Tag: Kostet ein Heft 3 Franken, kosten 10 Hefte 30 Franken. Und ein Meter hat 100 Zentimeter, so rechnest du Meter im Kopf in Zentimeter um.",
-    tr: "Bunu her gün kullanırsın: Bir defter 3 frank ise 10 defter 30 frank eder. Bir metre 100 santimetredir, böylece metreyi kafandan santimetreye çevirirsin.",
+    tr: "Bunu her gün kullanırsın: Bir defter 3 frank ise 10 defter 30 frank eder. Bir metre 100 santimetredir, böylece metreyi kafadan santimetreye çevirirsin.",
   }, // NEW
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   moreOrPractice: {
@@ -269,7 +269,7 @@ export const T = {
       }, // NEW
       done: {
         de: "700 Zentimeter, das sind 7 Meter. Mal 100 ist einfach zweimal mal 10.",
-        tr: "700 santimetre, bu 7 metre eder. 100 kere, iki kere 10 kere demektir.",
+        tr: "700 santimetre, bu 7 metre eder. 100 kere, art arda iki kez 10 kere demektir.",
       }, // NEW
       pic: { de: "Ein Roboter, 100 Schritte von je 7 Zentimetern", tr: "Bir robot, her biri 7 santimetre olan 100 adım" }, // NEW
     },
@@ -308,7 +308,7 @@ export const T = {
     tr: `Hmm, 2 kere demek: sayıyı iki kez almak. ${n} ve bir ${n} daha. Bir daha bak.`,
   }), // NEW
   sGentle3: (a: number, b: number): Bi => ({
-    de: `Hmm, ${a} mal ${b} heisst: ${a} Mal die ${b}. Zählen wir in ${b}er Schritten.`,
+    de: `Hmm, ${a} mal ${b} heisst: ${a} Mal die ${b}. Zählen wir in ${b}er-Schritten.`,
     tr: `Hmm, ${a} kere ${b} demek: ${a} tane ${b}. ${TR_EACH[b] ?? ""} ${TR_EACH[b] ?? ""} sayalım.`,
   }), // NEW
   sCounted: { de: "Was meinst du jetzt? Drück auf die richtige Zahl.", tr: "Şimdi ne dersin? Doğru sayıya bas." }, // NEW

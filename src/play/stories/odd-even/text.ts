@@ -20,7 +20,7 @@ export const T = {
   }, // NEW
   doPair: {
     de: "Zieh eine Socke in ein Fach. Oder klick zuerst die Socke, dann den Platz.",
-    tr: "Bir çorabı bir bölmeye sürükle. Ya da önce çoraba, sonra yerine tıkla.",
+    tr: "Bir çorabı bir bölmeye sürükle. Ya da önce çoraba, sonra boş bir yere tıkla.",
   }, // NEW
   // KI-tty shows the first move herself, then it is her turn.
   pairShow: {
@@ -38,15 +38,15 @@ export const T = {
   }, // NEW
   helpPair: {
     de: "Oben an der Leine hängen die Socken. Unten sind die Fächer, in jedes Fach passen 2 Socken. Zieh eine Socke auf einen leeren Platz, oder klick zuerst die Socke und dann den Platz.",
-    tr: "Yukarıda ipte çoraplar asılı. Aşağıda bölmeler var, her bölmeye 2 çorap sığar. Bir çorabı boş bir yere sürükle ya da önce çoraba, sonra yere tıkla.",
+    tr: "Yukarıda ipte çoraplar asılı. Aşağıda bölmeler var, her bölmeye 2 çorap sığar. Bir çorabı boş bir yere sürükle ya da önce çoraba, sonra o yere tıkla.",
   }, // NEW
   even6: {
     de: "6 Socken, 3 Paare, und keine bleibt allein. So eine Zahl heisst gerade.",
     tr: "6 çorap, 3 çift ve hiçbiri yalnız kalmadı. Böyle bir sayıya çift sayı denir.",
   }, // NEW
   pair7: {
-    de: "Oh, da hängt noch eine Socke! Jetzt sind es 7. Zieh sie wieder zu zweit in die Fächer.",
-    tr: "Aa, bir çorap daha var! Şimdi 7 tane. Onları yine ikişer ikişer bölmelere sürükle.",
+    de: "Oh, da hängt noch eine Socke! Jetzt sind es 7. Zieh die Socken wieder zu zweit in die Fächer.",
+    tr: "Aa, bir çorap daha var! Şimdi 7 tane. Çorapları yine ikişer ikişer bölmelere sürükle.",
   }, // NEW
   odd7: {
     de: "3 Paare, und eine Socke bleibt allein. Sie hat keinen Partner. So eine Zahl heisst ungerade.",
@@ -66,14 +66,14 @@ export const T = {
   }, // NEW
   claim: {
     de: "Ich weiss es schon: 3 plus 5 muss ungerade sein. Es sind ja zwei ungerade Zahlen!",
-    tr: "Ben biliyorum: 3 artı 5 kesin tek olur. Sonuçta iki tane tek sayı var!",
+    tr: "Ben biliyorum: 3 artı 5 kesin tek olur. Çünkü ikisi de tek sayı!",
   }, // NEW
   claimAsk: {
     de: "Hab ich recht? Ist 3 plus 5 gerade oder ungerade? Klick auf deine Antwort.",
     tr: "Haklı mıyım? 3 artı 5 çift mi, tek mi? Cevabına tıkla.",
   }, // NEW
   pickEven: {
-    de: "Du glaubst gerade? Zeig es mir! Zieh die einsame Socke aus dem ersten Korb zur einsamen Socke im zweiten Korb.",
+    de: "Du glaubst, es ist gerade? Zeig es mir! Zieh die einsame Socke aus dem ersten Korb zur einsamen Socke im zweiten Korb.",
     tr: "Çift mi diyorsun? Göster bana! Birinci sepetteki yalnız çorabı ikinci sepetteki yalnız çorabın yanına sürükle.",
   }, // NEW
   pickOdd: {
@@ -133,7 +133,7 @@ export const T = {
   // She predicts even plus odd before trying it.
   predictScene: {
     de: "Jetzt bringt Opa zwei Körbe: 4 Socken und 3 Socken. Bevor wir es ausprobieren: Ist 4 plus 3 gerade oder ungerade? Klick auf deine Antwort.",
-    tr: "Şimdi dede iki sepet getirdi: 4 çorap ve 3 çorap. Denemeden önce: 4 artı 3 çift mi, tek mi? Cevabına tıkla.",
+    tr: "Şimdi Dede iki sepet getirdi: 4 çorap ve 3 çorap. Denemeden önce: 4 artı 3 çift mi, tek mi? Cevabına tıkla.",
   }, // NEW
   predictGo: {
     de: "Gut, jetzt prüfen wir. Zieh die einsame Socke aus dem Korb mit 3 Socken auf den leeren Platz im Korb mit 4 Socken.",
@@ -166,8 +166,8 @@ export const T = {
     tr: "Çift sayılar hep çiftlerden oluşur, tek sayılarda bir çorap yalnız kalır. Bu yüzden toplamın çift olup olmadığını hesaplamadan bilirsin.",
   }, // NEW
   useful: {
-    de: "Das hilft wirklich: Rechnest du 37 plus 48 und bekommst eine gerade Zahl, weisst du sofort, dass du dich verrechnet hast. Computer prüfen so auch, ob in einer Nachricht etwas verloren ging.",
-    tr: "Bu gerçekten işe yarar: 37 artı 48'i hesaplayıp çift bir sayı bulursan, hemen bir hata yaptığını anlarsın. Bilgisayarlar da bir mesajda bir şey kaybolmuş mu diye böyle kontrol eder.",
+    de: "Das hilft wirklich. Rechnest du 37 plus 48 und bekommst eine gerade Zahl? Dann hast du dich verrechnet. Computer prüfen so auch, ob in einer Nachricht etwas verloren ging.",
+    tr: "Bu gerçekten işe yarar. 37 artı 48'i hesaplayıp çift bir sayı mı buldun? O zaman bir hata yapmışsın. Bilgisayarlar da bir mesajda bir şey kaybolmuş mu diye böyle kontrol eder.",
   }, // NEW
   ruleOO: { de: "ungerade + ungerade = gerade", tr: "tek + tek = çift" }, // NEW
   ruleEO: { de: "gerade + ungerade = ungerade", tr: "çift + tek = tek" }, // NEW
@@ -240,15 +240,15 @@ export const T = {
       tr: "Ayakkabı dükkânında rafta 100 ayakkabı var, hepsi çift çift. 100 çift mi, tek mi? Saymadan! Cevabına tıkla.",
     }, // NEW
     hundredRight: {
-      de: "Genau! 100 sind 10 Zehner, und jeder Zehner sind 5 Paare.",
+      de: "Genau! 100 sind 10 Zehner, und jeder Zehner hat 5 Paare.",
       tr: "Bildin! 100, 10 tane onluktur ve her onluk 5 çifttir.",
     }, // NEW
     hundredOther: {
-      de: "Hmm, schau: 100 sind 10 Zehner, und jeder Zehner sind 5 Paare.",
+      de: "Hmm, schau: 100 sind 10 Zehner, und jeder Zehner hat 5 Paare.",
       tr: "Hmm, bak: 100, 10 tane onluktur ve her onluk 5 çifttir.",
     }, // NEW
     tip: {
-      de: "Nur Paare, also gerade. Bei grossen Zahlen reicht die letzte Ziffer: 100 endet mit 0, und 0 ist gerade.",
+      de: "Nur Paare, also gerade. Bei grossen Zahlen reicht die letzte Ziffer: 100 endet auf 0, und 0 ist gerade.",
       tr: "Sadece çiftler var, yani çift. Büyük sayılarda son basamak yeter: 100 sıfırla biter, sıfır da çift.",
     }, // NEW
     door: { de: "Schuhe an der Tür", tr: "Kapıdaki ayakkabılar" }, // NEW
@@ -291,12 +291,12 @@ export const T = {
     tr: "Büyük sayılarda sadece kırmızı son basamağa bak. Tekse, bir yalnız çorap getirir. Çift ya da tek düğmesine tıkla.",
   }, // NEW
   helpRoundTimes: {
-    de: "In jedem Sack ist eine ungerade Zahl Socken, also bleibt in jedem Sack eine Socke allein. Wie viele einsame Socken sind das? Klick auf gerade oder auf ungerade.",
-    tr: "Her torbada tek sayıda çorap var, yani her torbada bir çorap yalnız kalır. Kaç yalnız çorap eder? Çift ya da tek düğmesine tıkla.",
+    de: "In jedem Sack ist eine ungerade Anzahl Socken, also bleibt in jedem Sack eine Socke allein. Wie viele einsame Socken sind das? Klick auf gerade oder auf ungerade.",
+    tr: "Her torbada tek sayıda çorap var, yani her torbada bir çorap yalnız kalır. Kaç yalnız çorap var? Çift ya da tek düğmesine tıkla.",
   }, // NEW
   helpRoundJoin: {
     de: "Jetzt prüfen wir. Klick auf den gelben Knopf «Zusammenlegen». Dann siehst du, ob eine Socke allein bleibt.",
-    tr: "Şimdi kontrol edelim. Sarı «Birleştir» düğmesine tıkla. O zaman yalnız çorap kalıyor mu görürsün.",
+    tr: "Şimdi kontrol edelim. Sarı «Birleştir» düğmesine tıkla. O zaman yalnız çorap kalıp kalmadığını görürsün.",
   }, // NEW
   doAgain: { de: "Du wählst: neue Zahlen, steiler, oder noch ein Beispiel.", tr: "Sen seç: yeni sayılar, daha zor ya da bir örnek daha." }, // NEW
   helpAgain: {

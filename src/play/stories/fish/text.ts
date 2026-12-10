@@ -20,9 +20,9 @@ export const T = {
     de: "Hat KI-tty recht? Ist 7 minus 3 gleich wie 3 minus 7? Gleich oder anders?",
     tr: "KI-tty haklı mı? 7 eksi 3, 3 eksi 7 ile aynı mı? Aynı mı, farklı mı?",
   },
-  whyA: { de: "Mit 3 Fischen kann KI-tty keine 7 essen.", tr: "3 balıkla 7 balık yenmez." },
+  whyA: { de: "Mit 3 Fischen kann KI-tty keine 7 essen.", tr: "KI-tty 3 balıkla 7 balık yiyemez." },
   whyB: { de: "Wegnehmen ist wie Zusammenzählen.", tr: "Çıkarmak da toplamak gibidir." },
-  whyC: { de: "Wenn KI-tty schneller isst, geht es.", tr: "KI-tty hızlı yerse olur." },
+  whyC: { de: "Wenn KI-tty schneller isst, geht es.", tr: "KI-tty daha hızlı yerse olur." },
   right: {
     de: "Oh! Da habe ich mich vertan. Danke, dass du mir hilfst! 7 Fische, 3 gegessen: Es bleiben 4. Aber mit 3 Fischen kann ich keine 7 essen.",
     tr: "Aa! Yanılmışım. Bana yardım ettiğin için teşekkürler! 7 balıktan üçünü yersem 4 kalır. Ama elimde 3 balık varken 7 balık yiyemem.",
@@ -53,7 +53,7 @@ export const T = {
   guessShort: { de: "Die Fische reichen nicht.", tr: "Balıklar yetmez." }, // NEW
   pFeed: {
     de: "Jetzt füttere mich, dann sehen wir es. Zieh einen Fisch zu mir, oder klick ihn an.",
-    tr: "Şimdi beni besle, o zaman göreceğiz. Bir balığı bana sürükle ya da üstüne tıkla.",
+    tr: "Şimdi beni besle, görelim. Bir balığı bana sürükle ya da üstüne tıkla.",
   }, // NEW
   pYes: { de: "Das hast du vorher gewusst!", tr: "Bunu önceden bildin!" }, // NEW
   pLook: (have: number, want: number): Bi => ({
@@ -232,8 +232,8 @@ export const T = {
   }, // NEW
   afterHint: { de: "Drück auf Nochmal mit neuen Zahlen.", tr: "Yeni sayılarla bir daha'ya bas." }, // NEW
   helpBigEat: {
-    de: "Rechts steht, wie viel ich noch will. Gib mir Kisten, Bündel oder einzelne Fische. Zieh sie zu mir, oder klick sie an.",
-    tr: "Sağda daha ne kadar istediğim yazıyor. Bana kasa, deste ya da tek balık ver. Bana sürükle ya da üstüne tıkla.",
+    de: "Rechts steht, wie viele Fische ich noch will. Gib mir Kisten, Bündel oder einzelne Fische. Zieh sie zu mir, oder klick sie an.",
+    tr: "Sağda daha kaç balık istediğim yazıyor. Bana kasa, deste ya da tek balık ver. Bana sürükle ya da üstüne tıkla.",
   }, // NEW
   hintOpenTen: { de: "Drück auf Bündel aufmachen.", tr: "Desteyi aç'a bas." }, // NEW
   hintOpenHundred: { de: "Drück auf Kiste aufmachen.", tr: "Kasayı aç'a bas." }, // NEW
@@ -254,8 +254,8 @@ export const T = {
     tr: "Aa, deste kalmadı! İzle, sana göstereyim. Bir kasayı açıyorum.",
   }, // NEW
   nowYou: {
-    de: "Jetzt du! Gib mir weiter Fische. Fehlt wieder etwas, drückst du selbst auf aufmachen.",
-    tr: "Şimdi sen! Bana balık vermeye devam et. Yine bir şey eksik olursa, açma tuşuna sen bas.",
+    de: "Jetzt du! Gib mir weiter Fische. Wenn wieder etwas fehlt, machst du selbst ein Bündel oder eine Kiste auf.",
+    tr: "Şimdi sen! Bana balık vermeye devam et. Yine bir şey eksik olursa, desteyi ya da kasayı sen aç.",
   }, // NEW
   showMe: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
   showAsk: {

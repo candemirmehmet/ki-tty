@@ -41,8 +41,8 @@ export const nameOf = (id: ThingId): Bi => ({ de: NAMES[id].de.replace(/^(Der|Di
 export const T = {
   title: { de: "Schwimmt es oder sinkt es?", tr: "Yüzer mi, batar mı?" }, // NEW
   intro: {
-    de: "Miau! Mama hat die Badewanne gefüllt. Ich habe Sachen aus dem Haus geholt: einen Korken, eine Münze, einen Apfel, einen grossen Holzstamm, einen kleinen Stein und eine Knetkugel. Was schwimmt, was sinkt?",
-    tr: "Miyav! Anne küveti doldurdu. Evden bir şeyler topladım: bir mantar, bir bozuk para, bir elma, büyük bir kütük, küçük bir taş ve bir hamur topu. Hangisi yüzer, hangisi batar?",
+    de: "Miau! Mama hat die Badewanne gefüllt. Ich habe Sachen aus dem Haus geholt. Einen Korken, eine Münze und einen Apfel. Dazu einen grossen Holzstamm, einen kleinen Stein und eine Knetkugel. Was schwimmt, was sinkt?",
+    tr: "Miyav! Anne küveti doldurdu. Evden bir şeyler topladım. Bir mantar, bir bozuk para ve bir elma. Bir de büyük bir kütük, küçük bir taş ve bir hamur topu. Hangisi yüzer, hangisi batar?",
   }, // NEW
   claim: {
     de: "Ich kenne die Regel schon! Grosse Dinge sinken, kleine Dinge schwimmen. Ganz einfach!",
@@ -89,7 +89,7 @@ export const T = {
   askAgain: { de: "Passt meine Regel jetzt noch? Was meinst du?", tr: "Kuralım hâlâ uyuyor mu? Ne dersin?" }, // NEW
   fixedMe: {
     de: "Du hast recht, ich habe mich vertan! Der grosse Stamm schwimmt, und der kleine Stein sinkt. Die Grösse allein entscheidet nicht.",
-    tr: "Haklısın, yanılmışım! Büyük kütük yüzüyor, küçük taş batıyor. Tek başına büyüklük karar vermiyor.",
+    tr: "Haklısın, yanılmışım! Büyük kütük yüzüyor, küçük taş batıyor. Karar veren tek şey büyüklük değil.",
   }, // NEW
 
   // The clay surprise
@@ -117,7 +117,7 @@ export const T = {
     tr: "Hmm, hamur parçalarını sayalım. Önce topta, sonra teknede.",
   }, // NEW
   sameLumps: {
-    de: "Beide Male 5 Stücke. Nichts ging weg. Das Boot ist gleich schwer wie die Kugel.",
+    de: "Beide Male 5 Stücke. Es fehlt nichts. Das Boot ist gleich schwer wie die Kugel.",
     tr: "İkisinde de 5 parça. Hiçbir şey eksilmedi. Tekne, top kadar ağır.",
   }, // NEW
   gentleC: {
@@ -138,8 +138,8 @@ export const T = {
 
   // The idea and what it is good for
   idea: {
-    de: "Die Regel: Ob etwas schwimmt, hängt davon ab, wie schwer es für seine Grösse ist. Nicht von gross oder schwer allein.",
-    tr: "Kural şu: Bir şeyin yüzüp yüzmemesi, büyüklüğüne göre ne kadar ağır olduğuna bağlı. Tek başına büyüklüğe ya da ağırlığa değil.",
+    de: "Die Regel: Ob etwas schwimmt, hängt davon ab, wie schwer es für seine Grösse ist. Nicht nur von der Grösse oder vom Gewicht.",
+    tr: "Kural şu: Bir şeyin yüzüp yüzmemesi, büyüklüğüne göre ne kadar ağır olduğuna bağlı. Sadece büyüklüğüne ya da ağırlığına değil.",
   }, // NEW
   ideaShort: { de: "Schwer für seine Grösse: sinkt. Leicht für seine Grösse: schwimmt.", tr: "Büyüklüğüne göre ağır: batar. Büyüklüğüne göre hafif: yüzer." }, // NEW
   useful: {
@@ -158,7 +158,7 @@ export const T = {
     orange: {
       intro: {
         de: "Papa bringt eine Orange. Einmal mit Schale, einmal geschält. Rate zuerst: Klick in der gelben Zeile auf schwimmt oder sinkt.",
-        tr: "Baba bir portakal getirdi. Biri kabuklu, biri soyulmuş. Önce tahmin et: Sarı satırda yüzer ya da batar düğmesine tıkla.",
+        tr: "Baba portakal getirdi. Biri kabuklu, biri soyulmuş. Önce tahmin et: Sarı satırda yüzer ya da batar düğmesine tıkla.",
       }, // NEW
       done: {
         de: "Mit Schale schwimmt sie, geschält sinkt sie! Die Schale ist voller winziger Luftbläschen, wie eine Schwimmweste.",
@@ -167,8 +167,8 @@ export const T = {
     },
     bottle: {
       intro: {
-        de: "Mama hat eine leere Glasflasche mit Deckel. Und die gleiche Flasche voll Wasser. Rate zuerst: Klick in der gelben Zeile auf schwimmt oder sinkt.",
-        tr: "Annenin kapaklı boş bir cam şişesi var. Bir de aynı şişe, su dolu. Önce tahmin et: Sarı satırda yüzer ya da batar düğmesine tıkla.",
+        de: "Mama hat eine leere Glasflasche mit Deckel. Und eine genau gleiche Flasche voll Wasser. Rate zuerst: Klick in der gelben Zeile auf schwimmt oder sinkt.",
+        tr: "Annenin kapaklı boş bir cam şişesi var. Bir de tıpatıp aynısı, su dolu. Önce tahmin et: Sarı satırda yüzer ya da batar düğmesine tıkla.",
       }, // NEW
       done: {
         de: "Leer schwimmt sie, voll sinkt sie. Gleiche Flasche, gleiche Grösse: Voll Wasser ist sie für ihre Grösse viel schwerer.",
@@ -195,11 +195,11 @@ export const T = {
   pTest: { de: "Alles geraten. Jetzt teste! Zieh die Dinge nach links in die Wanne, eins nach dem anderen.", tr: "Hepsini tahmin ettin. Şimdi dene! Nesneleri tek tek sola, küvete sürükle." }, // NEW
   pSame: {
     de: "Alles getestet. Das Wasser zeigt das Gleiche wie deine Tipps.",
-    tr: "Hepsi denendi. Su, tahminlerinle aynı şeyi gösteriyor.",
+    tr: "Hepsini denedik. Su, tahminlerinle aynı şeyi gösteriyor.",
   }, // NEW
   pSurprise: (id: ThingId): Bi => ({
     de: `Alles getestet. Bei ${low(NAMES[id].de).replace(/^der /, "dem ").replace(/^die /, "der ").replace(/^das /, "dem ")} zeigt das Wasser etwas anderes als dein Tipp. Genau aus solchen Überraschungen lernen Forscher.`,
-    tr: `Hepsi denendi. ${NAMES[id].tr} için su, tahmininden farklı bir şey gösterdi. Araştırmacılar tam da böyle sürprizlerden öğrenir.`,
+    tr: `Hepsini denedik. ${NAMES[id].tr} için su, tahmininden farklı bir şey gösterdi. Araştırmacılar tam da böyle sürprizlerden öğrenir.`,
   }), // NEW
   pMore: { de: "Noch eine Runde mit neuen Sachen? Oder steiler?", tr: "Yeni şeylerle bir tur daha mı? Yoksa daha zor mu?" }, // NEW
 
@@ -215,7 +215,7 @@ export const T = {
   slotWith: (id: ThingId, what: Bi): Bi => ({ de: `${NAMES[id].de}: ${what.de}. Klick, um es zurückzunehmen.`, tr: `${NAMES[id].tr}: ${what.tr}. Geri almak için tıkla.` }), // NEW
   taken: { de: "Da liegt schon etwas. Klick darauf, dann wird der Platz frei.", tr: "Orada zaten bir şey var. Üstüne tıkla, yer boşalsın." }, // NEW
   testBtn: { de: "Testen", tr: "Dene" }, // NEW
-  sReady: { de: "Alle drei liegen. Klick auf Testen!", tr: "Üçü de yerinde. Dene düğmesine tıkla!" }, // NEW
+  sReady: { de: "Alle drei sind auf ihrem Platz. Klick auf Testen!", tr: "Üçü de yerinde. Dene düğmesine tıkla!" }, // NEW
   sSameOrder: { de: "Das Wasser zeigt die gleiche Reihenfolge wie du.", tr: "Su, seninle aynı sıralamayı gösteriyor." }, // NEW
   sOtherOrder: { de: "Das Wasser zeigt eine andere Reihenfolge. Schau die Tabelle an.", tr: "Su başka bir sıralama gösteriyor. Tabloya bak." }, // NEW
   sRuleQ: { de: "Welche Regel passt zu allen drei? Lies die zwei Karten und klick auf eine.", tr: "Hangi kural üçüne de uyuyor? İki kartı oku ve birine tıkla." }, // NEW
@@ -253,11 +253,11 @@ export const T = {
   demoDrop: { de: "Jetzt ziehe ich den Korken nach links in die Wanne.", tr: "Şimdi mantarı sola, küvete sürüklüyorum." }, // NEW
   demoYou: {
     de: "Jetzt du! Die gelbe Zeile ist dran. Klick zuerst auf deinen Tipp. Dann zieh das Ding in die Wanne.",
-    tr: "Şimdi sıra sende! Sarı satır senin. Önce tahminine tıkla. Sonra nesneyi küvete sürükle.",
+    tr: "Şimdi sıra sende! Sıra sarı satırda. Önce tahminine tıkla. Sonra nesneyi küvete sürükle.",
   }, // NEW
   nextOne: {
     de: "Jetzt das nächste Ding in der gelben Zeile. Zuerst dein Tipp, dann ab in die Wanne.",
-    tr: "Şimdi sarı satırdaki sıradaki nesne. Önce tahminin, sonra küvete.",
+    tr: "Şimdi sarı satırdaki yeni nesne. Önce tahmin et, sonra küvete at.",
   }, // NEW
   helpStart: { de: "Klick auf Los geht's. Dann testen wir die Sachen im Wasser.", tr: "Hadi başlayalım düğmesine tıkla. Sonra eşyaları suda deneriz." }, // NEW
   hintDecide: { de: "Wähle: Passt oder Passt nicht.", tr: "Seç: Uyuyor ya da Uymuyor." }, // NEW
@@ -277,8 +277,8 @@ export const T = {
   }, // NEW
   hintIdea: { de: "Wähle: noch ein Beispiel oder selber forschen.", tr: "Seç: bir örnek daha ya da kendin araştır." }, // NEW
   helpIdea: {
-    de: "Du darfst wählen. Noch ein Beispiel zeigt dir ein neues Experiment. Mit den anderen Knöpfen forschst du selber mit neuen Sachen.",
-    tr: "Sen seçebilirsin. Bir örnek daha sana yeni bir deney gösterir. Öteki düğmelerle yeni şeylerle kendin araştırırsın.",
+    de: "Du darfst wählen. Der Knopf Noch ein Beispiel zeigt dir ein neues Experiment. Mit den anderen Knöpfen forschst du selber mit neuen Sachen.",
+    tr: "Sen seçebilirsin. Bir örnek daha düğmesi sana yeni bir deney gösterir. Öteki düğmelerle yeni şeylerle kendin araştırırsın.",
   }, // NEW
   hintOrder: { de: "Leg jedes Ding auf einen Platz: oben, tief oder sinkt.", tr: "Her nesneyi bir yere koy: üstte, derinde ya da batar." }, // NEW
   helpOrder: {
@@ -287,7 +287,7 @@ export const T = {
   }, // NEW
   hintTest: { de: "Klick auf Testen.", tr: "Dene düğmesine tıkla." }, // NEW
   helpTest: {
-    de: "Alle drei Dinge liegen auf einem Platz. Klick auf Testen. Dann zeigt das Wasser, wie es wirklich ist.",
+    de: "Alle drei Dinge haben einen Platz. Klick auf Testen. Dann zeigt das Wasser, wie es wirklich ist.",
     tr: "Üç nesne de yerinde. Dene düğmesine tıkla. Sonra su, gerçekte nasıl olduğunu gösterir.",
   }, // NEW
   hintRule: { de: "Klick auf die Regel, die zu allen drei passt.", tr: "Üçüne de uyan kurala tıkla." }, // NEW
