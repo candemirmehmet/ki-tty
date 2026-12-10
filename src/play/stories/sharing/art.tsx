@@ -182,7 +182,12 @@ const LOOK = `
 .sh-bags { display: flex; gap: 14px; align-items: flex-end; min-width: 330px; }
 .sh-bag { position: relative; display: grid; place-items: center; width: 96px; height: 112px; padding: 0; font: inherit; background: none; border: 0; border-radius: 18px; }
 .sh-bag-in { position: absolute; bottom: 14px; left: 50%; display: grid; grid-template-columns: repeat(2, 24px); gap: 1px; transform: translateX(-50%); }
-.sh-guess { display: flex; gap: 14px; justify-content: center; }
+.sh-guess { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.sh-guess .pl-hint { flex-basis: 100%; }
+.sh-tap { display: inline-flex; }
+.sh-plates .pl-spot.sh-plate { border: 4px dashed #d8cdbd; border-radius: 50%; opacity: 0.75; }
+.sh-plates .pl-spot.sh-plate.sh-wait { border: 4px solid #F4B942; background-color: #fff4cf; opacity: 1; }
+button.sh-plate:not(:disabled):hover { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .sh-rows { display: grid; gap: 6px; padding: 10px 14px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; }
 .sh-rowline { display: flex; align-items: center; gap: 6px; }
 .sh-rowline .sh-who { width: 92px; min-height: 40px; }

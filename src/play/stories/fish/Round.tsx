@@ -1,0 +1,177 @@
+// The plate of fish, the counting help card and a normal practice round (guess, feed, see).
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  Actions,
+  Card,
+  FishSvg,
+  Hint,
+  MathCard,
+  Pile,
+  PlateSvg,
+  Scene,
+  ToKitty,
+  WhyChooser,
+  sfx,
+  useCounting,
+  useHelp,
+  useKitty,
+} from "../../kit/index.ts";
+import type { Counting } from "../../kit/index.ts";
+import { BackButton } from "./Examples.tsx";
+import { T } from "./text.ts";
+
+export type Help = { kind: "compare"; have: number; want: number } | { kind: "left"; total: number; gone: number };
+
+export function Plate({
+  total,
+  eaten,
+  hatOn,
+  canEat,
+  onArrive,
+}: {
+  total: number;
+  eaten: readonly number[];
+  hatOn: boolean;
+  canEat: (eatenSoFar: number) => boolean;
+  onArrive: (i: number) => void;
+}) {
+  const { calm } = useKitty();
+  return (
+    <div className="fi-plate-area">
+      <div className="fi-row">
+        {Array.from({ length: total }, (_, i) =>
+          eaten.includes(i) ? (
+            <span key={`${total}-${i}`} className="fi-slot" />
+          ) : (
+            <ToKitty key={`${total}-${i}`} label={T.fish} disabled={!canEat(eaten.length)} onArrive={() => onArrive(i)}>
+              <FishSvg size={total > 10 ? 52 : 64} />
+            </ToKitty>
+          ),
+        )}
+      </div>
+      <AnimatePresence>
+        {!hatOn && (
+          <motion.div className="fi-plate" exit={calm ? { opacity: 0 } : { y: -300, rotate: -60, opacity: 0 }} transition={{ duration: 0.6 }}>
+            <PlateSvg />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** The visual counting help: fish on the plate against the fish she wants, or what is left after eating. */
+export function HelpCard({ help, count }: { help: Help; count: Counting }) {
+  return (
+    <Card className="fi-help">
+      {help.kind === "compare" ? (
+        <div className="fi-compare" style={{ gridTemplateColumns: `repeat(${Math.max(help.have, help.want)}, auto)` }}>
+          <div className="fi-compare-row" style={{ gridColumn: `1 / span ${help.have}` }}>
+            <Pile n={help.have} item={<FishSvg size={44} />} shown={count.shown("help")} />
+          </div>
+          <div className="fi-compare-row" style={{ gridColumn: `1 / span ${help.want}` }}>
+            <Pile n={help.want} item={<FishSvg size={44} ghost />} shown={count.shown("want")} />
+          </div>
+        </div>
+      ) : (
+        <Pile n={help.total} item={<FishSvg size={44} />} faded={help.gone} shown={count.shown("help")} />
+      )}
+    </Card>
+  );
+}
+
+type Outcome = "left" | "exact" | "short";
+
+/** A practice round: guess first, then feed her and see. */
+export function FishRound({ have, want, onBack, bar }: { have: number; want: number; onBack: () => void; bar: ReactNode }) {
+  const k = useKitty();
+  const count = useCounting();
+  const [phase, setPhase] = useState<"guess" | "feed" | "result">("guess");
+  const guessRef = useRef<Outcome | null>(null);
+  const [eaten, setEaten] = useState<readonly number[]>([]);
+  const eatenRef = useRef(eaten);
+  eatenRef.current = eaten;
+  const [hatOn, setHatOn] = useState(false);
+  const [help, setHelp] = useState<Help | null>(null);
+  const outcome: Outcome = have > want ? "left" : have === want ? "exact" : "short";
+  const stop = Math.min(have, want);
+
+  useEffect(() => {
+    k.setHat(null);
+    k.say(T.pScene(have, want), { mood: "thinking" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useHelp(phase === "guess" ? T.helpGuess : phase === "feed" ? T.helpFeed : T.helpChoose2);
+
+  const result = outcome === "left" ? T.pLeft(have, want) : outcome === "exact" ? T.pExact(have) : T.pShort(have, want);
+
+  const resolve = () => {
+    setPhase("result");
+    if (outcome === "short") {
+      setHatOn(true);
+      k.setHat(<PlateSvg />);
+      k.react("squash");
+    }
+    const choose = () => k.say(T.pNext, { mood: "curious" });
+    if (guessRef.current === outcome) {
+      k.react("cheer");
+      k.say(T.pYes, { mood: "happy", then: () => k.say(result, { mood: outcome === "short" ? "confused" : "happy", then: choose }) });
+    } else {
+      sfx.lookAgain();
+      setHelp({ kind: "compare", have, want });
+      k.say(T.pLook(have, want), {
+        mood: "thinking",
+        then: () =>
+          count.run("help", have, { speak: true, then: () => count.run("want", want, { speak: true, then: () => k.say(result, { then: choose }) }) }),
+      });
+    }
+  };
+
+  const arrive = (i: number) => {
+    sfx.chomp();
+    k.setMood("happy");
+    const next = [...eatenRef.current, i];
+    eatenRef.current = next;
+    setEaten(next);
+    k.later(500, () => k.setMood("curious"));
+    if (next.length === stop) k.later(700, resolve);
+  };
+
+  return (
+    <>
+      <Scene>
+        <Plate total={have} eaten={eaten} hatOn={hatOn} canEat={(n) => phase === "feed" && n < stop} onArrive={arrive} />
+        {phase === "guess" && (
+          <WhyChooser
+            prompt={null}
+            reasons={[
+              { id: "left", text: T.guessLeft },
+              { id: "exact", text: T.guessExact },
+              { id: "short", text: T.guessShort },
+            ]}
+            onPick={(id) => {
+              sfx.page();
+              guessRef.current = id as Outcome;
+              setPhase("feed");
+              k.say(T.pFeed, { mood: "curious" });
+            }}
+          />
+        )}
+        <Hint key={phase} line={phase === "guess" ? T.guessHint : phase === "feed" ? T.doIt : T.afterHint} silent />
+        {phase === "result" && (
+          <div className="fi-eq">
+            <MathCard>
+              {have} − {want} = {outcome === "short" ? <span className="fi-q">?</span> : have - want}
+            </MathCard>
+          </div>
+        )}
+        {help && <HelpCard help={help} count={count} />}
+      </Scene>
+      <Actions>
+        <BackButton onClick={onBack} />
+        {bar}
+      </Actions>
+    </>
+  );
+}

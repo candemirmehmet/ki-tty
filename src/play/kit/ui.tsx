@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
 import { MountainIcon } from "./art.tsx";
+import { setHintLine } from "./guide.tsx";
 import { onKittyInterrupt, useKitty } from "./kitty.tsx";
 import { shuffle } from "./practice.ts";
 import type { Practice } from "./practice.ts";
@@ -33,6 +34,7 @@ export function Actions({ children }: { children?: ReactNode }) {
 export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
   const { lang } = useKitty();
   const said = useRef("");
+  useEffect(() => setHintLine(line), [line]);
   useEffect(() => {
     const key = `${lang}:${line.de}`;
     if (silent || said.current === key) return;

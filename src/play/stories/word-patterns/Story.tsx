@@ -13,6 +13,7 @@ import {
   useCounting,
   useKitty,
   usePractice,
+  useHelp,
   useSteps,
 } from "../../kit/index.ts";
 import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
@@ -29,12 +30,12 @@ type Step = "intro" | "sort" | "claim" | "why" | "compound" | "idea" | "examples
 // Title, sort six Turkish cards by trying, KI-tty's claim (learn every word by heart) and the two new
 // cards, the why, German compounds, the idea and its use, the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "sort", line: T.sort },
-  { id: "claim" }, // the claim and the question come from onEnter
-  { id: "why" }, // WhyChooser asks on mount
-  { id: "compound", line: T.compound },
-  { id: "idea" }, // idea, use and the ways on come from onEnter
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "sort", line: T.sort }, // help: useHelp below, quiet once all cards lie
+  { id: "claim" }, // the claim and the question come from onEnter; help: useHelp below
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "compound", line: T.compound }, // help: useHelp below
+  { id: "idea", help: T.helpIdea }, // idea, use and the ways on come from onEnter
   { id: "examples" }, // the example says its own opening line
   { id: "practice" }, // the round says its own opening line
 ];
@@ -111,6 +112,20 @@ export function WordPatternsStory() {
       }
     },
   });
+
+  // These helps go quiet once the last card lies: KI-tty's closing line carries the move to the next step
+  // in its `then`, and a help line (k.say) on the button would drop it and leave her on a finished screen.
+  // With no help line, the kit reads the hint or the bubble aloud, which keeps the `then`.
+  const nPlaced = Object.keys(placed).length;
+  useHelp(
+    s.step === "sort"
+      ? nPlaced < SIX.length ? T.helpSort : null
+      : s.step === "claim"
+        ? askPhase === "ask" ? T.helpClaim : nPlaced < TR_SCENE.length ? T.helpNew : null
+        : s.step === "compound" && Object.keys(joined).length < FIRSTS.length
+          ? T.helpJoin
+          : null,
+  );
 
   const showExample = (nav: ExNav) => {
     pendEx.current = nav;
@@ -254,10 +269,14 @@ export function WordPatternsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
+  // A way on, like the practice bar: in the kit's practice wrapper so the show-me hand never picks it as
+  // "the only big button" while she has something else to choose.
   const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
+    <div className="pl-practice">
+      <BigButton tone="plain" onClick={onClick}>
+        <Txt line={T.moreBtn} />
+      </BigButton>
+    </div>
   );
 
   if (s.step === "examples") {
@@ -323,6 +342,7 @@ export function WordPatternsStory() {
             accepting={step === "sort" || (step === "claim" && askPhase === "place")}
             trayOff={step === "claim" && askPhase === "ask"}
             mark={mark}
+            guide
             marked={stepwise ? count.shown("vow") : undefined}
           >
             {step === "why" && count.shown("kedi") > 0 && (
@@ -356,6 +376,7 @@ export function WordPatternsStory() {
         {step === "sort" && <Hint line={T.doSort} />}
         {step === "claim" && askPhase === "ask" && (
           <>
+            <Hint line={T.doChoose} />
             <BigButton tone="diff" onClick={() => answerClaim("heart")}>
               <Txt line={T.byHeart} />
             </BigButton>

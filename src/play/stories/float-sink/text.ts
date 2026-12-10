@@ -49,17 +49,16 @@ export const T = {
     tr: "Ben kuralı biliyorum! Büyük şeyler batar, küçük şeyler yüzer. Çok kolay!",
   }, // NEW
   doGuess: {
-    de: "Rate zuerst: Schwimmt es oder sinkt es? Dann wirf es ins Wasser. Zieh es in die Wanne oder klick darauf.",
-    tr: "Önce tahmin et: Yüzer mi, batar mı? Sonra suya at. Küvete sürükle ya da üstüne tıkla.",
+    de: "Rate zuerst: Schwimmt es oder sinkt es? Klick in der gelben Zeile auf schwimmt oder sinkt. Dann zieh das Ding in die Wanne. Weisst du nicht, wie es geht? Klick auf Zeig es mir.",
+    tr: "Önce tahmin et: Yüzer mi, batar mı? Sarı satırda yüzer ya da batar düğmesine tıkla. Sonra nesneyi küvete sürükle. Nasıl yapılacağını bilmiyor musun? Bana göster düğmesine tıkla.",
   }, // NEW
-  doGuessShort: { de: "Zuerst raten, dann ins Wasser werfen.", tr: "Önce tahmin et, sonra suya at." }, // NEW
   float: { de: "schwimmt", tr: "yüzer" }, // NEW
   sink: { de: "sinkt", tr: "batar" }, // NEW
   guessFirst: { de: "Rate zuerst, dann testen wir.", tr: "Önce tahmin et, sonra deneriz." }, // NEW
   tipNow: (g: "float" | "sink"): Bi =>
     g === "float"
-      ? { de: "Dein Tipp: schwimmt. Jetzt ins Wasser damit!", tr: "Tahminin: yüzer. Şimdi suya at!" }
-      : { de: "Dein Tipp: sinkt. Jetzt ins Wasser damit!", tr: "Tahminin: batar. Şimdi suya at!" }, // NEW
+      ? { de: "Dein Tipp: schwimmt. Jetzt zieh das Ding nach links in die Wanne. Oder klick einfach darauf.", tr: "Tahminin: yüzer. Şimdi nesneyi sola, küvete sürükle. Ya da üstüne tıkla." }
+      : { de: "Dein Tipp: sinkt. Jetzt zieh das Ding nach links in die Wanne. Oder klick einfach darauf.", tr: "Tahminin: batar. Şimdi nesneyi sola, küvete sürükle. Ya da üstüne tıkla." }, // NEW
   floats: (id: ThingId): Bi => ({ de: `${NAMES[id].de} schwimmt.`, tr: `${NAMES[id].tr} yüzüyor.` }), // NEW
   sinks: (id: ThingId): Bi => ({ de: `${NAMES[id].de} sinkt.`, tr: `${NAMES[id].tr} batıyor.` }), // NEW
   logHuh: { de: "Oh! So gross, und er schwimmt?", tr: "Aa! Bu kadar büyük, ama yüzüyor mu?" }, // NEW
@@ -76,8 +75,8 @@ export const T = {
 
   // Decide: KI-tty's rule
   decideQ: {
-    de: "Alles getestet! Schau die Tabelle an. Passt meine Regel zu allem? Grosse Dinge sinken, kleine schwimmen.",
-    tr: "Hepsini denedik! Tabloya bak. Kuralım hepsine uyuyor mu? Büyük şeyler batar, küçükler yüzer.",
+    de: "Alles getestet! Schau die Tabelle an. Passt meine Regel zu allem? Grosse Dinge sinken, kleine schwimmen. Du entscheidest: Klick auf Passt oder auf Passt nicht.",
+    tr: "Hepsini denedik! Tabloya bak. Kuralım hepsine uyuyor mu? Büyük şeyler batar, küçükler yüzer. Sen karar ver: Uyuyor ya da Uymuyor düğmesine tıkla.",
   }, // NEW
   fits: { de: "Passt", tr: "Uyuyor" }, // NEW
   fitsNot: { de: "Passt nicht", tr: "Uymuyor" }, // NEW
@@ -95,13 +94,13 @@ export const T = {
 
   // The clay surprise
   clayIntro: {
-    de: "Jetzt ein Trick. Die Knetkugel ist gesunken. Drück die gleiche Knete flach zu einem Boot!",
-    tr: "Şimdi bir numara. Hamur topu battı. Aynı hamuru bastırıp tekne yap!",
+    de: "Jetzt ein Trick. Die Knetkugel ist gesunken. Drück die gleiche Knete flach zu einem Boot! Klick unten auf den gelben Knopf Zum Boot drücken.",
+    tr: "Şimdi bir numara. Hamur topu battı. Aynı hamuru bastırıp tekne yap! Aşağıdaki sarı Tekne yap düğmesine tıkla.",
   }, // NEW
   pressBtn: { de: "Zum Boot drücken", tr: "Tekne yap" }, // NEW
   pressed: {
-    de: "Ein Boot aus der gleichen Knete! Rate: Schwimmt es oder sinkt es? Dann ins Wasser damit.",
-    tr: "Aynı hamurdan bir tekne! Tahmin et: Yüzer mi, batar mı? Sonra suya at.",
+    de: "Ein Boot aus der gleichen Knete! Rate: Schwimmt es oder sinkt es? Klick auf schwimmt oder sinkt. Dann zieh das Boot in die Wanne.",
+    tr: "Aynı hamurdan bir tekne! Tahmin et: Yüzer mi, batar mı? Yüzer ya da batar düğmesine tıkla. Sonra tekneyi küvete sürükle.",
   }, // NEW
   clayFloats: {
     de: "Es schwimmt! Die gleiche Knete: Als Kugel sinkt sie, als Boot schwimmt sie.",
@@ -158,8 +157,8 @@ export const T = {
   ex: {
     orange: {
       intro: {
-        de: "Papa bringt eine Orange. Einmal mit Schale, einmal geschält. Rate zuerst!",
-        tr: "Baba bir portakal getirdi. Biri kabuklu, biri soyulmuş. Önce tahmin et!",
+        de: "Papa bringt eine Orange. Einmal mit Schale, einmal geschält. Rate zuerst: Klick in der gelben Zeile auf schwimmt oder sinkt.",
+        tr: "Baba bir portakal getirdi. Biri kabuklu, biri soyulmuş. Önce tahmin et: Sarı satırda yüzer ya da batar düğmesine tıkla.",
       }, // NEW
       done: {
         de: "Mit Schale schwimmt sie, geschält sinkt sie! Die Schale ist voller winziger Luftbläschen, wie eine Schwimmweste.",
@@ -168,22 +167,32 @@ export const T = {
     },
     bottle: {
       intro: {
-        de: "Mama hat eine leere Glasflasche mit Deckel. Und die gleiche Flasche voll Wasser. Rate zuerst!",
-        tr: "Annenin kapaklı boş bir cam şişesi var. Bir de aynı şişe, su dolu. Önce tahmin et!",
+        de: "Mama hat eine leere Glasflasche mit Deckel. Und die gleiche Flasche voll Wasser. Rate zuerst: Klick in der gelben Zeile auf schwimmt oder sinkt.",
+        tr: "Annenin kapaklı boş bir cam şişesi var. Bir de aynı şişe, su dolu. Önce tahmin et: Sarı satırda yüzer ya da batar düğmesine tıkla.",
       }, // NEW
       done: {
         de: "Leer schwimmt sie, voll sinkt sie. Gleiche Flasche, gleiche Grösse: Voll Wasser ist sie für ihre Grösse viel schwerer.",
         tr: "Boşken yüzüyor, doluyken batıyor. Aynı şişe, aynı büyüklük: Su dolunca büyüklüğüne göre çok daha ağır.",
       }, // NEW
     },
+    ballMarble: {
+      intro: {
+        de: "Oma bringt einen grossen Wasserball und eine kleine Murmel. Rate zuerst: Klick in der gelben Zeile auf schwimmt oder sinkt.",
+        tr: "Babaanne büyük bir deniz topu ve küçük bir bilye getirdi. Önce tahmin et: Sarı satırda yüzer ya da batar düğmesine tıkla.",
+      }, // NEW
+      done: {
+        de: "Der grosse Ball schwimmt, die kleine Murmel sinkt. Der Ball ist gross, aber voller Luft: leicht für seine Grösse. Die Murmel ist klein, aber aus festem Glas: schwer für ihre Grösse.",
+        tr: "Büyük top yüzüyor, küçük bilye batıyor. Top büyük ama içi hava dolu: büyüklüğüne göre hafif. Bilye küçük ama camdan: büyüklüğüne göre ağır.",
+      }, // NEW
+    },
   },
 
   // Practice
   pIntro: {
-    de: "Neue Sachen! Rate zuerst bei allen: Schwimmt es oder sinkt es? Dann teste eins nach dem anderen.",
-    tr: "Yeni şeyler! Önce hepsi için tahmin et: Yüzer mi, batar mı? Sonra tek tek dene.",
+    de: "Neue Sachen! Rate zuerst bei allen: Klick bei jedem Ding auf schwimmt oder sinkt. Dann teste eins nach dem anderen.",
+    tr: "Yeni şeyler! Önce hepsi için tahmin et: Her nesne için yüzer ya da batar düğmesine tıkla. Sonra tek tek dene.",
   }, // NEW
-  pTest: { de: "Alles geraten. Jetzt teste! Wirf jedes Ding in die Wanne.", tr: "Hepsini tahmin ettin. Şimdi dene! Her birini küvete at." }, // NEW
+  pTest: { de: "Alles geraten. Jetzt teste! Zieh die Dinge nach links in die Wanne, eins nach dem anderen.", tr: "Hepsini tahmin ettin. Şimdi dene! Nesneleri tek tek sola, küvete sürükle." }, // NEW
   pSame: {
     de: "Alles getestet. Das Wasser zeigt das Gleiche wie deine Tipps.",
     tr: "Hepsi denendi. Su, tahminlerinle aynı şeyi gösteriyor.",
@@ -196,8 +205,8 @@ export const T = {
 
   // Steep practice: order three things, then pick the rule that fits all
   sIntro: {
-    de: "Steiler! Ordne die drei Dinge: Was schwimmt oben, was schwimmt tief, was sinkt? Leg jedes auf einen Platz.",
-    tr: "Daha zor! Üç şeyi sırala: Hangisi üstte yüzer, hangisi derinde yüzer, hangisi batar? Her birini bir yere koy.",
+    de: "Steiler! Ordne die drei Dinge: Was schwimmt oben, was schwimmt tief, was sinkt? Zieh jedes Ding auf einen Platz. Oder klick es an und dann den Platz. Du entscheidest.",
+    tr: "Daha zor! Üç şeyi sırala: Hangisi üstte yüzer, hangisi derinde yüzer, hangisi batar? Her nesneyi bir yere sürükle. Ya da önce nesneye, sonra yere tıkla. Sen karar ver.",
   }, // NEW
   high: { de: "schwimmt oben", tr: "üstte yüzer" }, // NEW
   deep: { de: "schwimmt tief", tr: "derinde yüzer" }, // NEW
@@ -206,10 +215,10 @@ export const T = {
   slotWith: (id: ThingId, what: Bi): Bi => ({ de: `${NAMES[id].de}: ${what.de}. Klick, um es zurückzunehmen.`, tr: `${NAMES[id].tr}: ${what.tr}. Geri almak için tıkla.` }), // NEW
   taken: { de: "Da liegt schon etwas. Klick darauf, dann wird der Platz frei.", tr: "Orada zaten bir şey var. Üstüne tıkla, yer boşalsın." }, // NEW
   testBtn: { de: "Testen", tr: "Dene" }, // NEW
-  sReady: { de: "Alle drei liegen. Jetzt teste!", tr: "Üçü de yerinde. Şimdi dene!" }, // NEW
+  sReady: { de: "Alle drei liegen. Klick auf Testen!", tr: "Üçü de yerinde. Dene düğmesine tıkla!" }, // NEW
   sSameOrder: { de: "Das Wasser zeigt die gleiche Reihenfolge wie du.", tr: "Su, seninle aynı sıralamayı gösteriyor." }, // NEW
   sOtherOrder: { de: "Das Wasser zeigt eine andere Reihenfolge. Schau die Tabelle an.", tr: "Su başka bir sıralama gösteriyor. Tabloya bak." }, // NEW
-  sRuleQ: { de: "Welche Regel passt zu allen drei?", tr: "Hangi kural üçüne de uyuyor?" }, // NEW
+  sRuleQ: { de: "Welche Regel passt zu allen drei? Lies die zwei Karten und klick auf eine.", tr: "Hangi kural üçüne de uyuyor? İki kartı oku ve birine tıkla." }, // NEW
   ruleSize: { de: "Was für seine Grösse schwer ist, sinkt.", tr: "Büyüklüğüne göre ağır olan batar." }, // NEW
   ruleBig: { de: "Grosse Dinge sinken, kleine schwimmen.", tr: "Büyük şeyler batar, küçükler yüzer." }, // NEW
   ruleHeavy: { de: "Schwere Dinge sinken, leichte schwimmen.", tr: "Ağır şeyler batar, hafifler yüzer." }, // NEW
@@ -219,4 +228,71 @@ export const T = {
   heavyFloats: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist schwer und schwimmt trotzdem.`, tr: `Bak: ${NAMES[id].tr} ağır, ama yine de yüzüyor.` }), // NEW
   lightSinks: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist leicht und sinkt trotzdem.`, tr: `Bak: ${NAMES[id].tr} hafif, ama yine de batıyor.` }), // NEW
   ruleNotAll: { de: "Diese Regel passt hier nicht zu allen drei. Probier die andere.", tr: "Bu kural burada üçüne birden uymuyor. Ötekini dene." }, // NEW
+  // What to do now: hints under the scene and KI-tty's help button
+  hintGuess: { de: "Klick in der gelben Zeile auf schwimmt oder sinkt.", tr: "Sarı satırda yüzer ya da batar düğmesine tıkla." }, // NEW
+  hintGuessAll: { de: "Klick bei jedem Ding auf schwimmt oder sinkt.", tr: "Her nesne için yüzer ya da batar düğmesine tıkla." }, // NEW
+  hintDrop: { de: "Zieh das wackelnde Ding in die Wanne.", tr: "Sallanan nesneyi küvete sürükle." }, // NEW
+  hintWatch: { de: "Schau mir zu.", tr: "Beni izle." }, // NEW (KI-tty reads it aloud on the help button)
+  helpGuess: {
+    de: "Schau die gelbe Zeile an. Dort sind zwei Knöpfe: schwimmt und sinkt. Was glaubst du? Klick auf einen. Du darfst dich auch irren.",
+    tr: "Sarı satıra bak. Orada iki düğme var: yüzer ve batar. Sence hangisi? Birine tıkla. Yanılsan da olur.",
+  }, // NEW
+  helpGuessAll: {
+    de: "Neben jedem Ding sind zwei Knöpfe: schwimmt und sinkt. Klick bei jedem Ding auf einen. Danach werfen wir alles ins Wasser.",
+    tr: "Her nesnenin yanında iki düğme var: yüzer ve batar. Her nesne için birine tıkla. Sonra hepsini suya atarız.",
+  }, // NEW
+  helpDrop: {
+    de: "Das Ding in der gelben Zeile wackelt. Zieh es nach links in die Badewanne. Oder klick einfach darauf, dann fällt es hinein.",
+    tr: "Sarı satırdaki nesne sallanıyor. Onu sola, küvete sürükle. Ya da üstüne tıkla, o zaman içine düşer.",
+  }, // NEW
+  showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
+  demoGuess: {
+    de: "Schau zu, ich zeige es dir. Zuerst rate ich beim Korken. Ich glaube, er schwimmt. Ich klicke auf schwimmt.",
+    tr: "İzle, sana göstereyim. Önce mantar için tahmin ediyorum. Bence yüzer. Yüzer düğmesine tıklıyorum.",
+  }, // NEW
+  demoDrop: { de: "Jetzt ziehe ich den Korken nach links in die Wanne.", tr: "Şimdi mantarı sola, küvete sürüklüyorum." }, // NEW
+  demoYou: {
+    de: "Jetzt du! Die gelbe Zeile ist dran. Klick zuerst auf deinen Tipp. Dann zieh das Ding in die Wanne.",
+    tr: "Şimdi sıra sende! Sarı satır senin. Önce tahminine tıkla. Sonra nesneyi küvete sürükle.",
+  }, // NEW
+  nextOne: {
+    de: "Jetzt das nächste Ding in der gelben Zeile. Zuerst dein Tipp, dann ab in die Wanne.",
+    tr: "Şimdi sarı satırdaki sıradaki nesne. Önce tahminin, sonra küvete.",
+  }, // NEW
+  helpStart: { de: "Klick auf Los geht's. Dann testen wir die Sachen im Wasser.", tr: "Hadi başlayalım düğmesine tıkla. Sonra eşyaları suda deneriz." }, // NEW
+  hintDecide: { de: "Wähle: Passt oder Passt nicht.", tr: "Seç: Uyuyor ya da Uymuyor." }, // NEW
+  helpDecide: {
+    de: "Schau die Tabelle an, Zeile für Zeile. Sinken wirklich alle grossen Dinge? Schwimmen alle kleinen? Dann klick auf Passt oder auf Passt nicht.",
+    tr: "Tabloya satır satır bak. Bütün büyük şeyler gerçekten batıyor mu? Bütün küçükler yüzüyor mu? Sonra Uyuyor ya da Uymuyor düğmesine tıkla.",
+  }, // NEW
+  hintPress: { de: "Klick auf den gelben Knopf Zum Boot drücken.", tr: "Sarı Tekne yap düğmesine tıkla." }, // NEW
+  helpPress: {
+    de: "Die Knetkugel ist gesunken. Unten ist ein gelber Knopf: Zum Boot drücken. Klick darauf, dann wird aus der Kugel ein Boot.",
+    tr: "Hamur topu battı. Aşağıda sarı bir düğme var: Tekne yap. Ona tıkla, top tekneye dönüşsün.",
+  }, // NEW
+  hintWhy: { de: "Klick auf den Grund, der stimmt.", tr: "Doğru olan sebebe tıkla." }, // NEW
+  helpWhy: {
+    de: "Lies die drei Karten unten. Schau auch die Knetstücke an. Welcher Grund stimmt? Klick auf eine Karte.",
+    tr: "Aşağıdaki üç kartı oku. Hamur parçalarına da bak. Hangi sebep doğru? Bir karta tıkla.",
+  }, // NEW
+  hintIdea: { de: "Wähle: noch ein Beispiel oder selber forschen.", tr: "Seç: bir örnek daha ya da kendin araştır." }, // NEW
+  helpIdea: {
+    de: "Du darfst wählen. Noch ein Beispiel zeigt dir ein neues Experiment. Mit den anderen Knöpfen forschst du selber mit neuen Sachen.",
+    tr: "Sen seçebilirsin. Bir örnek daha sana yeni bir deney gösterir. Öteki düğmelerle yeni şeylerle kendin araştırırsın.",
+  }, // NEW
+  hintOrder: { de: "Leg jedes Ding auf einen Platz: oben, tief oder sinkt.", tr: "Her nesneyi bir yere koy: üstte, derinde ya da batar." }, // NEW
+  helpOrder: {
+    de: "Oben liegen drei Dinge. Darunter sind drei Plätze: schwimmt oben, schwimmt tief und sinkt. Zieh jedes Ding auf den Platz, der passt. Willst du etwas ändern? Klick auf den Platz, dann kommt das Ding zurück.",
+    tr: "Üstte üç nesne var. Altında üç yer var: üstte yüzer, derinde yüzer ve batar. Her nesneyi uyan yere sürükle. Bir şeyi değiştirmek mi istiyorsun? Yere tıkla, nesne geri gelir.",
+  }, // NEW
+  hintTest: { de: "Klick auf Testen.", tr: "Dene düğmesine tıkla." }, // NEW
+  helpTest: {
+    de: "Alle drei Dinge liegen auf einem Platz. Klick auf Testen. Dann zeigt das Wasser, wie es wirklich ist.",
+    tr: "Üç nesne de yerinde. Dene düğmesine tıkla. Sonra su, gerçekte nasıl olduğunu gösterir.",
+  }, // NEW
+  hintRule: { de: "Klick auf die Regel, die zu allen drei passt.", tr: "Üçüne de uyan kurala tıkla." }, // NEW
+  helpRule: {
+    de: "Schau die Tabelle an: Wo hast du es hingelegt, was zeigt das Wasser? Lies die zwei Karten. Klick auf die Regel, die zu allen drei Dingen passt.",
+    tr: "Tabloya bak: Nereye koydun, su ne gösteriyor? İki kartı oku. Üç nesneye de uyan kurala tıkla.",
+  }, // NEW
 };

@@ -20,10 +20,12 @@ export interface StreetProps {
   readonly shown?: (p: number) => number;
   readonly top?: (p: number) => ReactNode;
   readonly porch?: (p: number) => ReactNode;
+  /** The house she should click next: the show-me hand points at it. */
+  readonly tap?: number | null;
 }
 
 /** Must sit inside a PickPlace: each house body is a Spot with id `house<p>`. */
-export function Street({ h, body = h, cur = null, ten, accepts, onHouse, shown, top, porch }: StreetProps) {
+export function Street({ h, body = h, cur = null, ten, accepts, onHouse, shown, top, porch, tap = null }: StreetProps) {
   const k = useKitty();
   return (
     <div className="nb-street">
@@ -44,17 +46,19 @@ export function Street({ h, body = h, cur = null, ten, accepts, onHouse, shown, 
                 {n}
               </span>
             </div>
-            <Spot
-              id={`house${p}`}
-              label={T.houseLabel(p, n)}
-              accepts={accepts?.(p) ?? false}
-              onClick={() => onHouse(p)}
-              className="nb-body"
-              style={{ borderColor: c, background: `${c}1f` }}
-            >
-              <Pieces place={p} n={get(body, p)} ten={ten?.(p) ?? false} />
-              {counted > 0 && <span className="nb-count">{counted}</span>}
-            </Spot>
+            <div data-guide={tap === p ? "tap" : undefined}>
+              <Spot
+                id={`house${p}`}
+                label={T.houseLabel(p, n)}
+                accepts={accepts?.(p) ?? false}
+                onClick={() => onHouse(p)}
+                className="nb-body"
+                style={{ borderColor: c, background: `${c}1f` }}
+              >
+                <Pieces place={p} n={get(body, p)} ten={ten?.(p) ?? false} />
+                {counted > 0 && <span className="nb-count">{counted}</span>}
+              </Spot>
+            </div>
             <div className="nb-porch">{porch?.(p)}</div>
           </div>
         );
@@ -129,12 +133,13 @@ export function Written({ sum, res, carry = [], marks = [], cur = null }: Writte
   );
 }
 
-export function DigitPad({ onPick }: { onPick: (d: number) => void }) {
+/** `mark`: the digit the show-me hand points at (the one on the yellow house). */
+export function DigitPad({ onPick, mark = null }: { onPick: (d: number) => void; mark?: number | null }) {
   const k = useKitty();
   return (
     <div className="nb-pad" role="group" aria-label={k.t(T.digitsLabel)}>
       {Array.from({ length: 10 }, (_, d) => (
-        <button key={d} type="button" onClick={() => onPick(d)}>
+        <button key={d} type="button" data-guide={mark === d ? "tap" : undefined} onClick={() => onPick(d)}>
           {d}
         </button>
       ))}

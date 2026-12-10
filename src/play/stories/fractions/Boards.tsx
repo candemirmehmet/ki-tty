@@ -23,6 +23,8 @@ export function CutBoard({
   onPlace,
   people,
   left,
+  guideSpot = null,
+  ghost = [],
 }: {
   cuts: readonly Cut[];
   spots: readonly CutSpot[];
@@ -30,6 +32,10 @@ export function CutBoard({
   onPlace: OnPlace;
   people: readonly ("papa" | "mama" | "babaanne")[];
   left?: ReactNode;
+  /** The right line, ringed by the show-me hand (the side line comes first on the page). */
+  guideSpot?: CutSpot | null;
+  /** KI-tty's demo: see-through knives lying on these lines. */
+  ghost?: readonly CutSpot[];
 }) {
   const k = useKitty();
   const n = cuts.length === 0 ? 1 : cuts.length * 2;
@@ -56,9 +62,15 @@ export function CutBoard({
               label={sp === "mid" ? T.cutMid : sp === "side" ? T.cutSide : T.cutAcross}
               className={`fr-cut fr-cut-${sp === "across" ? "h" : "v"}`}
               style={sp === "across" ? undefined : { left: sp === "mid" ? 86 : 30 }}
+              guide={sp === guideSpot}
             >
               <span className="fr-line" />
             </Spot>
+          ))}
+          {ghost.map((g) => (
+            <span key={g} className={`fr-ghost fr-ghost-${g === "across" ? "h" : "v"}${k.calm ? "" : " fr-ghost-move"}`} aria-hidden="true">
+              <KnifeSvg size={104} />
+            </span>
           ))}
         </div>
         <div className="fr-knives">

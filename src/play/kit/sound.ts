@@ -4,7 +4,8 @@ let ctx: AudioContext | null = null;
 let enabled = true;
 
 export function setSoundEnabled(on: boolean): void {
-  enabled = on;
+  // Silent in a browser driven by a check script.
+  enabled = on && !(typeof navigator !== "undefined" && navigator.webdriver === true);
 }
 
 function ac(): AudioContext | null {

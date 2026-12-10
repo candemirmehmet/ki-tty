@@ -1,5 +1,6 @@
 // Pictures and small pieces for the fractions story.
 import { useId } from "react";
+import type { ReactNode } from "react";
 import { KIT, sfx, useKitty } from "../../kit/index.ts";
 
 /** NEW: the way back inside an extra example or a practice round, to where she came from. */
@@ -16,6 +17,25 @@ export function BackButton({ onClick }: { onClick: () => void }) {
     >
       <span aria-hidden="true">◀ </span>
       {k.t(KIT.back)}
+    </button>
+  );
+}
+
+/**
+ * NEW: "Noch ein Beispiel". Not a kit BigButton on purpose: the show-me hand points at a lone BigButton,
+ * and this one is a choice beside the practice bar, never the next move.
+ */
+export function MoreButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      className="fr-back fr-more"
+      onClick={() => {
+        sfx.tap();
+        onClick();
+      }}
+    >
+      {children}
     </button>
   );
 }
@@ -237,7 +257,18 @@ export const LOOK = `
 .fr-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
 .fr-back:focus-visible, .fr-tap:focus-visible, .fr-seg:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .fr-tap { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 10px; font: inherit; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 20px; cursor: pointer; }
+.fr-tap:not(:disabled) { border-color: #6c7bd9; box-shadow: 0 4px 0 #c9cff3; }
+.fr-tap:not(:disabled):hover { background: #fff7d1; }
 .fr-tap:disabled { cursor: default; }
+.fr-more { font-size: 24px; font-weight: 700; }
+.fr-ghost { position: absolute; pointer-events: none; opacity: 0.85; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25)); }
+.fr-ghost-v { left: 90px; top: 58px; }
+.fr-ghost-h { left: 92px; top: 58px; transform: rotate(90deg); }
+.fr-ghost-move { animation: fr-ghost-in 1.1s ease-out both; }
+.fr-ghost-h.fr-ghost-move { animation-name: fr-ghost-in-h; }
+@keyframes fr-ghost-in { from { transform: translate(240px, 0); opacity: 0; } to { transform: none; opacity: 0.85; } }
+@keyframes fr-ghost-in-h { from { transform: translate(240px, 0) rotate(90deg); opacity: 0; } to { transform: rotate(90deg); opacity: 0.85; } }
+.fr-bar[data-wait="true"] { opacity: 0.45; }
 .fr-choco { position: relative; display: grid; grid-template-columns: repeat(4, 40px); gap: 2px; padding: 6px; background: #3E2413; border-radius: 8px; }
 .fr-choco .fr-cell { position: relative; display: grid; place-items: center; }
 .fr-choco[data-split="third"] .fr-cell:nth-child(n+5) { box-shadow: 0 -4px 0 #fffaf0; }

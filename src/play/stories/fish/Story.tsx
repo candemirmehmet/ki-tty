@@ -1,44 +1,42 @@
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import {
   Actions,
   BigButton,
   Card,
-  FishSvg,
   Hint,
   KIT,
   MathCard,
-  Pile,
   PlateSvg,
   PracticeBar,
   SameOrDifferent,
   Scene,
-  ToKitty,
   Txt,
   WhyChooser,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { Counting, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { PracticeSpec, StepDef } from "../../kit/index.ts";
 import { BigRound } from "./BigRound.tsx";
-import { BackButton, EXAMPLES, Example } from "./Examples.tsx";
+import { EXAMPLES, Example } from "./Examples.tsx";
 import type { ExampleKind } from "./Examples.tsx";
+import { FishRound, HelpCard, Plate } from "./Round.tsx";
+import type { Help } from "./Round.tsx";
 import { T } from "./text.ts";
 
 type Step = "intro" | "seven" | "three" | "decide" | "why" | "idea" | "examples" | "practice";
-type Help = { kind: "compare"; have: number; want: number } | { kind: "left"; total: number; gone: number };
 
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.scene, mood: "proud" },
-  { id: "seven", line: T.scene1 },
-  { id: "three", line: T.scene2 },
-  { id: "decide", line: T.question, mood: "thinking" },
-  { id: "why" }, // WhyChooser says its prompt
-  { id: "idea" }, // onEnter chains the idea and what it is good for
+  { id: "intro", line: T.scene, mood: "proud", help: T.helpIntro },
+  { id: "seven" }, // onEnter: the scene line, then what to do
+  { id: "three" },
+  { id: "decide", line: T.question, mood: "thinking", help: T.helpDecide },
+  { id: "why", help: T.helpWhy }, // WhyChooser says its prompt
+  { id: "idea", help: T.helpChoose }, // onEnter chains the idea, what it is good for, the choice
   { id: "examples" }, // the example says its own first line
   { id: "practice" }, // the round says its own first line
 ];
@@ -75,6 +73,8 @@ export function FishStory() {
   };
   // Where the in-screen back button of an example or a practice round leads: the earlier step she came from.
   const stepRef = useRef<Step>("intro");
+  // Whether KI-tty has already shown how to open a bundle in the steep rounds of this practice visit.
+  const taught = useRef(false);
   const from = useRef<Record<"examples" | "practice", Step>>({ examples: "idea", practice: "idea" });
 
   /** The plate as a step needs it: `gone` fish already eaten, the plate on her head or not. */
@@ -97,13 +97,21 @@ export function FishStory() {
       if (id === "three") plateState(3, 0, false, false);
       if (id === "decide" || id === "why") plateState(3, 3, true, true);
       if (id === "idea" || id === "examples" || id === "practice") plateState(3, 3, true, false);
-      if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) });
+      if (id === "seven") k.say(T.scene1, { then: () => k.say(T.feed7) });
+      if (id === "three") k.say(T.scene2, { then: () => k.say(T.feed3) });
+      if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { then: () => k.say(T.choose) }) });
       if (id === "examples" && !exampleRef.current) nextExample();
-      if (id === "practice") practice.next();
+      if (id === "practice") {
+        taught.current = false;
+        practice.next();
+      }
     },
   });
   stepRef.current = s.step;
   const step = s.step;
+  const fedSeven = step === "seven" && eaten.length >= 3;
+  // The feeding steps hold two things in a row (feed, then Weiter); the other steps use StepDef.help.
+  useHelp(step === "seven" ? (fedSeven ? T.helpNext : T.helpSeven) : step === "three" ? T.helpThree : null);
 
   useEffect(() => {
     k.setMood("proud");
@@ -119,7 +127,7 @@ export function FishStory() {
     if (step === "seven" && next.length === 3)
       k.later(800, () => {
         sfx.group();
-        k.say(T.left4, { mood: "happy" });
+        k.say(T.left4, { mood: "happy", then: () => k.say(T.toNext) });
       });
     if (step === "three" && next.length === 3) {
       k.later(800, () => {
@@ -152,7 +160,7 @@ export function FishStory() {
       then: () => {
         k.setMood("confused");
         k.react("search");
-        count.run("help", 3, { speak: true, then: () => count.run("want", 7, { speak: true }) });
+        count.run("help", 3, { speak: true, then: () => count.run("want", 7, { speak: true, then: () => k.say(T.decideAgain, { mood: "thinking" }) }) });
       },
     });
   };
@@ -164,18 +172,22 @@ export function FishStory() {
       k.setHat(null);
       k.react("cheer");
       s.to("idea");
-      k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
+      k.say(T.right, {
+        mood: "happy",
+        then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { then: () => k.say(T.choose) }) }),
+      });
       return;
     }
     sfx.lookAgain();
     k.setMood("thinking");
     k.react("hop");
+    const again = () => k.say(T.whyAgain, { mood: "thinking" });
     if (id === "b") {
       setHelp({ kind: "left", total: 7, gone: 3 });
-      k.say(T.gentleWhyB, { then: () => count.run("help", 4, { speak: true }) });
+      k.say(T.gentleWhyB, { then: () => count.run("help", 4, { speak: true, then: again }) });
     } else {
       setHelp({ kind: "compare", have: 3, want: 7 });
-      k.say(T.gentleWhyC, { then: () => count.run("help", 3, { speak: true, then: () => count.run("want", 7, { speak: true }) }) });
+      k.say(T.gentleWhyC, { then: () => count.run("help", 3, { speak: true, then: () => count.run("want", 7, { speak: true, then: again }) }) });
     }
   };
 
@@ -228,7 +240,7 @@ export function FishStory() {
     return (
       <>
         {practice.band === "steep" ? (
-          <BigRound key={`big${practice.round}`} have={practice.nums.have} want={practice.nums.want} onBack={back} bar={bar} />
+          <BigRound key={`big${practice.round}`} have={practice.nums.have} want={practice.nums.want} onBack={back} bar={bar} taught={taught} />
         ) : (
           <FishRound key={practice.round} have={practice.nums.have} want={practice.nums.want} onBack={back} bar={bar} />
         )}
@@ -274,17 +286,28 @@ export function FishStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton quiet onClick={() => s.go("seven")}>
-            {k.t(KIT.next)} ▶
-          </BigButton>
+          <>
+            <BigButton quiet onClick={() => s.go("seven")}>
+              {k.t(KIT.next)} ▶
+            </BigButton>
+            <Hint line={T.toNext} />
+          </>
         )}
-        {feeding && !(step === "seven" && eaten.length >= 3) && !empty && <Hint key={step} line={T.doIt} />}
-        {step === "seven" && eaten.length >= 3 && (
-          <BigButton quiet onClick={() => s.go("three")}>
-            {k.t(KIT.next)} ▶
-          </BigButton>
+        {feeding && !fedSeven && !empty && <Hint key={step} line={T.doIt} />}
+        {fedSeven && (
+          <>
+            <BigButton quiet onClick={() => s.go("three")}>
+              {k.t(KIT.next)} ▶
+            </BigButton>
+            <Hint line={T.toNext} silent />
+          </>
         )}
-        {step === "decide" && <SameOrDifferent onPick={decide} />}
+        {step === "decide" && (
+          <>
+            <SameOrDifferent onPick={decide} />
+            <Hint line={T.decideHint} silent />
+          </>
+        )}
         {step === "why" && (
           <WhyChooser
             key={s.visit}
@@ -296,8 +319,10 @@ export function FishStory() {
             onPick={why}
           />
         )}
+        {step === "why" && <Hint line={T.whyHint} silent />}
         {step === "idea" && (
           <>
+            <Hint line={T.chooseHint} silent />
             {moreButton}
             <BigButton quiet onClick={() => s.go("practice")}>
               <Txt line={T.toPractice} /> ▶
@@ -331,155 +356,6 @@ function Claim({ sign }: { sign: "=" | "≠" }) {
       <span>3 − 7</span>
       {sign === "=" && <span className="fi-q">?</span>}
     </motion.div>
-  );
-}
-
-function Plate({
-  total,
-  eaten,
-  hatOn,
-  canEat,
-  onArrive,
-}: {
-  total: number;
-  eaten: readonly number[];
-  hatOn: boolean;
-  canEat: (eatenSoFar: number) => boolean;
-  onArrive: (i: number) => void;
-}) {
-  const { calm } = useKitty();
-  return (
-    <div className="fi-plate-area">
-      <div className="fi-row">
-        {Array.from({ length: total }, (_, i) =>
-          eaten.includes(i) ? (
-            <span key={`${total}-${i}`} className="fi-slot" />
-          ) : (
-            <ToKitty key={`${total}-${i}`} label={T.fish} disabled={!canEat(eaten.length)} onArrive={() => onArrive(i)}>
-              <FishSvg size={total > 10 ? 52 : 64} />
-            </ToKitty>
-          ),
-        )}
-      </div>
-      <AnimatePresence>
-        {!hatOn && (
-          <motion.div className="fi-plate" exit={calm ? { opacity: 0 } : { y: -300, rotate: -60, opacity: 0 }} transition={{ duration: 0.6 }}>
-            <PlateSvg />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/** The visual counting help: fish on the plate against the fish she wants, or what is left after eating. */
-function HelpCard({ help, count }: { help: Help; count: Counting }) {
-  return (
-    <Card className="fi-help">
-      {help.kind === "compare" ? (
-        <div className="fi-compare" style={{ gridTemplateColumns: `repeat(${Math.max(help.have, help.want)}, auto)` }}>
-          <div className="fi-compare-row" style={{ gridColumn: `1 / span ${help.have}` }}>
-            <Pile n={help.have} item={<FishSvg size={44} />} shown={count.shown("help")} />
-          </div>
-          <div className="fi-compare-row" style={{ gridColumn: `1 / span ${help.want}` }}>
-            <Pile n={help.want} item={<FishSvg size={44} ghost />} shown={count.shown("want")} />
-          </div>
-        </div>
-      ) : (
-        <Pile n={help.total} item={<FishSvg size={44} />} faded={help.gone} shown={count.shown("help")} />
-      )}
-    </Card>
-  );
-}
-
-type Outcome = "left" | "exact" | "short";
-
-/** A practice round: guess first, then feed her and see. */
-function FishRound({ have, want, onBack, bar }: { have: number; want: number; onBack: () => void; bar: ReactNode }) {
-  const k = useKitty();
-  const count = useCounting();
-  const [phase, setPhase] = useState<"guess" | "feed" | "result">("guess");
-  const guessRef = useRef<Outcome | null>(null);
-  const [eaten, setEaten] = useState<readonly number[]>([]);
-  const eatenRef = useRef(eaten);
-  eatenRef.current = eaten;
-  const [hatOn, setHatOn] = useState(false);
-  const [help, setHelp] = useState<Help | null>(null);
-  const outcome: Outcome = have > want ? "left" : have === want ? "exact" : "short";
-  const stop = Math.min(have, want);
-
-  useEffect(() => {
-    k.setHat(null);
-    k.say(T.pScene(have, want), { mood: "thinking" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const result = outcome === "left" ? T.pLeft(have, want) : outcome === "exact" ? T.pExact(have) : T.pShort(have, want);
-
-  const resolve = () => {
-    setPhase("result");
-    if (outcome === "short") {
-      setHatOn(true);
-      k.setHat(<PlateSvg />);
-      k.react("squash");
-    }
-    if (guessRef.current === outcome) {
-      k.react("cheer");
-      k.say(T.pYes, { mood: "happy", then: () => k.say(result, { mood: outcome === "short" ? "confused" : "happy" }) });
-    } else {
-      sfx.lookAgain();
-      setHelp({ kind: "compare", have, want });
-      k.say(T.pLook(have, want), {
-        mood: "thinking",
-        then: () => count.run("help", have, { speak: true, then: () => count.run("want", want, { speak: true, then: () => k.say(result) }) }),
-      });
-    }
-  };
-
-  const arrive = (i: number) => {
-    sfx.chomp();
-    k.setMood("happy");
-    const next = [...eatenRef.current, i];
-    eatenRef.current = next;
-    setEaten(next);
-    k.later(500, () => k.setMood("curious"));
-    if (next.length === stop) k.later(700, resolve);
-  };
-
-  return (
-    <>
-      <Scene>
-        <Plate total={have} eaten={eaten} hatOn={hatOn} canEat={(n) => phase === "feed" && n < stop} onArrive={arrive} />
-        {phase === "guess" && (
-          <WhyChooser
-            prompt={null}
-            reasons={[
-              { id: "left", text: T.guessLeft },
-              { id: "exact", text: T.guessExact },
-              { id: "short", text: T.guessShort },
-            ]}
-            onPick={(id) => {
-              sfx.page();
-              guessRef.current = id as Outcome;
-              setPhase("feed");
-              k.say(T.pFeed, { mood: "curious" });
-            }}
-          />
-        )}
-        {phase === "feed" && <Hint line={T.doIt} />}
-        {phase === "result" && (
-          <div className="fi-eq">
-            <MathCard>
-              {have} − {want} = {outcome === "short" ? <span className="fi-q">?</span> : have - want}
-            </MathCard>
-          </div>
-        )}
-        {help && <HelpCard help={help} count={count} />}
-      </Scene>
-      <Actions>
-        <BackButton onClick={onBack} />
-        {bar}
-      </Actions>
-    </>
   );
 }
 

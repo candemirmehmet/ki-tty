@@ -64,6 +64,7 @@ export function SortBoard({
   trayOff = false,
   mark = null,
   marked,
+  guide = false,
   children,
 }: {
   cards: readonly TrWord[];
@@ -74,10 +75,14 @@ export function SortBoard({
   trayOff?: boolean;
   mark?: Mark;
   marked?: number;
+  /** The show-me hand takes the first card in the tray to its right pile (the default would pick the left one). */
+  guide?: boolean;
   children?: ReactNode;
 }) {
   const k = useKitty();
   const tray = cards.filter((c) => !placed[c.w]);
+  const next = guide && accepting && !trayOff ? tray[0]?.w : undefined;
+  const nextSide = next === undefined ? undefined : sideOf(next);
   const order = cards.filter((c) => placed[c.w]).map((c) => c.w);
   const markOf = (w: string): Mark => (marked === undefined || order.indexOf(w) < marked ? mark : null);
   return (
@@ -92,6 +97,7 @@ export function SortBoard({
                 label={T.cardLabel(c.w, c.de)}
                 disabled={trayOff}
                 wiggle={i === 0 && !trayOff}
+                guide={c.w === next}
                 layoutId={k.calm ? undefined : `wp-${c.w}`}
                 className="wp-card"
               >
@@ -104,7 +110,7 @@ export function SortBoard({
         )}
         <div className="wp-piles">
           {(["front", "back"] as const).map((side) => (
-            <Spot key={side} id={side} label={T.pile(ends[side])} accepts={accepting} className={`wp-pile wp-pile-${side}`}>
+            <Spot key={side} id={side} label={T.pile(ends[side])} accepts={accepting} guide={side === nextSide} className={`wp-pile wp-pile-${side}`}>
               <b className="wp-end">-{ends[side]}</b>
               <span className="wp-chips">
                 {cards

@@ -167,6 +167,12 @@ export const LOOK = `
 .tt-dname { font-size: 13px; font-weight: 700; color: var(--tt-c); }
 .tt-box, .tt-tspot { display: grid; place-items: center; width: 100%; height: 64px; padding: 0; background: #fffaf0; border: 3px solid var(--tt-c); border-radius: 14px; }
 .tt-tspot { border-style: dashed; }
+/* .pl-spot (kit) would shrink the floor to a pill and drop the borders: these win by specificity. */
+.tt-house .tt-floor { position: absolute; border: 3px solid var(--tt-c); border-top: none; border-radius: 0 0 16px 16px; background: #fffaf0; cursor: pointer; }
+.tt-house .tt-floor[data-open="false"] { outline: none; cursor: default; background: #f6f1e6; }
+.tt-cell .tt-tspot { border: 3px dashed var(--tt-c); border-radius: 14px; background: #fffaf0; cursor: pointer; }
+.tt-cell .tt-tspot[data-open="false"] { outline: none; cursor: default; border-style: solid; border-color: #e4dccd; background: #f6f1e6; }
+.tt-cell .tt-tspot[data-open="false"]:has(.tt-digit) { border-color: var(--tt-c); background: #fffaf0; }
 .tt-digit { display: inline-block; font-size: 38px; font-weight: 800; line-height: 1; color: #3b3355; }
 .tt-ghost { opacity: 0.2; }
 .tt-dpiece { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; font: inherit; font-size: 38px; font-weight: 800; color: #3b3355; background: #fff; border: 3px solid var(--tt-c, #c77ddb); border-radius: 12px; }
@@ -174,7 +180,7 @@ export const LOOK = `
 .tt-srow { display: flex; gap: 8px; align-items: flex-end; }
 .tt-rowlabel { width: 80px; align-self: center; font-size: 16px; text-align: right; }
 .tt-tray { display: flex; gap: 6px; width: 124px; min-height: 64px; align-items: center; }
-.tt-arrow { font-size: 16px; font-weight: 700; color: #6c5a8e; }
+.tt-arrow { margin: 6px 0 10px; font-size: 16px; font-weight: 700; color: #6c5a8e; }
 .tt-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 6px; }
 .tt-money { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .tt-coinrow { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }

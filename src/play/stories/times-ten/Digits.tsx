@@ -1,8 +1,8 @@
 // Digits in houses: a street that shows a number (digits fly when it changes), and the hands-on move
 // where she drags every digit to its new house and then lays the zeros that keep the empty places.
 import { motion } from "motion/react";
-import { useState } from "react";
-import { PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { useEffect, useState } from "react";
+import { BigButton, PickPlace, Piece, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { HOUSES, digitAt, houseVar } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -47,12 +47,29 @@ export function DigitStreet({ value, prefix, label }: { value: number; prefix: s
 
 type Phase = "digits" | "zeros" | "done";
 
+const DIGIT_HINT = { 1: T.dsHint1, 2: T.dsHint2, [-1]: T.dsHintR } as const;
+const DIGIT_HELP = { 1: T.dsHelp1, 2: T.dsHelp2, [-1]: T.dsHelpR } as const;
+
 /**
  * `from` moves `shift` houses (1 or 2 to the left, -1 to the right). For divided by ten the ones digit is a 0
- * and simply leaves. `onDone(result)` runs once, when the new number stands.
+ * and simply leaves. `onDone(result)` runs once, when the new number stands. `onHint` gets the hint for the
+ * parent to show under the scene. With `demo`, KI-tty moves the first digit herself after "Zeig es mir".
  */
-export function DigitShift({ from, shift, onDone }: { from: number; shift: 1 | 2 | -1; onDone: (result: number) => void }) {
+export function DigitShift({
+  from,
+  shift,
+  demo,
+  onHint,
+  onDone,
+}: {
+  from: number;
+  shift: 1 | 2 | -1;
+  demo?: { readonly one: Bi; readonly two: Bi };
+  onHint: (line: Bi | null) => void;
+  onDone: (result: number) => void;
+}) {
   const k = useKitty();
+  const [show, setShow] = useState<"wait" | "run" | "done">(demo ? "wait" : "done");
   const len = String(from).length;
   const movers = Array.from({ length: len }, (_, h) => h).filter((h) => shift > 0 || h >= 1);
   const zeros = shift > 0 ? Array.from({ length: shift }, (_, i) => `z${i}`) : [];
@@ -62,6 +79,38 @@ export function DigitShift({ from, shift, onDone }: { from: number; shift: 1 | 2
   const [glow, setGlow] = useState<number | null>(null);
   const used = (id: string) => Object.values(placed).includes(id);
   const shown = (id: string): number => (id.startsWith("d") ? (digitAt(from, Number(id.slice(1))) ?? 0) : 0);
+  // The next digit to move is the leftmost one still up; only houses that can take something now are open.
+  const nextH = phase === "digits" ? [...movers].reverse().find((h) => !used(`d${h}`)) : undefined;
+  const open = (t: number): boolean =>
+    show === "done" &&
+    placed[t] === undefined &&
+    (phase === "digits" ? movers.some((h) => !used(`d${h}`) && h + shift === t) : phase === "zeros" && t < shift);
+
+  const zeroHint = shift === 1 ? T.zeroHint1 : T.zeroHint2;
+  const hint =
+    show === "wait" ? T.hintWatchDigit : show === "run" ? T.hintWatching : phase === "digits" ? DIGIT_HINT[shift] : phase === "zeros" ? zeroHint : null;
+  useEffect(() => onHint(hint), [hint]); // eslint-disable-line react-hooks/exhaustive-deps
+  useHelp(show === "wait" ? T.helpWatchDigit : show === "run" ? null : phase === "digits" ? DIGIT_HELP[shift] : phase === "zeros" ? T.zeroHelp : null);
+
+  const watch = () => {
+    const h = movers[movers.length - 1];
+    if (!demo || h === undefined) return;
+    setShow("run");
+    k.setMood("proud");
+    k.say(demo.one, {
+      then: () => {
+        sfx.pickUp();
+        k.later(500, () => {
+          sfx.place();
+          setPlaced((p) => ({ ...p, [h + shift]: `d${h}` }));
+          k.later(900, () => {
+            setShow("done");
+            k.say(demo.two, { mood: "happy" });
+          });
+        });
+      },
+    });
+  };
 
   const place = (piece: string, spot: string): boolean => {
     const t = Number(spot.slice(1));
@@ -107,7 +156,6 @@ export function DigitShift({ from, shift, onDone }: { from: number; shift: 1 | 2
     return true;
   };
 
-  let firstMover = true;
   return (
     <PickPlace onPlace={place}>
       <div className="tt-shift">
@@ -123,11 +171,18 @@ export function DigitShift({ from, shift, onDone }: { from: number; shift: 1 | 2
             if (d !== null) {
               if (mover && phase === "digits" && !used(id)) {
                 body = (
-                  <Piece id={id} label={T.digitIn(d, h)} layoutId={k.calm ? undefined : id} wiggle={firstMover} className="tt-dpiece">
+                  <Piece
+                    id={id}
+                    label={T.digitIn(d, h)}
+                    layoutId={k.calm ? undefined : id}
+                    disabled={show !== "done"}
+                    guide={show === "done" && h === nextH}
+                    wiggle={show === "done" && h === nextH}
+                    className="tt-dpiece"
+                  >
                     {d}
                   </Piece>
                 );
-                firstMover = false;
               } else if (!mover) {
                 body = (
                   <motion.span className="tt-digit" animate={{ opacity: phase === "done" ? 0.12 : 1 }} transition={{ duration: 0.6 }}>
@@ -163,7 +218,8 @@ export function DigitShift({ from, shift, onDone }: { from: number; shift: 1 | 2
                 <Spot
                   id={`t${h}`}
                   label={T.newHouse(h)}
-                  accepts={p === undefined && phase !== "done"}
+                  accepts={open(h)}
+                  guide={open(h) && nextH !== undefined && h === nextH + shift}
                   className={`tt-tspot${glow === h ? " tt-glow" : ""}`}
                 >
                   {p !== undefined && (
@@ -193,6 +249,15 @@ export function DigitShift({ from, shift, onDone }: { from: number; shift: 1 | 2
           </div>
         </div>
       </div>
+      {show === "wait" && (
+        <div className="tt-btns">
+          <span data-guide="tap" style={{ display: "inline-flex" }}>
+            <BigButton tone="sun" onClick={watch}>
+              <Txt line={T.showBtn} />
+            </BigButton>
+          </span>
+        </div>
+      )}
     </PickPlace>
   );
 }

@@ -22,6 +22,7 @@ import {
   sfx,
   shuffle,
   useCounting,
+  useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi, Counting, Who } from "../../kit/index.ts";
@@ -99,6 +100,7 @@ interface ExampleSpec {
   readonly right: Bi;
   readonly rule: Bi;
   readonly hint: Bi;
+  readonly help: Bi;
   readonly piece: Bi;
   readonly source: ReactNode;
   readonly spot: (n: number, have: number) => Bi;
@@ -118,7 +120,8 @@ const SPECS: Readonly<Record<ExampleId, ExampleSpec>> = {
     predict: T.stairsPredict,
     right: T.stairsRight,
     rule: T.stairsRule,
-    hint: T.pDo,
+    hint: T.stairsHint,
+    help: T.helpStairs,
     piece: T.block,
     source: <CrateSvg size={76} />,
     spot: T.stairsSpot,
@@ -137,6 +140,7 @@ const SPECS: Readonly<Record<ExampleId, ExampleSpec>> = {
     right: T.pondRight,
     rule: T.pondRule,
     hint: T.pondHint,
+    help: T.helpPond,
     piece: T.pondPiece,
     source: <LilyPadSvg size={64} fresh flower />,
     spot: T.pondSpot,
@@ -166,6 +170,15 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const building = phase === "b3" ? 3 : phase === "b4" ? 4 : 0;
+  const todo: Readonly<Record<Phase, readonly [Bi, Bi]>> = {
+    b3: [spec.hint, spec.help],
+    predict: [T.hintPick, T.helpGuess],
+    b4: [spec.hint, spec.help],
+    checked: [T.hintNext, T.helpNext],
+    rule: [T.hintChoose, T.helpMenu],
+  };
+  const [hint, help] = todo[phase];
+  useHelp(help);
 
   const judge = () => {
     setPhase("checked");
@@ -292,15 +305,20 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
       </Scene>
       <Actions>
         <div className="pa-choices">
+          <Hint line={hint} />
           {back}
-          {building > 0 && <Hint line={spec.hint} />}
           {phase === "predict" &&
             choices.map((n) => (
               <BigButton key={n} tone="plain" onClick={() => pick(n)}>
                 {n}
               </BigButton>
             ))}
-          {phase === "checked" && <BigButton onClick={toRule}>{k.t(KIT.next)} ▶</BigButton>}
+          {phase === "checked" && (
+            // The back button is a second big button, so the show-me hand needs to be told.
+            <span data-guide="tap" className="pa-tap">
+              <BigButton onClick={toRule}>{k.t(KIT.next)} ▶</BigButton>
+            </span>
+          )}
           {phase === "rule" && menu}
         </div>
       </Actions>

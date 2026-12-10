@@ -32,7 +32,8 @@ export function useNbPractice(): NbPractice {
   };
 }
 
-export function PracticeControls({ pr }: { pr: NbPractice }) {
+/** With `done`, the show-me hand points at the new-round buttons instead of "Zur Auswahl". */
+export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: boolean }) {
   const k = useKitty();
   return (
     <div className="nb-row">
@@ -44,15 +45,29 @@ export function PracticeControls({ pr }: { pr: NbPractice }) {
           −
         </button>
       </span>
-      <PracticeBar practice={pr.p} />
+      <span className="nb-tap" data-guide={done ? "tap" : undefined}>
+        <PracticeBar practice={pr.p} />
+      </span>
     </div>
   );
 }
 
-export function NbRound({ a, b, op, children }: { a: number; b: number; op: Op; children: ReactNode }) {
+export function NbRound({ a, b, op, children }: { a: number; b: number; op: Op; children: (done: boolean) => ReactNode }) {
+  const k = useKitty();
+  const [done, setDone] = useState(false);
   return (
-    <Worker a={op === "+" ? a : Math.max(a, b)} b={op === "+" ? b : Math.min(a, b)} op={op} intro={T.pNew}>
-      {children}
+    <Worker
+      a={op === "+" ? a : Math.max(a, b)}
+      b={op === "+" ? b : Math.min(a, b)}
+      op={op}
+      intro={T.pNew}
+      doneHelp={T.help.practiceDone}
+      onDone={() => {
+        setDone(true);
+        k.say(T.help.practiceDone, { mood: "happy" });
+      }}
+    >
+      {children(done)}
     </Worker>
   );
 }

@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, MathCard, SameOrDifferent, Scene, Txt, sfx, shuffle, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, SameOrDifferent, Scene, Txt, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChairGrid, LOOK, TurnIcon, countRows, fitCell, seatsOriginal, seatsTurned } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -19,10 +19,16 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
       { id: "same", text: T.rowsOf(r, c) },
     ]),
   );
+  const HELP = { predict: T.pHelpPredict, turn: T.helpTurn, decide: T.pHelpDecide, done: T.pHelpMore } as const;
+  const HINT = { predict: T.pDoPredict, turn: T.doTurn, decide: T.pDoDecide, done: T.pDoMore } as const;
+  useHelp(HELP[phase]);
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(r, c), { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking" }) });
+    k.say(T.pScene(r, c), {
+      mood: "curious",
+      then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pDoPredict, { mood: "thinking" }) }),
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const predict = (id: string) => {
@@ -133,11 +139,14 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
             </>
           )}
           {phase === "turn" && (
-            <BigButton tone="sun" onClick={turn} disabled={turning}>
-              <span className="rw-turnlabel">
-                <TurnIcon /> <Txt line={T.turnBtn} />
-              </span>
-            </BigButton>
+            // The hand looks for buttons only under the scene; this one sits in it, so mark it.
+            <span className="rw-turnwrap" data-guide={turning ? undefined : "tap"}>
+              <BigButton tone="sun" onClick={turn} disabled={turning}>
+                <span className="rw-turnlabel">
+                  <TurnIcon /> <Txt line={T.turnBtn} />
+                </span>
+              </BigButton>
+            </span>
           )}
           {phase === "decide" && <SameOrDifferent onPick={decide} />}
           {phase === "done" && (
@@ -153,7 +162,11 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
           )}
         </div>
       </Scene>
-      <Actions>{children}</Actions>
+      <Actions>
+        {children}
+        {/* predict, turn and done are already said by KI-tty; decide's hint is new, so it is read */}
+        <Hint line={HINT[phase]} silent={phase !== "decide"} />
+      </Actions>
       <style href="ki-tty-rows" precedence="default">
         {LOOK}
       </style>

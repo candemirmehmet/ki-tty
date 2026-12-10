@@ -2,7 +2,7 @@
 // with 4 marks (fill it three quarters). No WHY round.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, CountBadge, Hint, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChocoCell, Frac, GlassSvg, JugSvg, LOOK } from "./parts.tsx";
 import { T, frac } from "./text.ts";
 
@@ -24,9 +24,9 @@ export function FractionsExample({ ex, back, children }: { ex: ExampleId; back: 
 const THIRD = [0, 1, 2, 3];
 const QUARTER = [0, 4, 8];
 
-function Bar({ split, shown, cells, label, onClick, disabled }: { split: "third" | "quarter" | null; shown: number; cells: readonly number[]; label: string; onClick: () => void; disabled: boolean }) {
+function Bar({ split, shown, cells, label, onClick, disabled, guide }: { split: "third" | "quarter" | null; shown: number; cells: readonly number[]; label: string; onClick: () => void; disabled: boolean; guide: boolean }) {
   return (
-    <button type="button" className="fr-tap" aria-label={label} onClick={onClick} disabled={disabled}>
+    <button type="button" className="fr-tap" aria-label={label} onClick={onClick} disabled={disabled} data-guide={guide ? "tap" : undefined}>
       <span className="fr-choco" data-split={split ?? "none"}>
         {Array.from({ length: 12 }, (_, i) => {
           const at = cells.indexOf(i);
@@ -49,6 +49,9 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
   const [third, setThird] = useState(false);
   const [quarter, setQuarter] = useState(false);
   const [done, setDone] = useState(false);
+  // While KI-tty cuts and counts, both bars wait, so a second click cannot cut into her counting.
+  const [busy, setBusy] = useState(false);
+  useHelp(done ? T.helpNext : third && quarter ? X.helpPick : X.helpOpen);
 
   useEffect(() => {
     k.setHat(null);
@@ -60,12 +63,17 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
   };
   const open = (which: "third" | "quarter") => {
     sfx.snip();
+    setBusy(true);
+    const end = (t: boolean, q: boolean) => {
+      setBusy(false);
+      both(t, q);
+    };
     if (which === "third") {
       setThird(true);
-      k.say(X.third, { then: () => count.run("t", 4, { speak: true, then: () => k.say(X.thirdIs, { mood: "happy", then: () => both(true, quarter) }) }) });
+      k.say(X.third, { then: () => count.run("t", 4, { speak: true, then: () => k.say(X.thirdIs, { mood: "happy", then: () => end(true, quarter) }) }) });
     } else {
       setQuarter(true);
-      k.say(X.quarter, { then: () => count.run("q", 3, { speak: true, then: () => k.say(X.quarterIs, { mood: "happy", then: () => both(third, true) }) }) });
+      k.say(X.quarter, { then: () => count.run("q", 3, { speak: true, then: () => k.say(X.quarterIs, { mood: "happy", then: () => end(third, true) }) }) });
     }
   };
 
@@ -94,11 +102,11 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
             <Txt line={KIT.papa} />
           </span>
           <div className="fr-col">
-            <Bar split={third ? "third" : null} cells={THIRD} shown={count.shown("t")} label={k.t(X.barThird)} onClick={() => open("third")} disabled={third} />
+            <Bar split={third ? "third" : null} cells={THIRD} shown={count.shown("t")} label={k.t(X.barThird)} onClick={() => open("third")} disabled={third || busy} guide={!busy && !third} />
             <Frac n={1} d={3} />
           </div>
           <div className="fr-col">
-            <Bar split={quarter ? "quarter" : null} cells={QUARTER} shown={count.shown("q")} label={k.t(X.barQuarter)} onClick={() => open("quarter")} disabled={quarter} />
+            <Bar split={quarter ? "quarter" : null} cells={QUARTER} shown={count.shown("q")} label={k.t(X.barQuarter)} onClick={() => open("quarter")} disabled={quarter || busy} guide={!busy && third && !quarter} />
             <Frac n={1} d={4} />
           </div>
         </div>
@@ -112,8 +120,12 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
       </Scene>
       <Actions>
         {back}
-        {third && quarter && !done && (
+        {busy && <Hint line={X.doWatch} silent />}
+        {!busy && !third && !quarter && <Hint line={X.doFirst} silent />}
+        {!busy && third !== quarter && <Hint line={X.doOther} />}
+        {!busy && third && quarter && !done && (
           <>
+            <Hint line={X.doPick} silent />
             <BigButton tone="plain" onClick={() => pick("third")}>
               <Txt line={X.pickThird} />
             </BigButton>
@@ -136,6 +148,7 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
   const X = T.ex.juice;
   const [full, setFull] = useState(0);
   const [done, setDone] = useState(false);
+  useHelp(done ? T.helpNext : X.helpPour);
 
   useEffect(() => {
     k.setHat(null);
@@ -213,10 +226,14 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
       <Actions>
         {back}
         {!done && full === 0 && <Hint line={X.doPour} />}
+        {!done && full > 0 && full < 4 && <Hint line={X.doMore} />}
         {!done && full > 0 && (
-          <BigButton tone="go" onClick={enough}>
-            <Txt line={X.enough} />
-          </BigButton>
+          // At three quarters the right move is «Genug», not one more glass: the hand rings it.
+          <span data-guide={full === 3 ? "tap" : undefined} style={{ display: "inline-block" }}>
+            <BigButton tone="go" onClick={enough}>
+              <Txt line={X.enough} />
+            </BigButton>
+          </span>
         )}
         {done && children}
       </Actions>

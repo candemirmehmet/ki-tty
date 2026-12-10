@@ -158,6 +158,22 @@ button.pl-hint:hover { background: #fff; }
   font-size: 17px; color: #fff; background: var(--violet); border-radius: 50%; z-index: 2;
 }
 
+/* What can be taken looks takeable; where it can go shows while something is held. */
+.pl-piece:not(:disabled) { cursor: grab; filter: drop-shadow(0 3px 0 #0002); }
+.pl-spot[data-open="true"] { outline: 3px dashed #b9bff0; outline-offset: 4px; }
+.pl-spot.is-ready { outline: 4px dashed var(--violet); }
+.pl-help { margin-left: 6px; background: #fff1b8; }
+.pl-frame .pl-help { color: #6b4a00; }
+.pl-help span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ffc83d; font-weight: 700; }
+/* The show-me hand (guide.tsx): above everything, never catches a click. */
+.pl-guide { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.pl-guide-ring { position: fixed; border: 5px solid var(--violet); border-radius: 22px; box-shadow: 0 0 0 6px #ffffffaa; }
+.pl-guide-num {
+  position: absolute; top: -20px; left: -20px; display: grid; place-items: center; width: 38px; height: 38px;
+  font-size: 22px; font-weight: 700; color: #fff; background: var(--violet); border-radius: 50%;
+}
+.pl-guide-hand { position: fixed; width: 64px; height: 64px; filter: drop-shadow(0 4px 4px #0004); }
+
 /* Home */
 .pl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; align-content: center; }
 /* A low screen: smaller tiles, so two rows of five stories fit without scrolling. */

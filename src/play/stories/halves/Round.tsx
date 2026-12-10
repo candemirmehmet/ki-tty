@@ -9,7 +9,10 @@ import { T } from "./text.ts";
 
 type K = "size" | "at";
 
-const SIZES: Readonly<Record<Band, readonly [number, number]>> = { normal: [16, 32], steep: [64, 100] };
+const SIZES: Readonly<Record<Band, readonly [number, number]>> = {
+  normal: [16, 32],
+  steep: [64, 100],
+};
 const sizeOf = (band: Band, i: number): number => SIZES[band][i === 1 ? 1 : 0];
 
 const SPEC: PracticeSpec<K> = {
@@ -22,7 +25,11 @@ const SPEC: PracticeSpec<K> = {
  * the kit only refuses a draw equal in every number.
  */
 export function useHalvesPractice(): Practice<K> {
-  const [state, setState] = useState<{ nums: Draw<K> | null; band: Band; round: number }>({ nums: null, band: "normal", round: 0 });
+  const [state, setState] = useState<{
+    nums: Draw<K> | null;
+    band: Band;
+    round: number;
+  }>({ nums: null, band: "normal", round: 0 });
   const ref = useRef(state);
   ref.current = state;
   return {
@@ -43,7 +50,7 @@ export function HalvesRound({ band, nums, back, bar }: { band: Band; nums: Draw<
   const n = sizeOf(band, nums.size);
   if (band === "steep") return <KittyGuess total={n} back={back} bar={bar} />;
   return (
-    <ShedGame n={n} at={nums.at} intro={T.pScene(n)}>
+    <ShedGame n={n} at={nums.at} intro={T.pScene(n)} doneHint={T.practiceDoneHint} doneHelp={T.helpPracticeDone}>
       {back}
       {bar}
     </ShedGame>

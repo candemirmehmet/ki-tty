@@ -26,20 +26,21 @@ import { BackButton, LOOK, Shelf, ThingSvg } from "./parts.tsx";
 import { AFTER1, MERGE, REPLAY, SORTED, START } from "./shelves.ts";
 import type { Item } from "./parts.tsx";
 import { KINDS, SortRound } from "./Round.tsx";
+import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type Step = "intro" | "walk" | "decide" | "why" | "finish" | "merge" | "idea" | "examples" | "practice";
 
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
   { id: "walk", line: T.walkIntro },
-  { id: "decide" }, // the claim and the question come from onEnter
-  { id: "why" }, // WhyChooser asks on mount
+  { id: "decide", help: T.helpDecide }, // the claim and the question come from onEnter
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
   { id: "finish", line: T.finishGo },
   { id: "merge", line: T.mergeIntro },
-  { id: "idea" }, // the idea, its use and the ways on come from onEnter
-  { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "idea", help: T.helpChoose }, // the idea, its use and the ways on come from onEnter
+  { id: "examples", help: T.helpChoose }, // the example says its own opening line
+  { id: "practice", help: T.helpChoose }, // the round says its own opening line
 ];
 
 export const PRACTICE: PracticeSpec<"n" | "kind"> = {
@@ -110,10 +111,13 @@ export function SortingStory() {
     s.go("practice");
   };
   const practiceFrom = (back: PBack | undefined): Practice<"n" | "kind"> => ({ ...practice, next: (band) => goPractice(back, band) });
+  // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
   const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
+    <span className="pl-practice">
+      <BigButton tone="plain" onClick={onClick}>
+        <Txt line={T.moreBtn} />
+      </BigButton>
+    </span>
   );
   const flowTo = (id: Step, line?: Parameters<typeof k.say>[0]) => {
     sfx.page();
@@ -126,7 +130,7 @@ export function SortingStory() {
     if (choice === "notYet") {
       k.react("hop");
       setFixed(true);
-      k.say(T.fixedMe, { mood: "happy", then: () => flowTo("why") });
+      sayThen(k, T.fixedMe, { mood: "happy" }, () => flowTo("why"));
       return;
     }
     sfx.lookAgain();
@@ -198,19 +202,17 @@ export function SortingStory() {
           walk={walk ? 0 : 1}
           pick
           stopAfterFirst={walk}
+          demo={walk}
           onWalkEnd={() =>
-            k.say(T.walkEnd, {
-              mood: "happy",
-              then: () => {
-                flowTo("decide");
-                sayDecide();
-              },
+            sayThen(k, T.walkEnd, { mood: "happy" }, () => {
+              flowTo("decide");
+              sayDecide();
             })
           }
           onSorted={() => {
             sfx.done();
             k.react("cheer");
-            k.say(T.sortedAll, { mood: "proud", then: () => flowTo("merge", T.mergeIntro) });
+            sayThen(k, T.sortedAll, { mood: "proud" }, () => flowTo("merge", T.mergeIntro));
           }}
           side={opa}
         />
@@ -222,18 +224,15 @@ export function SortingStory() {
   if (s.step === "merge") {
     const done = () => {
       k.react("cheer");
-      k.say(T.mergeDone, {
-        mood: "proud",
-        then: () => {
-          sfx.page();
-          s.to("idea");
-          sayIdea();
-        },
+      sayThen(k, T.mergeDone, { mood: "proud" }, () => {
+        sfx.page();
+        s.to("idea");
+        sayIdea();
       });
     };
     return (
       <>
-        <MergeTree key={s.visit} kind="pot" start={MERGE} scale={0.78} onDone={done} side={opa} />
+        <MergeTree key={s.visit} kind="pot" start={MERGE} scale={0.78} demo onDone={done} side={opa} />
         {style}
       </>
     );
@@ -351,10 +350,12 @@ export function SortingStory() {
             onPick={why}
           />
         )}
+        {step === "why" && <Hint line={T.whyHint} silent />}
         {step === "idea" && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
             <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+            <Hint line={T.chooseHint} silent />
           </>
         )}
       </Actions>

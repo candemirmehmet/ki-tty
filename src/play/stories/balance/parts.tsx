@@ -169,15 +169,18 @@ export const LOOK = `
 .bl-foot { width: 150px; height: 14px; background: #5865B8; border-radius: 7px; }
 .bl-cell { display: inline-grid; place-items: center; width: 48px; height: 48px; position: relative; }
 .bl-pile { gap: 2px; align-items: flex-end; }
-.bl-piece { display: grid; place-items: center; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 12px; }
+.pl-piece.bl-piece { display: grid; place-items: center; width: 50px; height: 50px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; background: #fff8e4; border: 3px solid #f0c060; }
+.pl-piece.bl-piece:disabled { background: transparent; border-color: transparent; }
+.bl-quiet { cursor: default; opacity: 0.7; }
+.bl-show { display: inline-flex; }
 .bl-side { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 210px; }
 .bl-trail { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bl-eq { display: flex; flex-direction: column; align-items: center; padding: 4px 12px; font-size: 22px; font-weight: 700; color: #8a8072; white-space: nowrap; }
 .bl-eq[data-last="true"] { color: #2f2a24; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 14px; }
 .bl-down { font-size: 18px; color: #6C7BD9; }
-.bl-basket { display: flex; flex-direction: column; align-items: center; min-width: 110px; min-height: 96px; padding: 6px; background: #f3ede3; border-radius: 20px; font-size: 15px; }
+.pl-spot.bl-basket { display: flex; flex-direction: column; align-items: center; min-width: 110px; min-height: 96px; padding: 6px; background: #f3ede3; border-radius: 20px; font-size: 15px; }
 .bl-plates { display: flex; justify-content: center; gap: 18px; }
-.bl-plate { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0; width: 150px; min-height: 58px; padding: 4px 8px; background: radial-gradient(ellipse at center, #ffffff 55%, #e9e1d4 56%, #e9e1d4 62%, #ffffff 63%); border: 3px solid #d8cdbb; border-radius: 50%; }
+.pl-spot.bl-plate { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0; width: 150px; min-height: 58px; padding: 4px 8px; background: radial-gradient(ellipse at center, #ffffff 55%, #e9e1d4 56%, #e9e1d4 62%, #ffffff 63%); border: 3px solid #d8cdbb; border-radius: 50%; }
 .bl-plate .bl-cell { width: 22px; height: 26px; }
 .bl-numbers { display: flex; gap: 14px; }
 .bl-num { display: inline-block; min-width: 40px; font-size: 34px; font-weight: 700; }

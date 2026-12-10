@@ -1,8 +1,8 @@
 // Worked example (b): KI-tty thinks of a number from 1 to 100; she guesses, KI-tty says bigger or smaller.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, randInt, sfx, useKitty } from "../../kit/index.ts";
-import { LOOK, NumberLine, Strip, last, size } from "./parts.tsx";
+import { Actions, BigButton, Hint, Scene, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { LOOK, NumberLine, Strip, Tap, last, size } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -24,6 +24,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
   const [pick, setPick] = useState(50);
   const [found, setFound] = useState(false);
   const span = last(steps);
+  useHelp(found ? T.helpMenu : T.xHelp);
 
   useEffect(() => {
     k.setHat(null);
@@ -38,7 +39,10 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
       setMarks([...marks, { v: g, dir: "hit" }]);
       setSteps([...steps, { lo: g, hi: g }]);
       k.react("cheer");
-      k.say(T.xFound(g, marks.length + 1), { mood: "proud", then: () => k.say(after, { mood: "happy" }) });
+      k.say(T.xFound(g, marks.length + 1), {
+        mood: "proud",
+        then: () => k.say(after, { mood: "happy" }),
+      });
       return;
     }
     const up = secret > g;
@@ -47,7 +51,9 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
     setSteps([...steps, next]);
     setMarks([...marks, { v: g, dir: up ? "up" : "down" }]);
     setPick(mid(next));
-    k.say(up ? T.xBigger(g, size(next)) : T.xSmaller(g, size(next)), { mood: "curious" });
+    k.say(up ? T.xBigger(g, size(next)) : T.xSmaller(g, size(next)), {
+      mood: "curious",
+    });
   };
 
   const nudge = (d: number) => {
@@ -89,13 +95,20 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
         {back}
         {!found && (
           <>
-            <BigButton tone="sun" onClick={guess}>
-              <Txt line={T.xGuessBtn} />
-            </BigButton>
-            <Hint line={T.xPick} />
+            <Tap>
+              <BigButton tone="sun" onClick={guess}>
+                <Txt line={T.xGuessBtn} />
+              </BigButton>
+            </Tap>
+            <Hint line={marks.length === 0 ? T.xPick : T.xPickAgain} />
           </>
         )}
-        {found && menu}
+        {found && (
+          <>
+            {menu}
+            <Hint line={T.menuHint} />
+          </>
+        )}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

@@ -9,12 +9,16 @@ import { T } from "./text.ts";
 /**
  * n socks on the washing line, ceil(n / 2) pockets of two below. Any sock fits any free place, so an odd
  * n always leaves exactly one pocket half empty. `shown` puts badges on the full pockets, in order.
+ * `first`: KI-tty has put the first sock into the first pocket (her demo; it flies there when it turns on).
+ * `locked`: she watches, nothing can be taken.
  */
-export function PairUp({ n, shown, onDone }: { n: number; shown: number; onDone: () => void }) {
+export function PairUp({ n, shown, onDone, first = false, locked = false }: { n: number; shown: number; onDone: () => void; first?: boolean; locked?: boolean }) {
   const k = useKitty();
   const pockets = Math.ceil(n / 2);
   const socks = Array.from({ length: n }, (_, i) => `oe-sock${i}`);
-  const [placed, setPlaced] = useState<Readonly<Record<string, string>>>({});
+  const [own, setOwn] = useState<Readonly<Record<string, string>>>({});
+  const given: Readonly<Record<string, string>> = first ? { "oe-p0a": "oe-sock0" } : {};
+  const placed = { ...given, ...own };
   const used = Object.values(placed);
   const spot = (p: number, side: number) => `oe-p${p}${side ? "b" : "a"}`;
   const full = (p: number, m: Readonly<Record<string, string>>) => Boolean(m[spot(p, 0)] && m[spot(p, 1)]);
@@ -22,12 +26,13 @@ export function PairUp({ n, shown, onDone }: { n: number; shown: number; onDone:
 
   const place = (piece: string, id: string): boolean => {
     const p = Array.from({ length: pockets }, (_, i) => i).find((i) => spot(i, 0) === id || spot(i, 1) === id);
+    if (locked) return false;
     if (p === undefined || placed[id] || used.includes(piece) || !socks.includes(piece)) {
       k.say(T.taken, { mood: "thinking" });
       return false;
     }
+    setOwn({ ...own, [id]: piece });
     const next = { ...placed, [id]: piece };
-    setPlaced(next);
     if (full(p, next)) sfx.group();
     if (Object.keys(next).length === n) {
       sfx.done();
@@ -45,7 +50,7 @@ export function PairUp({ n, shown, onDone }: { n: number; shown: number; onDone:
           {socks
             .filter((id) => !used.includes(id))
             .map((id, i) => (
-              <Piece key={id} id={id} label={T.sock} layoutId={k.calm ? undefined : id} wiggle={i === 0} className="oe-piece">
+              <Piece key={id} id={id} label={T.sock} layoutId={k.calm ? undefined : id} disabled={locked} wiggle={!locked && i === 0} className="oe-piece">
                 <span className="oe-peg" />
                 <SockSvg size={34} />
               </Piece>
@@ -61,7 +66,7 @@ export function PairUp({ n, shown, onDone }: { n: number; shown: number; onDone:
                   const id = spot(p, side);
                   const sock = placed[id];
                   return (
-                    <Spot key={id} id={id} label={sock ? T.sockIn(p + 1) : T.slot(p + 1)} accepts={!sock} className="oe-slot">
+                    <Spot key={id} id={id} label={sock ? T.sockIn(p + 1) : T.slot(p + 1)} accepts={!sock && !locked} className="oe-slot">
                       {sock ? (
                         <motion.span layoutId={k.calm ? undefined : sock} transition={{ type: "spring", stiffness: 320, damping: 14 }}>
                           <SockSvg size={34} flip={side === 1} />

@@ -10,7 +10,8 @@ import { LanguageProvider, useLanguage } from "../../ui/language.tsx";
 import "../../ui/frame.css";
 import "./play.css";
 import { HouseIcon, SpeakerIcon } from "./art.tsx";
-import { KittyPanel, KittyProvider, useSoundSwitch } from "./kitty.tsx";
+import { GuideLayer } from "./guide.tsx";
+import { KittyPanel,KittyProvider, useSoundSwitch } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { hasVoice, onVoicesChanged, voicesLoaded } from "./speech.ts";
 import { StepNav } from "./steps.tsx";
@@ -54,6 +55,7 @@ export function Stage({ onHome, children }: { onHome?: () => void; children: Rea
         <KittyPanel />
         <section className="pl-story">{children}</section>
       </main>
+      <GuideLayer calm={calm} />
     </div>
   );
 }

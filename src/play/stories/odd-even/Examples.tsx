@@ -3,8 +3,9 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { Actions, BigButton, CountBadge, KIT, Person, Scene, Txt, sfx, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, KIT, Person, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChildSvg, LOOK, OddEvenButtons, ShoeSvg, countBy } from "./art.tsx";
+import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type ExProps = { back: ReactNode; children: ReactNode };
@@ -18,6 +19,7 @@ function WalkExample({ back, children }: ExProps) {
   const [lined, setLined] = useState(false);
   const [mama, setMama] = useState(false);
   const [done, setDone] = useState(false);
+  useHelp(!pick ? T.walk.helpPick : !lined ? T.walk.helpLine : done ? T.helpMore : null);
 
   useEffect(() => {
     k.setHat(null);
@@ -32,31 +34,24 @@ function WalkExample({ back, children }: ExProps) {
     if (lined) return;
     sfx.whoosh();
     setLined(true);
-    k.say(T.walk.countIt, {
-      mood: "thinking",
-      then: () =>
-        count.run("kp", 7, {
-          speak: true,
-          then: () => {
-            setMama(true);
-            if (pick === "one") {
-              k.react("cheer");
-              sfx.done();
-            } else sfx.group();
-            k.say(pick === "one" ? T.walk.resRight : T.walk.resOther, {
-              mood: "happy",
-              then: () =>
-                k.say(T.walk.tip, {
-                  mood: "proud",
-                  then: () => {
-                    setDone(true);
-                    k.say(T.moreOrPractice, { mood: "curious" });
-                  },
-                }),
-            });
-          },
-        }),
-    });
+    sayThen(k, T.walk.countIt, { mood: "thinking" }, () =>
+      count.run("kp", 7, {
+        speak: true,
+        then: () => {
+          setMama(true);
+          if (pick === "one") {
+            k.react("cheer");
+            sfx.done();
+          } else sfx.group();
+          sayThen(k, pick === "one" ? T.walk.resRight : T.walk.resOther, { mood: "happy" }, () =>
+            sayThen(k, T.walk.tip, { mood: "proud" }, () => {
+              setDone(true);
+              k.say(T.moreOrPractice, { mood: "curious" });
+            }),
+          );
+        },
+      }),
+    );
   };
 
   const shown = count.shown("kp");
@@ -103,6 +98,10 @@ function WalkExample({ back, children }: ExProps) {
           </BigButton>
         )}
         {done && children}
+        {/* KI-tty has just said each of these, so the hints stay silent. */}
+        {!pick && <Hint line={T.walk.doPick} silent />}
+        {pick && !lined && <Hint line={T.walk.doLine} silent />}
+        {done && <Hint line={T.doMore} silent />}
       </Actions>
       <style href="ki-tty-odd-even" precedence="default">
         {LOOK}
@@ -124,6 +123,7 @@ function ShoesExample({ back, children }: ExProps) {
   const k = useKitty();
   const count = useCounting();
   const [phase, setPhase] = useState<ShoePhase>("door");
+  useHelp(phase === "door" ? T.shoes.helpDoor : phase === "shop" ? T.shoes.helpShop : phase === "done" ? T.helpMore : null);
 
   useEffect(() => {
     k.setHat(null);
@@ -132,45 +132,35 @@ function ShoesExample({ back, children }: ExProps) {
 
   const door = (c: "even" | "odd") => {
     setPhase("doorCount");
-    k.say(T.shoes.countIt, {
-      mood: "thinking",
-      then: () =>
-        count.run("shoes", 8, {
-          speak: true,
-          then: () => {
-            if (c === "even") k.react("cheer");
-            else sfx.group();
-            k.say(T.shoes.counted, {
-              mood: "happy",
-              then: () => {
-                count.clear();
-                sfx.page();
-                setPhase("shop");
-                k.say(T.shoes.shop, { mood: "curious" });
-              },
-            });
-          },
-        }),
-    });
+    sayThen(k, T.shoes.countIt, { mood: "thinking" }, () =>
+      count.run("shoes", 8, {
+        speak: true,
+        then: () => {
+          if (c === "even") k.react("cheer");
+          else sfx.group();
+          sayThen(k, T.shoes.counted, { mood: "happy" }, () => {
+            count.clear();
+            sfx.page();
+            setPhase("shop");
+            k.say(T.shoes.shop, { mood: "curious" });
+          });
+        },
+      }),
+    );
   };
   const shop = (c: "even" | "odd") => {
     setPhase("shopCount");
     if (c === "even") k.react("hop");
-    k.say(c === "even" ? T.shoes.hundredRight : T.shoes.hundredOther, {
-      mood: c === "even" ? "happy" : "thinking",
-      then: () =>
-        countBy(k, count, "tens", 10, 10, 800, () => {
-          sfx.done();
-          if (c === "even") k.react("cheer");
-          k.say(T.shoes.tip, {
-            mood: "proud",
-            then: () => {
-              setPhase("done");
-              k.say(T.moreOrPractice, { mood: "curious" });
-            },
-          });
-        }),
-    });
+    sayThen(k, c === "even" ? T.shoes.hundredRight : T.shoes.hundredOther, { mood: c === "even" ? "happy" : "thinking" }, () =>
+      countBy(k, count, "tens", 10, 10, 800, () => {
+        sfx.done();
+        if (c === "even") k.react("cheer");
+        sayThen(k, T.shoes.tip, { mood: "proud" }, () => {
+          setPhase("done");
+          k.say(T.moreOrPractice, { mood: "curious" });
+        });
+      }),
+    );
   };
 
   const atDoor = phase === "door" || phase === "doorCount";
@@ -220,6 +210,8 @@ function ShoesExample({ back, children }: ExProps) {
         {phase === "door" && <OddEvenButtons onPick={door} />}
         {phase === "shop" && <OddEvenButtons onPick={shop} />}
         {phase === "done" && children}
+        {(phase === "door" || phase === "shop") && <Hint line={T.doPick} silent />}
+        {phase === "done" && <Hint line={T.doMore} silent />}
       </Actions>
       <style href="ki-tty-odd-even" precedence="default">
         {LOOK}

@@ -18,6 +18,7 @@ import {
   Txt,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
@@ -32,6 +33,14 @@ interface ExampleSpec {
   scene1: Bi;
   scene2: Bi;
   doIt: Bi;
+  /** What to do, said after scene1 and after scene2. */
+  how: readonly [Bi, Bi];
+  /** Per giver: KI-tty when the turn changes, the hint under the scene, the help button. */
+  turn: Readonly<Partial<Record<Who, Bi>>>;
+  hint: Readonly<Partial<Record<Who, Bi>>>;
+  help: Readonly<Partial<Record<Who, Bi>>>;
+  countHint: Bi;
+  decideHelp: Bi;
   right: Bi;
   amounts: Readonly<Partial<Record<Who, number>>>;
   orders: Readonly<Record<PanelId, readonly Who[]>>;
@@ -50,6 +59,12 @@ export const EXAMPLES: Readonly<Record<ExampleId, ExampleSpec>> = {
     scene1: T.nScene1,
     scene2: T.nScene2,
     doIt: T.nDo,
+    how: [T.nHow1, T.nHow2],
+    turn: T.nTurn,
+    hint: T.nHint,
+    help: T.nHelp,
+    countHint: T.nCount,
+    decideHelp: T.nDecideHelp,
     right: T.nRight,
     amounts: { dede: 4, babaanne: 2 },
     orders: { left: ["dede", "babaanne"], right: ["babaanne", "dede"] },
@@ -65,6 +80,12 @@ export const EXAMPLES: Readonly<Record<ExampleId, ExampleSpec>> = {
     scene1: T.sScene1,
     scene2: T.sScene2,
     doIt: T.sDo,
+    how: [T.sHow1, T.sHow2],
+    turn: T.sTurn,
+    hint: T.sHint,
+    help: T.sHelp,
+    countHint: T.sCount,
+    decideHelp: T.sDecideHelp,
     right: T.sRight,
     amounts: { papa: 2, mama: 3, dede: 4 },
     orders: { left: ["papa", "mama", "dede"], right: ["dede", "papa", "mama"] },
@@ -88,7 +109,7 @@ const whoOf = (unit: string) => unit.replace(/\d+$/, "") as Who;
 
 /** A shorter worked example of the same idea: fill both in the two orders, decide, see the sums. No WHY round. */
 /** `back` is always on screen (the way she came); `menu` appears when the example is done. */
-export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNode; menu: ReactNode }) {
+export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: boolean; back: ReactNode; menu: ReactNode }) {
   const spec = EXAMPLES[id];
   const k = useKitty();
   const count = useCounting();
@@ -98,13 +119,22 @@ export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNo
 
   useEffect(() => {
     k.setHat(null);
-    k.say(spec.scene1, { mood: "curious" });
+    k.say(spec.scene1, { mood: "curious", then: () => k.say(spec.how[0]) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const units = (panel: PanelId): readonly string[] => (spec.grouped ? spec.orders[panel] : itemSeq(spec, panel));
   const total = (list: readonly string[]) =>
     spec.grouped ? list.reduce((s, w) => s + (spec.amounts[w as Who] ?? 0), 0) : list.length;
   const sum = total(units("left"));
+
+  // Whose things are next in the holder she is filling; null when she is not filling.
+  const fillPanel: PanelId | null = step === "a" ? "left" : step === "b" ? "right" : null;
+  const fillUnits = fillPanel ? units(fillPanel) : [];
+  const fillCount = fillPanel ? placed[fillPanel].length : 0;
+  const nextWho: Who | null = fillPanel && fillCount < fillUnits.length ? whoOf(fillUnits[fillCount]) : null;
+  useHelp(
+    nextWho ? (spec.help[nextWho] ?? spec.doIt) : step === "decide" ? spec.decideHelp : step === "done" ? (last ? T.helpExLast : T.helpExMore) : null,
+  );
 
   const place = (piece: string, spot: string): boolean => {
     const panel = spot as PanelId;
@@ -116,21 +146,21 @@ export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNo
     const expected = whoOf(units(panel)[list.length]);
     if (whoOf(unit) !== expected) {
       k.react("hop");
-      k.say(T.turn[expected]);
+      k.say(spec.turn[expected] ?? T.turn[expected]);
       return false;
     }
     const next = [...list, unit];
     setPlaced((p) => ({ ...p, [panel]: next }));
-    const nextWho = next.length < units(panel).length ? whoOf(units(panel)[next.length]) : null;
+    const after = next.length < units(panel).length ? whoOf(units(panel)[next.length]) : null;
     // A new giver's turn is said aloud, so she hears whose turn it is without a wrong try.
-    if (nextWho && nextWho !== whoOf(unit)) k.say(T.turn[nextWho]);
+    if (after && after !== whoOf(unit)) k.say(spec.turn[after] ?? T.turn[after]);
     if (next.length === units(panel).length) {
       k.later(300, () => sfx.group());
       k.later(900, () => {
         sfx.page();
         if (panel === "left") {
           setStep("b");
-          k.say(spec.scene2);
+          k.say(spec.scene2, { then: () => k.say(spec.how[1]) });
         } else {
           setStep("decide");
           k.say(T.exQuestion, { mood: "thinking" });
@@ -149,12 +179,16 @@ export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNo
     if (choice === "same") {
       setStep("done");
       k.react("cheer");
-      k.say(spec.right, { mood: "happy", then: () => k.say(T.sameIdea, { mood: "proud" }) });
+      k.say(spec.right, {
+        mood: "happy",
+        then: () => k.say(T.sameIdea, { mood: "proud", then: () => k.say(last ? T.exLast : T.exMore) }),
+      });
     } else {
       sfx.lookAgain();
       k.say(T.exGentle, {
         mood: "thinking",
-        then: () => count.run("left", sum, { speak: true, then: () => count.run("right", sum, { speak: true }) }),
+        then: () =>
+          count.run("left", sum, { speak: true, then: () => count.run("right", sum, { speak: true, then: () => k.say(T.askAgain) }) }),
       });
     }
   };
@@ -189,7 +223,7 @@ export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNo
                               label={spec.pieceLabel(w, spec.amounts[w] ?? 0)}
                               layoutId={`${id}-${panel}-${w}`}
                               wiggle={active && expected === w}
-                              disabled={!active}
+                              disabled={!active || expected !== w}
                               className="ap-bag"
                             >
                               <span className="ap-bag-head">
@@ -228,7 +262,7 @@ export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNo
                                     id={`${panel}:${u}`}
                                     label={spec.pieceLabel(w, 1)}
                                     layoutId={`${id}-${panel}-${u}`}
-                                    disabled={!active}
+                                    disabled={!active || expected !== w}
                                     wiggle={active && expected === w}
                                   >
                                     {spec.item(itemSize)}
@@ -287,11 +321,11 @@ export function ApplesExample({ id, back, menu }: { id: ExampleId; back: ReactNo
       </Scene>
       <Actions>
         {back}
-        {(step === "a" || step === "b") && <Hint key={step} line={spec.doIt} />}
+        {nextWho && <Hint line={spec.hint[nextWho] ?? spec.doIt} silent />}
         {step === "decide" && (
           <>
             <SameOrDifferent onPick={decide} />
-            <Hint line={T.countHint} />
+            <Hint line={spec.countHint} />
           </>
         )}
         {step === "done" && menu}

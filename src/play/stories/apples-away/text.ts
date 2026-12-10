@@ -10,25 +10,42 @@ export const T = {
     tr: "Miyav! Elmalarını verirsen ne olur? Gel, birlikte bulalım!",
   }, // NEW
   sceneA: {
-    de: "Opa backt einen Apfelkuchen. Du hast 5 Äpfel in deinem Korb. Opa braucht 2.",
-    tr: "Dede elmalı kek yapıyor. Sepetinde 5 elma var. Dede'nin 2 elmaya ihtiyacı var.",
+    de: "Opa backt einen Apfelkuchen. Du hast 5 Äpfel in deinem Korb. Opa braucht 2. Zieh 2 Äpfel in Opas Korb. Oder klick einfach auf einen Apfel.",
+    tr: "Dede elmalı kek yapıyor. Sepetinde 5 elma var. Dede'nin 2 elmaya ihtiyacı var. 2 elmayı Dede'nin sepetine sürükle. Ya da bir elmaya tıkla.",
   }, // NEW
-  doA: { de: "Gib Opa 2 Äpfel.", tr: "Dede'ye 2 elma ver." }, // NEW
+  doA: { de: "Zieh 2 Äpfel in Opas Korb.", tr: "2 elmayı Dede'nin sepetine sürükle." }, // NEW
+  helpStart: { de: "Klick auf den Knopf «Los geht's!». Dann fangen wir an.", tr: "«Hadi başlayalım!» düğmesine tıkla. Sonra başlıyoruz." }, // NEW
+  helpA: {
+    de: "Siehst du die Äpfel in deinem Korb? Nimm einen und zieh ihn rüber in Opas Korb. Oder klick einfach auf einen Apfel. Opa braucht 2.",
+    tr: "Sepetindeki elmaları görüyor musun? Birini al ve Dede'nin sepetine sürükle. Ya da bir elmaya tıkla. Dede'ye 2 elma lazım.",
+  }, // NEW
+  pressNext: { de: "Klick auf Weiter.", tr: "Devam'a tıkla." }, // NEW
+  helpNext: { de: "Super gemacht! Klick jetzt auf den Knopf Weiter. Dann geht es weiter.", tr: "Çok güzel! Şimdi Devam düğmesine tıkla. Sonra devam ediyoruz." }, // NEW
+  helpWait: { de: "Schau zu, ich zeige es dir. Gleich bist du dran.", tr: "İzle, sana göstereyim. Birazdan sıra sende." }, // NEW
   leftA: {
     de: "Danke! Schau in deinen Korb: Es bleiben 3 Äpfel. 5 minus 2 gibt 3.",
     tr: "Teşekkürler! Sepetine bak: 3 elma kaldı. 5 eksi 2, 3 eder.",
   }, // NEW
   enough: { de: "Opa hat schon genug, danke!", tr: "Dede'nin elması yetti, teşekkürler!" }, // NEW
   sceneB: {
-    de: "Jetzt andersherum. Du hast 2 Äpfel. Opa braucht 5. Kannst du ihm 5 geben?",
-    tr: "Şimdi tersini yapalım. 2 elman var. Dede'nin 5 elmaya ihtiyacı var. Ona 5 elma verebilir misin?",
+    de: "Jetzt andersherum. Du hast 2 Äpfel. Opa braucht 5. Kannst du ihm 5 geben? Zieh deine Äpfel in Opas Korb.",
+    tr: "Şimdi tersini yapalım. 2 elman var. Dede'nin 5 elmaya ihtiyacı var. Ona 5 elma verebilir misin? Elmalarını Dede'nin sepetine sürükle.",
   }, // NEW
-  doB: { de: "Gib Opa deine Äpfel.", tr: "Dede'ye elmalarını ver." }, // NEW
+  doB: { de: "Zieh deine Äpfel in Opas Korb.", tr: "Elmalarını Dede'nin sepetine sürükle." }, // NEW
+  helpB: {
+    de: "Gib Opa alle Äpfel aus deinem Korb. Zieh sie rüber in seinen Korb. Oder klick einfach auf einen Apfel.",
+    tr: "Sepetindeki bütün elmaları Dede'ye ver. Onları onun sepetine sürükle. Ya da bir elmaya tıkla.",
+  }, // NEW
   emptyB: {
-    de: "Oh! Dein Korb ist leer. Aber Opa braucht noch 3. Versuch es weiter: Zieh den leeren Platz zu Opa.",
-    tr: "Aa! Sepetin boş. Ama Dede'nin hâlâ 3 elmaya ihtiyacı var. Devam et: Boş yeri Dede'ye sürükle.",
+    de: "Oh! Dein Korb ist leer. Aber Opa braucht noch 3. Schau zu, ich zeige es dir: Ich gebe Opa den leeren Platz.",
+    tr: "Aa! Sepetin boş. Ama Dede'nin hâlâ 3 elmaya ihtiyacı var. İzle, sana göstereyim: Boş yeri Dede'ye veriyorum.",
   }, // NEW
+  nowYouGhost: { de: "Jetzt du! Zieh den leeren Platz zu Opa. Oder klick darauf.", tr: "Şimdi sen! Boş yeri Dede'ye sürükle. Ya da ona tıkla." }, // NEW
   doGhost: { de: "Zieh den leeren Platz zu Opa.", tr: "Boş yeri Dede'ye sürükle." }, // NEW
+  helpGhost: {
+    de: "Der helle, leere Apfel heisst: Da ist kein Apfel mehr. Zieh ihn zu Opa. Jedes Mal fehlt ein Apfel mehr.",
+    tr: "Soluk, boş elma şu demek: Orada elma kalmadı. Onu Dede'ye sürükle. Her seferinde bir elma daha eksik olur.",
+  }, // NEW
   holeOne: { de: "Nichts mehr da! Ein Apfel fehlt.", tr: "Hiç kalmadı! Bir elma eksik." }, // NEW
   holeTwo: { de: "Wieder nichts! Jetzt fehlen 2.", tr: "Yine yok! Şimdi 2 eksik." }, // NEW
   emptyDone: {
@@ -47,6 +64,20 @@ export const T = {
     de: "Klick auf die Äpfel oder die Löcher, dann zählen wir.",
     tr: "Elmalara ya da deliklere tıkla, birlikte sayalım.",
   }, // NEW
+  helpClaim: {
+    de: "Links ist 5 minus 2, rechts ist 2 minus 5. Klick auf die Äpfel oder die Löcher, dann zählen wir. Dann wählst du: gleich oder anders.",
+    tr: "Solda 5 eksi 2, sağda 2 eksi 5 var. Elmalara ya da deliklere tıkla, birlikte sayalım. Sonra sen seç: aynı mı, farklı mı?",
+  }, // NEW
+  helpWhy: {
+    de: "Lies die drei Karten. Welcher Grund stimmt? Du wählst: Klick auf eine Karte.",
+    tr: "Üç kartı oku. Hangi sebep doğru? Sen seç: Bir karta tıkla.",
+  }, // NEW
+  helpChoose: {
+    de: "Willst du noch ein Beispiel sehen? Oder willst du selber üben? Du wählst: Klick auf einen Knopf.",
+    tr: "Bir örnek daha görmek ister misin? Yoksa kendin mi denemek istersin? Sen seç: Bir düğmeye tıkla.",
+  }, // NEW
+  chooseHint: { de: "Klick auf «Noch ein Beispiel» oder auf «Selber üben».", tr: "«Bir örnek daha» ya da «Kendin dene» düğmesine tıkla." }, // NEW
+  whyHint: { de: "Lies die Karten und klick auf eine.", tr: "Kartları oku ve birine tıkla." }, // NEW
   gentleSame: {
     de: "Juhu, du denkst wie ich! Aber warte. Lass uns zählen. Links liegen noch 3 Äpfel im Korb. Und rechts? Da ist der Korb leer, und 3 Äpfel fehlen!",
     tr: "Yaşasın, sen de benim gibi düşünüyorsun! Ama dur. Hadi sayalım. Solda sepette hâlâ 3 elma var. Ya sağda? Orada sepet boş ve 3 elma eksik!",
@@ -95,7 +126,26 @@ export const T = {
     de: `Jetzt du! Links hast du ${a} Äpfel, und Opa braucht ${b}. Rechts ist es andersherum: Du hast ${b} Äpfel, und Opa braucht ${a}.`,
     tr: `Şimdi sen! Solda ${a} elman var, Dede'nin ${b} elmaya ihtiyacı var. Sağda tam tersi: ${b} elman var, Dede'nin ${a} elmaya ihtiyacı var.`,
   }), // NEW
-  pDo: { de: "Zieh deine Äpfel zu Opa, links und rechts.", tr: "Elmalarını Dede'ye sürükle, solda ve sağda." }, // NEW
+  pDoLeft: { de: "Zieh zuerst links die Äpfel im gelben Rahmen in Opas Korb.", tr: "Önce soldaki sarı çerçevedeki elmaları Dede'nin sepetine sürükle." }, // NEW
+  pDoRight: { de: "Jetzt rechts: Zieh deine Äpfel im gelben Rahmen zu Opa.", tr: "Şimdi sağda: Sarı çerçevedeki elmalarını Dede'ye sürükle." }, // NEW
+  helpPLeft: {
+    de: "Links hast du mehr Äpfel, als Opa braucht. Die Äpfel im gelben Rahmen sind für Opa. Zieh sie zusammen in seinen Korb, oder klick darauf.",
+    tr: "Solda Dede'ye lazım olandan fazla elman var. Sarı çerçevedeki elmalar Dede için. Onları birlikte sepetine sürükle ya da onlara tıkla.",
+  }, // NEW
+  helpPRight: {
+    de: "Rechts hast du weniger Äpfel, als Opa braucht. Gib ihm trotzdem alle: Zieh die Äpfel im gelben Rahmen zu Opa, oder klick darauf.",
+    tr: "Sağda Dede'ye lazım olandan az elman var. Yine de hepsini ver: Sarı çerçevedeki elmaları Dede'ye sürükle ya da onlara tıkla.",
+  }, // NEW
+  pChoose: { de: "Klick auf die Antwort, die du meinst.", tr: "Doğru bulduğun cevaba tıkla." }, // NEW
+  pDoMore: { de: "Klick auf «Nochmal mit neuen Zahlen» oder auf «Steiler».", tr: "«Yeni sayılarla bir daha» ya da «Daha zor» düğmesine tıkla." }, // NEW
+  helpAsk: {
+    de: "Wie viele Äpfel fehlen Opa? Lies die Karten. Du wählst: Klick auf die Antwort, die du meinst.",
+    tr: "Dede'nin kaç elması eksik? Kartları oku. Sen seç: Doğru bulduğun cevaba tıkla.",
+  }, // NEW
+  helpPDone: {
+    de: "Super! Willst du neue Zahlen? Klick auf «Nochmal mit neuen Zahlen». Oder probier «Steiler».",
+    tr: "Harika! Yeni sayılar ister misin? «Yeni sayılarla bir daha» düğmesine tıkla. Ya da «Daha zor»u dene.",
+  }, // NEW
   pHave: (a: number, b: number): Bi => ({ de: `Du hast ${a}. Opa braucht ${b}.`, tr: `${a} elman var. Dede'ye ${b} lazım.` }), // NEW
   pGive: (n: number): Bi => ({ de: `${n} Äpfel für Opa`, tr: `Dede için ${n} elma` }), // NEW
   pGiveAll: (n: number): Bi => ({ de: `Alle deine ${n} Äpfel für Opa`, tr: `Dede için bütün ${n} elman` }), // NEW
@@ -139,11 +189,23 @@ export const T = {
   seeExamples: { de: "Beispiele anschauen", tr: "Örneklere bak" }, // NEW
   toPractice: { de: "Selber üben", tr: "Kendin dene" }, // NEW
   exTen: {
-    intro: { de: "Noch ein Beispiel! Du hast 10 Äpfel. Mama macht Apfelmus und braucht 3.", tr: "Bir örnek daha! 10 elman var. Annen elma püresi yapıyor ve 3 elmaya ihtiyacı var." }, // NEW
-    do: { de: "Gib Mama 3 Äpfel.", tr: "Annene 3 elma ver." }, // NEW
+    intro: { de: "Noch ein Beispiel! Du hast 10 Äpfel. Mama macht Apfelmus und braucht 3. Zieh 3 Äpfel in Mamas Schüssel.", tr: "Bir örnek daha! 10 elman var. Annen elma püresi yapıyor ve 3 elmaya ihtiyacı var. 3 elmayı annenin kâsesine sürükle." }, // NEW
+    do: { de: "Zieh 3 Äpfel in Mamas Schüssel.", tr: "3 elmayı annenin kâsesine sürükle." }, // NEW
+    help: {
+      de: "Nimm einen Apfel aus deinem Korb und zieh ihn in Mamas Schüssel. Oder klick einfach darauf. Mama braucht 3.",
+      tr: "Sepetinden bir elma al ve annenin kâsesine sürükle. Ya da ona tıkla. Annene 3 elma lazım.",
+    }, // NEW
+    helpB: {
+      de: "Gib Mama alle Äpfel aus deinem Korb. Zieh sie in ihre Schüssel, oder klick auf einen Apfel.",
+      tr: "Sepetindeki bütün elmaları annene ver. Onları kâsesine sürükle ya da bir elmaya tıkla.",
+    }, // NEW
+    helpGhost: {
+      de: "Der helle, leere Apfel heisst: kein Apfel mehr. Zieh ihn zu Mama, oder klick darauf.",
+      tr: "Soluk, boş elma şu demek: elma kalmadı. Onu annene sürükle ya da ona tıkla.",
+    }, // NEW
     left: { de: "Danke! In deinem Korb bleiben 7 Äpfel. 10 minus 3 gibt 7.", tr: "Teşekkürler! Sepetinde 7 elma kaldı. 10 eksi 3, 7 eder." }, // NEW
     swap: { de: "Und was wäre 3 minus 10? Jetzt hast du 3 Äpfel, und Mama braucht 10.", tr: "Peki 3 eksi 10 ne olur? Şimdi 3 elman var ve annenin 10 elmaya ihtiyacı var." }, // NEW
-    doB: { de: "Gib Mama deine Äpfel.", tr: "Annene elmalarını ver." }, // NEW
+    doB: { de: "Zieh deine Äpfel in Mamas Schüssel.", tr: "Elmalarını annenin kâsesine sürükle." }, // NEW
     empty: { de: "Leer! Mama braucht noch 7. Zieh den leeren Platz zu Mama.", tr: "Boş! Annenin hâlâ 7 elmaya ihtiyacı var. Boş yeri annene sürükle." }, // NEW
     doGhost: { de: "Zieh den leeren Platz zu Mama.", tr: "Boş yeri annene sürükle." }, // NEW
     done: { de: "Es fehlen 7 Äpfel. 3 minus 10 gibt 7 unter null.", tr: "7 elma eksik. 3 eksi 10, sıfırın 7 altı eder." }, // NEW
@@ -155,11 +217,23 @@ export const T = {
     thermo: { de: "Deine Äpfel", tr: "Elmaların" }, // NEW
   },
   exGuetzli: {
-    intro: { de: "Noch ein Beispiel! Auf deinem Teller liegen 6 Guetzli. Oma möchte 4 zum Tee.", tr: "Bir örnek daha! Tabağında 6 kurabiye var. Babaanne çayının yanına 4 kurabiye istiyor." }, // NEW
-    do: { de: "Gib Oma 4 Guetzli.", tr: "Babaanne'ye 4 kurabiye ver." }, // NEW
+    intro: { de: "Noch ein Beispiel! Auf deinem Teller liegen 6 Guetzli. Oma möchte 4 zum Tee. Zieh 4 Guetzli auf Omas Teller.", tr: "Bir örnek daha! Tabağında 6 kurabiye var. Babaanne çayının yanına 4 kurabiye istiyor. 4 kurabiyeyi Babaanne'nin tabağına sürükle." }, // NEW
+    do: { de: "Zieh 4 Guetzli auf Omas Teller.", tr: "4 kurabiyeyi Babaanne'nin tabağına sürükle." }, // NEW
+    help: {
+      de: "Nimm ein Guetzli von deinem Teller und zieh es auf Omas Teller. Oder klick einfach darauf. Oma möchte 4.",
+      tr: "Tabağından bir kurabiye al ve Babaanne'nin tabağına sürükle. Ya da ona tıkla. Babaanne 4 kurabiye istiyor.",
+    }, // NEW
+    helpB: {
+      de: "Gib Oma alle Guetzli von deinem Teller. Zieh sie auf ihren Teller, oder klick auf ein Guetzli.",
+      tr: "Tabağındaki bütün kurabiyeleri Babaanne'ye ver. Onları tabağına sürükle ya da bir kurabiyeye tıkla.",
+    }, // NEW
+    helpGhost: {
+      de: "Das helle, leere Guetzli heisst: kein Guetzli mehr. Zieh es zu Oma, oder klick darauf.",
+      tr: "Soluk, boş kurabiye şu demek: kurabiye kalmadı. Onu Babaanne'ye sürükle ya da ona tıkla.",
+    }, // NEW
     left: { de: "Danke! Auf deinem Teller bleiben 2 Guetzli. 6 minus 4 gibt 2.", tr: "Teşekkürler! Tabağında 2 kurabiye kaldı. 6 eksi 4, 2 eder." }, // NEW
     swap: { de: "Und was wäre 4 minus 6? Jetzt hast du 4 Guetzli, und Oma möchte 6.", tr: "Peki 4 eksi 6 ne olur? Şimdi 4 kurabiyen var ve Babaanne 6 kurabiye istiyor." }, // NEW
-    doB: { de: "Gib Oma deine Guetzli.", tr: "Babaanne'ye kurabiyelerini ver." }, // NEW
+    doB: { de: "Zieh deine Guetzli auf Omas Teller.", tr: "Kurabiyelerini Babaanne'nin tabağına sürükle." }, // NEW
     empty: { de: "Leer! Oma möchte noch 2. Zieh den leeren Platz zu Oma.", tr: "Boş! Babaanne hâlâ 2 kurabiye istiyor. Boş yeri Babaanne'ye sürükle." }, // NEW
     doGhost: { de: "Zieh den leeren Platz zu Oma.", tr: "Boş yeri Babaanne'ye sürükle." }, // NEW
     done: { de: "Es fehlen 2 Guetzli. 4 minus 6 gibt 2 unter null.", tr: "2 kurabiye eksik. 4 eksi 6, sıfırın 2 altı eder." }, // NEW
@@ -203,7 +277,7 @@ export const T = {
     de: `Und jetzt andersherum! Du hast ${b} Äpfel, und Opa braucht ${a}. Kannst du ihm ${a} geben?`,
     tr: `Şimdi tersini yapalım! ${b} elman var ve Dede'nin ${a} elmaya ihtiyacı var. Ona ${a} elma verebilir misin?`,
   }), // NEW
-  bDoAll: { de: "Gib Opa alle deine Äpfel.", tr: "Dede'ye bütün elmalarını ver." }, // NEW
+  bDoAll: { de: "Zieh alle deine Äpfel in Opas Korb.", tr: "Bütün elmalarını Dede'nin sepetine sürükle." }, // NEW
   bEmpty: (d: number): Bi => ({
     de: `Leer! Aber Opa braucht noch ${d}. Zieh den leeren Platz zu Opa.`,
     tr: `Boş! Ama Dede'ye hâlâ ${d} elma lazım. Boş yeri Dede'ye sürükle.`,
@@ -217,6 +291,37 @@ export const T = {
   bag: { de: "Sack mit 10 Äpfeln", tr: "10 elmalık torba" }, // NEW
   board: { de: "Brett zum Aufmachen", tr: "Açma tahtası" }, // NEW
   boardText: { de: "Hier aufmachen", tr: "Burada aç" }, // NEW
+  bDoBags: (bt: number): Bi => ({
+    de: `Zieh zuerst ${bt} ${bt === 1 ? "Sack" : "Säcke"} in Opas Korb.`,
+    tr: `Önce ${bt} torbayı Dede'nin sepetine sürükle.`,
+  }), // NEW
+  bDoSingles: { de: "Jetzt die einzelnen Äpfel: Zieh sie in Opas Korb.", tr: "Şimdi tek elmalar: Onları Dede'nin sepetine sürükle." }, // NEW
+  bShowOpen: {
+    de: "Oh, keine einzelnen Äpfel mehr! Schau zu, ich zeige es dir: Ich lege einen Sack auf das Brett und mache ihn auf.",
+    tr: "Aa, tek elma kalmadı! İzle, sana göstereyim: Bir torbayı tahtaya koyup açıyorum.",
+  }, // NEW
+  bNowYou: { de: "Jetzt du! Zieh die einzelnen Äpfel in Opas Korb.", tr: "Şimdi sen! Tek elmaları Dede'nin sepetine sürükle." }, // NEW
+  showMe: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
+  helpBigBags: {
+    de: "In einem Sack sind 10 Äpfel. Zieh zuerst einen Sack in Opas Korb. Oder klick einfach auf einen Sack.",
+    tr: "Bir torbada 10 elma var. Önce bir torbayı Dede'nin sepetine sürükle. Ya da bir torbaya tıkla.",
+  }, // NEW
+  helpBigSingles: {
+    de: "Jetzt die einzelnen roten Äpfel. Zieh sie einen nach dem anderen in Opas Korb. Oder klick auf einen Apfel.",
+    tr: "Şimdi tek kırmızı elmalar. Onları tek tek Dede'nin sepetine sürükle. Ya da bir elmaya tıkla.",
+  }, // NEW
+  helpBigOpen: {
+    de: "Opa braucht noch einzelne Äpfel, aber du hast keine mehr. Zieh einen Sack auf das Brett mit der Schere. Dann ist er offen, und du hast 10 einzelne Äpfel.",
+    tr: "Dede'ye hâlâ tek elma lazım ama sende kalmadı. Bir torbayı makaslı tahtaya sürükle. Torba açılır ve 10 tek elman olur.",
+  }, // NEW
+  helpBigSwap: {
+    de: "Jetzt hast du nur noch die Äpfel im gelben Rahmen. Zieh sie alle zusammen in Opas Korb, oder klick darauf.",
+    tr: "Şimdi sadece sarı çerçevedeki elmaların var. Hepsini birlikte Dede'nin sepetine sürükle ya da onlara tıkla.",
+  }, // NEW
+  helpBigDone: {
+    de: "Gut gemacht! Klick auf «Selber üben». Dann bist du dran.",
+    tr: "Aferin! «Kendin dene» düğmesine tıkla. Sonra sıra sende.",
+  }, // NEW
 };
 
 function list(items: readonly string[], and: string): string {

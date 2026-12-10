@@ -2,7 +2,7 @@
 // invent example (any two of six cards; KI-tty draws it and says whether it is a real word).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, OnPlace } from "../../kit/index.ts";
 import { Compose, CompoundWord, DE_ART, LOOK, Pic, joinWord } from "./art.tsx";
 import { GLOSS, T } from "./text.ts";
@@ -74,6 +74,8 @@ export function InventExample({ back, children }: { back: ReactNode; children: R
   const [slots, setSlots] = useState<Slots>({});
   const [made, setMade] = useState(0);
   const built = slots.first !== undefined && slots.last !== undefined;
+  const half = !built && (slots.first !== undefined || slots.last !== undefined);
+  useHelp(built ? T.helpInventDone : T.helpInvent);
 
   useEffect(() => {
     k.setHat(null);
@@ -145,11 +147,14 @@ export function InventExample({ back, children }: { back: ReactNode; children: R
       </Scene>
       <Actions>
         {back}
-        {!built && made === 0 && <Hint line={T.doInvent} />}
+        <Hint line={built ? T.doInventNext : half ? T.doInvent2 : T.doInvent} />
         {built && (
-          <BigButton tone="sun" onClick={again}>
-            <Txt line={T.againBuild} />
-          </BigButton>
+          // One of several ways on (build again, more examples, practice): the hand must not pick it.
+          <span className="pl-practice">
+            <BigButton tone="sun" onClick={again}>
+              <Txt line={T.againBuild} />
+            </BigButton>
+          </span>
         )}
         {made > 0 && children}
       </Actions>

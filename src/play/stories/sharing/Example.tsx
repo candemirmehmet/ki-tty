@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, CountBadge, MathCard, Scene, Txt, sfx, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, MathCard, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { EggSvg, KidSvg, Look, MARBLE_COLORS, MarbleSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
@@ -20,7 +20,7 @@ export function SharingExample({ ex, back, children }: { ex: ExampleId; back: Re
   const k = useKitty();
   useEffect(() => {
     k.setHat(null);
-    k.say(X.intro, { mood: "curious" });
+    k.say(X.intro, { mood: "curious", then: () => k.say(X.do) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return ex === "marbles" ? <Marbles back={back}>{children}</Marbles> : <Eggs back={back}>{children}</Eggs>;
 }
@@ -31,6 +31,7 @@ function Marbles({ back, children }: { back: ReactNode; children: ReactNode }) {
   const [rounds, setRounds] = useState(0);
   const left = MARBLES - rounds * KIDS;
   const done = left === 0;
+  useHelp(done ? T.helpChoose : X.help);
 
   const deal = () => {
     if (done) return;
@@ -69,9 +70,11 @@ function Marbles({ back, children }: { back: ReactNode; children: ReactNode }) {
           </div>
           <div className="sh-ctrl">
             {!done && (
-              <BigButton tone="sun" onClick={deal}>
-                <Txt line={X.btn} />
-              </BigButton>
+              <span data-guide="tap" className="sh-tap">
+                <BigButton tone="sun" onClick={deal}>
+                  <Txt line={X.btn} />
+                </BigButton>
+              </span>
             )}
             {done && (
               <div className="sh-eqs">
@@ -83,6 +86,7 @@ function Marbles({ back, children }: { back: ReactNode; children: ReactNode }) {
         </div>
       </Scene>
       <Actions>
+        <Hint line={done ? T.hChoose : X.hint} silent />
         {back}
         {done && children}
       </Actions>
@@ -102,6 +106,7 @@ function Eggs({ back, children }: { back: ReactNode; children: ReactNode }) {
   const filling = busy ? count.shown(`box${boxes - 1}`) : 0;
   const inBoxes = (busy ? boxes - 1 : boxes) * BOX + filling;
   const left = EGGS - inBoxes;
+  useHelp(done ? T.helpChoose : X.help);
 
   const fill = () => {
     if (busy || done) return;
@@ -121,7 +126,7 @@ function Eggs({ back, children }: { back: ReactNode; children: ReactNode }) {
           k.say(X.done, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
         } else {
           k.react("hop");
-          k.say(X.full, { mood: "happy" });
+          k.say(X.full, { mood: "happy", then: () => k.say(X.again) });
         }
       },
     });
@@ -158,9 +163,11 @@ function Eggs({ back, children }: { back: ReactNode; children: ReactNode }) {
           </div>
           <div className="sh-ctrl">
             {!done && (
-              <BigButton tone="sun" onClick={fill} disabled={busy}>
-                <Txt line={X.btn} />
-              </BigButton>
+              <span data-guide={busy ? undefined : "tap"} className="sh-tap">
+                <BigButton tone="sun" onClick={fill} disabled={busy}>
+                  <Txt line={X.btn} />
+                </BigButton>
+              </span>
             )}
             {done && (
               <div className="sh-eqs">
@@ -172,6 +179,7 @@ function Eggs({ back, children }: { back: ReactNode; children: ReactNode }) {
         </div>
       </Scene>
       <Actions>
+        <Hint line={done ? T.hChoose : X.hint} silent />
         {back}
         {done && children}
       </Actions>

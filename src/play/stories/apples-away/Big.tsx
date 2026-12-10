@@ -1,5 +1,6 @@
 // Big numbers, the owner's 123 - 14: crates of 100, bags of 10, single apples. Opa needs more single
 // apples than she has, so a bag goes on the board and is opened. Then the swap: 14 - 123.
+// Giving runs in a fixed order (bags, singles, open a bag, singles), and only the next thing is active.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -19,6 +20,7 @@ import {
   Txt,
   WhyChooser,
   sfx,
+  useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import { ArrowSvg, BagSvg, BoardSvg, CrateSvg, GhostApple, HoleSvg } from "./art.tsx";
@@ -65,6 +67,37 @@ export function BigAway({
   const [gaveAll, setGaveAll] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [counted, setCounted] = useState(0);
+  /** KI-tty opens a bag herself: "busy" while she does, "board" while the bag lies on the board. */
+  const [demo, setDemo] = useState<"no" | "busy" | "board">("no");
+  const [demoDone, setDemoDone] = useState(false);
+
+  // What she gives next, in this order: bags, then singles; when the singles run out, open a bag.
+  const stage =
+    phase !== "give" ? null : demo !== "no" ? "watch" : gaveBags < bt ? "bags" : singles === 0 && gaveSingles < bo ? "open" : "singles";
+
+  useHelp(
+    stage === "bags"
+      ? T.helpBigBags
+      : stage === "singles"
+        ? T.helpBigSingles
+        : stage === "open"
+          ? T.helpBigOpen
+          : stage === "watch" || phase === "count"
+            ? T.helpWait
+            : phase === "given"
+              ? T.helpNext
+              : phase === "swap"
+                ? T.helpBigSwap
+                : phase === "ghost"
+                  ? T.helpGhost
+                  : phase === "ask"
+                    ? T.helpAsk
+                    : phase === "done"
+                      ? mode === "example"
+                        ? T.helpBigDone
+                        : T.helpPDone
+                      : null,
+  );
 
   useEffect(() => {
     if (mode !== "practice") return;
@@ -86,16 +119,35 @@ export function BigAway({
     if (then) k.later((running.length + 1) * 650 + 200, then);
   };
 
+  /** Schau zu: KI-tty lays a bag on the board and opens it, then it is her turn again. */
+  const showOpen = () => {
+    setDemo("busy");
+    k.setMood("thinking");
+    k.say(T.bShowOpen, { mood: "thinking" });
+    // Timed with `later`, not `then`, so the help button (which speaks) cannot stop the show halfway.
+    k.later(5500, () => {
+      setBags((n) => n - 1);
+      setDemo("board");
+      sfx.place();
+      k.later(1500, () => {
+        sfx.snip();
+        setDemo("no");
+        setDemoDone(true);
+        setSingles((n) => n + 10);
+        k.react("hop");
+        k.say(T.bOpened, { mood: "happy", queue: true });
+        k.say(T.bNowYou, { mood: "curious", queue: true });
+      });
+    });
+  };
+
   const place = (piece: string, spot: string): boolean | void => {
     if (phase === "give") {
       const isBag = piece.startsWith("bag");
       if (spot === "open") {
+        if (stage !== "open") return false;
         if (!isBag) {
           k.say(T.bOnlyBags, { mood: "thinking" });
-          return false;
-        }
-        if (singles >= bo - gaveSingles) {
-          k.say(T.bNotNeeded, { mood: "thinking" });
           return false;
         }
         setBags(bags - 1);
@@ -108,6 +160,7 @@ export function BigAway({
       if (spot !== "opa") return;
       let nb = gaveBags;
       let ns = gaveSingles;
+      let left = singles;
       if (isBag) {
         if (gaveBags >= bt) {
           k.say(T.bTooManyBags, { mood: "thinking" });
@@ -122,7 +175,8 @@ export function BigAway({
           return false;
         }
         ns += 1;
-        setSingles(singles - 1);
+        left -= 1;
+        setSingles(left);
         setGaveSingles(ns);
       }
       if (nb === bt && ns === bo) {
@@ -130,6 +184,9 @@ export function BigAway({
         sfx.group();
         k.react("hop");
         k.later(600, () => k.say(T.bLeft(a, b, d, restParts), { mood: "happy" }));
+      } else if (mode === "example" && !demoDone && nb === bt && left === 0) {
+        setDemo("busy");
+        k.later(500, showOpen);
       }
       return true;
     }
@@ -143,7 +200,7 @@ export function BigAway({
           k.say(T.bEmpty(d), { mood: "confused" });
         } else {
           setPhase("ask");
-          k.say(T.bQuestion, { mood: "thinking" });
+          k.say(T.bQuestion, { mood: "thinking", then: () => k.say(T.pChoose, { mood: "curious" }) });
         }
       });
       return true;
@@ -151,17 +208,14 @@ export function BigAway({
     if (phase === "ghost" && piece === "ghost") {
       setPhase("count");
       k.react("tumble", { item: <GhostApple size={30} /> });
-      countMissing(() =>
-        k.say(T.bMissing(b, a, d, restParts), {
-          queue: true,
-          mood: "thinking",
-          then: () => {
-            setPhase("done");
-            k.react("cheer");
-            k.say(T.sameIdea, { mood: "proud" });
-          },
-        }),
-      );
+      countMissing(() => {
+        k.say(T.bMissing(b, a, d, restParts), { queue: true, mood: "thinking" });
+        k.later(5000, () => {
+          setPhase("done");
+          k.react("cheer");
+          k.say(T.sameIdea, { mood: "proud", queue: true });
+        });
+      });
       return true;
     }
   };
@@ -176,7 +230,11 @@ export function BigAway({
     if (id === "d") {
       setPhase("count");
       k.react("cheer");
-      countMissing(() => k.say(T.pRight(a, b), { queue: true, mood: "happy", then: () => setPhase("done") }));
+      countMissing(() => {
+        setPhase("done");
+        k.say(T.pRight(a, b), { queue: true, mood: "happy" });
+        k.say(T.pDoMore, { queue: true, mood: "curious" });
+      });
       return;
     }
     sfx.lookAgain();
@@ -192,15 +250,16 @@ export function BigAway({
 
   const swapped = phase !== "give" && phase !== "given";
   const giving = phase === "give" || phase === "swap" || phase === "ghost";
-  const needOpen = phase === "give" && singles === 0 && gaveSingles < bo;
   const value = swapped ? (revealed ? -d : gaveAll ? 0 : b) : 100 * h + 10 * bags + singles;
+  const bagsOn = stage === "bags" || stage === "open";
+  const opaOpen = giving && stage !== "open" && stage !== "watch";
 
   return (
     <>
       <Scene>
         <PickPlace onPlace={place}>
           <div className="aa-big">
-            <Card active={giving} className="aa-big-side">
+            <Card active={giving && stage !== "watch"} className="aa-big-side">
               <h3>
                 <Txt line={T.yourBasket} />
               </h3>
@@ -214,15 +273,25 @@ export function BigAway({
                     ))}
                   </div>
                   <div className="aa-big-row">
-                    {times(bags, (i) => (
-                      <Piece key={`bag${i}`} id={`bag${i}`} label={T.bag} wiggle={phase === "give"} disabled={phase !== "give"}>
-                        <BagSvg size={36} />
-                      </Piece>
-                    ))}
+                    {times(bags, (i) => {
+                      const bag = (
+                        <Piece key={`bag${i}`} id={`bag${i}`} label={T.bag} wiggle={bagsOn} disabled={!bagsOn} guide={bagsOn && i === 0}>
+                          <BagSvg size={36} />
+                        </Piece>
+                      );
+                      // While KI-tty shows it, the hand shows the same move: this bag to the board.
+                      return demo === "busy" && i === 0 ? (
+                        <span key={`bag${i}`} data-guide="from" className="aa-tap">
+                          {bag}
+                        </span>
+                      ) : (
+                        bag
+                      );
+                    })}
                   </div>
                   <div className="aa-big-row aa-big-singles">
                     {times(singles, (i) => (
-                      <Piece key={`s${i}`} id={`s${i}`} label={T.apple} disabled={phase !== "give"}>
+                      <Piece key={`s${i}`} id={`s${i}`} label={T.apple} disabled={stage !== "singles"} guide={stage === "singles" && i === 0}>
                         <AppleSvg size={24} />
                       </Piece>
                     ))}
@@ -231,7 +300,7 @@ export function BigAway({
               ) : (
                 <div className="aa-big-have">
                   {!gaveAll && (
-                    <Piece id="all" label={T.pGiveAll(b)} wiggle={phase === "swap"} className="aa-bundle">
+                    <Piece id="all" label={T.pGiveAll(b)} wiggle={phase === "swap"} disabled={phase !== "swap"} className="aa-bundle">
                       <span className="aa-big-row">
                         {times(bt, (i) => (
                           <BagSvg key={`b${i}`} size={32} />
@@ -251,8 +320,14 @@ export function BigAway({
               )}
             </Card>
             {!swapped ? (
-              <Spot id="open" label={T.board} accepts={phase === "give"} className="aa-big-board">
-                <BoardSvg size={58} />
+              <Spot
+                id="open"
+                label={T.board}
+                accepts={stage === "open"}
+                guide={stage === "open" || demo === "busy"}
+                className={`aa-big-board${demo === "board" ? " aa-big-busy" : ""}`}
+              >
+                {demo === "board" ? <BagSvg size={44} /> : <BoardSvg size={58} />}
                 <span className="aa-big-board-t">
                   <Txt line={T.boardText} />
                 </span>
@@ -269,7 +344,7 @@ export function BigAway({
                   <Txt line={T.dedeNeeds(swapped ? a : b)} />
                 </span>
               </div>
-              <Spot id="opa" label={T.dedeBasket} accepts={giving} className="aa-dede-spot">
+              <Spot id="opa" label={T.dedeBasket} accepts={opaOpen} guide={opaOpen} className="aa-dede-spot">
                 {!swapped ? (
                   <>
                     <div className="aa-big-row">
@@ -337,9 +412,22 @@ export function BigAway({
             </div>
           )}
         </PickPlace>
-        {phase === "give" && <Hint line={needOpen ? T.bOpenHint(bo - gaveSingles) : T.bDo(bt, bo)} />}
-        {phase === "swap" && <Hint line={T.bDoAll} />}
-        {phase === "ghost" && <Hint line={T.doGhost} silent />}
+        <div className="aa-big-acts">
+          {stage === "bags" && <Hint line={T.bDoBags(bt)} />}
+          {stage === "singles" && <Hint line={T.bDoSingles} silent={demoDone} />}
+          {stage === "open" && <Hint line={T.bOpenHint(bo - gaveSingles)} />}
+          {stage === "open" && mode === "practice" && (
+            <BigButton tone="sun" onClick={showOpen}>
+              <Txt line={T.showMe} />
+            </BigButton>
+          )}
+          {stage === "watch" && <Hint line={T.helpWait} silent />}
+          {phase === "given" && <Hint line={T.pressNext} />}
+          {phase === "swap" && <Hint line={T.bDoAll} />}
+          {phase === "ghost" && <Hint line={T.doGhost} silent />}
+          {phase === "ask" && <Hint line={T.pChoose} silent />}
+          {phase === "done" && mode === "practice" && <Hint line={T.pDoMore} silent />}
+        </div>
         {phase === "ask" && (
           <WhyChooser
             reasons={[
@@ -364,31 +452,17 @@ export function BigAway({
         )}
       </Scene>
       <Actions>
-        {extra}
+        {/* While KI-tty shows or counts, a lone back button would get the show-me hand. */}
+        {!(mode === "example" && (stage === "watch" || phase === "count")) && extra}
         {phase === "given" && (
-          <BigButton onClick={toSwap}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <span data-guide="tap" className="aa-tap">
+            <BigButton onClick={toSwap}>
+              <Txt line={KIT.next} /> ▶
+            </BigButton>
+          </span>
         )}
         {phase === "done" && doneExtra}
       </Actions>
     </>
   );
 }
-
-export const BIG_LOOK = `
-.aa-big { display: flex; align-items: stretch; justify-content: center; gap: 10px; }
-.aa-big-side { flex: 1; max-width: 290px; padding: 10px 12px 10px !important; }
-.aa-big-side h3 { font-size: 20px !important; margin-bottom: 4px !important; }
-.aa-big-have { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.aa-big-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 2px 4px; }
-.aa-big-singles { max-width: 270px; }
-.aa-big-crate { display: inline-flex; }
-.aa-big-board { align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 110px; min-height: 120px; padding: 6px; background: #eef6e8; border: 3px dashed #7bb661; border-radius: 22px; }
-.aa-big-board-t { font-size: 16px; font-weight: 600; text-align: center; }
-.aa-big-arrow { align-self: center; }
-.aa-big-num { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 100px; font-size: 16px; text-align: center; }
-.aa-big-num strong { font-size: 24px; color: #c43f30; white-space: nowrap; }
-.aa-big-num[data-cold="true"] strong { color: #2f5fb3; }
-.aa-big-pit { display: inline-flex; padding: 2px 4px; background: #4a3324; border-radius: 12px; }
-`;

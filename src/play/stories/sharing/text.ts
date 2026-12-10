@@ -58,7 +58,6 @@ export const T = {
   question: { de: "Was meinst du? Ist das gerecht?", tr: "Sen ne dersin? Bu adil mi?" }, // NEW
   fairBtn: { de: "Ja, das ist gerecht", tr: "Evet, adil" }, // NEW
   unfairBtn: { de: "Nein, nicht gerecht", tr: "Hayır, adil değil" }, // NEW
-  countHint: { de: "Klick auf einen Teller, dann zählen wir.", tr: "Bir tabağa tıkla, birlikte sayalım." }, // NEW
   gentleFair: { de: "Hmm, zählen wir jeden Teller zusammen.", tr: "Hmm, her tabağı birlikte sayalım." }, // NEW
   countedFair: {
     de: "Papa hat 4, alle anderen haben 3. Bekommen alle gleich viel? Was meinst du jetzt?",
@@ -121,6 +120,71 @@ export const T = {
   restBox: { de: "Rest: 1 Guetzli", tr: "Kalan: 1 kurabiye" }, // NEW
   rowsPic: { de: "3 Reihen mit je 4 Guetzli", tr: "3 sıra, her sırada 4 kurabiye" }, // NEW
 
+  // What to do now: KI-tty's instructions, the hints under the scene and the help button.
+  helpIntro: {
+    de: "Klick auf den Knopf «Los geht's!». Dann fangen wir an.",
+    tr: "«Hadi başlayalım!» düğmesine tıkla. Sonra başlarız.",
+  }, // NEW
+  showMeBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
+  dealAskShow: {
+    de: "Klick auf «Zeig es mir». Dann mache ich die erste Runde vor.",
+    tr: "«Bana göster» düğmesine tıkla. İlk turu ben göstereyim.",
+  }, // NEW
+  hShow: { de: "Klick auf «Zeig es mir».", tr: "«Bana göster» düğmesine tıkla." }, // NEW
+  helpShow: {
+    de: "Ich zeige dir zuerst, wie man austeilt. Klick auf den Knopf «Zeig es mir». Dann schau gut zu.",
+    tr: "Önce sana nasıl dağıtılır göstereyim. «Bana göster» düğmesine tıkla. Sonra iyi izle.",
+  }, // NEW
+  dealWatch: {
+    de: "Schau zu, ich zeige es dir. Papa bekommt eins, Mama bekommt eins, du bekommst eins.",
+    tr: "İzle, sana göstereyim. Babana bir tane, annene bir tane, sana bir tane.",
+  }, // NEW
+  helpDealWatch: {
+    de: "Jetzt musst du nichts tun. Schau zu, wie ich die erste Runde austeile. Dann bist du dran.",
+    tr: "Şimdi bir şey yapmana gerek yok. İlk turu nasıl dağıttığımı izle. Sonra sıra sende.",
+  }, // NEW
+  dealYou: {
+    de: "Jetzt du! Mach die nächste Runde. Zieh ein Guetzli auf einen gelben Teller. Oder klick zuerst das Guetzli, dann den Teller.",
+    tr: "Şimdi sen! Sıradaki turu sen yap. Bir kurabiyeyi sarı bir tabağa sürükle. Ya da önce kurabiyeye, sonra tabağa tıkla.",
+  }, // NEW
+  hDeal: { de: "Zieh ein Guetzli auf einen gelben Teller.", tr: "Bir kurabiyeyi sarı bir tabağa sürükle." }, // NEW
+  helpDeal: {
+    de: "Nimm ein Guetzli von links. Leg es auf einen gelben Teller. Gelb heisst: Dieser Teller wartet in dieser Runde noch auf sein Guetzli.",
+    tr: "Soldan bir kurabiye al. Sarı bir tabağa koy. Sarı demek: Bu tabak bu turda hâlâ kurabiyesini bekliyor.",
+  }, // NEW
+  bagsPick: { de: "Klick auf die Zahl, die du glaubst.", tr: "Sence doğru olan sayıya tıkla." }, // NEW
+  helpGuess: {
+    de: "Oma packt immer 4 Guetzli in ein Säckli. Wie viele Säckli gibt das mit 12 Guetzli? Klick auf 2, 3 oder 4 Säckli. Du darfst raten.",
+    tr: "Babaanne her poşete 4 kurabiye koyuyor. 12 kurabiyeyle kaç poşet olur? 2, 3 ya da 4 poşete tıkla. Tahmin edebilirsin.",
+  }, // NEW
+  helpPack: {
+    de: "Nimm ein Guetzli von links und leg es in das offene Säckli. Ein Klick auf das Guetzli genügt. Wenn 4 drin sind, ist das Säckli voll.",
+    tr: "Soldan bir kurabiye al ve açık poşete koy. Kurabiyeye bir kez tıklaman yeter. İçinde 4 tane olunca poşet dolar.",
+  }, // NEW
+  decideAsk: {
+    de: "Klick auf die Teller, dann zählen wir. Dann wähl unten: Ja oder Nein.",
+    tr: "Tabaklara tıkla, birlikte sayalım. Sonra aşağıda seç: Evet ya da Hayır.",
+  }, // NEW
+  hDecide: { de: "Zähl die Teller. Dann wähl Ja oder Nein.", tr: "Tabakları say. Sonra Evet ya da Hayır'ı seç." }, // NEW
+  helpDecide: {
+    de: "Ich habe das letzte Guetzli auf Papas Teller gelegt. Klick auf jeden Teller, dann zählen wir zusammen. Haben alle gleich viele? Dann wähl Ja oder Nein.",
+    tr: "Son kurabiyeyi babanın tabağına koydum. Her tabağa tıkla, birlikte sayalım. Herkeste eşit mi var? Sonra Evet ya da Hayır'ı seç.",
+  }, // NEW
+  helpWhy: {
+    de: "Lies die Karten unten. Welcher Grund stimmt? Klick auf eine Karte. Du darfst auch auf die Teller klicken und zählen.",
+    tr: "Aşağıdaki kartları oku. Hangi sebep doğru? Bir karta tıkla. Tabaklara tıklayıp sayabilirsin de.",
+  }, // NEW
+  hRows: { de: "Klick auf «Reihen zählen».", tr: "«Sıraları say» düğmesine tıkla." }, // NEW
+  helpIdea: {
+    de: "Das sind die 12 Guetzli von vorher, Teller unter Teller. Klick auf den Knopf «Reihen zählen». Dann zähle ich Reihe für Reihe mit dir.",
+    tr: "Bunlar önceki 12 kurabiye, tabak tabak alt alta. «Sıraları say» düğmesine tıkla. Sonra seninle sıra sıra sayarım.",
+  }, // NEW
+  hChoose: { de: "Wähl: noch ein Beispiel oder selber üben.", tr: "Seç: bir örnek daha ya da kendin dene." }, // NEW
+  helpChoose: {
+    de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. Mit «Nochmal mit neuen Zahlen» übst du selber.",
+    tr: "Sen seçebilirsin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Yeni sayılarla bir daha» ile kendin alıştırma yaparsın.",
+  }, // NEW
+
   // Two shorter worked examples.
   ex: {
     marbles: {
@@ -129,6 +193,15 @@ export const T = {
         tr: "Bir doğum günü! Annenin 5 çocuk için 20 bilyesi var. Her çocuk eşit sayıda almalı. Tur tur dağıt.",
       }, // NEW
       btn: { de: "Eine Runde austeilen", tr: "Bir tur dağıt" }, // NEW
+      do: {
+        de: "Klick auf «Eine Runde austeilen». Dann bekommt jedes Kind eine Murmel.",
+        tr: "«Bir tur dağıt» düğmesine tıkla. O zaman her çocuk bir bilye alır.",
+      }, // NEW
+      hint: { de: "Klick auf «Eine Runde austeilen».", tr: "«Bir tur dağıt» düğmesine tıkla." }, // NEW
+      help: {
+        de: "Die Murmeln liegen oben. Klick auf den Knopf «Eine Runde austeilen». Dann bekommt jedes Kind eine Murmel, bis keine mehr da ist.",
+        tr: "Bilyeler yukarıda. «Bir tur dağıt» düğmesine tıkla. O zaman her çocuk bir bilye alır, hiç kalmayana kadar.",
+      }, // NEW
       done: {
         de: "Jedes Kind hat 4 Murmeln. 20 geteilt durch 5 gibt 4, weil 5 mal 4 gleich 20 ist. Hast du es gehört? 5, 10, 15, 20: Wir haben in Fünferschritten gezählt.",
         tr: "Her çocukta 4 bilye var. 20 bölü 5, 4 eder, çünkü 5 kere 4, 20 eder. Duydun mu? 5, 10, 15, 20: Beşer beşer saydık.",
@@ -142,6 +215,16 @@ export const T = {
         tr: "Deden çiftlikten 17 yumurta aldı. Bir kutuya 6 tane sığıyor. Kaç kutu dolar?",
       }, // NEW
       btn: { de: "Eine Schachtel füllen", tr: "Bir kutu doldur" }, // NEW
+      do: {
+        de: "Klick auf «Eine Schachtel füllen». Dann zählen wir die Eier in die Schachtel.",
+        tr: "«Bir kutu doldur» düğmesine tıkla. Sonra yumurtaları kutuya sayarız.",
+      }, // NEW
+      hint: { de: "Klick auf «Eine Schachtel füllen».", tr: "«Bir kutu doldur» düğmesine tıkla." }, // NEW
+      help: {
+        de: "Die Eier liegen oben. Klick auf den Knopf «Eine Schachtel füllen». In jede Schachtel kommen 6 Eier. Mach weiter, bis keine Schachtel mehr voll wird.",
+        tr: "Yumurtalar yukarıda. «Bir kutu doldur» düğmesine tıkla. Her kutuya 6 yumurta girer. Hiçbir kutu dolmayana kadar devam et.",
+      }, // NEW
+      again: { de: "Noch eine Schachtel? Klick nochmal.", tr: "Bir kutu daha mı? Bir daha tıkla." }, // NEW
       full: { de: "Eine Schachtel ist voll!", tr: "Bir kutu doldu!" }, // NEW
       done: {
         de: "Nur noch 5 Eier. Die reichen nicht für eine ganze Schachtel. 17 Eier: 2 volle Schachteln, und 5 bleiben übrig. 2 mal 6 ist 12, und 5 dazu gibt 17.",
@@ -197,6 +280,32 @@ export const T = {
   pMore: {
     de: "Willst du nochmal mit neuen Zahlen? Oder steiler?",
     tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?",
+  }, // NEW
+  pPick: { de: "Klick auf eine Zahl.", tr: "Bir sayıya tıkla." }, // NEW
+  hPGuess: { de: "Klick auf die Zahl, die du glaubst.", tr: "Sence doğru olan sayıya tıkla." }, // NEW
+  helpPGuess: {
+    de: "Schau die Guetzli oben an und die Teller darunter. Wie viele bekommt jeder Teller? Klick auf eine Zahl. Du darfst raten.",
+    tr: "Yukarıdaki kurabiyelere ve altındaki tabaklara bak. Her tabağa kaç tane düşer? Bir sayıya tıkla. Tahmin edebilirsin.",
+  }, // NEW
+  pDoTens: { de: "Klick auf «Zehnerpacks austeilen».", tr: "«Onluk paketleri dağıt» düğmesine tıkla." }, // NEW
+  helpTens: {
+    de: "Oben liegen Zehnerpacks. In jedem Pack sind 10 Guetzli. Klick auf «Zehnerpacks austeilen». Dann bekommt jeder Teller gleich viele Packs.",
+    tr: "Yukarıda onluk paketler var. Her pakette 10 kurabiye var. «Onluk paketleri dağıt» düğmesine tıkla. O zaman her tabak eşit sayıda paket alır.",
+  }, // NEW
+  pDoOpen: { de: "Klick auf «Packs öffnen».", tr: "«Paketleri aç» düğmesine tıkla." }, // NEW
+  helpOpen: {
+    de: "Die Packs oben reichen nicht für jeden Teller. Klick auf «Packs öffnen». Dann werden sie zu einzelnen Guetzli, und wir teilen weiter aus.",
+    tr: "Yukarıdaki paketler her tabağa yetmiyor. «Paketleri aç» düğmesine tıkla. O zaman tek tek kurabiye olurlar ve dağıtmaya devam ederiz.",
+  }, // NEW
+  pDoRound: { de: "Klick auf «Eine Runde austeilen».", tr: "«Bir tur dağıt» düğmesine tıkla." }, // NEW
+  helpRound: {
+    de: "Klick auf «Eine Runde austeilen». Bei jeder Runde bekommt jeder Teller ein Guetzli. Mach weiter, bis es nicht mehr für jeden reicht.",
+    tr: "«Bir tur dağıt» düğmesine tıkla. Her turda her tabağa bir kurabiye gider. Herkese yetmeyene kadar devam et.",
+  }, // NEW
+  hPDone: { de: "Wähl: neue Zahlen, steiler oder noch ein Beispiel.", tr: "Seç: yeni sayılar, daha zor ya da bir örnek daha." }, // NEW
+  helpPDone: {
+    de: "Du darfst wählen. «Nochmal mit neuen Zahlen» bringt neue Guetzli. «Steiler» wird schwieriger. «Noch ein Beispiel» zeigt eine Geschichte.",
+    tr: "Sen seçebilirsin. «Yeni sayılarla bir daha» yeni kurabiyeler getirir. «Daha zor» biraz zorlaşır. «Bir örnek daha» bir hikâye gösterir.",
   }, // NEW
   pPile: (n: number): Bi => ({ de: `${n} Guetzli warten`, tr: `${n} kurabiye bekliyor` }), // NEW
   pPlate: (i: number, n: number): Bi => ({ de: `Teller ${i}: ${n} Guetzli`, tr: `${i}. tabak: ${n} kurabiye` }), // NEW

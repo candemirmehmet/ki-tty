@@ -1,7 +1,7 @@
 // Practice rounds: a Turkish word onto -ler or -lar, or a German compound built in order and read from the back.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, PickPlace, Piece, Scene, Spot, Txt, sfx, shuffle, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import { Compose, CompoundWord, DE_ART, LOOK, joinWord } from "./art.tsx";
 import { DeCard } from "./Compound.tsx";
 import { PLURAL, SortBoard, lastVowel, sideOf } from "./Plural.tsx";
@@ -21,6 +21,7 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
   const [mark, setMark] = useState<Mark>(null);
   const done = placed[word.w] !== undefined;
   const v = lastVowel(word.w);
+  useHelp(done ? T.helpRoundDone : T.helpTr);
 
   useEffect(() => {
     k.setHat(null);
@@ -51,17 +52,23 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
   return (
     <>
       <Scene>
-        <SortBoard cards={[word]} placed={placed} ends={PLURAL} onPlace={place} accepting={!done} mark={mark}>
+        {/* The hand first points at the vowel button; once the vowel is lit, it takes the card to its pile. */}
+        <SortBoard cards={[word]} placed={placed} ends={PLURAL} onPlace={place} accepting={!done} mark={mark} guide={mark !== null}>
           {!done && (
             <div className="wp-controls">
-              <BigButton tone="plain" onClick={show}>
-                <Txt line={T.showVowel} />
-              </BigButton>
+              <span data-guide={mark === null ? "tap" : undefined} className="wp-tap">
+                <BigButton tone="plain" onClick={show}>
+                  <Txt line={T.showVowel} />
+                </BigButton>
+              </span>
             </div>
           )}
         </SortBoard>
       </Scene>
-      <Actions>{children}</Actions>
+      <Actions>
+        <Hint line={done ? T.doPick : T.doTr} />
+        {children}
+      </Actions>
       {STYLE}
     </>
   );
@@ -78,10 +85,12 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
   const [options] = useState(() => shuffle(parts));
   const [phase, setPhase] = useState<Phase>("build");
   const [hl, setHl] = useState(false);
+  const want = phase === "build" ? parts[filled.length] : undefined;
+  useHelp(phase === "build" ? T.helpDeBuild : phase === "ask" ? T.helpDeAsk : T.helpRoundDone);
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pDeScene(word), { mood: "curious" });
+    k.say(T.pDeScene(word, parts[0] ?? ""), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const place = (piece: string, spot: string): boolean => {
@@ -130,7 +139,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
               {tray
                 .filter((p) => !filled.includes(p))
                 .map((p, i) => (
-                  <Piece key={p} id={p} label={T.part(p)} wiggle={i === 0} layoutId={k.calm ? undefined : `wp-pr-${p}`} className="wp-card">
+                  <Piece key={p} id={p} label={T.part(p)} wiggle={i === 0} guide={p === want} layoutId={k.calm ? undefined : `wp-pr-${p}`} className="wp-card">
                     <DeCard w={p} size={0} />
                   </Piece>
                 ))}
@@ -146,7 +155,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
                     className="wp-slot"
                     style={hl && j === parts.length - 1 ? { borderColor: "#c0504d", borderStyle: "solid" } : undefined}
                   >
-                    {filled[j] ? <DeCard w={p} size={0} /> : <small>{j + 1}</small>}
+                    {filled[j] ? <DeCard w={p} size={0} /> : <small><Txt line={T.slot(j + 1)} /></small>}
                   </Spot>
                 </span>
               ))}
@@ -170,7 +179,10 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
           </div>
         </PickPlace>
       </Scene>
-      <Actions>{children}</Actions>
+      <Actions>
+        <Hint line={phase === "build" ? T.doDeBuild : phase === "ask" ? T.doDeAsk : T.doPick} />
+        {children}
+      </Actions>
       {STYLE}
     </>
   );

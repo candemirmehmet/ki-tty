@@ -1,30 +1,26 @@
-import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
   Hint,
   KIT,
-  MathCard,
-  Person,
-  PickPlace,
-  Piece,
   PracticeBar,
   SameOrDifferent,
   Scene,
-  Spot,
   TitleCard,
   Txt,
   WhyChooser,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
 import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { EXAMPLES, RowsExample } from "./Example.tsx";
-import { BackButton, ChairGrid, ChairSvg, EggBoxSvg, LOOK, TurnIcon, countRows, rowColor, seatsOriginal, seatsTurned } from "./parts.tsx";
+import { BackButton, ChairSvg, LOOK, MoreButton, TurnIcon, countRows, rowColor } from "./parts.tsx";
+import { C, ChairBoard, ComparePics, EggScene, R, SLOTS, openRow } from "./Scenes.tsx";
 import { RowsRound } from "./Round.tsx";
 import { T } from "./text.ts";
 
@@ -33,23 +29,22 @@ type Step = "intro" | "build" | "turn" | "decide" | "why" | "idea" | "examples" 
 // The title, the two parts of the scene (set up the chairs, turn the picture), the decision, the why,
 // the idea (Oma's egg box, the idea and what it is good for), the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "build", line: T.scene1 },
-  { id: "turn", line: T.built },
-  { id: "decide" }, // the claim and the question come from onEnter
-  { id: "why" }, // WhyChooser asks on mount
-  { id: "idea", line: T.egg },
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "build", line: T.scene1 }, // help follows the row to fill (useHelp below)
+  { id: "turn", line: T.built, help: T.helpTurn },
+  { id: "decide", help: T.helpCompare }, // the claim and the question come from onEnter
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "idea", line: T.egg, help: T.helpEgg },
   { id: "examples" }, // the example says its own opening line
   { id: "practice" }, // the round says its own opening line
 ];
 
-const R = 3;
-const C = 2;
-const SLOTS = Array.from({ length: R * C }, (_, i) => ({ id: `s${i}`, row: Math.floor(i / C) }));
-const CHAIRS = Array.from({ length: R * C }, (_, i) => `c${i}`);
 const FULL: Readonly<Record<string, string>> = Object.fromEntries(SLOTS.map((s, i) => [s.id, `c${i}`]));
-const FAMILY = ["papa", "mama", "dede", "babaanne"] as const;
-const SPRING = { type: "spring", stiffness: 320, damping: 14 } as const;
+// Rows are filled top to bottom, so the hint, the help and the hand always name the one row that is open.
+const DO_ROW = [T.doRow0, T.doRow1, T.doRow2] as const;
+const HELP_ROW = [T.helpRow0, T.helpRow1, T.helpRow2] as const;
+const ROW_FIRST = [T.rowFirst0, T.rowFirst1, T.rowFirst2] as const;
+const ROW_FULL = [T.rowFull0, T.rowFull1] as const;
 
 // Rows and chairs differ, so turning always changes the picture. Steep reaches 9 x 12.
 export const PRACTICE: PracticeSpec<"r" | "c"> = {
@@ -76,6 +71,7 @@ export function RowsStory() {
   const [placed, setPlaced] = useState<Readonly<Record<string, string>>>({});
   const [turning, setTurning] = useState(false);
   const [fixed, setFixed] = useState(false);
+  const [demo, setDemo] = useState(false);
   const [eggTurns, setEggTurns] = useState(0);
   const [exSeq, setExSeq] = useState(0);
   const exNav = useRef<ExNav>(EX0);
@@ -98,6 +94,7 @@ export function RowsStory() {
       count.clear();
       setTurning(false);
       setFixed(false);
+      setDemo(false);
       setEggTurns(0);
       setPlaced(id === "intro" || id === "build" ? {} : FULL);
       if (id === "decide") sayDecide();
@@ -116,6 +113,9 @@ export function RowsStory() {
       }
     },
   });
+
+  const stepNow = useRef<Step>(s.step);
+  stepNow.current = s.step;
 
   const showExample = (nav: ExNav) => {
     pendEx.current = nav;
@@ -137,6 +137,11 @@ export function RowsStory() {
       k.say(T.taken, { mood: "thinking" });
       return false;
     }
+    const open = openRow(placed);
+    if (slot.row !== open) {
+      k.say(ROW_FIRST[open] ?? T.taken, { mood: "thinking" });
+      return false;
+    }
     const next = { ...placed, [spot]: piece };
     setPlaced(next);
     const filled = Object.keys(next).length;
@@ -152,9 +157,27 @@ export function RowsStory() {
     } else if (rowFull) {
       sfx.group();
       k.react("hop");
-      k.say(T.rowFull, { mood: "happy" });
+      k.say(ROW_FULL[slot.row] ?? T.rowFull0, { mood: "happy" });
     }
     return true;
+  };
+
+  // KI-tty puts the first chair herself, then hands over.
+  const showHow = () => {
+    if (demo || Object.keys(placed).length > 0) return;
+    setDemo(true);
+    k.say(T.showMe, { mood: "proud" });
+    k.later(2200, () => {
+      setPlaced((p) => (Object.keys(p).length > 0 ? p : { s0: "c0" }));
+      sfx.place();
+      setDemo(false);
+      k.say(T.yourTurn, { mood: "happy", queue: true });
+    });
+  };
+  // A click on a later row while nothing is held: say which row is next.
+  const notYet = () => {
+    const open = openRow(placed);
+    k.say(ROW_FIRST[open] ?? T.taken, { mood: "thinking" });
   };
 
   const turn = () => {
@@ -181,13 +204,14 @@ export function RowsStory() {
     if (choice === "same") {
       k.react("hop");
       setFixed(true);
-      k.say(T.fixedMe, {
-        mood: "happy",
-        then: () => {
-          sfx.page();
-          s.to("why");
-        },
-      });
+      const toWhy = () => {
+        if (stepNow.current !== "decide") return;
+        sfx.page();
+        s.to("why");
+      };
+      k.say(T.fixedMe, { mood: "happy", then: toWhy });
+      // The help button speaks and drops a pending `then`; without this the buttons would stay hidden.
+      k.later(8000, toWhy);
     } else {
       sfx.lookAgain();
       k.setMood("thinking");
@@ -243,11 +267,12 @@ export function RowsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
-  );
+  // Not a kit BigButton on purpose: next to the practice bar it is one choice of several, so the show-me
+  // hand must not take it for "the only button".
+  const moreBtn = (onClick: () => void) => <MoreButton onClick={onClick} />;
+
+  const open = openRow(placed);
+  useHelp(s.step === "build" ? (HELP_ROW[open] ?? null) : s.step === "idea" && eggTurns > 0 ? T.helpNext : null);
 
   if (s.step === "examples") {
     const ex = EXAMPLES[exSeq % EXAMPLES.length];
@@ -284,7 +309,6 @@ export function RowsStory() {
 
   const step = s.step;
   const comparing = step === "decide" || step === "why";
-  const eggSide = eggTurns % 2 === 1;
 
   return (
     <>
@@ -298,126 +322,35 @@ export function RowsStory() {
         )}
 
         {(step === "build" || step === "turn") && (
-          <PickPlace onPlace={place}>
-            <div className="rw-build">
-              <div className="rw-family">
-                {FAMILY.map((who) => (
-                  <span key={who} className="rw-who">
-                    <Person who={who} size={46} />
-                    <Txt line={KIT[who]} />
-                  </span>
-                ))}
-                <small>
-                  <Txt line={T.waiting} />
-                </small>
-              </div>
-              <motion.div
-                key={s.visit}
-                className="rw-pic"
-                animate={{ rotate: turning ? 90 : 0 }}
-                transition={{ duration: 0.95, ease: "easeInOut" }}
-              >
-                {Array.from({ length: R }, (_, row) => (
-                  <div key={row} className="rw-pic-row" style={{ background: `${rowColor(row)}22` }}>
-                    {SLOTS.filter((x) => x.row === row).map((x) => {
-                      const chair = placed[x.id];
-                      return (
-                        <Spot
-                          key={x.id}
-                          id={x.id}
-                          label={chair ? T.chairIn(row + 1) : T.slot(row + 1)}
-                          accepts={step === "build" && !chair}
-                          className="rw-slot"
-                        >
-                          {chair ? (
-                            <motion.span layoutId={k.calm ? undefined : chair} transition={SPRING}>
-                              <ChairSvg size={56} seat={rowColor(row)} />
-                            </motion.span>
-                          ) : (
-                            <ChairSvg size={52} ghost />
-                          )}
-                        </Spot>
-                      );
-                    })}
-                  </div>
-                ))}
-              </motion.div>
-              {step === "build" && (
-                <div className="rw-pile">
-                  {CHAIRS.filter((id) => !Object.values(placed).includes(id)).map((id, i) => (
-                    <Piece key={id} id={id} label={T.chair} layoutId={k.calm ? undefined : id} wiggle={i === 0} className="rw-piece">
-                      <ChairSvg size={52} seat="#e9dccb" />
-                    </Piece>
-                  ))}
-                </div>
-              )}
-            </div>
-          </PickPlace>
+          <ChairBoard building={step === "build"} placed={placed} demo={demo} turning={turning} visit={s.visit} onPlace={place} notYet={notYet} />
         )}
-
-        {comparing && (
-          <div className="rw-compare">
-            <div className="rw-frame">
-              <h3>
-                <Txt line={T.before} />
-              </h3>
-              <button
-                type="button"
-                className="rw-gridbtn"
-                aria-label={k.t(T.countPic(T.before, R, C))}
-                onClick={() => countPic("before")}
-              >
-                <ChairGrid rows={R} cols={C} cell={54} seat={seatsOriginal} shown={count.shown("before")} rowsShown={count.shown("beforeRows")} />
-              </button>
-            </div>
-            <motion.div
-              className="rw-frame"
-              initial={k.calm ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-              animate={k.calm ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4 }}
-            >
-              <h3>
-                <Txt line={T.after} />
-              </h3>
-              <button
-                type="button"
-                className="rw-gridbtn"
-                aria-label={k.t(T.countPic(T.after, C, R))}
-                onClick={() => countPic("after")}
-              >
-                <ChairGrid rows={C} cols={R} cell={54} seat={seatsTurned(R)} shown={count.shown("after")} rowsShown={count.shown("afterRows")} />
-              </button>
-            </motion.div>
-          </div>
-        )}
-
+        {comparing && <ComparePics count={count} onCount={countPic} />}
+        {step === "idea" && <EggScene turns={eggTurns} visit={s.visit} />}
         {step === "idea" && (
-          <>
-            <div className="rw-egg">
-              <Person who="babaanne" size={80} />
-              <div className="rw-eggbox" role="img" aria-label={k.t(eggSide ? T.eggSide : T.eggFront)}>
-                {k.calm ? (
-                  <motion.div key={eggSide ? "side" : "front"} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                    <EggBoxSvg rows={eggSide ? 3 : 2} cols={eggSide ? 2 : 3} size={0.95} />
-                  </motion.div>
-                ) : (
-                  <motion.div key={s.visit} animate={{ rotate: eggTurns * 90 }} transition={{ duration: 0.8, ease: "easeInOut" }}>
-                    <EggBoxSvg rows={2} cols={3} size={0.95} />
-                  </motion.div>
-                )}
-              </div>
-            </div>
-            <div className="rw-eqs">
-              <MathCard delay={0.3}>3 × 2 = 6</MathCard>
-              <MathCard delay={0.9}>=</MathCard>
-              <MathCard delay={0.6}>2 × 3 = 6</MathCard>
-            </div>
-          </>
+          // In the scene, not under it: once the choice is due, the hand must not take it for the only button.
+          <div className="rw-controls">
+            <span className="rw-turnwrap" data-guide={eggTurns === 0 ? "tap" : undefined}>
+              <BigButton tone="sun" onClick={turnEgg}>
+                <span className="rw-turnlabel">
+                  <TurnIcon /> <Txt line={T.eggBtn} />
+                </span>
+              </BigButton>
+            </span>
+          </div>
         )}
       </Scene>
       <Actions>
         {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {step === "build" && <Hint line={T.doBuild} />}
+        {step === "build" && (
+          <>
+            {Object.keys(placed).length === 0 && (
+              <BigButton tone="plain" onClick={showHow} disabled={demo}>
+                <Txt line={T.showBtn} />
+              </BigButton>
+            )}
+            <Hint line={DO_ROW[open] ?? DO_ROW[2]} />
+          </>
+        )}
         {step === "turn" && (
           <>
             <BigButton tone="sun" onClick={turn} disabled={turning}>
@@ -446,17 +379,13 @@ export function RowsStory() {
             onPick={why}
           />
         )}
-        {step === "idea" && (
-          <BigButton tone="sun" onClick={turnEgg}>
-            <span className="rw-turnlabel">
-              <TurnIcon /> <Txt line={T.eggBtn} />
-            </span>
-          </BigButton>
-        )}
+        {step === "why" && <Hint line={T.whyHint} silent />}
+        {step === "idea" && eggTurns === 0 && <Hint line={T.doEgg} />}
         {step === "idea" && eggTurns > 0 && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
             <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+            <Hint line={T.doNext} silent />
           </>
         )}
       </Actions>

@@ -86,12 +86,14 @@ interface PieceProps {
   readonly wiggle?: boolean;
   /** Give the placed copy in the Spot the same layoutId and it flies there. */
   readonly layoutId?: string;
+  /** The show-me hand starts here (otherwise at the first free Piece). */
+  readonly guide?: boolean;
   readonly className?: string;
   readonly style?: CSSProperties;
   readonly children: ReactNode;
 }
 
-export function Piece({ id, label, disabled = false, wiggle = false, layoutId, className, style, children }: PieceProps) {
+export function Piece({ id, label, disabled = false, wiggle = false, layoutId, guide = false, className, style, children }: PieceProps) {
   const ctx = usePick();
   const { lang, calm } = useKitty();
   const dragged = useRef(false);
@@ -117,6 +119,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, c
       style={style}
       aria-label={label[lang]}
       aria-pressed={held}
+      data-guide={guide ? "from" : undefined}
       disabled={disabled}
       drag={!disabled}
       dragSnapToOrigin
@@ -154,12 +157,14 @@ interface SpotProps {
   readonly accepts?: boolean;
   /** A click when nothing is held, for example to count what is inside. */
   readonly onClick?: () => void;
+  /** The show-me hand ends here (otherwise at the first open Spot). */
+  readonly guide?: boolean;
   readonly className?: string;
   readonly style?: CSSProperties;
   readonly children?: ReactNode;
 }
 
-export function Spot({ id, label, accepts = true, onClick, className, style, children }: SpotProps) {
+export function Spot({ id, label, accepts = true, onClick, guide = false, className, style, children }: SpotProps) {
   const ctx = usePick();
   const { lang } = useKitty();
   const ref = useRef<HTMLButtonElement>(null);
@@ -182,6 +187,8 @@ export function Spot({ id, label, accepts = true, onClick, className, style, chi
       className={`pl-spot${ready ? " is-ready" : ""}${className ? ` ${className}` : ""}`}
       style={style}
       aria-label={label[lang]}
+      data-open={accepts}
+      data-guide={guide ? "to" : undefined}
       onClick={() => {
         if (ctx.held !== null && accepts) ctx.place(ctx.held, id);
         else onClick?.();

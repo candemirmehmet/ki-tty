@@ -1,5 +1,6 @@
 // Pictures, the shrinking strip and the number line for the halves story.
 import { motion } from "motion/react";
+import type { ReactNode } from "react";
 import { Txt, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { T } from "./text.ts";
@@ -90,7 +91,9 @@ export function DictSvg({ size = 56 }: { size?: number }) {
       <rect x="36" y="8" width="7" height="8" rx="1.5" fill="#F4B942" />
       <rect x="36" y="20" width="7" height="8" rx="1.5" fill="#2EC4B6" />
       <rect x="36" y="32" width="7" height="8" rx="1.5" fill="#FF7A6B" />
-      <text x="22" y="29" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">A Z</text>
+      <text x="22" y="29" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">
+        A Z
+      </text>
     </svg>
   );
 }
@@ -111,7 +114,9 @@ export function GuessSvg({ size = 56 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="19" fill="#F4B942" stroke="#C98F12" strokeWidth="2.5" />
-      <text x="24" y="32" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">?</text>
+      <text x="24" y="32" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">
+        ?
+      </text>
     </svg>
   );
 }
@@ -209,7 +214,15 @@ export function NumberLine({ total, span, marks = [], label }: { total: number; 
   return (
     <svg className="hv-line" viewBox={`0 0 ${W} 92`} role="img" aria-label={k.t(label)}>
       <rect x={P} y={44} width={W - 2 * P} height={12} rx={6} fill="#E9E2D6" />
-      <rect x={P + (span.lo - 1) * unit} y={40} width={Math.max(6, size(span) * unit)} height={20} rx={8} fill="#2EC4B6" className={k.calm ? undefined : "hv-range"} />
+      <rect
+        x={P + (span.lo - 1) * unit}
+        y={40}
+        width={Math.max(6, size(span) * unit)}
+        height={20}
+        rx={8}
+        fill="#2EC4B6"
+        className={k.calm ? undefined : "hv-range"}
+      />
       {ticks.map((t) => (
         <g key={t}>
           <path d={`M${cx(t)} 60 V66`} stroke="#8a8170" strokeWidth="2" />
@@ -235,6 +248,7 @@ export function NumberLine({ total, span, marks = [], label }: { total: number; 
 }
 
 export const LOOK = `
+.hv-tap { display: inline-flex; }
 .hv-top { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 84px; }
 .hv-who { display: flex; flex-direction: column; align-items: center; font-size: 14px; }
 .hv-who-pic { display: flex; align-items: flex-end; }
@@ -282,3 +296,12 @@ button.hv-shed:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; 
 .hv-slider::-moz-range-thumb { width: 40px; height: 40px; background: #6C7BD9; border: 4px solid #fff; border-radius: 50%; }
 .hv-guess { display: flex; align-items: center; gap: 12px; padding: 6px 18px; font-size: 20px; background: #fff; border-radius: 18px; box-shadow: 0 2px 0 #0000001a; }
 `;
+
+/** Marks the one button to click next for the show-me hand (BigButton takes no data attributes). */
+export function Tap({ children }: { children: ReactNode }) {
+  return (
+    <span className="hv-tap" data-guide="tap">
+      {children}
+    </span>
+  );
+}

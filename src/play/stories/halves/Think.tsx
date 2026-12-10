@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Scene, Txt, WhyChooser, sfx, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
 import { BookSvg, ComputerSvg, DictSvg, GuessSvg, LOOK, ShedSvg, Strip, halving, size } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -48,12 +48,22 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
   const sayIdea = () =>
     k.say(T.idea, {
       mood: "proud",
-      then: () => k.say(T.useful, { then: () => k.say(T.million, { then: () => k.say(T.moreOrPractice, { mood: "happy" }) }) }),
+      then: () =>
+        k.say(T.useful, {
+          then: () =>
+            k.say(T.million, {
+              then: () => k.say(T.moreOrPractice, { mood: "happy" }),
+            }),
+        }),
     });
 
   useEffect(() => {
     k.setHat(null);
-    if (stage === "decide") k.say(T.claim, { mood: "proud", then: () => k.say(T.claimAsk, { mood: "thinking" }) });
+    if (stage === "decide")
+      k.say(T.claim, {
+        mood: "proud",
+        then: () => k.say(T.claimAsk, { mood: "thinking" }),
+      });
     if (stage === "idea") sayIdea();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -74,7 +84,14 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
     setSub("replay");
     k.say(agrees ? T.gentleYes : T.fixedMe, {
       mood: agrees ? "thinking" : "happy",
-      then: () => replay(() => k.say(T.replayDone, { mood: "curious", queue: true, then: onDecided })),
+      then: () =>
+        replay(() =>
+          k.say(T.replayDone, {
+            mood: "curious",
+            queue: true,
+            then: onDecided,
+          }),
+        ),
     });
   };
 
@@ -88,12 +105,15 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
     }
     sfx.lookAgain();
     k.setMood("confused");
-    k.say(id === "b" ? T.gentleB : T.gentleC, { then: () => replay(() => k.setMood("curious")) });
+    k.say(id === "b" ? T.gentleB : T.gentleC, {
+      then: () => replay(() => k.setMood("curious")),
+    });
   };
 
   const r32 = stage === "decide" && sub === "claim" ? 1 : fresh ? S32.length : Math.max(1, count.shown("r32"));
   const replayed = stage !== "decide" || count.shown("r32") >= S32.length;
   const phase = stage === "idea" ? "idea" : stage === "why" ? "why" : sub;
+  useHelp(phase === "claim" ? T.helpClaim : phase === "replay" ? T.helpWatch : phase === "why" ? T.helpWhy : T.helpIdea);
 
   return (
     <>
@@ -130,7 +150,10 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
                   className="hv-use"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.4, delay: k.calm ? 0 : 0.4 + i * 0.3 }}
+                  transition={{
+                    duration: 0.4,
+                    delay: k.calm ? 0 : 0.4 + i * 0.3,
+                  }}
                 >
                   {u.pic}
                   <Txt line={u.text} />
@@ -160,19 +183,29 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
             <BigButton tone="diff" onClick={() => decide(false)}>
               <Txt line={T.noBtn} />
             </BigButton>
+            <Hint line={T.claimHint} />
           </>
         )}
+        {phase === "replay" && <Hint line={T.watchHint} />}
         {phase === "why" && (
-          <WhyChooser
-            reasons={[
-              { id: "a", text: T.whyA },
-              { id: "b", text: T.whyB },
-              { id: "c", text: T.whyC },
-            ]}
-            onPick={why}
-          />
+          <>
+            <WhyChooser
+              reasons={[
+                { id: "a", text: T.whyA },
+                { id: "b", text: T.whyB },
+                { id: "c", text: T.whyC },
+              ]}
+              onPick={why}
+            />
+            <Hint line={T.whyHint} />
+          </>
         )}
-        {phase === "idea" && actions}
+        {phase === "idea" && (
+          <>
+            {actions}
+            <Hint line={T.ideaHint} />
+          </>
+        )}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

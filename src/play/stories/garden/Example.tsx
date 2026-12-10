@@ -2,12 +2,13 @@
 // Shorter than the bed: one string, two pieces, then the sum.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import {
   Choices,
   CutBed,
   LOOK,
   Legend,
+  SeedlingSvg,
   Side,
   StickerSvg,
   TileSvg,
@@ -15,6 +16,7 @@ import {
   askTotalFor,
   colSpanOf,
   fitPitch,
+  goalOf,
   goodCut,
   makePatches,
   pValue,
@@ -38,6 +40,7 @@ export interface Example {
 export const EXAMPLES: readonly Example[] = [
   { rows: 12, cols: 15, axis: "row", look: "tiles", text: T.exTiles },
   { rows: 16, cols: 11, axis: "col", look: "stickers", text: T.exStickers },
+  { rows: 13, cols: 12, axis: "row", look: "bed", text: T.exBerries },
 ];
 
 type Phase = "cut" | "pick" | "total" | "done";
@@ -57,6 +60,12 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
     k.setHat(null);
     k.say(text.intro, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const asking = ask !== null && ask.key !== "total";
+  useHelp(phase === "cut" ? text.help : phase === "done" ? T.helpNext : asking ? T.helpPick : T.helpTotal);
+  const stray = () => {
+    if (ask) k.say(T.strayPick, { mood: "curious" });
+  };
 
   const known = new Set(knownList);
   const rowCut = axis === "row" ? cutAt : null;
@@ -152,6 +161,8 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
             railRows={talk.shown("rails")}
             railCols={talk.shown("railc")}
             onCut={cut}
+            onStray={stray}
+            goal={phase === "cut" ? goalOf(axis === "row" ? rows : cols) : null}
             look={look}
             label={text.label}
           />
@@ -159,7 +170,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
             nav={nav}
             title={
               <>
-                {look === "tiles" ? <TileSvg /> : <StickerSvg />}
+                {look === "tiles" ? <TileSvg /> : look === "stickers" ? <StickerSvg /> : <SeedlingSvg size={40} />}
                 <Txt line={text.name} />
               </>
             }
@@ -181,7 +192,9 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
       </Scene>
       <Actions>
         {phase === "cut" && <Hint line={text.hint} />}
+        {ask && <Hint line={asking ? T.doPick : T.doTotal} />}
         {ask && <Choices ask={ask} values={values} onPick={pick} />}
+        {phase === "done" && <Hint line={T.doNext} />}
         {phase === "done" && children}
       </Actions>
       <style href="ki-tty-garden" precedence="default">

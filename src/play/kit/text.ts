@@ -11,6 +11,7 @@ export const KIT = {
   back: { de: "Zurück", tr: "Geri" }, // NEW
   steps: { de: "Schritte", tr: "Adımlar" }, // NEW
   replay: { de: "Nochmal hören", tr: "Tekrar dinle" },
+  help: { de: "Was soll ich tun?", tr: "Ne yapmalıyım?" }, // NEW
   same: { de: "gleich", tr: "aynı" },
   different: { de: "anders", tr: "farklı" },
   whyPrompt: { de: "Warum ist das so? Wähle einen Grund.", tr: "Peki neden? Bir sebep seç." },

@@ -62,7 +62,6 @@ export const T = {
     de: `Jetzt du! Papa gibt dir ${a} Äpfel, Mama gibt dir ${b}. Links gibt Papa zuerst, rechts Mama.`,
     tr: `Şimdi sen! Baba sana ${a} elma veriyor, anne ${b} elma. Solda önce baba veriyor, sağda önce anne.`,
   }), // NEW
-  pDo: { de: "Leg die Säcke in die Körbe.", tr: "Torbaları sepetlere koy." }, // NEW
   pQuestion: {
     de: "Was meinst du: Sind in beiden Körben gleich viele Äpfel?",
     tr: "Ne dersin: İki sepette de aynı sayıda elma var mı?",
@@ -152,4 +151,163 @@ export const T = {
   }, // NEW
   plate: (n: number): Bi =>
     n === 0 ? { de: "Leerer Teller", tr: "Boş tabak" } : { de: `Teller mit ${n} Erdbeeren`, tr: `${n} çilekli tabak` }, // NEW
+
+  // What to do now: said by KI-tty, shown in the hint, said again on "Was soll ich tun?"
+  helpIntro: {
+    de: "Klick auf den grünen Knopf Los geht's. Dann fangen wir an.",
+    tr: "Yeşil Hadi başlayalım düğmesine tıkla. Sonra başlıyoruz.",
+  }, // NEW
+  howA: {
+    de: "Klick einen Apfel von Papa an. Dann springt er in den Korb. Du kannst ihn auch in den Korb ziehen.",
+    tr: "Babanın bir elmasına tıkla. Elma sepete atlar. İstersen elmayı sepete sürükleyebilirsin de.",
+  }, // NEW
+  howB: { de: "Jetzt fängt Mama an. Klick einen Apfel von Mama an.", tr: "Şimdi anne başlıyor. Annenin bir elmasına tıkla." }, // NEW
+  turnDo: {
+    papa: { de: "Jetzt gibt Papa. Klick auf Papas Äpfel.", tr: "Şimdi baba veriyor. Babanın elmalarına tıkla." },
+    mama: { de: "Jetzt gibt Mama. Klick auf Mamas Äpfel.", tr: "Şimdi anne veriyor. Annenin elmalarına tıkla." },
+  }, // NEW
+  hintDo: {
+    papa: { de: "Leg Papas Äpfel in den Korb.", tr: "Babanın elmalarını sepete koy." },
+    mama: { de: "Leg Mamas Äpfel in den Korb.", tr: "Annenin elmalarını sepete koy." },
+  }, // NEW
+  helpDo: {
+    papa: {
+      de: "Siehst du die Äpfel neben Papa? Klick einen an, dann springt er in den Korb. Oder zieh ihn mit dem Finger hinein. Die blassen Äpfel kommen später dran.",
+      tr: "Babanın yanındaki elmaları görüyor musun? Birine tıkla, sepete atlar. Ya da parmağınla sepete sürükle. Soluk elmaların sırası sonra gelecek.",
+    },
+    mama: {
+      de: "Siehst du die Äpfel neben Mama? Klick einen an, dann springt er in den Korb. Oder zieh ihn mit dem Finger hinein. Die blassen Äpfel kommen später dran.",
+      tr: "Annenin yanındaki elmaları görüyor musun? Birine tıkla, sepete atlar. Ya da parmağınla sepete sürükle. Soluk elmaların sırası sonra gelecek.",
+    },
+  }, // NEW
+  helpDecide: {
+    de: "Du entscheidest. Willst du zählen? Dann klick auf einen Korb. Danach klick auf Gleich oder auf Anders.",
+    tr: "Sen karar ver. Saymak ister misin? O zaman bir sepete tıkla. Sonra Aynı ya da Farklı düğmesine tıkla.",
+  }, // NEW
+  askAgain: { de: "Und jetzt? Gleich oder anders?", tr: "Peki şimdi? Aynı mı, farklı mı?" }, // NEW
+  helpWhy: {
+    de: "Lies die Karten. Welcher Grund passt? Klick auf eine Karte. Du entscheidest.",
+    tr: "Kartları oku. Hangi sebep doğru? Bir karta tıkla. Sen karar ver.",
+  }, // NEW
+  whyAgain: { de: "Wähl noch einmal einen Grund.", tr: "Bir sebep daha seç." }, // NEW
+  ideaNext: {
+    de: "Willst du noch ein Beispiel? Oder willst du üben? Klick auf einen Knopf.",
+    tr: "Bir örnek daha ister misin? Yoksa alıştırma mı? Bir düğmeye tıkla.",
+  }, // NEW
+  ideaHint: { de: "Noch ein Beispiel oder üben? Du wählst.", tr: "Bir örnek daha mı, alıştırma mı? Sen seç." }, // NEW
+  helpIdea: {
+    de: "Klick auf Noch ein Beispiel, dann zeige ich dir mehr. Oder klick auf Jetzt üben. Du wählst.",
+    tr: "Bir örnek daha düğmesine tıkla, sana daha fazlasını göstereyim. Ya da Şimdi alıştırma yapalım düğmesine tıkla. Sen seç.",
+  }, // NEW
+
+  // What to do now in the examples
+  nHow1: {
+    de: "Klick eine Nuss von Opa an. Dann springt sie in die Schüssel. Du kannst sie auch hineinziehen.",
+    tr: "Dedenin bir cevizine tıkla. Ceviz kaseye atlar. İstersen kaseye sürükleyebilirsin de.",
+  }, // NEW
+  nHow2: { de: "Jetzt fängt Oma an. Klick eine Nuss von Oma an.", tr: "Şimdi babaanne başlıyor. Babaannenin bir cevizine tıkla." }, // NEW
+  nTurn: {
+    dede: { de: "Jetzt gibt Opa. Klick auf Opas Nüsse.", tr: "Şimdi dede veriyor. Dedenin cevizlerine tıkla." },
+    babaanne: { de: "Jetzt gibt Oma. Klick auf Omas Nüsse.", tr: "Şimdi babaanne veriyor. Babaannenin cevizlerine tıkla." },
+  }, // NEW
+  nHint: {
+    dede: { de: "Leg Opas Nüsse in die Schüssel.", tr: "Dedenin cevizlerini kaseye koy." },
+    babaanne: { de: "Leg Omas Nüsse in die Schüssel.", tr: "Babaannenin cevizlerini kaseye koy." },
+  }, // NEW
+  nHelp: {
+    dede: {
+      de: "Siehst du die Nüsse neben Opa? Klick eine an, dann springt sie in die Schüssel. Oder zieh sie hinein. Die blassen Nüsse kommen später dran.",
+      tr: "Dedenin yanındaki cevizleri görüyor musun? Birine tıkla, kaseye atlar. Ya da kaseye sürükle. Soluk cevizlerin sırası sonra gelecek.",
+    },
+    babaanne: {
+      de: "Siehst du die Nüsse neben Oma? Klick eine an, dann springt sie in die Schüssel. Oder zieh sie hinein. Die blassen Nüsse kommen später dran.",
+      tr: "Babaannenin yanındaki cevizleri görüyor musun? Birine tıkla, kaseye atlar. Ya da kaseye sürükle. Soluk cevizlerin sırası sonra gelecek.",
+    },
+  }, // NEW
+  nCount: { de: "Klick auf eine Schüssel, dann zählen wir.", tr: "Bir kaseye tıkla, birlikte sayalım." }, // NEW
+  nDecideHelp: {
+    de: "Du entscheidest. Willst du zählen? Dann klick auf eine Schüssel. Danach klick auf Gleich oder auf Anders.",
+    tr: "Sen karar ver. Saymak ister misin? O zaman bir kaseye tıkla. Sonra Aynı ya da Farklı düğmesine tıkla.",
+  }, // NEW
+  sHow1: {
+    de: "Klick auf Papas Erdbeeren. Dann springen sie auf den Teller. Du kannst sie auch hinziehen.",
+    tr: "Babanın çileklerine tıkla. Çilekler tabağa atlar. İstersen tabağa sürükleyebilirsin de.",
+  }, // NEW
+  sHow2: { de: "Jetzt fängt Opa an. Klick auf Opas Erdbeeren.", tr: "Şimdi dede başlıyor. Dedenin çileklerine tıkla." }, // NEW
+  sTurn: {
+    papa: { de: "Jetzt gibt Papa. Klick auf Papas Erdbeeren.", tr: "Şimdi baba veriyor. Babanın çileklerine tıkla." },
+    mama: { de: "Jetzt gibt Mama. Klick auf Mamas Erdbeeren.", tr: "Şimdi anne veriyor. Annenin çileklerine tıkla." },
+    dede: { de: "Jetzt gibt Opa. Klick auf Opas Erdbeeren.", tr: "Şimdi dede veriyor. Dedenin çileklerine tıkla." },
+  }, // NEW
+  sHint: {
+    papa: { de: "Leg Papas Erdbeeren auf den Teller.", tr: "Babanın çileklerini tabağa koy." },
+    mama: { de: "Leg Mamas Erdbeeren auf den Teller.", tr: "Annenin çileklerini tabağa koy." },
+    dede: { de: "Leg Opas Erdbeeren auf den Teller.", tr: "Dedenin çileklerini tabağa koy." },
+  }, // NEW
+  sHelp: {
+    papa: {
+      de: "Siehst du Papas Erdbeeren? Klick sie an, dann springen sie auf den Teller. Oder zieh sie hin. Die blassen Erdbeeren kommen später dran.",
+      tr: "Babanın çileklerini görüyor musun? Onlara tıkla, tabağa atlarlar. Ya da tabağa sürükle. Soluk çileklerin sırası sonra gelecek.",
+    },
+    mama: {
+      de: "Siehst du Mamas Erdbeeren? Klick sie an, dann springen sie auf den Teller. Oder zieh sie hin. Die blassen Erdbeeren kommen später dran.",
+      tr: "Annenin çileklerini görüyor musun? Onlara tıkla, tabağa atlarlar. Ya da tabağa sürükle. Soluk çileklerin sırası sonra gelecek.",
+    },
+    dede: {
+      de: "Siehst du Opas Erdbeeren? Klick sie an, dann springen sie auf den Teller. Oder zieh sie hin. Die blassen Erdbeeren kommen später dran.",
+      tr: "Dedenin çileklerini görüyor musun? Onlara tıkla, tabağa atlarlar. Ya da tabağa sürükle. Soluk çileklerin sırası sonra gelecek.",
+    },
+  }, // NEW
+  sCount: { de: "Klick auf einen Teller, dann zählen wir.", tr: "Bir tabağa tıkla, birlikte sayalım." }, // NEW
+  sDecideHelp: {
+    de: "Du entscheidest. Willst du zählen? Dann klick auf einen Teller. Danach klick auf Gleich oder auf Anders.",
+    tr: "Sen karar ver. Saymak ister misin? O zaman bir tabağa tıkla. Sonra Aynı ya da Farklı düğmesine tıkla.",
+  }, // NEW
+  exMore: {
+    de: "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    tr: "Bir örnek daha düğmesine tıkla. Ya da Şimdi alıştırma yapalım düğmesine tıkla.",
+  }, // NEW
+  exLast: { de: "Jetzt bist du dran. Klick auf Jetzt üben.", tr: "Şimdi sıra sende. Şimdi alıştırma yapalım düğmesine tıkla." }, // NEW
+  helpExMore: {
+    de: "Du wählst. Klick auf Noch ein Beispiel, dann zeige ich dir noch eins. Oder klick auf Jetzt üben.",
+    tr: "Sen seç. Bir örnek daha düğmesine tıkla, sana bir tane daha göstereyim. Ya da Şimdi alıştırma yapalım düğmesine tıkla.",
+  }, // NEW
+  helpExLast: {
+    de: "Klick auf den grünen Knopf Jetzt üben. Dann bekommst du neue Zahlen zum Üben.",
+    tr: "Yeşil Şimdi alıştırma yapalım düğmesine tıkla. Sonra alıştırma için yeni sayılar gelir.",
+  }, // NEW
+
+  // What to do now in practice
+  pHow: {
+    de: "Klick zuerst links auf Papas Sack. Dann springt er in den Korb.",
+    tr: "Önce soldaki babanın torbasına tıkla. Torba sepete atlar.",
+  }, // NEW
+  pNow: {
+    leftmama: { de: "Jetzt klick links auf Mamas Sack.", tr: "Şimdi soldaki annenin torbasına tıkla." },
+    rightmama: {
+      de: "Jetzt der Korb rechts. Da gibt Mama zuerst. Klick rechts auf Mamas Sack.",
+      tr: "Şimdi sağdaki sepet. Orada önce anne veriyor. Sağdaki annenin torbasına tıkla.",
+    },
+    rightpapa: { de: "Jetzt klick rechts auf Papas Sack.", tr: "Şimdi sağdaki babanın torbasına tıkla." },
+  }, // NEW
+  pHint: {
+    leftpapa: { de: "Leg links Papas Sack in den Korb.", tr: "Soldaki babanın torbasını sepete koy." },
+    leftmama: { de: "Leg links Mamas Sack in den Korb.", tr: "Soldaki annenin torbasını sepete koy." },
+    rightmama: { de: "Leg rechts Mamas Sack in den Korb.", tr: "Sağdaki annenin torbasını sepete koy." },
+    rightpapa: { de: "Leg rechts Papas Sack in den Korb.", tr: "Sağdaki babanın torbasını sepete koy." },
+  }, // NEW
+  pHelp: {
+    de: "Klick auf den hellen Sack, dann springt er in den Korb darunter. Oder zieh ihn hinein. Die blassen Säcke kommen später dran.",
+    tr: "Parlak torbaya tıkla, altındaki sepete atlar. Ya da sepete sürükle. Soluk torbaların sırası sonra gelecek.",
+  }, // NEW
+  pDecideHint: { de: "Gleich oder anders? Du entscheidest.", tr: "Aynı mı, farklı mı? Sen karar ver." }, // NEW
+  pDecideHelp: {
+    de: "Schau in die zwei Körbe. Sind es gleich viele Äpfel? Klick auf Gleich oder auf Anders. Du entscheidest.",
+    tr: "İki sepete bak. Aynı sayıda elma var mı? Aynı ya da Farklı düğmesine tıkla. Sen karar ver.",
+  }, // NEW
+  pNext: {
+    de: "Noch eine Runde? Klick auf Nochmal mit neuen Zahlen. Oder klick auf Steiler, dann werden die Zahlen grösser.",
+    tr: "Bir tur daha? Yeni sayılarla bir daha düğmesine tıkla. Ya da Daha zor düğmesine tıkla, sayılar büyür.",
+  }, // NEW
+  pNextHint: { de: "Nochmal oder Steiler? Du wählst.", tr: "Bir daha mı, daha zor mu? Sen seç." }, // NEW
 };

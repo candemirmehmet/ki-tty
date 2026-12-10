@@ -2,6 +2,7 @@
 export * from "./art.tsx";
 export { PickPlace, Piece, Spot, ToKitty } from "./drag.tsx";
 export type { OnPlace } from "./drag.tsx";
+export { showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
 export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps, StepsOptions } from "./steps.tsx";

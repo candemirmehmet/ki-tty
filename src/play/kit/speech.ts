@@ -64,8 +64,11 @@ export function hasVoice(lang: Lang): boolean {
   return pickVoice(lang) !== null;
 }
 
+// A browser driven by a check script stays silent: the system voice ignores the browser's mute.
+const ROBOT = typeof navigator !== "undefined" && navigator.webdriver === true;
+
 export function setSpeechEnabled(on: boolean): void {
-  enabled = on;
+  enabled = on && !ROBOT;
   if (!on) stopSpeech();
 }
 
@@ -106,6 +109,11 @@ function cutOff(keepPatient = false): void {
   talking.clear();
   stopClip();
   dropQueue(keepPatient);
+}
+
+/** True while a line is being said or is waiting its turn. */
+export function isSpeaking(): boolean {
+  return clip !== null || talking.size > 0 || after.length > 0 || held !== null || synth()?.speaking === true;
 }
 
 export function stopSpeech(): void {

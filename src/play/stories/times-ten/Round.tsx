@@ -2,7 +2,7 @@
 // Steep: n times 20 (first times 2, then times 10) and a times b0 (first a times b, then times 10).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, shuffle, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { DigitShift } from "./Digits.tsx";
 import { LOOK, countBy } from "./parts.tsx";
@@ -40,6 +40,8 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
   const [plan] = useState(() => planFor(op, n, m));
   const [options] = useState(() => shuffle(plan.first?.options ?? []));
   const [phase, setPhase] = useState<Phase>(plan.first ? "first" : "shift");
+  const [hint, setHint] = useState<Bi | null>(null);
+  useHelp(phase === "first" ? T.helpPick : null);
 
   useEffect(() => {
     k.setHat(null);
@@ -107,11 +109,12 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
             )}
           </>
         ) : (
-          <DigitShift key={plan.from} from={plan.from} shift={plan.shift} onDone={finish} />
+          <DigitShift key={plan.from} from={plan.from} shift={plan.shift} onHint={setHint} onDone={finish} />
         )}
       </Scene>
       <Actions>
-        {phase === "shift" && <Hint line={T.dsHelp} />}
+        {phase === "first" && <Hint line={T.hintPick} />}
+        {phase === "shift" && hint && <Hint line={hint} />}
         {children}
       </Actions>
       <style href="ki-tty-times-ten" precedence="default">

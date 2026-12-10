@@ -2,7 +2,7 @@
 // the 13 Guetzli on 4 plates (KI-tty's claim) and the 3 rows of 4 for the idea.
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Actions, BigButton, CountBadge, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
 import { BagSvg, GuetzliSvg, Look, OwnerPic, SPRING, ownerName } from "./art.tsx";
 import type { Owner } from "./art.tsx";
@@ -12,23 +12,50 @@ const DEAL_WHO: readonly Owner[] = ["papa", "mama", "you"];
 const COOKIES = Array.from({ length: 12 }, (_, i) => `g${i}`);
 const BAG_COOKIES = Array.from({ length: 12 }, (_, i) => `b${i}`);
 
-/** 12 Guetzli dealt like cards: a plate takes its next one only when every plate has as many. */
+/**
+ * 12 Guetzli dealt like cards: a plate takes its next one only when every plate has as many. KI-tty deals
+ * the first round herself (from the "Zeig es mir" click), then she deals. Plates still waiting this round are yellow.
+ */
 export function DealScene({ onDone }: { onDone: () => void }) {
   const k = useKitty();
   const [on, setOn] = useState<Readonly<Record<string, number>>>({});
+  const [demo, setDemo] = useState<"wait" | "run" | "done">("wait");
   const counts = DEAL_WHO.map((_, i) => Object.values(on).filter((p) => p === i).length);
+  const low = Math.min(...counts);
+  const next = counts.findIndex((c) => c === low);
+  useHelp(demo === "done" ? T.helpDeal : demo === "run" ? T.helpDealWatch : T.helpShow);
+
+  const showMe = () => {
+    setDemo("run");
+    k.say(T.dealWatch, {
+      mood: "happy",
+      then: () => {
+        DEAL_WHO.forEach((_, i) =>
+          k.later(200 + i * 900, () => {
+            sfx.place();
+            setOn((o) => ({ ...o, [COOKIES[i] as string]: i }));
+          }),
+        );
+        k.later(200 + DEAL_WHO.length * 900, () => {
+          sfx.group();
+          setDemo("done");
+          k.say(T.dealYou, { mood: "curious" });
+        });
+      },
+    });
+  };
 
   const place = (piece: string, spot: string): boolean => {
     const p = Number(spot.slice(1));
     const mine = counts[p];
-    if (mine === undefined || on[piece] !== undefined) return false;
-    if (mine > Math.min(...counts)) {
-      k.say(T.dealRule, { mood: "thinking" });
+    if (demo !== "done" || mine === undefined || on[piece] !== undefined) return false;
+    if (mine > low) {
+      k.say(T.dealRule, { mood: "thinking", then: () => k.say(T.hDeal) });
       return false;
     }
-    const next = { ...on, [piece]: p };
-    setOn(next);
-    const total = Object.keys(next).length;
+    const nextOn = { ...on, [piece]: p };
+    setOn(nextOn);
+    const total = Object.keys(nextOn).length;
     if (total === COOKIES.length) {
       sfx.group();
       k.react("cheer");
@@ -41,6 +68,7 @@ export function DealScene({ onDone }: { onDone: () => void }) {
     return true;
   };
 
+  const ready = demo === "done";
   return (
     <>
       <Scene>
@@ -48,7 +76,7 @@ export function DealScene({ onDone }: { onDone: () => void }) {
           <div className="sh-row2">
             <div className="sh-tray">
               {COOKIES.filter((c) => on[c] === undefined).map((c, i) => (
-                <Piece key={c} id={c} label={T.guetzli} layoutId={k.calm ? undefined : c} wiggle={i === 0} className="sh-cookie">
+                <Piece key={c} id={c} label={T.guetzli} disabled={!ready} layoutId={k.calm ? undefined : c} wiggle={ready && i === 0} className="sh-cookie">
                   <GuetzliSvg size={40} />
                 </Piece>
               ))}
@@ -60,7 +88,13 @@ export function DealScene({ onDone }: { onDone: () => void }) {
                     <OwnerPic o={o} size={40} />
                     <Txt line={ownerName(o)} />
                   </span>
-                  <Spot id={`d${i}`} label={T.plateOf(ownerName(o))} className="sh-plate">
+                  <Spot
+                    id={`d${i}`}
+                    label={T.plateOf(ownerName(o))}
+                    accepts={ready}
+                    guide={ready && i === next}
+                    className={`sh-plate${ready && (counts[i] ?? 0) === low ? " sh-wait" : ""}`}
+                  >
                     {COOKIES.filter((c) => on[c] === i).map((c) => (
                       <motion.span key={c} className="sh-c" layoutId={k.calm ? undefined : c} transition={SPRING}>
                         <GuetzliSvg size={28} />
@@ -74,7 +108,14 @@ export function DealScene({ onDone }: { onDone: () => void }) {
         </PickPlace>
       </Scene>
       <Actions>
-        <Hint line={T.doDeal} />
+        {demo === "wait" && (
+          <span data-guide="tap" className="sh-tap">
+            <BigButton tone="sun" onClick={showMe}>
+              <Txt line={T.showMeBtn} />
+            </BigButton>
+          </span>
+        )}
+        {demo !== "run" && <Hint line={ready ? T.hDeal : T.hShow} silent />}
       </Actions>
       <Look />
     </>
@@ -88,6 +129,7 @@ export function BagScene({ onDone }: { onDone: () => void }) {
   const [packed, setPacked] = useState<readonly string[]>([]);
   const n = packed.length;
   const full = Math.floor(n / 4);
+  useHelp(guess === null ? T.helpGuess : T.helpPack);
 
   const pick = (g: number) => {
     sfx.pop();
@@ -167,6 +209,7 @@ export function BagScene({ onDone }: { onDone: () => void }) {
                 <Txt line={T.bagsN(g)} />
               </BigButton>
             ))}
+            <Hint line={T.bagsPick} silent />
           </div>
         ) : (
           <Hint line={T.doPack} silent />

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Scene, Txt, shuffle, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, shuffle, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { Board, LOOK, join, simulate, useRunner } from "./Board.tsx";
+import { boardLines, nextMove } from "./coach.ts";
 import type { Card, Sim } from "./Board.tsx";
 import { findStep } from "./routines.tsx";
 import type { Routine } from "./routines.tsx";
@@ -22,21 +23,36 @@ function setup(routine: Routine, steep: boolean) {
   if (variant === "repeat") extra.push({ id: "repeat", step: null });
   const cards = shuffle([...own, ...extra]);
   const slotCount = variant === "extra" ? own.length : cards.length;
+  const repeat = variant === "repeat" && routine.repeat;
   const intro =
     variant === "extra"
-      ? join(routine.intro, T.pExtraIntro)
-      : variant === "repeat" && routine.repeat
-        ? join(routine.intro, T.pRepeatIntro, routine.repeat.goal)
-        : routine.intro;
-  return { cards, slots: Array.from({ length: slotCount }, (): string | null => null), intro };
+      ? join(routine.intro, T.pExtraIntro, T.pDo)
+      : repeat
+        ? join(routine.intro, T.pRepeatIntro, repeat.goal, T.pRepeatPlace)
+        : join(routine.intro, T.pDo);
+  const help = variant === "extra" ? T.helpBuildExtra : repeat ? T.helpBuildRepeat : T.helpBuild;
+  return {
+    cards,
+    slots: Array.from({ length: slotCount }, (): string | null => null),
+    intro,
+    build: { hint: T.doBuild, help },
+    done: { hint: T.hPDone, help: T.helpPDone },
+  };
 }
 
 type Phase = "build" | "run" | "done";
+
+interface Lines {
+  readonly hint: Bi;
+  readonly help: Bi;
+}
 
 interface Game {
   readonly cards: readonly Card[];
   readonly slots: readonly (string | null)[];
   readonly intro: Bi;
+  readonly build: Lines;
+  readonly done: Lines;
 }
 
 /** Cards, a row of places and «Los»: every line spoken, every move with its sound. */
@@ -45,6 +61,10 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
   const runner = useRunner();
   const [slots, setSlots] = useState(game.slots);
   const [phase, setPhase] = useState<Phase>("build");
+  const [failed, setFailed] = useState(false);
+  const lines = phase === "done" ? { ...game.done, spoken: false } : boardLines(slots, phase === "run", failed, game.build);
+  useHelp(lines.help);
+  const move = phase === "build" ? nextMove(routine, game.cards, slots, failed) : null;
 
   useEffect(() => {
     k.setHat(null);
@@ -59,6 +79,7 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
     }
     const next = slots.map((s, i) => (i === slot ? cardId : s));
     setSlots(next);
+    setFailed(false);
     if (next.every((s) => s !== null)) {
       sfx.group();
       k.say(T.full, { mood: "happy" });
@@ -69,6 +90,7 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
   const takeBack = (slot: number) => {
     if (phase !== "build") return;
     sfx.whoosh();
+    setFailed(false);
     setSlots(slots.map((s, i) => (i === slot ? null : s)));
   };
 
@@ -86,6 +108,7 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
         k.say(routine.done, { mood: "happy" });
       } else {
         setPhase("build");
+        setFailed(true);
         sfx.lookAgain();
         k.say(failLine(sim), { mood: "curious" });
       }
@@ -104,10 +127,12 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
           layers={runner.layers}
           onPlace={place}
           onTakeBack={takeBack}
+          move={move}
         />
       </Scene>
       <Actions>
         <div className="rc-row">
+          <Hint line={lines.hint} silent={!lines.spoken} />
           {phase === "build" && (
             <BigButton tone="sun" onClick={go} disabled={slots.some((s) => s === null)}>
               <Txt line={T.go} /> ▶
@@ -139,6 +164,8 @@ export function RecipeExample({ routine, wrong, children }: { routine: Routine; 
     cards: shuffle(routine.steps.map((s) => ({ id: `${routine.id}-${s.id}`, step: s }))),
     slots: wrong.map((id) => `${routine.id}-${id}`),
     intro: join(routine.intro, T.exTry),
+    build: { hint: T.doBuild, help: T.helpBuild },
+    done: { hint: T.hExDone, help: T.helpExDone },
   }));
   return (
     <Bench routine={routine} game={game} failLine={(sim) => (sim.endLine ? join(sim.endLine, T.exFix) : T.exFix)}>

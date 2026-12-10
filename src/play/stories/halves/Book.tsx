@@ -1,8 +1,8 @@
 // Worked example (a): find page 37 of 64 by opening in the middle and keeping the front or the back half.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, KIT, Person, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
-import { LOOK, NumberLine, OpenBookSvg, Strip, last, size } from "./parts.tsx";
+import { Actions, BigButton, Hint, KIT, Person, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { LOOK, NumberLine, OpenBookSvg, Strip, Tap, last, size } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -20,6 +20,7 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
   const [page, setPage] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("open");
   const span = last(steps);
+  useHelp(phase === "open" ? T.bHelpOpen : phase === "choose" ? T.bHelpChoose : T.helpMenu);
 
   useEffect(() => {
     k.setHat(null);
@@ -36,7 +37,10 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
       setMarks([...marks, { v: p, dir: "hit" }]);
       setSteps([...steps, { lo: p, hi: p }]);
       k.react("cheer");
-      k.say(T.bFound(marks.length + 1), { mood: "proud", then: () => k.say(after, { mood: "happy" }) });
+      k.say(T.bFound(marks.length + 1), {
+        mood: "proud",
+        then: () => k.say(after, { mood: "happy" }),
+      });
     } else {
       setPhase("choose");
       k.say(T.bOpened(p), { mood: "thinking" });
@@ -47,7 +51,9 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
     if (phase !== "choose" || page === null) return;
     if (back !== PAGE > page) {
       sfx.lookAgain();
-      k.say(back ? T.bGentleBack(page) : T.bGentleFront(page), { mood: "thinking" });
+      k.say(back ? T.bGentleBack(page) : T.bGentleFront(page), {
+        mood: "thinking",
+      });
       return;
     }
     sfx.pop();
@@ -81,9 +87,14 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
       <Actions>
         {backBtn}
         {phase === "open" && (
-          <BigButton tone="sun" onClick={openMiddle}>
-            <Txt line={T.bOpenBtn} />
-          </BigButton>
+          <>
+            <Tap>
+              <BigButton tone="sun" onClick={openMiddle}>
+                <Txt line={T.bOpenBtn} />
+              </BigButton>
+            </Tap>
+            <Hint line={T.bOpenHint} />
+          </>
         )}
         {phase === "choose" && (
           <>
@@ -93,9 +104,15 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
             <BigButton tone="plain" onClick={() => choose(true)}>
               <Txt line={T.bBack} /> ›
             </BigButton>
+            <Hint line={T.bChooseHint} />
           </>
         )}
-        {phase === "found" && menu}
+        {phase === "found" && (
+          <>
+            {menu}
+            <Hint line={T.menuHint} />
+          </>
+        )}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}
