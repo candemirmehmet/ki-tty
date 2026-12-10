@@ -13,3 +13,5 @@ build/
 scripts/voice/.venv/
 scripts/voice/.local-cache/
 scripts/voice/reference-*.wav
+scripts/voice/samples/
+scripts/voice/refs/

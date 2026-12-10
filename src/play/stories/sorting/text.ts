@@ -60,7 +60,7 @@ function cmpLine(kind: Kind, a: number, b: number): Bi {
 export const T = {
   title: { de: "Ordnung auf Opas Regal", tr: "Dedenin rafında düzen" }, // NEW
   intro: {
-    de: "Miau! Opa hat fünf Blumentöpfe, wie kleine Matrjoschkas. Sie stehen ganz durcheinander auf dem Regal. Er wünscht sie sich vom kleinsten bis zum grössten. Hilfst du mir?",
+    de: "Miau! Opa hat fünf Blumentöpfe, wie kleine Matrjoschkas. Sie stehen ganz durcheinander auf dem Regal. Er möchte sie vom kleinsten bis zum grössten aufstellen. Hilfst du mir?",
     tr: "Miyav! Dedenin matruşkaya benzeyen beş saksısı var. Rafta karmakarışık duruyorlar. Dede onları en küçükten en büyüğe dizmek istiyor. Bana yardım eder misin?",
   }, // NEW
   walkIntro: {
@@ -81,8 +81,8 @@ export const T = {
     tr: "Sarı çerçevedeki ikisine bak. Büyük olan soldaysa Yer değiştir'e bas. Küçük olan soldaysa Böyle kalsın'a bas.",
   }, // NEW
   decideFirst: {
-    de: "Zuerst diese zwei im gelben Rahmen. Drück Tauschen oder So lassen.",
-    tr: "Önce sarı çerçevedeki bu ikisi. Yer değiştir'e ya da Böyle kalsın'a bas.",
+    de: "Schau zuerst die zwei im gelben Rahmen an. Drück Tauschen oder So lassen.",
+    tr: "Önce sarı çerçevedeki şu ikisine bak. Yer değiştir'e ya da Böyle kalsın'a bas.",
   }, // NEW
   inOrder: {
     de: "Wir gehen der Reihe nach, von links nach rechts. Klick auf die gelbe Lupe, die ist jetzt dran.",
@@ -99,7 +99,7 @@ export const T = {
     tr: "Küçük olan solda. Bu uygun. Böyle kalsın'a basıyorum.",
   }, // NEW
   demoSwap: {
-    de: "Links steht das Grössere. Ich ziehe es auf das rechte. Jetzt tauschen sie den Platz.",
+    de: "Links steht das Grössere. Ich ziehe es auf seinen rechten Nachbarn. Jetzt tauschen sie die Plätze.",
     tr: "Büyük olan solda. Onu sağdakinin üstüne sürüklüyorum. Şimdi yer değiştiriyorlar.",
   }, // NEW
   demoNext: {
@@ -134,22 +134,22 @@ export const T = {
     tr: "Yaşasın! Rafta bir tur attık ve şimdi her şey sıralandı. Bitti!",
   }, // NEW
   question: {
-    de: "Hab ich recht? Steht jetzt alles vom kleinsten bis zum grössten? Du entscheidest: Drück Ja oder Noch nicht.",
-    tr: "Haklı mıyım? Şimdi her şey en küçükten en büyüğe mi duruyor? Sen karar ver: Evet'e ya da Henüz değil'e bas.",
+    de: "Hab ich recht? Steht jetzt alles vom kleinsten bis zum grössten? Du entscheidest: Drück Ja, alles sortiert. Oder drück Noch nicht.",
+    tr: "Haklı mıyım? Şimdi her şey en küçükten en büyüğe mi duruyor? Sen karar ver: Evet, hepsi sıralı'ya bas. Ya da Henüz değil'e bas.",
   }, // NEW
   helpIntro: {
     de: "Opas Töpfe stehen durcheinander. Drück auf Los geht's, dann fangen wir an.",
-    tr: "Dedenin saksıları karışık duruyor. Hadi başlayalım'a bas, sonra başlıyoruz.",
+    tr: "Dedenin saksıları karışık duruyor. Hadi başlayalım'a bas, sonra işe koyuluruz.",
   }, // NEW
   helpDecide: {
-    de: "Schau die Töpfe auf dem Regal an, immer zwei Nachbarn. Steht das Kleinere immer links? Dann drück Ja. Steht ein Paar verkehrt, drück Noch nicht.",
-    tr: "Raftaki saksılara bak, hep yan yana iki tanesine. Küçük olan hep solda mı? O zaman Evet'e bas. Bir çift ters duruyorsa Henüz değil'e bas.",
+    de: "Schau die Töpfe auf dem Regal an, immer zwei Nachbarn. Steht das Kleinere immer links? Dann drück Ja, alles sortiert. Steht ein Paar verkehrt, drück Noch nicht.",
+    tr: "Raftaki saksılara bak, hep yan yana iki tanesine. Küçük olan hep solda mı? O zaman Evet, hepsi sıralı'ya bas. Bir çift ters duruyorsa Henüz değil'e bas.",
   }, // NEW
   helpWhy: {
     de: "Unten liegen drei Karten mit Gründen. Welcher Grund erklärt, warum eine Runde nicht reicht? Du wählst: Klick auf eine Karte.",
-    tr: "Aşağıda gerekçeli üç kart var. Hangisi bir turun neden yetmediğini açıklıyor? Sen seç: Bir karta tıkla.",
+    tr: "Aşağıda üç kart var, her birinde bir sebep yazıyor. Hangisi bir turun neden yetmediğini açıklıyor? Sen seç: Bir karta tıkla.",
   }, // NEW
-  whyHint: { de: "Klick auf den Grund, der passt.", tr: "Uyan gerekçeye tıkla." }, // NEW
+  whyHint: { de: "Klick auf den Grund, der passt.", tr: "Uyan sebebe tıkla." }, // NEW
   helpChoose: {
     de: "Du kannst wählen. Drück Noch ein Beispiel, dann zeige ich dir noch eins. Oder drück Nochmal mit neuen Zahlen, dann übst du selber.",
     tr: "Sen seçebilirsin. Bir örnek daha'ya bas, sana bir tane daha göstereyim. Ya da Yeni sayılarla bir daha'ya bas, kendin dene.",
@@ -201,14 +201,14 @@ export const T = {
   }, // NEW
   finishGo: {
     de: "Also weiter! Runde um Runde, bis in einer ganzen Runde nichts mehr getauscht wird. Hinten stehen die fertigen Töpfe schon an ihrem Platz. Klick wieder auf die gelbe Lupe.",
-    tr: "O zaman devam! Tur tur, ta ki bütün bir turda hiçbir şey yer değiştirmeyene kadar. Arkadaki saksılar zaten yerinde. Yine sarı büyütece tıkla.",
+    tr: "O zaman devam! Tur üstüne tur, ta ki bütün bir turda hiçbir şey yer değiştirmeyene kadar. Arkadaki saksılar zaten yerinde. Yine sarı büyütece tıkla.",
   }, // NEW
   sortedAll: {
     de: "Fertig! Vom kleinsten bis zum grössten. Opa strahlt!",
     tr: "Bitti! En küçükten en büyüğe. Dede çok mutlu!",
   }, // NEW
   mergeIntro: {
-    de: "Opa hat noch zwei kurze Reihen. Jede ist schon sortiert. Jetzt der schlaue Weg: Schau nur die zwei vordersten an. Zieh den kleineren auf den freien Platz in der neuen Reihe. Oder drück Zeig es mir.",
+    de: "Opa hat noch zwei kurze Reihen. Jede ist schon sortiert. Jetzt der schlaue Weg: Schau nur die zwei vordersten an. Zieh das Kleinere auf den freien Platz in der neuen Reihe. Oder drück Zeig es mir.",
     tr: "Dedenin iki kısa sırası daha var. Her biri zaten sıralı. Şimdi akıllı yol: Sadece öndeki ikisine bak. Küçük olanı yeni sıradaki boş yere sürükle. Ya da Bana göster'e bas.",
   }, // NEW
   doMerge: {
@@ -241,18 +241,18 @@ export const T = {
     tr: `Hmm, öndeki ikisini karşılaştır. Boş yere önce ${KIND[kind].smallOne.tr} gelir.`,
   }), // NEW
   oneLeft: { de: "Eine Reihe ist leer. Der Rest kommt einfach hinten dazu.", tr: "Bir sıra boşaldı. Kalanlar sadece arkaya eklenir." }, // NEW
-  nextMerge: { de: "Gut! Jetzt die nächsten zwei Reihen zusammen.", tr: "Güzel! Şimdi sıradaki iki sırayı birleştir." }, // NEW
+  nextMerge: { de: "Gut! Jetzt fügen wir die nächsten zwei Reihen zusammen.", tr: "Güzel! Şimdi sonraki iki sırayı birleştirelim." }, // NEW
   mergeDone: {
     de: "Eine lange Reihe, ganz sortiert! Jedes Mal nur die zwei vordersten vergleichen, das ging schnell.",
     tr: "Uzun bir sıra, tamamen sıralı! Her seferinde sadece öndeki ikisini karşılaştırdık, çabuk oldu.",
   }, // NEW
   idea: {
-    de: "Sortieren ist ein Rezept: zwei Nachbarn vergleichen, tauschen, wiederholen, bis nichts mehr tauscht. Noch schlauer: kleine Reihen sortieren und dann zusammenfügen.",
+    de: "Sortieren ist ein Rezept: zwei Nachbarn vergleichen, tauschen, wiederholen, bis nichts mehr getauscht wird. Noch schlauer: kleine Reihen sortieren und dann zusammenfügen.",
     tr: "Sıralamak bir tarif gibidir: iki komşuyu karşılaştır, yer değiştir, hiçbir şey yer değiştirmeyene kadar tekrarla. Daha akıllıcası: küçük sıraları sırala, sonra birleştir.",
   }, // NEW
   useful: {
-    de: "So ein Rezept heisst Algorithmus. Computer sortieren so jeden Tag Millionen Dinge: die Namen im Telefon, die Bücher in der Bibliothek, die Fotos nach Datum. Bei vielen Dingen ist Teilen und Zusammenfügen viel schneller.",
-    tr: "Böyle bir tarife algoritma denir. Bilgisayarlar her gün milyonlarca şeyi böyle sıralar: telefondaki isimleri, kütüphanedeki kitapları, fotoğrafları tarihe göre. Çok şey olunca bölüp birleştirmek çok daha hızlıdır.",
+    de: "So ein Rezept heisst Algorithmus. Computer sortieren so jeden Tag Millionen Dinge. Zum Beispiel die Namen im Telefon, die Bücher in der Bibliothek und die Fotos nach Datum. Bei vielen Dingen ist Teilen und Zusammenfügen viel schneller.",
+    tr: "Böyle bir tarife algoritma denir. Bilgisayarlar her gün milyonlarca şeyi böyle sıralar. Mesela telefondaki isimleri, kütüphanedeki kitapları ve fotoğrafları tarihe göre. Çok şey olunca bölüp birleştirmek çok daha hızlıdır.",
   }, // NEW
   ideaBubble: { de: "Vergleichen, tauschen, wiederholen", tr: "Karşılaştır, değiştir, tekrarla" }, // NEW
   ideaMerge: { de: "Teilen, sortieren, zusammenfügen", tr: "Böl, sırala, birleştir" }, // NEW
@@ -278,7 +278,7 @@ export const T = {
     cards: {
       intro: {
         de: "Papa hat sechs Zahlenkarten gemischt. Sortier sie wie die Töpfe. Ich zeige dir immer das nächste Paar. Steht links die grössere Zahl, drück Tauschen. Sonst drück So lassen.",
-        tr: "Baba altı sayı kartını karıştırdı. Onları saksılar gibi sırala. Sana hep sıradaki çifti gösteriyorum. Büyük sayı soldaysa Yer değiştir'e bas. Değilse Böyle kalsın'a bas.",
+        tr: "Baba altı sayı kartını karıştırdı. Onları saksılar gibi sırala. Sana hep sıradaki çifti göstereceğim. Büyük sayı soldaysa Yer değiştir'e bas. Değilse Böyle kalsın'a bas.",
       }, // NEW
       done: {
         de: "Sortiert! Und schau: In der letzten Runde wurde nichts getauscht. Daran merkst du, dass es fertig ist.",

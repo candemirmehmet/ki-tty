@@ -19,7 +19,7 @@ export const T = {
   }, // NEW
   strayShed: {
     de: "Diese Hütte noch nicht. Klick auf die Hütte mit dem gelben Rand.",
-    tr: "Henüz bu kulübe değil. Sarı kenarlı kulübeye tıkla.",
+    tr: "Henüz bu kulübe değil. Sarı çerçeveli kulübeye tıkla.",
   }, // NEW
   slowHint: {
     de: "Klick auf die Hütte mit dem gelben Rand.",
@@ -36,8 +36,8 @@ export const T = {
 
   // The clever way: the fence
   fenceIntro: {
-    de: "Opa hat einen Zaun. Man stellt ihn zwischen zwei Hütten. Dann fragt man mich: Bist du links oder rechts vom Zaun? Ich sage immer die Wahrheit. Ich zeige es dir zuerst: Klick auf «Zeig es mir».",
-    tr: "Dedenin bir çiti var. Çit iki kulübenin arasına konur. Sonra bana sorulur: Çitin solunda mısın, sağında mı? Hep doğruyu söylerim. Önce ben göstereyim: «Bana göster» düğmesine tıkla.",
+    de: "Opa hat einen Zaun. Du stellst ihn zwischen zwei Hütten. Dann fragst du mich: Bist du links oder rechts vom Zaun? Ich sage immer die Wahrheit. Ich zeige es dir zuerst: Klick auf «Zeig es mir».",
+    tr: "Dedenin bir çiti var. Çiti iki kulübenin arasına koyarsın. Sonra bana sorarsın: Çitin solunda mısın, sağında mı? Hep doğruyu söylerim. Önce ben göstereyim: «Bana göster» düğmesine tıkla.",
   }, // NEW
   doFence: {
     de: "Zieh den Zaun in eine Lücke, am besten in die Mitte.",
@@ -102,7 +102,7 @@ export const T = {
   // KI-tty wrong on purpose, then WHY
   claim: {
     de: "Ich habe eine Idee! 32 Hütten sind doppelt so viele. Also musst du auch doppelt so oft teilen: 8 Mal!",
-    tr: "Aklıma bir şey geldi! 32 kulübe iki kat fazla. O zaman iki kat fazla bölmek gerekir: 8 kere!",
+    tr: "Aklıma bir şey geldi! 32 kulübe, iki katı demek. O zaman iki katı kadar bölmen gerekir: 8 kere!",
   }, // NEW
   claimAsk: {
     de: "Hab ich recht? Klick auf Ja oder Nein.",
@@ -116,7 +116,7 @@ export const T = {
     tr: "Hmm, deneyelim. 32 kulübeyi hep ortadan bölelim.",
   }, // NEW
   fixedMe: {
-    de: "Du hast recht! Schauen wir es an.",
+    de: "Du hast recht! Schauen wir es uns an.",
     tr: "Haklısın! Bir bakalım.",
   }, // NEW
   replayDone: {
@@ -132,7 +132,7 @@ export const T = {
   }, // NEW
   whyB: {
     de: "Doppelt so viele Hütten heisst immer doppelt so oft teilen.",
-    tr: "İki kat kulübe, her zaman iki kat bölmek demek.",
+    tr: "İki katı kulübe, her zaman iki katı bölmek demektir.",
   }, // NEW
   whyC: {
     de: "Bei vielen Hütten muss man jede einzeln aufmachen.",
@@ -140,7 +140,7 @@ export const T = {
   }, // NEW
   gentleB: {
     de: "Hmm, schau: Ein einziger Zaun macht aus 32 schon 16. Doppelt so viele Hütten brauchen nur einen Zaun mehr.",
-    tr: "Hmm, bak: Tek bir çit 32'yi hemen 16 yapar. İki kat kulübe için sadece bir çit fazlası gerekir.",
+    tr: "Hmm, bak: Tek bir çit 32'yi hemen 16 yapar. Kulübe iki katına çıkınca sadece bir çit fazla gerekir.",
   }, // NEW
   gentleC: {
     de: "Hmm, einzeln aufmachen geht schon, aber das sind bis zu 32 Versuche. Schau, mit dem Zaun in der Mitte:",
@@ -148,7 +148,7 @@ export const T = {
   }, // NEW
   whyRight: {
     de: "Schnurr! Genau! Jeder Zaun macht die Reihe halb so gross. Doppelt so viele Hütten: nur ein Zaun mehr.",
-    tr: "Mır mır! Aynen öyle! Her çit sırayı yarıya indirir. İki kat kulübe: sadece bir çit fazla.",
+    tr: "Mır mır! Aynen öyle! Her çit sırayı yarıya indirir. Kulübe iki katı olunca sadece bir çit fazla.",
   }, // NEW
 
   // The idea and what it is good for
@@ -171,10 +171,10 @@ export const T = {
   useDict: { de: "Ein Wort im Wörterbuch", tr: "Sözlükte bir kelime" }, // NEW
   usePage: { de: "Eine Seite im dicken Buch", tr: "Kalın kitapta bir sayfa" }, // NEW
   useGuess: { de: "Eine Zahl raten", tr: "Bir sayı tahmin etmek" }, // NEW
-  useComputer: { de: "1 Name unter 1 Million", tr: "1 milyon isimde 1 isim" }, // NEW
+  useComputer: { de: "1 Name unter 1 Million", tr: "1 milyon isim arasında 1 isim" }, // NEW
   steps20: {
     de: "1 Million, immer halbiert: 20 Schritte",
-    tr: "1 milyon, hep yarıya: 20 adım",
+    tr: "1 milyon, hep yarıya bölünce: 20 adım",
   }, // NEW
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   moreOrPractice: {
@@ -211,7 +211,7 @@ export const T = {
     de: `Seite 37! Gefunden, und wir haben nur ${opens} Mal aufgeschlagen.`,
     tr: `37. sayfa! Bulduk, sadece ${opens} kere açtık.`,
   }), // NEW
-  bPage: (p: number | null): Bi => (p === null ? { de: "Das Buch ist zu", tr: "Kitap kapalı" } : { de: `Offen bei Seite ${p}`, tr: `Sayfa ${p} açık` }), // NEW
+  bPage: (p: number | null): Bi => (p === null ? { de: "Das Buch ist zu", tr: "Kitap kapalı" } : { de: `Offen bei Seite ${p}`, tr: `${p}. sayfa açık` }), // NEW
   pages: (lo: number, hi: number): Bi => ({
     de: `Seiten ${lo} bis ${hi}`,
     tr: `${lo} ile ${hi} arası sayfalar`,
@@ -223,7 +223,7 @@ export const T = {
     tr: "1 ile 100 arasında bir sayı tuttum. Tahmin et! Benim sayım daha büyük mü, daha küçük mü, söylerim. İpucu: Ortadan tahmin et.",
   }, // NEW
   xPick: {
-    de: "Schieb den Knopf auf deine Zahl. Dann klick «Raten».",
+    de: "Schieb den Knopf auf deine Zahl. Dann klick auf «Raten».",
     tr: "Düğmeyi sayına kaydır. Sonra «Tahmin et» düğmesine tıkla.",
   }, // NEW
   xGuessBtn: { de: "Raten", tr: "Tahmin et" }, // NEW
@@ -314,7 +314,7 @@ export const T = {
     tr: "«Akıllı yol» düğmesine tıkla.",
   }, // NEW
   helpSlowDone: {
-    de: "Eine nach der anderen dauert lange. Klick auf den gelben Knopf «Der schlaue Weg». Ich zeige dir einen Trick.",
+    de: "Eine nach der anderen aufmachen dauert lange. Klick auf den gelben Knopf «Der schlaue Weg». Ich zeige dir einen Trick.",
     tr: "Tek tek açmak uzun sürer. Sarı «Akıllı yol» düğmesine tıkla. Sana bir numara göstereceğim.",
   }, // NEW
   showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
@@ -332,7 +332,7 @@ export const T = {
   }, // NEW
   demo2: {
     de: "Jetzt fragst du mich: Bist du links oder rechts vom Zaun? Und die Seite ohne mich wird blass.",
-    tr: "Şimdi bana sorarsın: Çitin solunda mısın, sağında mı? Ben olmayan taraf soluklaşır.",
+    tr: "Şimdi bana sorarsın: Çitin solunda mısın, sağında mı? Benim olmadığım taraf soluklaşır.",
   }, // NEW
   demoHint: { de: "Schau zu, wie ich es mache.", tr: "Nasıl yaptığımı izle." }, // NEW
   helpDemo: {
@@ -344,7 +344,7 @@ export const T = {
     tr: "Şimdi sen! Yukarıdaki çiti al ve parlak kulübelerin ortasına sürükle.",
   }, // NEW
   helpFence: {
-    de: "Oben im Kasten liegt der Zaun. Zieh ihn nach unten in eine Lücke zwischen zwei hellen Hütten, am besten in die Mitte. Du kannst auch zuerst den Zaun klicken und dann die Lücke.",
+    de: "Oben im Kasten liegt der Zaun. Zieh ihn nach unten in eine Lücke zwischen zwei hellen Hütten, am besten in die Mitte. Du kannst auch zuerst auf den Zaun klicken und dann auf die Lücke.",
     tr: "Yukarıdaki kutuda çit duruyor. Onu aşağıya, iki parlak kulübenin arasındaki bir boşluğa sürükle, en iyisi ortaya. Önce çite, sonra boşluğa da tıklayabilirsin.",
   }, // NEW
   askHint: { de: "Klick auf die gelbe Frage.", tr: "Sarı soruya tıkla." }, // NEW
@@ -361,7 +361,7 @@ export const T = {
     tr: "Sadece bir kulübe hâlâ parlak. Ben onun içindeyim! Sarı çerçeveli kulübeye tıkla.",
   }, // NEW
   menuHint: {
-    de: "Du wählst einen Knopf unten.",
+    de: "Wähl unten einen Knopf.",
     tr: "Aşağıdan bir düğme seç.",
   }, // NEW
   helpMenu: {
@@ -373,7 +373,7 @@ export const T = {
     tr: "«Yeni sayılarla bir daha» ya da «Daha zor» düğmesine tıkla.",
   }, // NEW
   helpPracticeDone: {
-    de: "Gefunden! Willst du nochmal? Klick auf «Nochmal mit neuen Zahlen». Willst du es schwerer? Klick auf «Steiler».",
+    de: "Gefunden! Willst du nochmal? Klick auf «Nochmal mit neuen Zahlen». Soll es schwerer werden? Klick auf «Steiler».",
     tr: "Buldun! Bir daha ister misin? «Yeni sayılarla bir daha» düğmesine tıkla. Daha zor mu olsun? «Daha zor» düğmesine tıkla.",
   }, // NEW
   claimHint: {
@@ -381,7 +381,7 @@ export const T = {
     tr: "Sen seç: Evet ya da Hayır.",
   }, // NEW
   helpClaim: {
-    de: "Ich sage: 32 Hütten brauchen 8 Mal teilen. Was meinst du? Klick auf «Ja, 8 Mal» oder auf «Nein, weniger».",
+    de: "Ich sage: Bei 32 Hütten muss man 8 Mal teilen. Was meinst du? Klick auf «Ja, 8 Mal» oder auf «Nein, weniger».",
     tr: "Ben diyorum ki: 32 kulübe için 8 kere bölmek gerekir. Sen ne dersin? «Evet, 8 kere» ya da «Hayır, daha az» düğmesine tıkla.",
   }, // NEW
   watchHint: { de: "Schau zu und zähl mit.", tr: "İzle ve birlikte say." }, // NEW
@@ -399,7 +399,7 @@ export const T = {
   }, // NEW
   ideaHint: {
     de: "Noch ein Beispiel oder selber üben: Du wählst.",
-    tr: "Bir örnek daha mı, kendin mi denemek: Sen seç.",
+    tr: "Bir örnek daha mı, yoksa kendin mi deneyeceksin? Sen seç.",
   }, // NEW
   helpIdea: {
     de: "Willst du noch ein Beispiel sehen? Klick auf «Noch ein Beispiel». Willst du selber üben? Klick auf den grünen Knopf «Selber üben».",
@@ -418,19 +418,19 @@ export const T = {
     tr: "37 önde mi, arkada mı? Bir yarıya tıkla.",
   }, // NEW
   bHelpChoose: {
-    de: "Schau auf die Seitenzahl im Buch. Ist 37 kleiner? Dann klick «Vordere Hälfte». Ist 37 grösser? Dann klick «Hintere Hälfte».",
-    tr: "Kitaptaki sayfa numarasına bak. 37 daha mı küçük? O zaman «Ön yarı» düğmesine tıkla. 37 daha mı büyük? O zaman «Arka yarı» düğmesine tıkla.",
+    de: "Schau auf die Seitenzahl im Buch. Ist 37 kleiner als diese Zahl? Dann klick auf «Vordere Hälfte». Ist 37 grösser? Dann klick auf «Hintere Hälfte».",
+    tr: "Kitaptaki sayfa numarasına bak. 37 bu sayıdan küçük mü? O zaman «Ön yarı» düğmesine tıkla. 37 daha mı büyük? O zaman «Arka yarı» düğmesine tıkla.",
   }, // NEW
   xPickAgain: {
-    de: "Der Knopf steht wieder in der Mitte. Klick «Raten».",
+    de: "Der Knopf steht wieder in der Mitte. Klick auf «Raten».",
     tr: "Düğme yine ortada. «Tahmin et» düğmesine tıkla.",
   }, // NEW
   xHelp: {
-    de: "Der blaue Knopf zeigt deine Zahl. Du kannst ihn schieben, oder Minus und Plus klicken. Am besten bleibst du in der Mitte. Dann klick den gelben Knopf «Raten».",
+    de: "Der blaue Knopf zeigt deine Zahl. Du kannst ihn schieben, oder Minus und Plus klicken. Am besten bleibst du in der Mitte. Dann klick auf den gelben Knopf «Raten».",
     tr: "Mavi düğme senin sayını gösteriyor. Onu kaydırabilir ya da eksi ve artıya tıklayabilirsin. En iyisi ortada kal. Sonra sarı «Tahmin et» düğmesine tıkla.",
   }, // NEW
   gReadyHint: {
-    de: "Denk dir eine Zahl. Dann klick «Ich habe eine Zahl».",
+    de: "Denk dir eine Zahl. Dann klick auf «Ich habe eine Zahl».",
     tr: "Bir sayı tut. Sonra «Bir sayı tuttum» düğmesine tıkla.",
   }, // NEW
   gHelpReady: {
@@ -438,12 +438,12 @@ export const T = {
     tr: "Kafanda sessizce bir sayı tut. Söyleme! Sonra yeşil «Bir sayı tuttum» düğmesine tıkla.",
   }, // NEW
   gAnswerHint: {
-    de: "Vergleich mit deiner Zahl. Du wählst einen Knopf.",
+    de: "Vergleich mit deiner Zahl. Wähl einen Knopf.",
     tr: "Kendi sayınla karşılaştır. Bir düğme seç.",
   }, // NEW
   gHelpAnswer: {
-    de: "Ich rate die grosse Zahl oben. Ist deine Zahl kleiner? Klick «Kleiner». Ist sie grösser? Klick «Grösser». Ist es genau deine Zahl? Klick «Getroffen!».",
-    tr: "Yukarıdaki büyük sayıyı tahmin ediyorum. Senin sayın daha mı küçük? «Daha küçük» düğmesine tıkla. Daha mı büyük? «Daha büyük» düğmesine tıkla. Tam senin sayın mı? «Bildin!» düğmesine tıkla.",
+    de: "Die grosse Zahl oben ist mein Tipp. Ist deine Zahl kleiner? Klick auf «Kleiner». Ist sie grösser? Klick auf «Grösser». Ist es genau deine Zahl? Klick auf «Getroffen!».",
+    tr: "Yukarıdaki büyük sayı benim tahminim. Senin sayın daha mı küçük? «Daha küçük» düğmesine tıkla. Daha mı büyük? «Daha büyük» düğmesine tıkla. Tam senin sayın mı? «Bildin!» düğmesine tıkla.",
   }, // NEW
   gRestartHint: {
     de: "Klick auf «Nochmal von vorne».",

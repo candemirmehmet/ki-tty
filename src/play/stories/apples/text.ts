@@ -68,7 +68,7 @@ export const T = {
   }, // NEW
   pDoubt: {
     de: "Hmm, mit so grossen Zahlen ist es bestimmt anders. Oder?",
-    tr: "Hmm, bu kadar büyük sayılarla kesin farklıdır. Değil mi?",
+    tr: "Hmm, bu kadar büyük sayılarda kesin farklıdır. Değil mi?",
   }, // NEW
   pRight: (a: number, b: number): Bi => ({
     de: `Genau! ${a} plus ${b} gibt ${a + b}. ${b} plus ${a} gibt auch ${a + b}.`,
@@ -189,10 +189,10 @@ export const T = {
     de: "Lies die Karten. Welcher Grund passt? Klick auf eine Karte. Du entscheidest.",
     tr: "Kartları oku. Hangi sebep doğru? Bir karta tıkla. Sen karar ver.",
   }, // NEW
-  whyAgain: { de: "Wähl noch einmal einen Grund.", tr: "Bir sebep daha seç." }, // NEW
+  whyAgain: { de: "Wähl noch einmal einen Grund.", tr: "Tekrar bir sebep seç." }, // NEW
   ideaNext: {
     de: "Willst du noch ein Beispiel? Oder willst du üben? Klick auf einen Knopf.",
-    tr: "Bir örnek daha ister misin? Yoksa alıştırma mı? Bir düğmeye tıkla.",
+    tr: "Bir örnek daha ister misin? Yoksa alıştırma mı yapmak istersin? Bir düğmeye tıkla.",
   }, // NEW
   ideaHint: { de: "Noch ein Beispiel oder üben? Du wählst.", tr: "Bir örnek daha mı, alıştırma mı? Sen seç." }, // NEW
   helpIdea: {
@@ -267,7 +267,7 @@ export const T = {
     de: "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
     tr: "Bir örnek daha düğmesine tıkla. Ya da Şimdi alıştırma yapalım düğmesine tıkla.",
   }, // NEW
-  exLast: { de: "Jetzt bist du dran. Klick auf Jetzt üben.", tr: "Şimdi sıra sende. Şimdi alıştırma yapalım düğmesine tıkla." }, // NEW
+  exLast: { de: "Jetzt bist du dran. Klick auf Jetzt üben.", tr: "Sıra sende. Şimdi alıştırma yapalım düğmesine tıkla." }, // NEW
   helpExMore: {
     de: "Du wählst. Klick auf Noch ein Beispiel, dann zeige ich dir noch eins. Oder klick auf Jetzt üben.",
     tr: "Sen seç. Bir örnek daha düğmesine tıkla, sana bir tane daha göstereyim. Ya da Şimdi alıştırma yapalım düğmesine tıkla.",
@@ -286,7 +286,7 @@ export const T = {
     leftmama: { de: "Jetzt klick links auf Mamas Sack.", tr: "Şimdi soldaki annenin torbasına tıkla." },
     rightmama: {
       de: "Jetzt der Korb rechts. Da gibt Mama zuerst. Klick rechts auf Mamas Sack.",
-      tr: "Şimdi sağdaki sepet. Orada önce anne veriyor. Sağdaki annenin torbasına tıkla.",
+      tr: "Şimdi sıra sağdaki sepette. Orada önce anne veriyor. Sağdaki annenin torbasına tıkla.",
     },
     rightpapa: { de: "Jetzt klick rechts auf Papas Sack.", tr: "Şimdi sağdaki babanın torbasına tıkla." },
   }, // NEW
@@ -307,7 +307,7 @@ export const T = {
   }, // NEW
   pNext: {
     de: "Noch eine Runde? Klick auf Nochmal mit neuen Zahlen. Oder klick auf Steiler, dann werden die Zahlen grösser.",
-    tr: "Bir tur daha? Yeni sayılarla bir daha düğmesine tıkla. Ya da Daha zor düğmesine tıkla, sayılar büyür.",
+    tr: "Bir tur daha ister misin? Yeni sayılarla bir daha düğmesine tıkla. Ya da Daha zor düğmesine tıkla, sayılar büyür.",
   }, // NEW
   pNextHint: { de: "Nochmal oder Steiler? Du wählst.", tr: "Bir daha mı, daha zor mu? Sen seç." }, // NEW
 };

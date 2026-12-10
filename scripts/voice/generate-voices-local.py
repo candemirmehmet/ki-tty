@@ -43,10 +43,20 @@ EMOTION_PARAMS = {
 DEFAULT_PARAMS = (0.60, 0.45)
 
 
-def spoken(text: str) -> str:
+# Signs the voice would skip or spell out, said as words. The shown text keeps the signs.
+SIGNS = {
+    "de": {"×": " mal ", "−": " minus ", "+": " plus ", "≠": " ist nicht gleich ", "=": " ist gleich ", "÷": " geteilt durch "},
+    "tr": {"×": " çarpı ", "−": " eksi ", "+": " artı ", "≠": " eşit değildir ", "=": " eşittir ", "÷": " bölü "},
+}
+
+
+def spoken(text: str, lang: str = "de") -> str:
     # The multilingual model reads <laugh> style tags aloud, so they are dropped.
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("KI-tty", "Kitty").replace("ß", "ss")
+    text = re.sub(r"[«»„“”\"]", "", text)
+    for sign, word in SIGNS[lang].items():
+        text = text.replace(sign, word)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -81,7 +91,7 @@ def main() -> int:
         for lang, key in LANGS:
             if args.lang and lang != args.lang:
                 continue
-            text = spoken(cue.get(key) or "")
+            text = spoken(cue.get(key) or "", lang)
             if not text:
                 continue
             ref = reference(lang)

@@ -3,3 +3,4 @@ lameenc
 numpy
 torch
 torchaudio
+setuptools<81

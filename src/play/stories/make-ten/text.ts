@@ -38,7 +38,7 @@ export const T = {
   }, // NEW
   helpIntro: {
     de: "Heute geht es um Murmeln. Klick auf Los geht's, dann fangen wir an.",
-    tr: "Bugün bilyelerle oynuyoruz. Hadi başlayalım'a tıkla, başlayalım.",
+    tr: "Bugün bilyelerle oynuyoruz. Hadi başlayalım'a tıkla, sonra başlıyoruz.",
   }, // NEW
   scene: {
     de: "Opa bringt 6 Murmeln, Oma 3 und Mama 4. Wie viele sind es zusammen?",
@@ -56,7 +56,7 @@ export const T = {
   hintKittyMama: { de: "Jetzt Mamas Murmeln in die Schale von KI-tty.", tr: "Şimdi annenin bilyelerini KI-tty'nin kâsesine sürükle." }, // NEW
   helpKitty: {
     de: "Ich will alles der Reihe nach, so wie es an der Tafel steht: zuerst Opa, dann Oma, dann Mama. Zieh den nächsten Haufen in meine Schale. Du kannst ihn auch einfach anklicken.",
-    tr: "Her şeyi tahtada yazdığı sırayla istiyorum: önce dede, sonra babaanne, sonra anne. Sıradaki yığını benim kâseme sürükle. İstersen sadece üstüne tıkla.",
+    tr: "Her şeyi tahtada yazılı sırayla istiyorum: önce dede, sonra babaanne, sonra anne. Sıradaki yığını benim kâseme sürükle. İstersen sadece üstüne tıkla.",
   }, // NEW
   kittyOrder: (who: Who): Bi => ({
     de: `So wie es dasteht, bitte: jetzt ${WHO_NAME[who].de}.`,
@@ -71,15 +71,15 @@ export const T = {
     de: "Jetzt du, in deine Schale. Nimm zuerst zwei Haufen, welche du willst, dann den dritten. Zieh sie hinein, oder klick sie an.",
     tr: "Şimdi sen, kendi kâsene. Önce istediğin iki yığını al, sonra üçüncüsünü. Sürükle ya da üstlerine tıkla.",
   }, // NEW
-  hintOwnTwo: { de: "Zieh zwei Haufen in deine Schale. Du wählst, welche.", tr: "İki yığını kendi kâsene sürükle. Hangilerini, sen seç." }, // NEW
+  hintOwnTwo: { de: "Zieh zwei Haufen in deine Schale. Du wählst, welche.", tr: "İki yığını kendi kâsene sürükle. Hangilerini alacağını sen seç." }, // NEW
   hintOwnLast: { de: "Jetzt den letzten Haufen in deine Schale.", tr: "Şimdi son yığını kendi kâsene koy." }, // NEW
   helpOwn: {
     de: "Jetzt bist du dran, mit deiner Schale rechts. Such dir zwei Haufen aus und zieh sie in deine Schale. Welche zuerst, das wählst du.",
-    tr: "Şimdi sıra sende, sağdaki kâsenle. İki yığın seç ve kâsene sürükle. Hangisi önce, onu sen seçersin.",
+    tr: "Şimdi sıra sende, sağdaki kâsenle. İki yığın seç ve kâsene sürükle. Hangilerini önce alacağını sen seçersin.",
   }, // NEW
   helpOwnLast: {
     de: "Zwei Haufen sind schon in deiner Schale. Jetzt fehlt nur noch einer. Zieh ihn auch hinein.",
-    tr: "Kâsende zaten iki yığın var. Şimdi sadece bir tane eksik. Onu da içine sürükle.",
+    tr: "Kâsende zaten iki yığın var. Şimdi sadece bir tane kaldı. Onu da içine sürükle.",
   }, // NEW
   ownTen: {
     de: "Oh! 6 und 4 machen genau 10. Ein volles Zehnerfeld! Jetzt noch der letzte Haufen.",
@@ -106,7 +106,7 @@ export const T = {
   demoOpa: { de: "Zuerst Opa: 6 Murmeln. Bis 10 fehlen noch 4. Mama hat 4!", tr: "Önce dede: 6 bilye. 10 için 4 eksik. Annede 4 var!" }, // NEW
   demoTen: {
     de: "6 und 4 machen 10. Das Zehnerfeld ist voll! Dann noch Omas 3, das gibt 13.",
-    tr: "6 ile 4, 10 eder. Onluk çerçeve doldu! Sonra babaannenin 3'ü, 13 eder.",
+    tr: "6 ile 4, 10 eder. Onluk çerçeve doldu! Sonra babaannenin 3 bilyesini de ekleyince 13 eder.",
   }, // NEW
   nowYou: {
     de: "Jetzt du! Zieh zuerst die zwei Haufen in deine Schale, die 10 machen. Dann den dritten.",
@@ -130,18 +130,18 @@ export const T = {
   }, // NEW
   easierGentle: {
     de: "Hmm, schau: Bei 9 plus 4 muss man weiterzählen, 10, 11, 12, 13. Bei 10 plus 3 siehst du es sofort.",
-    tr: "Hmm, bak: 9 artı 4'te saymaya devam etmek gerekiyor, 10, 11, 12, 13. 10 artı 3'ü ise hemen görürsün.",
+    tr: "Hmm, bak: 9 artı 4'te saymaya devam etmek gerekiyor, 10, 11, 12, 13. 10 artı 3'te ise sonucu hemen görürsün.",
   }, // NEW
   claimAgain: {
     de: "Aber halt! Ich habe gesagt: immer von links nach rechts. Dein Weg ist doch geschummelt, oder? Was meinst du? Klick auf deine Antwort.",
-    tr: "Ama dur! Ben her zaman soldan sağa dedim. Senin yolun hile, değil mi? Sen ne dersin? Cevabına tıkla.",
+    tr: "Ama dur! Ben her zaman soldan sağa dedim. Senin yolun hileli, değil mi? Sen ne dersin? Cevabına tıkla.",
   }, // NEW
   allowed: { de: "Nein, das darf man", tr: "Hayır, buna izin var" }, // NEW
-  cheated: { de: "Ja, geschummelt", tr: "Evet, hile" }, // NEW
+  cheated: { de: "Ja, geschummelt", tr: "Evet, hileli" }, // NEW
   hintClaim: { de: "Darf man das? Klick auf deine Antwort.", tr: "Buna izin var mı? Cevabına tıkla." }, // NEW
   helpClaim: {
     de: "Ich sage, dein Weg ist geschummelt. Stimmt das? Du entscheidest: Klick auf eine der zwei Antworten.",
-    tr: "Senin yolun hile diyorum. Doğru mu? Sen karar ver: İki cevaptan birine tıkla.",
+    tr: "Senin yolunun hileli olduğunu söylüyorum. Doğru mu? Sen karar ver: İki cevaptan birine tıkla.",
   }, // NEW
   cheatGentle: {
     de: "Hmm, zählen wir beide Schalen. Kommt dasselbe heraus?",
@@ -149,7 +149,7 @@ export const T = {
   }, // NEW
   whyA: {
     de: "Es sind die gleichen Murmeln. In jeder Reihenfolge bleiben es 13.",
-    tr: "Bilyeler aynı. Hangi sırayla olursa olsun, 13 kalır.",
+    tr: "Bilyeler aynı. Hangi sırayla toplarsan topla, yine 13 eder.",
   }, // NEW
   whyB: { de: "Weil es mit 10 schneller geht.", tr: "Çünkü 10 ile daha hızlı oluyor." }, // NEW
   whyC: {
@@ -164,7 +164,7 @@ export const T = {
   }, // NEW
   whyGentleB: {
     de: "Schneller ist schön! Aber erlaubt ist es aus einem anderen Grund. Zählen wir beide Schalen: Kommt dasselbe heraus?",
-    tr: "Hızlı olmak güzel! Ama izin olmasının başka bir sebebi var. İki kâseyi de sayalım: Aynı sonuç mu çıkıyor?",
+    tr: "Hızlı olmak güzel! Ama buna izin verilmesinin başka bir sebebi var. İki kâseyi de sayalım: Aynı sonuç mu çıkıyor?",
   }, // NEW
   whyGentleC: {
     de: "Hmm, ich habe auch mit der 6 angefangen. Schau in deine Schale: Es kommt nur darauf an, dass alle Murmeln drin sind.",
@@ -179,7 +179,7 @@ export const T = {
     tr: "Toplarken sırayı sen seçebilirsin. Önce 10 eden iki sayıyı bul.",
   }, // NEW
   useful: {
-    de: "Das hilft beim Rechnen im Kopf, zum Beispiel beim Einkaufen: 7 plus 5 plus 3? Zuerst 7 plus 3 gibt 10, dann noch 5, also 15.",
+    de: "Das hilft beim Rechnen im Kopf, zum Beispiel beim Einkaufen: 7 plus 5 plus 3? Zuerst 7 plus 3, das gibt 10. Dann noch 5, also 15.",
     tr: "Bu kafadan hesapta işe yarar, mesela alışverişte: 7 artı 5 artı 3? Önce 7 artı 3, 10 eder, sonra 5 daha, yani 15.",
   }, // NEW
   hintIdea: { de: "Klick auf Noch ein Beispiel, oder üb mit neuen Zahlen.", tr: "Bir örnek daha'ya tıkla ya da yeni sayılarla alıştırma yap." }, // NEW
@@ -306,7 +306,7 @@ export const T = {
     }), // NEW
     done: (t: number): Bi => ({
       de: `Zusammen ${t} Eier: eine volle Schachtel und noch ${t - 10}.`,
-      tr: `Hepsi ${t} yumurta: bir dolu kutu ve ${t - 10} tane daha.`,
+      tr: `Hepsi ${t} yumurta: dolu bir kutu ve ${t - 10} tane daha.`,
     }), // NEW
   } satisfies ExampleText,
 

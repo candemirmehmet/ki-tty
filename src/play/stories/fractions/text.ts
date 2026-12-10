@@ -21,8 +21,8 @@ export const T = {
     tr: "Miyav! Bugün pizza akşamı. Baba kocaman bir pizza getirdi ve onu adil paylaşmalıyız. Bıçakla bana yardım eder misin?",
   }, // NEW
   halvesScene: {
-    de: "Zuerst essen nur Papa und du. Schneide die Pizza für 2, so dass beide gleich viel bekommen. Zieh das Messer rechts auf eine gestrichelte Linie. Oder klick zuerst das Messer, dann die Linie.",
-    tr: "Önce sadece baba ve sen yiyeceksiniz. Pizzayı 2 kişi için kes, ikiniz de aynı miktarı alın. Sağdaki bıçağı kesikli bir çizgiye sürükle. Ya da önce bıçağa, sonra çizgiye tıkla.",
+    de: "Zuerst essen nur Papa und du. Schneide die Pizza für 2, so dass beide gleich viel bekommen. Zieh das Messer rechts auf eine gestrichelte Linie. Oder klick zuerst auf das Messer, dann auf die Linie.",
+    tr: "Önce sadece baba ve sen yiyeceksiniz. Pizzayı 2 kişi için kes ki ikiniz de eşit pay alın. Sağdaki bıçağı kesikli bir çizgiye sürükle. Ya da önce bıçağa, sonra çizgiye tıkla.",
   }, // NEW
   showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
   showHalves: {
@@ -31,7 +31,7 @@ export const T = {
   }, // NEW
   showQuarters: {
     de: "Schau zu, ich zeige es dir. Ein Messer geht von oben nach unten durch die Mitte. Das andere Messer geht quer, von links nach rechts. So gibt es 4 gleiche Stücke.",
-    tr: "İzle, sana göstereyim. Bir bıçak ortadan yukarıdan aşağı gider. Öteki bıçak ortadan soldan sağa gider. Böylece 4 eşit parça olur.",
+    tr: "İzle, sana göstereyim. Bir bıçak yukarıdan aşağıya, tam ortadan geçer. Öteki bıçak enine, soldan sağa geçer. Böylece 4 eşit parça olur.",
   }, // NEW
   yourTurnCut: {
     de: "Jetzt du! Zieh das Messer auf die Linie in der Mitte.",
@@ -43,11 +43,11 @@ export const T = {
   }, // NEW
   helpIntro: { de: "Klick unten auf «Los geht's!». Dann fangen wir an.", tr: "Aşağıdaki «Hadi başlayalım!» düğmesine tıkla. Sonra başlarız." }, // NEW
   helpHalves: {
-    de: "Siehst du das Messer rechts? Zieh es auf die gestrichelte Linie genau in der Mitte der Pizza. Oder klick zuerst das Messer und dann die Linie.",
+    de: "Siehst du das Messer rechts? Zieh es auf die gestrichelte Linie genau in der Mitte der Pizza. Oder klick zuerst auf das Messer und dann auf die Linie.",
     tr: "Sağdaki bıçağı görüyor musun? Onu pizzanın tam ortasındaki kesikli çizgiye sürükle. Ya da önce bıçağa, sonra çizgiye tıkla.",
   }, // NEW
   helpQuarters1: {
-    de: "Für 4 gleiche Stücke braucht es zwei Schnitte durch die Mitte. Zieh das erste Messer auf eine Linie durch die Mitte. Oder klick zuerst das Messer, dann die Linie.",
+    de: "Für 4 gleiche Stücke braucht es zwei Schnitte durch die Mitte. Zieh das erste Messer auf eine Linie durch die Mitte. Oder klick zuerst auf das Messer, dann auf die Linie.",
     tr: "4 eşit parça için ortadan iki kesik gerekir. İlk bıçağı ortadan geçen bir çizgiye sürükle. Ya da önce bıçağa, sonra çizgiye tıkla.",
   }, // NEW
   helpQuarters2: {
@@ -56,14 +56,14 @@ export const T = {
   }, // NEW
   doCut2: { de: "Zieh das zweite Messer auf die andere Linie durch die Mitte.", tr: "İkinci bıçağı ortadan geçen öteki çizgiye sürükle." }, // NEW
   helpLay: {
-    de: "Rechts liegen die Viertel, links die Hälfte. Zieh ein Viertel auf die Hälfte. Oder klick zuerst ein Viertel, dann die Hälfte.",
+    de: "Rechts liegen die Viertel, links die Hälfte. Zieh ein Viertel auf die Hälfte. Oder klick zuerst auf ein Viertel, dann auf die Hälfte.",
     tr: "Sağda çeyrekler, solda yarım var. Bir çeyreği yarımın üstüne sürükle. Ya da önce bir çeyreğe, sonra yarıma tıkla.",
   }, // NEW
   pickAnswer: { de: "Was meinst du? Klick unten auf deine Antwort.", tr: "Sen ne dersin? Aşağıda cevabına tıkla." }, // NEW
   doPick: { de: "Wähle eine Antwort: Was ist grösser?", tr: "Bir cevap seç: Hangisi daha büyük?" }, // NEW
   helpPick: {
     de: "Schau auf die Hälfte links. Das Viertel deckt sie nur zum Teil zu. Du entscheidest: Klick auf eine der zwei Antworten.",
-    tr: "Soldaki yarıma bak. Çeyrek onu sadece kısmen örtüyor. Karar senin: İki cevaptan birine tıkla.",
+    tr: "Soldaki yarıma bak. Çeyrek onun sadece bir kısmını örtüyor. Karar senin: İki cevaptan birine tıkla.",
   }, // NEW
   helpWhy: {
     de: "Lies die Karten. Welcher Grund stimmt? Du wählst: Klick auf die Karte, die du richtig findest.",
@@ -71,19 +71,19 @@ export const T = {
   }, // NEW
   helpEqual: {
     de: "Auf der Hälfte liegt schon ein Viertel. Zieh noch ein Viertel von rechts auf die Hälfte. Dann schau, ob sie ganz zugedeckt ist.",
-    tr: "Yarımın üstünde zaten bir çeyrek var. Sağdan bir çeyrek daha yarımın üstüne sürükle. Sonra tamamen örtülmüş mü bak.",
+    tr: "Yarımın üstünde zaten bir çeyrek var. Sağdan bir çeyrek daha yarımın üstüne sürükle. Sonra bak, yarım tamamen örtüldü mü?",
   }, // NEW
   helpNext: {
     de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. «Nochmal mit neuen Zahlen» ist eine Übung.",
     tr: "Seçim senin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Yeni sayılarla bir daha» bir alıştırmadır.",
   }, // NEW
   doCut: {
-    de: "Zieh das Messer auf eine gestrichelte Linie. Oder klick zuerst das Messer, dann die Linie.",
+    de: "Zieh das Messer auf eine gestrichelte Linie. Oder klick zuerst auf das Messer, dann auf die Linie.",
     tr: "Bıçağı kesikli bir çizgiye sürükle. Ya da önce bıçağa, sonra çizgiye tıkla.",
   }, // NEW
   unfair: {
     de: "Hmm, schau: Dann wäre ein Stück viel grösser als das andere. Gerecht heisst, alle Stücke sind gleich gross. Probier die Linie genau in der Mitte.",
-    tr: "Hmm, bak: O zaman bir parça ötekinden çok daha büyük olur. Adil demek, bütün parçalar eşit demek. Tam ortadaki çizgiyi dene.",
+    tr: "Hmm, bak: O zaman bir parça ötekinden çok daha büyük olur. Adil demek, bütün parçaların eşit olması demek. Tam ortadaki çizgiyi dene.",
   }, // NEW
   halvesDone: {
     de: "Zwei gleiche Stücke! Jedes ist eine Hälfte. Man schreibt 1 über 2: 1 Teil von 2 Teilen.",
@@ -103,14 +103,14 @@ export const T = {
   }, // NEW
   claim: {
     de: "Oh, das weiss ich schon: Ein Viertel ist grösser als eine Hälfte. Denn 4 ist grösser als 2!",
-    tr: "Aa, bunu biliyorum: Çeyrek, yarımdan büyüktür. Çünkü 4, 2'den büyük!",
+    tr: "Aa, bunu zaten biliyorum: Çeyrek, yarımdan büyüktür. Çünkü 4, 2'den büyük!",
   }, // NEW
   question: {
     de: "Hab ich recht? Zieh ein Viertel von rechts auf die Hälfte links. Dann schau: Was ist grösser?",
     tr: "Haklı mıyım? Sağdan bir çeyreği soldaki yarımın üstüne sürükle. Sonra bak: Hangisi daha büyük?",
   }, // NEW
   doLay: {
-    de: "Zieh ein Viertel auf die Hälfte. Oder klick zuerst das Viertel, dann die Hälfte.",
+    de: "Zieh ein Viertel auf die Hälfte. Oder klick zuerst auf das Viertel, dann auf die Hälfte.",
     tr: "Bir çeyreği yarımın üstüne sürükle. Ya da önce çeyreğe, sonra yarıma tıkla.",
   }, // NEW
   laid: {
@@ -125,7 +125,7 @@ export const T = {
   }, // NEW
   lookLaid: {
     de: "Das Viertel deckt nur einen Teil der Hälfte zu. Daneben ist noch Pizza frei. Was meinst du jetzt?",
-    tr: "Çeyrek, yarımın sadece bir kısmını örtüyor. Yanında hâlâ açıkta pizza var. Şimdi ne dersin?",
+    tr: "Çeyrek, yarımın sadece bir kısmını örtüyor. Yanında hâlâ açıkta kalan pizza var. Şimdi ne dersin?",
   }, // NEW
   fixedMe: {
     de: "Du hast recht, ich habe mich vertan! Die Hälfte ist grösser als das Viertel.",
@@ -155,7 +155,7 @@ export const T = {
   }, // NEW
   right: {
     de: "Schnurr! Genau! Die Pizza bleibt gleich gross. Für 4 geschnitten, wird jedes Stück kleiner als für 2.",
-    tr: "Mır mır! Bildin! Pizza aynı kalıyor. 4 kişiye kesince her parça, 2 kişiye kesince olandan küçük olur.",
+    tr: "Mır mır! Bildin! Pizza aynı büyüklükte kalıyor. 4 kişiye kesersek her parça, 2 kişiye kestiğimizden daha küçük olur.",
   }, // NEW
   equalScene: {
     de: "Jetzt zieh noch ein zweites Viertel auf die Hälfte, auf den freien Platz. Was passiert?",
@@ -166,12 +166,12 @@ export const T = {
     tr: "Tam örttü! 2 çeyrek, 1 yarım kadar eder. Şöyle yazarız: 2 bölü 4 eşittir 1 bölü 2.",
   }, // NEW
   idea: {
-    de: "Ein Bruch ist ein gerechter Teil von einem Ganzen: je mehr Teile, desto kleiner jedes Teil, und verschiedene Schnitte können gleich viel sein.",
-    tr: "Kesir, bir bütünün adil bir parçasıdır: parça çoğaldıkça her parça küçülür ve farklı kesimler aynı miktar olabilir.",
+    de: "Ein Bruch ist ein gerechter Teil von einem Ganzen. Je mehr Teile, desto kleiner ist jedes Teil. Und verschiedene Schnitte können gleich viel sein.",
+    tr: "Kesir, bir bütünün adil bir parçasıdır. Parça çoğaldıkça her parça küçülür. Farklı kesimler de aynı miktar olabilir.",
   }, // NEW
   useful: {
-    de: "Das brauchst du jeden Tag: beim gerechten Teilen, beim Backen mit einem halben Liter Milch, und bei der Uhr. Eine Viertelstunde sind 15 Minuten.",
-    tr: "Bunu her gün kullanırsın: adil paylaşırken, yarım litre sütle kek yaparken ve saatte. Çeyrek saat 15 dakikadır.",
+    de: "Das brauchst du jeden Tag: beim gerechten Teilen, beim Backen mit einem halben Liter Milch und bei der Uhr. Eine Viertelstunde sind 15 Minuten.",
+    tr: "Bunu her gün kullanırsın: adil paylaşırken, yarım litre sütle kek yaparken ve saate bakarken. Çeyrek saat 15 dakikadır.",
   }, // NEW
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   moreOrPractice: {
@@ -199,12 +199,12 @@ export const T = {
     choco: {
       intro: {
         de: "Papa hat eine Tafel Schokolade mit 12 Stücken. Du darfst wählen: ein Drittel oder ein Viertel der Tafel. Was ist mehr? Klick auf jede Tafel, dann teilen wir.",
-        tr: "Babanın 12 parçalık bir tablet çikolatası var. Seçim senin: çikolatanın üçte biri mi, dörtte biri mi? Hangisi daha çok? Her çikolataya tıkla, birlikte bölelim.",
+        tr: "Babanın 12 parçalık bir tablet çikolatası var. Seçim senin: çikolatanın üçte biri mi, dörtte biri mi? Hangisi daha çok? İki çikolataya da tıkla, birlikte bölelim.",
       }, // NEW
       third: { de: "In 3 gleiche Teile. Zählen wir ein Drittel.", tr: "3 eşit parçaya. Üçte birini sayalım." }, // NEW
-      thirdIs: { de: "Ein Drittel sind 4 Stücke.", tr: "Üçte bir, 4 parça." }, // NEW
+      thirdIs: { de: "Ein Drittel sind 4 Stücke.", tr: "Üçte bir, 4 parça eder." }, // NEW
       quarter: { de: "In 4 gleiche Teile. Zählen wir ein Viertel.", tr: "4 eşit parçaya. Dörtte birini sayalım." }, // NEW
-      quarterIs: { de: "Ein Viertel sind 3 Stücke.", tr: "Dörtte bir, 3 parça." }, // NEW
+      quarterIs: { de: "Ein Viertel sind 3 Stücke.", tr: "Dörtte bir, 3 parça eder." }, // NEW
       ask: { de: "Was nimmst du, wenn du mehr willst: ein Drittel oder ein Viertel?", tr: "Daha çok istiyorsan hangisini alırsın: üçte bir mi, dörtte bir mi?" }, // NEW
       pickThird: { de: "Ein Drittel", tr: "Üçte bir" }, // NEW
       pickQuarter: { de: "Ein Viertel", tr: "Dörtte bir" }, // NEW
@@ -222,7 +222,7 @@ export const T = {
       doPick: { de: "Wähle unten: ein Drittel oder ein Viertel.", tr: "Aşağıdan seç: üçte bir mi, dörtte bir mi?" }, // NEW
       helpOpen: {
         de: "Hier sind zwei gleiche Tafeln Schokolade. Klick auf eine Tafel. Dann teile ich sie und wir zählen die Stücke.",
-        tr: "Burada aynı iki tablet çikolata var. Bir çikolataya tıkla. Sonra onu bölerim ve parçaları sayarız.",
+        tr: "Burada birbirinin aynısı iki tablet çikolata var. Bir çikolataya tıkla. Sonra onu bölerim ve parçaları sayarız.",
       }, // NEW
       helpPick: {
         de: "Schau die hellen Stücke an. Wo sind es mehr? Du entscheidest: Klick auf «Ein Drittel» oder «Ein Viertel».",
@@ -231,8 +231,8 @@ export const T = {
     },
     juice: {
       intro: {
-        de: "Mama backt einen Kuchen. Sie braucht den Krug drei Viertel voll mit Saft. Der Krug hat 4 Striche. Giess ein Glas nach dem anderen hinein und sag «Genug», wenn es stimmt.",
-        tr: "Anne kek yapıyor. Sürahinin dörtte üçü dolu meyve suyu lazım. Sürahide 4 çizgi var. Bardakları teker teker dök ve doğru olunca «Yeter» de.",
+        de: "Mama backt einen Kuchen. Dafür soll der Krug zu drei Vierteln mit Saft gefüllt sein. Der Krug hat 4 Striche. Giess ein Glas nach dem anderen hinein und sag «Genug», wenn es stimmt.",
+        tr: "Anne kek yapıyor. Sürahinin dörtte üçü meyve suyuyla dolu olmalı. Sürahide 4 çizgi var. Bardakları teker teker dök ve doğru olunca «Yeter» de.",
       }, // NEW
       doPour: { de: "Zieh ein Glas auf den Krug. Oder klick auf ein Glas.", tr: "Bir bardağı sürahiye sürükle. Ya da bir bardağa tıkla." }, // NEW
       enough: { de: "Genug", tr: "Yeter" }, // NEW
@@ -247,9 +247,9 @@ export const T = {
         tr: "Mır mır! 4 parçadan 3'ü dolu: dörtte üç. Dörtte biri boş kalıyor. Anne kek yapabilir!",
       }, // NEW
       glass: { de: "Ein Glas Saft, ein Viertel Krug", tr: "Bir bardak meyve suyu, sürahinin dörtte biri" }, // NEW
-      doMore: { de: "Zieh noch ein Glas auf den Krug. Oder klick «Genug», wenn es stimmt.", tr: "Bir bardak daha sürahiye sürükle. Ya da doğruysa «Yeter» düğmesine tıkla." }, // NEW
+      doMore: { de: "Zieh noch ein Glas auf den Krug. Oder klick auf «Genug», wenn es stimmt.", tr: "Bir bardak daha sürahiye sürükle. Ya da doğruysa «Yeter» düğmesine tıkla." }, // NEW
       helpPour: {
-        de: "Jedes Glas füllt den Krug bis zum nächsten Strich. Das ist ein Viertel. Zieh die Gläser auf den Krug, eins nach dem anderen. Wenn es drei Viertel sind, klick «Genug».",
+        de: "Jedes Glas füllt den Krug bis zum nächsten Strich. Das ist ein Viertel. Zieh die Gläser auf den Krug, eins nach dem anderen. Wenn es drei Viertel sind, klick auf «Genug».",
         tr: "Her bardak sürahiyi bir sonraki çizgiye kadar doldurur. Bu, dörtte bir. Bardakları teker teker sürahiye sürükle. Dörtte üç olunca «Yeter» düğmesine tıkla.",
       }, // NEW
       jug: (n: number): Bi => ({ de: `Krug mit 4 Strichen, ${n} Teile voll`, tr: `4 çizgili sürahi, ${n} parçası dolu` }), // NEW
@@ -258,10 +258,10 @@ export const T = {
 
   // Practice
   pCompare: (fa: Bi, fc: Bi): Bi => ({
-    de: `Zwei gleich lange Streifen Kuchen. Mach oben ${fa.de} und unten ${fc.de}. Klick zuerst oben auf die Teile, dann unten.`,
-    tr: `Aynı uzunlukta iki şerit kek. Üstte ${fa.tr}, altta ${fc.tr} yap. Önce üstteki parçalara, sonra alttakilere tıkla.`,
+    de: `Zwei gleich lange Streifen Kuchen. Färbe oben ${fa.de} und unten ${fc.de}. Klick zuerst oben auf die Teile, dann unten.`,
+    tr: `Aynı uzunlukta iki şerit kek. Üstte ${fa.tr}, altta ${fc.tr} boya. Önce üstteki parçalara, sonra alttakilere tıkla.`,
   }), // NEW
-  pAsk: { de: "Wo ist mehr Kuchen: oben, unten, oder ist es gleich viel?", tr: "Nerede daha çok kek var: üstte mi, altta mı, yoksa ikisi aynı mı?" }, // NEW
+  pAsk: { de: "Wo ist mehr Kuchen: oben, unten oder ist es gleich viel?", tr: "Nerede daha çok kek var: üstte mi, altta mı, yoksa ikisi aynı mı?" }, // NEW
   pTop: { de: "Oben mehr", tr: "Üstte daha çok" }, // NEW
   pBottom: { de: "Unten mehr", tr: "Altta daha çok" }, // NEW
   pSame: { de: "Gleich viel", tr: "İkisi aynı" }, // NEW
@@ -275,16 +275,16 @@ export const T = {
   }, // NEW
   pEqual: (fa: Bi, d: number): Bi => ({
     de: `Oben sind ${fa.de}. Der untere Streifen ist in ${d} Teile geschnitten. Färbe unten gleich viel wie oben. Klick dafür unten auf die Teile.`,
-    tr: `Üstte ${fa.tr} var. Alttaki şerit ${d} parçaya kesilmiş. Altta, üstteki kadarını boya. Bunun için alttaki parçalara tıkla.`,
+    tr: `Üstte ${fa.tr} var. Alttaki şerit ${d} parçaya kesilmiş. Altta da üstteki kadar boya. Bunun için alttaki parçalara tıkla.`,
   }), // NEW
   pDoTop: { de: "Klick oben auf die Teile. Färbe so viele, wie die obere Zahl im Bruch sagt.", tr: "Üstteki şeritte parçalara tıkla. Kesrin üstündeki sayı kadar parça boya." }, // NEW
   pDoBottom: { de: "Jetzt klick unten auf die Teile. Färbe so viele, wie die obere Zahl im Bruch sagt.", tr: "Şimdi alttaki şeritte parçalara tıkla. Kesrin üstündeki sayı kadar parça boya." }, // NEW
-  pDoDecide: { de: "Wähle: oben mehr, unten mehr, oder gleich viel.", tr: "Seç: üstte daha çok, altta daha çok, ya da ikisi aynı." }, // NEW
-  pDoEqual: { de: "Klick unten auf die Teile, bis die Farbe bei der Linie aufhört.", tr: "Alttaki parçalara tıkla, renk çizgide bitene kadar." }, // NEW
+  pDoDecide: { de: "Wähle: oben mehr, unten mehr oder gleich viel.", tr: "Seç: üstte daha çok, altta daha çok, ya da ikisi aynı." }, // NEW
+  pDoEqual: { de: "Klick unten auf die Teile, bis die Farbe bei der Linie aufhört.", tr: "Renk çizgide bitene kadar alttaki parçalara tıkla." }, // NEW
   pNowBottom: { de: "Oben stimmt! Jetzt klick unten auf die Teile.", tr: "Üstteki tamam! Şimdi alttaki parçalara tıkla." }, // NEW
   pTooMany: {
     de: "Hmm, das sind zu viele Teile. Klick auf das Teil, wo die Farbe aufhören soll. Dann wird der Rest wieder hell.",
-    tr: "Hmm, bu çok fazla parça. Rengin bitmesi gereken parçaya tıkla. O zaman gerisi yine açık renk olur.",
+    tr: "Hmm, bu kadar parça fazla. Rengin bitmesi gereken parçaya tıkla. O zaman gerisi yine açık renk olur.",
   }, // NEW
   pPastLine: {
     de: "Hmm, jetzt geht die Farbe über die Linie. Klick auf das Teil direkt vor der Linie.",
@@ -299,7 +299,7 @@ export const T = {
     tr: "Üstteki bitti. Şimdi alttaki şerit. Bir parçaya tıkla, boyanır. Kesrin üstündeki sayı kadar parça boya.",
   }, // NEW
   pHelpDecide: {
-    de: "Schau, wo die Farbe oben aufhört und wo unten. Wo die Farbe weiter geht, ist mehr Kuchen. Du entscheidest: Klick auf eine der drei Antworten.",
+    de: "Schau, wo die Farbe oben aufhört und wo unten. Wo die Farbe weitergeht, ist mehr Kuchen. Du entscheidest: Klick auf eine der drei Antworten.",
     tr: "Rengin üstte ve altta nerede bittiğine bak. Renk nerede daha uzun gidiyorsa orada daha çok kek var. Karar senin: Üç cevaptan birine tıkla.",
   }, // NEW
   pHelpEqual: {

@@ -6,7 +6,7 @@ export const T = {
   title: { de: "3 mal 2 oder 2 mal 3?", tr: "3 kere 2 mi, 2 kere 3 mü?" }, // NEW
   intro: {
     de: "Miau! Heute spiele ich Puppentheater. Papa, Mama, Opa und Oma kommen zuschauen. Hilfst du mir mit den Stühlen?",
-    tr: "Miyav! Bugün kukla tiyatrosu oynuyorum. Baba, anne, dede ve babaanne izlemeye geliyor. Sandalyeleri dizmeme yardım eder misin?",
+    tr: "Miyav! Bugün kukla tiyatrosu oynuyorum. Baba, anne, dede ve babaanne izlemeye geliyorlar. Sandalyeleri dizmeme yardım eder misin?",
   }, // NEW
   helpIntro: {
     de: "Klick auf den grünen Knopf «Los geht's!». Dann stellen wir zusammen die Stühle auf.",
@@ -21,12 +21,12 @@ export const T = {
   doRow1: { de: "Zieh 2 Stühle in die grüne Reihe in der Mitte.", tr: "Ortadaki yeşil sıraya 2 sandalye sürükle." }, // NEW
   doRow2: { de: "Zieh 2 Stühle in die blaue Reihe unten.", tr: "Aşağıdaki mavi sıraya 2 sandalye sürükle." }, // NEW
   helpRow0: {
-    de: "Rechts stehen die Stühle. Zieh einen Stuhl in die rote Reihe oben. Du kannst auch zuerst den Stuhl klicken und dann den leeren Platz.",
+    de: "Rechts stehen die Stühle. Zieh einen Stuhl in die rote Reihe oben. Du kannst auch zuerst auf den Stuhl klicken und dann auf den leeren Platz.",
     tr: "Sandalyeler sağda duruyor. Bir sandalyeyi yukarıdaki kırmızı sıraya sürükle. İstersen önce sandalyeye, sonra boş yere tıklayabilirsin.",
   }, // NEW
   helpRow1: {
     de: "Die rote Reihe ist voll. Jetzt kommt die grüne Reihe in der Mitte. Zieh einen Stuhl auf einen leeren Platz dort.",
-    tr: "Kırmızı sıra doldu. Şimdi sıra ortadaki yeşil sırada. Bir sandalyeyi oradaki boş bir yere sürükle.",
+    tr: "Kırmızı sıra doldu. Şimdi ortadaki yeşil sıraya geçiyoruz. Bir sandalyeyi oradaki boş bir yere sürükle.",
   }, // NEW
   helpRow2: {
     de: "Noch eine Reihe! Die blaue Reihe unten ist leer. Zieh die letzten Stühle dorthin.",
@@ -58,7 +58,7 @@ export const T = {
     tr: "Aa! Şimdi 2 sıra var ve her sırada 3 sandalye. Sıralar daha uzun. Kesin daha çok sandalye var!",
   }, // NEW
   question: {
-    de: "Hab ich recht? Sind es jetzt mehr Stühle, oder gleich viele wie vorher? Gleich oder anders?",
+    de: "Hab ich recht? Sind es jetzt mehr Stühle oder gleich viele wie vorher? Gleich oder anders?",
     tr: "Haklı mıyım? Şimdi daha mı çok sandalye var, yoksa öncekiyle aynı mı? Aynı mı, farklı mı?",
   }, // NEW
   countHint: { de: "Klick auf ein Bild, dann zählen wir.", tr: "Bir resme tıkla, birlikte sayalım." }, // NEW
@@ -73,7 +73,7 @@ export const T = {
   whyHint: { de: "Lies die Karten und klick auf eine.", tr: "Kartları oku ve birine tıkla." }, // NEW
   gentleDiff: {
     de: "Hmm, zählen wir zusammen. Zuerst das Bild von vorher, dann das gedrehte.",
-    tr: "Hmm, birlikte sayalım. Önce eski resmi, sonra çevrilmiş olanı.",
+    tr: "Hmm, birlikte sayalım. Önce önceki resmi, sonra çevrilmiş olanı.",
   }, // NEW
   counted: (n: number): Bi => ({
     de: `Beide Male ${n} Stühle. Was meinst du jetzt?`,
@@ -85,7 +85,7 @@ export const T = {
   }, // NEW
   whyA: {
     de: "Ich habe nur gedreht. Kein Stuhl kam dazu, keiner ging weg.",
-    tr: "Sadece çevirdim. Ne sandalye eklendi ne de eksildi.",
+    tr: "Sadece çevirdim. Hiçbir sandalye eklenmedi, hiçbiri eksilmedi.",
   }, // NEW
   whyB: {
     de: "3 plus 2 ist 5, und 2 plus 3 ist auch 5.",
@@ -96,19 +96,19 @@ export const T = {
     tr: "Bu bir tesadüf. 3 ve 2'de denk geldi sadece.",
   }, // NEW
   gentleB: {
-    de: "Hmm, 3 plus 2 gibt 5. Aber zähl die Stühle: Es sind 6. Gleich bleiben die Stühle, weil keiner dazukommt und keiner weggeht.",
-    tr: "Hmm, 3 artı 2, 5 eder. Ama sandalyeleri say: 6 tane. Sandalyeler aynı kalıyor, çünkü ne eklendi ne eksildi.",
+    de: "Hmm, 3 plus 2 gibt 5. Aber zähl die Stühle: Es sind 6. Es bleiben gleich viele Stühle, weil keiner dazukommt und keiner weggeht.",
+    tr: "Hmm, 3 artı 2, 5 eder. Ama sandalyeleri say: 6 tane. Sandalye sayısı aynı kalıyor, çünkü hiçbiri eklenmiyor, hiçbiri eksilmiyor.",
   }, // NEW
   gentleC: {
     de: "Hmm, schau Reihe für Reihe. Vorher 2, 4, 6. Gedreht 3, 6. Beim Drehen wird jede Reihe zu einer Spalte. Das geht mit allen Zahlen.",
-    tr: "Hmm, sıra sıra bak. Önce 2, 4, 6. Çevrilince 3, 6. Çevirince her sıra bir sütun olur. Bu bütün sayılarla olur.",
+    tr: "Hmm, sıra sıra bak. Önceki resimde 2, 4, 6. Çevrilmiş resimde 3, 6. Çevirince her sıra bir sütun olur. Bu bütün sayılarla işe yarar.",
   }, // NEW
   right: {
     de: "Schnurr! Genau! 3 mal 2 gibt 6. 2 mal 3 gibt auch 6. Nichts kam dazu, nichts ging weg. Nur gedreht.",
-    tr: "Mır mır! Bildin! 3 kere 2, 6 eder. 2 kere 3 de 6 eder. Hiçbir şey eklenmedi, eksilmedi. Sadece çevrildi.",
+    tr: "Mır mır! Bildin! 3 kere 2, 6 eder. 2 kere 3 de 6 eder. Hiçbir şey eklenmedi, hiçbir şey eksilmedi. Sadece çevrildi.",
   }, // NEW
   egg: {
-    de: "Das kennst du aus der Küche: Omas Eierschachtel. Von vorne siehst du 2 Reihen mit 3 Eiern. Dreh sie! Klick auf «Schachtel drehen».",
+    de: "Das kennst du aus der Küche: Omas Eierschachtel. Von vorne siehst du 2 Reihen mit je 3 Eiern. Dreh sie! Klick auf «Schachtel drehen».",
     tr: "Bunu mutfaktan biliyorsun: Babaannenin yumurta kutusu. Önden bakınca 2 sıra, her sırada 3 yumurta. Kutuyu çevir! «Kutuyu çevir» düğmesine tıkla.",
   }, // NEW
   eggBtn: { de: "Schachtel drehen", tr: "Kutuyu çevir" }, // NEW
@@ -127,16 +127,16 @@ export const T = {
   }, // NEW
   eggBox: { de: "Eierschachtel mit 6 Eiern", tr: "6 yumurtalı kutu" }, // NEW
   eggSide: {
-    de: "Von der Seite: 3 Reihen mit 2 Eiern. Immer noch 6 Eier.",
+    de: "Von der Seite: 3 Reihen mit je 2 Eiern. Immer noch 6 Eier.",
     tr: "Yandan: 3 sıra, her sırada 2 yumurta. Yine 6 yumurta.",
   }, // NEW
-  eggFront: { de: "Von vorne: 2 Reihen mit 3 Eiern. 6 Eier.", tr: "Önden: 2 sıra, her sırada 3 yumurta. 6 yumurta." }, // NEW
+  eggFront: { de: "Von vorne: 2 Reihen mit je 3 Eiern. 6 Eier.", tr: "Önden: 2 sıra, her sırada 3 yumurta. 6 yumurta." }, // NEW
   idea: {
     de: "Beim Malrechnen darfst du die Zahlen vertauschen. Das Ergebnis bleibt gleich.",
     tr: "Çarparken sayıların yerini değiştirebilirsin. Sonuç aynı kalır.",
   }, // NEW
   useful: {
-    de: "Das ist praktisch: Wenn du 2 mal 9 weisst, weisst du auch 9 mal 2. So musst du fast nur die Hälfte der Malrechnungen lernen.",
+    de: "Das ist praktisch: Wenn du 2 mal 9 weisst, weisst du auch 9 mal 2. So musst du nur etwa die Hälfte der Malrechnungen lernen.",
     tr: "Bu çok işe yarar: 2 kere 9'u biliyorsan 9 kere 2'yi de bilirsin. Böylece çarpımların neredeyse yarısını öğrenmen yeter.",
   }, // NEW
   chair: { de: "Stuhl", tr: "Sandalye" }, // NEW
@@ -157,16 +157,16 @@ export const T = {
     tr: `${r} sıra, her sırada ${c} sandalye`,
   }), // NEW
   pScene: (r: number, c: number): Bi => ({
-    de: `Neue Stühle! Hier stehen ${r} Reihen mit je ${c} Stühlen. Was gibt es, wenn du das Bild drehst?`,
+    de: `Neue Stühle! Hier stehen ${r} Reihen mit je ${c} Stühlen. Was passiert, wenn du das Bild drehst?`,
     tr: `Yeni sandalyeler! Burada ${r} sıra var, her sırada ${c} sandalye. Resmi çevirirsen ne olur?`,
   }), // NEW
   pAsk: { de: "Was glaubst du? Nach dem Drehen sind es ...", tr: "Ne dersin? Çevirince ..." }, // NEW
-  pDoPredict: { de: "Klick auf die Antwort, die du glaubst.", tr: "Doğru olduğunu düşündüğün cevaba tıkla." }, // NEW
+  pDoPredict: { de: "Klick auf die Antwort, die du richtig findest.", tr: "Doğru olduğunu düşündüğün cevaba tıkla." }, // NEW
   pHelpPredict: {
     de: "Stell dir vor, du drehst das Bild mit den Stühlen. Wie sieht es dann aus? Klick auf eine der zwei Antworten. Danach drehen wir und schauen.",
     tr: "Sandalyeli resmi çevirdiğini düşün. O zaman nasıl görünür? İki cevaptan birine tıkla. Sonra çevirip bakarız.",
   }, // NEW
-  pDoDecide: { de: "Gleich viele Stühle? Wähle gleich oder anders.", tr: "Sandalyeler aynı sayıda mı? Aynı ya da farklı seç." }, // NEW
+  pDoDecide: { de: "Gleich viele Stühle? Wähle gleich oder anders.", tr: "Sandalyeler aynı sayıda mı? Aynı mı, farklı mı, sen seç." }, // NEW
   pHelpDecide: {
     de: "Links ist das Bild von vorher, rechts das gedrehte. Kam ein Stuhl dazu? Ging einer weg? Wähle selbst: gleich oder anders.",
     tr: "Solda önceki resim, sağda çevrilmiş olan. Bir sandalye eklendi mi? Eksildi mi? Sen seç: aynı mı, farklı mı.",
@@ -198,7 +198,7 @@ export const T = {
   }, // NEW
   pGentle: {
     de: "Hmm, zählen wir Reihe für Reihe. Schau, wo wir ankommen.",
-    tr: "Hmm, sıra sıra sayalım. Bak, nereye varıyoruz.",
+    tr: "Hmm, sıra sıra sayalım. Bakalım nereye varacağız.",
   }, // NEW
   // Two more worked examples, after the chairs. NEW (drafts)
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
@@ -207,7 +207,7 @@ export const T = {
     tr: "Bir örnek daha ister misin? O zaman «Bir örnek daha» düğmesine tıkla. Ya da hemen kendin dene: Yeşil düğmeye tıkla.",
   }, // NEW
   exDoPlace: {
-    de: "Zieh jedes Stück auf einen freien Platz. Oder klick zuerst das Stück, dann den Platz.",
+    de: "Zieh jedes Stück auf einen freien Platz. Oder klick zuerst auf das Stück, dann auf den Platz.",
     tr: "Her parçayı boş bir yere sürükle. Ya da önce parçaya, sonra yerine tıkla.",
   }, // NEW
   exHelpTurn: {
@@ -226,12 +226,12 @@ export const T = {
       }, // NEW
       doPlace: { de: "Zieh die Stücke in die leere Reihe unten.", tr: "Parçaları aşağıdaki boş sıraya sürükle." }, // NEW
       helpPlace: {
-        de: "Rechts liegen die Schokoladenstücke. Zieh ein Stück in die leere Reihe unten. Oder klick zuerst das Stück, dann den leeren Platz.",
+        de: "Rechts liegen die Schokoladenstücke. Zieh ein Stück in die leere Reihe unten. Oder klick zuerst auf das Stück, dann auf den leeren Platz.",
         tr: "Çikolata parçaları sağda. Bir parçayı aşağıdaki boş sıraya sürükle. Ya da önce parçaya, sonra boş yere tıkla.",
       }, // NEW
       built: {
         de: "Fertig! 4 Reihen mit je 3 Stücken. Jetzt dreh die Tafel um eine Vierteldrehung. Klick auf «Tafel drehen».",
-        tr: "Tamam! 4 sıra, her sırada 3 parça. Şimdi çikolatayı çeyrek tur çevir. «Çikolatayı çevir» düğmesine tıkla.",
+        tr: "Bitti! 4 sıra, her sırada 3 parça. Şimdi çikolatayı çeyrek tur çevir. «Çikolatayı çevir» düğmesine tıkla.",
       }, // NEW
       turnBtn: { de: "Tafel drehen", tr: "Çikolatayı çevir" }, // NEW
       doTurn: { de: "Klick auf «Tafel drehen».", tr: "«Çikolatayı çevir» düğmesine tıkla." }, // NEW
@@ -251,16 +251,16 @@ export const T = {
     muffin: {
       intro: {
         de: "Mama backt Muffins. Im Blech sind 2 Reihen mit je 5 Muffins. Die zweite Reihe ist noch leer. Zieh die Muffins von rechts in die leere Reihe unten!",
-        tr: "Anne muffin pişiriyor. Kalıpta 2 sıra var, her sırada 5 muffin. İkinci sıra daha boş. Sağdaki muffinleri aşağıdaki boş sıraya sürükle!",
+        tr: "Anne muffin pişiriyor. Kalıpta 2 sıra var, her sırada 5 muffin. İkinci sıra henüz boş. Sağdaki muffinleri aşağıdaki boş sıraya sürükle!",
       }, // NEW
       doPlace: { de: "Zieh die Muffins in die leere Reihe unten.", tr: "Muffinleri aşağıdaki boş sıraya sürükle." }, // NEW
       helpPlace: {
-        de: "Rechts stehen die Muffins. Zieh einen Muffin in die leere Reihe unten. Oder klick zuerst den Muffin, dann den leeren Platz.",
+        de: "Rechts stehen die Muffins. Zieh einen Muffin in die leere Reihe unten. Oder klick zuerst auf den Muffin, dann auf den leeren Platz.",
         tr: "Muffinler sağda. Bir muffini aşağıdaki boş sıraya sürükle. Ya da önce muffine, sonra boş yere tıkla.",
       }, // NEW
       built: {
         de: "Fertig! 2 Reihen mit je 5 Muffins. Jetzt dreh das Blech um eine Vierteldrehung. Klick auf «Blech drehen».",
-        tr: "Tamam! 2 sıra, her sırada 5 muffin. Şimdi kalıbı çeyrek tur çevir. «Kalıbı çevir» düğmesine tıkla.",
+        tr: "Bitti! 2 sıra, her sırada 5 muffin. Şimdi kalıbı çeyrek tur çevir. «Kalıbı çevir» düğmesine tıkla.",
       }, // NEW
       turnBtn: { de: "Blech drehen", tr: "Kalıbı çevir" }, // NEW
       doTurn: { de: "Klick auf «Blech drehen».", tr: "«Kalıbı çevir» düğmesine tıkla." }, // NEW
