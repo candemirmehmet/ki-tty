@@ -4,6 +4,7 @@
 // one step back, and from the first step home.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
+import { setStepHelp } from "./guide.tsx";
 import { useKitty, useKittyControl } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { KIT } from "./text.ts";
@@ -14,6 +15,8 @@ export interface StepDef<S extends string = string> {
   /** KI-tty's opening line for this step. Said when the story opens (first step) and whenever the step bar brings her here. */
   readonly line?: Bi;
   readonly mood?: Mood;
+  /** What she has to do in this step, in KI-tty's words: said when she presses the help button. */
+  readonly help?: Bi;
 }
 
 export interface Steps<S extends string> {
@@ -134,11 +137,13 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
   useEffect(() => {
     publish({ count: steps.length, index: st.index, reached: st.reached, goIndex });
     guard(st.index);
-  }, [st.index, st.reached, steps.length, goIndex]);
+    setStepHelp(steps[st.index]?.help ?? null);
+  }, [st.index, st.reached, steps, goIndex]);
 
   useEffect(
     () => () => {
       publish(null);
+      setStepHelp(null);
       guarded = false;
     },
     [],

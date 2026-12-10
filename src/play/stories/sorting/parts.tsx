@@ -165,6 +165,8 @@ export const LOOK = `
 .so-plank { height: 12px; background: linear-gradient(#b67c4a, #8a5730); border-radius: 4px; box-shadow: 0 3px 0 #6b4224; }
 .so-under { justify-self: center; display: grid; place-items: center; min-height: 48px; }
 .so-pair { display: grid; place-items: center; width: 100%; min-width: 48px; min-height: 48px; color: #6c7bd9; background: #fff; border: 3px solid #e2ddf3; border-radius: 16px; cursor: pointer; }
+.so-pair[data-next="false"] { color: #cfc9dd; background: #faf8f3; border-color: #efebe4; cursor: default; }
+.so-tapwrap { display: inline-flex; border-radius: 999px; }
 .so-pair[data-next="true"] { color: #fff; background: #f4b942; border-color: #e0a52e; }
 .so-pair[data-next="true"][data-calm="false"] { animation: so-glow 1.4s ease-in-out infinite; }
 .so-pair:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }

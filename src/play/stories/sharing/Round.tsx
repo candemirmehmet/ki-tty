@@ -3,7 +3,8 @@
 // not enough for every plate are opened, then the single ones go round by round (long division by hand).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, MathCard, Scene, Txt, sfx, shuffle, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import type { Bi } from "../../kit/index.ts";
 import type { PracticeSpec } from "../../kit/index.ts";
 import { GuetzliSvg, Look, TenPackSvg } from "./art.tsx";
 import { T } from "./text.ts";
@@ -25,11 +26,16 @@ interface Heap {
 }
 const value = (h: Heap) => h.tens * 10 + h.ones;
 
+// What to do in each phase: the hint under the scene and the help button.
+const HINT: Record<Phase, Bi> = { guess: T.hPGuess, tens: T.pDoTens, open: T.pDoOpen, deal: T.pDoRound, done: T.hPDone };
+const HELP: Record<Phase, Bi> = { guess: T.helpPGuess, tens: T.helpTens, open: T.helpOpen, deal: T.helpRound, done: T.helpPDone };
+
 function guessOptions(q: number): number[] {
   return shuffle(q > 1 ? [q - 1, q, q + 1] : [q, q + 1, q + 2]);
 }
 
-export function SharingRound({ g, q, r, steep, children }: { g: number; q: number; r: number; steep: boolean; children: ReactNode }) {
+/** `back` is always there; `children` (the ways on) only when the round is done, so nothing else is marked. */
+export function SharingRound({ g, q, r, steep, back, children }: { g: number; q: number; r: number; steep: boolean; back: ReactNode; children: ReactNode }) {
   const k = useKitty();
   const total = g * q + r;
   const [phase, setPhase] = useState<Phase>("guess");
@@ -37,10 +43,11 @@ export function SharingRound({ g, q, r, steep, children }: { g: number; q: numbe
   const [pile, setPile] = useState<Heap>(() => (steep ? { tens: Math.floor(total / 10), ones: total % 10 } : { tens: 0, ones: total }));
   const [plates, setPlates] = useState<readonly Heap[]>(() => Array.from({ length: g }, () => ({ tens: 0, ones: 0 })));
   const [options] = useState(() => guessOptions(q));
+  useHelp(HELP[phase]);
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(total, g, steep), { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking" }) });
+    k.say(T.pScene(total, g, steep), { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pPick) }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = (first?: number) => {
@@ -57,14 +64,14 @@ export function SharingRound({ g, q, r, steep, children }: { g: number; q: numbe
     sfx.pop();
     setGuess(n);
     setPhase(steep ? "tens" : "deal");
-    k.say(steep ? T.pTensFirst : T.pCheck, { mood: "happy" });
+    k.say(steep ? T.pTensFirst : T.pCheck, { mood: "happy", then: () => k.say(steep ? T.pDoTens : T.pDoRound) });
   };
 
   const dealTens = () => {
     const per = Math.floor(pile.tens / g);
     const left = pile.tens % g;
     if (per === 0) {
-      k.say(T.tensFew(pile.tens, g), { mood: "thinking" });
+      k.say(T.tensFew(pile.tens, g), { mood: "thinking", then: () => k.say(T.pDoOpen) });
       setPhase("open");
       return;
     }
@@ -72,12 +79,12 @@ export function SharingRound({ g, q, r, steep, children }: { g: number; q: numbe
     setPlates((ps) => ps.map((p) => ({ ...p, tens: p.tens + per })));
     setPile({ tens: left, ones: pile.ones });
     if (left > 0) {
-      k.say(T.tensDealt(per), { then: () => k.say(T.tensLeft(left), { mood: "thinking" }) });
+      k.say(T.tensDealt(per), { then: () => k.say(T.tensLeft(left), { mood: "thinking", then: () => k.say(T.pDoOpen) }) });
       setPhase("open");
     } else if (pile.ones < g) {
       k.say(T.tensDealt(per), { then: () => finish() });
     } else {
-      k.say(T.tensDealt(per), { mood: "happy" });
+      k.say(T.tensDealt(per), { mood: "happy", then: () => k.say(T.pDoRound) });
       setPhase("deal");
     }
   };
@@ -88,7 +95,7 @@ export function SharingRound({ g, q, r, steep, children }: { g: number; q: numbe
     setPile({ tens: 0, ones });
     if (ones < g) k.say(T.opened(ones), { then: () => finish() });
     else {
-      k.say(T.opened(ones), { mood: "happy" });
+      k.say(T.opened(ones), { mood: "happy", then: () => k.say(T.pDoRound) });
       setPhase("deal");
     }
   };
@@ -155,20 +162,26 @@ export function SharingRound({ g, q, r, steep, children }: { g: number; q: numbe
             </>
           )}
           {phase === "tens" && (
-            <BigButton tone="sun" onClick={dealTens}>
-              <Txt line={T.tensBtn} />
-            </BigButton>
+            <span data-guide="tap" className="sh-tap">
+              <BigButton tone="sun" onClick={dealTens}>
+                <Txt line={T.tensBtn} />
+              </BigButton>
+            </span>
           )}
           {phase === "open" && (
-            <BigButton tone="sun" onClick={openPacks}>
-              <Txt line={T.openBtn} />
-            </BigButton>
+            <span data-guide="tap" className="sh-tap">
+              <BigButton tone="sun" onClick={openPacks}>
+                <Txt line={T.openBtn} />
+              </BigButton>
+            </span>
           )}
           {phase === "deal" && (
             <>
-              <BigButton tone="sun" onClick={round}>
-                <Txt line={T.roundBtn} />
-              </BigButton>
+              <span data-guide="tap" className="sh-tap">
+                <BigButton tone="sun" onClick={round}>
+                  <Txt line={T.roundBtn} />
+                </BigButton>
+              </span>
               <p>
                 <Txt line={T.roundHint} />
               </p>
@@ -188,7 +201,11 @@ export function SharingRound({ g, q, r, steep, children }: { g: number; q: numbe
           )}
         </div>
       </Scene>
-      <Actions>{children}</Actions>
+      <Actions>
+        <Hint line={HINT[phase]} silent />
+        {back}
+        {phase === "done" && children}
+      </Actions>
       <Look />
     </>
   );

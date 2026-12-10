@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import {
+  Actions,
   BLOCK_COLORS,
   BigButton,
   BlockSvg,
@@ -16,9 +18,10 @@ import {
   sfx,
   shuffle,
   useCounting,
+  useHelp,
   useKitty,
 } from "../../kit/index.ts";
-import type { Counting, Who } from "../../kit/index.ts";
+import type { Bi, Counting, Who } from "../../kit/index.ts";
 import { CrateSvg, MagnifierSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
@@ -58,7 +61,11 @@ function Tower({ n, s, d, filled, building, size, count }: { n: number; s: numbe
   );
 }
 
-export function PatternRound({ s, d, steep, round }: { s: number; d: number; steep: boolean; round: number }) {
+/**
+ * `back` (the way back) and `bar` (the practice bar) share the actions row with the guess buttons, so the
+ * show-me hand never mistakes the back button for the only thing to press.
+ */
+export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: number; steep: boolean; round: number; back: ReactNode; bar: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
   const who = WHO[round % WHO.length] ?? "dede";
@@ -155,8 +162,18 @@ export function PatternRound({ s, d, steep, round }: { s: number; d: number; ste
   const figs = phase === "b3" || phase === "predict" || steep ? 3 : 4;
   const building = phase === "b3" ? 3 : phase === "b4" ? 4 : 0;
   const showChain = steep && guess !== null;
+  const todo: Readonly<Record<Phase, readonly [Bi, Bi]>> = {
+    b3: [T.pDo3, T.helpRound3],
+    predict: [T.hintPick, T.helpGuess],
+    b4: [T.pDo4, T.helpRound4],
+    ten: [T.hintPick, T.helpTen],
+    done: [T.hintRoundDone, T.helpRoundDone],
+  };
+  const [hint, help] = todo[phase];
+  useHelp(help);
 
   return (
+    <>
     <Scene>
       <PickPlace onPlace={place}>
         <div className="pa-stage">
@@ -212,16 +229,7 @@ export function PatternRound({ s, d, steep, round }: { s: number; d: number; ste
           ))}
         </div>
       )}
-      {building > 0 && <Hint line={T.pDo} />}
-      {(phase === "predict" || phase === "ten") && (
-        <div className="pa-choices">
-          {choices.map((c) => (
-            <BigButton key={c.id} tone="plain" onClick={() => pick(c.id)}>
-              {c.n}
-            </BigButton>
-          ))}
-        </div>
-      )}
+      <Hint line={hint} />
       {phase === "done" && (
         <div className="pa-equations">
           {steep ? (
@@ -239,6 +247,22 @@ export function PatternRound({ s, d, steep, round }: { s: number; d: number; ste
         {LOOK}
       </style>
     </Scene>
+    <Actions>
+      <div className="pa-choices">
+        {(phase === "predict" || phase === "ten") &&
+          choices.map((c) => (
+            <BigButton key={c.id} tone="plain" onClick={() => pick(c.id)}>
+              {c.n}
+            </BigButton>
+          ))}
+        {back}
+        {/* Done: the hand points at the practice bar (new numbers or steeper), never at the way back. */}
+        <span data-guide={phase === "done" ? "tap" : undefined} className="pa-tap pa-choices">
+          {bar}
+        </span>
+      </div>
+    </Actions>
+    </>
   );
 }
 
@@ -265,6 +289,7 @@ export const LOOK = `
 .pa-jump-start { background: #fff1c9; }
 .pa-equations { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
 .pa-tool { display: flex; align-items: center; gap: 8px; font-size: 22px; }
+.pa-tap { display: inline-flex; }
 .pa-choices { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
 .pa-tower { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 2px; }
 .pa-tower-row { display: flex; gap: 2px; }

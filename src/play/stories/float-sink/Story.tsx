@@ -12,6 +12,7 @@ import {
   WhyChooser,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
@@ -20,22 +21,23 @@ import type { Band, Bi, Practice, StepDef } from "../../kit/index.ts";
 import { LumpSvg, ShipSvg, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
 import { EXAMPLES, FsExample } from "./Example.tsx";
-import { LOOK, Lab, MAIN, THINGS } from "./parts.tsx";
-import type { Guess } from "./parts.tsx";
+import { Lab, labHint } from "./Lab.tsx";
+import type { Guess, LabPhase } from "./Lab.tsx";
+import { LOOK, MAIN, THINGS } from "./parts.tsx";
 import { FsRound, PRACTICE } from "./Round.tsx";
 import { T } from "./text.ts";
 
 type Step = "intro" | "test" | "decide" | "clay" | "why" | "idea" | "examples" | "practice";
 
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "test" }, // KI-tty's rule and the task come from onEnter
-  { id: "decide" },
-  { id: "clay", line: T.clayIntro },
-  { id: "why" }, // WhyChooser asks on mount
-  { id: "idea" },
-  { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpStart },
+  { id: "test" }, // KI-tty's rule and the task come from onEnter; the Lab gives the help
+  { id: "decide", help: T.helpDecide },
+  { id: "clay", line: T.clayIntro }, // help: useHelp in the story, only before the press
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "idea", help: T.helpIdea },
+  { id: "examples", help: T.helpIdea }, // the example says its own opening line
+  { id: "practice", help: T.helpIdea }, // the round says its own opening line
 ];
 
 type Guesses = Readonly<Partial<Record<ThingId, Guess>>>;
@@ -53,6 +55,7 @@ export function FloatSinkStory() {
   const [pressed, setPressed] = useState(false);
   const [flood, setFlood] = useState(false);
   const [exSeq, setExSeq] = useState(0);
+  const [labPhase, setLabPhase] = useState<LabPhase>("guess");
   const pendEx = useRef(0);
   const pendBand = useRef<Band | null>(null);
 
@@ -64,6 +67,7 @@ export function FloatSinkStory() {
       setFixed(false);
       setPressed(false);
       setFlood(false);
+      setLabPhase("guess");
       if (id === "test") k.say(T.claim, { mood: "proud", then: () => k.say(T.doGuess, { mood: "curious" }) });
       if (id === "decide") k.say(T.decideQ, { mood: "proud" });
       if (id === "idea") {
@@ -76,6 +80,9 @@ export function FloatSinkStory() {
       }
     },
   });
+  // Before the press only: once the boat is in, the Lab is done and KI-tty's closing line moves on in its
+  // `then`, which a help line (k.say) on the button would drop.
+  useHelp(s.step === "clay" && !pressed ? T.helpPress : null);
 
   const goEx = (seq: number) => {
     pendEx.current = seq;
@@ -88,10 +95,14 @@ export function FloatSinkStory() {
       s.go("practice");
     },
   };
+  // One of several ways on, so the show-me hand must not ring it as "the only big button":
+  // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (seq: number) => (
-    <BigButton tone="plain" onClick={() => goEx(seq)}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
+    <span className="pl-practice">
+      <BigButton tone="plain" onClick={() => goEx(seq)}>
+        <Txt line={T.moreBtn} />
+      </BigButton>
+    </span>
   );
 
   const decide = (fits: boolean) => {
@@ -189,6 +200,7 @@ export function FloatSinkStory() {
   }
 
   const step = s.step;
+  const hint = labHint(labPhase, "each");
   const clayGuess: Guesses = guessed.current.clay ? { clay: guessed.current.clay } : {};
   const lumpCard = (key: "ball" | "boat", id: ThingId, word: Bi) => (
     <div className="fs-card" role="img" aria-label={k.t(T.lumps(word))}>
@@ -225,6 +237,8 @@ export function FloatSinkStory() {
             key={s.visit}
             things={MAIN}
             mode="each"
+            teach
+            onPhase={setLabPhase}
             after={(t) => (t.id === "log" ? T.logHuh : t.id === "stone" ? T.stoneHuh : undefined)}
             onDone={(g) => {
               guessed.current = g;
@@ -243,6 +257,7 @@ export function FloatSinkStory() {
               mode="each"
               guesses={clayGuess}
               tested={["clay"]}
+              onPhase={setLabPhase}
               after={(t) => (t.id === "boat" ? T.clayFloats : undefined)}
               onDone={() => {
                 sfx.group();
@@ -290,7 +305,7 @@ export function FloatSinkStory() {
             {k.t(KIT.start)} ▶
           </BigButton>
         )}
-        {step === "test" && <Hint line={T.doGuess} silent />}
+        {(step === "test" || (step === "clay" && pressed)) && hint && <Hint line={hint} silent />}
         {step === "decide" && !fixed && (
           <>
             <BigButton tone="same" onClick={() => decide(true)}>
@@ -299,6 +314,7 @@ export function FloatSinkStory() {
             <BigButton tone="diff" onClick={() => decide(false)}>
               <Txt line={T.fitsNot} />
             </BigButton>
+            <Hint line={T.hintDecide} silent />
           </>
         )}
         {step === "clay" && !pressed && (
@@ -306,7 +322,7 @@ export function FloatSinkStory() {
             <Txt line={T.pressBtn} />
           </BigButton>
         )}
-        {step === "clay" && pressed && <Hint line={T.doGuessShort} silent />}
+        {step === "clay" && !pressed && <Hint line={T.hintPress} silent />}
         {step === "why" && (
           <WhyChooser
             key={s.visit}
@@ -318,10 +334,12 @@ export function FloatSinkStory() {
             onPick={why}
           />
         )}
+        {step === "why" && <Hint line={T.hintWhy} silent />}
         {step === "idea" && (
           <>
             {moreBtn(0)}
             <PracticeBar practice={toPractice} />
+            <Hint line={T.hintIdea} silent />
           </>
         )}
       </Actions>

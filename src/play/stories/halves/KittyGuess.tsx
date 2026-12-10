@@ -1,8 +1,8 @@
 // Steep practice: the roles turn. She thinks of a number, KI-tty guesses in the middle every time.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
-import { LOOK, NumberLine, Strip, last, size } from "./parts.tsx";
+import { Actions, BigButton, Hint, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { LOOK, NumberLine, Strip, Tap, last, size } from "./parts.tsx";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -16,6 +16,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
   const [phase, setPhase] = useState<Phase>("ready");
   const span = last(steps);
   const g = Math.floor((span.lo + span.hi) / 2);
+  useHelp(phase === "ready" ? T.gHelpReady : phase === "guess" ? T.gHelpAnswer : phase === "empty" ? T.gRestartHint : T.helpPracticeDone);
 
   useEffect(() => {
     k.setHat(null);
@@ -50,7 +51,9 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
     sfx.pop();
     setSteps([...steps, next]);
     const g2 = Math.floor((next.lo + next.hi) / 2);
-    k.say(next.lo === next.hi ? T.gOnly(g2) : T.gIsIt(g2, size(next)), { mood: "thinking" });
+    k.say(next.lo === next.hi ? T.gOnly(g2) : T.gIsIt(g2, size(next)), {
+      mood: "thinking",
+    });
   };
 
   const restart = () => {
@@ -78,9 +81,14 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
       <Actions>
         {back}
         {phase === "ready" && (
-          <BigButton onClick={ready}>
-            <Txt line={T.gReadyBtn} />
-          </BigButton>
+          <>
+            <Tap>
+              <BigButton onClick={ready}>
+                <Txt line={T.gReadyBtn} />
+              </BigButton>
+            </Tap>
+            <Hint line={T.gReadyHint} />
+          </>
         )}
         {phase === "guess" && (
           <>
@@ -93,13 +101,20 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
             <BigButton tone="plain" onClick={() => answer("up")}>
               <Txt line={T.gBigger} /> ›
             </BigButton>
+            <Hint line={T.gAnswerHint} />
           </>
         )}
         {phase === "empty" && (
-          <BigButton onClick={restart}>
-            <Txt line={T.gRestart} />
-          </BigButton>
+          <>
+            <Tap>
+              <BigButton onClick={restart}>
+                <Txt line={T.gRestart} />
+              </BigButton>
+            </Tap>
+            <Hint line={T.gRestartHint} />
+          </>
         )}
+        {phase === "found" && <Hint line={T.practiceDoneHint} />}
         {phase !== "guess" && bar}
       </Actions>
       <style href="ki-tty-halves" precedence="default">

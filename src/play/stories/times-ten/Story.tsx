@@ -13,6 +13,7 @@ import {
   WhyChooser,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
@@ -30,12 +31,12 @@ type Step = "intro" | "street" | "again" | "decide" | "why" | "idea" | "examples
 // Title, the two moves on the street (23 to 230, 230 to 2300), KI-tty's pocket money claim, the why,
 // the idea (and back with divided by ten), the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "street", line: T.scene },
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "street", line: T.scene }, // the street explains each move itself (useHelp)
   { id: "again", line: T.again },
-  { id: "decide" }, // the claim and the question come from onEnter
-  { id: "why" }, // WhyChooser asks on mount
-  { id: "idea", line: T.ideaIntro },
+  { id: "decide", help: T.helpDecide }, // the claim and the question come from onEnter
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "idea", line: T.ideaIntro, help: T.helpIdea },
   { id: "examples" }, // the example says its own opening line
   { id: "practice" }, // the round says its own opening line
 ];
@@ -64,7 +65,6 @@ export function TimesTenStory() {
   const k = useKitty();
   const count = useCounting();
   const practice = usePractice(PRACTICE);
-  const [streetDone, setStreetDone] = useState(false);
   const [fixed, setFixed] = useState(false);
   const [rappen, setRappen] = useState(250);
   const [ideaVal, setIdeaVal] = useState(2300);
@@ -75,6 +75,7 @@ export function TimesTenStory() {
   const seen = useRef(0);
   const pBack = useRef<PBack>(PBACK0);
   const pendP = useRef<{ back?: PBack; band?: Band } | null>(null);
+  useHelp(ideaSaid ? T.helpIdeaFree : null); // ideaSaid is only true in the idea step
 
   const sayDecide = () => {
     k.react("search");
@@ -85,7 +86,6 @@ export function TimesTenStory() {
     onEnter: (id) => {
       // Every step starts fresh, as if every step before it were done.
       count.clear();
-      setStreetDone(false);
       setFixed(false);
       setRappen(250);
       setIdeaVal(2300);
@@ -122,13 +122,11 @@ export function TimesTenStory() {
   };
 
   const streetFinished = () => {
-    setStreetDone(true);
     if (s.step === "street") {
       k.say(T.moved1, {
         mood: "happy",
         then: () => {
           sfx.page();
-          setStreetDone(false);
           s.to("again");
           k.say(T.again, { mood: "curious" });
         },
@@ -217,10 +215,14 @@ export function TimesTenStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
+  // One of several ways on, so the show-me hand must not ring it as "the only big button":
+  // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
+    <span className="pl-practice">
+      <BigButton tone="plain" onClick={onClick}>
+        <Txt line={T.moreBtn} />
+      </BigButton>
+    </span>
   );
 
   if (s.step === "examples") {
@@ -258,6 +260,16 @@ export function TimesTenStory() {
   }
 
   const step = s.step;
+  if (step === "street" || step === "again") {
+    return (
+      <Street
+        key={`${step}-${s.visit}`}
+        start={step === "street" ? START_23 : START_230}
+        demo={step === "street"}
+        onDone={streetFinished}
+      />
+    );
+  }
   const money = step === "decide" || step === "why";
 
   return (
@@ -270,10 +282,6 @@ export function TimesTenStory() {
             <PieceArt h={2} />
             <PieceArt h={3} />
           </TitleCard>
-        )}
-
-        {(step === "street" || step === "again") && (
-          <Street key={`${step}-${s.visit}`} start={step === "street" ? START_23 : START_230} onDone={streetFinished} />
         )}
 
         {money && (
@@ -313,10 +321,12 @@ export function TimesTenStory() {
             <div style={{ height: 24 }} />
             <DigitStreet value={ideaVal} prefix="idea" label={T.title} />
             <div className="tt-btns">
-              <BigButton tone="sun" onClick={() => moveIdea(true)} disabled={ideaVal <= 23}>
-                ▶ <Txt line={T.divBtn} />
-              </BigButton>
-              <BigButton tone="sun" onClick={() => moveIdea(false)} disabled={ideaVal >= 2300}>
+              <span data-guide={ideaSaid ? undefined : "tap"} style={{ display: "inline-flex" }}>
+                <BigButton tone="sun" onClick={() => moveIdea(true)} disabled={ideaVal <= 23}>
+                  ▶ <Txt line={T.divBtn} />
+                </BigButton>
+              </span>
+              <BigButton tone={ideaSaid ? "sun" : "plain"} onClick={() => moveIdea(false)} disabled={!ideaSaid || ideaVal >= 2300}>
                 ◀ <Txt line={T.timesBtn} />
               </BigButton>
             </div>
@@ -325,7 +335,6 @@ export function TimesTenStory() {
       </Scene>
       <Actions>
         {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {(step === "street" || step === "again") && !streetDone && <Hint line={T.doMove} />}
         {step === "decide" && !fixed && (
           <>
             <BigButton tone="same" onClick={() => decide(true)}>
@@ -334,6 +343,7 @@ export function TimesTenStory() {
             <BigButton tone="diff" onClick={() => decide(false)}>
               <Txt line={T.disagree} />
             </BigButton>
+            <Hint line={T.hintDecide} />
           </>
         )}
         {step === "why" && (
@@ -347,6 +357,7 @@ export function TimesTenStory() {
             onPick={why}
           />
         )}
+        {step === "idea" && <Hint line={ideaSaid ? T.hintIdeaFree : T.hintIdea} />}
         {step === "idea" && ideaSaid && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}

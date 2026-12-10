@@ -12,17 +12,18 @@ import { Worker } from "./Worker.tsx";
 type Step = "intro" | "street" | "add" | "sub1" | "decide" | "why" | "right" | "idea" | "extras" | "practice";
 
 // Worker steps have no line: the Worker says its own opening when it mounts.
+// Worker parts set their own help per action; the step help is what is left when the sum is done.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "street", line: T.scene },
-  { id: "add" },
-  { id: "sub1" },
-  { id: "decide", mood: "proud" },
-  { id: "why" },
-  { id: "right", mood: "happy" },
-  { id: "idea", line: join(T.idea, T.useful), mood: "proud" },
-  { id: "extras", line: T.menu },
-  { id: "practice" },
+  { id: "intro", line: T.intro, mood: "curious", help: T.help.intro },
+  { id: "street", line: T.scene, help: T.help.street },
+  { id: "add", help: T.help.next },
+  { id: "sub1", help: T.help.next },
+  { id: "decide", mood: "proud", help: T.help.decide },
+  { id: "why", help: T.help.why },
+  { id: "right", mood: "happy", help: T.help.next },
+  { id: "idea", line: join(T.idea, T.useful, T.clickNext), mood: "proud", help: T.help.idea },
+  { id: "extras", line: T.menu, help: T.help.menu },
+  { id: "practice", help: T.help.practice },
 ];
 
 const STREET = digits(1234);
@@ -62,6 +63,7 @@ export function NeighboursStory() {
   const [visited, setVisited] = useState<readonly number[]>([]);
   const [finished, setFinished] = useState(false);
   const [extra, setExtra] = useState<number | null>(null);
+  const [opened, setOpened] = useState<readonly number[]>([]);
 
   const claim = () => {
     k.react("search");
@@ -117,8 +119,9 @@ export function NeighboursStory() {
     sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble", { item: <PlaceSvg place={0} s={2.4} /> });
-    if (id === "b") k.say(T.gentleB, { then: () => count.run("h1", 3, { speak: true, then: () => k.setMood("curious") }) });
-    else k.say(T.gentleC, { then: () => count.run("h0", 4, { speak: true, then: () => k.setMood("curious") }) });
+    const again = () => k.say(T.pickAgain, { mood: "curious" });
+    if (id === "b") k.say(T.gentleB, { then: () => count.run("h1", 3, { speak: true, then: again }) });
+    else k.say(T.gentleC, { then: () => count.run("h0", 4, { speak: true, then: again }) });
   };
 
   const openExtra = (i: number) => {
@@ -126,7 +129,9 @@ export function NeighboursStory() {
     count.clear();
     setFinished(false);
     setExtra(i);
+    setOpened((o) => (o.includes(i) ? o : [...o, i]));
   };
+  const nextCard = EXTRAS.findIndex((_, i) => !opened.includes(i));
 
   const toChooser = () => {
     sfx.page();
@@ -148,24 +153,26 @@ export function NeighboursStory() {
   );
 
   const key = `${s.step}-${s.visit}`;
-  const worked = (a: number, b: number, op: Op, after: Bi, intro?: Bi) => (
+  // `demo`: the first sum of each kind, where KI-tty shows the new move once herself.
+  const worked = (a: number, b: number, op: Op, after: Bi, intro?: Bi, demo = false) => (
     <Worker
       key={key}
       a={a}
       b={b}
       op={op}
       intro={intro}
+      demo={demo}
       onDone={() => {
         setFinished(true);
-        k.say(after, { mood: "happy" });
+        k.say(join(after, T.clickNext), { mood: "happy" });
       }}
     >
       {finished && next(s.next)}
     </Worker>
   );
 
-  if (s.step === "add") return worked(123, 89, "+", T.addDone);
-  if (s.step === "sub1") return worked(1234, 534, "−", T.sub1Done);
+  if (s.step === "add") return worked(123, 89, "+", T.addDone, undefined, true);
+  if (s.step === "sub1") return worked(1234, 534, "−", T.sub1Done, undefined, true);
   if (s.step === "right") return worked(1234, 567, "−", T.rightDone, T.right);
 
   if (s.step === "extras" && extra !== null) {
@@ -173,11 +180,24 @@ export function NeighboursStory() {
     if (ex) {
       const last = extra === EXTRAS.length - 1;
       return (
-        <Worker key={`x${extra}-${s.visit}`} a={ex.a} b={ex.b} op={ex.op} intro={introOf(ex)} onDone={() => k.say(T.extraDone, { mood: "happy" })}>
+        <Worker
+          key={`x${extra}-${s.visit}`}
+          a={ex.a}
+          b={ex.b}
+          op={ex.op}
+          intro={introOf(ex)}
+          doneHelp={last ? T.help.extraLast : T.help.extraDone}
+          onDone={() => {
+            setFinished(true);
+            k.say(last ? T.extraDoneLast : T.extraDone, { mood: "happy" });
+          }}
+        >
           {backBtn}
-          <BigButton tone="go" onClick={last ? () => s.go("practice") : () => openExtra(extra + 1)}>
-            <Txt line={last ? T.toPractice : T.nextExample} /> ▶
-          </BigButton>
+          <span className="nb-tap" data-guide={finished ? "tap" : undefined}>
+            <BigButton tone="go" onClick={last ? () => s.go("practice") : () => openExtra(extra + 1)}>
+              <Txt line={last ? T.toPractice : T.nextExample} /> ▶
+            </BigButton>
+          </span>
         </Worker>
       );
     }
@@ -186,8 +206,12 @@ export function NeighboursStory() {
   if (s.step === "practice" && pr.p.nums)
     return (
       <NbRound key={`${pr.op}${pr.p.round}-${s.visit}`} a={pr.p.nums.a} b={pr.p.nums.b} op={pr.op}>
-        {backBtn}
-        <PracticeControls pr={pr} />
+        {(done) => (
+          <>
+            {backBtn}
+            <PracticeControls pr={pr} done={done} />
+          </>
+        )}
       </NbRound>
     );
 
@@ -216,6 +240,7 @@ export function NeighboursStory() {
                       }
                 }
                 shown={(p) => count.shown(`h${p}`)}
+                tap={s.step === "street" ? [0, 1, 2, 3].find((p) => !visited.includes(p)) ?? null : null}
                 top={
                   s.step === "street"
                     ? undefined
@@ -225,7 +250,14 @@ export function NeighboursStory() {
                       }
                 }
               />
-              {s.step !== "street" && <Written sum={WRONG} res={KITTY_RES} />}
+              {s.step !== "street" && (
+                <div className="nb-right">
+                  <Written sum={WRONG} res={KITTY_RES} />
+                  <div className="nb-hintbox">
+                    <Hint line={s.step === "decide" ? T.decideHint : T.whyHint} />
+                  </div>
+                </div>
+              )}
             </div>
           </PickPlace>
         )}
@@ -265,7 +297,14 @@ export function NeighboursStory() {
                 <div className="nb-cards">
                   {EXTRAS.map((e, i) =>
                     e.op === g ? (
-                      <button key={i} type="button" className="nb-card" onClick={() => openExtra(i)}>
+                      <button
+                        key={i}
+                        type="button"
+                        className="nb-card"
+                        data-seen={opened.includes(i)}
+                        data-guide={i === nextCard ? "tap" : undefined}
+                        onClick={() => openExtra(i)}
+                      >
                         {e.a} {e.op} {e.b}
                       </button>
                     ) : null,
@@ -273,6 +312,7 @@ export function NeighboursStory() {
                 </div>
               </div>
             ))}
+            <Hint line={T.menuHint} />
           </div>
         )}
 
@@ -289,7 +329,7 @@ export function NeighboursStory() {
             {k.t(KIT.start)} ▶
           </BigButton>
         )}
-        {s.step === "street" && (visited.length < 4 ? <Hint line={T.visitHint} /> : next(s.next))}
+        {s.step === "street" && (visited.length < 4 ? <Hint line={visited.length === 0 ? T.visitHint : T.visitHintMore} /> : next(s.next))}
         {s.step === "decide" && (
           <div className="nb-row">
             <BigButton tone="plain" onClick={() => decide(true)}>

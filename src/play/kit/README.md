@@ -64,6 +64,20 @@ the sound switch and are silent in calm mode by themselves.
 **Voice.** Every `k.say` line is spoken. `Hint` reads its line once, after KI-tty's current line, and again on
 a click (`silent` turns that off). Lines in your own markup are not spoken: put KI-tty's words in `k.say`.
 
+**She must always know what to do.** Three things, all needed in every step where she acts:
+1. KI-tty says what to do, in doing words, before the hands-on part: what to take, where to put it, how
+   (drag it, or click it and then click the place). The step's `line` or a `k.say` carries it.
+2. A `Hint` under the scene repeats it in one short sentence ("Zieh die Äpfel in den Korb.").
+3. A help line: `help: T.helpBuild` on the step (`StepDef.help`), or `useHelp(T.helpX)` inside a part when
+   one step has several things to do in a row. KI-tty's "Was soll ich tun?" button says it (two or three short
+   sentences, more patient than the hint, naming the things on screen) and shows the hand.
+The show-me hand comes by itself after 9 quiet seconds: ring 1 on what to take, ring 2 on where it goes. It
+finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button. When that
+would show the wrong move (several spots, only one is right; a custom button; an order), mark the right ones:
+`<Piece guide>`, `<Spot guide>`, or `data-guide="from" | "to" | "tap"` on your own element (`tap` = click
+here, wins over the rest). Keep `accepts` false on spots that cannot take anything now, so no ring shows there.
+Never leave her with a screen where nothing is marked, nothing is said and something must be found by trying.
+
 **Steps.** Every story keeps its steps with `useSteps`. The stage then shows the step bar in the top bar next
 to the home button: a back arrow, one dot per step, a next arrow (48 px or more, labelled "Zurück", "Weiter").
 Back is off only on the first step, next only on the last; every dot jumps, also ahead. The browser's back

@@ -12,6 +12,7 @@ import {
   Txt,
   WhyChooser,
   sfx,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
@@ -25,10 +26,12 @@ import {
   NavBtn,
   SeedlingSvg,
   Side,
+  TapMark,
   askFor,
   askTotalFor,
   colSpanOf,
   fitPitch,
+  goalOf,
   goodCut,
   makePatches,
   num,
@@ -62,13 +65,13 @@ const FULL_VALUES = makePatches(R, C, CUT, CUT, false).map(pValue);
 
 const STEPS: readonly StepDef<Step>[] = [
   { id: "intro", line: T.intro, mood: "curious" },
-  { id: "count", line: T.scene },
-  { id: "cut1", line: T.stringIdea },
-  { id: "cut2", line: T.stripHard },
-  { id: "total", line: T.askTotal(FULL_VALUES) },
-  { id: "decide", mood: "proud" }, // onEnter says the claim and the question
-  { id: "why" }, // WhyChooser asks "Warum?"
-  { id: "idea", mood: "proud" }, // onEnter says the idea and the use
+  { id: "count", line: T.scene, help: T.helpCount },
+  { id: "cut1", line: T.stringIdea, help: T.helpCut1 },
+  { id: "cut2", line: T.stripHard, help: T.helpCut2 },
+  { id: "total", line: T.askTotal(FULL_VALUES), help: T.helpTotal },
+  { id: "decide", mood: "proud", help: T.helpDecide }, // onEnter says the claim and the question
+  { id: "why", help: T.helpWhy }, // WhyChooser asks "Warum?"
+  { id: "idea", mood: "proud", help: T.helpNext }, // onEnter says the idea and the use
   { id: "example" }, // the example says its own opening line
   { id: "practice" }, // the round says its own opening line
 ];
@@ -94,6 +97,10 @@ export function GardenStory() {
   const [total, setTotal] = useState<number | null>(null);
   const [whole, setWhole] = useState<number | null>(null);
   const [glowKey, setGlowKey] = useState<string | null>(null);
+  // KI-tty's own cut, shown once before hers: where the dashed string is, and whether she has seen it.
+  const [demoGap, setDemoGap] = useState<number | null>(null);
+  const [demoRun, setDemoRun] = useState(false);
+  const [seen, setSeen] = useState(false);
   const [exIdx, setExIdx] = useState(0);
   const [exRound, setExRound] = useState(0);
   const [exFrom, setExFrom] = useState<"idea" | "practice">("idea");
@@ -117,6 +124,9 @@ export function GardenStory() {
       setAsk(null);
       setTotal(null);
       setWhole(null);
+      setDemoGap(null);
+      setDemoRun(false);
+      setSeen(false);
       if (id === "intro" || id === "count" || id === "cut1") {
         setBed(null, null, []);
         setPhase(id);
@@ -155,6 +165,14 @@ export function GardenStory() {
     },
   });
   shown.current = s.step;
+
+  const asking = ask !== null && ask.key !== "total";
+  useHelp(
+    s.step === "example" || s.step === "practice" ? null : asking ? T.helpPick : phase === "cut1" && !seen ? (demoRun ? T.helpWatching : T.helpShow) : null,
+  );
+  const stray = () => {
+    if (ask) k.say(T.strayPick, { mood: "curious" });
+  };
 
   const known = new Set(knownList);
   const patches = makePatches(R, C, rowCut, colCut, false);
@@ -202,7 +220,31 @@ export function GardenStory() {
     count.run(key, upTo(n), 650, { delay: 1400 });
   };
 
+  // "Schau zu": KI-tty counts 10 rows down with the dashed string, then hands over (from a click).
+  const showCut = () => {
+    if (phase !== "cut1" || demoRun) return;
+    count.clear();
+    setDemoRun(true);
+    setDemoGap(null);
+    k.say(T.showWatch, {
+      mood: "curious",
+      then: () => {
+        if (k.calm) setDemoGap(CUT);
+        else upTo(CUT).forEach((i) => k.later(i * 600, () => setDemoGap(i)));
+        count.run("rails", upTo(CUT), 600, {
+          then: () => {
+            setDemoGap(CUT);
+            setDemoRun(false);
+            setSeen(true);
+            k.say(T.showNow, { mood: "happy" });
+          },
+        });
+      },
+    });
+  };
+
   const cut = (axis: Axis, gap: number) => {
+    setDemoRun(false);
     if (phase === "cut1" && axis === "row") {
       if (!goodCut(R, gap)) return refuse(T.cutHint(gap, R - gap, C), "rails", 10);
       sfx.snip();
@@ -430,6 +472,9 @@ export function GardenStory() {
               railCols={count.shown("railc")}
               onCut={cut}
               onBedClick={phase === "count" ? tap : undefined}
+              onStray={stray}
+              goal={phase === "cut1" ? CUT : phase === "cut2" ? goalOf(C) : null}
+              demo={phase === "cut1" ? demoGap : null}
             />
             <Side>
               <Legend
@@ -468,10 +513,26 @@ export function GardenStory() {
             </BigButton>
           </>
         )}
-        {phase === "cut1" && <Hint line={T.doCutRow} />}
+        {phase === "cut1" && (
+          <>
+            <Hint line={demoRun ? T.hintWatching : seen ? T.doCutTen : T.hintWatch} />
+            <TapMark on={!seen && !demoRun}>
+              <BigButton tone="sun" quiet onClick={showCut} disabled={demoRun}>
+                <Txt line={T.showBtn} />
+              </BigButton>
+            </TapMark>
+          </>
+        )}
         {phase === "cut2" && <Hint line={T.doCutCol} />}
+        {ask && <Hint line={asking ? T.doPick : T.doTotal} />}
         {ask && <Choices ask={ask} values={values} onPick={pick} />}
-        {phase === "claim" && <SameOrDifferent onPick={decide} />}
+        {phase === "claim" && (
+          <>
+            <Hint line={T.doDecide} />
+            <SameOrDifferent onPick={decide} />
+          </>
+        )}
+        {phase === "why" && <Hint line={T.doWhy} />}
         {phase === "why" && (
           <WhyChooser
             key={s.visit}
@@ -485,6 +546,7 @@ export function GardenStory() {
         )}
         {phase === "idea" && (
           <>
+            <Hint line={T.doNext} />
             <BigButton tone="sun" quiet onClick={() => s.go("example")}>
               <Txt line={T.moreBtn} />
             </BigButton>

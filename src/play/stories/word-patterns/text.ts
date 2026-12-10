@@ -84,9 +84,14 @@ export const T = {
     tr: "Miyav! Babaannem bana resimli kartlar hediye etti. Diyor ki: Kelimelerin de sayılar gibi kalıpları var. Türkçede çok şey için kelimeye bir ek takarız: -ler ya da -lar. Almancada da iki kelimeyi birleştirip yeni bir kelime yaparız. Bakalım mı?",
   }, // NEW
   sort: {
-    de: "Eine Katze heisst kedi, viele Katzen heissen kediler. Ein Buch heisst kitap, viele Bücher heissen kitaplar. Leg jede Karte auf den Stapel, der passt. Probier einfach!",
-    tr: "Bir kedi, çok kedi: kediler. Bir kitap, çok kitap: kitaplar. Her kartı uyan yığına koy. Dene bakalım!",
+    de: "Eine Katze heisst kedi, viele Katzen heissen kediler. Ein Buch heisst kitap, viele Bücher heissen kitaplar. Oben liegen Karten. Zieh eine Karte auf den Stapel -ler oder -lar. Oder klick zuerst die Karte und dann den Stapel. Probier einfach!",
+    tr: "Bir kedi, çok kedi: kediler. Bir kitap, çok kitap: kitaplar. Yukarıda kartlar var. Bir kartı -ler ya da -lar yığınına sürükle. Ya da önce karta, sonra yığına tıkla. Dene bakalım!",
   }, // NEW
+  helpSort: {
+    de: "Oben liegen Karten mit Bildern. Sag ein Wort laut, einmal mit -ler und einmal mit -lar. Was besser klingt, dorthin ziehst du die Karte.",
+    tr: "Yukarıda resimli kartlar var. Bir kelimeyi bir -ler ile, bir de -lar ile yüksek sesle söyle. Hangisi daha iyi geliyorsa kartı oraya sürükle.",
+  }, // NEW
+  helpIntro: { de: "Drück auf den grossen Knopf unten, dann fangen wir an.", tr: "Aşağıdaki büyük düğmeye bas, başlayalım." }, // NEW
   doSort: {
     de: "Zieh eine Karte auf -ler oder -lar. Oder klick zuerst die Karte, dann den Stapel.",
     tr: "Bir kartı -ler ya da -lar yığınına sürükle. Ya da önce karta, sonra yığına tıkla.",
@@ -101,8 +106,13 @@ export const T = {
     tr: "Şimdi göz ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.",
   }, // NEW
   question: {
-    de: "Hab ich recht? Muss man alles auswendig lernen, oder gibt es ein Muster?",
-    tr: "Haklı mıyım? Hepsini ezberlemek mi lazım, yoksa bir kalıp mı var?",
+    de: "Hab ich recht? Muss man alles auswendig lernen, oder gibt es ein Muster? Du entscheidest: Drück unten auf einen Knopf.",
+    tr: "Haklı mıyım? Hepsini ezberlemek mi lazım, yoksa bir kalıp mı var? Sen karar ver: Aşağıdaki düğmelerden birine bas.",
+  }, // NEW
+  doChoose: { de: "Drück auf den Knopf, der für dich stimmt.", tr: "Sana göre doğru olan düğmeye bas." }, // NEW
+  helpClaim: {
+    de: "Ich sage, man muss alles auswendig lernen. Stimmt das, oder gibt es ein Muster? Schau die zwei Stapel an und drück dann auf einen der zwei Knöpfe.",
+    tr: "Ben her şeyi ezberlemek lazım diyorum. Doğru mu, yoksa bir kalıp mı var? İki yığına bak, sonra iki düğmeden birine bas.",
   }, // NEW
   byHeart: { de: "Alles auswendig lernen", tr: "Hepsini ezberlemek" }, // NEW
   pattern: { de: "Es gibt ein Muster", tr: "Bir kalıp var" }, // NEW
@@ -111,14 +121,22 @@ export const T = {
     tr: "Hmm, dikkatle bakalım. Her kelimenin son ünlüsünü, yani son sesli harfini göstereyim.",
   }, // NEW
   afterHeart: {
-    de: "Siehst du es? Bei -ler: e, i, ü. Bei -lar: a, u, u. Was meinst du jetzt?",
-    tr: "Görüyor musun? -ler tarafında: e, i, ü. -lar tarafında: a, u, u. Şimdi ne dersin?",
+    de: "Siehst du es? Bei -ler: e, i, ü. Bei -lar: a, u, u. Was meinst du jetzt? Drück nochmal auf einen Knopf.",
+    tr: "Görüyor musun? -ler tarafında: e, i, ü. -lar tarafında: a, u, u. Şimdi ne dersin? Bir düğmeye daha bas.",
   }, // NEW
   fixedMe: {
-    de: "Du hast recht, ich habe mich vertan! Da ist ein Muster. Zeig es mir: Leg göz und çocuk auf ihren Stapel.",
-    tr: "Haklısın, yanılmışım! Bir kalıp var. Bana göster: göz ile çocuk'u yığınlarına koy.",
+    de: "Du hast recht, ich habe mich vertan! Da ist ein Muster. Zeig es mir: Zieh göz und çocuk je auf ihren Stapel. Schau dabei auf den letzten Selbstlaut.",
+    tr: "Haklısın, yanılmışım! Bir kalıp var. Bana göster: göz ile çocuk'u yığınlarına sürükle. Son ünlüye bak.",
   }, // NEW
-  doNew: { de: "Leg göz und çocuk auf einen Stapel.", tr: "göz ile çocuk'u bir yığına koy." }, // NEW
+  doNew: { de: "Zieh göz und çocuk auf ihren Stapel.", tr: "göz ile çocuk'u yığınlarına sürükle." }, // NEW
+  helpNew: {
+    de: "Oben liegen noch göz und çocuk. Schau den letzten Selbstlaut an. Steht er bei -ler oder bei -lar? Dorthin ziehst du die Karte.",
+    tr: "Yukarıda göz ile çocuk kaldı. Son ünlüye bak. O ünlü -ler tarafında mı, -lar tarafında mı? Kartı oraya sürükle.",
+  }, // NEW
+  helpWhy: {
+    de: "Unten stehen drei Gründe. Welcher erklärt, warum -ler oder -lar kommt? Du wählst: Klick auf die Karte, die für dich stimmt.",
+    tr: "Aşağıda üç sebep var. Hangisi -ler ya da -lar gelmesini açıklıyor? Sen seç: Sana göre doğru olan karta tıkla.",
+  }, // NEW
   lookVowel: (w: string, v: string): Bi => ({
     de: `Hmm, schau auf den letzten Selbstlaut von ${w}: ${v}. Wo stehen die anderen mit ${v}?`,
     tr: `Hmm, ${w} kelimesinin son ünlüsüne bak: ${v}. ${v} olan öbür kelimeler nerede?`,
@@ -148,9 +166,22 @@ export const T = {
     tr: "Mır mır! Bildin. Kelime sana kendisi söylüyor: Son ünlüsü karar veriyor.",
   }, // NEW
   compound: {
-    de: "Jetzt Deutsch! Hier steckt man zwei Wörter zusammen, und es gibt ein neues. Zieh Apfel, Haus und Hand je auf ein Wort unten.",
-    tr: "Şimdi Almanca! Almancada iki kelime birleşir ve yeni bir kelime çıkar. Apfel, Haus ve Hand kartlarını alttaki birer kelimenin üstüne sürükle.",
+    de: "Jetzt Deutsch! Hier steckt man zwei Wörter zusammen, und es gibt ein neues. Oben liegen Apfel, Haus und Hand. Zieh jedes auf ein Wort unten. Oder klick zuerst oben und dann unten.",
+    tr: "Şimdi Almanca! Almancada iki kelime birleşir ve yeni bir kelime çıkar. Yukarıda Apfel, Haus ve Hand var. Her birini alttaki bir kelimenin üstüne sürükle. Ya da önce üste, sonra alta tıkla.",
   }, // NEW
+  helpJoin: {
+    de: "Oben liegen Wörter, unten auch. Zieh ein Wort von oben auf ein Wort unten. Dann wird ein neues Wort daraus, auch lustige sind erlaubt.",
+    tr: "Yukarıda kelimeler var, aşağıda da. Yukarıdan bir kelimeyi aşağıdaki bir kelimenin üstüne sürükle. Yeni bir kelime çıkar, komik olanlar da olur.",
+  }, // NEW
+  helpIdea: {
+    de: "Jetzt wählst du. Noch ein Beispiel zeigt dir mehr Muster. Der grüne Knopf fängt mit dem Üben an.",
+    tr: "Şimdi sen seç. Bir örnek daha sana başka kalıplar gösterir. Yeşil düğme alıştırmayı başlatır.",
+  }, // NEW
+  helpChooseOn: {
+    de: "Fertig! Jetzt wählst du unten: noch ein Beispiel oder üben.",
+    tr: "Bitti! Şimdi aşağıdan seç: bir örnek daha ya da alıştırma.",
+  }, // NEW
+  doPick: { de: "Wähle unten, wie es weitergeht.", tr: "Aşağıdan nasıl devam edeceğini seç." }, // NEW
   doJoin: {
     de: "Zieh ein Wort von oben auf ein Wort unten. Oder klick zuerst oben, dann unten.",
     tr: "Üstteki bir kelimeyi alttaki bir kelimenin üstüne sürükle. Ya da önce üste, sonra alta tıkla.",
@@ -210,8 +241,27 @@ export const T = {
 
   // Extra examples
   locIntro: {
-    de: "Noch ein Muster auf Türkisch. Wo bin ich? Im Haus heisst evde, in der Schule heisst okulda. Auch hier kommt -de oder -da. Leg die Karten auf ihren Stapel.",
-    tr: "Türkçede bir kalıp daha. Neredeyim? Evde, okulda. Burada da -de ya da -da gelir. Kartları yığınlarına koy.",
+    de: "Noch ein Muster auf Türkisch. Wo bin ich? Im Haus heisst evde, in der Schule heisst okulda. Auch hier kommt -de oder -da. Ich zeige dir zuerst eine Karte. Drück auf Zeig es mir.",
+    tr: "Türkçede bir kalıp daha. Neredeyim? Evde, okulda. Burada da -de ya da -da gelir. Önce ben bir kart göstereyim. Bana göster düğmesine bas.",
+  }, // NEW
+  showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
+  doShow: { de: "Drück auf Zeig es mir und schau zu.", tr: "Bana göster düğmesine bas ve izle." }, // NEW
+  doWatch: { de: "Schau mir zu.", tr: "Beni izle." }, // NEW (KI-tty reads it aloud on the help button)
+  helpLocShow: {
+    de: "Zuerst zeige ich dir, wie es geht. Drück auf den Knopf Zeig es mir. Dann schau, wohin die Karte fliegt.",
+    tr: "Önce sana nasıl yapıldığını göstereceğim. Bana göster düğmesine bas. Sonra kartın nereye gittiğine bak.",
+  }, // NEW
+  locDemo: {
+    de: "Schau zu, ich zeige es dir. Die Karte ev. Der letzte Selbstlaut ist e. Bei e kommt -de. Also kommt ev auf den Stapel -de.",
+    tr: "İzle, sana göstereyim. ev kartı. Son ünlü e. e varsa -de gelir. O zaman ev, -de yığınına gider.",
+  }, // NEW
+  locNow: {
+    de: "Evde! Jetzt du! Zieh die anderen Karten auf ihren Stapel. Schau auf den letzten Selbstlaut.",
+    tr: "Evde! Şimdi sen! Öbür kartları yığınlarına sürükle. Son ünlüye bak.",
+  }, // NEW
+  helpLoc: {
+    de: "Schau den letzten Selbstlaut an. Bei e, i, ö, ü kommt -de. Bei a, ı, o, u kommt -da. Zieh die Karte auf diesen Stapel.",
+    tr: "Son ünlüye bak. e, i, ö, ü ise -de gelir. a, ı, o, u ise -da gelir. Kartı o yığına sürükle.",
   }, // NEW
   doLoc: { de: "Zieh jede Karte auf -de oder -da.", tr: "Her kartı -de ya da -da yığınına sürükle." }, // NEW
   locDone: {
@@ -219,10 +269,20 @@ export const T = {
     tr: "Evde, okulda, gölde, ormanda. -ler ve -lar ile aynı kural: Son ünlü karar verir.",
   }, // NEW
   inventIntro: {
-    de: "Jetzt erfindest du deutsche Wörter. Leg zwei Karten auf die zwei Plätze. Ich male dir, was dabei herauskommt.",
-    tr: "Şimdi sen Almanca kelime uyduruyorsun. İki kartı iki yere koy. Ne çıktığını sana çizeceğim.",
+    de: "Jetzt erfindest du deutsche Wörter. Unten sind zwei Plätze. Zieh eine Karte auf Erstes Wort und eine auf Letztes Wort. Ich male dir, was dabei herauskommt.",
+    tr: "Şimdi sen Almanca kelime uyduruyorsun. Aşağıda iki yer var. Bir kartı İlk kelime yerine, birini Son kelime yerine sürükle. Ne çıktığını sana çizeceğim.",
   }, // NEW
   doInvent: { de: "Zieh eine Karte auf das erste und eine auf das letzte Wort.", tr: "Bir kartı ilk kelimeye, birini son kelimeye sürükle." }, // NEW
+  doInvent2: { de: "Jetzt noch eine Karte auf den anderen Platz.", tr: "Şimdi öbür yere de bir kart koy." }, // NEW
+  doInventNext: { de: "Bau ein neues Wort, oder wähle unten, wie es weitergeht.", tr: "Yeni bir kelime kur ya da aşağıdan nasıl devam edeceğini seç." }, // NEW
+  helpInvent: {
+    de: "Oben liegen sechs Karten. Zieh eine auf den Platz Erstes Wort und eine auf den Platz Letztes Wort. Jedes Paar ist erlaubt.",
+    tr: "Yukarıda altı kart var. Birini İlk kelime yerine, birini Son kelime yerine sürükle. Her ikili olur.",
+  }, // NEW
+  helpInventDone: {
+    de: "Dein Wort ist fertig. Mit dem gelben Knopf baust du ein neues. Oder du wählst unten üben oder noch ein Beispiel.",
+    tr: "Kelimen hazır. Sarı düğmeyle yeni bir tane kurarsın. Ya da aşağıdan alıştırmayı veya bir örnek daha seç.",
+  }, // NEW
   slotFirst: { de: "Erstes Wort", tr: "İlk kelime" }, // NEW
   slotLast: { de: "Letztes Wort", tr: "Son kelime" }, // NEW
   againBuild: { de: "Neues Wort bauen", tr: "Yeni kelime kur" }, // NEW
@@ -230,25 +290,50 @@ export const T = {
 
   // Practice
   pTrScene: (w: string, de: string): Bi => ({
-    de: `Ein neues Wort: ${w}. Das heisst ${de}. Kommt -ler oder -lar?`,
-    tr: `Yeni bir kelime: ${w}. Almancası ${de}. -ler mi gelir, -lar mı?`,
+    de: `Ein neues Wort: ${w}. Das heisst ${de}. Kommt -ler oder -lar? Zieh die Karte auf den Stapel, der passt.`,
+    tr: `Yeni bir kelime: ${w}. Almancası ${de}. -ler mi gelir, -lar mı? Kartı uyan yığına sürükle.`,
   }), // NEW
+  doTr: { de: "Zieh die Karte auf -ler oder -lar.", tr: "Kartı -ler ya da -lar yığınına sürükle." }, // NEW
+  helpTr: {
+    de: "Sag das Wort laut, einmal mit -ler und einmal mit -lar. Oder drück auf Letzten Selbstlaut zeigen. Dann zieh die Karte auf den Stapel, der passt.",
+    tr: "Kelimeyi bir -ler ile, bir de -lar ile yüksek sesle söyle. Ya da Son ünlüyü göster düğmesine bas. Sonra kartı uyan yığına sürükle.",
+  }, // NEW
+  helpRoundDone: {
+    de: "Diese Runde ist fertig. Unten wählst du: der grüne Knopf für eine neue Runde, Steiler, oder Noch ein Beispiel.",
+    tr: "Bu tur bitti. Aşağıdan seç: yeni bir tur için yeşil düğme, daha zor ya da bir örnek daha.",
+  }, // NEW
   pTrTry: (w: string): Bi => ({
     de: `Hmm, sag beides laut: ${w}ler, ${w}lar. Ich zeige dir den letzten Selbstlaut.`,
     tr: `Hmm, ikisini de yüksek sesle söyle: ${w}ler, ${w}lar. Sana son ünlüyü göstereyim.`,
   }), // NEW
-  pShow: (w: string, v: string): Bi => ({ de: `Der letzte Selbstlaut von ${w} ist ${v}.`, tr: `${w} kelimesinin son ünlüsü ${v}.` }), // NEW
+  pShow: (w: string, v: string): Bi => ({
+    de: `Der letzte Selbstlaut von ${w} ist ${v}. Bei e, i, ö, ü kommt -ler, bei a, ı, o, u kommt -lar.`,
+    tr: `${w} kelimesinin son ünlüsü ${v}. e, i, ö, ü ise -ler, a, ı, o, u ise -lar gelir.`,
+  }), // NEW
   showVowel: { de: "Letzten Selbstlaut zeigen", tr: "Son ünlüyü göster" }, // NEW
   pTrRight: (word: string, v: string): Bi => ({ de: `${word}! Der letzte Selbstlaut ist ${v}.`, tr: `${word}! Son ünlü ${v}.` }), // NEW
-  pDeScene: (word: string): Bi => ({
-    de: `Bau das Wort ${word}. Leg die Stücke der Reihe nach hin.`,
-    tr: `${word} kelimesini kur. Parçaları sırayla yerleştir.`,
+  pDeScene: (word: string, first: string): Bi => ({
+    de: `Bau das Wort ${word}. Es steht oben. Zieh zuerst ${first} auf Platz 1. Dann kommt das nächste Stück auf den nächsten Platz.`,
+    tr: `${word} kelimesini kur. Kelime yukarıda yazıyor. Önce ${first} parçasını 1. yere sürükle. Sonra sıradaki parça sıradaki yere gelir.`,
   }), // NEW
-  pDeOrder: {
-    de: "Hmm, lies das Wort langsam von vorne. Welches Stück kommt jetzt?",
-    tr: "Hmm, kelimeyi baştan yavaşça oku. Şimdi hangi parça geliyor?",
+  doDeBuild: { de: "Zieh das nächste Stück auf den nächsten freien Platz.", tr: "Sıradaki parçayı sıradaki boş yere sürükle." }, // NEW
+  helpDeBuild: {
+    de: "Oben steht das ganze Wort. Lies es langsam von vorne. Das Stück, das jetzt kommt, ziehst du auf den nächsten freien Platz.",
+    tr: "Yukarıda kelimenin tamamı yazıyor. Baştan yavaşça oku. Sıradaki parçayı bir sonraki boş yere sürükle.",
   }, // NEW
-  pDeAsk: (word: string): Bi => ({ de: `Was ist das, ${word}? Eine Art ...`, tr: `${word} nedir? Bir çeşit ...` }), // NEW
+  pDeOrder: {
+    de: "Hmm, dieses Stück kommt erst später. Lies das Wort oben langsam von vorne. Welches Stück kommt jetzt?",
+    tr: "Hmm, bu parça daha sonra geliyor. Yukarıdaki kelimeyi baştan yavaşça oku. Şimdi hangi parça geliyor?",
+  }, // NEW
+  pDeAsk: (word: string): Bi => ({
+    de: `Was ist das, ${word}? Eine Art ... Drück auf den Knopf mit dem Stück, das es sagt.`,
+    tr: `${word} nedir? Bir çeşit ... Bunu söyleyen parçanın düğmesine bas.`,
+  }), // NEW
+  doDeAsk: { de: "Drück auf das Stück, das sagt, was es ist.", tr: "Ne olduğunu söyleyen parçaya bas." }, // NEW
+  helpDeAsk: {
+    de: "Das Wort ist fertig. Was ist es? Lies von hinten: Das letzte Stück sagt es dir. Du wählst einen Knopf.",
+    tr: "Kelime hazır. Bu ne? Sondan oku: Son parça sana söyler. Bir düğme seç.",
+  }, // NEW
   pDeRight: (word: string, last: string, gloss: string): Bi => ({
     de: `Genau! ${word} ist eine Art ${last}. Das letzte Stück sagt es.`,
     tr: `Bildin! ${word} bir çeşit ${last}, yani ${gloss}. Son parça söylüyor.`,

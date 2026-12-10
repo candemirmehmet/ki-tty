@@ -1,6 +1,4 @@
-import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import type { ReactNode } from "react";
 import {
   Actions,
   BigButton,
@@ -19,132 +17,19 @@ import {
   sfx,
   shuffle,
   useCounting,
+  showMe,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { Counting, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { GuetzliSvg, JarSvg, MagnifierSvg } from "./art.tsx";
 import { ExampleIcon, PatternExample } from "./Examples.tsx";
-import type { ExampleId } from "./Examples.tsx";
+import { BUILD, EXAMPLE_ORDER, FILLED, HELP, HINT, PRACTICE, START, STEPS } from "./flow.ts";
+import type { Phase, Step } from "./flow.ts";
 import { LOOK, PatternRound } from "./Round.tsx";
 import { T } from "./text.ts";
-
-// The step bar's steps. A step can hold several screens of the story's own flow (Phase below).
-type Step = "intro" | "b2" | "b3" | "predict" | "why" | "kitty" | "idea" | "examples" | "practice";
-type Phase = "intro" | "b2" | "b3" | "predict" | "b4" | "checked" | "why" | "square" | "kitty" | "kittyAsk" | "fixed" | "done";
-
-// In story order: the title, the parts of the scene (tray 2, tray 3), the decision (guess, then build tray 4),
-// the why, KI-tty wrong on purpose (tray 5), the idea, the extra examples, practice.
-// Steps without a line speak from onEnter or from their own screen (the example, the round).
-const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "b2", line: T.scene1 },
-  { id: "b3", line: T.built2, mood: "happy" },
-  { id: "predict", line: T.predictQ, mood: "thinking" },
-  { id: "why", line: T.whyQ, mood: "thinking" },
-  { id: "kitty", line: T.kittyWrong, mood: "proud" },
-  { id: "idea", mood: "proud" },
-  { id: "examples" },
-  { id: "practice" },
-];
-
-const BUILD: Partial<Record<Phase, number>> = { b2: 2, b3: 3, b4: 4 };
-const RING_BG = ["#fff1c9", "#d9f2ee", "#ffe0dc", "#e4e6fb", "#e9f6d8"] as const;
-const CELL = 24;
-const EXAMPLE_ORDER: readonly ExampleId[] = ["stairs", "pond"];
-
-// What the trays hold when a step starts, as if every step before it were done.
-const START: Readonly<Record<number, number>> = { 1: 1, 2: 1, 3: 4, 4: 9, 5: 16 };
-const FILLED: Readonly<Record<Step, Readonly<Record<number, number>>>> = {
-  intro: START,
-  b2: START,
-  b3: { ...START, 2: 4 },
-  predict: { ...START, 2: 4, 3: 9 },
-  why: { ...START, 2: 4, 3: 9, 4: 16 },
-  kitty: { ...START, 2: 4, 3: 9, 4: 16 },
-  idea: { 1: 1, 2: 4, 3: 9, 4: 16, 5: 25 },
-  examples: START,
-  practice: START,
-};
-
-// s = figure 1, d = what each figure adds. Steep skips ahead to figure 10, where s = d would make
-// "10 times the jump" come out right by accident.
-const PRACTICE: PracticeSpec<"s" | "d"> = {
-  normal: { s: [1, 5], d: [2, 4] },
-  steep: { s: [2, 9], d: [3, 7] },
-  where: (n, band) => band === "normal" || n.s !== n.d,
-};
-
-interface Cell {
-  readonly r: number;
-  readonly c: number;
-  readonly ring: number;
-  readonly iRing: number;
-}
-
-/** Cells of an n by n square in building order: ring k is the L that turns (k-1)² into k². */
-function cellsOf(n: number): Cell[] {
-  const out: Cell[] = [];
-  for (let k = 1; k <= n; k++) {
-    let i = 0;
-    for (let c = 0; c < k; c++) out.push({ r: k - 1, c, ring: k, iRing: i++ });
-    for (let r = k - 2; r >= 0; r--) out.push({ r, c: k - 1, ring: k, iRing: i++ });
-  }
-  return out;
-}
-
-function Tray({ n, filled, building, count }: { n: number; filled: number; building: boolean; count: Counting }) {
-  const { calm } = useKitty();
-  const cells = cellsOf(n);
-  return (
-    <div className="pa-grid" style={{ gridTemplateColumns: `repeat(${n}, ${CELL}px)`, gridTemplateRows: `repeat(${n}, ${CELL}px)` }}>
-      {cells.map((cell, i) => {
-        const style = { gridRow: n - cell.r, gridColumn: cell.c + 1 };
-        if (i >= filled) return <span key={i} className="pa-ghost" data-show={building} style={style} />;
-        const ringBadge = count.shown(`ring${cell.ring}`) > cell.iRing ? cell.iRing + 1 : null;
-        const figBadge = count.shown(`fig${n}`) > i ? i + 1 : null;
-        const badge = ringBadge ?? figBadge;
-        return (
-          <motion.span
-            key={i}
-            className="pa-cell"
-            style={{ ...style, background: RING_BG[(cell.ring - 1) % RING_BG.length] }}
-            initial={calm ? { opacity: 0 } : { scale: 0 }}
-            animate={calm ? { opacity: 1 } : { scale: 1 }}
-          >
-            <GuetzliSvg size={CELL - 2} />
-            {badge !== null && <span className="pa-badge">{badge}</span>}
-          </motion.span>
-        );
-      })}
-    </div>
-  );
-}
-
-function Mystery({ label }: { label: ReactNode }) {
-  return <div className="pa-mystery">{label}</div>;
-}
-
-function Jumps({ jumps }: { jumps: readonly (number | string)[] }) {
-  const { calm } = useKitty();
-  return (
-    <div className="pa-jumps">
-      <MagnifierSvg size={34} />
-      {jumps.map((j, i) => (
-        <motion.span
-          key={i}
-          className="pa-jump"
-          initial={calm ? { opacity: 0 } : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: calm ? 0 : i * 0.25 }}
-        >
-          +{j}
-        </motion.span>
-      ))}
-    </div>
-  );
-}
+import { Jumps, Mystery, Tray } from "./Trays.tsx";
 
 export function PatternStory() {
   const k = useKitty();
@@ -154,13 +39,42 @@ export function PatternStory() {
   const [filled, setFilled] = useState<Readonly<Record<number, number>>>(START);
   const [guess, setGuess] = useState<number | null>(null);
   const [lupe, setLupe] = useState(0);
+  // KI-tty places the first Guetzli of tray 2 herself; the jar waits until she says "Jetzt du".
+  const [demo, setDemo] = useState<"off" | "talk" | "hand">("off");
+  const watching = phase === "b2" && demo !== "off";
   const [choices] = useState(() => shuffle([14, 16, 18]));
   const [jumpChoices] = useState(() => shuffle([7, 9]));
   const [exIndex, setExIndex] = useState(0);
   // Back from practice lands on the example she came from; any other way in starts with the first one.
   const keepExample = useRef(false);
 
-  const sayIdea = () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) });
+  const sayIdea = () =>
+    k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.ideaChoose) }) });
+
+  // Started from a click (the start button or the step bar), never from a mount effect.
+  // Any other line (the help button) drops a pending `then`, so a `later` finishes the move too.
+  const demoMoved = useRef(false);
+  // "hand": jar and tray look active so the kit's hand can travel between them; place() still waits.
+  const showFirstMove = () => {
+    demoMoved.current = false;
+    setDemo("talk");
+    const move = () => {
+      if (demoMoved.current) return;
+      demoMoved.current = true;
+      setDemo("hand");
+      k.later(80, showMe);
+      k.later(2100, () => {
+        sfx.place();
+        setFilled((f) => ({ ...f, 2: Math.max(f[2] ?? 0, 2) }));
+      });
+      k.later(3000, () => {
+        setDemo("off");
+        k.say(T.nowYouB2, { mood: "happy" });
+      });
+    };
+    k.say(T.showB2, { then: move });
+    k.later(9000, move);
+  };
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
@@ -169,7 +83,9 @@ export function PatternStory() {
       setFilled(FILLED[id]);
       setGuess(null);
       setLupe(0);
+      setDemo("off");
       setPhase(id === "idea" || id === "examples" || id === "practice" ? "done" : id);
+      if (id === "b2") showFirstMove();
       if (id === "kitty") k.react("dance");
       if (id === "idea") sayIdea();
       if (id === "examples" && !keepExample.current) setExIndex(0);
@@ -177,6 +93,9 @@ export function PatternStory() {
       if (id === "practice") practice.next();
     },
   });
+
+  const main = s.step !== "examples" && s.step !== "practice";
+  useHelp(main ? (watching ? T.helpWatch : HELP[phase]) : null);
 
   // The story's own flow moves to the next step of the bar: a page sound, no reset.
   const advance = (id: Step, p: Phase) => {
@@ -228,7 +147,7 @@ export function PatternStory() {
 
   const place = (_piece: string, spot: string): boolean | void => {
     const n = BUILD[phase];
-    if (!n || spot !== `tray${n}`) return;
+    if (!n || watching || spot !== `tray${n}`) return;
     const have = filled[n] ?? 0;
     if (have >= n * n) return;
     setFilled((f) => ({ ...f, [n]: have + 1 }));
@@ -354,15 +273,19 @@ export function PatternStory() {
   if (s.step === "practice" && practice.nums) {
     return (
       <>
-        <PatternRound key={`${s.visit}-${practice.round}`} s={practice.nums.s} d={practice.nums.d} steep={practice.band === "steep"} round={practice.round} />
-        <Actions>
-          <div className="pa-choices">
+        <PatternRound
+          key={`${s.visit}-${practice.round}`}
+          s={practice.nums.s}
+          d={practice.nums.d}
+          steep={practice.band === "steep"}
+          round={practice.round}
+          back={
             <BigButton tone="plain" onClick={() => toExample(exIndex)}>
               ◀ <Txt line={T.toExamples} />
             </BigButton>
-            <PracticeBar practice={practice} />
-          </div>
-        </Actions>
+          }
+          bar={<PracticeBar practice={practice} />}
+        />
         {look}
       </>
     );
@@ -398,6 +321,7 @@ export function PatternStory() {
   }
 
   const building = BUILD[phase];
+  const canBuild = !!building && !(phase === "b2" && demo === "talk");
   const shownTrays = phase === "b2" ? 2 : phase === "b3" || phase === "predict" ? 3 : phase === "fixed" || phase === "done" ? 5 : 4;
   const mystery = phase === "predict" ? "?" : phase === "kitty" || phase === "kittyAsk" ? "23 ?" : null;
   const jumps: (number | string)[] =
@@ -426,7 +350,7 @@ export function PatternStory() {
             <div className="pa-stage" key={s.visit}>
               <div className="pa-source">
                 <Person who="babaanne" size={60} />
-                <Piece id="guetzli" label={T.jar} disabled={!building} wiggle={!!building} className="pa-jar">
+                <Piece id="guetzli" label={T.jar} disabled={!canBuild} wiggle={canBuild} className="pa-jar">
                   <JarSvg size={76} />
                 </Piece>
               </div>
@@ -437,7 +361,7 @@ export function PatternStory() {
                   return (
                     <div key={n} className="pa-fig">
                       {building === n ? (
-                        <Spot id={`tray${n}`} label={T.tray(n, have)} accepts className="pa-tray pa-tray-active">
+                        <Spot id={`tray${n}`} label={T.tray(n, have)} accepts={canBuild} className="pa-tray pa-tray-active">
                           {tray}
                         </Spot>
                       ) : (
@@ -478,8 +402,8 @@ export function PatternStory() {
         )}
       </Scene>
       <Actions>
+        <Hint line={watching ? T.hintWatch : HINT[phase]} />
         {phase === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {building && <Hint line={T.doBuild} />}
         {phase === "predict" && (
           <div className="pa-choices">
             {choices.map((n) => (

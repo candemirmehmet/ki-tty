@@ -1,8 +1,10 @@
 // The hands-on scale: take the same away from both pans, then share fairly onto plates, until one box
 // stands alone. Used by the main scene, the extra examples and practice.
-import { useState } from "react";
+// Only what may be taken now is a Piece; the rest lies quiet and answers a click with what to do instead.
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Piece, Pile, Scene, Spot, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Pile, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { sayThen } from "./sayThen.ts";
 import { BasketIcon, BoxSvg, EqTrail, Fruit, LOOK, Scale, StaticPan, eqOf } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
 import type { Cfg } from "./parts.tsx";
@@ -11,12 +13,13 @@ import { T } from "./text.ts";
 type Side = "L" | "R";
 type Kind = "b" | "i";
 type Gone = Readonly<Record<`${Side}${Kind}`, number>>;
+type Took = "tipped" | "level" | "share" | "done";
 
 const NONE: Gone = { Lb: 0, Li: 0, Rb: 0, Ri: 0 };
+const KINDS = ["b", "i"] as const;
 const start = (c: Cfg, s: Side, kind: Kind): number => (s === "L" ? (kind === "b" ? c.lb : c.li) : kind === "b" ? c.rb : c.ri);
 const avail = (c: Cfg, g: Gone, s: Side, kind: Kind): number => start(c, s, kind) - g[`${s}${kind}`];
-const pairsLeft = (c: Cfg, g: Gone): boolean =>
-  (["b", "i"] as const).some((kind) => Math.min(avail(c, g, "L", kind), avail(c, g, "R", kind)) > 0);
+const pairsLeft = (c: Cfg, g: Gone): boolean => KINDS.some((kind) => Math.min(avail(c, g, "L", kind), avail(c, g, "R", kind)) > 0);
 
 /** Everything matched away, as at the end of the take phase. */
 function allTaken(c: Cfg): Gone {
@@ -24,6 +27,18 @@ function allTaken(c: Cfg): Gone {
   const i = Math.min(c.li, c.ri);
   return { Lb: b, Rb: b, Li: i, Ri: i };
 }
+
+/** After one side lost something, the other side must follow with the same kind: that side and kind. */
+function mustFollow(g: Gone): { side: Side; kind: Kind } | null {
+  for (const kind of KINDS) {
+    const lead = g[`L${kind}`] - g[`R${kind}`];
+    if (lead !== 0) return { side: lead > 0 ? "R" : "L", kind };
+  }
+  return null;
+}
+
+/** True when the scale has a take phase at all. */
+export const hasTake = (c: Cfg): boolean => pairsLeft(c, NONE);
 
 interface Props {
   readonly cfg: Cfg;
@@ -33,12 +48,14 @@ interface Props {
   readonly reveal: boolean;
   /** Count badges on what one box balances (the right pan, or the first plate). */
   readonly shown?: number;
+  /** KI-tty shows the first move before she may try (the hand points at "Zeig es mir"). */
+  readonly teach?: boolean;
   /** Called once when the box stands alone; `shared` tells whether plates were used. */
   readonly onDone?: (shared: boolean) => void;
   readonly children?: ReactNode;
 }
 
-export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, children }: Props) {
+export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = false, onDone, children }: Props) {
   const k = useKitty();
   const [gone, setGone] = useState<Gone>(() => (solved ? allTaken(cfg) : NONE));
   const [plates, setPlates] = useState<readonly number[] | null>(() => {
@@ -48,6 +65,20 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
     return Array.from({ length: nb }, () => (solved ? cfg.h : 0));
   });
   const [done, setDone] = useState(solved);
+  const [running, setRunning] = useState(false);
+  const [shownTake, setShownTake] = useState(false);
+  const [shownShare, setShownShare] = useState(false);
+  // KI-tty's own moves run in k.later chains: they read the newest state from here.
+  const goneRef = useRef(gone);
+  const platesRef = useRef(plates);
+  const setG = (g: Gone) => {
+    goneRef.current = g;
+    setGone(g);
+  };
+  const setP = (p: readonly number[]) => {
+    platesRef.current = p;
+    setPlates(p);
+  };
 
   const aLb = avail(cfg, gone, "L", "b");
   const aLi = avail(cfg, gone, "L", "i");
@@ -57,6 +88,16 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
   const tilt = plates ? 0 : Math.sign(aLb * cfg.h + aLi - (aRb * cfg.h + aRi));
   const taking = !done && !plates;
   const sharing = !done && plates !== null;
+  const follow = mustFollow(gone);
+  const offerTake = taking && !running && !shownTake && gone === NONE;
+  const offerShare = sharing && !running && !shownShare && onPlates === 0;
+  const offer = offerTake || offerShare;
+  const waiting = running || (teach && offer); // she watches first: her pieces rest
+
+  const canTake = (s: Side, kind: Kind): boolean => {
+    if (follow) return follow.side === s && follow.kind === kind;
+    return Math.min(avail(cfg, gone, "L", kind), avail(cfg, gone, "R", kind)) > 0;
+  };
 
   const finish = (shared: boolean) => {
     setDone(true);
@@ -64,66 +105,158 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
     onDone?.(shared);
   };
 
-  const take = (piece: string): boolean => {
-    const s = piece[0] as Side;
-    const kind = piece[2] as Kind;
-    const o: Side = s === "L" ? "R" : "L";
-    const mine = gone[`${s}${kind}`];
-    const theirs = gone[`${o}${kind}`];
-    if (mine > theirs) {
-      k.say(T.otherFirst, { mood: "thinking" });
-      return false;
+  const doTake = (s: Side, kind: Kind): Took => {
+    const g = goneRef.current;
+    const key = `${s}${kind}` as const;
+    const next: Gone = { ...g, [key]: g[key] + 1 };
+    setG(next);
+    if (mustFollow(next)) return "tipped";
+    if (pairsLeft(cfg, next)) return "level";
+    const nb = cfg.lb - next.Lb;
+    if (nb > 1) {
+      setP(Array.from({ length: nb }, () => 0));
+      return "share";
     }
-    if (mine === theirs && avail(cfg, gone, o, kind) === 0) {
-      k.say(T.noMatch, { mood: "thinking" });
-      return false;
-    }
-    const next: Gone = { ...gone, [`${s}${kind}`]: mine + 1 };
-    setGone(next);
-    if (mine + 1 > theirs) {
+    return "done";
+  };
+
+  const tookLine = (t: Took, s: Side, kind: Kind) => {
+    if (t === "tipped") {
       sfx.boing();
       k.react("tumble", { item: kind === "b" ? <BoxSvg size={36} /> : <Fruit kind={cfg.fruit} size={36} /> });
-      k.say(T.tipped, { mood: "confused" });
-      return true;
-    }
-    if (pairsLeft(cfg, next)) {
+      k.say(s === "L" ? T.tippedL : T.tippedR, { mood: "confused" });
+    } else if (t === "level") {
       sfx.group();
       k.react("hop");
       k.say(T.level, { mood: "happy" });
+    } else if (t === "share") {
+      sfx.group();
+      k.say(T.share(platesRef.current?.length ?? 2), { mood: "curious" });
+    } else finish(false);
+  };
+
+  const take = (piece: string): boolean => {
+    const s = piece[0] as Side;
+    const kind = piece[2] as Kind;
+    if (!canTake(s, kind)) return false;
+    tookLine(doTake(s, kind), s, kind);
+    return true;
+  };
+
+  /** Puts one fruit on plate j; true when all fruit is shared. */
+  const addTo = (j: number): boolean => {
+    const p = platesRef.current;
+    if (!p) return false;
+    const next = p.map((n, i) => (i === j ? n + 1 : n));
+    setP(next);
+    if (next.reduce((x, y) => x + y, 0) === avail(cfg, goneRef.current, "R", "i")) {
+      finish(true);
       return true;
     }
-    const nb = cfg.lb - next.Lb;
-    if (nb > 1) {
-      sfx.group();
-      setPlates(Array.from({ length: nb }, () => 0));
-      k.say(T.share(nb), { mood: "curious" });
-    } else finish(false);
-    return true;
+    return false;
   };
 
   const share = (spot: string): boolean => {
     if (!plates) return false;
     const j = Number(spot.slice(1));
-    const have = plates[j] ?? 0;
-    if (have > Math.min(...plates)) {
+    if ((plates[j] ?? 0) > Math.min(...plates)) {
       k.say(T.fair, { mood: "thinking" });
       return false;
     }
-    const next = plates.map((n, i) => (i === j ? n + 1 : n));
-    setPlates(next);
-    if (next.reduce((x, y) => x + y, 0) === aRi) finish(true);
+    addTo(j);
     return true;
   };
 
   const place = (piece: string, spot: string): boolean => {
+    if (waiting) return false;
     if (taking && spot === "away") return take(piece);
     if (sharing && spot.startsWith("p") && piece.startsWith("R-i")) return share(spot);
     return false;
   };
 
+  // "Schau zu, ich zeige es dir": one pair taken away, or one round of sharing, then "Jetzt du".
+  const showTake = () => {
+    const kind: Kind = Math.min(aLi, aRi) > 0 ? "i" : "b";
+    setRunning(true);
+    setShownTake(true);
+    sayThen(k, T.demoTake1, { mood: "curious" }, () =>
+      k.later(400, () => {
+        doTake("L", kind);
+        sfx.boing();
+        sayThen(k, T.demoTake2, { mood: "thinking" }, () =>
+          k.later(400, () => {
+            sfx.place();
+            const t = doTake("R", kind);
+            setRunning(false);
+            if (t === "level") k.say(T.demoTakeNow, { mood: "happy" });
+            else tookLine(t, "R", kind);
+          }),
+        );
+      }),
+    );
+  };
+  const showShare = () => {
+    setRunning(true);
+    setShownShare(true);
+    const n = platesRef.current?.length ?? 0;
+    const put = (j: number) =>
+      k.later(700, () => {
+        sfx.place();
+        if (addTo(j)) {
+          setRunning(false);
+          return;
+        }
+        if (j + 1 < n) put(j + 1);
+        else {
+          setRunning(false);
+          k.say(T.demoShareNow, { mood: "happy" });
+        }
+      });
+    sayThen(k, T.demoShare1, { mood: "curious" }, () => put(0));
+  };
+
+  const quiet = () => {
+    if (!taking || waiting) return;
+    if (follow) k.say(follow.side === "R" ? T.waitRight : T.waitLeft, { mood: "thinking" });
+    else k.say(T.noMatch, { mood: "thinking" });
+  };
+
+  // What to do now: the hint under the scene and KI-tty's help button follow the current action.
+  const now: { hint: Bi; help: Bi | null; silent: boolean } = running
+    ? { hint: T.hintWatch, help: T.hintWatch, silent: true }
+    : teach && offer
+      ? { hint: T.hintShow, help: T.helpShow, silent: true }
+      : taking && follow
+        ? { hint: follow.side === "R" ? T.hintRight : T.hintLeft, help: follow.side === "R" ? T.helpRight : T.helpLeft, silent: true }
+        : taking
+          ? { hint: T.hintTake, help: T.helpTake, silent: gone !== NONE }
+          : sharing
+            ? { hint: T.hintShare, help: T.helpShare, silent: onPlates > 0 }
+            : { hint: T.hintWatch, help: null, silent: true };
+  useHelp(taking || sharing ? now.help : null);
+
+  // The show-me hand: the first piece that may go now, and the plate with the fewest.
+  let guideId = "";
+  if (taking && !waiting) {
+    outer: for (const s of ["L", "R"] as const) {
+      for (const kind of KINDS) {
+        if (canTake(s, kind) && avail(cfg, gone, s, kind) > 0) {
+          guideId = `${s}-${kind}-0`;
+          break outer;
+        }
+      }
+    }
+  }
+  const low = plates ? plates.indexOf(Math.min(...plates)) : -1;
+
   const value = reveal ? cfg.h : null;
-  const cell = (id: string, label: Bi, pic: ReactNode, i: number) => (
-    <Piece key={id} id={id} label={label} wiggle={i === 0} className="bl-piece">
+  const still = (id: string, pic: ReactNode) => (
+    <span key={id} className={`bl-cell${taking ? " bl-quiet" : ""}`} onClick={quiet}>
+      {pic}
+    </span>
+  );
+  const cell = (id: string, label: Bi, pic: ReactNode) => (
+    <Piece key={id} id={id} label={label} wiggle={id === guideId} guide={id === guideId} disabled={waiting} className="bl-piece">
       {pic}
     </Piece>
   );
@@ -134,14 +267,14 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
       const counted = !plates && !left ? shown : 0;
       return <StaticPan boxes={nb} items={ni} fruit={cfg.fruit} value={value} shown={counted} />;
     }
+    const takeB = taking && canTake(s, "b");
+    const takeI = !taking || canTake(s, "i");
     const boxes = Array.from({ length: nb }, (_, i) =>
-      taking ? cell(`${s}-b-${i}`, T.box(left), <BoxSvg value={value} />, i) : (
-        <span key={`${s}-b-${i}`} className="bl-cell">
-          <BoxSvg value={value} />
-        </span>
-      ),
+      takeB ? cell(`${s}-b-${i}`, T.box(left), <BoxSvg value={value} />) : still(`${s}-b-${i}`, <BoxSvg value={value} />),
     );
-    const items = Array.from({ length: ni }, (_, i) => cell(`${s}-i-${i}`, T.piece(cfg.fruit, left), <Fruit kind={cfg.fruit} />, nb + i));
+    const items = Array.from({ length: ni }, (_, i) =>
+      takeI ? cell(`${s}-i-${i}`, T.piece(cfg.fruit, left), <Fruit kind={cfg.fruit} />) : still(`${s}-i-${i}`, <Fruit kind={cfg.fruit} />),
+    );
     return (
       <>
         {boxes}
@@ -158,8 +291,8 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
     if (mid !== first) eqs.push(mid);
     if (done) eqs.push(eqOf(1, 0, 0, cfg.h));
   } else {
-    const now = eqOf(aLb, aLi, aRb, aRi, tilt);
-    if (now !== first) eqs.push(now);
+    const nowEq = eqOf(aLb, aLi, aRb, aRi, tilt);
+    if (nowEq !== first) eqs.push(nowEq);
   }
   const current = eqs[eqs.length - 1] ?? first;
 
@@ -173,7 +306,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
               {plates && (
                 <div className="bl-plates">
                   {plates.map((n, j) => (
-                    <Spot key={j} id={`p${j}`} label={T.plate(j + 1)} accepts={sharing} className="bl-plate">
+                    <Spot key={j} id={`p${j}`} label={T.plate(j + 1)} accepts={sharing && !waiting} guide={sharing && !waiting && j === low} className="bl-plate">
                       {n > 0 && <Pile n={n} item={<span className="bl-cell"><Fruit kind={cfg.fruit} size={20} /></span>} shown={j === 0 ? shown : 0} className="bl-pile" />}
                     </Spot>
                   ))}
@@ -183,7 +316,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
             <div className="bl-side">
               <EqTrail eqs={eqs} />
               {taking && (
-                <Spot id="away" label={T.basket} className="bl-basket">
+                <Spot id="away" label={T.basket} accepts={!waiting} className="bl-basket">
                   <BasketIcon />
                 </Spot>
               )}
@@ -192,8 +325,14 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, onDone, c
         </PickPlace>
       </Scene>
       <Actions>
-        {taking && <Hint key="take" line={T.doTake} />}
-        {sharing && <Hint key="share" line={T.doShare} />}
+        {(taking || sharing) && <Hint line={now.hint} silent={now.silent} />}
+        {offer && (
+          <span className="bl-show" data-guide={teach ? "tap" : undefined}>
+            <BigButton tone="sun" onClick={offerTake ? showTake : showShare}>
+              <Txt line={T.showBtn} />
+            </BigButton>
+          </span>
+        )}
         {children}
       </Actions>
       <style href="ki-tty-balance" precedence="default">

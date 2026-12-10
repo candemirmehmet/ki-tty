@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, Hint, KIT, MathCard, Person, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
+import type { Bi } from "../../kit/index.ts";
 import { DigitShift } from "./Digits.tsx";
 import { EggBoxSvg, LOOK, RobotSvg } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -12,7 +13,7 @@ export interface Example {
   readonly from: number;
   readonly shift: 1 | 2;
   readonly factor: number;
-  readonly text: (typeof T.ex)["eggs"];
+  readonly text: { readonly intro: Bi; readonly done: Bi; readonly pic: Bi; readonly demo1?: Bi; readonly demo2?: Bi };
   readonly pic: ReactNode;
 }
 
@@ -51,6 +52,8 @@ export const EXAMPLES: readonly Example[] = [
 export function TimesExample({ ex, back, children }: { ex: Example; back: ReactNode; children: ReactNode }) {
   const k = useKitty();
   const [done, setDone] = useState(false);
+  const [hint, setHint] = useState<Bi | null>(null);
+  const { demo1, demo2 } = ex.text;
   const result = ex.from * ex.factor;
 
   useEffect(() => {
@@ -74,11 +77,17 @@ export function TimesExample({ ex, back, children }: { ex: Example; back: ReactN
             {ex.from} × {ex.factor} = {done ? result : "?"}
           </MathCard>
         </div>
-        <DigitShift from={ex.from} shift={ex.shift} onDone={finish} />
+        <DigitShift
+          from={ex.from}
+          shift={ex.shift}
+          demo={demo1 && demo2 ? { one: demo1, two: demo2 } : undefined}
+          onHint={setHint}
+          onDone={finish}
+        />
       </Scene>
       <Actions>
         {back}
-        {done ? children : <Hint line={T.dsHelp} />}
+        {done ? children : hint && <Hint line={hint} />}
       </Actions>
       <style href="ki-tty-times-ten" precedence="default">
         {LOOK}

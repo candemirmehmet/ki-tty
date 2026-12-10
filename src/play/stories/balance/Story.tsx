@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
+  Hint,
   KIT,
   MathCard,
   Person,
@@ -22,19 +23,20 @@ import { BalanceBoard } from "./Board.tsx";
 import { EqTrail, LOOK, MAIN, NumberPick, Scale, ScaleIcon, StaticPan, eqOf } from "./parts.tsx";
 import { BalanceRun, EXAMPLES, PRACTICE, cfgOf } from "./Run.tsx";
 import type { PKey } from "./Run.tsx";
+import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type Step = "intro" | "take" | "decide" | "why" | "idea" | "examples" | "practice";
 
 // Title, the scale with her hands, KI-tty's 7 against what the scale says, why, the idea, examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "take" }, // scene, claim and task are said in onEnter
-  { id: "decide" },
-  { id: "why" }, // WhyChooser asks on mount
-  { id: "idea" },
-  { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "take", help: T.helpShow }, // scene, claim and task are said in onEnter; the board's useHelp follows each move
+  { id: "decide", help: T.helpDecide },
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "idea", help: T.helpNext },
+  { id: "examples", help: T.helpNext }, // the example says its own opening line
+  { id: "practice", help: T.helpNext }, // the round says its own opening line
 ];
 
 const ANSWER = MAIN.h;
@@ -96,10 +98,13 @@ export function BalanceStory() {
       s.go("practice");
     },
   };
+  // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
   const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
+    <span className="pl-practice">
+      <BigButton tone="plain" onClick={onClick}>
+        <Txt line={T.moreBtn} />
+      </BigButton>
+    </span>
   );
 
   const start = () => {
@@ -110,13 +115,10 @@ export function BalanceStory() {
   const taken = () => {
     sfx.done();
     k.react("dance");
-    k.say(T.alone, {
-      mood: "happy",
-      then: () => {
-        sfx.page();
-        s.to("decide");
-        k.say(T.decideAsk, { mood: "thinking" });
-      },
+    sayThen(k, T.alone, { mood: "happy" }, () => {
+      sfx.page();
+      s.to("decide");
+      k.say(T.decideAsk, { mood: "thinking" });
     });
   };
 
@@ -126,12 +128,9 @@ export function BalanceStory() {
       setFixed(true);
       sfx.done();
       k.react("hop");
-      k.say(T.fixedMe, {
-        mood: "happy",
-        then: () => {
-          sfx.page();
-          s.to("why");
-        },
+      sayThen(k, T.fixedMe, { mood: "happy" }, () => {
+        sfx.page();
+        s.to("why");
       });
       return;
     }
@@ -177,12 +176,17 @@ export function BalanceStory() {
 
   const step = s.step;
 
-  if (step === "take") return <BalanceBoard key={s.visit} cfg={MAIN} reveal={false} onDone={taken} />;
+  if (step === "take") return <BalanceBoard key={s.visit} cfg={MAIN} reveal={false} teach onDone={taken} />;
 
   if (step === "decide") {
     return (
       <BalanceBoard key={s.visit} cfg={MAIN} solved reveal={fixed} shown={count.shown("ans")}>
-        {!fixed && <NumberPick options={options} onPick={pick} />}
+        {!fixed && (
+          <>
+            <Hint line={T.hintPick} />
+            <NumberPick options={options} onPick={pick} />
+          </>
+        )}
       </BalanceBoard>
     );
   }
@@ -191,7 +195,7 @@ export function BalanceStory() {
     const ex = EXAMPLES[exSeq % EXAMPLES.length];
     if (ex) {
       return (
-        <BalanceRun key={`${s.visit}-${ex.id}`} cfg={ex.cfg} intro={ex.intro} done={ex.done} after={T.moreOrPractice}>
+        <BalanceRun key={`${s.visit}-${ex.id}`} cfg={ex.cfg} intro={ex.intro} done={ex.done} teach={ex.teach} after={T.moreOrPractice}>
           {moreBtn(() => goExample(exSeq + 1))}
           <PracticeBar practice={practiceFrom} />
         </BalanceRun>
@@ -263,10 +267,12 @@ export function BalanceStory() {
             onPick={why}
           />
         )}
+        {step === "why" && <Hint line={T.hintWhy} silent />}
         {step === "idea" && (
           <>
             {moreBtn(() => goExample(0))}
             <PracticeBar practice={practiceFrom} />
+            <Hint line={T.hintNext} silent />
           </>
         )}
       </Actions>

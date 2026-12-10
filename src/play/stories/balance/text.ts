@@ -40,39 +40,102 @@ export const T = {
   }, // NEW
   claim: { de: "Das ist leicht! 7! Rechts steht doch 7.", tr: "Bu çok kolay! 7! Sağda 7 yazıyor ya." }, // NEW
   tryIt: {
-    de: "Hmm, oder? Finde es heraus. Nimm Äpfel weg, bis die Schachtel allein ist. Aber die Waage soll gerade bleiben.",
-    tr: "Hmm, öyle mi? Sen bul. Kutu yalnız kalana kadar elma al. Ama terazi düz kalsın.",
+    de: "Hmm, oder? Finden wir es heraus. Wir nehmen Äpfel weg, bis die Schachtel allein ist. Aber die Waage soll gerade bleiben. Drück auf Zeig es mir, dann mache ich es dir einmal vor.",
+    tr: "Hmm, öyle mi? Hadi bulalım. Kutu yalnız kalana kadar elma alacağız. Ama terazi düz kalsın. Bana göster düğmesine bas, sana bir kere göstereyim.",
   }, // NEW
 
-  // The scale, in every round
-  doTake: {
-    de: "Zieh etwas aus einer Schale in den Korb. Oder klick einfach darauf.",
-    tr: "Bir kefeden bir şeyi sepete sürükle. Ya da sadece üstüne tıkla.",
+  // The scale, in every round: what to do, said and written
+  goTake: {
+    de: "Nimm links und rechts das Gleiche weg, bis eine Schachtel allein ist. Zieh es in den Korb, oder klick einfach darauf.",
+    tr: "Bir kutu yalnız kalana kadar soldan ve sağdan aynı şeyi al. Sepete sürükle ya da sadece üstüne tıkla.",
   }, // NEW
-  tipped: {
-    de: "Hoppla, sie kippt! Jetzt ist die andere Seite schwerer. Nimm dort auch eins weg.",
-    tr: "Eyvah, terazi yana yattı! Şimdi öbür taraf daha ağır. Oradan da bir tane al.",
+  goShare: {
+    de: "Leg die Früchte reihum auf die Teller. Klick zuerst eine Frucht, dann einen Teller.",
+    tr: "Meyveleri sırayla tabaklara koy. Önce bir meyveye, sonra bir tabağa tıkla.",
   }, // NEW
-  level: { de: "Wieder gerade!", tr: "Yine dümdüz!" }, // NEW
-  otherFirst: {
-    de: "Hmm, schau zuerst auf die andere Seite. Nimm dort eins weg, dann ist die Waage wieder gerade.",
-    tr: "Hmm, önce öbür tarafa bak. Oradan bir tane al, terazi yine düzelir.",
+  watchFirst: {
+    de: "Drück auf Zeig es mir. Ich mache es dir einmal vor.",
+    tr: "Bana göster düğmesine bas. Sana bir kere göstereyim.",
+  }, // NEW
+  showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
+  hintShow: { de: "Drück auf Zeig es mir.", tr: "Bana göster düğmesine bas." }, // NEW
+  hintWatch: { de: "Schau gut zu.", tr: "İyi izle." }, // NEW
+  hintTake: {
+    de: "Nimm links und rechts das Gleiche weg: in den Korb ziehen oder darauf klicken.",
+    tr: "Soldan ve sağdan aynı şeyi al: sepete sürükle ya da üstüne tıkla.",
+  }, // NEW
+  hintRight: { de: "Jetzt rechts auch das Gleiche wegnehmen.", tr: "Şimdi sağdan da aynısını al." }, // NEW
+  hintLeft: { de: "Jetzt links auch das Gleiche wegnehmen.", tr: "Şimdi soldan da aynısını al." }, // NEW
+  hintShare: {
+    de: "Leg reihum auf jeden Teller eine Frucht: Frucht klicken, dann Teller klicken.",
+    tr: "Sırayla her tabağa bir meyve koy: önce meyveye, sonra tabağa tıkla.",
+  }, // NEW
+  helpShow: {
+    de: "Ich zeige es dir zuerst. Drück auf den Knopf Zeig es mir. Schau gut zu, danach bist du dran.",
+    tr: "Önce ben göstereyim. Bana göster düğmesine bas. İyi izle, sonra sıra sende.",
+  }, // NEW
+  helpTake: {
+    de: "Nimm etwas aus der linken Schale weg und dann das Gleiche aus der rechten. Zieh es in den Korb, oder klick einfach darauf. So bleibt die Waage gerade, bis die Schachtel allein ist.",
+    tr: "Sol kefeden bir şey al, sonra sağ kefeden de aynısını. Sepete sürükle ya da sadece üstüne tıkla. Böylece kutu yalnız kalana kadar terazi düz kalır.",
+  }, // NEW
+  helpRight: {
+    de: "Die Waage kippt, weil links etwas fehlt. Nimm jetzt aus der rechten Schale das Gleiche weg. Klick darauf, dann kommt es in den Korb.",
+    tr: "Solda bir şey eksik, o yüzden terazi yana yattı. Şimdi sağ kefeden de aynısını al. Üstüne tıkla, sepete girer.",
+  }, // NEW
+  helpLeft: {
+    de: "Die Waage kippt, weil rechts etwas fehlt. Nimm jetzt aus der linken Schale das Gleiche weg. Klick darauf, dann kommt es in den Korb.",
+    tr: "Sağda bir şey eksik, o yüzden terazi yana yattı. Şimdi sol kefeden de aynısını al. Üstüne tıkla, sepete girer.",
+  }, // NEW
+  helpShare: {
+    de: "Die Früchte von rechts kommen auf die Teller. Klick eine Frucht, dann einen Teller. Immer reihum, eine auf jeden Teller, bis rechts nichts mehr liegt.",
+    tr: "Sağdaki meyveler tabaklara gidiyor. Önce bir meyveye, sonra bir tabağa tıkla. Sağda hiç kalmayana kadar sırayla her tabağa bir tane.",
+  }, // NEW
+
+  // KI-tty shows the hard move once herself
+  demoTake1: { de: "Schau zu, ich zeige es dir. Ich nehme links eins weg.", tr: "İzle, sana göstereyim. Soldan bir tane alıyorum." }, // NEW
+  demoTake2: {
+    de: "Oh, sie kippt! Darum nehme ich rechts auch eins weg.",
+    tr: "Aa, terazi yana yattı! Bu yüzden sağdan da bir tane alıyorum.",
+  }, // NEW
+  demoTakeNow: {
+    de: "Wieder gerade! Jetzt du: Nimm links und rechts wieder das Gleiche weg.",
+    tr: "Yine dümdüz! Şimdi sıra sende: Yine soldan ve sağdan aynı şeyi al.",
+  }, // NEW
+  demoShare1: {
+    de: "Schau zu, ich zeige es dir. Ich lege auf jeden Teller eine Frucht.",
+    tr: "İzle, sana göstereyim. Her tabağa bir meyve koyuyorum.",
+  }, // NEW
+  demoShareNow: {
+    de: "Jeder Teller hat gleich viele. Jetzt du: Leg weiter reihum auf jeden Teller eine.",
+    tr: "Her tabakta aynı sayıda var. Şimdi sıra sende: Sırayla her tabağa birer tane koymaya devam et.",
+  }, // NEW
+
+  // What she did
+  tippedL: { de: "Hoppla, sie kippt! Nimm jetzt rechts das Gleiche weg.", tr: "Eyvah, terazi yana yattı! Şimdi sağdan da aynısını al." }, // NEW
+  tippedR: { de: "Hoppla, sie kippt! Nimm jetzt links das Gleiche weg.", tr: "Eyvah, terazi yana yattı! Şimdi soldan da aynısını al." }, // NEW
+  level: {
+    de: "Wieder gerade! Weiter so: links und rechts das Gleiche.",
+    tr: "Yine dümdüz! Devam: soldan ve sağdan aynı şeyi al.",
+  }, // NEW
+  waitRight: {
+    de: "Hmm, zuerst rechts. Nimm dort das Gleiche weg, dann ist die Waage wieder gerade.",
+    tr: "Hmm, önce sağ taraf. Oradan aynısını al, terazi yine düzelir.",
+  }, // NEW
+  waitLeft: {
+    de: "Hmm, zuerst links. Nimm dort das Gleiche weg, dann ist die Waage wieder gerade.",
+    tr: "Hmm, önce sol taraf. Oradan aynısını al, terazi yine düzelir.",
   }, // NEW
   noMatch: {
-    de: "Hmm, auf der anderen Seite gibt es davon keins mehr. Dann bliebe die Waage nicht gerade.",
-    tr: "Hmm, öbür tarafta bundan hiç kalmadı. O zaman terazi düz kalmaz.",
+    de: "Hmm, das bleibt liegen. Auf der anderen Seite gibt es davon nichts zum Wegnehmen.",
+    tr: "Hmm, bu kalsın. Öbür tarafta bundan alınacak bir şey yok.",
   }, // NEW
   share: (n: number): Bi => ({
-    de: `Jetzt liegen links ${n} gleiche Schachteln. Teile die Früchte von rechts gerecht auf ${n} Teller auf. Ein Teller für jede Schachtel.`,
-    tr: `Şimdi solda ${n} aynı kutu var. Sağdaki meyveleri ${n} tabağa adil paylaştır. Her kutuya bir tabak.`,
+    de: `Jetzt liegen links ${n} gleiche Schachteln. Teile die Früchte von rechts gerecht auf ${n} Teller auf. Ein Teller für jede Schachtel. Klick eine Frucht, dann einen Teller.`,
+    tr: `Şimdi solda ${n} aynı kutu var. Sağdaki meyveleri ${n} tabağa adil paylaştır. Her kutuya bir tabak. Önce bir meyveye, sonra bir tabağa tıkla.`,
   }), // NEW
-  doShare: {
-    de: "Zieh eine Frucht auf einen Teller. Oder klick zuerst die Frucht, dann den Teller.",
-    tr: "Bir meyveyi bir tabağa sürükle. Ya da önce meyveye, sonra tabağa tıkla.",
-  }, // NEW
   fair: {
-    de: "Hmm, gerecht teilen: Zuerst bekommt jeder Teller gleich viele.",
-    tr: "Hmm, adil paylaşalım: Önce her tabak aynı sayıda alsın.",
+    de: "Hmm, dieser Teller hat schon mehr. Leg die Frucht zuerst auf einen Teller mit weniger.",
+    tr: "Hmm, bu tabakta zaten daha fazla var. Meyveyi önce daha az olan bir tabağa koy.",
   }, // NEW
   shared: {
     de: "Alle Teller sind gleich voll. Jede Schachtel wiegt so viel wie ein Teller.",
@@ -95,7 +158,29 @@ export const T = {
   scaleLabel: (eq: string): Bi => ({ de: `Waage: ${eq}`, tr: `Terazi: ${eq}` }), // NEW
 
   // Deciding and why
-  decideAsk: { de: "Ich habe 7 gesagt. Was ist in der Schachtel?", tr: "Ben 7 dedim. Kutuda kaç elma var?" }, // NEW
+  decideAsk: {
+    de: "Ich habe 7 gesagt. Was ist wirklich in der Schachtel? Klick unten auf eine Zahl.",
+    tr: "Ben 7 dedim. Kutuda gerçekte kaç elma var? Aşağıda bir sayıya tıkla.",
+  }, // NEW
+  hintPick: { de: "Klick auf die Zahl, die in der Schachtel ist.", tr: "Kutudaki sayıya tıkla." }, // NEW
+  hintWhy: { de: "Klick auf den Grund, der passt.", tr: "Uyan gerekçeye tıkla." }, // NEW
+  hintNext: { de: "Wähl: noch ein Beispiel oder selber üben.", tr: "Seç: bir örnek daha ya da kendin dene." }, // NEW
+  helpDecide: {
+    de: "Die Schachtel ist jetzt allein. Sie wiegt so viel wie die Äpfel rechts. Zähl sie, und klick unten auf eine Zahl.",
+    tr: "Kutu şimdi yalnız. Sağdaki elmalar kadar ağır. Onları say ve aşağıda bir sayıya tıkla.",
+  }, // NEW
+  helpWhy: {
+    de: "Warum sind in der Schachtel 4? Lies die Karten unten. Klick auf den Grund, den du richtig findest.",
+    tr: "Kutuda neden 4 var? Aşağıdaki kartları oku. Doğru bulduğun nedene tıkla.",
+  }, // NEW
+  helpIntro: {
+    de: "Klick auf den grünen Knopf unten. Dann geht es los.",
+    tr: "Aşağıdaki yeşil düğmeye tıkla. Sonra başlıyoruz.",
+  }, // NEW
+  helpNext: {
+    de: "Klick auf Noch ein Beispiel, dann machen wir noch eins zusammen. Oder klick auf Nochmal mit neuen Zahlen, dann übst du allein.",
+    tr: "Bir örnek daha düğmesine tıkla, birlikte bir tane daha yapalım. Ya da Yeni sayılarla bir daha düğmesine tıkla, kendin dene.",
+  }, // NEW
   gentle7: {
     de: "Hmm, am Anfang lagen rechts 7 Äpfel. Aber neben der Schachtel lagen auch noch 3. Zählen wir, was jetzt rechts liegt.",
     tr: "Hmm, başta sağda 7 elma vardı. Ama kutunun yanında da 3 elma vardı. Şimdi sağda ne var, sayalım.",
@@ -153,8 +238,8 @@ export const T = {
   }, // NEW
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   moreOrPractice: {
-    de: "Willst du noch ein Beispiel? Oder magst du gleich selber üben?",
-    tr: "Bir örnek daha ister misin? Yoksa hemen kendin mi denemek istersin?",
+    de: "Willst du noch ein Beispiel? Dann klick auf Noch ein Beispiel. Oder übe gleich selber: Klick auf Nochmal mit neuen Zahlen.",
+    tr: "Bir örnek daha ister misin? O zaman Bir örnek daha düğmesine tıkla. Ya da hemen kendin dene: Yeni sayılarla bir daha düğmesine tıkla.",
   }, // NEW
 
   // Two more worked examples
@@ -179,6 +264,16 @@ export const T = {
         tr: "Mır mır! Soru işareti artı 5, 12 eder; demek ki kutuda 7 armut var. Yine iki taraftan da 5 aldık.",
       }, // NEW
     },
+    both: {
+      intro: {
+        de: "Opa hat auch Schachteln gebracht, alle gleich schwer. Links liegen zwei Schachteln und 1 Apfel, rechts eine Schachtel und 6 Äpfel. Die Waage ist gerade. Auch eine Schachtel darfst du wegnehmen, wenn du es auf beiden Seiten tust.",
+        tr: "Dede de kutular getirdi, hepsi aynı ağırlıkta. Solda iki kutu ve 1 elma, sağda bir kutu ve 6 elma var. Terazi dümdüz. İki taraftan da alırsan bir kutuyu da alabilirsin.",
+      }, // NEW
+      done: {
+        de: "Schnurr! Auf beiden Seiten eine Schachtel weg und ein Apfel weg. Übrig bleibt: Fragezeichen ist 5. In jeder Schachtel sind 5 Äpfel.",
+        tr: "Mır mır! İki taraftan da bir kutu ve bir elma aldık. Geriye kalan: soru işareti 5 eder. Her kutuda 5 elma var.",
+      }, // NEW
+    },
   },
 
   // Practice
@@ -195,7 +290,7 @@ export const T = {
     tr: `Mır mır! Bir kutuda ${h} tane var. Adım adım buldun.`,
   }), // NEW
   pMore: {
-    de: "Willst du nochmal mit neuen Zahlen? Oder steiler?",
-    tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?",
+    de: "Willst du nochmal? Klick auf Nochmal mit neuen Zahlen. Oder auf Steiler, das ist schwerer.",
+    tr: "Bir daha ister misin? Yeni sayılarla bir daha düğmesine tıkla. Daha zorunu istersen Daha zor düğmesine tıkla.",
   }, // NEW
 };

@@ -20,6 +20,7 @@ import {
   Txt,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
@@ -137,6 +138,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
   const [phase, setPhase] = useState<Phase>("build");
   const [placed, setPlaced] = useState<Readonly<Record<string, string>>>({});
   const [turning, setTurning] = useState(false);
+  useHelp(phase === "build" ? X.helpPlace : phase === "turn" ? T.exHelpTurn : phase === "decide" ? T.helpCompare : T.helpNext);
 
   useEffect(() => {
     k.setHat(null);
@@ -303,7 +305,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
       </Scene>
       <Actions>
         {back}
-        {phase === "build" && <Hint line={T.exDoPlace} />}
+        {phase === "build" && <Hint line={X.doPlace} />}
         {phase === "turn" && (
           <>
             <BigButton tone="sun" onClick={turn} disabled={turning}>
@@ -311,7 +313,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
                 <TurnIcon /> <Txt line={X.turnBtn} />
               </span>
             </BigButton>
-            <Hint line={T.doTurn} />
+            <Hint line={X.doTurn} />
           </>
         )}
         {phase === "decide" && (
@@ -321,7 +323,12 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
             <Hint line={T.countHint} silent />
           </>
         )}
-        {phase === "done" && children}
+        {phase === "done" && (
+          <>
+            {children}
+            <Hint line={T.doNext} silent />
+          </>
+        )}
       </Actions>
       <style href="ki-tty-rows" precedence="default">
         {LOOK}

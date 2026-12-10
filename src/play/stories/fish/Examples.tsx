@@ -1,6 +1,7 @@
 // NEW: two shorter worked examples of the same idea (stairs, pocket money), no WHY round.
 import { useEffect, useRef, useState } from "react";
-import { Actions, BigButton, CoinSvg, Hint, KIT, MathCard, PickPlace, Piece, Scene, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import type { ReactNode } from "react";
+import { Actions, BigButton, CoinSvg, Hint, KIT, MathCard, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { BallSvg, KiteSvg, KittyTokenSvg, PurseSvg, TillSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
@@ -14,8 +15,8 @@ const NUMS = {
 } as const;
 
 const LINES = {
-  stairs: { a: T.stairsA, b: T.stairsB, left: T.stairsLeft, end: T.stairsEnd, doIt: T.stairsDo },
-  money: { a: T.moneyA, b: T.moneyB, left: T.moneyLeft, end: T.moneyEnd, doIt: T.moneyDo },
+  stairs: { a: T.stairsA, b: T.stairsB, left: T.stairsLeft, end: T.stairsEnd, doIt: T.stairsDo, help: T.helpStairs },
+  money: { a: T.moneyA, b: T.moneyB, left: T.moneyLeft, end: T.moneyEnd, doIt: T.moneyDo, help: T.helpMoney },
 };
 
 const TOP_STEP = 5;
@@ -29,6 +30,15 @@ export function BackButton({ onClick }: { onClick: () => void }) {
     <BigButton tone="plain" quiet onClick={onClick}>
       ◀ <Txt line={KIT.back} />
     </BigButton>
+  );
+}
+
+/** Marks the one button to press next for the show-me hand, when a back button sits beside it. */
+export function TapHere({ children }: { children: ReactNode }) {
+  return (
+    <span data-guide="tap" className="fi-tap">
+      {children}
+    </span>
   );
 }
 
@@ -57,8 +67,9 @@ export function Example({
 
   useEffect(() => {
     k.setHat(null);
-    k.say(L.a, { mood: "curious" });
+    k.say(L.a, { mood: "curious", then: () => k.say(L.doIt) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useHelp(!over ? L.help : done ? T.helpChoose : round === "a" ? T.helpNext : null);
 
   // The kit plays "place" on true and "look again" on false.
   const place = (pieceId: string): boolean => {
@@ -79,7 +90,7 @@ export function Example({
       sfx.group();
       k.later(500, () => {
         k.react("cheer");
-        k.say(L.left, { mood: "happy" });
+        k.say(L.left, { mood: "happy", then: () => k.say(T.toNext) });
       });
     } else {
       k.later(500, () => {
@@ -89,7 +100,7 @@ export function Example({
           mood: "confused",
           then: () => {
             sfx.done();
-            k.say(T.sameIdea, { mood: "proud" });
+            k.say(T.sameIdea, { mood: "proud", then: () => k.say(T.choose) });
           },
         });
       });
@@ -104,7 +115,7 @@ export function Example({
     setOver(false);
     setDone(false);
     setRound(r);
-    k.say(r === "a" ? L.a : L.b, { mood: "curious" });
+    k.say(r === "a" ? L.a : L.b, { mood: "curious", then: () => k.say(L.doIt) });
   };
 
   const [aHave, aTake] = NUMS[kind].a;
@@ -130,14 +141,20 @@ export function Example({
       </Scene>
       <Actions>
         <BackButton onClick={round === "b" ? () => startRound("a") : onBack} />
-        {!over && <Hint key={round} line={L.doIt} />}
+        {!over && <Hint key={round} line={L.doIt} silent />}
         {over && round === "a" && (
-          <BigButton quiet onClick={() => startRound("b")}>
-            {k.t(KIT.next)} ▶
-          </BigButton>
+          <>
+            <TapHere>
+              <BigButton quiet onClick={() => startRound("b")}>
+                {k.t(KIT.next)} ▶
+              </BigButton>
+            </TapHere>
+            <Hint line={T.toNext} silent />
+          </>
         )}
         {done && (
           <>
+            <Hint line={T.chooseHint} silent />
             <BigButton tone="plain" quiet onClick={onMore}>
               <Txt line={T.more} />
             </BigButton>
@@ -228,4 +245,5 @@ const EX_LOOK = `
 .fi-slot-coin { display: grid; place-items: center; width: 38px; height: 38px; border: 2px dashed #c9b26a; border-radius: 50%; }
 .fi-slot-coin[data-paid="true"] { border-color: transparent; }
 .fi-ex-eq { gap: 24px; }
+.fi-tap { display: inline-flex; }
 `;

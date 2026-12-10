@@ -11,6 +11,7 @@ import { HTML_LANG } from "../../ui/lang.ts";
 import { useLanguage } from "../../ui/language.tsx";
 import { readStored, writeStored } from "../../ui/storage.ts";
 import { AppleSvg, HeartSvg, SpeakerIcon } from "./art.tsx";
+import { helpNow, showMe } from "./guide.tsx";
 import { setSoundEnabled, sfx } from "./sound.ts";
 import { setSpeechEnabled, speak, stopSpeech } from "./speech.ts";
 import { KIT } from "./text.ts";
@@ -377,6 +378,21 @@ export function KittyPanel() {
           {!k.override && (
             <button type="button" className="pl-replay" onClick={() => speak(k.line[lang], lang)}>
               <SpeakerIcon /> {KIT.replay[lang]}
+            </button>
+          )}
+          {!k.override && (
+            <button
+              type="button"
+              className="pl-replay pl-help"
+              onClick={() => {
+                sfx.tap();
+                const { help, hint } = helpNow();
+                if (help) k.say(help, { mood: "happy" });
+                else speak((hint ?? k.line)[lang], lang);
+                showMe();
+              }}
+            >
+              <span aria-hidden="true">?</span> {KIT.help[lang]}
             </button>
           )}
           <span className="pl-bubble-tail" aria-hidden="true" />

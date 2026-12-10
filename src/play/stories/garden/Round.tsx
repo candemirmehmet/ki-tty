@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, Scene, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, Scene, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import {
   Choices,
@@ -12,6 +12,7 @@ import {
   askTotalFor,
   colSpanOf,
   fitPitch,
+  goalOf,
   goodCut,
   makePatches,
   pValue,
@@ -44,6 +45,14 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
     k.setHat(null);
     k.say(steep ? T.pSceneSteep(a, b) : T.pScene(a, b), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const asking = ask !== null && ask.key !== "total";
+  useHelp(
+    phase === "cutRow" ? T.helpPCutRow : phase === "cutCol" ? T.helpPCutCol : phase === "done" ? T.helpPDone : asking ? T.helpPick : T.helpTotal,
+  );
+  const stray = () => {
+    if (ask) k.say(T.strayPick, { mood: "curious" });
+  };
 
   const known = new Set(knownList);
   const pitch = fitPitch(a, b);
@@ -169,6 +178,8 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
             railRows={count.shown("rails")}
             railCols={count.shown("railc")}
             onCut={cut}
+            onStray={stray}
+            goal={phase === "cutRow" ? goalOf(a) : phase === "cutCol" ? goalOf(b) : null}
           />
           <Side nav={nav}>
           <Legend
@@ -188,7 +199,9 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
       <Actions>
         {phase === "cutRow" && <Hint line={T.doCutRow} />}
         {phase === "cutCol" && <Hint line={T.doCutCol} />}
+        {ask && <Hint line={asking ? T.doPick : T.doTotal} />}
         {ask && <Choices ask={ask} values={values} onPick={pick} />}
+        {phase === "done" && <Hint line={T.doPDone} />}
         {phase === "done" && children}
       </Actions>
       <style href="ki-tty-garden" precedence="default">

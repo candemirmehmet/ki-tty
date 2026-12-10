@@ -1,10 +1,11 @@
 // Comparing neighbours on a shelf, walk after walk, until a whole walk swaps nothing (bubble sort).
 // Each walk stops one place earlier: the biggest of that walk has arrived at the end and stays.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
 import { LookIcon, Shelf } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
+import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 import type { Kind } from "./text.ts";
 
@@ -13,6 +14,7 @@ type Phase = "pick" | "compare" | "done";
 /**
  * `pick`: she chooses the glowing pair herself; otherwise KI-tty frames the next pair at once.
  * `walk` is the walk to start in (0 is the first, over the whole shelf). `stopAfterFirst` ends after that walk.
+ * `demo`: before her first move a "Zeig es mir" button lets KI-tty do the first two pairs herself.
  */
 export function BubbleBoard({
   kind,
@@ -22,6 +24,7 @@ export function BubbleBoard({
   scale = 1,
   stopAfterFirst = false,
   queueFirst = false,
+  demo = false,
   onWalkEnd,
   onSorted,
   side,
@@ -34,6 +37,7 @@ export function BubbleBoard({
   scale?: number;
   stopAfterFirst?: boolean;
   queueFirst?: boolean;
+  demo?: boolean;
   onWalkEnd?: (row: readonly Item[]) => void;
   onSorted?: (row: readonly Item[]) => void;
   side?: ReactNode;
@@ -47,6 +51,9 @@ export function BubbleBoard({
   const [swaps, setSwaps] = useState(0);
   const [phase, setPhase] = useState<Phase>(pick ? "pick" : "compare");
   const [steps, setSteps] = useState(0);
+  const [demoing, setDemoing] = useState(false);
+
+  useHelp(demoing ? T.helpWatch : phase === "pick" ? T.helpPick : phase === "compare" ? T.helpCompare : null);
 
   const ask = (r: readonly Item[], p: number, queue = false) => {
     const a = r[p];
@@ -58,7 +65,13 @@ export function BubbleBoard({
     if (!pick) ask(start, 0, queueFirst);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const choosePair = (i: number) => {
+  const choosePair = (i: number, byKitty = false) => {
+    if (demoing && !byKitty) return;
+    if (phase === "compare") {
+      sfx.lookAgain();
+      k.say(T.decideFirst, { mood: "thinking" });
+      return;
+    }
     if (phase !== "pick") return;
     if (i !== pos) {
       sfx.lookAgain();
@@ -67,7 +80,7 @@ export function BubbleBoard({
     }
     sfx.clack();
     setPhase("compare");
-    ask(row, pos);
+    if (!byKitty) ask(row, pos);
   };
 
   const advance = (r: readonly Item[], sw: number) => {
@@ -105,10 +118,10 @@ export function BubbleBoard({
   };
 
   /** True when the choice keeps the rule; otherwise KI-tty explains and nothing changes. */
-  const decide = (action: "swap" | "leave"): boolean => {
+  const decide = (action: "swap" | "leave", byKitty = false): boolean => {
     const a = row[pos];
     const b = row[pos + 1];
-    if (phase !== "compare" || !a || !b) return false;
+    if ((demoing && !byKitty) || phase !== "compare" || !a || !b) return false;
     if (action === "swap") {
       if (a.v < b.v) {
         k.say(T.noNeed(kind), { mood: "thinking" });
@@ -131,19 +144,54 @@ export function BubbleBoard({
   };
 
   const byButton = (action: "swap" | "leave") => {
+    if (demoing) return;
     if (decide(action)) {
       if (action === "swap") sfx.place();
     } else sfx.lookAgain();
   };
 
+  // The demo runs over several lines: its callbacks always reach the newest state through this ref.
+  const live = useRef({ row, pos, choosePair, decide });
+  live.current = { row, pos, choosePair, decide };
+
+  /** KI-tty does `left` more pairs herself, saying each move, then hands over. */
+  const demoPair = (left: number) => {
+    const L = live.current;
+    L.choosePair(L.pos, true);
+    const a = L.row[L.pos];
+    const b = L.row[L.pos + 1];
+    const swap = !!a && !!b && a.v > b.v;
+    k.later(400, () => showMe());
+    sayThen(k, swap ? T.demoSwap : T.demoLeave, { mood: "thinking" }, () => {
+      live.current.decide(swap ? "swap" : "leave", true);
+      if (swap) sfx.place();
+      if (left > 1) {
+        k.later(500, () => showMe());
+        sayThen(k, T.demoNext, { mood: "curious" }, () => demoPair(left - 1));
+        return;
+      }
+      setDemoing(false);
+      k.say(T.demoYou, { mood: "happy" });
+    });
+  };
+  const startDemo = () => {
+    setDemoing(true);
+    k.later(300, () => showMe());
+    sayThen(k, T.demoStart, { mood: "curious" }, () => demoPair(2));
+  };
+
   const comparing = phase === "compare";
   const settled = (i: number) => phase === "done" || i > end + 1;
+  const a = row[pos];
+  const b = row[pos + 1];
+  const swapIsRight = comparing && !!a && !!b && a.v > b.v;
+  const leaveIsRight = comparing && !!a && !!b && a.v < b.v;
 
   return (
     <>
       <Scene>
         <PickPlace onPlace={(piece, spot) => piece === "so-left" && spot === "so-right" && decide("swap")}>
-          <div className="so-board">
+          <div className="so-board" style={demoing ? { pointerEvents: "none" } : undefined}>
             {side}
             <Shelf
               items={row}
@@ -156,13 +204,19 @@ export function BubbleBoard({
                   ? (it, i, pic) => {
                       if (i === pos)
                         return (
-                          <Piece id="so-left" label={T.thing(kind, it.v)} className="so-cellbtn" wiggle={steps === 0}>
+                          <Piece
+                            id="so-left"
+                            label={T.thing(kind, it.v)}
+                            className="so-cellbtn"
+                            wiggle={steps === 0 && !demoing}
+                            guide={swapIsRight}
+                          >
                             {pic}
                           </Piece>
                         );
                       if (i === pos + 1)
                         return (
-                          <Spot id="so-right" label={T.swapSpot} className="so-cellbtn">
+                          <Spot id="so-right" label={T.swapSpot} className="so-cellbtn" guide={swapIsRight}>
                             {pic}
                           </Spot>
                         );
@@ -176,22 +230,26 @@ export function BubbleBoard({
               }
               under={
                 pick
-                  ? (i) => (
-                      <button
-                        type="button"
-                        className="so-pair"
-                        data-next={phase === "pick" && i === pos}
-                        data-calm={k.calm}
-                        aria-label={k.t(T.pairLabel(i + 1, i + 2))}
-                        disabled={phase === "done" || i > end}
-                        onClick={() => {
-                          sfx.tap();
-                          choosePair(i);
-                        }}
-                      >
-                        <LookIcon />
-                      </button>
-                    )
+                  ? (i) => {
+                      const next = phase === "pick" && i === pos;
+                      return (
+                        <button
+                          type="button"
+                          className="so-pair"
+                          data-next={next}
+                          data-calm={k.calm}
+                          data-guide={next ? "tap" : undefined}
+                          aria-label={k.t(T.pairLabel(i + 1, i + 2))}
+                          disabled={phase === "done" || i > end}
+                          onClick={() => {
+                            sfx.tap();
+                            choosePair(i);
+                          }}
+                        >
+                          <LookIcon />
+                        </button>
+                      );
+                    }
                   : undefined
               }
             />
@@ -200,16 +258,24 @@ export function BubbleBoard({
       </Scene>
       <Actions>
         {extra}
-        {phase === "pick" && <Hint line={T.doPick} silent={steps > 0} />}
+        {demo && steps === 0 && phase === "pick" && !demoing && (
+          <BigButton tone="plain" onClick={startDemo}>
+            ▶ <Txt line={T.demoBtn} />
+          </BigButton>
+        )}
+        {demoing && <Hint line={T.helpWatch} silent />}
+        {phase === "pick" && !demoing && <Hint line={T.doPick} silent={steps > 0} />}
         {comparing && (
           <>
             <BigButton tone="sun" quiet onClick={() => byButton("swap")}>
               ⇄ <Txt line={T.swapBtn} />
             </BigButton>
-            <BigButton tone="plain" onClick={() => byButton("leave")}>
-              <Txt line={T.leaveBtn} />
-            </BigButton>
-            <Hint line={T.doSwap} silent={steps > 0} />
+            <span className="so-tapwrap" data-guide={leaveIsRight ? "tap" : undefined}>
+              <BigButton tone="plain" onClick={() => byButton("leave")}>
+                <Txt line={T.leaveBtn} />
+              </BigButton>
+            </span>
+            {!demoing && <Hint line={T.doCompare} silent={steps > 0} />}
           </>
         )}
       </Actions>

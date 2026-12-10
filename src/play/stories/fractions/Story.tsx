@@ -13,12 +13,14 @@ import {
   sfx,
   useCounting,
   useKitty,
+  useHelp,
   useSteps,
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { CutBoard, LayBoard, QUARTERS, qid } from "./Boards.tsx";
+import type { CutSpot } from "./Boards.tsx";
 import { EXAMPLES, FractionsExample } from "./Example.tsx";
-import { BackButton, Frac, HalfSvg, LOOK, PizzaSvg, QuarterSvg } from "./parts.tsx";
+import { BackButton, Frac, HalfSvg, LOOK, MoreButton, PizzaSvg, QuarterSvg } from "./parts.tsx";
 import type { Cut } from "./parts.tsx";
 import { FractionsRound, useFracPractice } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -28,13 +30,13 @@ type Step = "intro" | "halves" | "quarters" | "decide" | "why" | "equal" | "idea
 // Title, cut for 2, cut for 4, KI-tty's claim and the laying test, why, two quarters on a half,
 // the idea, the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "halves", line: T.halvesScene },
-  { id: "quarters", line: T.quartersScene },
-  { id: "decide" }, // the claim and the question come from onEnter
-  { id: "why" }, // WhyChooser asks on mount
-  { id: "equal", line: T.equalScene },
-  { id: "idea" }, // the idea lines come from onEnter
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "halves", line: T.halvesScene, help: T.helpHalves },
+  { id: "quarters", line: T.quartersScene }, // help follows the cut: useHelp below
+  { id: "decide" }, // the claim and the question come from onEnter; help follows the laying
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "equal", line: T.equalScene, help: T.helpEqual },
+  { id: "idea", help: T.helpNext }, // the idea lines come from onEnter
   { id: "examples" }, // the example says its own opening line
   { id: "practice" }, // the round says its own opening line
 ];
@@ -60,6 +62,7 @@ export function FractionsStory() {
   const [used, setUsed] = useState<readonly string[]>([]);
   const [fixed, setFixed] = useState(false);
   const [exSeq, setExSeq] = useState(0);
+  const [ghost, setGhost] = useState<readonly CutSpot[]>([]);
   const exNav = useRef<ExNav>(EX0);
   const pendEx = useRef<ExNav | null>(null);
   const seen = useRef(0);
@@ -80,6 +83,7 @@ export function FractionsStory() {
       const i = at(id);
       count.clear();
       setFixed(false);
+      setGhost([]);
       setCutsA(i > at("halves") ? ["v"] : []);
       setCutsB(i > at("quarters") ? ["v", "h"] : []);
       setUsed(id === "why" || id === "equal" ? ONE : id === "idea" ? TWO : []);
@@ -101,6 +105,23 @@ export function FractionsStory() {
     },
   });
 
+  useHelp(s.step === "quarters" ? (cutsB.length ? T.helpQuarters2 : T.helpQuarters1) : s.step === "decide" ? (used.length ? T.helpPick : T.helpLay) : null);
+
+  // "Schau zu": see-through knives slide onto the right lines while KI-tty explains, then it is her turn.
+  const showCut = () => {
+    if (s.step === "halves") {
+      setGhost(["mid"]);
+      k.later(1300, () => sfx.snip());
+      k.say(T.showHalves, { mood: "proud", then: () => { setGhost([]); k.say(T.yourTurnCut, { mood: "happy" }); } });
+      return;
+    }
+    setGhost(["mid"]);
+    k.later(1300, () => sfx.snip());
+    k.later(2600, () => setGhost(["mid", "across"]));
+    k.later(3900, () => sfx.snip());
+    k.say(T.showQuarters, { mood: "proud", then: () => { setGhost([]); k.say(T.yourTurnQuarters, { mood: "happy" }); } });
+  };
+
   const showExample = (nav: ExNav) => {
     pendEx.current = nav;
     s.go("examples");
@@ -117,6 +138,7 @@ export function FractionsStory() {
 
   const place = (piece: string, spot: string): boolean => {
     const step = s.step;
+    setGhost([]);
     if ((step === "halves" || step === "quarters") && spot === "side") {
       k.say(T.unfair, { mood: "thinking" });
       return false;
@@ -158,7 +180,7 @@ export function FractionsStory() {
     }
     if (spot === "half" && step === "decide" && used.length === 0) {
       setUsed([piece]);
-      k.say(T.laid, { mood: "thinking" });
+      k.say(T.laid, { mood: "thinking", then: () => k.say(T.pickAnswer, { mood: "curious" }) });
       return true;
     }
     if (spot === "half" && step === "equal" && used.length === 1) {
@@ -255,9 +277,9 @@ export function FractionsStory() {
     next: (band) => goPractice(back, band),
   });
   const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
+    <MoreButton onClick={onClick}>
       <Txt line={T.moreBtn} />
-    </BigButton>
+    </MoreButton>
   );
 
   if (s.step === "examples") {
@@ -304,7 +326,7 @@ export function FractionsStory() {
           </TitleCard>
         )}
         {step === "halves" && (
-          <CutBoard key={s.visit} cuts={cutsA} spots={cutsA.length ? [] : ["side", "mid"]} knives={cutsA.length ? 0 : 1} onPlace={place} people={["papa"]} />
+          <CutBoard key={s.visit} cuts={cutsA} spots={cutsA.length ? [] : ["side", "mid"]} knives={cutsA.length ? 0 : 1} onPlace={place} people={["papa"]} guideSpot={cutsA.length ? null : "mid"} ghost={ghost} />
         )}
         {step === "quarters" && (
           <CutBoard
@@ -314,6 +336,8 @@ export function FractionsStory() {
             knives={2 - cutsB.length}
             onPlace={place}
             people={["papa", "mama", "babaanne"]}
+            guideSpot={cutsB.length >= 2 ? null : cutsB.includes("v") ? "across" : "mid"}
+            ghost={ghost}
             left={
               <span className="fr-col" role="img" aria-label={k.t(T.firstPizza)}>
                 <PizzaSvg size={110} cuts={cutsA} />
@@ -350,8 +374,17 @@ export function FractionsStory() {
       </Scene>
       <Actions>
         {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {(step === "halves" || step === "quarters") && <Hint line={T.doCut} />}
-        {step === "decide" && !fixed && (
+        {((step === "halves" && cutsA.length === 0) || (step === "quarters" && cutsB.length === 0)) && (
+          <>
+            <BigButton tone="sun" onClick={showCut} disabled={ghost.length > 0}>
+              <Txt line={T.showBtn} />
+            </BigButton>
+            <Hint line={T.doCut} silent />
+          </>
+        )}
+        {step === "quarters" && cutsB.length === 1 && <Hint line={T.doCut2} silent />}
+        {step === "decide" && !fixed && used.length === 0 && <Hint line={T.doLay} silent />}
+        {step === "decide" && !fixed && used.length > 0 && (
           <>
             <BigButton tone="plain" onClick={() => decide("half")}>
               <Txt line={T.pickHalf} />
@@ -359,7 +392,7 @@ export function FractionsStory() {
             <BigButton tone="plain" onClick={() => decide("quarter")}>
               <Txt line={T.pickQuarter} />
             </BigButton>
-            {used.length === 0 && <Hint line={T.doLay} silent />}
+            <Hint line={T.doPick} silent />
           </>
         )}
         {step === "why" && (

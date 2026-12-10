@@ -153,5 +153,10 @@ export const LOOK = `
 .nb-ops { display: inline-flex; gap: 8px; }
 .nb-frame .nb-op, .nb-op { min-width: 64px; min-height: 64px; font: inherit; font-size: 30px; font-weight: 700; background: #fff; border: 3px solid #6c7bd9; border-radius: 999px; cursor: pointer; }
 .nb-op[aria-pressed="true"] { color: #fff; background: #6c7bd9; }
+.nb-tap { display: inline-flex; }
+.nb-act:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+.pl-spot.nb-bag:not(.nb-on):not(.nb-paid) { opacity: 0.5; }
+.nb-frame .nb-card[data-seen="true"], .nb-card[data-seen="true"] { background: #fffcf0; box-shadow: 0 6px 0 #0001, inset 0 0 0 3px #e8d9bf; }
+.nb-frame .nb-card, .nb-card { border: 3px solid #e8c766; }
 .nb-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
 `;

@@ -2,11 +2,13 @@
 // things from "floats high" to "sinks", test, then pick the rule that fits all three.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, PickPlace, Piece, Scene, Spot, Txt, WhyChooser, sfx, shuffle, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, WhyChooser, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw, PracticeSpec } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
-import { LEVEL_WORD, LOOK, Lab, Outcome, POOL, ResultTable, TubView, floats } from "./parts.tsx";
+import { Lab, labHint } from "./Lab.tsx";
+import type { LabPhase } from "./Lab.tsx";
+import { LEVEL_WORD, LOOK, Outcome, POOL, ResultTable, TubView, floats } from "./parts.tsx";
 import type { Level, Thing } from "./parts.tsx";
 import { NAMES, T } from "./text.ts";
 
@@ -40,6 +42,8 @@ export function FsRound({ nums, band, children }: { nums: Draw<K>; band: Band; c
 
 function NormalRound({ things, children }: { things: readonly Thing[]; children: ReactNode }) {
   const k = useKitty();
+  const [phase, setPhase] = useState<LabPhase>("guess");
+  const hint = labHint(phase, "allFirst");
   useEffect(() => {
     k.setHat(null);
     k.say(T.pIntro, { mood: "curious" });
@@ -51,6 +55,7 @@ function NormalRound({ things, children }: { things: readonly Thing[]; children:
         <Lab
           things={things}
           mode="allFirst"
+          onPhase={setPhase}
           onDone={(g) => {
             sfx.done();
             k.react("cheer");
@@ -59,7 +64,10 @@ function NormalRound({ things, children }: { things: readonly Thing[]; children:
           }}
         />
       </Scene>
-      <Actions>{children}</Actions>
+      <Actions>
+        {hint && <Hint line={hint} silent />}
+        {children}
+      </Actions>
       <style href="ki-tty-float-sink" precedence="default">
         {LOOK}
       </style>
@@ -84,6 +92,8 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
 
   const placedAt = (id: ThingId): Level | undefined => LEVELS.find((l) => slots[l] === id);
   const full = LEVELS.every((l) => slots[l]);
+  const todo = phase === "order" ? (full ? "test" : "order") : phase === "rule" ? "rule" : null;
+  useHelp(todo === "order" ? T.helpOrder : todo === "test" ? T.helpTest : todo === "rule" ? T.helpRule : null);
 
   const place = (piece: string, spot: string): boolean => {
     const level = LEVELS.find((l) => `lv${l}` === spot);
@@ -157,7 +167,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
               <ResultTable rows={rows} tipHead={T.yourPlace} />
             ) : (
               <div className="fs-col">
-                <div className="fs-pile">
+                <div className="fs-pile" data-guide={full ? undefined : "tap"}>
                   {things
                     .filter((t) => placedAt(t.id) === undefined)
                     .map((t, i) => (
@@ -191,11 +201,18 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
         </PickPlace>
       </Scene>
       <Actions>
-        {phase === "order" && full && (
-          <BigButton tone="sun" onClick={test}>
-            <Txt line={T.testBtn} />
-          </BigButton>
+        {todo === "order" && <Hint line={T.hintOrder} silent />}
+        {todo === "test" && (
+          <>
+            <span data-guide="tap">
+              <BigButton tone="sun" onClick={test}>
+                <Txt line={T.testBtn} />
+              </BigButton>
+            </span>
+            <Hint line={T.hintTest} silent />
+          </>
         )}
+        {todo === "rule" && <Hint line={T.hintRule} silent />}
         {phase === "rule" && (
           <WhyChooser
             prompt={null}

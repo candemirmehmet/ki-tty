@@ -64,17 +64,51 @@ export const T = {
     tr: "Miyav! Dedenin matruşkaya benzeyen beş saksısı var. Rafta karmakarışık duruyorlar. Dede onları en küçükten en büyüğe dizmek istiyor. Bana yardım eder misin?",
   }, // NEW
   walkIntro: {
-    de: "Ich bin klein. Ich kann immer nur zwei Nachbarn vergleichen. Wir gehen von links nach rechts. Klick auf das leuchtende Paar.",
-    tr: "Ben küçüğüm. Her seferinde sadece yan yana iki tanesini karşılaştırabilirim. Soldan sağa gidelim. Parlayan çifte tıkla.",
+    de: "Ich bin klein. Ich kann immer nur zwei Nachbarn vergleichen. Wir gehen von links nach rechts. Klick auf die gelbe Lupe unter dem Regal. Oder drück Zeig es mir, dann mache ich es dir vor.",
+    tr: "Ben küçüğüm. Her seferinde sadece yan yana iki tanesini karşılaştırabilirim. Soldan sağa gidelim. Rafın altındaki sarı büyütece tıkla. Ya da Bana göster'e bas, sana önce ben göstereyim.",
   }, // NEW
-  doPick: { de: "Klick auf das leuchtende Paar unter dem Regal.", tr: "Rafın altındaki parlayan çifte tıkla." }, // NEW
-  doSwap: {
-    de: "Zum Tauschen zieh den linken auf den rechten, oder klick ihn an.",
-    tr: "Yer değiştirmek için soldakini sağdakinin üstüne sürükle ya da ona tıkla.",
+  doPick: { de: "Klick auf die gelbe Lupe unter dem Regal.", tr: "Rafın altındaki sarı büyütece tıkla." }, // NEW
+  doCompare: {
+    de: "Links grösser? Drück Tauschen. Sonst drück So lassen.",
+    tr: "Soldaki büyük mü? Yer değiştir'e bas. Değilse Böyle kalsın'a bas.",
+  }, // NEW
+  helpPick: {
+    de: "Unter dem Regal sind Lupen. Die gelbe Lupe zeigt, welches Paar jetzt dran ist. Klick auf die gelbe Lupe.",
+    tr: "Rafın altında büyüteçler var. Sarı büyüteç sıranın hangi çiftte olduğunu gösterir. Sarı büyütece tıkla.",
+  }, // NEW
+  helpCompare: {
+    de: "Schau die zwei im gelben Rahmen an. Steht links das Grössere, drück Tauschen. Steht links das Kleinere, drück So lassen.",
+    tr: "Sarı çerçevedeki ikisine bak. Büyük olan soldaysa Yer değiştir'e bas. Küçük olan soldaysa Böyle kalsın'a bas.",
+  }, // NEW
+  decideFirst: {
+    de: "Zuerst diese zwei im gelben Rahmen. Drück Tauschen oder So lassen.",
+    tr: "Önce sarı çerçevedeki bu ikisi. Yer değiştir'e ya da Böyle kalsın'a bas.",
   }, // NEW
   inOrder: {
-    de: "Wir gehen der Reihe nach, von links nach rechts. Das leuchtende Paar ist dran.",
-    tr: "Sırayla gidiyoruz, soldan sağa. Sıra parlayan çiftte.",
+    de: "Wir gehen der Reihe nach, von links nach rechts. Klick auf die gelbe Lupe, die ist jetzt dran.",
+    tr: "Sırayla gidiyoruz, soldan sağa. Sarı büyütece tıkla, sıra onda.",
+  }, // NEW
+  demoBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
+  helpWatch: { de: "Schau mir zu. Ich mache es dir vor, dann bist du dran.", tr: "Beni izle. Sana önce ben gösteriyorum, sonra sıra sende." }, // NEW
+  demoStart: {
+    de: "Schau zu, ich zeige es dir. Ich klicke auf die gelbe Lupe.",
+    tr: "İzle, sana göstereyim. Sarı büyütece tıklıyorum.",
+  }, // NEW
+  demoLeave: {
+    de: "Links steht das Kleinere. Das passt. Ich drücke So lassen.",
+    tr: "Küçük olan solda. Bu uygun. Böyle kalsın'a basıyorum.",
+  }, // NEW
+  demoSwap: {
+    de: "Links steht das Grössere. Ich ziehe es auf das rechte. Jetzt tauschen sie den Platz.",
+    tr: "Büyük olan solda. Onu sağdakinin üstüne sürüklüyorum. Şimdi yer değiştiriyorlar.",
+  }, // NEW
+  demoNext: {
+    de: "Jetzt leuchtet die nächste Lupe. Ich klicke darauf.",
+    tr: "Şimdi sıradaki büyüteç parlıyor. Ona tıklıyorum.",
+  }, // NEW
+  demoYou: {
+    de: "Jetzt du! Klick auf die gelbe Lupe und vergleich die nächsten zwei.",
+    tr: "Şimdi sen! Sarı büyütece tıkla ve sıradaki ikisini karşılaştır.",
   }, // NEW
   swapBtn: { de: "Tauschen", tr: "Yer değiştir" }, // NEW
   leaveBtn: { de: "So lassen", tr: "Böyle kalsın" }, // NEW
@@ -83,12 +117,12 @@ export const T = {
     return { de: `${c.de} Tauschen oder so lassen?`, tr: `${c.tr} Yer değiştirelim mi, böyle mi kalsın?` }; // NEW
   },
   noNeed: (kind: Kind): Bi => ({
-    de: `Hmm, schau nochmal: Links steht schon ${KIND[kind].small.de}. So darf es bleiben.`,
-    tr: `Hmm, bir daha bak: ${KIND[kind].small.tr} zaten solda. Böyle kalabilir.`,
+    de: `Hmm, schau nochmal: Links steht schon ${KIND[kind].small.de}. So darf es bleiben. Drück So lassen.`,
+    tr: `Hmm, bir daha bak: ${KIND[kind].small.tr} zaten solda. Böyle kalabilir. Böyle kalsın'a bas.`,
   }), // NEW
   mustSwap: (kind: Kind): Bi => ({
-    de: `Hmm, schau nochmal: Links steht ${KIND[kind].big.de}. Rechts soll ${KIND[kind].bigOne.de} stehen.`,
-    tr: `Hmm, bir daha bak: Solda ${KIND[kind].big.tr} duruyor. Sağda ${KIND[kind].bigOne.tr} olmalı.`,
+    de: `Hmm, schau nochmal: Links steht ${KIND[kind].big.de}. Rechts soll ${KIND[kind].bigOne.de} stehen. Drück Tauschen.`,
+    tr: `Hmm, bir daha bak: Solda ${KIND[kind].big.tr} duruyor. Sağda ${KIND[kind].bigOne.tr} olmalı. Yer değiştir'e bas.`,
   }), // NEW
   newWalk: { de: "Neue Runde! Wieder von links.", tr: "Yeni tur! Yine soldan." }, // NEW
   walkEnd: {
@@ -100,9 +134,27 @@ export const T = {
     tr: "Yaşasın! Rafta bir tur attık ve şimdi her şey sıralandı. Bitti!",
   }, // NEW
   question: {
-    de: "Hab ich recht? Steht jetzt alles vom kleinsten bis zum grössten?",
-    tr: "Haklı mıyım? Şimdi her şey en küçükten en büyüğe mi duruyor?",
+    de: "Hab ich recht? Steht jetzt alles vom kleinsten bis zum grössten? Du entscheidest: Drück Ja oder Noch nicht.",
+    tr: "Haklı mıyım? Şimdi her şey en küçükten en büyüğe mi duruyor? Sen karar ver: Evet'e ya da Henüz değil'e bas.",
   }, // NEW
+  helpIntro: {
+    de: "Opas Töpfe stehen durcheinander. Drück auf Los geht's, dann fangen wir an.",
+    tr: "Dedenin saksıları karışık duruyor. Hadi başlayalım'a bas, sonra başlıyoruz.",
+  }, // NEW
+  helpDecide: {
+    de: "Schau die Töpfe auf dem Regal an, immer zwei Nachbarn. Steht das Kleinere immer links? Dann drück Ja. Steht ein Paar verkehrt, drück Noch nicht.",
+    tr: "Raftaki saksılara bak, hep yan yana iki tanesine. Küçük olan hep solda mı? O zaman Evet'e bas. Bir çift ters duruyorsa Henüz değil'e bas.",
+  }, // NEW
+  helpWhy: {
+    de: "Unten liegen drei Karten mit Gründen. Welcher Grund erklärt, warum eine Runde nicht reicht? Du wählst: Klick auf eine Karte.",
+    tr: "Aşağıda gerekçeli üç kart var. Hangisi bir turun neden yetmediğini açıklıyor? Sen seç: Bir karta tıkla.",
+  }, // NEW
+  whyHint: { de: "Klick auf den Grund, der passt.", tr: "Uyan gerekçeye tıkla." }, // NEW
+  helpChoose: {
+    de: "Du kannst wählen. Drück Noch ein Beispiel, dann zeige ich dir noch eins. Oder drück Nochmal mit neuen Zahlen, dann übst du selber.",
+    tr: "Sen seçebilirsin. Bir örnek daha'ya bas, sana bir tane daha göstereyim. Ya da Yeni sayılarla bir daha'ya bas, kendin dene.",
+  }, // NEW
+  chooseHint: { de: "Wähl: noch ein Beispiel oder selber üben.", tr: "Seç: bir örnek daha ya da kendin dene." }, // NEW
   yesBtn: { de: "Ja, alles sortiert", tr: "Evet, hepsi sıralı" }, // NEW
   notYetBtn: { de: "Noch nicht", tr: "Henüz değil" }, // NEW
   checkHint: { de: "Schau Paar für Paar: Steht das Kleinere immer links?", tr: "Çift çift bak: Küçük olan hep solda mı?" }, // NEW
@@ -148,24 +200,45 @@ export const T = {
     tr: "Mır mır! Bildin! Her turda en büyük olan sona gider. Diğerleri için daha çok tur gerekir.",
   }, // NEW
   finishGo: {
-    de: "Also weiter! Runde um Runde, bis in einer ganzen Runde nichts mehr getauscht wird. Hinten stehen die fertigen Töpfe schon an ihrem Platz.",
-    tr: "O zaman devam! Tur tur, ta ki bütün bir turda hiçbir şey yer değiştirmeyene kadar. Arkadaki saksılar zaten yerinde.",
+    de: "Also weiter! Runde um Runde, bis in einer ganzen Runde nichts mehr getauscht wird. Hinten stehen die fertigen Töpfe schon an ihrem Platz. Klick wieder auf die gelbe Lupe.",
+    tr: "O zaman devam! Tur tur, ta ki bütün bir turda hiçbir şey yer değiştirmeyene kadar. Arkadaki saksılar zaten yerinde. Yine sarı büyütece tıkla.",
   }, // NEW
   sortedAll: {
     de: "Fertig! Vom kleinsten bis zum grössten. Opa strahlt!",
     tr: "Bitti! En küçükten en büyüğe. Dede çok mutlu!",
   }, // NEW
   mergeIntro: {
-    de: "Opa hat noch zwei kurze Reihen. Jede ist schon sortiert. Jetzt der schlaue Weg: Schau nur die zwei vordersten an und nimm immer den kleineren. So wird eine lange Reihe daraus.",
-    tr: "Dedenin iki kısa sırası daha var. Her biri zaten sıralı. Şimdi akıllı yol: Sadece öndeki ikisine bak ve hep küçük olanı al. Böylece uzun bir sıra olur.",
+    de: "Opa hat noch zwei kurze Reihen. Jede ist schon sortiert. Jetzt der schlaue Weg: Schau nur die zwei vordersten an. Zieh den kleineren auf den freien Platz in der neuen Reihe. Oder drück Zeig es mir.",
+    tr: "Dedenin iki kısa sırası daha var. Her biri zaten sıralı. Şimdi akıllı yol: Sadece öndeki ikisine bak. Küçük olanı yeni sıradaki boş yere sürükle. Ya da Bana göster'e bas.",
   }, // NEW
   doMerge: {
     de: "Zieh das Kleinere der zwei vordersten auf den freien Platz, oder klick es an.",
     tr: "Öndeki ikisinden küçük olanı boş yere sürükle ya da ona tıkla.",
   }, // NEW
+  doRest: { de: "Zieh das vorderste auf den freien Platz.", tr: "Öndekini boş yere sürükle." }, // NEW
+  helpMerge: {
+    de: "Schau nur die zwei vordersten an, ganz links in den gelben Rahmen. Nimm das Kleinere. Zieh es auf den freien Platz in der neuen Reihe, oder klick es an.",
+    tr: "Sadece öndeki ikisine bak, sarı çerçevelerde en solda olanlar. Küçük olanı al. Onu yeni sıradaki boş yere sürükle ya da ona tıkla.",
+  }, // NEW
+  helpRest: {
+    de: "Eine Reihe ist leer. In der anderen Reihe ist der Rest schon sortiert. Nimm das vorderste und leg es auf den freien Platz.",
+    tr: "Bir sıra boşaldı. Diğer sıradakiler zaten sıralı. Öndekini al ve boş yere koy.",
+  }, // NEW
+  demoMerge1: {
+    de: "Schau zu, ich zeige es dir. Ich schaue nur die zwei vordersten an, ganz links in den gelben Rahmen.",
+    tr: "İzle, sana göstereyim. Sadece öndeki ikisine bakıyorum, sarı çerçevelerde en solda olanlar.",
+  }, // NEW
+  demoMerge2: {
+    de: "Das ist das Kleinere. Ich lege es auf den freien Platz in der neuen Reihe.",
+    tr: "Küçük olan bu. Onu yeni sıradaki boş yere koyuyorum.",
+  }, // NEW
+  demoMergeYou: {
+    de: "Jetzt du! Vergleich wieder die zwei vordersten. Zieh das Kleinere auf den freien Platz.",
+    tr: "Şimdi sen! Yine öndeki ikisini karşılaştır. Küçük olanı boş yere sürükle.",
+  }, // NEW
   takeSmaller: (kind: Kind): Bi => ({
-    de: `Hmm, vergleich die zwei vordersten. ${KIND[kind].smallOne.de} kommt zuerst.`,
-    tr: `Hmm, öndeki ikisini karşılaştır. Önce ${KIND[kind].smallOne.tr} gelir.`,
+    de: `Hmm, vergleich die zwei vordersten. ${KIND[kind].smallOne.de} kommt zuerst auf den freien Platz.`,
+    tr: `Hmm, öndeki ikisini karşılaştır. Boş yere önce ${KIND[kind].smallOne.tr} gelir.`,
   }), // NEW
   oneLeft: { de: "Eine Reihe ist leer. Der Rest kommt einfach hinten dazu.", tr: "Bir sıra boşaldı. Kalanlar sadece arkaya eklenir." }, // NEW
   nextMerge: { de: "Gut! Jetzt die nächsten zwei Reihen zusammen.", tr: "Güzel! Şimdi sıradaki iki sırayı birleştir." }, // NEW
@@ -204,8 +277,8 @@ export const T = {
   ex: {
     cards: {
       intro: {
-        de: "Papa hat sechs Zahlenkarten gemischt. Sortier sie wie die Töpfe. Ich zeige dir immer das nächste Paar.",
-        tr: "Baba altı sayı kartını karıştırdı. Onları saksılar gibi sırala. Sana hep sıradaki çifti gösteriyorum.",
+        de: "Papa hat sechs Zahlenkarten gemischt. Sortier sie wie die Töpfe. Ich zeige dir immer das nächste Paar. Steht links die grössere Zahl, drück Tauschen. Sonst drück So lassen.",
+        tr: "Baba altı sayı kartını karıştırdı. Onları saksılar gibi sırala. Sana hep sıradaki çifti gösteriyorum. Büyük sayı soldaysa Yer değiştir'e bas. Değilse Böyle kalsın'a bas.",
       }, // NEW
       done: {
         de: "Sortiert! Und schau: In der letzten Runde wurde nichts getauscht. Daran merkst du, dass es fertig ist.",
@@ -214,8 +287,8 @@ export const T = {
     },
     books: {
       intro: {
-        de: "Mama räumt das Bücherregal auf. Zwei Stapel hat sie schon sortiert, vom dünnsten zum dicksten. Füg sie zu einer Reihe zusammen: immer das dünnere vordere Buch zuerst.",
-        tr: "Anne kitaplığı topluyor. İki yığını zaten en inceden en kalına sıraladı. Onları tek sırada birleştir: Öndekilerden hep ince olan önce.",
+        de: "Mama räumt das Bücherregal auf. Zwei Stapel hat sie schon sortiert, vom dünnsten zum dicksten. Füg sie zu einer Reihe zusammen: Zieh immer das dünnere der zwei vordersten Bücher auf den freien Platz.",
+        tr: "Anne kitaplığı topluyor. İki yığını zaten en inceden en kalına sıraladı. Onları tek sırada birleştir: Öndeki iki kitaptan hep ince olanı boş yere sürükle.",
       }, // NEW
       done: {
         de: "Vier Bücher in einer Reihe, vom dünnsten zum dicksten. Mama findet jetzt alles schneller.",
@@ -226,12 +299,12 @@ export const T = {
 
   // Practice. NEW (drafts)
   pScene: (n: number, kind: Kind): Bi => ({
-    de: `Neue Runde! ${n} ${KIND[kind].plural.de} durcheinander. Sortier sie, Paar für Paar.`,
-    tr: `Yeni tur! ${n} ${KIND[kind].plural.tr} karışık. Onları çift çift sırala.`,
+    de: `Neue Runde! ${n} ${KIND[kind].plural.de} durcheinander. Sortier sie, Paar für Paar: Drück Tauschen oder So lassen.`,
+    tr: `Yeni tur! ${n} ${KIND[kind].plural.tr} karışık. Onları çift çift sırala: Yer değiştir'e ya da Böyle kalsın'a bas.`,
   }), // NEW
   pSteep: (kind: Kind): Bi => ({
-    de: `Steiler! 8 ${KIND[kind].plural.de}. Wir teilen: Aus je zwei wird eine kleine Reihe, aus zwei kleinen eine grössere, bis alles eine Reihe ist. Immer das Kleinere der zwei vordersten zuerst.`,
-    tr: `Daha zor! 8 ${KIND[kind].plural.tr}. Bölüyoruz: Her ikisinden küçük bir sıra olur, iki küçük sıradan daha büyük bir sıra, ta ki hepsi tek sıra olana kadar. Öndeki ikisinden hep küçük olan önce.`,
+    de: `Steiler! 8 ${KIND[kind].plural.de}. Wir fügen sie zusammen: erst je zwei, dann je vier, dann alle. Zieh immer das Kleinere der zwei vordersten auf den freien Platz. Oder drück Zeig es mir.`,
+    tr: `Daha zor! 8 ${KIND[kind].plural.tr}. Onları birleştiriyoruz: önce ikişer, sonra dörder, sonra hepsi. Öndeki ikisinden hep küçük olanı boş yere sürükle. Ya da Bana göster'e bas.`,
   }), // NEW
   pDone: { de: "Sortiert! Schnurr.", tr: "Sıralandı! Mır mır." }, // NEW
   pDoneSteep: {

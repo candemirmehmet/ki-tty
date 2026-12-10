@@ -12,6 +12,7 @@ import {
   WhyChooser,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
@@ -28,12 +29,12 @@ type Step = "intro" | "deal" | "bags" | "decide" | "why" | "idea" | "examples" |
 // Title, dealing 12 onto 3 plates, the same 12 in bags of 4, KI-tty's claim about 13 on 4 plates,
 // the why, the idea (3 rows of 4, dividing is multiplying backwards), the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "deal", line: T.deal },
-  { id: "bags", line: T.bagsScene },
-  { id: "decide" }, // the scene, the claim and the question come from onEnter
-  { id: "why" }, // WhyChooser asks on mount
-  { id: "idea", line: T.ideaIntro },
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "deal" }, // lines from onEnter; the scene has its own help
+  { id: "bags" }, // lines from onEnter; the scene has its own help
+  { id: "decide", help: T.helpDecide }, // the scene, the claim and the question come from onEnter
+  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "idea", line: T.ideaIntro, help: T.helpIdea },
   { id: "examples" }, // the example says its own opening line
   { id: "practice" }, // the round says its own opening line
 ];
@@ -62,6 +63,7 @@ export function SharingStory() {
   const pendEx = useRef<ExNav | null>(null);
   const seen = useRef(0);
   const pBack = useRef<PBack>(PBACK0);
+  useHelp(ideaReady ? T.helpChoose : null);
   const pendP = useRef<{ back?: PBack; band?: Band } | null>(null);
 
   const sayDecide = () => {
@@ -71,10 +73,13 @@ export function SharingStory() {
       then: () =>
         k.say(T.claim, {
           mood: "proud",
-          then: () => k.say(T.question, { mood: "thinking", then: () => k.say(T.countHint, { mood: "thinking" }) }),
+          then: () => k.say(T.question, { mood: "thinking", then: () => k.say(T.decideAsk, { mood: "thinking" }) }),
         }),
     });
   };
+
+  const sayDeal = () => k.say(T.deal, { mood: "curious", then: () => k.say(T.dealAskShow) });
+  const sayBags = () => k.say(T.bagsScene, { mood: "curious", then: () => k.say(T.bagsPick) });
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
@@ -84,6 +89,8 @@ export function SharingStory() {
       setSolved(false);
       setIdeaReady(false);
       k.setHat(null);
+      if (id === "deal") sayDeal();
+      if (id === "bags") sayBags();
       if (id === "decide") sayDecide();
       if (id === "examples") {
         const nav = pendEx.current ?? EX0;
@@ -116,7 +123,7 @@ export function SharingStory() {
       then: () => {
         sfx.page();
         s.to("bags");
-        k.say(T.bagsScene, { mood: "curious" });
+        sayBags();
       },
     });
   const bagsDone = () => {
@@ -228,8 +235,7 @@ export function SharingStory() {
     };
     const { g, q, r } = practice.nums;
     return (
-      <SharingRound key={`${s.visit}-${practice.round}`} g={g} q={q} r={r} steep={practice.band === "steep"}>
-        <BackButton onClick={back} />
+      <SharingRound key={`${s.visit}-${practice.round}`} g={g} q={q} r={r} steep={practice.band === "steep"} back={<BackButton onClick={back} />}>
         <PracticeBar practice={practiceFrom(undefined)} />
         {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
       </SharingRound>
@@ -296,7 +302,7 @@ export function SharingStory() {
               <Txt line={T.unfairBtn} />
             </BigButton>
             {/* spoken in sayDecide after the question; a click says it again */}
-            <Hint line={T.countHint} silent />
+            <Hint line={T.hDecide} silent />
           </>
         )}
         {step === "why" && !solved && (
@@ -315,6 +321,7 @@ export function SharingStory() {
             <Txt line={T.showBtn} />
           </BigButton>
         )}
+        {step === "idea" && <Hint line={ideaReady ? T.hChoose : T.hRows} silent />}
         {step === "idea" && ideaReady && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}

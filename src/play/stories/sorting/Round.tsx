@@ -50,7 +50,7 @@ export function SortRound({ n, kind, steep, children }: { n: number; kind: Kind;
 
   if (steep) {
     const scale = kind === "book" ? 0.6 : 0.62;
-    return <MergeTree kind={kind} start={row.map((it) => [it])} scale={scale} strip onDone={finish} extra={children} />;
+    return <MergeTree kind={kind} start={row.map((it) => [it])} scale={scale} strip demo onDone={finish} extra={children} />;
   }
   return <BubbleBoard kind={kind} start={row} scale={n > 5 ? 0.85 : 0.95} queueFirst onSorted={finish} extra={children} />;
 }

@@ -1,11 +1,12 @@
 // Merging sorted rows: of the two front items always the smaller goes into the new row.
 // Groups are merged smallest first (pairs, then fours...), so 8 singles become one row in 7 merges.
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
 import { CELL_W, ThingSvg, maxH } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
+import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 import type { Kind } from "./text.ts";
 
@@ -24,6 +25,7 @@ export function MergeTree({
   start,
   scale = 0.8,
   strip = false,
+  demo = false,
   onDone,
   side,
   extra,
@@ -32,6 +34,8 @@ export function MergeTree({
   start: readonly (readonly Item[])[];
   scale?: number;
   strip?: boolean;
+  /** Before her first move a "Zeig es mir" button lets KI-tty make the first move herself. */
+  demo?: boolean;
   onDone?: (row: readonly Item[]) => void;
   side?: ReactNode;
   extra?: ReactNode;
@@ -44,6 +48,7 @@ export function MergeTree({
   const [comps, setComps] = useState<readonly (readonly [number, number])[]>([]);
   const [done, setDone] = useState(false);
   const [saidOne, setSaidOne] = useState(false);
+  const [demoing, setDemoing] = useState(false);
 
   const a = activePair(groups);
   const A = groups[a] ?? [];
@@ -56,8 +61,8 @@ export function MergeTree({
   const w = Math.max(48, Math.round(CELL_W * scale * 0.8));
   const h = Math.round(maxH(kind) * scale) + 6;
 
-  const place = (piece: string, spot: string): boolean => {
-    if (done || spot !== "so-next") return false;
+  const place = (piece: string, spot: string, byKitty = false): boolean => {
+    if ((demoing && !byKitty) || done || spot !== "so-next") return false;
     const fromA = fa && piece === `f-${fa.id}`;
     const fromB = fb && piece === `f-${fb.id}`;
     const chosen = fromA ? fa : fromB ? fb : undefined;
@@ -100,11 +105,33 @@ export function MergeTree({
 
   const pic = (it: Item) => <ThingSvg kind={kind} v={it.v} scale={scale} />;
 
+  // The right front item: the smaller of the two, or the only one left. The hand points at it.
+  const right = fa && fb ? (fa.v < fb.v ? fa : fb) : (fa ?? fb);
+  const rest = !(fa && fb);
+  useHelp(done ? null : demoing ? T.helpWatch : rest ? T.helpRest : T.helpMerge);
+
+  // KI-tty's own first move: look at the two fronts, take the smaller, then hand over.
+  const live = useRef({ right, place });
+  live.current = { right, place };
+  const startDemo = () => {
+    setDemoing(true);
+    sayThen(k, T.demoMerge1, { mood: "curious" }, () => {
+      k.later(300, () => showMe());
+      sayThen(k, T.demoMerge2, { mood: "thinking" }, () => {
+        const r = live.current.right;
+        if (r && live.current.place(`f-${r.id}`, "so-next", true)) sfx.place();
+        setDemoing(false);
+        k.say(T.demoMergeYou, { mood: "happy" });
+      });
+    });
+  };
+  const fresh = out.length === 0 && groups.length === start.length;
+
   return (
     <>
       <Scene>
         <PickPlace onPlace={place}>
-          <div className="so-board">
+          <div className="so-board" style={demoing ? { pointerEvents: "none" } : undefined}>
             {side}
             <div>
               <div className="so-groups">
@@ -116,7 +143,14 @@ export function MergeTree({
                       <div style={{ display: "flex", alignItems: "flex-end", minHeight: h }}>
                         {g.slice(active ? taken : 0).map((it, i) =>
                           active && i === 0 ? (
-                            <Piece key={it.id} id={`f-${it.id}`} label={T.thing(kind, it.v)} className="so-cellbtn" layoutId={k.calm ? undefined : it.id}>
+                            <Piece
+                              key={it.id}
+                              id={`f-${it.id}`}
+                              label={T.thing(kind, it.v)}
+                              className="so-cellbtn"
+                              layoutId={k.calm ? undefined : it.id}
+                              guide={it.id === right?.id}
+                            >
                               {pic(it)}
                             </Piece>
                           ) : (
@@ -170,7 +204,12 @@ export function MergeTree({
       </Scene>
       <Actions>
         {extra}
-        {!done && <Hint line={T.doMerge} silent={out.length > 0 || groups.length < start.length} />}
+        {demo && fresh && !demoing && !done && (
+          <BigButton tone="plain" onClick={startDemo}>
+            ▶ <Txt line={T.demoBtn} />
+          </BigButton>
+        )}
+        {!done && <Hint line={demoing ? T.helpWatch : rest ? T.doRest : T.doMerge} silent={!fresh || demoing} />}
       </Actions>
     </>
   );

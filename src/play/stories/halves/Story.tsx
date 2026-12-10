@@ -1,6 +1,6 @@
 // Divide and conquer: find KI-tty in 16 sheds, first one by one, then by halving with a fence.
 import { useRef, useState } from "react";
-import { Actions, BigButton, Hint, KIT, PracticeBar, Scene, TitleCard, Txt, sfx, useKitty, useSteps } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, KIT, PracticeBar, Scene, TitleCard, Txt, sfx, useHelp, useKitty, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { BookExample } from "./Book.tsx";
 import { GuessExample } from "./Guess.tsx";
@@ -16,7 +16,7 @@ type Step = "intro" | "slow" | "game" | "decide" | "why" | "idea" | "examples" |
 // the idea, the extra examples, practice. Steps without a line speak from their own screen when it mounts
 // (the fence game, Think, the example, the round); WhyChooser asks "Warum?" itself.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
   { id: "slow", line: T.slowStart },
   { id: "game" },
   { id: "decide", mood: "proud" },
@@ -74,6 +74,9 @@ export function HalvesStory() {
       }
     },
   });
+  const slowDone = opened.length >= SLOW_LINES.length;
+  useHelp(s.step === "slow" ? (slowDone ? T.helpSlowDone : T.helpSlow) : null);
+
   const goWith = (id: Step, p: Pending) => {
     pending.current = p;
     s.go(id);
@@ -93,7 +96,9 @@ export function HalvesStory() {
     setOpened(next);
     if (next.length >= 3) k.react("hop");
     if (next.length === SLOW_LINES.length) k.later(300, () => sfx.group());
-    k.say(SLOW_LINES[next.length - 1] ?? T.slowLong, { mood: next.length >= 3 ? "happy" : "curious" });
+    k.say(SLOW_LINES[next.length - 1] ?? T.slowLong, {
+      mood: next.length >= 3 ? "happy" : "curious",
+    });
   };
 
   const look = (
@@ -179,6 +184,9 @@ export function HalvesStory() {
         n={N}
         at={HIDE}
         intro={T.fenceIntro}
+        demo
+        doneHint={T.menuHint}
+        doneHelp={T.helpMenu}
         afterLine={T.moreOrNext}
         solved={solved}
         after={
@@ -224,8 +232,6 @@ export function HalvesStory() {
     );
   }
 
-  const slowDone = opened.length >= SLOW_LINES.length;
-
   return (
     <>
       <Scene>
@@ -241,7 +247,7 @@ export function HalvesStory() {
             <div className="hv-top">
               <Opa />
             </div>
-            <ShedRow n={N} span={{ lo: 1, hi: N }} opened={opened} next={slowDone ? null : opened.length + 1} onOpen={openSlow} />
+            <ShedRow n={N} span={{ lo: 1, hi: N }} opened={opened} next={slowDone ? null : opened.length + 1} onOpen={openSlow} onStray={() => k.say(T.strayShed, { mood: "curious" })} />
           </div>
         )}
       </Scene>
@@ -252,6 +258,7 @@ export function HalvesStory() {
           </BigButton>
         )}
         {s.step === "slow" && !slowDone && <Hint line={T.slowHint} />}
+        {s.step === "slow" && slowDone && <Hint line={T.slowDoneHint} />}
         {s.step === "slow" && slowDone && (
           <BigButton
             tone="sun"

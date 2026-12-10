@@ -4,7 +4,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, MathCard, Scene, Txt, sfx, useCounting, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { LOOK, LastDigit, LonelySock, OddEvenButtons, SockPile, SockSvg } from "./art.tsx";
 import { Baskets } from "./hands.tsx";
 import { T } from "./text.ts";
@@ -57,6 +57,7 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
   const joined = phase === "done";
   const shown = count.shown("pairs");
   const sock = <SockSvg size={22} />;
+  useHelp(phase === "predict" ? (times ? T.helpRoundTimes : steep ? T.helpRoundBig : T.helpRound) : phase === "check" ? T.helpRoundJoin : T.helpAgain);
 
   return (
     <>
@@ -105,14 +106,18 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
         <div className="oe-controls">
           {phase === "predict" && <OddEvenButtons onPick={predict} />}
           {phase === "check" && (
-            <BigButton tone="sun" onClick={join}>
-              <span className="oe-icon" aria-hidden="true">
-                {sock}
-                {sock}
-              </span>
-              <Txt line={T.joinBtn} />
-            </BigButton>
+            <span data-guide="tap">
+              <BigButton tone="sun" onClick={join}>
+                <span className="oe-icon" aria-hidden="true">
+                  {sock}
+                  {sock}
+                </span>
+                <Txt line={T.joinBtn} />
+              </BigButton>
+            </span>
           )}
+          {/* KI-tty's line has just said the same, so the hint stays silent. */}
+          <Hint line={phase === "predict" ? T.doPick : phase === "check" ? T.doJoinBtn : T.doAgain} silent />
         </div>
       </Scene>
       <Actions>{children}</Actions>

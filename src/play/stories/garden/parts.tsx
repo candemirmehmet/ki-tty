@@ -42,6 +42,18 @@ export function goodCut(n: number, gap: number): boolean {
   return ones !== 0 && (gap === n - ones || gap === ones);
 }
 
+/** The gap the show-me hand points at: the whole tens on top (or on the left), 13 cut after 10. */
+export const goalOf = (n: number): number => n - (n % 10);
+
+/** Marks the one button to click next for the show-me hand. */
+export function TapMark({ on, children }: { on: boolean; children: ReactNode }) {
+  return (
+    <span className="gd-tap" data-guide={on ? "tap" : undefined}>
+      {children}
+    </span>
+  );
+}
+
 /** The bed fits about 262 by 360 px, so it stays inside 1280 by 600 with the rails. */
 export function fitPitch(rows: number, cols: number): number {
   return clamp(Math.min(Math.floor(262 / rows), Math.floor(360 / cols)), 8, 22);
@@ -165,6 +177,12 @@ interface BedProps {
   readonly railCols?: number | undefined;
   readonly onCut?: ((axis: Axis, gap: number) => void) | undefined;
   readonly onBedClick?: (() => void) | undefined;
+  /** A click on the bed while there is nothing to do on it (no pointer look): the story says what to do instead. */
+  readonly onStray?: (() => void) | undefined;
+  /** The good gap for the active string: the show-me hand takes the spool there. */
+  readonly goal?: number | null | undefined;
+  /** KI-tty moves the dashed string here herself while she shows the cut. */
+  readonly demo?: number | null | undefined;
   readonly look?: Look | undefined;
   /** The picture's name for screen readers (default: the bed). */
   readonly label?: Bi | undefined;
@@ -190,6 +208,9 @@ export function CutBed({
   railCols = 0,
   onCut,
   onBedClick,
+  onStray,
+  goal = null,
+  demo = null,
   look = "bed",
   label,
 }: BedProps) {
@@ -205,6 +226,9 @@ export function CutBed({
   const show = (gap: number) => {
     if (active && (!pv || pv.axis !== active || pv.gap !== gap)) setPv({ axis: active, gap });
   };
+  useEffect(() => {
+    if (active && demo !== null) setPv({ axis: active, gap: demo });
+  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps
   const gapAt = (e: PEvent<HTMLDivElement>): number => {
     const r = box.current?.getBoundingClientRect();
     if (!r) return preview;
@@ -214,7 +238,7 @@ export function CutBed({
   };
   const down = (e: PEvent<HTMLDivElement>) => {
     if (!active) {
-      onBedClick?.();
+      (onBedClick ?? onStray)?.();
       return;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -431,10 +455,22 @@ export function CutBed({
           aria-valuenow={preview}
           aria-valuetext={k.t(active === "row" ? T.knobRow(preview, rows - preview) : T.knobCol(preview, cols - preview))}
           onKeyDown={key}
+          data-guide={goal !== null ? "from" : undefined}
           style={active === "row" ? { left: 1, top: TOP + preview * pitch - 26 } : { left: RAIL + preview * pitch - 26, top: TOP + H + 2 }}
         >
           <SpoolSvg />
         </button>
+      )}
+      {active && goal !== null && (
+        <div
+          className="gd-goal"
+          data-guide="to"
+          style={
+            active === "row"
+              ? { left: RAIL - 8, top: TOP + goal * pitch - 7, width: W + 16, height: 14 }
+              : { left: RAIL + goal * pitch - 7, top: TOP + s0 * pitch - 8, width: 14, height: (s1 - s0) * pitch + 16 }
+          }
+        />
       )}
     </div>
   );
@@ -646,6 +682,9 @@ export const LOOK = `
 .gd-bed[data-tap="true"] { cursor: pointer; }
 .gd-bed svg { display: block; overflow: visible; }
 .gd-knob { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: #fff; border: 3px solid #8a5a2b; border-radius: 50%; box-shadow: 0 4px 0 #0002; cursor: grab; }
+.gd-goal { position: absolute; pointer-events: none; }
+.gd-tap { display: inline-flex; }
+.gd-knob:hover { background: #fff3c4; }
 .gd-knob:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .gd-legend { display: flex; flex-direction: column; gap: 8px; min-width: 250px; max-width: 330px; }
 .gd-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 5px 14px; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 18px; }

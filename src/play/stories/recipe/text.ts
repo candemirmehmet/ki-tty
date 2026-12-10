@@ -10,12 +10,113 @@ export const T = {
     tr: "Miyav! Babaannenin karnı acıktı. Bir sandviç istiyor. Bugün ben bir robot aşçıyım!",
   }, // NEW
   scene1: {
-    de: "Ein Roboter macht genau das, was auf den Karten steht. Genau in dieser Reihenfolge. Leg die Karten in die Reihe und drück «Los».",
-    tr: "Robot, kartlarda ne yazıyorsa tam olarak onu yapar. Hem de tam o sırayla. Kartları sıraya diz ve «Başla» düğmesine bas.",
+    de: "Ein Roboter macht genau das, was auf den Karten steht. Genau in dieser Reihenfolge. Zieh die Karten von oben auf die Plätze unten. Wenn alle Plätze voll sind, drück «Los». Soll ich dir den ersten Schritt zeigen? Dann drück «Zeig es mir».",
+    tr: "Robot, kartlarda ne yazıyorsa tam olarak onu yapar. Hem de tam o sırayla. Yukarıdaki kartları aşağıdaki yerlere sürükle. Bütün yerler dolunca «Başla» düğmesine bas. İlk adımı sana göstereyim mi? O zaman «Göster bana» düğmesine bas.",
   }, // NEW
   doBuild: {
-    de: "Zieh eine Karte auf einen Platz, oder klick zuerst die Karte, dann den Platz. Klickst du eine Karte in der Reihe an, geht sie zurück.",
-    tr: "Bir kartı bir yere sürükle ya da önce karta, sonra yerine tıkla. Sıradaki bir karta tıklarsan geri gider.",
+    de: "Zieh eine Karte auf den nächsten freien Platz. Oder klick die Karte, dann den Platz.",
+    tr: "Bir kartı sıradaki boş yere sürükle. Ya da önce karta, sonra yere tıkla.",
+  }, // NEW
+
+  // Finding the way: what to do now, for the hint and KI-tty's help button
+  showBtn: { de: "Zeig es mir", tr: "Göster bana" }, // NEW
+  showMe1: {
+    de: "Schau zu, ich zeige es dir. Was braucht Oma zuerst? Einen Teller!",
+    tr: "İzle, sana göstereyim. Babaannenin önce neye ihtiyacı var? Bir tabağa!",
+  }, // NEW
+  showMe2: {
+    de: "Ich lege die Karte «Teller hinstellen» auf Platz 1. Jetzt du! Welche Karte kommt auf Platz 2? Zieh sie hin.",
+    tr: "«Tabağı koy» kartını 1. yere koyuyorum. Şimdi sen! 2. yere hangi kart gelir? Onu oraya sürükle.",
+  }, // NEW
+  hShow: {
+    de: "Drück «Zeig es mir». Oder zieh selbst eine Karte auf Platz 1.",
+    tr: "«Göster bana» düğmesine bas. Ya da kendin bir kartı 1. yere sürükle.",
+  }, // NEW
+  helpShow: {
+    de: "Oben liegen die Karten. Unten sind die leeren Plätze 1, 2, 3, 4, 5. Drück «Zeig es mir», dann lege ich die erste Karte für dich hin.",
+    tr: "Kartlar yukarıda. Aşağıda 1, 2, 3, 4, 5 numaralı boş yerler var. «Göster bana» düğmesine bas, ilk kartı senin için ben koyayım.",
+  }, // NEW
+  helpBuild: {
+    de: "Oben liegen die Karten. Unten ist die Reihe mit den Plätzen. Was kommt als Nächstes? Zieh diese Karte auf den ersten freien Platz. Oder klick zuerst die Karte und dann den Platz.",
+    tr: "Kartlar yukarıda. Aşağıda yerlerin olduğu sıra var. Sırada ne var? O kartı ilk boş yere sürükle. Ya da önce karta, sonra yere tıkla.",
+  }, // NEW
+  helpBuildExtra: {
+    de: "Oben liegen die Karten. Eine davon gehört nicht dazu: Lass sie oben liegen. Zieh die anderen der Reihe nach auf die Plätze unten.",
+    tr: "Kartlar yukarıda. Biri bu işe ait değil: Onu yukarıda bırak. Diğerlerini sırayla aşağıdaki yerlere sürükle.",
+  }, // NEW
+  helpBuildRepeat: {
+    de: "Oben liegen die Karten. Die Karte «3 mal» macht den Schritt davor noch 2 mal. Leg sie direkt hinter die Karte, die 3 mal passieren soll.",
+    tr: "Kartlar yukarıda. «3 kez» kartı, önündeki adımı 2 kez daha yapar. Onu, 3 kez olması gereken kartın hemen arkasına koy.",
+  }, // NEW
+  hWatch: { de: "Schau zu, was der Roboter macht.", tr: "Robotun ne yaptığını izle." }, // NEW
+  helpWatch: {
+    de: "Jetzt arbeitet der Roboter. Er macht eine Karte nach der anderen. Schau zu und hör gut hin.",
+    tr: "Şimdi robot çalışıyor. Kartları birer birer yapıyor. İzle ve iyi dinle.",
+  }, // NEW
+  helpGo: {
+    de: "Alle Karten liegen in der Reihe. Drück den gelben Knopf «Los». Dann macht der Roboter alles der Reihe nach.",
+    tr: "Bütün kartlar sırada. Sarı «Başla» düğmesine bas. Sonra robot her şeyi sırayla yapar.",
+  }, // NEW
+  hFix: { de: "Klick eine Karte in der Reihe an. Dann geht sie zurück.", tr: "Sıradaki bir karta tıkla. O zaman geri gider." }, // NEW
+  helpFix: {
+    de: "Eine Karte passt noch nicht an ihren Platz. Klick sie in der Reihe an, dann geht sie nach oben zurück. Leg sie neu hin und drück «Los».",
+    tr: "Bir kart henüz yerine uymuyor. Sıradaki o karta tıkla, yukarı geri gider. Onu yeniden koy ve «Başla» düğmesine bas.",
+  }, // NEW
+  hStart: { de: "Drück «Los geht's!».", tr: "«Hadi başlayalım!» düğmesine bas." }, // NEW
+  helpStart: {
+    de: "Drück unten den grünen Knopf «Los geht's!». Dann fangen wir an.",
+    tr: "Aşağıdaki yeşil «Hadi başlayalım!» düğmesine bas. Sonra başlıyoruz.",
+  }, // NEW
+  hChoose: {
+    de: "Du entscheidest: «Ja, stimmt» oder «Nein, stimmt nicht».",
+    tr: "Sen karar ver: «Evet, haklısın» ya da «Hayır, haklı değilsin».",
+  }, // NEW
+  helpClaim: {
+    de: "Ich sage: Die Reihenfolge ist nie wichtig. Stimmt das? Wenn du mir glaubst, drück «Ja, stimmt». Wenn nicht, drück «Nein, stimmt nicht».",
+    tr: "Diyorum ki: Sıra hiç önemli değil. Bu doğru mu? Bana inanıyorsan «Evet, haklısın» düğmesine bas. İnanmıyorsan «Hayır, haklı değilsin» düğmesine bas.",
+  }, // NEW
+  hWhy: { de: "Klick den Grund, der für dich passt.", tr: "Sana uygun gelen sebebe tıkla." }, // NEW
+  helpWhy: {
+    de: "Unten sind Karten mit Gründen. Welcher Grund passt zum Sandwich? Du wählst: Klick diese Karte an.",
+    tr: "Aşağıda sebeplerin yazdığı kartlar var. Hangi sebep sandviçe uyuyor? Sen seç ve o karta tıkla.",
+  }, // NEW
+  hSwap: { de: "Drück «Käse und Tomate tauschen».", tr: "«Peynirle domatesi değiştir» düğmesine bas." }, // NEW
+  helpSwap: {
+    de: "Schau auf die Reihe: Da liegen Käse und Tomate. Drück den Knopf «Käse und Tomate tauschen». Dann wechseln die zwei Karten den Platz.",
+    tr: "Sıraya bak: Orada peynir ve domates var. «Peynirle domatesi değiştir» düğmesine bas. O zaman iki kart yer değiştirir.",
+  }, // NEW
+  hGoOnly: { de: "Drück «Los».", tr: "«Başla» düğmesine bas." }, // NEW
+  helpSwapGo: {
+    de: "Käse und Tomate haben den Platz getauscht. Drück jetzt den gelben Knopf «Los». Dann macht der Roboter das neue Sandwich.",
+    tr: "Peynir ve domates yer değiştirdi. Şimdi sarı «Başla» düğmesine bas. Sonra robot yeni sandviçi yapar.",
+  }, // NEW
+  hCompare: { de: "Gleich oder anders? Du wählst.", tr: "Aynı mı, farklı mı? Sen seç." }, // NEW
+  helpCompare: {
+    de: "Links ist das erste Sandwich, rechts das getauschte. Schau, was auf beiden liegt. Dann drück «gleich» oder «anders».",
+    tr: "Solda ilk sandviç, sağda yer değiştirilmiş olan var. İkisinin üstünde ne olduğuna bak. Sonra «aynı» ya da «farklı» düğmesine bas.",
+  }, // NEW
+  hNext: {
+    de: "Du wählst: «Noch ein Beispiel» oder «Jetzt üben».",
+    tr: "Sen seç: «Bir örnek daha» ya da «Şimdi alıştırma».",
+  }, // NEW
+  helpNext: {
+    de: "Willst du noch ein Beispiel sehen? Dann drück «Noch ein Beispiel». Willst du selbst Aufgaben lösen? Dann drück «Jetzt üben».",
+    tr: "Bir örnek daha görmek ister misin? O zaman «Bir örnek daha» düğmesine bas. Kendin görev çözmek ister misin? O zaman «Şimdi alıştırma» düğmesine bas.",
+  }, // NEW
+  hExDone: { de: "Geschafft! Wähle unten, wie es weitergeht.", tr: "Başardın! Nasıl devam edeceğini aşağıdan seç." }, // NEW
+  helpExDone: {
+    de: "Das hat geklappt. Unten sind die Knöpfe. Drück «Jetzt üben», dann bekommst du eigene Aufgaben.",
+    tr: "Oldu. Aşağıda düğmeler var. «Şimdi alıştırma» düğmesine bas, sana kendi görevlerin gelir.",
+  }, // NEW
+  hPDone: { de: "Geschafft! Drück «Nochmal mit einer neuen Aufgabe».", tr: "Başardın! «Yeni bir işle bir daha» düğmesine bas." }, // NEW
+  helpPDone: {
+    de: "Das hat geklappt. Drück «Nochmal mit einer neuen Aufgabe». Oder drück «Steiler», dann wird es ein bisschen schwieriger.",
+    tr: "Oldu. «Yeni bir işle bir daha» düğmesine bas. Ya da «Daha zor» düğmesine bas, o zaman biraz daha zor olur.",
+  }, // NEW
+  pDo: { de: "Zieh die Karten auf die Plätze. Dann drück «Los».", tr: "Kartları yerlere sürükle. Sonra «Başla» düğmesine bas." }, // NEW
+  pRepeatPlace: {
+    de: "Leg «3 mal» direkt hinter die Karte, die 3 mal passieren soll.",
+    tr: "«3 kez» kartını, 3 kez olması gereken kartın hemen arkasına koy.",
   }, // NEW
   go: { de: "Los", tr: "Başla" }, // NEW
   full: { de: "Alle Plätze sind voll. Drück «Los»!", tr: "Bütün yerler doldu. «Başla» düğmesine bas!" }, // NEW
@@ -39,7 +140,10 @@ export const T = {
     de: "Weisst du was? Ich glaube, die Reihenfolge ist nie wichtig. Wie bei 2 + 3 und 3 + 2. Das gibt beides 5.",
     tr: "Biliyor musun? Bence sıra hiç önemli değil. Tıpkı 2 + 3 ve 3 + 2 gibi. İkisi de 5 eder.",
   }, // NEW
-  question: { de: "Hab ich recht?", tr: "Haklı mıyım?" }, // NEW
+  question: {
+    de: "Hab ich recht? Du entscheidest: Drück «Ja, stimmt» oder «Nein, stimmt nicht».",
+    tr: "Haklı mıyım? Sen karar ver: «Evet, haklısın» ya da «Hayır, haklı değilsin» düğmesine bas.",
+  }, // NEW
   yes: { de: "Ja, stimmt", tr: "Evet, haklısın" }, // NEW
   no: { de: "Nein, stimmt nicht", tr: "Hayır, haklı değilsin" }, // NEW
   letsTry: { de: "Probieren wir es aus! Ich drehe die Reihe ganz um.", tr: "Hadi deneyelim! Sırayı tamamen ters çeviriyorum." }, // NEW
@@ -138,7 +242,10 @@ export const T = {
     de: "So ist es passiert. Ändere die Reihenfolge und drück nochmal «Los».",
     tr: "İşte böyle oldu. Sırayı değiştir ve yine «Başla» düğmesine bas.",
   }, // NEW
-  pExtraIntro: { de: "Achtung: Eine Karte ist zu viel. Sie gehört nicht dazu.", tr: "Dikkat: Bir kart fazla. Bu işe ait değil." }, // NEW
+  pExtraIntro: {
+    de: "Achtung: Eine Karte ist zu viel. Sie gehört nicht dazu. Lass sie oben liegen.",
+    tr: "Dikkat: Bir kart fazla. Bu işe ait değil. Onu yukarıda bırak.",
+  }, // NEW
   pRepeatIntro: {
     de: "Neu ist die Karte «3 mal». Sie macht den Schritt davor noch 2 mal, also 3 mal.",
     tr: "Yeni kart: «3 kez». Önündeki adımı 2 kez daha yapar, yani toplam 3 kez.",
