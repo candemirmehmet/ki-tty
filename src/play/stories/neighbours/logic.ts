@@ -86,7 +86,8 @@ export function settle(sum: Sum, s: State): State {
       if (have >= 10) return { ...base, phase: { k: "bundle" } };
       return { ...base, phase: { k: "digit" } };
     }
-    if (have < give) {
+    // Only before paying: afterwards the house rightly holds less than it gave.
+    if (!s.paid[cur] && have < give) {
       let from = cur + 1;
       while (from < HOUSES - 1 && get(s.h, from) === 0) from++;
       return { ...base, phase: { k: "borrow", from } };
