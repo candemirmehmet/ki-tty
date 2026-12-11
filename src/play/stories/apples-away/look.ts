@@ -37,7 +37,7 @@ export const LOOK = `
 .aa-round-basket { position: relative; flex: 1; padding-top: 74px; min-width: 120px; }
 .aa-round-in { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 4px; padding: 0 8px; }
 .aa-bundle { padding: 4px 6px; background: #fff7d1; border: 3px solid #ffd23f; border-radius: 16px; max-width: 100%; }
-.aa-bundle:disabled { background: #f4f1e8; border-color: #ddd6c4; }
+.aa-bundle[aria-disabled="true"] { background: #f4f1e8; border-color: #ddd6c4; }
 .aa-round-dede { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; min-height: 120px; background: #fff7e6; border: 3px dashed #d99a55; border-radius: 22px; }
 .aa-round-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .aa-bundle-in { padding: 2px 4px; background: #e6f8f6; border-radius: 12px; }

@@ -21,11 +21,6 @@ export const T = {
     de: "Siehst du? Das Guetzli kommt an den nächsten leeren Platz. Jetzt du: Klick auf die Dose, bis das Blech voll ist.",
     tr: "Gördün mü? Kurabiye bir sonraki boş yere geliyor. Şimdi sıra sende: Tepsi dolana kadar kavanoza tıkla.",
   }, // NEW
-  hintWatch: { de: "Schau KI-tty zu.", tr: "KI-tty'yi izle." }, // NEW
-  helpWatch: {
-    de: "Ich zeige es dir gerade. Schau auf die Dose und auf das Blech. Gleich bist du dran.",
-    tr: "Sana şimdi gösteriyorum. Kavanoza ve tepsiye bak. Birazdan sıra sende.",
-  }, // NEW
   doBuild: {
     de: "Klick auf die Dose, oder zieh ein Guetzli aufs Blech.",
     tr: "Kavanoza tıkla ya da bir kurabiyeyi tepsiye sürükle.",

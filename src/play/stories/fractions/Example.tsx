@@ -1,6 +1,6 @@
 // NEW: two shorter worked examples. A chocolate bar of 12 (a third against a quarter) and a jug
 // with 4 marks (fill it three quarters). No WHY round.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, CountBadge, Hint, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChocoCell, Frac, GlassSvg, JugSvg, LOOK } from "./parts.tsx";
@@ -49,8 +49,12 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
   const [third, setThird] = useState(false);
   const [quarter, setQuarter] = useState(false);
   const [done, setDone] = useState(false);
-  // While KI-tty cuts and counts, both bars wait, so a second click cannot cut into her counting.
-  const [busy, setBusy] = useState(false);
+  // The bar KI-tty is counting, from her first line to "... is a third/quarter". The other bar is "not yet"
+  // for that span only: a tap on it would start a new line and drop the pending count. Not a show (no useWatch).
+  // Leaving the step remounts this example (key = visit), which drops the lock with it.
+  const [counting, setCounting] = useState<"third" | "quarter" | null>(null);
+  // Which bars are open, read when a count ends (the closures of the first tap would see stale state).
+  const opened = useRef({ third: false, quarter: false });
   useHelp(done ? T.helpNext : third && quarter ? X.helpPick : X.helpOpen);
 
   useEffect(() => {
@@ -58,22 +62,21 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
     k.say(X.intro, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const both = (t: boolean, q: boolean) => {
-    if (t && q) k.say(X.ask, { mood: "thinking", queue: true });
+  const end = () => {
+    setCounting(null);
+    if (opened.current.third && opened.current.quarter) k.say(X.ask, { mood: "thinking", queue: true });
   };
   const open = (which: "third" | "quarter") => {
+    if (counting !== null || opened.current[which]) return;
     sfx.snip();
-    setBusy(true);
-    const end = (t: boolean, q: boolean) => {
-      setBusy(false);
-      both(t, q);
-    };
+    opened.current[which] = true;
+    setCounting(which);
     if (which === "third") {
       setThird(true);
-      k.say(X.third, { then: () => count.run("t", 4, { speak: true, then: () => k.say(X.thirdIs, { mood: "happy", then: () => end(true, quarter) }) }) });
+      k.say(X.third, { then: () => count.run("t", 4, { speak: true, then: () => k.say(X.thirdIs, { mood: "happy", then: end }) }) });
     } else {
       setQuarter(true);
-      k.say(X.quarter, { then: () => count.run("q", 3, { speak: true, then: () => k.say(X.quarterIs, { mood: "happy", then: () => end(third, true) }) }) });
+      k.say(X.quarter, { then: () => count.run("q", 3, { speak: true, then: () => k.say(X.quarterIs, { mood: "happy", then: end }) }) });
     }
   };
 
@@ -102,11 +105,11 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
             <Txt line={KIT.papa} />
           </span>
           <div className="fr-col">
-            <Bar split={third ? "third" : null} cells={THIRD} shown={count.shown("t")} label={k.t(X.barThird)} onClick={() => open("third")} disabled={third || busy} guide={!busy && !third} />
+            <Bar split={third ? "third" : null} cells={THIRD} shown={count.shown("t")} label={k.t(X.barThird)} onClick={() => open("third")} disabled={third || counting !== null} guide={!third && counting === null} />
             <Frac n={1} d={3} />
           </div>
           <div className="fr-col">
-            <Bar split={quarter ? "quarter" : null} cells={QUARTER} shown={count.shown("q")} label={k.t(X.barQuarter)} onClick={() => open("quarter")} disabled={quarter || busy} guide={!busy && third && !quarter} />
+            <Bar split={quarter ? "quarter" : null} cells={QUARTER} shown={count.shown("q")} label={k.t(X.barQuarter)} onClick={() => open("quarter")} disabled={quarter || counting !== null} guide={third && !quarter && counting === null} />
             <Frac n={1} d={4} />
           </div>
         </div>
@@ -120,10 +123,9 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
       </Scene>
       <Actions>
         {back}
-        {busy && <Hint line={X.doWatch} silent />}
-        {!busy && !third && !quarter && <Hint line={X.doFirst} silent />}
-        {!busy && third !== quarter && <Hint line={X.doOther} />}
-        {!busy && third && quarter && !done && (
+        {!third && !quarter && <Hint line={X.doFirst} silent />}
+        {third !== quarter && counting === null && <Hint line={X.doOther} />}
+        {third && quarter && !done && (
           <>
             <Hint line={X.doPick} silent />
             <BigButton tone="plain" onClick={() => pick("third")}>

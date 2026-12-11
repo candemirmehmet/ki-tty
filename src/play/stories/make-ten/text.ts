@@ -112,11 +112,6 @@ export const T = {
     de: "Jetzt du! Zieh zuerst die zwei Haufen in deine Schale, die 10 machen. Dann den dritten.",
     tr: "Şimdi sen! Önce 10 eden iki yığını kâsene sürükle. Sonra üçüncüsünü.",
   }, // NEW
-  hintWatch: { de: "Schau KI-tty zu.", tr: "KI-tty'yi izle." }, // NEW
-  helpWatch: {
-    de: "Ich zeige es dir gerade in deiner Schale. Schau zu, gleich bist du dran.",
-    tr: "Şimdi sana senin kâsende gösteriyorum. İzle, birazdan sıra sende.",
-  }, // NEW
   easierQ: {
     de: "Zwei Wege, beide Male 13. Welcher Weg war leichter? Klick auf deine Antwort.",
     tr: "İki yol, ikisinde de 13. Hangi yol daha kolaydı? Cevabına tıkla.",

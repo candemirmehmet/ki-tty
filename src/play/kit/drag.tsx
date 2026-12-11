@@ -234,13 +234,14 @@ interface ToKittyProps {
 /** Something for KI-tty: click (or Enter) and it flies into her mouth; dragged onto her, it is hers too. In calm mode it fades. */
 export function ToKitty({ label, disabled = false, onArrive, bob = true, className, children }: ToKittyProps) {
   const { lang, calm } = useKitty();
+  const off = useWatching() || disabled;
   const ref = useRef<HTMLButtonElement>(null);
   const [flight, setFlight] = useState<{ x: number; y: number } | "fade" | null>(null);
   const arrived = useRef(false);
   const dragged = useRef(false);
 
   const send = () => {
-    if (disabled || flight) return;
+    if (off || flight) return;
     sfx.whoosh();
     setFlight((calm ? null : kittyMouthDelta(ref.current)) ?? "fade");
   };
@@ -250,7 +251,7 @@ export function ToKitty({ label, disabled = false, onArrive, bob = true, classNa
       ? { opacity: 0 }
       : flight
         ? { x: flight.x, y: flight.y, scale: 0.25, rotate: -40 }
-        : bob && !calm && !disabled
+        : bob && !calm && !off
           ? { y: [0, -6, 0] }
           : { y: 0 };
   return (
@@ -259,12 +260,12 @@ export function ToKitty({ label, disabled = false, onArrive, bob = true, classNa
       type="button"
       className={`pl-piece pl-to-kitty${className ? ` ${className}` : ""}`}
       aria-label={label[lang]}
-      disabled={disabled && !flight}
-      drag={!disabled && !flight}
+      disabled={off && !flight}
+      drag={!off && !flight}
       dragSnapToOrigin
       dragMomentum={false}
       whileDrag={{ scale: 1.2, zIndex: 50 }}
-      whileHover={disabled || calm ? undefined : { scale: 1.12, rotate: -6 }}
+      whileHover={off || calm ? undefined : { scale: 1.12, rotate: -6 }}
       animate={animate}
       transition={
         flight === "fade" ? { duration: 0.3 } : flight ? { duration: 0.6, ease: "easeIn" } : { y: { repeat: Infinity, duration: 1.6 } }

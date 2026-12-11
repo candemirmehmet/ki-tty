@@ -3,7 +3,7 @@
 // Only what may be taken now is a Piece; the rest lies quiet and answers a click with what to do instead.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Pile, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Pile, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { sayThen } from "./sayThen.ts";
 import { BasketIcon, BoxSvg, EqTrail, Fruit, LOOK, Scale, StaticPan, eqOf } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
@@ -92,7 +92,11 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
   const offerTake = taking && !running && !shownTake && gone === NONE;
   const offerShare = sharing && !running && !shownShare && onPlates === 0;
   const offer = offerTake || offerShare;
-  const waiting = running || (teach && offer); // she watches first: her pieces rest
+  // Not yet: in a teaching round her pieces rest until she has asked for "Zeig es mir".
+  const notYet = teach && offer;
+  // During KI-tty's own show (running) the kit locks the pieces; the board only drops its own marks.
+  const waiting = running || notYet;
+  useWatch(running);
 
   const canTake = (s: Side, kind: Kind): boolean => {
     if (follow) return follow.side === s && follow.kind === kind;
@@ -222,9 +226,9 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
   };
 
   // What to do now: the hint under the scene and KI-tty's help button follow the current action.
-  const now: { hint: Bi; help: Bi | null; silent: boolean } = running
-    ? { hint: T.hintWatch, help: T.hintWatch, silent: true }
-    : teach && offer
+  const now: { hint: Bi; help: Bi; silent: boolean } | null = running
+    ? null
+    : notYet
       ? { hint: T.hintShow, help: T.helpShow, silent: true }
       : taking && follow
         ? { hint: follow.side === "R" ? T.hintRight : T.hintLeft, help: follow.side === "R" ? T.helpRight : T.helpLeft, silent: true }
@@ -232,8 +236,8 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
           ? { hint: T.hintTake, help: T.helpTake, silent: gone !== NONE }
           : sharing
             ? { hint: T.hintShare, help: T.helpShare, silent: onPlates > 0 }
-            : { hint: T.hintWatch, help: null, silent: true };
-  useHelp(taking || sharing ? now.help : null);
+            : null;
+  useHelp(now?.help ?? null);
 
   // The show-me hand: the first piece that may go now, and the plate with the fewest.
   let guideId = "";
@@ -256,7 +260,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     </span>
   );
   const cell = (id: string, label: Bi, pic: ReactNode) => (
-    <Piece key={id} id={id} label={label} wiggle={id === guideId} guide={id === guideId} disabled={waiting} className="bl-piece">
+    <Piece key={id} id={id} label={label} wiggle={id === guideId} guide={id === guideId} disabled={notYet} className="bl-piece">
       {pic}
     </Piece>
   );
@@ -325,7 +329,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
         </PickPlace>
       </Scene>
       <Actions>
-        {(taking || sharing) && <Hint line={now.hint} silent={now.silent} />}
+        {now && <Hint line={now.hint} silent={now.silent} />}
         {offer && (
           <span className="bl-show" data-guide={teach ? "tap" : undefined}>
             <BigButton tone="sun" onClick={offerTake ? showTake : showShare}>

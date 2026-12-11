@@ -16,6 +16,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { EXAMPLES, RowsExample } from "./Example.tsx";
@@ -272,6 +273,7 @@ export function RowsStory() {
   const moreBtn = (onClick: () => void) => <MoreButton onClick={onClick} />;
 
   const open = openRow(placed);
+  useWatch(demo);
   useHelp(s.step === "build" ? (HELP_ROW[open] ?? null) : s.step === "idea" && eggTurns > 0 ? T.helpNext : null);
 
   if (s.step === "examples") {
@@ -322,7 +324,7 @@ export function RowsStory() {
         )}
 
         {(step === "build" || step === "turn") && (
-          <ChairBoard building={step === "build"} placed={placed} demo={demo} turning={turning} visit={s.visit} onPlace={place} notYet={notYet} />
+          <ChairBoard building={step === "build"} placed={placed} turning={turning} visit={s.visit} onPlace={place} notYet={notYet} />
         )}
         {comparing && <ComparePics count={count} onCount={countPic} />}
         {step === "idea" && <EggScene turns={eggTurns} visit={s.visit} />}

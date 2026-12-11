@@ -59,7 +59,6 @@ export const T = {
   }, // NEW
   showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
   hintShow: { de: "Drück auf Zeig es mir.", tr: "Bana göster düğmesine bas." }, // NEW
-  hintWatch: { de: "Schau gut zu.", tr: "İyi izle." }, // NEW
   hintTake: {
     de: "Nimm links und rechts das Gleiche weg. Zieh es in den Korb oder klick darauf.",
     tr: "Soldan ve sağdan aynı şeyi al. Sepete sürükle ya da üstüne tıkla.",

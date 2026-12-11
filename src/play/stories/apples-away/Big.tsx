@@ -22,6 +22,7 @@ import {
   sfx,
   useHelp,
   useKitty,
+  useWatch,
 } from "../../kit/index.ts";
 import { ArrowSvg, BagSvg, BoardSvg, CrateSvg, GhostApple, HoleSvg } from "./art.tsx";
 import { T } from "./text.ts";
@@ -82,7 +83,7 @@ export function BigAway({
         ? T.helpBigSingles
         : stage === "open"
           ? T.helpBigOpen
-          : stage === "watch" || phase === "count"
+          : phase === "count"
             ? T.helpWait
             : phase === "given"
               ? T.helpNext
@@ -98,6 +99,7 @@ export function BigAway({
                         : T.helpPDone
                       : null,
   );
+  useWatch(demo !== "no");
 
   useEffect(() => {
     if (mode !== "practice") return;
@@ -252,7 +254,7 @@ export function BigAway({
   const giving = phase === "give" || phase === "swap" || phase === "ghost";
   const value = swapped ? (revealed ? -d : gaveAll ? 0 : b) : 100 * h + 10 * bags + singles;
   const bagsOn = stage === "bags" || stage === "open";
-  const opaOpen = giving && stage !== "open" && stage !== "watch";
+  const opaOpen = giving && stage !== "open";
 
   return (
     <>
@@ -421,7 +423,6 @@ export function BigAway({
               <Txt line={T.showMe} />
             </BigButton>
           )}
-          {stage === "watch" && <Hint line={T.helpWait} silent />}
           {phase === "given" && <Hint line={T.pressNext} />}
           {phase === "swap" && <Hint line={T.bDoAll} />}
           {phase === "ghost" && <Hint line={T.doGhost} silent />}

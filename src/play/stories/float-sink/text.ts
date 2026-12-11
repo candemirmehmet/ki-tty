@@ -232,7 +232,6 @@ export const T = {
   hintGuess: { de: "Klick in der gelben Zeile auf schwimmt oder sinkt.", tr: "Sarı satırda yüzer ya da batar düğmesine tıkla." }, // NEW
   hintGuessAll: { de: "Klick bei jedem Ding auf schwimmt oder sinkt.", tr: "Her nesne için yüzer ya da batar düğmesine tıkla." }, // NEW
   hintDrop: { de: "Zieh das wackelnde Ding in die Wanne.", tr: "Sallanan nesneyi küvete sürükle." }, // NEW
-  hintWatch: { de: "Schau mir zu.", tr: "Beni izle." }, // NEW (KI-tty reads it aloud on the help button)
   helpGuess: {
     de: "Schau die gelbe Zeile an. Dort sind zwei Knöpfe: schwimmt und sinkt. Was glaubst du? Klick auf einen. Du darfst dich auch irren.",
     tr: "Sarı satıra bak. Orada iki düğme var: yüzer ve batar. Sence hangisi? Birine tıkla. Yanılsan da olur.",

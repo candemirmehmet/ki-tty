@@ -17,6 +17,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { DigitStreet } from "./Digits.tsx";
@@ -76,6 +77,11 @@ export function TimesTenStory() {
   const pBack = useRef<PBack>(PBACK0);
   const pendP = useRef<{ back?: PBack; band?: Band } | null>(null);
   useHelp(ideaSaid ? T.helpIdeaFree : null); // ideaSaid is only true in the idea step
+  // In why "b" KI-tty moves the digits herself (her show). It ends when her move is over, with any new pick
+  // (`run` moves on, so the old move's `later` does nothing), with onEnter, and on unmount (useWatch).
+  const [moving, setMoving] = useState(false);
+  const run = useRef(0);
+  useWatch(moving);
 
   const sayDecide = () => {
     k.react("search");
@@ -90,6 +96,8 @@ export function TimesTenStory() {
       setRappen(250);
       setIdeaVal(2300);
       setIdeaSaid(false);
+      run.current += 1;
+      setMoving(false);
       if (id === "decide") sayDecide();
       if (id === "examples") {
         const nav = pendEx.current ?? EX0;
@@ -164,6 +172,8 @@ export function TimesTenStory() {
 
   const why = (id: string) => {
     count.clear();
+    run.current += 1;
+    setMoving(false);
     if (id === "a") {
       k.react("cheer");
       setRappen(2500);
@@ -185,9 +195,15 @@ export function TimesTenStory() {
       setRappen(250);
       k.say(T.gentleB, {
         then: () => {
+          const mine = run.current;
+          setMoving(true);
           sfx.whoosh();
           setRappen(2500);
-          k.later(1100, () => k.say(T.gentleBDone, { then: calmDown }));
+          k.later(1100, () => {
+            if (run.current !== mine) return;
+            setMoving(false);
+            k.say(T.gentleBDone, { then: calmDown });
+          });
         },
       });
     } else {

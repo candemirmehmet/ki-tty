@@ -2,7 +2,7 @@
 // It tells the parent its phase (for the Hint) and sets KI-tty's help line itself.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, PickPlace, Piece, Txt, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
+import { BigButton, PickPlace, Piece, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
@@ -18,15 +18,12 @@ export type LabPhase = "guess" | "drop" | "watch" | "done" | "show";
 export function labHint(phase: LabPhase, mode: LabProps["mode"]): Bi | null {
   if (phase === "guess") return mode === "allFirst" ? T.hintGuessAll : T.hintGuess;
   if (phase === "drop") return T.hintDrop;
-  if (phase === "watch") return T.hintWatch;
   return null;
 }
 
 function labHelp(phase: LabPhase, mode: LabProps["mode"]): Bi | null {
   if (phase === "guess") return mode === "allFirst" ? T.helpGuessAll : T.helpGuess;
   if (phase === "drop") return T.helpDrop;
-  // While KI-tty shows it, no help line of our own: k.say would drop her `then` chain and the demo
-  // would stop half way. The kit then reads the hint aloud, which leaves the chain running.
   return null;
 }
 
@@ -39,6 +36,7 @@ function GuessButtons({ id, mark, onGuess }: { id: ThingId; mark: boolean; onGue
           key={g}
           type="button"
           className="fs-gbtn"
+          data-pop
           aria-label={k.t(T.guessBtn(id, g))}
           onClick={() => {
             sfx.tap();
@@ -111,6 +109,7 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
     mode !== "locked" && demo !== "run" && !tested.includes(t.id) && !!guesses[t.id] && (mode === "allFirst" ? allGuessed : t === active);
 
   useEffect(() => onPhase?.(phase), [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  useWatch(demo === "run");
   useHelp(labHelp(phase, mode));
 
   const guess = (t: Thing, g: Guess) => {
@@ -125,6 +124,8 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
     const before = tRef.current;
     const nextTested = [...before, t.id];
     setTested(nextTested);
+    // Her show ends with the drop, not with the line about it.
+    if (byKitty) setDemo("used");
     if (floats(t)) {
       sfx.pop();
       k.react("hop");
@@ -134,10 +135,8 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
     }
     const left = things.some((x) => !nextTested.includes(x.id));
     const finish = () => {
-      if (byKitty) {
-        setDemo("used");
-        k.say(T.demoYou, { mood: "happy" });
-      } else if (left && mode === "each" && before.length === t0.length) k.say(T.nextOne, { mood: "curious" });
+      if (byKitty) k.say(T.demoYou, { mood: "happy" });
+      else if (left && mode === "each" && before.length === t0.length) k.say(T.nextOne, { mood: "curious" });
       if (!left) onDone?.(gRef.current);
     };
     const extra = after?.(t);

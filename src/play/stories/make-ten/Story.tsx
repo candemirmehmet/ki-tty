@@ -19,6 +19,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Bi, Practice, StepDef, Who } from "../../kit/index.ts";
 import { BowlSvg, MARBLE, MarbleSvg } from "./art.tsx";
@@ -102,15 +103,14 @@ export function MakeTenStory() {
     step === "kitty" && expected
       ? T.helpKitty
       : step === "own"
-        ? demo
-          ? T.helpWatch
-          : retry
-            ? T.helpRetry
-            : right.length >= 2
-              ? T.helpOwnLast
-              : T.helpOwn
+        ? retry
+          ? T.helpRetry
+          : right.length >= 2
+            ? T.helpOwnLast
+            : T.helpOwn
         : null,
   );
+  useWatch(demo);
 
   // The practice buttons on the idea and example screens open the practice step.
   const toPractice: Practice<K> = {
@@ -353,7 +353,7 @@ export function MakeTenStory() {
 
   const panel = (side: "left" | "right") => {
     const list = side === "left" ? left : right;
-    const active = side === "left" ? step === "kitty" : step === "own" && !retry && !demo;
+    const active = side === "left" ? step === "kitty" : step === "own" && !retry;
     const parts = list.map((w) => ({ who: w as Who, n: MAIN_N[w] }));
     const pairTen = list.length >= 2 && MAIN_N[list[0]] + MAIN_N[list[1]] === 10;
     const on = side === "left" ? count.shown("leftOn") : 0;
@@ -410,7 +410,7 @@ export function MakeTenStory() {
     );
   };
 
-  const ownHint = demo ? T.hintWatch : right.length >= 2 ? T.hintOwnLast : T.hintOwnTwo;
+  const ownHint = right.length >= 2 ? T.hintOwnLast : T.hintOwnTwo;
   return (
     <>
       <Scene>
@@ -446,7 +446,7 @@ export function MakeTenStory() {
           </BigButton>
         )}
         {step === "kitty" && expected && <Hint key={s.visit} line={HINT_KITTY[expected]} />}
-        {step === "own" && !retry && <Hint key={s.visit} line={ownHint} />}
+        {step === "own" && !retry && !demo && <Hint key={s.visit} line={ownHint} />}
         {step === "own" && retry && (
           <>
             <Tap on>

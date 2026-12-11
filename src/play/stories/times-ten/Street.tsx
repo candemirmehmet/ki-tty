@@ -3,7 +3,7 @@
 // With `demo`, KI-tty makes the first move herself after "Zeig es mir"; the pieces wait until then.
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { HOUSES, LOOK, PieceArt, digitAt, houseVar } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -25,10 +25,12 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
   const left = pos.map((_, i) => i).filter((i) => !moved(i));
   const nextI = left.reduce<number | null>((b, i) => (b === null || (start[i] ?? 0) > (start[b] ?? 0) ? i : b), null);
   const nextH = nextI === null ? null : (start[nextI] ?? 0);
-  const open = (h: number) => show === "done" && left.some((i) => (start[i] ?? 0) + 1 === h);
+  const open = (h: number) => show !== "wait" && left.some((i) => (start[i] ?? 0) + 1 === h);
 
-  const hint = show === "wait" ? T.hintWatch : show === "run" ? T.hintWatching : nextH === null ? null : (T.moveHint[nextH] ?? null);
-  const help = show === "wait" ? T.helpWatch : show === "run" ? null : nextH === null ? null : (T.moveHelp[nextH] ?? null);
+  // "wait" is not yet (the pieces wait for "Zeig es mir"); "run" is her show, locked by the kit.
+  useWatch(show === "run");
+  const hint = show === "wait" ? T.hintWatch : show === "run" || nextH === null ? null : (T.moveHint[nextH] ?? null);
+  const help = show === "wait" ? T.helpWatch : nextH === null ? null : (T.moveHelp[nextH] ?? null);
   useHelp(help);
 
   const watch = () => {
@@ -118,7 +120,7 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
                           key={`p${i}`}
                           id={`p${i}`}
                           label={T.pieceIn(h)}
-                          disabled={show !== "done"}
+                          disabled={show === "wait"}
                           guide={show === "done" && i === nextI}
                           layoutId={k.calm ? undefined : `p${i}`}
                           wiggle={show === "done" && i === nextI}

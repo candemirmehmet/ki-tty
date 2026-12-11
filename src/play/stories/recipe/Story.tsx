@@ -17,6 +17,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Bi, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { Board, Kitchen, LOOK, NavBtn, RecipeBar, simulate, useRunner } from "./Board.tsx";
@@ -81,6 +82,8 @@ export function RecipeStory() {
   const [good, setGood] = useState<Good | null>(null);
   const [practiceFrom, setPracticeFrom] = useState<Step>("more");
   const [failed, setFailed] = useState(false);
+  // Her show: KI-tty lays the first card, turns the row round, or the robot runs the cards.
+  useWatch(sub === "show" || sub === "demo" || runner.running);
 
   const sayIdea = () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) });
 
@@ -349,7 +352,8 @@ export function RecipeStory() {
             routine={SANDWICH}
             cards={tray}
             slots={slots}
-            locked={s.step !== "build" || sub !== "edit"}
+            locked={s.step !== "build"}
+            showing={sub !== "edit"}
             active={runner.active}
             layers={runner.layers}
             onPlace={place}

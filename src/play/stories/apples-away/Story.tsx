@@ -28,6 +28,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Counting, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { ArrowSvg, GhostApple, GhostGuetzli, GuetzliHole, GuetzliSvg, HoleSvg, Thermo } from "./art.tsx";
@@ -139,8 +140,9 @@ export function ApplesAwayStory() {
   const bReady = step === "b" && holes === 3;
   const bEmpty = step === "b" && bGiven.length === B_IDS.length;
   useHelp(
-    inA ? (aReady ? T.helpNext : T.helpA) : step === "b" ? (bReady ? T.helpNext : ghostDemo || (bEmpty && holes === 0) ? T.helpWait : bEmpty ? T.helpGhost : T.helpB) : null,
+    inA ? (aReady ? T.helpNext : T.helpA) : step === "b" ? (bReady ? T.helpNext : bEmpty && holes === 0 ? null : bEmpty ? T.helpGhost : T.helpB) : null,
   );
+  useWatch(ghostDemo);
 
   /** After her last apple: KI-tty shows the first empty place herself, then it is her turn. Timed with
    *  `later`, not `then`, so the help button (which speaks) cannot stop the show halfway. */
@@ -341,7 +343,7 @@ export function ApplesAwayStory() {
                       </Piece>
                     ))}
                     {showGhost && (
-                      <Piece key={`ghost-${holes}`} id="ghost" label={T.ghost} wiggle={ghostTurn} disabled={!ghostTurn} className="aa-ghost">
+                      <Piece key={`ghost-${holes}`} id="ghost" label={T.ghost} wiggle={ghostTurn} className="aa-ghost">
                         <GhostApple size={44} />
                       </Piece>
                     )}
@@ -357,7 +359,7 @@ export function ApplesAwayStory() {
                     <Txt line={T.dedeNeeds(want)} />
                   </span>
                 </div>
-                <Spot id="dede" label={T.dedeBasket} accepts={!aReady && !bReady && !ghostDemo && !(bEmpty && holes === 0)} className="aa-dede-spot">
+                <Spot id="dede" label={T.dedeBasket} accepts={!aReady && !bReady && !(bEmpty && holes === 0)} className="aa-dede-spot">
                   <div className="aa-slots">
                     {Array.from({ length: want }, (_, i) =>
                       i < given.length ? (
@@ -413,7 +415,6 @@ export function ApplesAwayStory() {
         )}
         {inA && !aReady && <Hint line={T.doA} silent />}
         {step === "b" && !bEmpty && <Hint line={T.doB} silent />}
-        {step === "b" && bEmpty && !ghostTurn && !bReady && <Hint line={T.helpWait} silent />}
         {ghostTurn && <Hint line={T.doGhost} silent />}
         {(aReady || bReady) && (
           <>

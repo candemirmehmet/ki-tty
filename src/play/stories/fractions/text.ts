@@ -218,7 +218,6 @@ export const T = {
       barQuarter: { de: "Tafel für Viertel. Klick zum Teilen und Zählen.", tr: "Dörde bölünecek çikolata. Bölmek ve saymak için tıkla." }, // NEW
       doFirst: { de: "Klick auf eine Tafel. Dann teilen und zählen wir.", tr: "Bir çikolataya tıkla. Sonra bölüp sayarız." }, // NEW
       doOther: { de: "Klick jetzt auf die andere Tafel.", tr: "Şimdi öteki çikolataya tıkla." }, // NEW
-      doWatch: { de: "Schau zu, ich zähle.", tr: "İzle, sayıyorum." }, // NEW
       doPick: { de: "Wähle unten: ein Drittel oder ein Viertel.", tr: "Aşağıdan seç: üçte bir mi, dörtte bir mi?" }, // NEW
       helpOpen: {
         de: "Hier sind zwei gleiche Tafeln Schokolade. Klick auf eine Tafel. Dann teile ich sie und wir zählen die Stücke.",

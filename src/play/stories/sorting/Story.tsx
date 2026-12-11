@@ -16,6 +16,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { BubbleBoard } from "./Bubble.tsx";
@@ -63,6 +64,11 @@ export function SortingStory() {
   const practice = usePractice(PRACTICE);
   const [fixed, setFixed] = useState(false);
   const [replay, setReplay] = useState<{ row: Item[]; pair: number } | null>(null);
+  // KI-tty swaps the pots herself in why "c" (her show). It ends with the replay's last frame, with any new
+  // pick (`run` moves on, so the old replay's `later`s do nothing), with onEnter, and on unmount (useWatch).
+  const [replaying, setReplaying] = useState(false);
+  const run = useRef(0);
+  useWatch(replaying);
   const [exSeq, setExSeq] = useState(0);
   const exNav = useRef<ExNav>(EX0);
   const pendEx = useRef<ExNav | null>(null);
@@ -84,6 +90,8 @@ export function SortingStory() {
       count.clear();
       setFixed(false);
       setReplay(null);
+      run.current += 1;
+      setReplaying(false);
       if (id === "decide") sayDecide();
       if (id === "idea") sayIdea();
       if (id === "examples") {
@@ -150,6 +158,8 @@ export function SortingStory() {
   const why = (id: string) => {
     count.clear();
     setReplay(null);
+    run.current += 1;
+    setReplaying(false);
     if (id === "a") {
       k.react("cheer");
       s.to("finish");
@@ -167,14 +177,22 @@ export function SortingStory() {
     }
     k.say(T.gentleC, {
       then: () => {
+        const mine = run.current;
+        setReplaying(true);
         REPLAY.forEach((f, i) =>
           k.later(i * 900, () => {
+            if (run.current !== mine) return;
             if (f.pair === REPLAY[i - 1]?.pair) sfx.whoosh();
             else sfx.clack();
             setReplay(f);
           }),
         );
-        k.later(REPLAY.length * 900 + 300, () => k.say(T.replayed, { mood: "curious" }));
+        k.later(REPLAY.length * 900, () => {
+          if (run.current === mine) setReplaying(false);
+        });
+        k.later(REPLAY.length * 900 + 300, () => {
+          if (run.current === mine) k.say(T.replayed, { mood: "curious" });
+        });
       },
     });
   };

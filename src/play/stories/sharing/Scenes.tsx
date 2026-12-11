@@ -2,7 +2,7 @@
 // the 13 Guetzli on 4 plates (KI-tty's claim) and the 3 rows of 4 for the idea.
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Actions, BigButton, CountBadge, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
 import { BagSvg, GuetzliSvg, Look, OwnerPic, SPRING, ownerName } from "./art.tsx";
 import type { Owner } from "./art.tsx";
@@ -23,7 +23,8 @@ export function DealScene({ onDone }: { onDone: () => void }) {
   const counts = DEAL_WHO.map((_, i) => Object.values(on).filter((p) => p === i).length);
   const low = Math.min(...counts);
   const next = counts.findIndex((c) => c === low);
-  useHelp(demo === "done" ? T.helpDeal : demo === "run" ? T.helpDealWatch : T.helpShow);
+  useHelp(demo === "done" ? T.helpDeal : T.helpShow);
+  useWatch(demo === "run");
 
   const showMe = () => {
     setDemo("run");
@@ -76,7 +77,7 @@ export function DealScene({ onDone }: { onDone: () => void }) {
           <div className="sh-row2">
             <div className="sh-tray">
               {COOKIES.filter((c) => on[c] === undefined).map((c, i) => (
-                <Piece key={c} id={c} label={T.guetzli} disabled={!ready} layoutId={k.calm ? undefined : c} wiggle={ready && i === 0} className="sh-cookie">
+                <Piece key={c} id={c} label={T.guetzli} disabled={demo === "wait"} layoutId={k.calm ? undefined : c} wiggle={ready && i === 0} className="sh-cookie">
                   <GuetzliSvg size={40} />
                 </Piece>
               ))}

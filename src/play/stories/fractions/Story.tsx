@@ -15,6 +15,7 @@ import {
   useKitty,
   useHelp,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { CutBoard, LayBoard, QUARTERS, qid } from "./Boards.tsx";
@@ -63,6 +64,10 @@ export function FractionsStory() {
   const [fixed, setFixed] = useState(false);
   const [exSeq, setExSeq] = useState(0);
   const [ghost, setGhost] = useState<readonly CutSpot[]>([]);
+  // KI-tty lays a second quarter on the half and takes it back (the WHY help for c).
+  const [replay, setReplay] = useState(false);
+  // Her shows: the see-through knives, and that replay.
+  useWatch(ghost.length > 0 || replay);
   const exNav = useRef<ExNav>(EX0);
   const pendEx = useRef<ExNav | null>(null);
   const seen = useRef(0);
@@ -84,6 +89,7 @@ export function FractionsStory() {
       count.clear();
       setFixed(false);
       setGhost([]);
+      setReplay(false);
       setCutsA(i > at("halves") ? ["v"] : []);
       setCutsB(i > at("quarters") ? ["v", "h"] : []);
       setUsed(id === "why" || id === "equal" ? ONE : id === "idea" ? TWO : []);
@@ -232,6 +238,7 @@ export function FractionsStory() {
 
   const why = (id: string) => {
     count.clear();
+    setReplay(false);
     if (id === "a") {
       k.react("cheer");
       s.to("equal");
@@ -257,6 +264,7 @@ export function FractionsStory() {
           const before = used.slice(0, 1);
           const extra = QUARTERS.map(qid).find((x) => !before.includes(x)) ?? qid("bl");
           sfx.place();
+          setReplay(true);
           setUsed([...before, extra]);
           k.later(1400, () =>
             k.say(T.gentleCEnd, {
@@ -264,6 +272,7 @@ export function FractionsStory() {
               then: () => {
                 sfx.pickUp();
                 setUsed(before);
+                setReplay(false);
               },
             }),
           );

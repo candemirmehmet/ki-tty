@@ -246,7 +246,6 @@ export const T = {
   }, // NEW
   showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
   doShow: { de: "Drück auf Zeig es mir und schau zu.", tr: "Bana göster düğmesine bas ve izle." }, // NEW
-  doWatch: { de: "Schau mir zu.", tr: "Beni izle." }, // NEW (KI-tty reads it aloud on the help button)
   helpLocShow: {
     de: "Zuerst zeige ich dir, wie es geht. Drück auf den Knopf Zeig es mir. Dann schau, wohin die Karte fliegt.",
     tr: "Önce sana nasıl yapıldığını göstereceğim. Bana göster düğmesine bas. Sonra kartın nereye gittiğine bak.",

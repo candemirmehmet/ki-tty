@@ -448,6 +448,7 @@ export function CutBed({
           type="button"
           role="slider"
           className="gd-knob"
+          data-pop
           aria-label={k.t(T.knob)}
           aria-orientation={active === "row" ? "vertical" : "horizontal"}
           aria-valuemin={1}

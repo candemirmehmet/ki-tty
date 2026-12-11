@@ -1,7 +1,7 @@
 // The two shorter worked examples: Turkish -de or -da with the same vowel rule, and German words she invents.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LOOK } from "./art.tsx";
 import { InventExample } from "./Compound.tsx";
 import { LOC, SortBoard, sideOf } from "./Plural.tsx";
@@ -24,8 +24,8 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
   const [mark, setMark] = useState<Mark>(null);
   const [phase, setPhase] = useState<LocPhase>("show");
   const done = Object.keys(placed).length === TR_LOC.length;
-  useHelp(done ? T.helpChooseOn : phase === "show" ? T.helpLocShow : phase === "watch" ? null : T.helpLoc);
-  // In watch, no help line of our own: k.say would drop the demo's `then`; the kit reads the hint instead.
+  useWatch(phase === "watch");
+  useHelp(done ? T.helpChooseOn : phase === "show" ? T.helpLocShow : T.helpLoc);
 
   useEffect(() => {
     k.setHat(null);
@@ -80,8 +80,8 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
           placed={placed}
           ends={LOC}
           onPlace={place}
-          accepting={phase === "do" && !done}
-          trayOff={phase !== "do"}
+          accepting={phase !== "show" && !done}
+          trayOff={phase === "show"}
           mark={done ? "last" : mark}
           guide
         >
@@ -99,7 +99,6 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
       <Actions>
         {back}
         {phase === "show" && <Hint line={T.doShow} />}
-        {phase === "watch" && <Hint line={T.doWatch} silent />}
         {phase === "do" && !done && <Hint line={T.doLoc} />}
         {done && children}
       </Actions>
