@@ -12,6 +12,9 @@ export const KIT = {
   steps: { de: "Schritte", tr: "Adımlar" }, // NEW
   replay: { de: "Nochmal hören", tr: "Tekrar dinle" },
   help: { de: "Was soll ich tun?", tr: "Ne yapmalıyım?" }, // NEW
+  watch: { de: "Schau zu", tr: "İzle" }, // NEW
+  yourTurn: { de: "Du bist dran!", tr: "Sıra sende!" }, // NEW
+  soon: { de: "Gleich bist du dran.", tr: "Birazdan sıra sende." }, // NEW
   same: { de: "gleich", tr: "aynı" },
   different: { de: "anders", tr: "farklı" },
   whyPrompt: { de: "Warum ist das so? Wähle einen Grund.", tr: "Peki neden? Bir sebep seç." },

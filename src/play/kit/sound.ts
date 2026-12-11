@@ -194,6 +194,11 @@ export const sfx = {
   },
   /** A button press: a tiny tick. Automatic in BigButton, the why cards and the top bar. */
   tap: () => tone("sine", 660, 560, 0.05, 0.12),
+  /** "Du bist dran": her turn begins. */
+  turn: () => {
+    tone("triangle", 587.33, 587.33, 0.14, 0.18);
+    tone("triangle", 880, 880, 0.26, 0.18, 0.13);
+  },
 };
 
 export type SoundName = keyof typeof sfx;

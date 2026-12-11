@@ -49,27 +49,33 @@ def mp3(model, wav, path: Path) -> None:
 
 def main() -> int:
     import torch
+    import torchaudio
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+    from chatterbox.vc import ChatterboxVC
 
     OUT.mkdir(exist_ok=True)
     names = sorted({p.name.rsplit("-", 1)[0] for p in REFS.glob("*-de.wav")}) if REFS.exists() else []
     # name -> (reference per language or None, cfg_weight override or None)
-    voices: dict[str, dict] = {"chatterbox-eigene-stimme": {"ref": {}, "cfg": None}}
-    for n in names:
+    # Round 2: only the native reference, numbers spelled out; round 1 files stay listed below.
+    voices: dict[str, dict] = {}
+    for n in [x for x in names if x == "gemini"]:
         # A reference in another language pulls its accent along unless cfg_weight is 0.
-        voices[f"chatterbox-{n}"] = {"ref": {l: REFS / f"{n}-{l}.wav" for l in ("de", "tr")}, "cfg": 0.0 if n.endswith("-en") else None}
+        voices[f"r2-chatterbox-{n}"] = {"ref": {l: REFS / f"{n}-{l}.wav" for l in ("de", "tr")}, "cfg": 0.0 if n.endswith("-en") else None}
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     print(f"Loading Chatterbox Multilingual on {device}...", flush=True)
     model = ChatterboxMultilingualTTS.from_pretrained(device=device)
+    vc = ChatterboxVC.from_pretrained(device)
 
     rows: list[tuple[str, str, int, str]] = []
     for voice, v in voices.items():
         for i, (emotion, de, tr) in enumerate(LINES, start=1):
             for lang, text in (("de", de), ("tr", tr)):
                 path = OUT / f"{voice}-{lang}-{i}.mp3"
-                rows.append((voice, lang, i, path.name))
-                if path.exists():
+                vpath = OUT / f"r2-jessica-klang-{lang}-{i}.mp3"
+                rows.append(("1 " + voice + " (numbers as words)", lang, i, path.name))
+                rows.append(("2 r2-jessica-klang (accent of gemini, sound of Jessica)", lang, i, vpath.name))
+                if path.exists() and vpath.exists():
                     continue
                 ex, cfg = gen.EMOTION_PARAMS[emotion]
                 kwargs = {"text": gen.spoken(text, lang), "language_id": lang, "exaggeration": ex, "cfg_weight": cfg if v["cfg"] is None else v["cfg"]}
@@ -77,8 +83,18 @@ def main() -> int:
                 if ref and ref.exists():
                     kwargs["audio_prompt_path"] = str(ref)
                 print(f"{path.name}", flush=True)
-                mp3(model, model.generate(**kwargs), path)
+                wav = model.generate(**kwargs)
+                mp3(model, wav, path)
+                # The same take (native accent) in Jessica's sound, by voice conversion.
+                take = OUT / "take.wav"
+                torchaudio.save(str(take), wav.cpu(), model.sr)
+                mp3(vc, vc.generate(str(take), target_voice_path=str(REFS / "jessica-en-de.wav")), vpath)
 
+    rows.sort(key=lambda r: r[0])
+    for old in ("chatterbox-gemini", "chatterbox-jessica-en", "chatterbox-eigene-stimme"):
+        for i in (1, 2, 3):
+            for lang in ("de", "tr"):
+                rows.append((old + " (round 1)", lang, i, f"{old}-{lang}-{i}.mp3"))
     for i, (_, de, tr) in enumerate(LINES, start=1):
         for lang, text in (("de", de), ("tr", tr)):
             path = OUT / f"mac-{lang}-{i}.m4a"

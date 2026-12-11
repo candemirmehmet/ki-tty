@@ -333,7 +333,6 @@ export const T = {
     open: { de: "Klick auf «aufmachen» unter dem Haus.", tr: "Evin altındaki «aç» düğmesine tıkla." }, // NEW
     pay: { de: "Zieh die Teile in die Tasche über dem Haus. Oder klick sie an.", tr: "Parçaları evin üstündeki keseye sürükle. Ya da üstlerine tıkla." }, // NEW
     digit: { de: "Klick auf die Ziffer, die oben am gelben Haus steht.", tr: "Sarı evin üstünde yazan rakama tıkla." }, // NEW
-    watch: { de: "Schau mir zu.", tr: "Beni izle." }, // NEW
   },
   // KI-tty's "Was soll ich tun?" button
   help: {
@@ -394,7 +393,6 @@ export const T = {
       de: "Wie viele wohnen im gelben Haus? Die grosse Zahl oben am Haus sagt es dir. Klick auf dieselbe Ziffer bei den Zahlenknöpfen.",
       tr: "Sarı evde kaç tane oturuyor? Evin üstündeki büyük sayı bunu söylüyor. Rakam düğmelerinde aynı rakama tıkla.",
     }, // NEW
-    watch: { de: "Schau einfach zu. Ich zeige es dir. Gleich bist du dran.", tr: "Sadece izle. Sana gösteriyorum. Birazdan sıra sende." }, // NEW
   },
   bundleBtn: { de: "10 bündeln", tr: "10'u demet yap" }, // NEW
   openBtn: { de: "aufmachen", tr: "aç" }, // NEW

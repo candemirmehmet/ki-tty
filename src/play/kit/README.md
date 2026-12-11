@@ -113,3 +113,17 @@ once where it fits. No timers, scores, stars or counts of right and wrong. In ca
 give loops and transforms a calm variant (`initial={{ opacity: 0 }}`). Mount effects only `say`, `setMood`,
 `setHat`; start `later` chains from clicks (React StrictMode runs mount effects twice). Story CSS goes in a
 `<style href="ki-tty-<id>" precedence="default">` with class names prefixed by your id.
+
+## Whose turn it is (`turn.tsx`)
+
+Every story shows it the same way. Three states:
+
+- **Yours.** A `Piece` can be taken. KI-tty talking never locks anything: do not unlock on the end of a line.
+- **Schau zu.** KI-tty moves things herself. Call `useWatch(showing)` with true for as long as her show runs.
+  The kit locks every `Piece` and `Spot`, dims the board and shows the badge; at the end it chimes, pops the
+  pieces and says "Du bist dran". Do not pass `disabled` to pieces for this, and do not write a "watch" hint.
+- **Not yet.** A `Piece` with `disabled` belongs to a later part of the step. A tap on it reads the step's
+  help and shows the hand.
+
+Pieces carry `aria-disabled`, never the native `disabled`: style a locked piece with
+`.pl-piece[aria-disabled="true"]`.

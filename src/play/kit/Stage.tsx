@@ -11,6 +11,7 @@ import "../../ui/frame.css";
 import "./play.css";
 import { HouseIcon, SpeakerIcon } from "./art.tsx";
 import { GuideLayer } from "./guide.tsx";
+import { TurnBadge } from "./turn.tsx";
 import { KittyPanel,KittyProvider, useSoundSwitch } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { hasVoice, onVoicesChanged, voicesLoaded } from "./speech.ts";
@@ -56,6 +57,7 @@ export function Stage({ onHome, children }: { onHome?: () => void; children: Rea
         <section className="pl-story">{children}</section>
       </main>
       <GuideLayer calm={calm} />
+      <TurnBadge lang={lang} calm={calm} />
     </div>
   );
 }

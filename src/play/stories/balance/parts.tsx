@@ -170,7 +170,7 @@ export const LOOK = `
 .bl-cell { display: inline-grid; place-items: center; width: 48px; height: 48px; position: relative; }
 .bl-pile { gap: 2px; align-items: flex-end; }
 .pl-piece.bl-piece { display: grid; place-items: center; width: 50px; height: 50px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; background: #fff8e4; border: 3px solid #f0c060; }
-.pl-piece.bl-piece:disabled { background: transparent; border-color: transparent; }
+.pl-piece.bl-piece[aria-disabled="true"] { background: transparent; border-color: transparent; }
 .bl-quiet { cursor: default; opacity: 0.7; }
 .bl-show { display: inline-flex; }
 .bl-side { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 210px; }

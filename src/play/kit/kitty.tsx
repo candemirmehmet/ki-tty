@@ -12,6 +12,7 @@ import { useLanguage } from "../../ui/language.tsx";
 import { readStored, writeStored } from "../../ui/storage.ts";
 import { AppleSvg, HeartSvg, SpeakerIcon } from "./art.tsx";
 import { helpNow, showMe } from "./guide.tsx";
+import { isWatching, nudgeWatch } from "./turn.tsx";
 import { setSoundEnabled, sfx } from "./sound.ts";
 import { setSpeechEnabled, speak, stopSpeech } from "./speech.ts";
 import { KIT } from "./text.ts";
@@ -385,6 +386,11 @@ export function KittyPanel() {
               type="button"
               className="pl-replay pl-help"
               onClick={() => {
+                if (isWatching()) {
+                  // No line here: `say` would drop the `then` her show is waiting on.
+                  nudgeWatch();
+                  return;
+                }
                 sfx.tap();
                 const { help, hint } = helpNow();
                 if (help) k.say(help, { mood: "happy" });
