@@ -89,7 +89,6 @@ export const T = {
     tr: "Sırayla gidiyoruz, soldan sağa. Sarı büyütece tıkla, sıra onda.",
   }, // NEW
   demoBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
-  helpWatch: { de: "Schau mir zu. Ich mache es dir vor, dann bist du dran.", tr: "Beni izle. Sana önce ben gösteriyorum, sonra sıra sende." }, // NEW
   demoStart: {
     de: "Schau zu, ich zeige es dir. Ich klicke auf die gelbe Lupe.",
     tr: "İzle, sana göstereyim. Sarı büyütece tıklıyorum.",

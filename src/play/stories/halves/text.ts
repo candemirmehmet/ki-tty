@@ -334,11 +334,6 @@ export const T = {
     de: "Jetzt fragst du mich: Bist du links oder rechts vom Zaun? Und die Seite ohne mich wird blass.",
     tr: "Şimdi bana sorarsın: Çitin solunda mısın, sağında mı? Benim olmadığım taraf soluklaşır.",
   }, // NEW
-  demoHint: { de: "Schau zu, wie ich es mache.", tr: "Nasıl yaptığımı izle." }, // NEW
-  helpDemo: {
-    de: "Schau zu: Ich stelle den Zaun in die Mitte. Dann wird eine Hälfte blass. Gleich bist du dran.",
-    tr: "İzle: Çiti ortaya koyuyorum. Sonra bir yarı soluklaşır. Birazdan sıra sende.",
-  }, // NEW
   nowYou: {
     de: "Jetzt du! Nimm den Zaun oben und zieh ihn in die Mitte der hellen Hütten.",
     tr: "Şimdi sen! Yukarıdaki çiti al ve parlak kulübelerin ortasına sürükle.",

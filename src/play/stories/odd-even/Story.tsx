@@ -16,6 +16,7 @@ import {
   useHelp,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { BackButton, LOOK, OddEvenButtons, SockSvg } from "./art.tsx";
@@ -71,21 +72,31 @@ export function OddEvenStory() {
   const seen = useRef(0);
   const pBack = useRef<PBack>(PBACK0);
   const pendP = useRef<{ back?: PBack; band?: Band } | null>(null);
-  // pair6 opens with KI-tty's own first move: "watch" until her sock has landed, then it is her turn.
-  const [watch, setWatch] = useState(false);
+  // pair6 opens with KI-tty's own first move. "wait": she talks, the board is open; "watch": only while her
+  // sock flies in (her show); "over": her move is done, or skipped because the child has already put a sock in.
+  const [demo, setDemo] = useState<"wait" | "watch" | "over">("over");
   const [given, setGiven] = useState(false);
+  const started = useRef(false);
 
   const showPairing = () => {
-    sayThen(k, T.pair6, {}, () =>
+    const skip = () => {
+      if (!started.current) return false;
+      setDemo("over");
+      return true;
+    };
+    sayThen(k, T.pair6, {}, () => {
+      if (skip()) return;
       sayThen(k, T.pairShow, { mood: "happy" }, () => {
+        if (skip()) return;
+        setDemo("watch");
         setGiven(true);
         sfx.place();
         k.later(900, () => {
-          setWatch(false);
+          setDemo("over");
           k.say(T.pairYou, { mood: "curious" });
         });
-      }),
-    );
+      });
+    });
   };
 
   const sayClaim = () => {
@@ -108,8 +119,9 @@ export function OddEvenStory() {
       setPick(null);
       setHelp(null);
       setJoined(id === "why");
-      setWatch(id === "pair6");
+      setDemo(id === "pair6" ? "wait" : "over");
       setGiven(false);
+      started.current = false;
       if (id === "pair6") showPairing();
       if (id === "claim") sayClaim();
       if (id === "idea") sayIdea();
@@ -129,16 +141,11 @@ export function OddEvenStory() {
     },
   });
 
+  // KI-tty's first sock is her show: the kit locks the board from her move until it has landed.
+  // Ends with her `later`; a step change resets `demo` in onEnter, and unmounting drops the watch.
+  useWatch(s.step === "pair6" && demo === "watch");
   // The help follows the action on screen where one step holds two in a row; else the step's help.
-  useHelp(
-    s.step === "pair6" && watch
-      ? T.helpWatch
-      : s.step === "claim" && pick && !joined
-        ? T.helpJoinClaim
-        : s.step === "predict" && pick && !joined
-          ? T.helpJoinPredict
-          : null,
-  );
+  useHelp(s.step === "claim" && pick && !joined ? T.helpJoinClaim : s.step === "predict" && pick && !joined ? T.helpJoinPredict : null);
 
   const showExample = (nav: ExNav) => {
     pendEx.current = nav;
@@ -314,7 +321,9 @@ export function OddEvenStory() {
             shown={count.shown("pairs")}
             onDone={step === "pair6" ? pairedSix : pairedSeven}
             first={step === "pair6" && given}
-            locked={step === "pair6" && watch}
+            onPlace={() => {
+              started.current = true;
+            }}
           />
         )}
         {(step === "claim" || step === "why") && !help && (
@@ -349,7 +358,7 @@ export function OddEvenStory() {
       </Scene>
       <Actions>
         {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
-        {(step === "pair6" || step === "pair7") && <Hint line={step === "pair6" && watch ? T.doWatch : T.doPair} />}
+        {(step === "pair7" || (step === "pair6" && demo === "over")) && <Hint line={T.doPair} />}
         {(step === "claim" || step === "predict") &&
           !joined &&
           (pick ? (

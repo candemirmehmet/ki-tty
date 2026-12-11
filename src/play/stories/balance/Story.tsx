@@ -17,6 +17,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BalanceBoard } from "./Board.tsx";
@@ -48,6 +49,8 @@ export function BalanceStory() {
   const practice = usePractice(PRACTICE);
   const [fixed, setFixed] = useState(false);
   const [replay, setReplay] = useState(false);
+  // Her show: the scale tips back the way it would (the WHY help for c).
+  useWatch(replay);
   const [options] = useState(() => shuffle([ANSWER, MAIN.ri, MAIN.ri + MAIN.li]));
   const [exSeq, setExSeq] = useState(0);
   const pendEx = useRef(0);

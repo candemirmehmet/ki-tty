@@ -3,7 +3,7 @@
 // The first time an opening is needed, KI-tty opens one herself ("Schau zu"), then says "Jetzt du".
 import { useEffect, useRef, useState } from "react";
 import type { MutableRefObject, ReactNode } from "react";
-import { Actions, BigButton, FishSvg, Hint, KIT, MathCard, PlateSvg, Scene, ToKitty, Txt, WhyChooser, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, FishSvg, Hint, KIT, MathCard, PlateSvg, Scene, ToKitty, Txt, WhyChooser, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { BundleSvg, CrateSvg } from "./art.tsx";
 import { BackButton, TapHere } from "./Examples.tsx";
@@ -208,10 +208,8 @@ export function BigRound({
   const [help, hint]: [Bi, Bi] =
     phase === "guess"
       ? [T.helpGuess, T.guessHint]
-      : demo
-        ? [T.helpWatch, T.watchHint]
-        : ask
-          ? [T.helpAsk, T.askHint]
+      : ask
+        ? [T.helpAsk, T.askHint]
         : phase === "result"
           ? part === "a"
             ? [T.helpNext, T.toNext]
@@ -222,6 +220,7 @@ export function BigRound({
               ? [T.helpOpenTen, T.hintOpenTen]
               : [T.helpBigEat, T.bigDo];
   useHelp(help);
+  useWatch(demo);
 
   const piece = (c: Col, id: string, label: Bi, pic: ReactNode) => (
     <ToKitty key={id} label={label} bob={false} disabled={!feed || ask || !canEat(pv, c)} onArrive={() => eat(c, id)}>
@@ -309,7 +308,7 @@ export function BigRound({
             }}
           />
         )}
-        <Hint key={`${part}-${hint.de}`} line={hint} silent />
+        {!demo && <Hint key={`${part}-${hint.de}`} line={hint} silent />}
       </Scene>
       <Actions>
         <BackButton onClick={part === "b" ? () => toPart("a") : onBack} />

@@ -79,7 +79,9 @@ function box(el: Element): Box | null {
 
 function find(root: ParentNode, sel: string): Element | null {
   for (const el of root.querySelectorAll(sel)) {
-    if ((el as HTMLButtonElement).disabled || el.getAttribute("aria-disabled") === "true") continue;
+    if ((el as HTMLButtonElement).disabled) continue;
+    // During her show KI-tty may point at a locked piece: it is the one she takes.
+    if (!isWatching() && el.getAttribute("aria-disabled") === "true") continue;
     if (el.closest("[aria-hidden='true'], [inert]")) continue;
     if (box(el)) return el;
   }
@@ -144,6 +146,8 @@ export function GuideLayer({ calm }: { calm: boolean }) {
     let idle = 0;
     let hide = 0;
     let n = 0;
+    // A hand left over from before the change would otherwise never be hidden.
+    setDemo(null);
     const show = () => {
       window.clearTimeout(hide);
       const t = targets();
@@ -195,7 +199,8 @@ export function GuideLayer({ calm }: { calm: boolean }) {
   // Her turn starts the count anew.
   }, [watching]);
 
-  if (!demo || watching) return null;
+  // During her show only a hand the story asked for (showMe) gets here: the idle one is held back above.
+  if (!demo) return null;
   const { from, to } = demo;
   const fx = from.x + from.w / 2 - 22;
   const fy = from.y + from.h / 2 - 6;

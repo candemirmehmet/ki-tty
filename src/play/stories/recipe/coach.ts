@@ -50,11 +50,10 @@ export interface Lines {
   readonly spoken: boolean;
 }
 const quiet = (hint: Bi, help: Bi): Lines => ({ hint, help, spoken: false });
-const WATCH = quiet(T.hWatch, T.helpWatch);
 
-/** The lines for a board: they follow what is to be done now. */
-export function boardLines(slots: readonly (string | null)[], running: boolean, failed: boolean, build: { hint: Bi; help: Bi }): Lines {
-  if (running) return WATCH;
+/** The lines for a board: they follow what is to be done now. None while the robot runs (the kit's "Schau zu"). */
+export function boardLines(slots: readonly (string | null)[], running: boolean, failed: boolean, build: { hint: Bi; help: Bi }): Lines | null {
+  if (running) return null;
   if (slots.every((s) => s !== null)) return failed ? quiet(T.hFix, T.helpFix) : quiet(T.full, T.helpGo);
   return { ...build, spoken: true };
 }
@@ -65,18 +64,18 @@ export function stepLines(step: string, sub: string, slots: readonly (string | n
     case "intro":
       return { hint: T.hStart, help: T.helpStart, spoken: true };
     case "build":
-      if (sub === "show") return WATCH;
+      if (sub === "show") return null;
       if (sub === "edit" && slots.every((x) => x === null)) return { hint: T.hShow, help: T.helpShow, spoken: true };
       return boardLines(slots, sub === "run", failed, { hint: T.doBuild, help: T.helpBuild });
     case "claim":
-      return sub === "ask" ? quiet(T.hChoose, T.helpClaim) : WATCH;
+      return sub === "ask" ? quiet(T.hChoose, T.helpClaim) : null;
     case "why":
       return quiet(T.hWhy, T.helpWhy);
     case "swap":
       if (sub === "swap") return quiet(T.hSwap, T.helpSwap);
       if (sub === "swapGo") return quiet(T.hGoOnly, T.helpSwapGo);
       if (sub === "compare") return quiet(T.hCompare, T.helpCompare);
-      return WATCH;
+      return null;
     case "idea":
       return quiet(T.hNext, T.helpNext);
     default:

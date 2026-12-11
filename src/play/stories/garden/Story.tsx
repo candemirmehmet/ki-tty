@@ -16,6 +16,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Bi, PracticeSpec, StepDef } from "../../kit/index.ts";
 import {
@@ -168,8 +169,9 @@ export function GardenStory() {
 
   const asking = ask !== null && ask.key !== "total";
   useHelp(
-    s.step === "example" || s.step === "practice" ? null : asking ? T.helpPick : phase === "cut1" && !seen ? (demoRun ? T.helpWatching : T.helpShow) : null,
+    s.step === "example" || s.step === "practice" ? null : asking ? T.helpPick : phase === "cut1" && !seen ? T.helpShow : null,
   );
+  useWatch(demoRun);
   const stray = () => {
     if (ask) k.say(T.strayPick, { mood: "curious" });
   };
@@ -515,7 +517,7 @@ export function GardenStory() {
         )}
         {phase === "cut1" && (
           <>
-            <Hint line={demoRun ? T.hintWatching : seen ? T.doCutTen : T.hintWatch} />
+            {!demoRun && <Hint line={seen ? T.doCutTen : T.hintWatch} />}
             <TapMark on={!seen && !demoRun}>
               <BigButton tone="sun" quiet onClick={showCut} disabled={demoRun}>
                 <Txt line={T.showBtn} />

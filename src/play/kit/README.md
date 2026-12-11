@@ -120,7 +120,7 @@ Every story shows it the same way. Three states:
 
 - **Yours.** A `Piece` can be taken. KI-tty talking never locks anything: do not unlock on the end of a line.
 - **Schau zu.** KI-tty moves things herself. Call `useWatch(showing)` with true for as long as her show runs.
-  The kit locks every `Piece` and `Spot`, dims the board and shows the badge; at the end it chimes, pops the
+  The kit locks every `Piece`, `Spot` and `ToKitty`, dims the board and shows the badge; at the end it chimes, pops the
   pieces and says "Du bist dran". Do not pass `disabled` to pieces for this, and do not write a "watch" hint.
 - **Not yet.** A `Piece` with `disabled` belongs to a later part of the step. A tap on it reads the step's
   help and shows the hand.

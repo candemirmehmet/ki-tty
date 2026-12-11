@@ -2,7 +2,7 @@
 // Each walk stops one place earlier: the biggest of that walk has arrived at the end and stays.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LookIcon, Shelf } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
 import { sayThen } from "./sayThen.ts";
@@ -53,7 +53,8 @@ export function BubbleBoard({
   const [steps, setSteps] = useState(0);
   const [demoing, setDemoing] = useState(false);
 
-  useHelp(demoing ? T.helpWatch : phase === "pick" ? T.helpPick : phase === "compare" ? T.helpCompare : null);
+  useWatch(demoing);
+  useHelp(phase === "pick" ? T.helpPick : phase === "compare" ? T.helpCompare : null);
 
   const ask = (r: readonly Item[], p: number, queue = false) => {
     const a = r[p];
@@ -191,7 +192,7 @@ export function BubbleBoard({
     <>
       <Scene>
         <PickPlace onPlace={(piece, spot) => piece === "so-left" && spot === "so-right" && decide("swap")}>
-          <div className="so-board" style={demoing ? { pointerEvents: "none" } : undefined}>
+          <div className="so-board">
             {side}
             <Shelf
               items={row}
@@ -263,7 +264,6 @@ export function BubbleBoard({
             ▶ <Txt line={T.demoBtn} />
           </BigButton>
         )}
-        {demoing && <Hint line={T.helpWatch} silent />}
         {phase === "pick" && !demoing && <Hint line={T.doPick} silent={steps > 0} />}
         {comparing && (
           <>

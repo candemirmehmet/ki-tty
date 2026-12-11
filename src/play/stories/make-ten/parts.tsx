@@ -232,7 +232,7 @@ const LOOK = `
 .mt-row { display: flex; justify-content: center; align-items: flex-end; gap: 10px; min-height: 84px; }
 .mt-prow { flex-wrap: wrap; }
 .mt-heap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; background: #fff7e6; border: 3px solid #d99a55; border-radius: 18px; }
-.mt-heap:disabled { background: #f3f1ec; border-color: #d8d2c6; }
+.mt-heap[aria-disabled="true"] { background: #f3f1ec; border-color: #d8d2c6; }
 .mt-heap-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .mt-heap-grid { display: grid; grid-template-columns: repeat(5, auto); gap: 1px; justify-content: center; }
 .mt-slot { width: 80px; min-height: 64px; border: 3px dashed #0000001a; border-radius: 18px; }

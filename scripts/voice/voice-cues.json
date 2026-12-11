@@ -2340,15 +2340,6 @@
     "secondaryText": "Bana göster düğmesine bas."
   },
   {
-    "cueId": "balance.hint_watch",
-    "category": "balance",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau gut zu.",
-    "secondaryText": "İyi izle."
-  },
-  {
     "cueId": "balance.hint_take",
     "category": "balance",
     "emotion": "encouraging",
@@ -3618,24 +3609,6 @@
     "secondaryText": "Burada bir şey eksik ve bu yeni. Aşağıdaki Bana göster'e bas. Sonra nasıl yaptığımı izle."
   },
   {
-    "cueId": "fish.watch_hint",
-    "category": "fish",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau zu.",
-    "secondaryText": "İzle."
-  },
-  {
-    "cueId": "fish.help_watch",
-    "category": "fish",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau zu, ich zeige es dir. Gleich bist du dran.",
-    "secondaryText": "İzle, sana gösteriyorum. Birazdan sıra sende."
-  },
-  {
     "cueId": "float_sink.names.cork",
     "category": "float_sink",
     "emotion": "warm",
@@ -4471,15 +4444,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Zieh das wackelnde Ding in die Wanne.",
     "secondaryText": "Sallanan nesneyi küvete sürükle."
-  },
-  {
-    "cueId": "float_sink.t.hint_watch",
-    "category": "float_sink",
-    "emotion": "warm",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau mir zu.",
-    "secondaryText": "Beni izle."
   },
   {
     "cueId": "float_sink.t.help_guess",
@@ -5371,15 +5335,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
     "primaryText": "Klick jetzt auf die andere Tafel.",
     "secondaryText": "Şimdi öteki çikolataya tıkla."
-  },
-  {
-    "cueId": "fractions.ex.choco.do_watch",
-    "category": "fractions",
-    "emotion": "warm",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
-    "primaryText": "Schau zu, ich zähle.",
-    "secondaryText": "İzle, sayıyorum."
   },
   {
     "cueId": "fractions.ex.choco.do_pick",
@@ -6282,15 +6237,6 @@
     "secondaryText": "İp buraya, onuncu sıranın altına gelir. Şimdi sen! Soldaki yuvarlak makarayı buraya sürükle. Ya da tam buraya, iki sıranın arasına tıkla."
   },
   {
-    "cueId": "garden.hint_watching",
-    "category": "garden",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau KI-tty zu und zähl mit.",
-    "secondaryText": "KI-tty'yi izle ve birlikte say."
-  },
-  {
     "cueId": "garden.help_show",
     "category": "garden",
     "emotion": "encouraging",
@@ -6298,15 +6244,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Unten ist ein gelber Knopf: «Zeig es mir». Klick darauf. Dann zeige ich dir, wo die Schnur hinkommt.",
     "secondaryText": "Aşağıda sarı bir düğme var: «Bana göster». Ona tıkla. Sonra ipin nereye geleceğini sana gösteririm."
-  },
-  {
-    "cueId": "garden.help_watching",
-    "category": "garden",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau auf das Beet. Ich zähle die Reihen von oben. Gleich bist du dran.",
-    "secondaryText": "Tarha bak. Sıraları yukarıdan sayıyorum. Birazdan sıra sende."
   },
   {
     "cueId": "garden.do_cut_ten",
@@ -7218,24 +7155,6 @@
     "secondaryText": "Şimdi bana sorarsın: Çitin solunda mısın, sağında mı? Benim olmadığım taraf soluklaşır."
   },
   {
-    "cueId": "halves.demo_hint",
-    "category": "halves",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau zu, wie ich es mache.",
-    "secondaryText": "Nasıl yaptığımı izle."
-  },
-  {
-    "cueId": "halves.help_demo",
-    "category": "halves",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau zu: Ich stelle den Zaun in die Mitte. Dann wird eine Hälfte blass. Gleich bist du dran.",
-    "secondaryText": "İzle: Çiti ortaya koyuyorum. Sonra bir yarı soluklaşır. Birazdan sıra sende."
-  },
-  {
     "cueId": "halves.now_you",
     "category": "halves",
     "emotion": "warm",
@@ -7738,24 +7657,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Jetzt du! Zieh zuerst die zwei Haufen in deine Schale, die 10 machen. Dann den dritten.",
     "secondaryText": "Şimdi sen! Önce 10 eden iki yığını kâsene sürükle. Sonra üçüncüsünü."
-  },
-  {
-    "cueId": "make_ten.hint_watch",
-    "category": "make_ten",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau KI-tty zu.",
-    "secondaryText": "KI-tty'yi izle."
-  },
-  {
-    "cueId": "make_ten.help_watch",
-    "category": "make_ten",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Ich zeige es dir gerade in deiner Schale. Schau zu, gleich bist du dran.",
-    "secondaryText": "Şimdi sana senin kâsende gösteriyorum. İzle, birazdan sıra sende."
   },
   {
     "cueId": "make_ten.easier_q",
@@ -9324,24 +9225,6 @@
     "secondaryText": "Şimdi sen! Sıradaki çorabı bir bölmeye sürükle. Ya da önce çoraba, sonra boş bir yere tıkla."
   },
   {
-    "cueId": "odd_even.do_watch",
-    "category": "odd_even",
-    "emotion": "warm",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
-    "primaryText": "Schau zu: KI-tty legt die erste Socke ins Fach.",
-    "secondaryText": "İzle: KI-tty ilk çorabı bölmeye koyuyor."
-  },
-  {
-    "cueId": "odd_even.help_watch",
-    "category": "odd_even",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau mir zu. Ich lege die erste Socke in ein Fach. Dann bist du dran.",
-    "secondaryText": "Beni izle. İlk çorabı bir bölmeye koyuyorum. Sonra sıra sende."
-  },
-  {
     "cueId": "odd_even.help_pair",
     "category": "odd_even",
     "emotion": "encouraging",
@@ -10125,24 +10008,6 @@
     "secondaryText": "Gördün mü? Kurabiye bir sonraki boş yere geliyor. Şimdi sıra sende: Tepsi dolana kadar kavanoza tıkla."
   },
   {
-    "cueId": "pattern.hint_watch",
-    "category": "pattern",
-    "emotion": "warm",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau KI-tty zu.",
-    "secondaryText": "KI-tty'yi izle."
-  },
-  {
-    "cueId": "pattern.help_watch",
-    "category": "pattern",
-    "emotion": "warm",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Ich zeige es dir gerade. Schau auf die Dose und auf das Blech. Gleich bist du dran.",
-    "secondaryText": "Sana şimdi gösteriyorum. Kavanoza ve tepsiye bak. Birazdan sıra sende."
-  },
-  {
     "cueId": "pattern.do_build",
     "category": "pattern",
     "emotion": "warm",
@@ -10924,24 +10789,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Oben liegen die Karten. Die Karte «3 mal» macht den Schritt davor noch 2 mal. Leg sie direkt hinter den Schritt, der 3 mal passieren soll.",
     "secondaryText": "Kartlar yukarıda. «3 kez» kartı, önündeki adımı 2 kez daha yapar. Onu, 3 kez yapılması gereken adımın hemen arkasına koy."
-  },
-  {
-    "cueId": "recipe.h_watch",
-    "category": "recipe",
-    "emotion": "warm",
-    "voiceRole": "playful",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Schau zu, was der Roboter macht.",
-    "secondaryText": "Robotun ne yaptığını izle."
-  },
-  {
-    "cueId": "recipe.help_watch",
-    "category": "recipe",
-    "emotion": "warm",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Jetzt arbeitet der Roboter. Er macht eine Karte nach der anderen. Schau zu und hör gut hin.",
-    "secondaryText": "Şimdi robot çalışıyor. Kartlardaki adımları tek tek yapıyor. İzle ve iyi dinle."
   },
   {
     "cueId": "recipe.help_go",
@@ -13815,15 +13662,6 @@
     "secondaryText": "İzle, sana göstereyim. Babana bir tane, annene bir tane, sana bir tane."
   },
   {
-    "cueId": "sharing.help_deal_watch",
-    "category": "sharing",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Jetzt musst du nichts tun. Schau zu, wie ich die erste Runde austeile. Dann bist du dran.",
-    "secondaryText": "Şimdi bir şey yapmana gerek yok. İlk turu nasıl dağıttığımı izle. Sonra sıra sende."
-  },
-  {
     "cueId": "sharing.deal_you",
     "category": "sharing",
     "emotion": "encouraging",
@@ -14499,15 +14337,6 @@
     "secondaryText": "Bana göster"
   },
   {
-    "cueId": "sorting.t.help_watch",
-    "category": "sorting",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau mir zu. Ich mache es dir vor, dann bist du dran.",
-    "secondaryText": "Beni izle. Sana önce ben gösteriyorum, sonra sıra sende."
-  },
-  {
     "cueId": "sorting.t.demo_start",
     "category": "sorting",
     "emotion": "warm",
@@ -15163,15 +14992,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Drück auf den gelben Knopf «Zeig es mir». Ich mache den ersten Umzug vor. Danach bist du dran.",
     "secondaryText": "Sarı «Bana göster» düğmesine bas. İlk taşınmayı ben göstereyim. Sonra sıra sende."
-  },
-  {
-    "cueId": "times_ten.hint_watching",
-    "category": "times_ten",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau mir zu.",
-    "secondaryText": "Beni izle."
   },
   {
     "cueId": "times_ten.demo1",
@@ -16315,15 +16135,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
     "primaryText": "Drück auf Zeig es mir und schau zu.",
     "secondaryText": "Bana göster düğmesine bas ve izle."
-  },
-  {
-    "cueId": "word_patterns.t.do_watch",
-    "category": "word_patterns",
-    "emotion": "warm",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
-    "primaryText": "Schau mir zu.",
-    "secondaryText": "Beni izle."
   },
   {
     "cueId": "word_patterns.t.help_loc_show",

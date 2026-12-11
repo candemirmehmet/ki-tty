@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { CELL_W, ThingSvg, maxH } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
 import { sayThen } from "./sayThen.ts";
@@ -108,7 +108,8 @@ export function MergeTree({
   // The right front item: the smaller of the two, or the only one left. The hand points at it.
   const right = fa && fb ? (fa.v < fb.v ? fa : fb) : (fa ?? fb);
   const rest = !(fa && fb);
-  useHelp(done ? null : demoing ? T.helpWatch : rest ? T.helpRest : T.helpMerge);
+  useWatch(demoing);
+  useHelp(done ? null : rest ? T.helpRest : T.helpMerge);
 
   // KI-tty's own first move: look at the two fronts, take the smaller, then hand over.
   const live = useRef({ right, place });
@@ -131,7 +132,7 @@ export function MergeTree({
     <>
       <Scene>
         <PickPlace onPlace={place}>
-          <div className="so-board" style={demoing ? { pointerEvents: "none" } : undefined}>
+          <div className="so-board">
             {side}
             <div>
               <div className="so-groups">
@@ -209,7 +210,7 @@ export function MergeTree({
             ▶ <Txt line={T.demoBtn} />
           </BigButton>
         )}
-        {!done && <Hint line={demoing ? T.helpWatch : rest ? T.doRest : T.doMerge} silent={!fresh || demoing} />}
+        {!done && !demoing && <Hint line={rest ? T.doRest : T.doMerge} silent={!fresh} />}
       </Actions>
     </>
   );

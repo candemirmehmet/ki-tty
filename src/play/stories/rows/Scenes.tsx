@@ -22,7 +22,6 @@ export const openRow = (placed: Readonly<Record<string, string>>): number => SLO
 export function ChairBoard({
   building,
   placed,
-  demo,
   turning,
   visit,
   onPlace,
@@ -30,7 +29,6 @@ export function ChairBoard({
 }: {
   building: boolean;
   placed: Readonly<Record<string, string>>;
-  demo: boolean;
   turning: boolean;
   visit: number;
   onPlace: (piece: string, spot: string) => boolean;
@@ -86,7 +84,7 @@ export function ChairBoard({
         {building && (
           <div className="rw-pile">
             {CHAIRS.filter((id) => !Object.values(placed).includes(id)).map((id, i) => (
-              <Piece key={id} id={id} label={T.chair} layoutId={k.calm ? undefined : id} wiggle={i === 0 && !demo} disabled={demo} className="rw-piece">
+              <Piece key={id} id={id} label={T.chair} layoutId={k.calm ? undefined : id} wiggle={i === 0} className="rw-piece">
                 <ChairSvg size={52} seat="#e9dccb" />
               </Piece>
             ))}

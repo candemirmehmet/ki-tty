@@ -17,11 +17,11 @@ import {
   sfx,
   shuffle,
   useCounting,
-  showMe,
   useHelp,
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import { GuetzliSvg, JarSvg, MagnifierSvg } from "./art.tsx";
 import { ExampleIcon, PatternExample } from "./Examples.tsx";
@@ -39,9 +39,12 @@ export function PatternStory() {
   const [filled, setFilled] = useState<Readonly<Record<number, number>>>(START);
   const [guess, setGuess] = useState<number | null>(null);
   const [lupe, setLupe] = useState(0);
-  // KI-tty places the first Guetzli of tray 2 herself; the jar waits until she says "Jetzt du".
-  const [demo, setDemo] = useState<"off" | "talk" | "hand">("off");
-  const watching = phase === "b2" && demo !== "off";
+  // KI-tty places the first Guetzli of tray 2 herself (her show, so the kit locks the board).
+  const [demo, setDemo] = useState(false);
+  const watching = phase === "b2" && demo;
+  // KI-tty fills tray 5 herself after the right jump.
+  const [filling, setFilling] = useState(false);
+  useWatch(watching || filling);
   const [choices] = useState(() => shuffle([14, 16, 18]));
   const [jumpChoices] = useState(() => shuffle([7, 9]));
   const [exIndex, setExIndex] = useState(0);
@@ -54,21 +57,18 @@ export function PatternStory() {
   // Started from a click (the start button or the step bar), never from a mount effect.
   // Any other line (the help button) drops a pending `then`, so a `later` finishes the move too.
   const demoMoved = useRef(false);
-  // "hand": jar and tray look active so the kit's hand can travel between them; place() still waits.
   const showFirstMove = () => {
     demoMoved.current = false;
-    setDemo("talk");
+    setDemo(true);
     const move = () => {
       if (demoMoved.current) return;
       demoMoved.current = true;
-      setDemo("hand");
-      k.later(80, showMe);
       k.later(2100, () => {
         sfx.place();
         setFilled((f) => ({ ...f, 2: Math.max(f[2] ?? 0, 2) }));
       });
       k.later(3000, () => {
-        setDemo("off");
+        setDemo(false);
         k.say(T.nowYouB2, { mood: "happy" });
       });
     };
@@ -83,7 +83,8 @@ export function PatternStory() {
       setFilled(FILLED[id]);
       setGuess(null);
       setLupe(0);
-      setDemo("off");
+      setDemo(false);
+      setFilling(false);
       setPhase(id === "idea" || id === "examples" || id === "practice" ? "done" : id);
       if (id === "b2") showFirstMove();
       if (id === "kitty") k.react("dance");
@@ -95,11 +96,13 @@ export function PatternStory() {
   });
 
   const main = s.step !== "examples" && s.step !== "practice";
-  useHelp(main ? (watching ? T.helpWatch : HELP[phase]) : null);
+  useHelp(main ? HELP[phase] : null);
 
   // The story's own flow moves to the next step of the bar: a page sound, no reset.
+  // KI-tty's filling of tray 5 is a watch of its step only: leaving the step ends it (s.go ends it in onEnter).
   const advance = (id: Step, p: Phase) => {
     sfx.page();
+    setFilling(false);
     s.to(id);
     setPhase(p);
   };
@@ -147,7 +150,7 @@ export function PatternStory() {
 
   const place = (_piece: string, spot: string): boolean | void => {
     const n = BUILD[phase];
-    if (!n || watching || spot !== `tray${n}`) return;
+    if (!n || spot !== `tray${n}`) return;
     const have = filled[n] ?? 0;
     if (have >= n * n) return;
     setFilled((f) => ({ ...f, [n]: have + 1 }));
@@ -238,13 +241,18 @@ export function PatternStory() {
     k.react("cheer");
     k.say(T.jump9, { mood: "happy" });
     if (k.calm) setFilled((f) => ({ ...f, 5: 25 }));
-    else
+    else {
+      setFilling(true);
       for (let i = 1; i <= 9; i++)
         k.later(i * 220, () => {
           sfx.place();
           setFilled((f) => ({ ...f, 5: 16 + i }));
-          if (i === 9) sfx.group();
+          if (i === 9) {
+            sfx.group();
+            setFilling(false);
+          }
         });
+    }
     k.later(k.calm ? 300 : 2400, () => count.run("ring5", 9, { speak: true }));
   };
 
@@ -321,7 +329,7 @@ export function PatternStory() {
   }
 
   const building = BUILD[phase];
-  const canBuild = !!building && !(phase === "b2" && demo === "talk");
+  const canBuild = !!building;
   const shownTrays = phase === "b2" ? 2 : phase === "b3" || phase === "predict" ? 3 : phase === "fixed" || phase === "done" ? 5 : 4;
   const mystery = phase === "predict" ? "?" : phase === "kitty" || phase === "kittyAsk" ? "23 ?" : null;
   const jumps: (number | string)[] =
@@ -402,7 +410,7 @@ export function PatternStory() {
         )}
       </Scene>
       <Actions>
-        <Hint line={watching ? T.hintWatch : HINT[phase]} />
+        {!watching && <Hint line={HINT[phase]} />}
         {phase === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
         {phase === "predict" && (
           <div className="pa-choices">

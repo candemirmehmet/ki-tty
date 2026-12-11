@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { FenceSvg, KeySvg, LOOK, ShedSvg, Strip, Tap, halving, last, size } from "./parts.tsx";
 import type { ShedState, Span } from "./parts.tsx";
@@ -127,9 +127,8 @@ export function ShedGame({
   const cuts = steps.length - 1;
   const mid = Math.floor((span.lo + span.hi) / 2);
   const canShow = demo && n === 16 && cuts === 0 && phase === "place" && !showing;
-  useHelp(
-    showing ? T.helpDemo : phase === "found" ? doneHelp : phase === "ask" ? T.helpAsk : phase === "open" ? T.helpOpen : canShow ? T.helpShow : T.helpFence,
-  );
+  useWatch(showing);
+  useHelp(phase === "found" ? doneHelp : phase === "ask" ? T.helpAsk : phase === "open" ? T.helpOpen : canShow ? T.helpShow : T.helpFence);
   const p = pitchFor(n);
   // Below 50 px two neighbouring 48 px gaps would overlap, so they alternate between two tracks.
   const two = p < 50;
@@ -293,7 +292,6 @@ export function ShedGame({
           </>
         )}
         {phase === "place" && !canShow && <Hint line={T.doFence} />}
-        {showing && <Hint line={T.demoHint} />}
         {phase === "ask" && !showing && (
           <>
             <Tap>

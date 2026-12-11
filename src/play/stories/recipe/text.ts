@@ -48,11 +48,6 @@ export const T = {
     de: "Oben liegen die Karten. Die Karte «3 mal» macht den Schritt davor noch 2 mal. Leg sie direkt hinter den Schritt, der 3 mal passieren soll.",
     tr: "Kartlar yukarıda. «3 kez» kartı, önündeki adımı 2 kez daha yapar. Onu, 3 kez yapılması gereken adımın hemen arkasına koy.",
   }, // NEW
-  hWatch: { de: "Schau zu, was der Roboter macht.", tr: "Robotun ne yaptığını izle." }, // NEW
-  helpWatch: {
-    de: "Jetzt arbeitet der Roboter. Er macht eine Karte nach der anderen. Schau zu und hör gut hin.",
-    tr: "Şimdi robot çalışıyor. Kartlardaki adımları tek tek yapıyor. İzle ve iyi dinle.",
-  }, // NEW
   helpGo: {
     de: "Alle Karten liegen in der Reihe. Drück den gelben Knopf «Los». Dann macht der Roboter alles der Reihe nach.",
     tr: "Bütün kartlar sırada. Sarı «Başla» düğmesine bas. Sonra robot her şeyi sırayla yapar.",

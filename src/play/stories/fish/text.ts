@@ -267,8 +267,6 @@ export const T = {
     de: "Hier fehlt etwas, und das ist neu. Drück unten auf Zeig es mir. Dann schaust du zu, wie ich es mache.",
     tr: "Burada bir şey eksik ve bu yeni. Aşağıdaki Bana göster'e bas. Sonra nasıl yaptığımı izle.",
   }, // NEW
-  watchHint: { de: "Schau zu.", tr: "İzle." }, // NEW
-  helpWatch: { de: "Schau zu, ich zeige es dir. Gleich bist du dran.", tr: "İzle, sana gösteriyorum. Birazdan sıra sende." }, // NEW
 };
 
 const digits = (n: number) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10] as const;

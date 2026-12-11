@@ -46,7 +46,6 @@ export const T = {
     de: "Drück auf den gelben Knopf «Zeig es mir». Ich mache den ersten Umzug vor. Danach bist du dran.",
     tr: "Sarı «Bana göster» düğmesine bas. İlk taşınmayı ben göstereyim. Sonra sıra sende.",
   }, // NEW
-  hintWatching: { de: "Schau mir zu.", tr: "Beni izle." }, // NEW
   demo1: {
     de: "Schau zu, ich zeige es dir. Ich nehme eine Stange bei den Zehnern und ziehe sie ein Haus nach links, zu den Hundertern.",
     tr: "İzle, sana göstereyim. Onlar evinden bir çubuk alıyorum ve onu bir ev sola, Yüzler evine taşıyorum.",

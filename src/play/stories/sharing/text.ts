@@ -139,10 +139,6 @@ export const T = {
     de: "Schau zu, ich zeige es dir. Papa bekommt eins, Mama bekommt eins, du bekommst eins.",
     tr: "İzle, sana göstereyim. Babana bir tane, annene bir tane, sana bir tane.",
   }, // NEW
-  helpDealWatch: {
-    de: "Jetzt musst du nichts tun. Schau zu, wie ich die erste Runde austeile. Dann bist du dran.",
-    tr: "Şimdi bir şey yapmana gerek yok. İlk turu nasıl dağıttığımı izle. Sonra sıra sende.",
-  }, // NEW
   dealYou: {
     de: "Jetzt du! Mach die nächste Runde. Zieh ein Guetzli auf einen gelben Teller. Oder klick zuerst das Guetzli, dann den Teller.",
     tr: "Şimdi sen! Sıradaki turu sen yap. Bir kurabiyeyi sarı bir tabağa sürükle. Ya da önce kurabiyeye, sonra tabağa tıkla.",

@@ -21,7 +21,7 @@ export const LOOK = `
 .ap-group-n { position: absolute; top: -14px; left: 50%; margin-left: -16px; display: grid; place-items: center; width: 32px; height: 32px; font-size: 18px; color: #fff; background: #6c7bd9; border-radius: 50%; }
 .ap-bags { display: flex; justify-content: center; gap: 16px; min-height: 96px; }
 .ap-bag { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; max-width: 46%; background: #fff7e6; border: 3px solid #d99a55; border-radius: 22px; }
-.ap-bag:disabled { background: #f4f1ec; border-color: #d8d2c8; }
+.ap-bag[aria-disabled="true"] { background: #f4f1ec; border-color: #d8d2c8; }
 .ap-bag-slot { width: 46%; }
 .ap-equations { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
 .ap-round-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }

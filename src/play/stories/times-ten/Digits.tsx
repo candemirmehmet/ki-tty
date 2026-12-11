@@ -2,7 +2,7 @@
 // where she drags every digit to its new house and then lays the zeros that keep the empty places.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { BigButton, PickPlace, Piece, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { BigButton, PickPlace, Piece, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { HOUSES, digitAt, houseVar } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -82,15 +82,16 @@ export function DigitShift({
   // The next digit to move is the leftmost one still up; only houses that can take something now are open.
   const nextH = phase === "digits" ? [...movers].reverse().find((h) => !used(`d${h}`)) : undefined;
   const open = (t: number): boolean =>
-    show === "done" &&
+    show !== "wait" &&
     placed[t] === undefined &&
     (phase === "digits" ? movers.some((h) => !used(`d${h}`) && h + shift === t) : phase === "zeros" && t < shift);
 
   const zeroHint = shift === 1 ? T.zeroHint1 : T.zeroHint2;
-  const hint =
-    show === "wait" ? T.hintWatchDigit : show === "run" ? T.hintWatching : phase === "digits" ? DIGIT_HINT[shift] : phase === "zeros" ? zeroHint : null;
+  // "wait" is not yet (the digits wait for "Zeig es mir"); "run" is her show, locked by the kit.
+  useWatch(show === "run");
+  const hint = show === "wait" ? T.hintWatchDigit : show === "run" ? null : phase === "digits" ? DIGIT_HINT[shift] : phase === "zeros" ? zeroHint : null;
   useEffect(() => onHint(hint), [hint]); // eslint-disable-line react-hooks/exhaustive-deps
-  useHelp(show === "wait" ? T.helpWatchDigit : show === "run" ? null : phase === "digits" ? DIGIT_HELP[shift] : phase === "zeros" ? T.zeroHelp : null);
+  useHelp(show === "wait" ? T.helpWatchDigit : phase === "digits" ? DIGIT_HELP[shift] : phase === "zeros" ? T.zeroHelp : null);
 
   const watch = () => {
     const h = movers[movers.length - 1];
@@ -175,7 +176,7 @@ export function DigitShift({
                     id={id}
                     label={T.digitIn(d, h)}
                     layoutId={k.calm ? undefined : id}
-                    disabled={show !== "done"}
+                    disabled={show === "wait"}
                     guide={show === "done" && h === nextH}
                     wiggle={show === "done" && h === nextH}
                     className="tt-dpiece"

@@ -227,6 +227,7 @@ export function Board({
   cards,
   slots,
   locked,
+  showing = false,
   active,
   layers,
   onPlace,
@@ -236,7 +237,10 @@ export function Board({
   routine: Routine;
   cards: readonly Card[];
   slots: readonly (string | null)[];
+  /** Not this part of the step: the cards lie flat ("not yet"). */
   locked: boolean;
+  /** KI-tty's show runs: the kit locks the cards (the story calls useWatch); the board only drops its own marks. */
+  showing?: boolean;
   active: number | null;
   layers: readonly Layer[];
   /** True keeps the card (the kit plays `place`), false refuses it (the kit plays `lookAgain`). */
@@ -251,6 +255,7 @@ export function Board({
   const left = cards.filter((c) => !used.has(c.id));
   const put = move && "card" in move ? move : null;
   const back = move && "back" in move ? move.back : null;
+  const still = locked || showing;
   return (
     <PickPlace
       onPlace={(piece, spot) => {
@@ -268,8 +273,8 @@ export function Board({
                 id={c.id}
                 label={cardLabel(c)}
                 disabled={locked}
-                wiggle={!locked && used.size === 0 && (put ? put.card === c.id : i === 0)}
-                guide={!locked && put?.card === c.id}
+                wiggle={!still && used.size === 0 && (put ? put.card === c.id : i === 0)}
+                guide={!still && put?.card === c.id}
                 layoutId={k.calm ? undefined : c.id}
                 className="rc-piece"
               >
@@ -291,9 +296,9 @@ export function Board({
                 <Spot
                   id={`slot-${i}`}
                   label={c ? T.slotWith(i + 1, cardLabel(c)) : T.slot(i + 1)}
-                  accepts={!locked && !c}
-                  guide={!locked && put?.slot === i}
-                  onClick={c && !locked ? () => onTakeBack(i) : undefined}
+                  accepts={!still && !c}
+                  guide={!still && put?.slot === i}
+                  onClick={c && !still ? () => onTakeBack(i) : undefined}
                   className={`rc-slot${c ? " is-filled" : ""}${active === i ? " is-active" : ""}`}
                 >
                   <span className="rc-num">{i + 1}</span>
@@ -302,12 +307,12 @@ export function Board({
                       className="rc-placed"
                       layoutId={k.calm ? undefined : c.id}
                       transition={SPRING}
-                      data-guide={!locked && back === i ? "tap" : undefined}
+                      data-guide={!still && back === i ? "tap" : undefined}
                     >
                       <CardFace card={c} />
                     </motion.span>
                   )}
-                  {c && !locked && (
+                  {c && !still && (
                     <span className="rc-back" aria-hidden="true">
                       ↩
                     </span>

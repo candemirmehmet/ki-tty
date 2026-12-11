@@ -31,11 +31,6 @@ export const T = {
     de: "Jetzt du! Zieh die nächste Socke in ein Fach. Oder klick zuerst die Socke und dann einen freien Platz.",
     tr: "Şimdi sen! Sıradaki çorabı bir bölmeye sürükle. Ya da önce çoraba, sonra boş bir yere tıkla.",
   }, // NEW
-  doWatch: { de: "Schau zu: KI-tty legt die erste Socke ins Fach.", tr: "İzle: KI-tty ilk çorabı bölmeye koyuyor." }, // NEW
-  helpWatch: {
-    de: "Schau mir zu. Ich lege die erste Socke in ein Fach. Dann bist du dran.",
-    tr: "Beni izle. İlk çorabı bir bölmeye koyuyorum. Sonra sıra sende.",
-  }, // NEW
   helpPair: {
     de: "Oben an der Leine hängen die Socken. Unten sind die Fächer, in jedes Fach passen 2 Socken. Zieh eine Socke auf einen leeren Platz, oder klick zuerst die Socke und dann den Platz.",
     tr: "Yukarıda ipte çoraplar asılı. Aşağıda bölmeler var, her bölmeye 2 çorap sığar. Bir çorabı boş bir yere sürükle ya da önce çoraba, sonra o yere tıkla.",

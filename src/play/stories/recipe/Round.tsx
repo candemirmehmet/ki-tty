@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, shuffle, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { Board, LOOK, join, simulate, useRunner } from "./Board.tsx";
 import { boardLines, nextMove } from "./coach.ts";
@@ -63,7 +63,9 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
   const [phase, setPhase] = useState<Phase>("build");
   const [failed, setFailed] = useState(false);
   const lines = phase === "done" ? { ...game.done, spoken: false } : boardLines(slots, phase === "run", failed, game.build);
-  useHelp(lines.help);
+  useHelp(lines?.help ?? null);
+  // The robot runs the cards: her show.
+  useWatch(runner.running);
   const move = phase === "build" ? nextMove(routine, game.cards, slots, failed) : null;
 
   useEffect(() => {
@@ -122,7 +124,8 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
           routine={routine}
           cards={game.cards}
           slots={slots}
-          locked={phase !== "build"}
+          locked={phase === "done"}
+          showing={phase === "run"}
           active={runner.active}
           layers={runner.layers}
           onPlace={place}
@@ -132,7 +135,7 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
       </Scene>
       <Actions>
         <div className="rc-row">
-          <Hint line={lines.hint} silent={!lines.spoken} />
+          {lines && <Hint line={lines.hint} silent={!lines.spoken} />}
           {phase === "build" && (
             <BigButton tone="sun" onClick={go} disabled={slots.some((s) => s === null)}>
               <Txt line={T.go} /> ▶

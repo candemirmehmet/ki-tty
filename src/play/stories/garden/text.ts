@@ -289,14 +289,9 @@ export const T = {
     de: "Hier, unter der zehnten Reihe, kommt die Schnur hin. Jetzt du! Zieh die runde Spule links hierher. Oder klick hier zwischen die Reihen.",
     tr: "İp buraya, onuncu sıranın altına gelir. Şimdi sen! Soldaki yuvarlak makarayı buraya sürükle. Ya da tam buraya, iki sıranın arasına tıkla.",
   }, // NEW
-  hintWatching: { de: "Schau KI-tty zu und zähl mit.", tr: "KI-tty'yi izle ve birlikte say." }, // NEW
   helpShow: {
     de: "Unten ist ein gelber Knopf: «Zeig es mir». Klick darauf. Dann zeige ich dir, wo die Schnur hinkommt.",
     tr: "Aşağıda sarı bir düğme var: «Bana göster». Ona tıkla. Sonra ipin nereye geleceğini sana gösteririm.",
-  }, // NEW
-  helpWatching: {
-    de: "Schau auf das Beet. Ich zähle die Reihen von oben. Gleich bist du dran.",
-    tr: "Tarha bak. Sıraları yukarıdan sayıyorum. Birazdan sıra sende.",
   }, // NEW
   doCutTen: { de: "Zieh die Spule links bis unter die zehnte Reihe.", tr: "Soldaki makarayı onuncu sıranın altına kadar sürükle." }, // NEW
   helpCut1: {
