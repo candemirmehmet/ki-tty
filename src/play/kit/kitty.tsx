@@ -59,6 +59,8 @@ interface Inner extends Kitty {
   readonly soundOn: boolean;
   setSoundOn(on: boolean): void;
   setOverride(text: string | null): void;
+  /** A line that leaves a pending `then` alone (the help button): `say` would drop it and strand the step. */
+  tell(line: Bi, mood?: Mood): void;
   reset(): void;
   /** Stops speech, pending `then` and `later`, and kit counting; keeps mood and hat. */
   interrupt(): void;
@@ -204,6 +206,12 @@ export function KittyProvider({ children }: { children: ReactNode }) {
               }
             : undefined,
         });
+      },
+      tell(l, m) {
+        setOverride(null);
+        setLine(l);
+        if (m) setMood(m);
+        speak(l[langRef.current], langRef.current);
       },
       setMood,
       react(r, opts = {}) {
@@ -393,7 +401,7 @@ export function KittyPanel() {
                 }
                 sfx.tap();
                 const { help, hint } = helpNow();
-                if (help) k.say(help, { mood: "happy" });
+                if (help) k.tell(help, "happy");
                 else speak((hint ?? k.line)[lang], lang);
                 showMe();
               }}

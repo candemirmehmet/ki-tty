@@ -127,3 +127,7 @@ Every story shows it the same way. Three states:
 
 Pieces carry `aria-disabled`, never the native `disabled`: style a locked piece with
 `.pl-piece[aria-disabled="true"]`.
+
+Anything that is not a `Piece` but is hers to press when her turn begins (a digit pad, a "bundle" button)
+gets `data-pop`, so it pops with the pieces. Never put it on the one right answer.
+The help button never cancels a `then`: no story needs its own guard for that.

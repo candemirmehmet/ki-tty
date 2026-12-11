@@ -137,7 +137,7 @@ export function Written({ sum, res, carry = [], marks = [], cur = null }: Writte
 export function DigitPad({ onPick, mark = null }: { onPick: (d: number) => void; mark?: number | null }) {
   const k = useKitty();
   return (
-    <div className="nb-pad" role="group" aria-label={k.t(T.digitsLabel)}>
+    <div className="nb-pad" data-pop role="group" aria-label={k.t(T.digitsLabel)}>
       {Array.from({ length: 10 }, (_, d) => (
         <button key={d} type="button" data-guide={mark === d ? "tap" : undefined} onClick={() => onPick(d)}>
           {d}

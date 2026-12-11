@@ -200,5 +200,5 @@ button.pl-hint:hover { background: #fff; }
 [data-pl-turn="watch"] .pl-story .pl-piece { opacity: 0.55; filter: none; cursor: default; }
 [data-pl-turn="watch"] .pl-spot[data-open="true"] { outline: none; }
 [data-pl-turn="you"] .pl-story .pl-piece:not([aria-disabled="true"]),
-[data-pl-turn="you"] .pl-story [data-guide="tap"] { animation: pl-your-turn 0.6s ease-out 2; }
+[data-pl-turn="you"] .pl-story [data-pop] { animation: pl-your-turn 0.6s ease-out 2; }
 @keyframes pl-your-turn { 0%, 100% { scale: 1; } 45% { scale: 1.22; } }
