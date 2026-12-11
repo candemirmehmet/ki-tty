@@ -81,6 +81,33 @@
     "secondaryText": "Ne yapmalıyım?"
   },
   {
+    "cueId": "kit.watch",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schau zu",
+    "secondaryText": "İzle"
+  },
+  {
+    "cueId": "kit.your_turn",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Du bist dran!",
+    "secondaryText": "Sıra sende!"
+  },
+  {
+    "cueId": "kit.soon",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Gleich bist du dran.",
+    "secondaryText": "Birazdan sıra sende."
+  },
+  {
     "cueId": "kit.same",
     "category": "kit",
     "emotion": "warm",
@@ -9054,15 +9081,6 @@
     "secondaryText": "Sarı evin üstünde yazan rakama tıkla."
   },
   {
-    "cueId": "neighbours.hint.watch",
-    "category": "neighbours",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau mir zu.",
-    "secondaryText": "Beni izle."
-  },
-  {
     "cueId": "neighbours.help.intro",
     "category": "neighbours",
     "emotion": "encouraging",
@@ -9223,15 +9241,6 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Wie viele wohnen im gelben Haus? Die grosse Zahl oben am Haus sagt es dir. Klick auf dieselbe Ziffer bei den Zahlenknöpfen.",
     "secondaryText": "Sarı evde kaç tane oturuyor? Evin üstündeki büyük sayı bunu söylüyor. Rakam düğmelerinde aynı rakama tıkla."
-  },
-  {
-    "cueId": "neighbours.help.watch",
-    "category": "neighbours",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau einfach zu. Ich zeige es dir. Gleich bist du dran.",
-    "secondaryText": "Sadece izle. Sana gösteriyorum. Birazdan sıra sende."
   },
   {
     "cueId": "neighbours.bundle_btn",

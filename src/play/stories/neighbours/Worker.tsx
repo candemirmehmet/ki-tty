@@ -2,7 +2,7 @@
 // borrow and open, then the digit. Used by the worked scenes and by practice.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LOOK, PlaceSvg, Pieces } from "./art.tsx";
 import { advance, get, makeSum, startState } from "./logic.ts";
@@ -73,7 +73,8 @@ export function Worker({
   const cur = s.cur;
   const give = get(sum.bd, cur);
 
-  useHelp(busy ? T.help.watch : ph.k === "done" ? doneHelp : T.help[ph.k]);
+  useWatch(busy);
+  useHelp(ph.k === "done" ? doneHelp : T.help[ph.k]);
 
   const handOver = (next: State, said: Bi) => {
     setS(next);
@@ -269,13 +270,13 @@ export function Worker({
       );
     if (ph.k === "carry" && p === cur)
       return (
-        <Piece id="bundle" label={T.bundleLabel(cur + 1)} wiggle={!busy} disabled={busy} className="nb-grab">
+        <Piece id="bundle" label={T.bundleLabel(cur + 1)} wiggle className="nb-grab">
           <PlaceSvg place={cur + 1} />
         </Piece>
       );
     if (ph.k === "borrow" && p === ph.from)
       return (
-        <Piece id="loan" label={T.bundleLabel(p)} wiggle={!busy} disabled={busy} className="nb-grab">
+        <Piece id="loan" label={T.bundleLabel(p)} wiggle className="nb-grab">
           <PlaceSvg place={p} />
         </Piece>
       );
@@ -287,14 +288,14 @@ export function Worker({
       );
     if (ph.k === "pay" && p === cur)
       return (
-        <Piece id="pay" label={T.payLabel(p, give)} wiggle disabled={busy} className="nb-grab">
+        <Piece id="pay" label={T.payLabel(p, give)} wiggle className="nb-grab">
           <Pieces place={p} n={give} s={0.6} />
         </Piece>
       );
     return null;
   };
 
-  const hint = ph.k === "done" ? null : busy ? T.hint.watch : T.hint[ph.k];
+  const hint = ph.k === "done" || busy ? null : T.hint[ph.k];
 
   return (
     <>
@@ -317,7 +318,7 @@ export function Worker({
               {ph.k === "digit" && <DigitPad onPick={digit} mark={get(s.h, cur)} />}
               {hint && (
                 <div className="nb-hintbox">
-                  <Hint key={busy ? "watch" : `${cur}${ph.k}`} line={hint} />
+                  <Hint key={`${cur}${ph.k}`} line={hint} />
                 </div>
               )}
             </div>

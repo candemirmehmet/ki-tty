@@ -50,6 +50,60 @@ SIGNS = {
 }
 
 
+DE_ONES = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf",
+           "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"]
+DE_TENS = ["", "", "zwanzig", "dreissig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"]
+TR_ONES = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
+TR_TENS = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
+
+
+def number_de(n: int, last: bool = True) -> str:
+    """German number word, written together. `last` False gives "ein" inside a word (einundzwanzig, eintausend)."""
+    if n < 20:
+        return DE_ONES[n] if (n != 1 or last) else "ein"
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        return (number_de(ones, False) + "und" if ones else "") + DE_TENS[tens]
+    if n < 1000:
+        h, rest = divmod(n, 100)
+        return (number_de(h, False) if h > 1 else "") + "hundert" + (number_de(rest, last) if rest else "")
+    if n < 1_000_000:
+        t, rest = divmod(n, 1000)
+        return (number_de(t, False) if t > 1 else "") + "tausend" + (number_de(rest, last) if rest else "")
+    return str(n)
+
+
+def number_tr(n: int) -> str:
+    if n < 10:
+        return TR_ONES[n]
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        return TR_TENS[tens] + (" " + TR_ONES[ones] if ones else "")
+    if n < 1000:
+        h, rest = divmod(n, 100)
+        return (TR_ONES[h] + " " if h > 1 else "") + "yüz" + (" " + number_tr(rest) if rest else "")
+    if n < 1_000_000:
+        t, rest = divmod(n, 1000)
+        return (number_tr(t) + " " if t > 1 else "") + "bin" + (" " + number_tr(rest) if rest else "")
+    return str(n)
+
+
+def numbers_as_words(text: str, lang: str) -> str:
+    """The model stumbles over digits, so every number is spelled out the way it is said."""
+    if lang == "tr":
+        # 89'u is said as one word: seksen dokuzu.
+        return re.sub(r"(\d+)'?", lambda m: number_tr(int(m.group(1))), text)
+
+    def de(m: re.Match) -> str:
+        n = int(m.group(1))
+        # "1 Apfel" is "ein Apfel"; a 1 on its own is "eins". (The gender is not known: "eine" is not made.)
+        if n == 1 and re.match(r"[ -][A-ZÄÖÜ]", text[m.end():]):
+            return "ein"
+        return number_de(n)
+
+    return re.sub(r"(\d+)", de, text)
+
+
 def spoken(text: str, lang: str = "de") -> str:
     # The multilingual model reads <laugh> style tags aloud, so they are dropped.
     text = re.sub(r"<[^>]+>", " ", text)
@@ -57,6 +111,7 @@ def spoken(text: str, lang: str = "de") -> str:
     text = re.sub(r"[«»„“”\"]", "", text)
     for sign, word in SIGNS[lang].items():
         text = text.replace(sign, word)
+    text = numbers_as_words(text, lang)
     return re.sub(r"\s+", " ", text).strip()
 
 

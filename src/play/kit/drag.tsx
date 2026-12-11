@@ -5,7 +5,10 @@ import { motion } from "motion/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { isOnKitty, kittyMouthDelta, useKitty } from "./kitty.tsx";
+import { helpNow, showMe } from "./guide.tsx";
 import { sfx } from "./sound.ts";
+import { speak } from "./speech.ts";
+import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 
 interface SpotEntry {
@@ -96,11 +99,25 @@ interface PieceProps {
 export function Piece({ id, label, disabled = false, wiggle = false, layoutId, guide = false, className, style, children }: PieceProps) {
   const ctx = usePick();
   const { lang, calm } = useKitty();
+  const watching = useWatching();
+  const off = disabled || watching;
   const dragged = useRef(false);
   const held = ctx.held === id;
 
   const activate = () => {
-    if (disabled) return;
+    if (watching) {
+      nudgeWatch();
+      return;
+    }
+    if (disabled) {
+      // Not yet: say what comes first. `speak`, not `say`, so a story's pending `then` survives.
+      sfx.lookAgain();
+      const { help, hint } = helpNow();
+      const say = help ?? hint;
+      if (say) speak(say[lang], lang);
+      showMe();
+      return;
+    }
     const open = [...ctx.spots].filter(([, s]) => s.accepts);
     if (open.length === 1) {
       ctx.place(id, open[0][0]);
@@ -110,7 +127,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
     ctx.hold(held ? null : id);
   };
 
-  const moving = wiggle && !calm && !disabled;
+  const moving = wiggle && !calm && !off;
   return (
     <motion.button
       type="button"
@@ -120,14 +137,16 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       aria-label={label[lang]}
       aria-pressed={held}
       data-guide={guide ? "from" : undefined}
-      disabled={disabled}
-      drag={!disabled}
+      // Not the native `disabled`: a tap on a locked piece must still get an answer.
+      aria-disabled={off}
+      drag={!off}
       dragSnapToOrigin
       dragMomentum={false}
       whileDrag={{ scale: 1.2, zIndex: 50 }}
-      whileHover={disabled || calm ? undefined : { scale: 1.12, rotate: 6 }}
+      whileHover={off || calm ? undefined : { scale: 1.12, rotate: 6 }}
       animate={moving ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }}
-      transition={moving ? { repeat: Infinity, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
+      // Three wiggles say "me next"; after that the show-me hand takes over.
+      transition={moving ? { repeat: 2, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
       onDragStart={() => {
         dragged.current = true;
         sfx.pickUp();
@@ -169,6 +188,8 @@ export function Spot({ id, label, accepts = true, onClick, guide = false, classN
   const { lang } = useKitty();
   const ref = useRef<HTMLButtonElement>(null);
   const { spots } = ctx;
+  const watching = useWatching();
+  if (watching) accepts = false;
 
   useLayoutEffect(() => {
     const el = ref.current;

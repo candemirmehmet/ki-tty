@@ -167,7 +167,7 @@ export const LOOK = `
 .fs-picc { display: grid; place-items: center; }
 .fs-name { line-height: 1.1; }
 .fs-piece { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; }
-.pl-piece.fs-piece:not(:disabled) { background: #fff; box-shadow: 0 0 0 3px #F4B942; }
+.pl-piece.fs-piece:not([aria-disabled="true"]) { background: #fff; box-shadow: 0 0 0 3px #F4B942; }
 .fs-dim { opacity: 0.45; }
 .fs-dash { color: #aaa; }
 .fs-out { display: inline-flex; align-items: center; gap: 4px; }

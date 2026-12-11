@@ -257,9 +257,9 @@ export const LOOK = `
 .pl-spot.wp-pile-front { background: #eaf3fb; }
 .pl-spot.wp-pile-back { background: #fbf0e6; }
 /* Cards she can take look like cards to lift; places that take nothing now are quiet (solid, pale). */
-.pl-piece.wp-card:not(:disabled) { border-color: #c9a96e; box-shadow: 0 4px 0 #e0cba3; }
-.pl-piece.wp-card:not(:disabled):hover { border-color: #6c7bd9; }
-.pl-piece.wp-card:disabled { filter: grayscale(0.7); opacity: 0.6; border-color: #ebe3d6; cursor: default; }
+.pl-piece.wp-card:not([aria-disabled="true"]) { border-color: #c9a96e; box-shadow: 0 4px 0 #e0cba3; }
+.pl-piece.wp-card:not([aria-disabled="true"]):hover { border-color: #6c7bd9; }
+.pl-piece.wp-card[aria-disabled="true"] { filter: grayscale(0.7); opacity: 0.6; border-color: #ebe3d6; cursor: default; }
 .pl-spot.wp-pile[data-open="false"], .pl-spot.wp-target[data-open="false"], .pl-spot.wp-slot[data-open="false"] { border-style: solid; border-color: #ebe3d6; }
 .wp-tap { display: inline-flex; }
 .wp-end { font-size: 24px; }

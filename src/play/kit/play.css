@@ -144,9 +144,9 @@ button.pl-hint:hover { background: #fff; }
   position: relative; display: inline-grid; place-items: center; min-width: 52px; min-height: 52px; padding: 2px;
   border: 0; border-radius: 16px; background: transparent; touch-action: none;
 }
-.pl-piece:disabled { opacity: 0.55; }
+.pl-piece[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .pl-piece.is-held { background: #eef0ff; outline: 4px dashed var(--violet); outline-offset: 2px; }
-.pl-to-kitty:disabled { opacity: 1; }
+.pl-to-kitty[aria-disabled="true"], .pl-to-kitty:disabled { opacity: 1; }
 .pl-spot { position: relative; min-width: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 24px; background: transparent; }
 .pl-spot:hover { background: #fff7d1; }
 .pl-spot.is-ready { background: #fff7d1; outline: 4px dashed var(--violet); outline-offset: 4px; }
@@ -159,7 +159,7 @@ button.pl-hint:hover { background: #fff; }
 }
 
 /* What can be taken looks takeable; where it can go shows while something is held. */
-.pl-piece:not(:disabled) { cursor: grab; filter: drop-shadow(0 3px 0 #0002); }
+.pl-piece:not([aria-disabled="true"]) { cursor: grab; filter: drop-shadow(0 3px 0 #0002); }
 .pl-spot[data-open="true"] { outline: 3px dashed #b9bff0; outline-offset: 4px; }
 .pl-spot.is-ready { outline: 4px dashed var(--violet); }
 .pl-help { margin-left: 6px; background: #fff1b8; }
@@ -189,3 +189,16 @@ button.pl-hint:hover { background: #fff; }
 }
 .pl-tile:hover { background: #fff; }
 .pl-tile-icon { display: grid; place-items: center; min-height: 110px; }
+
+/* Whose turn (turn.tsx): the badge, the dimmed board while she watches, the pop when her turn begins. */
+.pl-turn {
+  position: fixed; top: 92px; left: 50%; translate: -50% 0; z-index: 80; pointer-events: none;
+  padding: 10px 26px; font-size: 26px; border-radius: 999px; box-shadow: 0 6px 0 #0002;
+}
+.pl-turn[data-turn="watch"] { color: #fff; background: var(--violet); }
+.pl-turn[data-turn="you"] { color: var(--ink); background: var(--sun); }
+[data-pl-turn="watch"] .pl-story .pl-piece { opacity: 0.55; filter: none; cursor: default; }
+[data-pl-turn="watch"] .pl-spot[data-open="true"] { outline: none; }
+[data-pl-turn="you"] .pl-story .pl-piece:not([aria-disabled="true"]),
+[data-pl-turn="you"] .pl-story [data-guide="tap"] { animation: pl-your-turn 0.6s ease-out 2; }
+@keyframes pl-your-turn { 0%, 100% { scale: 1; } 45% { scale: 1.22; } }

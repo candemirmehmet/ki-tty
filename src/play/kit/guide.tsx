@@ -8,7 +8,7 @@
 // In calm mode the hand does not move: the rings and their numbers stay still.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { isSpeaking } from "./speech.ts";
+import { isWatching, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 
 const IDLE_MS = 9000;
@@ -79,7 +79,7 @@ function box(el: Element): Box | null {
 
 function find(root: ParentNode, sel: string): Element | null {
   for (const el of root.querySelectorAll(sel)) {
-    if ((el as HTMLButtonElement).disabled) continue;
+    if ((el as HTMLButtonElement).disabled || el.getAttribute("aria-disabled") === "true") continue;
     if (el.closest("[aria-hidden='true'], [inert]")) continue;
     if (box(el)) return el;
   }
@@ -138,6 +138,7 @@ function Hand() {
 /** Drawn once by the stage, over everything, never in the way of a click. */
 export function GuideLayer({ calm }: { calm: boolean }) {
   const [demo, setDemo] = useState<Demo | null>(null);
+  const watching = useWatching();
 
   useEffect(() => {
     let idle = 0;
@@ -157,8 +158,8 @@ export function GuideLayer({ calm }: { calm: boolean }) {
     const arm = (ms: number) => {
       window.clearTimeout(idle);
       idle = window.setTimeout(() => {
-        // Never while KI-tty talks: she explains first, the hand comes after.
-        if (isSpeaking()) {
+        // Never during KI-tty's own show. Her talking does not hold it back: the pieces are free then.
+        if (isWatching()) {
           arm(2500);
           return;
         }
@@ -191,9 +192,10 @@ export function GuideLayer({ calm }: { calm: boolean }) {
       window.clearTimeout(idle);
       window.clearTimeout(hide);
     };
-  }, []);
+  // Her turn starts the count anew.
+  }, [watching]);
 
-  if (!demo) return null;
+  if (!demo || watching) return null;
   const { from, to } = demo;
   const fx = from.x + from.w / 2 - 22;
   const fy = from.y + from.h / 2 - 6;
