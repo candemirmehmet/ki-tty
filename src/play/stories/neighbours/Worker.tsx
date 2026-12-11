@@ -264,7 +264,7 @@ export function Worker({
   const porch = (p: number): ReactNode => {
     if (ph.k === "bundle" && p === cur)
       return (
-        <button type="button" className="nb-act" disabled={busy} data-guide={tap} onClick={bundle}>
+        <button type="button" className="nb-act" data-pop disabled={busy} data-guide={tap} onClick={bundle}>
           <PlaceSvg place={cur + 1} s={0.7} /> <Txt line={T.bundleBtn} />
         </button>
       );
@@ -282,7 +282,7 @@ export function Worker({
       );
     if (ph.k === "open" && p === ph.at)
       return (
-        <button type="button" className="nb-act" disabled={busy} data-guide={tap} onClick={open}>
+        <button type="button" className="nb-act" data-pop disabled={busy} data-guide={tap} onClick={open}>
           <PlaceSvg place={p + 1} s={0.7} /> <Txt line={T.openBtn} />
         </button>
       );
