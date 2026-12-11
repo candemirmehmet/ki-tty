@@ -67,7 +67,7 @@ export function TimesTenStory() {
   const count = useCounting();
   const practice = usePractice(PRACTICE);
   const [fixed, setFixed] = useState(false);
-  const [rappen, setRappen] = useState(250);
+  const [francs, setFrancs] = useState(5);
   const [ideaVal, setIdeaVal] = useState(2300);
   const [ideaSaid, setIdeaSaid] = useState(false);
   const [exSeq, setExSeq] = useState(0);
@@ -93,7 +93,7 @@ export function TimesTenStory() {
       // Every step starts fresh, as if every step before it were done.
       count.clear();
       setFixed(false);
-      setRappen(250);
+      setFrancs(5);
       setIdeaVal(2300);
       setIdeaSaid(false);
       run.current += 1;
@@ -167,7 +167,7 @@ export function TimesTenStory() {
     }
     sfx.lookAgain();
     k.setMood("thinking");
-    k.say(T.agreeHelp, { then: () => countBy(k, count, "two", 10, 2, 700, () => k.say(T.countedTwo, { mood: "curious", queue: true })) });
+    k.say(T.agreeHelp, { then: () => countBy(k, count, "five", 10, 5, 700, () => k.say(T.countedFive, { mood: "curious", queue: true })) });
   };
 
   const why = (id: string) => {
@@ -176,7 +176,7 @@ export function TimesTenStory() {
     setMoving(false);
     if (id === "a") {
       k.react("cheer");
-      setRappen(2500);
+      setFrancs(50);
       k.say(T.right, {
         mood: "happy",
         then: () => {
@@ -189,16 +189,16 @@ export function TimesTenStory() {
     }
     sfx.lookAgain();
     k.setMood("confused");
-    k.react("tumble", { item: <CoinSvg size={40} text="2" /> });
+    k.react("tumble", { item: <CoinSvg size={40} text="5" /> });
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
-      setRappen(250);
+      setFrancs(5);
       k.say(T.gentleB, {
         then: () => {
           const mine = run.current;
           setMoving(true);
           sfx.whoosh();
-          setRappen(2500);
+          setFrancs(50);
           k.later(1100, () => {
             if (run.current !== mine) return;
             setMoving(false);
@@ -207,7 +207,7 @@ export function TimesTenStory() {
         },
       });
     } else {
-      k.say(T.gentleC, { then: () => countBy(k, count, "two", 10, 2, 700, () => k.say(T.gentleCDone, { queue: true, then: calmDown })) });
+      k.say(T.gentleC, { then: () => countBy(k, count, "five", 10, 5, 700, () => k.say(T.gentleCDone, { queue: true, then: calmDown })) });
     }
   };
 
@@ -304,9 +304,8 @@ export function TimesTenStory() {
           <>
             <div className="tt-money">
               <Person who="babaanne" size={64} />
-              <span role="img" aria-label={k.t(T.coins)} style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                <CoinSvg size={62} text="2 Fr." />
-                <CoinSvg size={48} text="50" brass />
+              <span role="img" aria-label={k.t(T.coin)} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <CoinSvg size={62} text="5 Fr." />
               </span>
               <span className="tt-small">
                 <Txt line={T.weekly} />
@@ -315,18 +314,18 @@ export function TimesTenStory() {
             </div>
             <div className="tt-coinrow">
               {Array.from({ length: 10 }, (_, i) => (
-                <span key={i} role="img" aria-label={k.t(T.twoFr(i + 1))}>
-                  <CoinSvg size={38} text="2" />
-                  <b data-on={count.shown("two") > i}>{(i + 1) * 2}</b>
+                <span key={i} role="img" aria-label={k.t(T.fiveFr(i + 1))}>
+                  <CoinSvg size={38} text="5" />
+                  <b data-on={count.shown("five") > i}>{(i + 1) * 5}</b>
                 </span>
               ))}
             </div>
             {step === "why" && (
               <>
                 <p className="tt-small">
-                  <Txt line={T.rappen} />
+                  <Txt line={T.inFranken} />
                 </p>
-                <DigitStreet value={rappen} prefix="rp" label={T.rappen} />
+                <DigitStreet value={francs} prefix="fr" label={T.inFranken} />
               </>
             )}
           </>

@@ -94,8 +94,8 @@ export const T = {
 
   // KI-tty wrong on purpose
   claim: {
-    de: "Ich habe auch etwas gerechnet! Oma schenkt mir jede Woche 2 Franken 50 Rappen. Nach 10 Wochen habe ich also 2 Franken 500. Ich hänge einfach eine Null an!",
-    tr: "Ben de bir şey hesapladım! Babaanne bana her hafta 2 frank 50 rappen veriyor. Yani 10 haftada 2 frank 500 olur. Sadece bir sıfır ekliyorum!",
+    de: "Ich habe auch etwas gerechnet! Oma schenkt mir jede Woche 5 Franken. Nach 10 Wochen habe ich also 05 Franken. Ich hänge einfach vorne eine Null an!",
+    tr: "Ben de bir şey hesapladım! Babaanne bana her hafta 5 frank veriyor. Yani 10 haftada 05 frankım olur. Başına bir sıfır ekliyorum!",
   }, // NEW
   question: {
     de: "Stimmt das? Was meinst du? Drück auf «Stimmt» oder auf «Stimmt nicht».",
@@ -103,8 +103,8 @@ export const T = {
   }, // NEW
   hintDecide: { de: "Drück auf «Stimmt» oder auf «Stimmt nicht».", tr: "«Doğru» ya da «Doğru değil» düğmesine bas." }, // NEW
   helpDecide: {
-    de: "Ich sage: 10 Wochen lang 2 Franken 50 gibt 2 Franken 500. Glaubst du mir? Drück auf «Stimmt» oder auf «Stimmt nicht». Du entscheidest.",
-    tr: "Ben diyorum ki: 10 hafta boyunca 2 frank 50, 2 frank 500 eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.",
+    de: "Ich sage: 10 Wochen lang 5 Franken gibt 05 Franken. Glaubst du mir? Drück auf «Stimmt» oder auf «Stimmt nicht». Du entscheidest.",
+    tr: "Ben diyorum ki: 10 hafta boyunca 5 frank, 05 frank eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.",
   }, // NEW
   helpWhy: {
     de: "Unten liegen drei Karten mit Gründen. Hör sie dir an und drück auf den Grund, der für dich stimmt. Du suchst aus.",
@@ -112,42 +112,42 @@ export const T = {
   }, // NEW
   agree: { de: "Stimmt", tr: "Doğru" }, // NEW
   disagree: { de: "Stimmt nicht", tr: "Doğru değil" }, // NEW
-  claimMath: { de: "10 × 2 Franken 50 = 2 Franken 500 ?", tr: "10 × 2 frank 50 = 2 frank 500 ?" }, // NEW
+  claimMath: { de: "10 × 5 Franken = 05 Franken ?", tr: "10 × 5 frank = 05 frank ?" }, // NEW
   weekly: { de: "jede Woche", tr: "her hafta" }, // NEW
-  coins: { de: "2 Franken und 50 Rappen", tr: "2 frank ve 50 rappen" }, // NEW
-  twoFr: (week: number): Bi => ({ de: `Zweifränkler aus Woche ${week}`, tr: `${week}. haftanın 2 franklığı` }), // NEW
+  coin: { de: "5 Franken", tr: "5 frank" }, // NEW
+  fiveFr: (week: number): Bi => ({ de: `Fünfliber aus Woche ${week}`, tr: `${week}. haftanın 5 franklığı` }), // NEW
   agreeHelp: {
-    de: "Hmm, zählen wir nur die Zweifränkler. Jede Woche kommt einer dazu.",
-    tr: "Hmm, sadece 2 franklıkları sayalım. Her hafta bir tane geliyor.",
+    de: "Hmm, zählen wir die Fünfliber. Jede Woche kommt einer dazu.",
+    tr: "Hmm, 5 franklıkları sayalım. Her hafta bir tane geliyor.",
   }, // NEW
-  countedTwo: {
-    de: "Schon die Zweifränkler sind 20 Franken. Und 2 Franken 500 ist viel weniger. Was meinst du jetzt?",
-    tr: "Sadece 2 franklıklar bile 20 frank ediyor. 2 frank 500 bundan çok daha az. Şimdi ne dersin?",
+  countedFive: {
+    de: "Das sind 50 Franken. Und 05 ist nur 5. Was meinst du jetzt?",
+    tr: "50 frank etti. 05 ise sadece 5. Şimdi ne dersin?",
   }, // NEW
   fixedMe: { de: "Du hast recht, ich habe mich vertan!", tr: "Haklısın, yanılmışım!" }, // NEW
-  rappen: { de: "in Rappen", tr: "rappen olarak" }, // NEW
+  inFranken: { de: "in Franken", tr: "frank olarak" }, // NEW
   whyA: {
-    de: "Mal 10 zieht jede Ziffer ein Haus nach links, auch die Franken. 250 Rappen werden 2500 Rappen.",
-    tr: "10 kere her rakamı bir ev sola taşır, frankları da. 250 rappen 2500 rappen olur.",
+    de: "Mal 10 zieht jede Ziffer ein Haus nach links. Im Einerhaus steht dann eine 0.",
+    tr: "10 kere her rakamı bir ev sola taşır. Birler evinde 0 kalır.",
   }, // NEW
-  whyB: { de: "Man hängt hinten an die 50 eine Null an.", tr: "50'nin sonuna bir sıfır eklenir." }, // NEW
-  whyC: { de: "In 10 Wochen werden nur die Rappen mehr.", tr: "10 haftada sadece rappenler çoğalır." }, // NEW
+  whyB: { de: "Eine Null vorne macht die Zahl grösser.", tr: "Başa konan sıfır sayıyı büyütür." }, // NEW
+  whyC: { de: "In 10 Wochen wird das Geld nicht mehr.", tr: "10 haftada para çoğalmaz." }, // NEW
   gentleB: {
-    de: "Hmm, eine Null hinten anhängen klappt nur, wenn ganz rechts die Einer stehen. Rechnen wir alles in Rappen: 2 Franken 50 sind 250 Rappen. Schau, wie die Ziffern umziehen.",
-    tr: "Hmm, sona sıfır eklemek sadece en sağda birler varsa olur. Hepsini rappen olarak hesaplayalım: 2 frank 50, 250 rappen eder. Rakamların nasıl taşındığına bak.",
+    de: "Hmm, eine Null vorne ändert nichts: 05 ist immer noch 5. Schau, wie die Ziffer umzieht.",
+    tr: "Hmm, başa konan sıfır bir şey değiştirmez: 05 yine 5'tir. Rakamın nasıl taşındığına bak.",
   }, // NEW
-  gentleBDone: { de: "2500 Rappen. Das sind 25 Franken.", tr: "2500 rappen. Bu 25 frank eder." }, // NEW
+  gentleBDone: { de: "50. Die 5 wohnt jetzt im Zehnerhaus.", tr: "50. 5 artık onlar evinde oturuyor." }, // NEW
   gentleC: {
-    de: "Hmm, jede Woche kommt auch ein Zweifränkler dazu. Zählen wir die Franken mit.",
-    tr: "Hmm, her hafta bir 2 franklık da geliyor. Frankları da sayalım.",
+    de: "Hmm, jede Woche kommt ein Fünfliber dazu. Zählen wir mit.",
+    tr: "Hmm, her hafta bir 5 franklık geliyor. Birlikte sayalım.",
   }, // NEW
   gentleCDone: {
-    de: "20 Franken, nur aus den Zweifränklern. Die Franken werden also auch mehr.",
-    tr: "Sadece 2 franklıklardan 20 frank. Yani franklar da çoğalıyor.",
+    de: "50 Franken. Es wird also mehr.",
+    tr: "50 frank. Demek ki çoğalıyor.",
   }, // NEW
   right: {
-    de: "Schnurr! Genau! 250 Rappen mal 10 gibt 2500 Rappen. Das sind 25 Franken. Jede Ziffer ist ein Haus weitergezogen.",
-    tr: "Mır mır! Bildin! 250 rappen kere 10, 2500 rappen eder. Bu 25 frank. Her rakam bir ev öteye taşındı.",
+    de: "Schnurr! Genau! 5 mal 10 gibt 50. Die 5 ist ein Haus weitergezogen, und im Einerhaus steht die 0.",
+    tr: "Mır mır! Bildin! 5 kere 10, 50 eder. 5 bir ev öteye taşındı, birler evinde 0 var.",
   }, // NEW
 
   // The idea, and back with divided by ten
