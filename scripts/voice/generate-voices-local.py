@@ -90,6 +90,12 @@ def number_tr(n: int) -> str:
 
 def numbers_as_words(text: str, lang: str) -> str:
     """The model stumbles over digits, so every number is spelled out the way it is said."""
+    # "05" is said digit by digit (null fünf): KI-tty's zero-in-front claim depends on hearing the zero.
+    def digits(m: re.Match) -> str:
+        say = number_tr if lang == "tr" else number_de
+        return " ".join(say(int(d)) for d in m.group(0))
+
+    text = re.sub(r"\b0\d+", digits, text)
     if lang == "tr":
         # 89'u is said as one word: seksen dokuzu.
         return re.sub(r"(\d+)'?", lambda m: number_tr(int(m.group(1))), text)
