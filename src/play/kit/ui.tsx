@@ -9,6 +9,7 @@ import { shuffle } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
 import { speak } from "./speech.ts";
+import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
 import type { Bi } from "./types.ts";
 
@@ -46,7 +47,7 @@ export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
     return () => window.clearTimeout(t);
   }, [line, lang, silent]);
   return (
-    <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => speak(line[lang], lang)}>
+    <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => speak(line[lang], lang, { aside: true })}>
       <span aria-hidden="true">👆 </span>
       {line[lang]}
     </button>
@@ -174,6 +175,8 @@ export interface Reason {
  */
 export function WhyChooser({ reasons, onPick, prompt = KIT.whyPrompt }: { reasons: readonly Reason[]; onPick: (id: string) => void; prompt?: Bi | null }) {
   const k = useKitty();
+  // Locked like a piece while KI-tty shows something: a pick in the middle would leave her board half done.
+  const watching = useWatching();
   const [order] = useState(() => shuffle(reasons));
   useEffect(() => {
     if (prompt) k.say(prompt, { mood: "curious" });
@@ -186,9 +189,14 @@ export function WhyChooser({ reasons, onPick, prompt = KIT.whyPrompt }: { reason
           type="button"
           className="pl-why-card"
           lang={HTML_LANG[k.lang]}
-          whileHover={k.calm ? undefined : { y: -4, rotate: -1 }}
-          whileTap={k.calm ? undefined : { scale: 0.95 }}
+          aria-disabled={watching}
+          whileHover={k.calm || watching ? undefined : { y: -4, rotate: -1 }}
+          whileTap={k.calm || watching ? undefined : { scale: 0.95 }}
           onClick={() => {
+            if (watching) {
+              nudgeWatch();
+              return;
+            }
             sfx.tap();
             onPick(r.id);
           }}
@@ -237,8 +245,12 @@ export function Pile({ n, item, shown = 0, faded = 0, className }: { n: number; 
 }
 
 export interface Counting {
-  /** Count 1 to n under `key`, one number about every 0.65 s with a ding; `speak` also says the numbers. */
-  run(key: string, n: number, opts?: { speak?: boolean; step?: number; then?: () => void }): void;
+  /**
+   * Count 1 to n under `key`, one number about every 0.65 s with a ding; `speak` also says the numbers.
+   * `say` says something else at each count (a running total: `(i) => String(i * 5)`); null says nothing.
+   * Use it, not `k.later` with `k.say`, so `clear()` stops the voice with the badges.
+   */
+  run(key: string, n: number, opts?: { speak?: boolean; say?: (i: number) => string | null; step?: number; then?: () => void }): void;
   /** How far `key` has counted (0 when not counted). Pass it to Pile's `shown`. */
   shown(key: string): number;
   clear(): void;
@@ -269,7 +281,8 @@ export function useCounting(): Counting {
           window.setTimeout(() => {
             setShown((s) => ({ ...s, [key]: i }));
             sfx.ding(i);
-            if (opts.speak) speak(String(i), lang, { queue: true });
+            const word = opts.say ? opts.say(i) : opts.speak ? String(i) : null;
+            if (word) speak(word, lang, { queue: true });
           }, i * step),
         );
       }

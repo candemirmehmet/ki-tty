@@ -131,3 +131,20 @@ Pieces carry `aria-disabled`, never the native `disabled`: style a locked piece 
 Anything that is not a `Piece` but is hers to press when her turn begins (a digit pad, a "bundle" button)
 gets `data-pop`, so it pops with the pieces. Never put it on the one right answer.
 The help button never cancels a `then`: no story needs its own guard for that.
+
+## Nothing from before plays into what comes next
+
+Three rules for every story, because a leftover line or timer says the wrong thing at the wrong moment and a
+dropped `then` can leave a board she cannot finish:
+
+1. **Every answer handler starts with `k.cut()`** (a pick, a reason, a decision, leaving a round, starting a new
+   sum). It stops the line being said, its `then`, every `k.later` and all counting. `s.go` does the same by
+   itself; `s.to` does not.
+2. **A board change never waits inside a `then` or a `later`.** A new line drops the `then` before it. Change the
+   state at once and let the line only talk about it, or set the state again at the start of the next handler.
+3. **Spoken counting goes through `useCounting`**: `c.run(key, n, { say: (i) => String(i * 5) })` for a running
+   total. A loop of `k.later` with `k.say` cannot be stopped by `c.clear()` and puts numbers into her bubble.
+
+Asides (replay, the help button, a hint click, a tap on a not-yet piece, the sneeze) cut the line being said, and
+that line's `then` runs when the aside is over. The cut line is not said again. The reason cards of `WhyChooser`
+are locked during a show, like pieces.

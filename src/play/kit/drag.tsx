@@ -114,7 +114,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       sfx.lookAgain();
       const { help, hint } = helpNow();
       const say = help ?? hint;
-      if (say) speak(say[lang], lang);
+      if (say) speak(say[lang], lang, { aside: true });
       showMe();
       return;
     }
