@@ -18,7 +18,8 @@ export const KIT = {
   same: { de: "gleich", tr: "aynı" },
   different: { de: "anders", tr: "farklı" },
   whyPrompt: { de: "Warum ist das so? Wähle einen Grund.", tr: "Peki neden? Bir sebep seç." },
-  again: { de: "Nochmal mit neuen Zahlen", tr: "Yeni sayılarla bir daha" }, // NEW
+  again: { de: "Nochmal", tr: "Bir daha" }, // NEW
+  practise: { de: "Jetzt üben", tr: "Şimdi dene" }, // NEW
   steeper: { de: "Steiler", tr: "Daha zor" }, // NEW
   papa: { de: "Papa", tr: "Baba" },
   mama: { de: "Mama", tr: "Anne" },

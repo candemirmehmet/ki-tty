@@ -148,3 +148,16 @@ dropped `then` can leave a board she cannot finish:
 Asides (replay, the help button, a hint click, a tap on a not-yet piece, the sneeze) cut the line being said, and
 that line's `then` runs when the aside is over. The cut line is not said again. The reason cards of `WhyChooser`
 are locked during a show, like pieces.
+
+## The words (`numbers.ts`, `npm run text:check`)
+
+Rules for every line in a `text.ts`, checked by `npm run text:check`:
+
+1. **Say what is and what to do.** "Mal 10 zieht jede Ziffer ein Haus nach links." Never "nicht zwei", never "do not". A
+   wrong claim she must judge (a KI-tty mistake, a wrong reason card) and a fact that is itself a "not" ("2 minus 5 geht
+   nicht") stay, marked on their line with `// neg-ok: <why>`.
+2. **A number next to a word goes through `numbers.ts`** (import it directly in `text.ts`, not through the kit index):
+   `count(n, { de: ["Setzling", "Setzlinge"], tr: "fide" })`, `sein(n)`, `one(n, "wohnt", "wohnen")`, Turkish `trToo(n)`
+   ("3 de", "6 da") and `trCase(n, "abl")` ("3'ten"). A number that can never be 1 is marked `// num-ok: <why>`.
+3. **One word for one thing.** Entering practice is `KIT.practise`, a new round is `KIT.again`. Turkish family words are
+   common nouns: "dedenin", "babaannene", "annenin". "kâse" has its circumflex.
