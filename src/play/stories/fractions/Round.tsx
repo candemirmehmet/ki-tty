@@ -93,6 +93,7 @@ export function FractionsRound({ task, children }: { task: Task; children: React
 
   const fill = (row: 0 | 1, i: number) => {
     if (phase !== "build" || (equal && row === 0)) return;
+    k.cut();
     const cur = row === 0 ? top : bottom;
     const n = cur === i + 1 ? i : i + 1;
     const den = row === 0 ? b : d;
@@ -124,6 +125,7 @@ export function FractionsRound({ task, children }: { task: Task; children: React
 
   const truth: Rel = a * d > c * b ? "top" : a * d < c * b ? "bottom" : "same";
   const decide = (rel: Rel) => {
+    k.cut();
     if (rel === truth) {
       setPhase("done");
       sfx.done();

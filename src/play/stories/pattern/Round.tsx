@@ -95,6 +95,7 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const judge = () => {
+    k.cut();
     setPhase("done");
     if (guess === "ok") {
       k.react("cheer");
@@ -132,6 +133,7 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
   };
 
   const pick = (id: Kind) => {
+    k.cut();
     setGuess(id);
     if (!steep) {
       setPhase("b4");
@@ -139,7 +141,6 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
       k.say(T.pCheck, { mood: "curious" });
       return;
     }
-    count.clear();
     if (id === "ok") {
       setPhase("done");
       k.react("cheer");

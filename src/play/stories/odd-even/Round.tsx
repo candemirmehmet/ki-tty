@@ -31,12 +31,14 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const predict = (c: "even" | "odd") => {
+    k.cut();
     setPick(c);
     setPhase("check");
     k.say(times ? T.pCheckTimes(g) : steep ? T.pCheckBig(da, db) : T.pCheck, { mood: "thinking" });
   };
 
   const join = () => {
+    k.cut();
     sfx.whoosh();
     setPhase("done");
     if (pairs > (times ? 0 : Math.floor(da / 2) + Math.floor(db / 2))) sfx.group();

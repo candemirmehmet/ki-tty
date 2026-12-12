@@ -16,6 +16,7 @@ import {
   useKitty,
   usePractice,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Band, Bi, Practice, StepDef } from "../../kit/index.ts";
 import { LumpSvg, ShipSvg, ThingPic } from "./art.tsx";
@@ -56,8 +57,13 @@ export function FloatSinkStory() {
   const [flood, setFlood] = useState(false);
   const [exSeq, setExSeq] = useState(0);
   const [labPhase, setLabPhase] = useState<LabPhase>("guess");
+  // The flooded boat in why "c" is her show: the reason cards are locked until it is over.
+  useWatch(flood);
   const pendEx = useRef(0);
   const pendBand = useRef<Band | null>(null);
+
+  const sayIdea = () =>
+    k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.moreOrPractice) }) });
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
@@ -70,9 +76,7 @@ export function FloatSinkStory() {
       setLabPhase("guess");
       if (id === "test") k.say(T.claim, { mood: "proud", then: () => k.say(T.doGuess, { mood: "curious" }) });
       if (id === "decide") k.say(T.decideQ, { mood: "proud" });
-      if (id === "idea") {
-        k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.moreOrPractice) }) });
-      }
+      if (id === "idea") sayIdea();
       if (id === "examples") setExSeq(pendEx.current);
       if (id === "practice") {
         practice.next(pendBand.current ?? undefined);
@@ -95,6 +99,14 @@ export function FloatSinkStory() {
       s.go("practice");
     },
   };
+  // Inside practice: a new round must not hear the last round's pending lines.
+  const newRound: Practice<"a" | "b" | "c" | "d"> = {
+    ...practice,
+    next: (band) => {
+      k.cut();
+      practice.next(band);
+    },
+  };
   // One of several ways on, so the show-me hand must not ring it as "the only big button":
   // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (seq: number) => (
@@ -106,6 +118,8 @@ export function FloatSinkStory() {
   );
 
   const decide = (fits: boolean) => {
+    k.cut();
+    setHi(null);
     if (!fits) {
       setFixed(true);
       k.react("hop");
@@ -139,6 +153,7 @@ export function FloatSinkStory() {
   };
 
   const press = () => {
+    k.cut();
     sfx.clack();
     k.react("squash");
     setPressed(true);
@@ -146,17 +161,14 @@ export function FloatSinkStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
+    setFlood(false);
     if (id === "a") {
       k.react("cheer");
       sfx.done();
-      k.say(T.right, {
-        mood: "happy",
-        then: () => {
-          sfx.page();
-          s.go("idea");
-        },
-      });
+      sfx.page();
+      s.to("idea");
+      k.say(T.right, { mood: "happy", then: sayIdea });
       return;
     }
     sfx.lookAgain();
@@ -193,7 +205,7 @@ export function FloatSinkStory() {
   if (s.step === "practice" && practice.nums) {
     return (
       <FsRound key={`${s.visit}-${practice.round}`} nums={practice.nums} band={practice.band}>
-        <PracticeBar practice={practice} />
+        <PracticeBar practice={newRound} />
         {moreBtn(0)}
       </FsRound>
     );

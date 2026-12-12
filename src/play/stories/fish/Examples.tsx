@@ -86,6 +86,8 @@ export function Example({
       return true;
     }
     setOver(true);
+    // At once, not in the later: a cut would drop it and leave her without the buttons onward.
+    if (round === "b") setDone(true);
     if (round === "a") {
       sfx.group();
       k.later(500, () => {
@@ -95,7 +97,6 @@ export function Example({
     } else {
       k.later(500, () => {
         k.react("search");
-        setDone(true);
         k.say(L.end, {
           mood: "confused",
           then: () => {
@@ -109,6 +110,7 @@ export function Example({
   };
 
   const startRound = (r: "a" | "b") => {
+    k.cut();
     sfx.page();
     paidRef.current = [];
     setPaid([]);

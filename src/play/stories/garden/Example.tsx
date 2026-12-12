@@ -75,7 +75,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
 
   const cut = (a: Axis, gap: number) => {
     if (phase !== "cut" || a !== axis) return;
-    talk.clear();
+    k.cut();
     if (!goodCut(axis === "row" ? rows : cols, gap)) {
       sfx.lookAgain();
       k.setMood("thinking");
@@ -97,7 +97,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
   const pick = (n: number) => {
     if (!ask) return;
     const q = ask;
-    talk.clear();
+    k.cut();
     if (q.key === "total") {
       const s = values.reduce((x, y) => x + y, 0);
       if (n !== s) {

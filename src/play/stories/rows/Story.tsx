@@ -74,6 +74,7 @@ export function RowsStory() {
   const [fixed, setFixed] = useState(false);
   const [demo, setDemo] = useState(false);
   const [eggTurns, setEggTurns] = useState(0);
+  const telling = useRef(false);
   const [exSeq, setExSeq] = useState(0);
   const exNav = useRef<ExNav>(EX0);
   const pendEx = useRef<ExNav | null>(null);
@@ -97,6 +98,7 @@ export function RowsStory() {
       setFixed(false);
       setDemo(false);
       setEggTurns(0);
+      telling.current = false;
       setPlaced(id === "intro" || id === "build" ? {} : FULL);
       if (id === "decide") sayDecide();
       if (id === "examples") {
@@ -148,14 +150,14 @@ export function RowsStory() {
     const filled = Object.keys(next).length;
     const rowFull = SLOTS.filter((x) => x.row === slot.row).every((x) => next[x.id]);
     if (filled === R * C) {
+      k.cut();
       sfx.group();
       sfx.done();
       k.react("dance");
-      k.later(800, () => {
-        s.to("turn");
-        k.say(T.built, { mood: "curious" });
-      });
+      s.to("turn");
+      k.say(T.built, { mood: "curious" });
     } else if (rowFull) {
+      k.cut();
       sfx.group();
       k.react("hop");
       k.say(ROW_FULL[slot.row] ?? T.rowFull0, { mood: "happy" });
@@ -166,6 +168,7 @@ export function RowsStory() {
   // KI-tty puts the first chair herself, then hands over.
   const showHow = () => {
     if (demo || Object.keys(placed).length > 0) return;
+    k.cut();
     setDemo(true);
     k.say(T.showMe, { mood: "proud" });
     k.later(2200, () => {
@@ -183,6 +186,7 @@ export function RowsStory() {
 
   const turn = () => {
     if (turning) return;
+    k.cut();
     sfx.whoosh();
     const after = () => {
       setTurning(false);
@@ -201,7 +205,7 @@ export function RowsStory() {
   };
 
   const decide = (choice: "same" | "different") => {
-    count.clear();
+    k.cut();
     if (choice === "same") {
       k.react("hop");
       setFixed(true);
@@ -227,7 +231,7 @@ export function RowsStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     if (id === "a") {
       k.react("cheer");
       s.to("idea");
@@ -242,7 +246,7 @@ export function RowsStory() {
       k.say(T.gentleB, { then: () => count.run("after", R * C, { speak: true, then: calmDown }) });
     } else {
       k.say(T.gentleC, {
-        then: () => countRows(k, count, "beforeRows", R, C, 1000, () => countRows(k, count, "afterRows", C, R, 1000, calmDown)),
+        then: () => countRows(count, "beforeRows", R, C, 1000, () => countRows(count, "afterRows", C, R, 1000, calmDown)),
       });
     }
   };
@@ -251,13 +255,26 @@ export function RowsStory() {
     sfx.whoosh();
     const n = eggTurns + 1;
     setEggTurns(n);
+    // While she tells the idea and its use, more turns only turn the box: a line would drop the idea.
+    if (telling.current) return;
+    k.cut();
     if (n === 1) {
+      telling.current = true;
       k.react("hop");
       k.say(T.eggSide, {
         mood: "happy",
         then: () => {
           sfx.group();
-          k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { then: () => k.say(T.moreOrPractice) }) });
+          k.say(T.idea, {
+            mood: "proud",
+            then: () =>
+              k.say(T.useful, {
+                then: () => {
+                  telling.current = false;
+                  k.say(T.moreOrPractice);
+                },
+              }),
+          });
         },
       });
     } else k.say(n % 2 === 1 ? T.eggSide : T.eggFront, { mood: "happy" });

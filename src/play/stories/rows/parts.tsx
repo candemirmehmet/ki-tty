@@ -1,6 +1,6 @@
 // Pictures and the chair grid for the rows story.
 import { CountBadge, KIT, sfx, useKitty } from "../../kit/index.ts";
-import type { Counting, Kitty } from "../../kit/index.ts";
+import type { Counting } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 /** NEW: the way back inside an extra example or a practice round, to where she came from. */
@@ -39,12 +39,8 @@ export function MoreButton({ onClick }: { onClick: () => void }) {
 }
 
 /** NEW: counting row by row; the row totals light up and KI-tty says each running total aloud. */
-export function countRows(k: Kitty, count: Counting, key: string, rows: number, per: number, step: number, then?: () => void): void {
-  count.run(key, rows, { step, then });
-  for (let i = 1; i <= rows; i++) {
-    const n = String(i * per);
-    k.later(i * step, () => k.say({ de: n, tr: n }, { queue: true }));
-  }
+export function countRows(count: Counting, key: string, rows: number, per: number, step: number, then?: () => void): void {
+  count.run(key, rows, { step, say: (i) => String(i * per), then });
 }
 
 export const ROW_COLORS = ["#FF7A6B", "#2EC4B6", "#6C7BD9", "#F4B942", "#C77DDB", "#7BC86C", "#FF9F43", "#4FA3E0", "#E36FA6"] as const;

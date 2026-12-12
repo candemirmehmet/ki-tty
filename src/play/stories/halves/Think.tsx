@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
 import { BookSvg, ComputerSvg, DictSvg, GuessSvg, LOOK, ShedSvg, Strip, halving, size } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -44,6 +44,9 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
   const [sub, setSub] = useState<"claim" | "replay">("claim");
   // Entered on the why or the idea: the 32 row is already halved all the way.
   const [fresh, setFresh] = useState(stage !== "decide");
+  // A wrong reason's explanation and its replay: her show, so the reason cards stay locked until it ends.
+  const [showing, setShowing] = useState(false);
+  useWatch((stage === "decide" && sub === "replay") || showing);
 
   const sayIdea = () =>
     k.say(T.idea, {
@@ -71,15 +74,19 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
   const replay = (then?: () => void) => {
     setFresh(false);
     count.clear();
-    count.run("r32", S32.length, { step: REPLAY_STEP, then });
-    S32.forEach((sp, i) => {
-      const v = String(size(sp));
-      k.later((i + 1) * REPLAY_STEP, () => k.say({ de: v, tr: v }, { queue: true }));
+    count.run("r32", S32.length, {
+      step: REPLAY_STEP,
+      say: (i) => {
+        const sp = S32[i - 1];
+        return sp ? String(size(sp)) : null;
+      },
+      then,
     });
   };
 
   const decide = (agrees: boolean) => {
     if (stage !== "decide" || sub !== "claim") return;
+    k.cut();
     if (agrees) sfx.lookAgain();
     setSub("replay");
     k.say(agrees ? T.gentleYes : T.fixedMe, {
@@ -96,8 +103,9 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
   };
 
   const why = (id: string) => {
+    k.cut();
+    setShowing(false);
     if (id === "a") {
-      count.clear();
       k.react("cheer");
       onRight();
       k.say(T.whyRight, { mood: "happy", then: sayIdea });
@@ -105,8 +113,13 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
     }
     sfx.lookAgain();
     k.setMood("confused");
+    setShowing(true);
     k.say(id === "b" ? T.gentleB : T.gentleC, {
-      then: () => replay(() => k.setMood("curious")),
+      then: () =>
+        replay(() => {
+          k.setMood("curious");
+          setShowing(false);
+        }),
     });
   };
 

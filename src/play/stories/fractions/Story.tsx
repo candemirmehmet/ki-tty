@@ -115,6 +115,7 @@ export function FractionsStory() {
 
   // "Schau zu": see-through knives slide onto the right lines while KI-tty explains, then it is her turn.
   const showCut = () => {
+    k.cut();
     if (s.step === "halves") {
       setGhost(["mid"]);
       k.later(1300, () => sfx.snip());
@@ -123,7 +124,8 @@ export function FractionsStory() {
     }
     setGhost(["mid"]);
     k.later(1300, () => sfx.snip());
-    k.later(2600, () => setGhost(["mid", "across"]));
+    // Only while the show still runs: a short line may already have ended it, and a late knife would lock the board.
+    k.later(2600, () => setGhost((g) => (g.length ? ["mid", "across"] : g)));
     k.later(3900, () => sfx.snip());
     k.say(T.showQuarters, { mood: "proud", then: () => { setGhost([]); k.say(T.yourTurnQuarters, { mood: "happy" }); } });
   };
@@ -144,6 +146,7 @@ export function FractionsStory() {
 
   const place = (piece: string, spot: string): boolean => {
     const step = s.step;
+    k.cut();
     setGhost([]);
     if ((step === "halves" || step === "quarters") && spot === "side") {
       k.say(T.unfair, { mood: "thinking" });
@@ -209,7 +212,7 @@ export function FractionsStory() {
   };
 
   const decide = (choice: "half" | "quarter") => {
-    count.clear();
+    k.cut();
     if (choice === "half") {
       k.react("hop");
       setFixed(true);
@@ -237,7 +240,9 @@ export function FractionsStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
+    // A reason picked during an earlier explanation finds the board as the step began.
+    setUsed(ONE);
     setReplay(false);
     if (id === "a") {
       k.react("cheer");
@@ -258,13 +263,14 @@ export function FractionsStory() {
           }),
       });
     } else {
+      // Her show from the first word: the reason cards stay locked until the quarter is back.
+      setReplay(true);
       k.say(T.gentleC, {
         then: () => {
           // A short replay: a second quarter joins, then goes back to the pile.
-          const before = used.slice(0, 1);
+          const before = ONE;
           const extra = QUARTERS.map(qid).find((x) => !before.includes(x)) ?? qid("bl");
           sfx.place();
-          setReplay(true);
           setUsed([...before, extra]);
           k.later(1400, () =>
             k.say(T.gentleCEnd, {

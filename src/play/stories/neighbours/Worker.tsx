@@ -213,15 +213,15 @@ export function Worker({
 
   const digit = (d: number) => {
     if (ph.k !== "digit") return;
+    // Stops the counting help of an earlier wrong digit, so it never runs into the next house.
+    k.cut();
     const n = get(s.h, cur);
     if (d !== n) {
       sfx.lookAgain();
       k.setMood("thinking");
-      k.say(T.digitGentle(cur));
-      k.later(1400, () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(T.counted(n), { mood: "curious" }) }));
+      k.say(T.digitGentle(cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(T.counted(n), { mood: "curious" }) }) });
       return;
     }
-    count.clear();
     sfx.group();
     const next = advance(sum, s);
     go(next, join(T.digitRight(d), enterLine(sum, next)));

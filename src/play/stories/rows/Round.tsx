@@ -32,6 +32,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const predict = (id: string) => {
+    k.cut();
     sfx.pop();
     setPhase("turn");
     if (id === "turned") k.say(T.pPredictRight, { mood: "happy" });
@@ -43,6 +44,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
 
   const turn = () => {
     if (turning) return;
+    k.cut();
     sfx.whoosh();
     const after = () => {
       setTurning(false);
@@ -58,7 +60,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
   };
 
   const decide = (choice: "same" | "different") => {
-    count.clear();
+    k.cut();
     if (choice === "same") {
       setPhase("done");
       k.react("cheer");
@@ -70,8 +72,8 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
       // Row by row: the totals light up and KI-tty says each one (before: rows of c, turned: rows of r).
       k.say(T.pGentle, {
         then: () =>
-          countRows(k, count, "pb", r, c, 900, () =>
-            countRows(k, count, "pa", c, r, 900, () => k.say(T.counted(r * c), { mood: "curious", queue: true })),
+          countRows(count, "pb", r, c, 900, () =>
+            countRows(count, "pa", c, r, 900, () => k.say(T.counted(r * c), { mood: "curious", queue: true })),
           ),
       });
     }

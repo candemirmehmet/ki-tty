@@ -339,6 +339,10 @@ export const T = {
     de: "Hier sind vier Haufen. Such zwei, die zusammen volle Zehner machen, und zieh sie in die erste Schale. Die anderen zwei kommen in die zweite Schale.",
     tr: "Burada dört yığın var. Birlikte tam onluk eden ikisini bul ve birinci kâseye sürükle. Diğer ikisi ikinci kâseye gider.",
   }, // NEW
+  helpPSteep100: {
+    de: "Hier sind vier Haufen. Such zwei, die zusammen genau 100 machen, und zieh sie in die erste Schale. Die anderen zwei kommen in die zweite Schale.",
+    tr: "Burada dört yığın var. Birlikte tam yüz eden ikisini bul ve birinci kâseye sürükle. Diğer ikisi ikinci kâseye gider.",
+  }, // NEW
   helpPSteep2: {
     de: "Die erste Schale ist fertig. Zieh die anderen zwei Haufen in die zweite Schale.",
     tr: "Birinci kâse tamam. Diğer iki yığını ikinci kâseye sürükle.",
@@ -346,6 +350,10 @@ export const T = {
   helpPRetry: {
     de: "Diese zwei machen keinen vollen Zehner. Das geht auch! Wenn du den Trick üben willst, klick auf Schale leeren und nimm ein anderes Paar.",
     tr: "Bu ikisi tam onluk etmiyor. Bu da olur! Numarayı denemek istersen Kâseyi boşalt'a tıkla ve başka bir çift al.",
+  }, // NEW
+  helpPRetry100: {
+    de: "Diese zwei machen nicht genau 100. Das geht auch! Wenn du den Trick üben willst, klick auf Schale leeren und nimm ein anderes Paar.",
+    tr: "Bu ikisi tam yüz etmiyor. Bu da olur! Numarayı denemek istersen Kâseyi boşalt'a tıkla ve başka bir çift al.",
   }, // NEW
   helpPDone: {
     de: "Fertig, gut gemacht! Klick auf Nochmal mit neuen Zahlen. Oder probier Steiler.",
@@ -367,6 +375,10 @@ export const T = {
     de: "Das geht auch! Diese zwei machen keinen vollen Zehner. Wenn du magst, leer die Schale und probier ein anderes Paar.",
     tr: "Bu da olur! Bu ikisi tam onluk yapmıyor. İstersen kâseyi boşalt ve başka bir çift dene.",
   }, // NEW
+  pNoPartner100: {
+    de: "Das geht auch! Diese zwei machen nicht genau 100. Wenn du magst, leer die Schale und probier ein anderes Paar.",
+    tr: "Bu da olur! Bu ikisi tam yüz etmiyor. İstersen kâseyi boşalt ve başka bir çift dene.",
+  }, // NEW
   empty: { de: "Schale leeren", tr: "Kâseyi boşalt" }, // NEW
   pDone: (t: number): Bi => ({
     de: `Zusammen ${t}! Mit dem vollen Zehner ging es leicht.`,
@@ -379,5 +391,13 @@ export const T = {
   pBoth: (s1: number, s2: number): Bi => ({
     de: `${s1} plus ${s2} gibt ${s1 + s2}. Volle Zehner sind leicht zu zählen!`,
     tr: `${s1} artı ${s2}, ${s1 + s2} eder. Tam onlukları saymak kolay!`,
+  }), // NEW
+  pDoneOther100: (t: number): Bi => ({
+    de: `Zusammen ${t}. Mit vollen Hundertern geht es noch leichter.`,
+    tr: `Hepsi ${t}. Tam yüzlerle daha da kolay olur.`,
+  }), // NEW
+  pBoth100: (s1: number, s2: number): Bi => ({
+    de: `${s1} plus ${s2} gibt ${s1 + s2}. Volle Hunderter sind leicht zu zählen!`,
+    tr: `${s1} artı ${s2}, ${s1 + s2} eder. Tam yüzleri saymak kolay!`,
   }), // NEW
 };

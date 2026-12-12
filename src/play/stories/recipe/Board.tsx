@@ -329,6 +329,7 @@ export function Board({
 
 /** "Nochmal" (a new routine, never the same one twice in a row) and the "Steiler" switch. */
 export function RecipeBar({ practice }: { practice: Practice<"r"> }) {
+  const k = useKitty();
   const steep = practice.band === "steep";
   return (
     <div className="pl-practice">
@@ -336,6 +337,7 @@ export function RecipeBar({ practice }: { practice: Practice<"r"> }) {
         tone="go"
         quiet
         onClick={() => {
+          k.cut();
           sfx.page();
           practice.next();
         }}
@@ -343,6 +345,7 @@ export function RecipeBar({ practice }: { practice: Practice<"r"> }) {
         <Txt line={T.again} />
       </BigButton>
       <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => {
+          k.cut();
           sfx.page();
           practice.next(steep ? "normal" : "steep");
         }}

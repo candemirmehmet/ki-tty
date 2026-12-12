@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { DigitShift } from "./Digits.tsx";
-import { LOOK, countBy } from "./parts.tsx";
+import { LOOK } from "./parts.tsx";
 import { T } from "./text.ts";
 
 type Phase = "first" | "shift" | "done";
@@ -49,7 +49,7 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (x: number) => {
-    count.clear();
+    k.cut();
     if (x === plan.first?.answer) {
       k.react("hop");
       sfx.pop();
@@ -62,7 +62,7 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
     if (op === 3) k.say(T.sGentle2(n), { mood: "thinking" });
     else
       k.say(T.sGentle3(n, m), {
-        then: () => countBy(k, count, "groups", n, m, 850, () => k.say(T.sCounted, { mood: "curious", queue: true })),
+        then: () => count.run("groups", n, { step: 850, say: (i) => String(i * m), then: () => k.say(T.sCounted, { mood: "curious", queue: true }) }),
       });
   };
 

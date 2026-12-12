@@ -18,7 +18,7 @@ export const TR_SCENE: readonly TrWord[] = [
   { w: "kuş", de: "Vogel", pic: "bird" }, // NEW
   { w: "gül", de: "Rose", pic: "rose" }, // NEW
   { w: "okul", de: "Schule", pic: "school" }, // NEW
-  { w: "göz", de: "Auge", pic: "eye" }, // NEW
+  { w: "el", de: "Hand", pic: "hand" }, // NEW
   { w: "çocuk", de: "Kind", pic: "child" }, // NEW
 ];
 
@@ -102,8 +102,8 @@ export const T = {
   }), // NEW
   placed: (word: string): Bi => ({ de: `${word}!`, tr: `${word}!` }), // NEW
   claim: {
-    de: "Jetzt kommen göz und çocuk. Das kann doch niemand wissen! Bei jedem Wort musst du einfach auswendig lernen, ob -ler oder -lar kommt.",
-    tr: "Şimdi göz ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.",
+    de: "Jetzt kommen el und çocuk. Das kann doch niemand wissen! Bei jedem Wort musst du einfach auswendig lernen, ob -ler oder -lar kommt.",
+    tr: "Şimdi el ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.",
   }, // NEW
   question: {
     de: "Hab ich recht? Muss man alles auswendig lernen, oder gibt es ein Muster? Du entscheidest: Drück unten auf einen Knopf.",
@@ -125,13 +125,13 @@ export const T = {
     tr: "Görüyor musun? -ler tarafında: e, i, ü. -lar tarafında: a, u, u. Şimdi ne dersin? Bir düğmeye daha bas.",
   }, // NEW
   fixedMe: {
-    de: "Du hast recht, ich habe mich vertan! Da ist ein Muster. Zeig es mir: Zieh göz und çocuk je auf ihren Stapel. Schau dabei auf den letzten Selbstlaut.",
-    tr: "Haklısın, yanılmışım! Bir kalıp var. Bana göster: göz ve çocuk kartlarını yığınlarına sürükle. Son ünlüye bak.",
+    de: "Du hast recht, ich habe mich vertan! Da ist ein Muster. Zeig es mir: Zieh el und çocuk je auf ihren Stapel. Schau dabei auf den letzten Selbstlaut.",
+    tr: "Haklısın, yanılmışım! Bir kalıp var. Bana göster: el ve çocuk kartlarını yığınlarına sürükle. Son ünlüye bak.",
   }, // NEW
-  doNew: { de: "Zieh göz und çocuk auf ihren Stapel.", tr: "göz ve çocuk kartlarını yığınlarına sürükle." }, // NEW
+  doNew: { de: "Zieh el und çocuk auf ihren Stapel.", tr: "el ve çocuk kartlarını yığınlarına sürükle." }, // NEW
   helpNew: {
-    de: "Oben liegen noch göz und çocuk. Schau den letzten Selbstlaut an. Steht er bei -ler oder bei -lar? Dorthin ziehst du die Karte.",
-    tr: "Yukarıda göz ile çocuk kaldı. Son ünlüye bak. O ünlü -ler tarafında mı, -lar tarafında mı? Kartı oraya sürükle.",
+    de: "Oben liegen noch el und çocuk. Schau den letzten Selbstlaut an. Steht er bei -ler oder bei -lar? Dorthin ziehst du die Karte.",
+    tr: "Yukarıda el ile çocuk kaldı. Son ünlüye bak. O ünlü -ler tarafında mı, -lar tarafında mı? Kartı oraya sürükle.",
   }, // NEW
   helpWhy: {
     de: "Unten stehen drei Gründe. Welcher erklärt, warum -ler oder -lar kommt? Du wählst: Klick auf die Karte, die für dich stimmt.",
@@ -142,8 +142,8 @@ export const T = {
     tr: `Hmm, ${w} kelimesinin son ünlüsüne bak: ${v}. ${v} olan öbür kelimeler nerede?`,
   }), // NEW
   bothNew: {
-    de: "Gözler und çocuklar. Du hast es gewusst, ohne es auswendig zu lernen!",
-    tr: "Gözler ve çocuklar. Ezberlemeden bildin!",
+    de: "Eller und çocuklar. Du hast es gewusst, ohne es auswendig zu lernen!",
+    tr: "Eller ve çocuklar. Ezberlemeden bildin!",
   }, // NEW
   whyA: {
     de: "Der letzte Selbstlaut entscheidet: Bei e, i, ö, ü kommt -ler, bei a, ı, o, u kommt -lar.",

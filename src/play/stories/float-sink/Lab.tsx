@@ -114,6 +114,7 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
 
   const guess = (t: Thing, g: Guess) => {
     if (demo === "run") return;
+    k.cut();
     const next = { ...guesses, [t.id]: g };
     setGuesses(next);
     if (mode === "each") k.say(T.tipNow(g), { mood: "curious" });
@@ -149,6 +150,7 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
   const place = (piece: string, spot: string): boolean => {
     const t = things.find((x) => x.id === piece);
     if (demo === "run") return false; // KI-tty is showing it: do not talk over her
+    k.cut();
     if (spot !== "tub" || !t || !canDrop(t)) {
       k.say(T.guessFirst, { mood: "thinking" });
       return false;
@@ -161,6 +163,7 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
   const runDemo = () => {
     const t = target;
     if (!t) return;
+    k.cut();
     setDemo("run");
     k.say(T.demoGuess, {
       mood: "proud",

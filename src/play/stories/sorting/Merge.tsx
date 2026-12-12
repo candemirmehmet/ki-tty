@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { CELL_W, ThingSvg, maxH } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
-import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 import type { Kind } from "./text.ts";
 
@@ -63,6 +62,7 @@ export function MergeTree({
 
   const place = (piece: string, spot: string, byKitty = false): boolean => {
     if ((demoing && !byKitty) || done || spot !== "so-next") return false;
+    if (!byKitty) k.cut();
     const fromA = fa && piece === `f-${fa.id}`;
     const fromB = fb && piece === `f-${fb.id}`;
     const chosen = fromA ? fa : fromB ? fb : undefined;
@@ -114,16 +114,24 @@ export function MergeTree({
   // KI-tty's own first move: look at the two fronts, take the smaller, then hand over.
   const live = useRef({ right, place });
   live.current = { right, place };
+  // Locked while she shows (useWatch) and the help button is an aside: no line can drop these `then`s.
   const startDemo = () => {
+    k.cut();
     setDemoing(true);
-    sayThen(k, T.demoMerge1, { mood: "curious" }, () => {
-      k.later(300, () => showMe());
-      sayThen(k, T.demoMerge2, { mood: "thinking" }, () => {
-        const r = live.current.right;
-        if (r && live.current.place(`f-${r.id}`, "so-next", true)) sfx.place();
-        setDemoing(false);
-        k.say(T.demoMergeYou, { mood: "happy" });
-      });
+    k.say(T.demoMerge1, {
+      mood: "curious",
+      then: () => {
+        k.later(300, () => showMe());
+        k.say(T.demoMerge2, {
+          mood: "thinking",
+          then: () => {
+            const r = live.current.right;
+            if (r && live.current.place(`f-${r.id}`, "so-next", true)) sfx.place();
+            setDemoing(false);
+            k.say(T.demoMergeYou, { mood: "happy" });
+          },
+        });
+      },
     });
   };
   const fresh = out.length === 0 && groups.length === start.length;

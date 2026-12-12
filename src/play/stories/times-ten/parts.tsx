@@ -2,7 +2,6 @@
 // 2 Hunderter, 3 Tausender, so "times ten" is always house + 1.
 import type { CSSProperties } from "react";
 import { KIT, sfx, useKitty } from "../../kit/index.ts";
-import type { Counting, Kitty } from "../../kit/index.ts";
 
 export const HOUSE_COLORS = ["#2EC4B6", "#6C7BD9", "#E9A23B", "#FF7A6B"] as const;
 export const HOUSES = [3, 2, 1, 0] as const; // left to right on screen
@@ -32,15 +31,6 @@ export function BackButton({ onClick }: { onClick: () => void }) {
       {k.t(KIT.back)}
     </button>
   );
-}
-
-/** Counts `times` groups of `per`: the dings tick and KI-tty says each running total. */
-export function countBy(k: Kitty, count: Counting, key: string, times: number, per: number, step: number, then?: () => void): void {
-  count.run(key, times, { step, then });
-  for (let i = 1; i <= times; i++) {
-    const n = String(i * per);
-    k.later(i * step, () => k.say({ de: n, tr: n }, { queue: true }));
-  }
 }
 
 export function CubeSvg({ size = 26, color }: { size?: number; color: string }) {

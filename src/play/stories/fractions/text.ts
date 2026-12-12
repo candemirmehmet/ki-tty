@@ -238,9 +238,9 @@ export const T = {
       less: { de: "Hmm, zählen wir die vollen Teile zusammen.", tr: "Hmm, dolu parçaları birlikte sayalım." }, // NEW
       lessEnd: { de: "Mama möchte 3 von 4 Teilen. Giess noch mehr Saft hinein!", tr: "Anne 4 parçadan 3'ünü istiyor. Biraz daha meyve suyu dök!" }, // NEW
       over: {
-        de: "Oh, jetzt sind es vier Viertel: der ganze Krug, ein Ganzes! Das ist mehr, als Mama braucht. Ich giesse ein Glas zurück.",
-        tr: "Aa, şimdi dörtte dört: bütün sürahi, bir bütün! Bu, annenin istediğinden fazla. Bir bardağı geri döküyorum.",
-      }, // NEW
+        de: "Oh, mit diesem Glas wären es vier Viertel: der ganze Krug, ein Ganzes! Das ist mehr, als Mama braucht. Darum giesse ich es gleich zurück.",
+        tr: "Aa, bu bardakla dörtte dört olurdu: bütün sürahi, bir bütün! Bu, annenin istediğinden fazla. O yüzden onu hemen geri döküyorum.",
+      }, // NEW: reworded, the glass now goes back at once
       right: {
         de: "Schnurr! 3 von 4 Teilen sind voll: drei Viertel. Ein Viertel bleibt leer. Mama kann backen!",
         tr: "Mır mır! 4 parçadan 3'ü dolu: dörtte üç. Dörtte biri boş kalıyor. Anne kek yapabilir!",

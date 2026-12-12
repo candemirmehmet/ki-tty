@@ -24,6 +24,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = () => {
+    k.cut();
     sfx.pop();
     setPhase("guess");
     k.say(T.gFirst(g), { mood: "thinking" });
@@ -31,6 +32,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
 
   const answer = (a: Mark["dir"]) => {
     if (phase !== "guess") return;
+    k.cut();
     if (a === "hit") {
       setPhase("found");
       setMarks([...marks, { v: g, dir: "hit" }]);
@@ -57,6 +59,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
   };
 
   const restart = () => {
+    k.cut();
     sfx.pop();
     setSteps([{ lo: 1, hi: total }]);
     setMarks([]);

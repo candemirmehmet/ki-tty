@@ -83,6 +83,7 @@ export function InventExample({ back, children }: { back: ReactNode; children: R
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const place = (piece: string, spot: string): boolean => {
+    k.cut();
     if ((spot !== "first" && spot !== "last") || slots[spot] || built || Object.values(slots).includes(piece)) {
       k.say(T.taken, { mood: "thinking" });
       return false;
@@ -103,6 +104,7 @@ export function InventExample({ back, children }: { back: ReactNode; children: R
   };
 
   const again = () => {
+    k.cut();
     setSlots({});
     k.say(T.inventAgain, { mood: "curious" });
   };

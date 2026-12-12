@@ -2,7 +2,6 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { BigButton, CountBadge, KIT, Txt, sfx, useKitty } from "../../kit/index.ts";
-import type { Counting, Kitty } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export const SOCK = "#2EC4B6";
@@ -141,15 +140,6 @@ export function BackButton({ onClick }: { onClick: () => void }) {
       {k.t(KIT.back)}
     </button>
   );
-}
-
-/** Counts n groups of `by`: the badges light up and KI-tty says 10, 20, 30 ... aloud. */
-export function countBy(k: Kitty, count: Counting, key: string, n: number, by: number, step: number, then?: () => void): void {
-  count.run(key, n, { step, then });
-  for (let i = 1; i <= n; i++) {
-    const s = String(i * by);
-    k.later(i * step, () => k.say({ de: s, tr: s }, { queue: true }));
-  }
 }
 
 /** The number with its last digit marked. */

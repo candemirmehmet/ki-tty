@@ -30,7 +30,7 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Counting, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Counting, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { ArrowSvg, GhostApple, GhostGuetzli, GuetzliHole, GuetzliSvg, HoleSvg, Thermo } from "./art.tsx";
 import { BigAway } from "./Big.tsx";
 import type { BigNums } from "./Big.tsx";
@@ -166,6 +166,7 @@ export function ApplesAwayStory() {
     if (spot !== "dede") return;
     if (step === "a") {
       if (aGiven.includes(piece)) return;
+      k.cut();
       if (aGiven.length >= 2) {
         k.say(T.enough);
         return false;
@@ -182,6 +183,7 @@ export function ApplesAwayStory() {
     if (step !== "b") return;
     if (piece === "ghost") {
       if (holes >= 3 || ghostDemo) return false;
+      k.cut();
       const n = holes + 1;
       setHoles(n);
       if (n === 2) {
@@ -195,6 +197,7 @@ export function ApplesAwayStory() {
       return true;
     }
     if (bGiven.includes(piece)) return;
+    k.cut();
     const next = [...bGiven, piece];
     setBGiven(next);
     if (next.length === B_IDS.length) k.later(600, showEmpty);
@@ -204,6 +207,7 @@ export function ApplesAwayStory() {
   const both = () => () => count.run("left", 3, { speak: true, then: () => count.run("holes", 3, { speak: true }) });
 
   const decide = (choice: "same" | "different") => {
+    k.cut();
     if (choice === "different") {
       s.go("why");
       return;
@@ -214,6 +218,7 @@ export function ApplesAwayStory() {
   };
 
   const why = (id: string) => {
+    k.cut();
     if (id === "a") {
       fromWhy.current = true;
       s.go("idea");
@@ -249,6 +254,14 @@ export function ApplesAwayStory() {
       ◀ <Txt line={KIT.back} />
     </button>
   );
+  // A new round must not hear the last round's pending lines.
+  const newRound: Practice<PKey> = {
+    ...practice,
+    next: (band) => {
+      k.cut();
+      practice.next(band);
+    },
+  };
   const toPractice = (
     <BigButton onClick={() => s.go("practice")}>
       <Txt line={T.toPractice} /> ▶
@@ -290,7 +303,7 @@ export function ApplesAwayStory() {
     const bar = (
       <>
         {backBtn}
-        <PracticeBar practice={practice} />
+        <PracticeBar practice={newRound} />
       </>
     );
     if (n && n.kind === 1) {

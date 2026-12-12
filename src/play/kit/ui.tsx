@@ -300,6 +300,8 @@ export function useCounting(): Counting {
 
 /** "Nochmal mit neuen Zahlen" and the "Steiler" switch. Both start a new round; steep stays until she switches it off. */
 export function PracticeBar<K extends string>({ practice }: { practice: Practice<K> }) {
+  // A new round must not hear the last round's pending lines and timers.
+  const k = useKitty();
   const steep = practice.band === "steep";
   return (
     <div className="pl-practice">
@@ -308,6 +310,7 @@ export function PracticeBar<K extends string>({ practice }: { practice: Practice
         quiet
         onClick={() => {
           sfx.page();
+          k.cut();
           practice.next();
         }}
       >
@@ -315,6 +318,7 @@ export function PracticeBar<K extends string>({ practice }: { practice: Practice
       </BigButton>
       <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => {
           sfx.page();
+          k.cut();
           practice.next(steep ? "normal" : "steep");
         }}
       >

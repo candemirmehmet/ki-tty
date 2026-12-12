@@ -29,6 +29,7 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
 
   const openMiddle = () => {
     if (phase !== "open") return;
+    k.cut();
     const p = Math.ceil((span.lo + span.hi) / 2);
     sfx.whoosh();
     setPage(p);
@@ -49,6 +50,7 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
 
   const choose = (back: boolean) => {
     if (phase !== "choose" || page === null) return;
+    k.cut();
     if (back !== PAGE > page) {
       sfx.lookAgain();
       k.say(back ? T.bGentleBack(page) : T.bGentleFront(page), {

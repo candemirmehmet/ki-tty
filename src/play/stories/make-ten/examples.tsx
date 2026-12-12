@@ -75,10 +75,10 @@ export function ExampleScene({
   const place = (piece: string, spot: string): boolean => {
     const i = Number(piece.split(":")[1]);
     if (done || spot !== "box" || inBox.includes(i) || inBox.length >= 3) return false;
+    k.cut();
     const list = [...inBox, i];
     setInBox(list);
     setHelp(null);
-    count.clear();
     const s = list.length >= 2 ? v[list[0]] + v[list[1]] : 0;
     if (list.length === 2) {
       if (s === 10) {
@@ -114,8 +114,8 @@ export function ExampleScene({
   };
 
   const empty = () => {
+    k.cut();
     sfx.whoosh();
-    count.clear();
     setHelp(null);
     setInBox([]);
   };

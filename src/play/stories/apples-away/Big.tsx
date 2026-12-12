@@ -20,6 +20,7 @@ import {
   Txt,
   WhyChooser,
   sfx,
+  useCounting,
   useHelp,
   useKitty,
   useWatch,
@@ -51,6 +52,7 @@ export function BigAway({
   doneExtra,
 }: BigNums & { mode: "example" | "practice"; extra?: ReactNode; doneExtra?: ReactNode }) {
   const k = useKitty();
+  const count = useCounting();
   const a = 100 * h + 10 * at + ao;
   const b = 10 * bt + bo;
   const d = a - b;
@@ -67,7 +69,6 @@ export function BigAway({
   const [gaveSingles, setGaveSingles] = useState(0);
   const [gaveAll, setGaveAll] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [counted, setCounted] = useState(0);
   /** KI-tty opens a bag herself: "busy" while she does, "board" while the bag lies on the board. */
   const [demo, setDemo] = useState<"no" | "busy" | "board">("no");
   const [demoDone, setDemoDone] = useState(false);
@@ -110,15 +111,7 @@ export function BigAway({
   /** Counts the missing apples on: 100, 101, ... with a ding and the number spoken for each group. */
   const countMissing = (then?: () => void) => {
     setRevealed(true);
-    setCounted(0);
-    running.forEach((v, i) =>
-      k.later((i + 1) * 650, () => {
-        setCounted(i + 1);
-        sfx.ding(i + 1);
-        k.say({ de: String(v), tr: String(v) }, { queue: true });
-      }),
-    );
-    if (then) k.later((running.length + 1) * 650 + 200, then);
+    count.run("missing", running.length, { say: (i) => String(running[i - 1] ?? ""), then });
   };
 
   /** Schau zu: KI-tty lays a bag on the board and opens it, then it is her turn again. */
@@ -148,6 +141,7 @@ export function BigAway({
       const isBag = piece.startsWith("bag");
       if (spot === "open") {
         if (stage !== "open") return false;
+        k.cut();
         if (!isBag) {
           k.say(T.bOnlyBags, { mood: "thinking" });
           return false;
@@ -160,6 +154,7 @@ export function BigAway({
         return true;
       }
       if (spot !== "opa") return;
+      k.cut();
       let nb = gaveBags;
       let ns = gaveSingles;
       let left = singles;
@@ -193,7 +188,9 @@ export function BigAway({
       return true;
     }
     if (spot !== "opa") return;
+    // Cut only on a move that counts: a stray drop must not stop the counting that ends in "done".
     if (phase === "swap" && piece === "all") {
+      k.cut();
       setGaveAll(true);
       k.later(600, () => {
         k.react("search");
@@ -208,6 +205,7 @@ export function BigAway({
       return true;
     }
     if (phase === "ghost" && piece === "ghost") {
+      k.cut();
       setPhase("count");
       k.react("tumble", { item: <GhostApple size={30} /> });
       countMissing(() => {
@@ -223,12 +221,14 @@ export function BigAway({
   };
 
   const toSwap = () => {
+    k.cut();
     sfx.page();
     setPhase("swap");
     k.say(T.bSwap(a, b), { mood: "thinking" });
   };
 
   const pick = (id: string) => {
+    k.cut();
     if (id === "d") {
       setPhase("count");
       k.react("cheer");
@@ -408,7 +408,7 @@ export function BigAway({
                   ) : (
                     <HoleSvg size={30} />
                   )}
-                  {i < counted && <CountBadge n={running[i]!} />}
+                  {i < count.shown("missing") && <CountBadge n={running[i]!} />}
                 </span>
               ))}
             </div>

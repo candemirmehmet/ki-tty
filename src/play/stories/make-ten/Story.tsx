@@ -24,7 +24,7 @@ import {
 import type { Band, Bi, Practice, StepDef, Who } from "../../kit/index.ts";
 import { BowlSvg, MARBLE, MarbleSvg } from "./art.tsx";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
-import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Num, Steps, Tap, countAloud, sayThen } from "./parts.tsx";
+import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Num, Steps, Tap } from "./parts.tsx";
 import { Round, SPEC } from "./practice.tsx";
 import type { K } from "./practice.tsx";
 import { T } from "./text.ts";
@@ -63,6 +63,7 @@ export function MakeTenStory() {
   const [left, setLeft] = useState<readonly Main[]>([]);
   const [right, setRight] = useState<readonly Main[]>([]);
   const [retry, setRetry] = useState(false);
+  const claimSaid = useRef(false);
   const [demo, setDemo] = useState(false);
   const [exIdx, setExIdx] = useState(0);
   const [from, setFrom] = useState<"idea" | "examples">("examples");
@@ -80,7 +81,10 @@ export function MakeTenStory() {
       setDemo(false);
       setLeft(id === "intro" || id === "kitty" ? [] : WRITTEN);
       setRight(id === "intro" || id === "kitty" || id === "own" ? [] : TEN_FIRST);
-      if (id === "kitty") k.say(T.scene, { then: () => k.say(T.claim, { mood: "proud" }) });
+      if (id === "kitty") {
+        claimSaid.current = false;
+        k.say(T.scene, { then: sayClaim });
+      }
       if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) });
       if (id === "examples") {
         setExIdx(exStart.current);
@@ -122,6 +126,14 @@ export function MakeTenStory() {
       s.go("practice");
     },
   };
+  // Inside practice: a new round must not hear the last round's pending lines.
+  const newRound: Practice<K> = {
+    ...practice,
+    next: (band) => {
+      k.cut();
+      practice.next(band);
+    },
+  };
   const openExample = (i: number) => {
     exStart.current = i;
     s.go("examples");
@@ -136,8 +148,27 @@ export function MakeTenStory() {
     s.go("kitty");
   };
 
+  // A declaration, so `onEnter` above can use it whenever the steps call it.
+  function sayClaim() {
+    claimSaid.current = true;
+    k.say(T.claim, { mood: "proud" });
+  }
+
   const placeLeft = (who: Main): boolean => {
     if (left.includes(who)) return false;
+    if (!claimSaid.current) {
+      // She moves before KI-tty has made her claim: the claim comes now, or she would judge one she never heard.
+      k.cut();
+      sayClaim();
+      if (who !== expected) {
+        k.react("hop");
+        return false;
+      }
+      setLeft([...left, who]);
+      return true;
+    }
+    // No cut on a silent first pile: the scene line's `then` still has to say KI-tty's claim.
+    if (who !== expected || left.length > 0) k.cut();
     if (who !== expected) {
       k.react("hop");
       k.say(T.kittyOrder(expected), { mood: "proud" });
@@ -147,22 +178,17 @@ export function MakeTenStory() {
     setLeft(next);
     if (next.length === 2) k.say(T.kitty9, { mood: "proud" });
     if (next.length === 3) {
-      sayThen(
-        k,
-        T.kittyHard,
-        () => {
-          sfx.page();
-          s.to("own");
-          k.say(T.yourTurn, { mood: "curious" });
-        },
-        { mood: "thinking" },
-      );
+      // Her turn opens at once; the lines only talk about it, so a dropped `then` cannot leave her stuck.
+      sfx.page();
+      s.to("own");
+      k.say(T.kittyHard, { mood: "thinking", then: () => k.say(T.yourTurn, { mood: "curious" }) });
     }
     return true;
   };
 
   const placeRight = (who: Main): boolean => {
     if (right.includes(who)) return false;
+    k.cut();
     const next = [...right, who];
     setRight(next);
     const sum = next.length >= 2 ? MAIN_N[next[0]] + MAIN_N[next[1]] : 0;
@@ -177,27 +203,17 @@ export function MakeTenStory() {
       const z = MAIN_N[next[2]];
       if (sum === 10) {
         k.react("cheer");
-        sayThen(
-          k,
-          T.add(sum, z),
-          () => {
-            sfx.page();
-            s.to("easier");
-            k.say(T.easierQ, { mood: "curious" });
-          },
-          { mood: "happy", queue: true },
-        );
+        sfx.page();
+        s.to("easier");
+        k.say(T.add(sum, z), { mood: "happy", then: () => k.say(T.easierQ, { mood: "curious" }) });
       } else {
-        sayThen(
-          k,
-          T.add(sum, z),
-          () => {
-            setRetry(true);
+        setRetry(true);
+        k.say(T.add(sum, z), {
+          then: () => {
             sfx.lookAgain();
             k.say(T.ownNotTen, { mood: "thinking", then: () => count.run("help", 4, { speak: true }) });
           },
-          { queue: true },
-        );
+        });
       }
     }
     return true;
@@ -211,51 +227,51 @@ export function MakeTenStory() {
   };
 
   const again = () => {
+    k.cut();
     sfx.page();
-    count.clear();
     setRight([]);
     setRetry(false);
     k.say(T.retryGo, { mood: "curious" });
   };
 
-  /** KI-tty makes the ten-first move once in her bowl, empties it again, and hands over. */
+  /**
+   * KI-tty makes the ten-first move once in her bowl, empties it again, and hands over. Everything is
+   * locked while she shows (useWatch) and the help button is an aside, so nothing drops these steps.
+   */
   const showHow = () => {
-    count.clear();
+    k.cut();
     setRetry(false);
     setRight([]);
     setDemo(true);
-    sayThen(
-      k,
-      T.watch,
-      () =>
+    k.say(T.watch, {
+      mood: "proud",
+      then: () =>
         k.later(300, () => {
           sfx.place();
           setRight(["dede"]);
-          sayThen(k, T.demoOpa, () =>
-            k.later(300, () => {
-              sfx.group();
-              setRight(["dede", "mama"]);
-              sayThen(
-                k,
-                T.demoTen,
-                () =>
-                  k.later(400, () => {
-                    sfx.place();
-                    setRight(["dede", "mama", "babaanne"]);
-                    k.later(1600, () => {
-                      sfx.whoosh();
-                      setRight([]);
-                      setDemo(false);
-                      k.say(T.nowYou, { mood: "curious" });
-                    });
-                  }),
-                { mood: "happy" },
-              );
-            }),
-          );
+          k.say(T.demoOpa, {
+            then: () =>
+              k.later(300, () => {
+                sfx.group();
+                setRight(["dede", "mama"]);
+                k.say(T.demoTen, {
+                  mood: "happy",
+                  then: () =>
+                    k.later(400, () => {
+                      sfx.place();
+                      setRight(["dede", "mama", "babaanne"]);
+                      k.later(1600, () => {
+                        sfx.whoosh();
+                        setRight([]);
+                        setDemo(false);
+                        k.say(T.nowYou, { mood: "curious" });
+                      });
+                    }),
+                });
+              }),
+          });
         }),
-      { mood: "proud" },
-    );
+    });
   };
 
   const countBowl = (side: "left" | "right") => {
@@ -268,7 +284,7 @@ export function MakeTenStory() {
   };
 
   const pickEasier = (which: "kitty" | "mine") => {
-    count.clear();
+    k.cut();
     if (which === "mine") {
       sfx.page();
       s.to("claim");
@@ -277,11 +293,14 @@ export function MakeTenStory() {
     }
     sfx.lookAgain();
     k.react("tumble", { item: <MarbleSvg size={34} color={MARBLE.babaanne} /> });
-    k.say(T.easierGentle, { mood: "thinking", then: () => countAloud(k, count, "leftOn", 4, (i) => 9 + i, () => k.say(T.hintEasier)) });
+    k.say(T.easierGentle, {
+      mood: "thinking",
+      then: () => count.run("leftOn", 4, { say: (i) => String(9 + i), then: () => k.say(T.hintEasier) }),
+    });
   };
 
   const pickClaim = (which: "allowed" | "cheated") => {
-    count.clear();
+    k.cut();
     if (which === "allowed") {
       sfx.page();
       s.to("why");
@@ -296,7 +315,7 @@ export function MakeTenStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     if (id === "a") {
       k.react("cheer");
       s.to("idea");
@@ -343,7 +362,7 @@ export function MakeTenStory() {
             ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
           </BigButton>
           <Tap on={doneRound === round}>
-            <PracticeBar practice={practice} />
+            <PracticeBar practice={newRound} />
           </Tap>
         </Actions>
         <MakeTenLook />

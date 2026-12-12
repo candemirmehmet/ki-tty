@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Card, Hint, PickPlace, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw, PracticeSpec, Who } from "../../kit/index.ts";
 import { BowlSvg } from "./art.tsx";
-import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap, countAloud } from "./parts.tsx";
+import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
 import { T } from "./text.ts";
 import type { Named } from "./text.ts";
 
@@ -62,15 +62,17 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
 
   // What to do now, in order: the pair (or a better pair), then the last pile, then a new round.
   const filling = steep ? (inB.b0.length < cap ? "first" : "second") : inB.b0.length < 2 ? "first" : "last";
+  // Bags of ten: the pairs make 100, so the lines speak of 100, not of full tens.
+  const hundred = unit === 10;
   const hint = offPair ? T.pRetry : steep ? (filling === "first" ? T.pDoSteep : T.pDoSteep2) : filling === "first" ? T.pDo : T.pDoLast;
   useHelp(
     done
       ? T.helpPDone
       : offPair
-        ? T.helpPRetry
+        ? hundred ? T.helpPRetry100 : T.helpPRetry
         : steep
           ? filling === "first"
-            ? T.helpPSteep
+            ? hundred ? T.helpPSteep100 : T.helpPSteep
             : T.helpPSteep2
           : filling === "first"
             ? T.helpP
@@ -84,18 +86,17 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
 
   /** Count n cells aloud: 1, 2, 3 for marbles, 10, 20, 30 for bags of ten. */
   const countN = (key: string, n: number) => {
-    if (unit === 1) count.run(key, n, { speak: true });
-    else countAloud(k, count, key, n, (i) => i * unit);
+    count.run(key, n, { say: (i) => String(i * unit) });
   };
 
   const place = (piece: string, spot: string): boolean => {
     const i = Number(piece.split(":")[1]);
     if (done || used(i) || !(spot in inB) || !open(spot)) return false;
+    k.cut();
     const list = [...inB[spot], i];
     const next = { ...inB, [spot]: list };
     setInB(next);
     setHelp(null);
-    count.clear();
     if (list.length === 2) {
       const s = v[list[0]] + v[list[1]];
       if (round(s)) {
@@ -119,7 +120,7 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
           const need = v[hint.p];
           setHelp({ have: piles[hint.c], need });
           k.say(T.pMissing(have * unit, need * unit, (have + need) * unit), { then: () => countN("help", need) });
-        } else k.say(T.pNoPartner);
+        } else k.say(hundred ? T.pNoPartner100 : T.pNoPartner);
       }
     }
     const finished = steep ? next.b0.length === 2 && next.b1.length === 2 : list.length === 3;
@@ -132,10 +133,10 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
       const s2 = v[next.b1[0]] + v[next.b1[1]];
       if (round(s1) && round(s2)) {
         k.later(900, () => k.react("cheer"));
-        k.say(T.pBoth(s1 * unit, s2 * unit), { mood: "proud", queue: true });
+        k.say((hundred ? T.pBoth100 : T.pBoth)(s1 * unit, s2 * unit), { mood: "proud", queue: true });
       } else {
         sfx.done();
-        k.say(T.pDoneOther((s1 + s2) * unit), { mood: "curious", queue: true });
+        k.say((hundred ? T.pDoneOther100 : T.pDoneOther)((s1 + s2) * unit), { mood: "curious", queue: true });
       }
     } else {
       const s = v[list[0]] + v[list[1]];
@@ -154,8 +155,8 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
   };
 
   const empty = (b: string) => {
+    k.cut();
     sfx.whoosh();
-    count.clear();
     setHelp(null);
     setInB((x) => ({ ...x, [b]: [] }));
   };
@@ -201,7 +202,7 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
                   <BowlSvg />
                 </Spot>
                 <div className="mt-under">
-                  <Steps values={parts.map((p) => p.n * unit)} />
+                  <Steps values={parts.map((p) => p.n * unit)} ten={10 * unit} />
                   {!done && list.length > 0 && (
                     <Tap on={offPair && pair(b)}>
                       <button type="button" className="mt-empty" onClick={() => empty(b)}>

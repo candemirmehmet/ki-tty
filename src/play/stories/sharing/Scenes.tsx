@@ -27,6 +27,7 @@ export function DealScene({ onDone }: { onDone: () => void }) {
   useWatch(demo === "run");
 
   const showMe = () => {
+    k.cut();
     setDemo("run");
     k.say(T.dealWatch, {
       mood: "happy",
@@ -50,6 +51,7 @@ export function DealScene({ onDone }: { onDone: () => void }) {
     const p = Number(spot.slice(1));
     const mine = counts[p];
     if (demo !== "done" || mine === undefined || on[piece] !== undefined) return false;
+    k.cut();
     if (mine > low) {
       k.say(T.dealRule, { mood: "thinking", then: () => k.say(T.hDeal) });
       return false;
@@ -133,6 +135,7 @@ export function BagScene({ onDone }: { onDone: () => void }) {
   useHelp(guess === null ? T.helpGuess : T.helpPack);
 
   const pick = (g: number) => {
+    k.cut();
     sfx.pop();
     setGuess(g);
     k.say(T.packCheck, { mood: "happy", then: () => k.say(T.doPack) });
@@ -140,6 +143,7 @@ export function BagScene({ onDone }: { onDone: () => void }) {
 
   const place = (piece: string, spot: string): boolean => {
     if (spot !== "bag" || guess === null || packed.includes(piece)) return false;
+    k.cut();
     const next = [...packed, piece];
     setPacked(next);
     const inBag = next.length % 4 || 4;

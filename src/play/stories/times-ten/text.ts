@@ -94,17 +94,17 @@ export const T = {
 
   // KI-tty wrong on purpose
   claim: {
-    de: "Ich habe auch etwas gerechnet! Oma schenkt mir jede Woche 5 Franken. Nach 10 Wochen habe ich also 05 Franken. Ich hänge einfach vorne eine Null an!",
-    tr: "Ben de bir şey hesapladım! Babaanne bana her hafta 5 frank veriyor. Yani 10 haftada 05 frankım olur. Başına bir sıfır ekliyorum!",
-  }, // NEW
+    de: "Ich habe auch etwas gerechnet! Oma schenkt mir jede Woche 5 Franken. Nach 10 Wochen habe ich also 500 Franken!",
+    tr: "Ben de bir şey hesapladım! Babaanne bana her hafta 5 frank veriyor. Yani 10 haftada 500 frankım olur!",
+  }, // NEW (reworded: she mixes up times 10 and times 100)
   question: {
     de: "Stimmt das? Was meinst du? Drück auf «Stimmt» oder auf «Stimmt nicht».",
     tr: "Doğru mu? Sen ne dersin? «Doğru» ya da «Doğru değil» düğmesine bas.",
   }, // NEW
   hintDecide: { de: "Drück auf «Stimmt» oder auf «Stimmt nicht».", tr: "«Doğru» ya da «Doğru değil» düğmesine bas." }, // NEW
   helpDecide: {
-    de: "Ich sage: 10 Wochen lang 5 Franken gibt 05 Franken. Glaubst du mir? Drück auf «Stimmt» oder auf «Stimmt nicht». Du entscheidest.",
-    tr: "Ben diyorum ki: 10 hafta boyunca 5 frank, 05 frank eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.",
+    de: "Ich sage: 10 Wochen lang 5 Franken gibt 500 Franken. Glaubst du mir? Drück auf «Stimmt» oder auf «Stimmt nicht». Du entscheidest.",
+    tr: "Ben diyorum ki: 10 hafta boyunca 5 frank, 500 frank eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.",
   }, // NEW
   helpWhy: {
     de: "Unten liegen drei Karten mit Gründen. Hör sie dir an und drück auf den Grund, der für dich stimmt. Du suchst aus.",
@@ -112,7 +112,7 @@ export const T = {
   }, // NEW
   agree: { de: "Stimmt", tr: "Doğru" }, // NEW
   disagree: { de: "Stimmt nicht", tr: "Doğru değil" }, // NEW
-  claimMath: { de: "10 × 5 Franken = 05 Franken ?", tr: "10 × 5 frank = 05 frank ?" }, // NEW
+  claimMath: { de: "10 × 5 Franken = 500 Franken ?", tr: "10 × 5 frank = 500 frank ?" }, // NEW
   weekly: { de: "jede Woche", tr: "her hafta" }, // NEW
   coin: { de: "5 Franken", tr: "5 frank" }, // NEW
   fiveFr: (week: number): Bi => ({ de: `Fünfliber aus Woche ${week}`, tr: `${week}. haftanın 5 franklığı` }), // NEW
@@ -121,29 +121,29 @@ export const T = {
     tr: "Hmm, 5 franklıkları sayalım. Her hafta bir tane geliyor.",
   }, // NEW
   countedFive: {
-    de: "Das sind 50 Franken. Und 05 ist nur 5. Was meinst du jetzt?",
-    tr: "50 frank etti. 05 ise sadece 5. Şimdi ne dersin?",
+    de: "Das sind 50 Franken, nicht 500. Was meinst du jetzt?",
+    tr: "50 frank etti, 500 değil. Şimdi ne dersin?",
   }, // NEW
-  fixedMe: { de: "Du hast recht, ich habe mich vertan!", tr: "Haklısın, yanılmışım!" }, // NEW
+  fixedMe: { de: "Du hast recht, ich habe mich vertan! 500 Franken sind zu viel.", tr: "Haklısın, yanılmışım! 500 frank çok fazla." }, // NEW
   inFranken: { de: "in Franken", tr: "frank olarak" }, // NEW
   whyA: {
-    de: "Mal 10 zieht jede Ziffer ein Haus nach links. Im Einerhaus steht dann eine 0.",
-    tr: "10 kere her rakamı bir ev sola taşır. Birler evinde 0 kalır.",
+    de: "Mal 10 zieht jede Ziffer ein Haus nach links, nicht zwei. Aus 5 wird 50, mit einer neuen 0 im Einerhaus.",
+    tr: "10 kere her rakamı iki değil, bir ev sola taşır. 5, 50 olur, Birler evine yeni bir 0 gelir.",
   }, // NEW
-  whyB: { de: "Eine Null vorne macht die Zahl grösser.", tr: "Başa konan sıfır sayıyı büyütür." }, // NEW
-  whyC: { de: "In 10 Wochen wird das Geld nicht mehr.", tr: "10 haftada para çoğalmaz." }, // NEW
+  whyB: { de: "Mal 10 heisst 10 dazu: 5 und 10 gibt 15 Franken.", tr: "10 kere demek 10 eklemek: 5 artı 10, 15 frank eder." }, // NEW
+  whyC: { de: "10 Wochen sind 10 Fünfliber, also 10 Franken.", tr: "10 hafta 10 tane 5 franklık eder, yani 10 frank." }, // NEW
   gentleB: {
-    de: "Hmm, eine Null vorne ändert nichts: 05 ist immer noch 5. Schau, wie die Ziffer umzieht.",
-    tr: "Hmm, başa konan sıfır bir şey değiştirmez: 05 yine 5'tir. Rakamın nasıl taşındığına bak.",
+    de: "Hmm, mal 10 heisst nicht 10 dazu. Schau, wie die Ziffer umzieht.",
+    tr: "Hmm, 10 kere 10 eklemek demek değil. Rakamın nasıl taşındığına bak.",
   }, // NEW
   gentleBDone: { de: "50. Die 5 wohnt jetzt im Zehnerhaus.", tr: "50. 5 artık onlar evinde oturuyor." }, // NEW
   gentleC: {
-    de: "Hmm, jede Woche kommt ein Fünfliber dazu. Zählen wir mit.",
-    tr: "Hmm, her hafta bir 5 franklık geliyor. Birlikte sayalım.",
+    de: "Hmm, jeder Fünfliber ist 5 Franken wert, nicht 1. Zählen wir in 5er-Schritten.",
+    tr: "Hmm, her 5 franklık 1 değil, 5 frank eder. Beşer beşer sayalım.",
   }, // NEW
   gentleCDone: {
-    de: "50 Franken. Es wird also mehr.",
-    tr: "50 frank. Demek ki çoğalıyor.",
+    de: "50 Franken, nicht 10.",
+    tr: "50 frank, 10 değil.",
   }, // NEW
   right: {
     de: "Schnurr! Genau! 5 mal 10 gibt 50. Die 5 ist ein Haus weitergezogen, und im Einerhaus steht die 0.",

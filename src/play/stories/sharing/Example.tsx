@@ -35,6 +35,7 @@ function Marbles({ back, children }: { back: ReactNode; children: ReactNode }) {
 
   const deal = () => {
     if (done) return;
+    k.cut();
     sfx.place();
     const r = rounds + 1;
     setRounds(r);
@@ -110,6 +111,7 @@ function Eggs({ back, children }: { back: ReactNode; children: ReactNode }) {
 
   const fill = () => {
     if (busy || done) return;
+    k.cut();
     const b = boxes + 1;
     setBoxes(b);
     setBusy(true);

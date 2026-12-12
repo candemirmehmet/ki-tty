@@ -180,19 +180,19 @@ export const T = {
     tr: "Bir tur sadece en büyük saksıyı kesin olarak sona götürür.",
   }, // NEW
   whyB: { de: "Wir haben ein Paar vergessen.", tr: "Bir çifti unuttuk." }, // NEW
-  whyC: { de: "Mit anderen Töpfen hätte eine Runde gereicht.", tr: "Başka saksılarla bir tur yeterdi." }, // NEW
+  whyC: { de: "Eine Runde reicht immer. Wir haben nur nicht gut geschaut.", tr: "Bir tur her zaman yeter. Sadece iyi bakmadık." }, // NEW
   gentleB: { de: "Hmm, zählen wir die Paare, die wir verglichen haben.", tr: "Hmm, karşılaştırdığımız çiftleri sayalım." }, // NEW
   countedB: {
     de: "Alle 4 Paare! Keins vergessen. Trotzdem ist es nicht fertig. Eine Runde bringt nur den Grössten ganz nach hinten.",
     tr: "4 çiftin hepsi! Hiçbirini unutmadık. Yine de bitmedi. Bir tur sadece en büyüğü en sona götürür.",
   }, // NEW
   gentleC: {
-    de: "Hmm, schau dir diese Töpfe an. Der kleinste steht ganz hinten. Ich mache eine Runde.",
-    tr: "Hmm, şu saksılara bak. En küçüğü en arkada. Bir tur atıyorum.",
+    de: "Hmm, probieren wir es aus. Bei diesen Töpfen steht der kleinste ganz hinten. Ich mache eine Runde und schaue jedes Paar ganz genau an.",
+    tr: "Hmm, deneyelim. Bu saksılarda en küçüğü en arkada. Bir tur atıyorum ve her çifte çok dikkatli bakıyorum.",
   }, // NEW
   replayed: {
-    de: "Nach einer Runde ist der kleine Topf nur einen Platz nach vorne gerutscht. Er braucht noch drei Runden.",
-    tr: "Bir turdan sonra küçük saksı sadece bir yer öne kaydı. Daha üç tura ihtiyacı var.",
+    de: "Ich habe jedes Paar genau angeschaut. Trotzdem ist der kleine Topf nur einen Platz nach vorne gerutscht. Eine Runde reicht also nicht immer. Er braucht noch drei Runden.",
+    tr: "Her çifte dikkatle baktım. Yine de küçük saksı sadece bir yer öne kaydı. Demek ki bir tur her zaman yetmez. Daha üç tura ihtiyacı var.",
   }, // NEW
   right: {
     de: "Schnurr! Genau! In jeder Runde wandert der Grösste nach hinten. Für die anderen braucht es mehr Runden.",

@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { Actions, BigButton, CountBadge, Hint, KIT, Person, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
-import { ChildSvg, LOOK, OddEvenButtons, ShoeSvg, countBy } from "./art.tsx";
+import { ChildSvg, LOOK, OddEvenButtons, ShoeSvg } from "./art.tsx";
 import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
@@ -27,6 +27,7 @@ function WalkExample({ back, children }: ExProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (c: "all" | "one") => {
+    k.cut();
     setPick(c);
     k.say(T.walk.doLine, { mood: "thinking" });
   };
@@ -131,6 +132,7 @@ function ShoesExample({ back, children }: ExProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const door = (c: "even" | "odd") => {
+    k.cut();
     setPhase("doorCount");
     sayThen(k, T.shoes.countIt, { mood: "thinking" }, () =>
       count.run("shoes", 8, {
@@ -149,16 +151,21 @@ function ShoesExample({ back, children }: ExProps) {
     );
   };
   const shop = (c: "even" | "odd") => {
+    k.cut();
     setPhase("shopCount");
     if (c === "even") k.react("hop");
     sayThen(k, c === "even" ? T.shoes.hundredRight : T.shoes.hundredOther, { mood: c === "even" ? "happy" : "thinking" }, () =>
-      countBy(k, count, "tens", 10, 10, 800, () => {
-        sfx.done();
-        if (c === "even") k.react("cheer");
-        sayThen(k, T.shoes.tip, { mood: "proud" }, () => {
-          setPhase("done");
-          k.say(T.moreOrPractice, { mood: "curious" });
-        });
+      count.run("tens", 10, {
+        step: 800,
+        say: (i) => String(i * 10),
+        then: () => {
+          sfx.done();
+          if (c === "even") k.react("cheer");
+          sayThen(k, T.shoes.tip, { mood: "proud" }, () => {
+            setPhase("done");
+            k.say(T.moreOrPractice, { mood: "curious" });
+          });
+        },
       }),
     );
   };

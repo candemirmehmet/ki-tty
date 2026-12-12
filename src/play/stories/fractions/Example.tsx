@@ -68,6 +68,7 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
   };
   const open = (which: "third" | "quarter") => {
     if (counting !== null || opened.current[which]) return;
+    k.cut();
     sfx.snip();
     opened.current[which] = true;
     setCounting(which);
@@ -81,7 +82,8 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
   };
 
   const pick = (which: "third" | "quarter") => {
-    count.clear();
+    k.cut();
+    setCounting(null);
     if (which === "third") {
       setDone(true);
       sfx.done();
@@ -159,28 +161,23 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
 
   const pour = (): boolean => {
     if (done || full >= 4) return false;
+    k.cut();
     const n = full + 1;
-    setFull(n);
     sfx.whoosh();
     sfx.ding(n);
-    count.clear();
-    const said = T.cap(frac(n, 4));
     if (n === 4) {
-      k.say(said, {
-        then: () =>
-          k.say(X.over, {
-            mood: "thinking",
-            then: () => {
-              sfx.whoosh();
-              setFull(3);
-            },
-          }),
-      });
-    } else k.say(said, { mood: "happy" });
+      // Poured back at once, so «Genug» never meets an overfull jug; the line only tells it.
+      setFull(3);
+      k.say(X.over, { mood: "thinking" });
+      return true;
+    }
+    setFull(n);
+    k.say(T.cap(frac(n, 4)), { mood: "happy" });
     return true;
   };
 
   const enough = () => {
+    k.cut();
     if (full === 3) {
       setDone(true);
       sfx.done();
@@ -229,7 +226,7 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
         {back}
         {!done && full === 0 && <Hint line={X.doPour} />}
         {!done && full > 0 && full < 4 && <Hint line={X.doMore} />}
-        {!done && full > 0 && (
+        {!done && full > 0 && full < 4 && (
           // At three quarters the right move is «Genug», not one more glass: the hand rings it.
           <span data-guide={full === 3 ? "tap" : undefined} style={{ display: "inline-block" }}>
             <BigButton tone="go" onClick={enough}>

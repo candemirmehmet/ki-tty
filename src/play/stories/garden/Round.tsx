@@ -68,6 +68,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
   };
 
   const cut = (axis: Axis, gap: number) => {
+    k.cut();
     if (phase === "cutRow" && axis === "row") {
       const tens = a - (a % 10);
       if (!goodCut(a, gap)) return refuse(T.pCutRowHint(tens), "rails", tens);
@@ -107,7 +108,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
   const pick = (n: number) => {
     if (!ask) return;
     const q = ask;
-    count.clear();
+    k.cut();
     if (q.key === "total") {
       const s = values.reduce((x, y) => x + y, 0);
       if (n !== s) {

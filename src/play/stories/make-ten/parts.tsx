@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { Person, Piece, useKitty } from "../../kit/index.ts";
-import type { Bi, Counting, Kitty, Mood, Who } from "../../kit/index.ts";
+import type { Bi, Who } from "../../kit/index.ts";
 import { MARBLE, MarbleSvg, TenStickSvg, TenTokenSvg } from "./art.tsx";
 import { T } from "./text.ts";
 import type { Named } from "./text.ts";
@@ -11,33 +11,6 @@ const SPRING = { type: "spring", stiffness: 320, damping: 14 } as const;
 /** How one thing is drawn: a marble by default, a coin or an egg in the extra examples. */
 export type Item = (who: Who, size: number) => ReactNode;
 export type Look = "coin" | "egg";
-
-const num = (x: number): Bi => ({ de: String(x), tr: String(x) });
-
-/**
- * Counting aloud where the number on a cell is not simply 1, 2, 3 (counting on from 10, or bags of ten):
- * the kit's counting ticks the cells, KI-tty says each number at the same beat.
- */
-export function countAloud(k: Kitty, c: Counting, key: string, n: number, label: (i: number) => number, then?: () => void) {
-  c.run(key, n, { then });
-  const beat = n > 12 ? 350 : 650;
-  for (let i = 1; i <= n; i++) k.later(i * beat, () => k.say(num(label(i)), { queue: true }));
-}
-
-/**
- * Say a line, then go on. A `then` alone is dropped when another line cuts in (the help button), and the
- * flow would stop halfway; so a fallback wait goes on too, whichever comes first. Cancelled on leaving.
- */
-export function sayThen(k: Kitty, line: Bi, fn: () => void, opts: { mood?: Mood; queue?: boolean } = {}) {
-  let done = false;
-  const go = () => {
-    if (done) return;
-    done = true;
-    fn();
-  };
-  k.say(line, { ...opts, then: go });
-  k.later((opts.queue ? 6000 : 3000) + k.t(line).length * 80, go);
-}
 
 /** The show-me hand clicks here next (a kit button cannot carry the mark itself). */
 export function Tap({ on, children }: { on: boolean; children: ReactNode }) {
@@ -195,14 +168,14 @@ export function HelpFrame({ have, need, unit, shown, item, look }: { have: Named
   );
 }
 
-/** "6 + 4 = 10   10 + 3 = 13": a sum that makes whole tens is marked. */
-export function Steps({ values }: { values: readonly number[] }) {
+/** "6 + 4 = 10   10 + 3 = 13": a sum that makes the target (whole tens, or whole hundreds with bags of ten) is marked. */
+export function Steps({ values, ten = 10 }: { values: readonly number[]; ten?: number }) {
   if (values.length < 2) return <div className="mt-steps" />;
   const s = values[0] + values[1];
   return (
     <div className="mt-steps">
       <span>
-        {values[0]} + {values[1]} = <span className={s % 10 === 0 ? "mt-ten" : undefined}>{s}</span>
+        {values[0]} + {values[1]} = <span className={s % ten === 0 ? "mt-ten" : undefined}>{s}</span>
       </span>
       {values.length > 2 && (
         <span>

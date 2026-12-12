@@ -98,6 +98,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
   const place = (piece: string, spot: string): boolean => {
     const level = LEVELS.find((l) => `lv${l}` === spot);
     const t = things.find((x) => x.id === piece);
+    k.cut();
     if (phase !== "order" || level === undefined || !t || slots[level]) {
       k.say(T.taken, { mood: "thinking" });
       return false;
@@ -110,11 +111,13 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
 
   const takeBack = (l: Level) => {
     if (phase !== "order" || !slots[l]) return;
+    k.cut();
     sfx.tap();
     setSlots({ ...slots, [l]: undefined });
   };
 
   const test = () => {
+    k.cut();
     sfx.whoosh();
     setPhase("tested");
     const same = things.every((t) => placedAt(t.id) === t.level);
@@ -128,8 +131,9 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
   };
 
   const rule = (id: string) => {
+    k.cut();
+    setHi(null);
     if (id === "size") {
-      setHi(null);
       setPhase("done");
       sfx.done();
       k.react("cheer");

@@ -185,6 +185,7 @@ export function RecipeStory() {
 
   // KI-tty claims the order never matters. "Yes" gets the reversed run as a funny test.
   const decide = (agree: boolean) => {
+    k.cut();
     const g = good ?? GOOD;
     if (agree) {
       setSub("demo");
@@ -225,6 +226,7 @@ export function RecipeStory() {
   };
 
   const why = (id: string) => {
+    k.cut();
     const g = good ?? GOOD;
     if (id === "a") {
       k.react("cheer");
@@ -260,6 +262,7 @@ export function RecipeStory() {
   };
 
   const compare = (choice: "same" | "different") => {
+    k.cut();
     if (choice === "different") {
       sfx.lookAgain();
       k.setMood("thinking");
@@ -313,6 +316,7 @@ export function RecipeStory() {
             back
             line={KIT.back}
             onClick={() => {
+              k.cut();
               sfx.page();
               setSub("tea");
             }}
@@ -324,6 +328,7 @@ export function RecipeStory() {
           <NavBtn
             line={T.more}
             onClick={() => {
+              k.cut();
               sfx.page();
               setSub("snow");
             }}

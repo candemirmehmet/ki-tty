@@ -117,7 +117,8 @@ export function SharingStory() {
     s.go("practice");
   };
 
-  const dealDone = () =>
+  const dealDone = () => {
+    k.cut();
     k.say(T.dealt, {
       mood: "proud",
       then: () => {
@@ -126,7 +127,9 @@ export function SharingStory() {
         sayBags();
       },
     });
+  };
   const bagsDone = () => {
+    k.cut();
     sfx.page();
     s.to("decide");
     sayDecide();
@@ -137,7 +140,7 @@ export function SharingStory() {
   };
 
   const decide = (fair: boolean) => {
-    count.clear();
+    k.cut();
     if (!fair) {
       k.react("hop");
       setFixed(true);
@@ -156,7 +159,7 @@ export function SharingStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     if (id === "a") {
       k.react("cheer");
       setSolved(true);
@@ -190,8 +193,9 @@ export function SharingStory() {
     }
   };
 
+  // A second press starts the count and the idea over, instead of running beside the first.
   const showRows = () => {
-    count.clear();
+    k.cut();
     setIdeaReady(true);
     countTotals(k, count, "rows", 3, 4, 1000, () =>
       k.say(T.idea, { mood: "proud", queue: true, then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.moreOrPractice) }) }),

@@ -126,7 +126,7 @@ export function BalanceStory() {
   };
 
   const pick = (n: number) => {
-    count.clear();
+    k.cut();
     if (n === ANSWER) {
       setFixed(true);
       sfx.done();
@@ -145,7 +145,7 @@ export function BalanceStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     setReplay(false);
     if (id === "a") {
       k.react("cheer");

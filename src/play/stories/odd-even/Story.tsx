@@ -77,6 +77,7 @@ export function OddEvenStory() {
   const [demo, setDemo] = useState<"wait" | "watch" | "over">("over");
   const [given, setGiven] = useState(false);
   const started = useRef(false);
+  const [claimed, setClaimed] = useState(false);
 
   const showPairing = () => {
     const skip = () => {
@@ -99,13 +100,14 @@ export function OddEvenStory() {
     });
   };
 
+  // The answer buttons wait until her claim is said: a quick tap must not skip KI-tty being wrong.
   const sayClaim = () => {
-    k.say(T.claimScene, {
-      mood: "curious",
-      then: () => {
-        k.react("search");
-        k.say(T.claim, { mood: "proud", then: () => k.say(T.claimAsk, { mood: "thinking" }) });
-      },
+    sayThen(k, T.claimScene, { mood: "curious" }, () => {
+      k.react("search");
+      sayThen(k, T.claim, { mood: "proud" }, () => {
+        setClaimed(true);
+        k.say(T.claimAsk, { mood: "thinking" });
+      });
     });
   };
   const sayIdea = () => {
@@ -121,6 +123,7 @@ export function OddEvenStory() {
       setJoined(id === "why");
       setDemo(id === "pair6" ? "wait" : "over");
       setGiven(false);
+      setClaimed(false);
       started.current = false;
       if (id === "pair6") showPairing();
       if (id === "claim") sayClaim();
@@ -189,10 +192,12 @@ export function OddEvenStory() {
   };
 
   const pickClaim = (c: "even" | "odd") => {
+    k.cut();
     setPick(c);
     k.say(c === "even" ? T.pickEven : T.pickOdd, { mood: c === "even" ? "curious" : "thinking" });
   };
   const joinClaim = () => {
+    k.cut();
     setJoined(true);
     sfx.group();
     k.react("hop");
@@ -209,7 +214,7 @@ export function OddEvenStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     if (id === "a") {
       setHelp(null);
       k.react("cheer");
@@ -236,10 +241,12 @@ export function OddEvenStory() {
   };
 
   const pickPredict = (c: "even" | "odd") => {
+    k.cut();
     setPick(c);
     k.say(T.predictGo, { mood: "thinking" });
   };
   const joinPredict = () => {
+    k.cut();
     setJoined(true);
     const right = pick === "odd";
     if (right) k.react("cheer");
@@ -363,7 +370,7 @@ export function OddEvenStory() {
           !joined &&
           (pick ? (
             <Hint line={step === "claim" ? T.doJoinClaim : T.doJoinPredict} />
-          ) : (
+          ) : step === "claim" && !claimed ? null : (
             <>
               <OddEvenButtons onPick={step === "claim" ? pickClaim : pickPredict} />
               {/* KI-tty's question ends with the same words; in the claim step a spoken hint would cut into her chain. */}
