@@ -165,7 +165,7 @@ export function HalvesStory() {
           </BigButton>
         ) : (
           <BigButton tone="go" onClick={() => goWith("practice", { practiceFrom: "examples" })}>
-            <Txt line={T.toPractice} /> ▶
+            <Txt line={KIT.practise} /> ▶
           </BigButton>
         )}
       </>
@@ -227,7 +227,7 @@ export function HalvesStory() {
               <Txt line={T.moreBtn} />
             </BigButton>
             <BigButton tone="go" onClick={() => goWith("practice", { practiceFrom: "idea" })}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </>
         }

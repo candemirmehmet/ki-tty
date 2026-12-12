@@ -2,19 +2,27 @@
 // a draft without a native-speaker review (ADR-0015). KIT lines (start, back, why prompt) come from the kit.
 import type { Bi } from "../../kit/index.ts";
 
+// The short labels on the houses.
 const HOUSE: readonly Bi[] = [
   { de: "Einer", tr: "Birler" }, // NEW
   { de: "Zehner", tr: "Onlar" }, // NEW
   { de: "Hunderter", tr: "Yüzler" }, // NEW
   { de: "Tausender", tr: "Binler" }, // NEW
 ];
+// House and piece names as in the neighbours story. Turkish "birler evi" takes -ne, -nde, -nden.
+const HOUSE_NAME: readonly Bi[] = [
+  { de: "Einerhaus", tr: "birler evi" }, // NEW
+  { de: "Zehnerhaus", tr: "onlar evi" }, // NEW
+  { de: "Hunderterhaus", tr: "yüzler evi" }, // NEW
+  { de: "Tausenderhaus", tr: "binler evi" }, // NEW
+];
 const PIECE: readonly Bi[] = [
   { de: "Würfel", tr: "küp" }, // NEW
-  { de: "Stange", tr: "çubuk" }, // NEW
-  { de: "Platte", tr: "plaka" }, // NEW
-  { de: "Block", tr: "blok" }, // NEW
+  { de: "Zehnerstab", tr: "onluk çubuk" }, // NEW
+  { de: "Hunderterplatte", tr: "yüzlük plaka" }, // NEW
+  { de: "Tausenderblock", tr: "binlik blok" }, // NEW
 ];
-const name = (h: number): Bi => HOUSE[h] ?? { de: "", tr: "" };
+const houseName = (h: number): Bi => HOUSE_NAME[h] ?? { de: "", tr: "" };
 const piece = (h: number): Bi => PIECE[h] ?? { de: "", tr: "" };
 // Turkish distributive numbers: "üçer üçer" (three at a time).
 const TR_EACH = ["", "birer", "ikişer", "üçer", "dörder", "beşer", "altışar", "yedişer", "sekizer", "dokuzar"];
@@ -23,22 +31,22 @@ const houses = (n: number): Bi => (n === 1 ? { de: "ein Haus", tr: "bir ev" } : 
 export const T = {
   title: { de: "Mal 10: ein Haus weiter", tr: "10 kere: bir ev öteye" }, // NEW
   house: HOUSE,
-  houseSpot: (h: number): Bi => ({ de: `Haus der ${name(h).de}`, tr: `${name(h).tr} evi` }), // NEW
-  pieceIn: (h: number): Bi => ({ de: `${piece(h).de} im Haus der ${name(h).de}`, tr: `${name(h).tr} evindeki ${piece(h).tr}` }), // NEW
+  houseSpot: (h: number): Bi => houseName(h), // NEW
+  pieceIn: (h: number): Bi => ({ de: `${piece(h).de} im ${houseName(h).de}`, tr: `${houseName(h).tr}ndeki ${piece(h).tr}` }), // NEW
   streetPic: (n: number): Bi => ({ de: `Die Strasse mit der Zahl ${n}`, tr: `${n} sayısının sokağı` }), // NEW
 
   // The street
   intro: {
-    de: "Miau! Ich zeige dir eine Strasse mit vier Häusern: Tausender, Hunderter, Zehner und Einer. In der Strasse wohnt eine Zahl.",
-    tr: "Miyav! Sana dört evli bir sokak göstereceğim: Binler, Yüzler, Onlar ve Birler. Bu sokakta bir sayı oturuyor.",
+    de: "Miau! Ich zeige dir eine Strasse mit vier Häusern: Tausenderhaus, Hunderterhaus, Zehnerhaus und Einerhaus. In der Strasse wohnt eine Zahl.",
+    tr: "Miyav! Sana dört evli bir sokak göstereceğim: binler evi, yüzler evi, onlar evi ve birler evi. Bu sokakta bir sayı oturuyor.",
   }, // NEW
   helpIntro: {
     de: "Drück unten auf den grossen Knopf «Los geht's!». Dann zeige ich dir die Strasse.",
     tr: "Aşağıdaki büyük «Hadi başlayalım!» düğmesine bas. Sonra sana sokağı göstereyim.",
   }, // NEW
   scene: {
-    de: "Hier wohnt die 23: 2 Stangen bei den Zehnern, 3 Würfel bei den Einern. Jetzt rechnen wir mal 10: Jedes Stück zieht ein Haus nach links und wird dort grösser. Drück auf «Zeig es mir». Ich mache es dir einmal vor.",
-    tr: "Burada 23 oturuyor: Onlar evinde 2 çubuk, Birler evinde 3 küp. Şimdi 10 ile çarpıyoruz: Her parça bir ev sola taşınır ve orada büyür. «Bana göster» düğmesine bas. Sana bir kere göstereyim.",
+    de: "Hier wohnt die 23: 2 Zehnerstäbe im Zehnerhaus, 3 Würfel im Einerhaus. Jetzt rechnen wir mal 10: Jedes Stück zieht ein Haus nach links und wird dort grösser. Drück auf «Zeig es mir». Ich mache es dir einmal vor.",
+    tr: "Burada 23 oturuyor: onlar evinde 2 onluk çubuk, birler evinde 3 küp. Şimdi 10 ile çarpıyoruz: Her parça bir ev sola taşınır ve orada büyür. «Bana göster» düğmesine bas. Sana bir kere göstereyim.",
   }, // NEW
   showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
   hintWatch: { de: "Drück auf «Zeig es mir» und schau mir zu.", tr: "«Bana göster» düğmesine bas ve beni izle." }, // NEW
@@ -47,31 +55,31 @@ export const T = {
     tr: "Sarı «Bana göster» düğmesine bas. İlk taşınmayı ben göstereyim. Sonra sıra sende.",
   }, // NEW
   demo1: {
-    de: "Schau zu, ich zeige es dir. Ich nehme eine Stange bei den Zehnern und ziehe sie ein Haus nach links, zu den Hundertern.",
-    tr: "İzle, sana göstereyim. Onlar evinden bir çubuk alıyorum ve onu bir ev sola, Yüzler evine taşıyorum.",
+    de: "Schau zu, ich zeige es dir. Ich nehme einen Zehnerstab im Zehnerhaus und ziehe ihn ein Haus nach links, ins Hunderterhaus.",
+    tr: "İzle, sana göstereyim. Onlar evinden bir onluk çubuk alıyorum ve onu bir ev sola, yüzler evine taşıyorum.",
   }, // NEW
   demo2: {
-    de: "Siehst du? Aus der Stange ist eine Platte geworden. Jetzt du! Zieh die andere Stange zu den Hundertern und jeden Würfel zu den Zehnern.",
-    tr: "Gördün mü? Çubuk bir plaka oldu. Şimdi sen! Öbür çubuğu Yüzler evine, her küpü Onlar evine taşı.",
+    de: "Siehst du? Aus dem Zehnerstab ist eine Hunderterplatte geworden. Jetzt du! Zieh den anderen Zehnerstab ins Hunderterhaus und jeden Würfel ins Zehnerhaus.",
+    tr: "Gördün mü? Onluk çubuk bir yüzlük plaka oldu. Şimdi sen! Öbür onluk çubuğu yüzler evine, her küpü onlar evine taşı.",
   }, // NEW
   // What to move next on the street, by the house the next piece lives in (0 Einer, 1 Zehner, 2 Hunderter).
   moveHint: [
-    { de: "Zieh einen Würfel zu den Zehnern, ein Haus nach links.", tr: "Bir küpü bir ev sola, Onlar evine sürükle." }, // NEW
-    { de: "Zieh eine Stange zu den Hundertern, ein Haus nach links.", tr: "Bir çubuğu bir ev sola, Yüzler evine sürükle." }, // NEW
-    { de: "Zieh eine Platte zu den Tausendern, ein Haus nach links.", tr: "Bir plakayı bir ev sola, Binler evine sürükle." }, // NEW
+    { de: "Zieh einen Würfel ins Zehnerhaus, ein Haus nach links.", tr: "Bir küpü bir ev sola, onlar evine sürükle." }, // NEW
+    { de: "Zieh einen Zehnerstab ins Hunderterhaus, ein Haus nach links.", tr: "Bir onluk çubuğu bir ev sola, yüzler evine sürükle." }, // NEW
+    { de: "Zieh eine Hunderterplatte ins Tausenderhaus, ein Haus nach links.", tr: "Bir yüzlük plakayı bir ev sola, binler evine sürükle." }, // NEW
   ] as readonly Bi[],
   moveHelp: [
     {
-      de: "Siehst du die kleinen Würfel bei den Einern? Nimm einen und zieh ihn ins Haus links daneben, zu den Zehnern. Dort wird er eine Stange. Du kannst auch zuerst den Würfel und dann das Haus anklicken.",
-      tr: "Birler evindeki küçük küpleri görüyor musun? Birini al ve solundaki eve, Onlar evine sürükle. Orada bir çubuk olur. İstersen önce küpe, sonra eve de tıklayabilirsin.",
+      de: "Siehst du die kleinen Würfel im Einerhaus? Nimm einen und zieh ihn ins Haus links daneben, ins Zehnerhaus. Dort wird er ein Zehnerstab. Du kannst auch zuerst den Würfel und dann das Haus anklicken.",
+      tr: "Birler evindeki küçük küpleri görüyor musun? Birini al ve solundaki eve, onlar evine sürükle. Orada bir onluk çubuk olur. İstersen önce küpe, sonra eve de tıklayabilirsin.",
     }, // NEW
     {
-      de: "Siehst du die langen Stangen bei den Zehnern? Nimm eine und zieh sie ins Haus links daneben, zu den Hundertern. Dort wird sie eine Platte. Du kannst auch zuerst die Stange und dann das Haus anklicken.",
-      tr: "Onlar evindeki uzun çubukları görüyor musun? Birini al ve solundaki eve, Yüzler evine sürükle. Orada bir plaka olur. İstersen önce çubuğa, sonra eve de tıklayabilirsin.",
+      de: "Siehst du die langen Zehnerstäbe im Zehnerhaus? Nimm einen und zieh ihn ins Haus links daneben, ins Hunderterhaus. Dort wird er eine Hunderterplatte. Du kannst auch zuerst den Zehnerstab und dann das Haus anklicken.",
+      tr: "Onlar evindeki uzun onluk çubukları görüyor musun? Birini al ve solundaki eve, yüzler evine sürükle. Orada bir yüzlük plaka olur. İstersen önce çubuğa, sonra eve de tıklayabilirsin.",
     }, // NEW
     {
-      de: "Siehst du die grossen Platten bei den Hundertern? Nimm eine und zieh sie ins Haus links daneben, zu den Tausendern. Dort wird sie ein Block. Du kannst auch zuerst die Platte und dann das Haus anklicken.",
-      tr: "Yüzler evindeki büyük plakaları görüyor musun? Birini al ve solundaki eve, Binler evine sürükle. Orada bir blok olur. İstersen önce plakaya, sonra eve de tıklayabilirsin.",
+      de: "Siehst du die grossen Hunderterplatten im Hunderterhaus? Nimm eine und zieh sie ins Haus links daneben, ins Tausenderhaus. Dort wird sie ein Tausenderblock. Du kannst auch zuerst die Hunderterplatte und dann das Haus anklicken.",
+      tr: "Yüzler evindeki büyük yüzlük plakaları görüyor musun? Birini al ve solundaki eve, binler evine sürükle. Orada bir binlik blok olur. İstersen önce plakaya, sonra eve de tıklayabilirsin.",
     }, // NEW
   ] as readonly Bi[],
   oneLeft: {
@@ -80,12 +88,12 @@ export const T = {
   }, // NEW
   houseMoved: { de: "Ein ganzes Haus ist umgezogen!", tr: "Bütün bir ev taşındı!" }, // NEW
   moved1: {
-    de: "Schau! 2 Platten, 3 Stangen, und bei den Einern ist es leer. Eine Null hält den Platz frei: 230.",
-    tr: "Bak! 2 plaka, 3 çubuk ve Birler evi boş. Bir sıfır yeri tutuyor: 230.",
+    de: "Schau! 2 Hunderterplatten, 3 Zehnerstäbe, und das Einerhaus ist leer. Eine Null hält den Platz frei: 230.",
+    tr: "Bak! 2 yüzlük plaka, 3 onluk çubuk ve birler evi boş. Bir sıfır yeri tutuyor: 230.",
   }, // NEW
   again: {
-    de: "Nochmal mal 10! Zieh jede Platte zu den Tausendern, dort wird sie ein Block. Und zieh jede Stange zu den Hundertern, dort wird sie eine Platte.",
-    tr: "Bir daha 10 kere! Her plakayı Binler evine taşı, orada blok olur. Her çubuğu da Yüzler evine taşı, orada plaka olur.",
+    de: "Nochmal mal 10! Zieh jede Hunderterplatte ins Tausenderhaus, dort wird sie ein Tausenderblock. Und zieh jeden Zehnerstab ins Hunderterhaus, dort wird er eine Hunderterplatte.",
+    tr: "Bir daha 10 kere! Her yüzlük plakayı binler evine taşı, orada binlik blok olur. Her onluk çubuğu da yüzler evine taşı, orada yüzlük plaka olur.",
   }, // NEW
   moved2: {
     de: "2300! Jetzt halten zwei Nullen die Plätze frei. Die 2 und die 3 sind einfach weitergezogen.",
@@ -98,20 +106,20 @@ export const T = {
     tr: "Ben de bir şey hesapladım! Babaanne bana her hafta 5 frank veriyor. Yani 10 haftada 500 frankım olur!",
   }, // NEW (reworded: she mixes up times 10 and times 100)
   question: {
-    de: "Stimmt das? Was meinst du? Drück auf «Stimmt» oder auf «Stimmt nicht».",
-    tr: "Doğru mu? Sen ne dersin? «Doğru» ya da «Doğru değil» düğmesine bas.",
+    de: "Stimmt das? Was meinst du? Drück auf «Stimmt» oder auf «Stimmt nicht».", // neg-ok: quotes the answer button to her claim
+    tr: "Doğru mu? Sen ne dersin? «Doğru» ya da «Doğru değil» düğmesine bas.", // neg-ok: quotes the answer button to her claim
   }, // NEW
-  hintDecide: { de: "Drück auf «Stimmt» oder auf «Stimmt nicht».", tr: "«Doğru» ya da «Doğru değil» düğmesine bas." }, // NEW
+  hintDecide: { de: "Drück auf «Stimmt» oder auf «Stimmt nicht».", tr: "«Doğru» ya da «Doğru değil» düğmesine bas." }, // NEW neg-ok: quotes the answer button
   helpDecide: {
-    de: "Ich sage: 10 Wochen lang 5 Franken gibt 500 Franken. Glaubst du mir? Drück auf «Stimmt» oder auf «Stimmt nicht». Du entscheidest.",
-    tr: "Ben diyorum ki: 10 hafta boyunca 5 frank, 500 frank eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.",
+    de: "Ich sage: 10 Wochen lang 5 Franken gibt 500 Franken. Glaubst du mir? Drück auf «Stimmt» oder auf «Stimmt nicht». Du entscheidest.", // neg-ok: quotes the answer button
+    tr: "Ben diyorum ki: 10 hafta boyunca 5 frank, 500 frank eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.", // neg-ok: quotes the answer button
   }, // NEW
   helpWhy: {
     de: "Unten liegen drei Karten mit Gründen. Hör sie dir an und drück auf den Grund, der für dich stimmt. Du suchst aus.",
     tr: "Aşağıda sebepleri yazan üç kart var. Onları dinle ve sana doğru gelen sebebe bas. Sen seç.",
   }, // NEW
   agree: { de: "Stimmt", tr: "Doğru" }, // NEW
-  disagree: { de: "Stimmt nicht", tr: "Doğru değil" }, // NEW
+  disagree: { de: "Stimmt nicht", tr: "Doğru değil" }, // NEW neg-ok: her answer to KI-tty's claim
   claimMath: { de: "10 × 5 Franken = 500 Franken ?", tr: "10 × 5 frank = 500 frank ?" }, // NEW
   weekly: { de: "jede Woche", tr: "her hafta" }, // NEW
   coin: { de: "5 Franken", tr: "5 frank" }, // NEW
@@ -171,14 +179,14 @@ export const T = {
   divBtn: { de: "durch 10", tr: "10'a böl" }, // NEW
   timesBtn: { de: "mal 10", tr: "10 kere" }, // NEW
   divided: {
-    de: "Durch 10 zieht jede Ziffer ein Haus nach rechts. Die Null bei den Einern geht weg: 230.",
+    de: "Durch 10 zieht jede Ziffer ein Haus nach rechts. Die Null im Einerhaus geht weg: 230.",
     tr: "10'a bölmek her rakamı bir ev sağa taşır. Birler evindeki sıfır gider: 230.",
   }, // NEW
   divLine: { de: "Durch 10: ein Haus nach rechts.", tr: "10'a böl: bir ev sağa." }, // NEW
   timesLine: { de: "Mal 10: ein Haus nach links.", tr: "10 kere: bir ev sola." }, // NEW
   idea: {
-    de: "Mal 10 ist ein Umzug: Jede Ziffer zieht ein Haus nach links, und eine Null hält den Platz bei den Einern frei.",
-    tr: "10 kere bir taşınmadır: Her rakam bir ev sola taşınır ve bir sıfır Birler evinin yerini tutar.",
+    de: "Mal 10 ist ein Umzug: Jede Ziffer zieht ein Haus nach links, und eine Null hält den Platz im Einerhaus frei.",
+    tr: "10 ile çarpmak bir taşınmadır: Her rakam bir ev sola taşınır ve bir sıfır birler evinin yerini tutar.",
   }, // NEW
   useful: {
     de: "Das brauchst du jeden Tag: Kostet ein Heft 3 Franken, kosten 10 Hefte 30 Franken. Und ein Meter hat 100 Zentimeter, so rechnest du Meter im Kopf in Zentimeter um.",
@@ -193,8 +201,8 @@ export const T = {
   // Moving digits by hand (examples and practice)
   before: { de: "Vorher", tr: "Önce" }, // NEW
   after: { de: "Nachher", tr: "Sonra" }, // NEW
-  digitIn: (d: number, h: number): Bi => ({ de: `Ziffer ${d} im Haus der ${name(h).de}`, tr: `${name(h).tr} evindeki ${d} rakamı` }), // NEW
-  newHouse: (h: number): Bi => ({ de: `Neues Haus der ${name(h).de}`, tr: `Yeni ${name(h).tr} evi` }), // NEW
+  digitIn: (d: number, h: number): Bi => ({ de: `Ziffer ${d} im ${houseName(h).de}`, tr: `${houseName(h).tr}ndeki ${d} rakamı` }), // NEW
+  newHouse: (h: number): Bi => ({ de: `Neues ${houseName(h).de}`, tr: `Yeni ${houseName(h).tr}` }), // NEW
   zeroLabel: { de: "Eine Null, sie hält einen Platz frei", tr: "Bir sıfır, bir yeri tutar" }, // NEW
   shiftLeft: (n: number): Bi => ({ de: `Jede Ziffer ${houses(n).de} nach links`, tr: `Her rakam ${houses(n).tr} sola` }), // NEW
   shiftRight: { de: "Jede Ziffer ein Haus nach rechts", tr: "Her rakam bir ev sağa" }, // NEW
@@ -202,7 +210,7 @@ export const T = {
   dsHint1: { de: "Zieh jede Ziffer nach unten, ein Haus nach links.", tr: "Her rakamı aşağıya, bir ev sola sürükle." }, // NEW
   dsHint2: { de: "Zieh jede Ziffer nach unten, zwei Häuser nach links.", tr: "Her rakamı aşağıya, iki ev sola sürükle." }, // NEW
   dsHintR: {
-    de: "Zieh die Ziffern nach unten, ein Haus nach rechts. Die Null bei den Einern bleibt oben.",
+    de: "Zieh die Ziffern nach unten, ein Haus nach rechts. Die Null im Einerhaus bleibt oben.",
     tr: "Rakamları aşağıya, bir ev sağa sürükle. Birler evindeki sıfır yukarıda kalır.",
   }, // NEW
   dsHelp1: {
@@ -214,11 +222,11 @@ export const T = {
     tr: "Yukarıdaki «Önce» sırasında rakamlar duruyor. Birini al ve aşağıdaki «Sonra» sırasına, iki ev daha sola sürükle. İstersen önce rakama, sonra eve de tıklayabilirsin.",
   }, // NEW
   dsHelpR: {
-    de: "Oben in der Reihe «Vorher» stehen die Ziffern. Nimm eine und zieh sie nach unten in die Reihe «Nachher», ein Haus weiter rechts. Die Null bei den Einern musst du nicht ziehen.",
-    tr: "Yukarıdaki «Önce» sırasında rakamlar duruyor. Birini al ve aşağıdaki «Sonra» sırasına, bir ev daha sağa sürükle. Birler evindeki sıfırı taşıman gerekmiyor.",
+    de: "Oben in der Reihe «Vorher» stehen die Ziffern. Nimm eine und zieh sie nach unten in die Reihe «Nachher», ein Haus weiter rechts. Die Null im Einerhaus bleibt oben.",
+    tr: "Yukarıdaki «Önce» sırasında rakamlar duruyor. Birini al ve aşağıdaki «Sonra» sırasına, bir ev daha sağa sürükle. Birler evindeki sıfır yukarıda kalır.",
   }, // NEW
-  zeroHint1: { de: "Zieh die Null nach unten zu den Einern.", tr: "Sıfırı aşağıya, Birler evine sürükle." }, // NEW
-  zeroHint2: { de: "Zieh die Nullen nach unten zu den Zehnern und Einern.", tr: "Sıfırları aşağıya, Onlar ve Birler evine sürükle." }, // NEW
+  zeroHint1: { de: "Zieh die Null nach unten ins Einerhaus.", tr: "Sıfırı aşağıya, birler evine sürükle." }, // NEW
+  zeroHint2: { de: "Zieh die Nullen nach unten ins Zehnerhaus und ins Einerhaus.", tr: "Sıfırları aşağıya, onlar evine ve birler evine sürükle." }, // NEW
   zeroHelp: {
     de: "Alle Ziffern sind umgezogen. Unten ganz rechts ist noch etwas leer. Zieh die Null von rechts in das leere Haus. Sie hält den Platz frei.",
     tr: "Bütün rakamlar taşındı. Aşağıda en sağda boş yer kaldı. Sağdaki sıfırı boş eve sürükle. O yeri tutar.",
@@ -235,12 +243,12 @@ export const T = {
   taken: { de: "Da wohnt schon eine Ziffer. Nimm ein freies Haus.", tr: "Orada zaten bir rakam oturuyor. Boş bir ev seç." }, // NEW
   zeroNow: (n: number): Bi =>
     n === 1
-      ? { de: "Alle Ziffern sind umgezogen. Unten bei den Einern ist ein Haus leer. Zieh die Null von rechts dorthin, sie hält den Platz frei.", tr: "Bütün rakamlar taşındı. Aşağıda Birler evi boş. Sağdaki sıfırı oraya sürükle, yeri tutsun." }
-      : { de: "Alle Ziffern sind umgezogen. Unten bei den Zehnern und Einern sind zwei Häuser leer. Zieh die Nullen von rechts dorthin, sie halten die Plätze frei.", tr: "Bütün rakamlar taşındı. Aşağıda Onlar ve Birler evi boş. Sağdaki sıfırları oraya sürükle, yerleri tutsunlar." }, // NEW
+      ? { de: "Alle Ziffern sind umgezogen. Unten ist das Einerhaus leer. Zieh die Null von rechts dorthin, sie hält den Platz frei.", tr: "Bütün rakamlar taşındı. Aşağıda birler evi boş. Sağdaki sıfırı oraya sürükle, yeri tutsun." }
+      : { de: "Alle Ziffern sind umgezogen. Unten sind das Zehnerhaus und das Einerhaus leer. Zieh die Nullen von rechts dorthin, sie halten die Plätze frei.", tr: "Bütün rakamlar taşındı. Aşağıda onlar evi ve birler evi boş. Sağdaki sıfırları oraya sürükle, yerleri tutsunlar." }, // NEW
   zeroWhere: { de: "Hmm, die Null kommt unten in ein leeres Haus ganz rechts.", tr: "Hmm, sıfır aşağıda en sağdaki boş eve gelir." }, // NEW
   zeroGone: {
-    de: "Die Null bei den Einern hat keinen Platz mehr. Sie geht weg.",
-    tr: "Birler evindeki sıfıra yer kalmadı. O gidiyor.",
+    de: "Die Null im Einerhaus zieht nach rechts aus der Strasse hinaus. Sie geht weg.",
+    tr: "Birler evindeki sıfır sağa, sokağın dışına çıkıyor. O gidiyor.",
   }, // NEW
 
   // Two more worked examples
@@ -251,20 +259,20 @@ export const T = {
         tr: "Dede her birinde 12 yumurta olan 10 kutu alıyor. Kaç yumurta eder? 12 kere 10 hesaplıyoruz. «Bana göster» düğmesine bas, ilk rakamı ben taşıyayım.",
       }, // NEW
       demo1: {
-        de: "Schau zu, ich zeige es dir. Ich nehme oben die 1 bei den Zehnern und ziehe sie nach unten, ein Haus nach links, zu den Hundertern.",
-        tr: "İzle, sana göstereyim. Yukarıdan Onlar evindeki 1'i alıyorum ve aşağıya, bir ev sola, Yüzler evine taşıyorum.",
+        de: "Schau zu, ich zeige es dir. Ich nehme oben die 1 im Zehnerhaus und ziehe sie nach unten, ein Haus nach links, ins Hunderterhaus.",
+        tr: "İzle, sana göstereyim. Yukarıdan onlar evindeki 1'i alıyorum ve aşağıya, bir ev sola, yüzler evine taşıyorum.",
       }, // NEW
       demo2: {
-        de: "Jetzt du! Zieh die 2 nach unten, ein Haus nach links, zu den Zehnern.",
-        tr: "Şimdi sen! 2'yi aşağıya, bir ev sola, Onlar evine sürükle.",
+        de: "Jetzt du! Zieh die 2 nach unten, ein Haus nach links, ins Zehnerhaus.",
+        tr: "Şimdi sen! 2'yi aşağıya, bir ev sola, onlar evine sürükle.",
       }, // NEW
-      done: { de: "120 Eier! Und kein einziges Ei musste ich zählen.", tr: "120 yumurta! Hem de tek bir yumurta saymadan." }, // NEW
+      done: { de: "120 Eier! Und das ganz ohne Zählen.", tr: "120 yumurta! Hem de saymadan." }, // NEW
       pic: { de: "10 Schachteln mit je 12 Eiern", tr: "Her birinde 12 yumurta olan 10 kutu" }, // NEW
     },
     robot: {
       intro: {
-        de: "Mein Spielzeugroboter macht 100 Schritte. Jeder Schritt ist 7 Zentimeter lang. Mal 100 heisst: zwei Häuser nach links! Zieh die 7 nach unten zu den Hundertern.",
-        tr: "Oyuncak robotum 100 adım atıyor. Her adım 7 santimetre. 100 kere demek: iki ev sola! 7'yi aşağıya, Yüzler evine sürükle.",
+        de: "Mein Spielzeugroboter macht 100 Schritte. Jeder Schritt ist 7 Zentimeter lang. Mal 100 heisst: zwei Häuser nach links! Zieh die 7 nach unten ins Hunderterhaus.",
+        tr: "Oyuncak robotum 100 adım atıyor. Her adım 7 santimetre. 100 kere demek: iki ev sola! 7'yi aşağıya, yüzler evine sürükle.",
       }, // NEW
       done: {
         de: "700 Zentimeter, das sind 7 Meter. Mal 100 ist einfach zweimal mal 10.",
@@ -295,7 +303,7 @@ export const T = {
     tr: `${n} kere 20. Bu önce 2 kere, sonra 10 kere demek. Önce: ${n} kere 2 kaç eder? Doğru sayıya bas.`,
   }), // NEW
   s30: (a: number, b: number): Bi => ({
-    de: `${a} mal ${b}0. ${b}0 sind ${b} Zehner. Zuerst: Was gibt ${a} mal ${b}? Drück auf die richtige Zahl.`,
+    de: `${a} mal ${b}0. ${b}0 sind ${b} Zehner. Zuerst: Was gibt ${a} mal ${b}? Drück auf die richtige Zahl.`, // num-ok: the subject is b0, 20 to 90
     tr: `${a} kere ${b}0. ${b}0, ${b} onluk demek. Önce: ${a} kere ${b} kaç eder? Doğru sayıya bas.`,
   }), // NEW
   sFirst: (x: number): Bi => ({

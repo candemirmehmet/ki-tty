@@ -33,5 +33,5 @@ export const KIT = {
   calmLocked: { de: "Dein Gerät ist auf wenig Bewegung eingestellt. Darum bleibt alles ruhig.", tr: "Cihazında az hareket ayarı açık. Bu yüzden her şey sakin kalıyor." }, // NEW
   settings: { de: "Einstellungen", tr: "Ayarlar" }, // NEW
   whichCat: { de: "Welche KI-tty?", tr: "Hangi KI-tty?" }, // NEW
-  voiceMissing: { de: "Auf diesem Gerät fehlt die deutsche Stimme.", tr: "Bu cihazda Türkçe ses yok." }, // NEW
+  voiceMissing: { de: "Auf diesem Gerät fehlt die deutsche Stimme.", tr: "Bu cihazda Türkçe ses eksik." }, // NEW
 } as const satisfies Record<string, Bi>;

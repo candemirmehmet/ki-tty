@@ -264,7 +264,7 @@ export function ApplesAwayStory() {
   };
   const toPractice = (
     <BigButton onClick={() => s.go("practice")}>
-      <Txt line={T.toPractice} /> ▶
+      <Txt line={KIT.practise} /> ▶
     </BigButton>
   );
 

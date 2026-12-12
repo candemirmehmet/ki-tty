@@ -195,7 +195,7 @@ export function NeighboursStory() {
           {backBtn}
           <span className="nb-tap" data-guide={finished ? "tap" : undefined}>
             <BigButton tone="go" onClick={last ? () => s.go("practice") : () => openExtra(extra + 1)}>
-              <Txt line={last ? T.toPractice : T.nextExample} /> ▶
+              <Txt line={last ? KIT.practise : T.nextExample} /> ▶
             </BigButton>
           </span>
         </Worker>
@@ -355,7 +355,7 @@ export function NeighboursStory() {
         {s.step === "idea" && next(s.next)}
         {s.step === "extras" && (
           <BigButton tone="go" onClick={() => s.go("practice")}>
-            <Txt line={T.toPractice} /> ▶
+            <Txt line={KIT.practise} /> ▶
           </BigButton>
         )}
         {s.step === "practice" && (

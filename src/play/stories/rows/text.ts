@@ -1,6 +1,7 @@
 // Story 3, 3 x 2 and 2 x 3: rows of chairs turned a quarter turn. Every line here is NEW: a draft
 // without a native-speaker review (ADR-0015). KIT lines (start, same, different) come from the kit.
 import type { Bi } from "../../kit/index.ts";
+import { trToo } from "../../kit/numbers.ts";
 
 export const T = {
   title: { de: "3 mal 2 oder 2 mal 3?", tr: "3 kere 2 mi, 2 kere 3 mü?" }, // NEW
@@ -84,8 +85,8 @@ export const T = {
     tr: "Haklısın, yanılmışım! Sandalyeler aynı sayıda.",
   }, // NEW
   whyA: {
-    de: "Ich habe nur gedreht. Kein Stuhl kam dazu, keiner ging weg.",
-    tr: "Sadece çevirdim. Hiçbir sandalye eklenmedi, hiçbiri eksilmedi.",
+    de: "Ich habe nur gedreht. Alle Stühle sind noch da, genau dieselben.",
+    tr: "Sadece çevirdim. Bütün sandalyeler hâlâ burada, hepsi aynı.",
   }, // NEW
   whyB: {
     de: "3 plus 2 ist 5, und 2 plus 3 ist auch 5.",
@@ -96,16 +97,16 @@ export const T = {
     tr: "Bu bir tesadüf. 3 ve 2'de denk geldi sadece.",
   }, // NEW
   gentleB: {
-    de: "Hmm, 3 plus 2 gibt 5. Aber zähl die Stühle: Es sind 6. Es bleiben gleich viele Stühle, weil keiner dazukommt und keiner weggeht.",
-    tr: "Hmm, 3 artı 2, 5 eder. Ama sandalyeleri say: 6 tane. Sandalye sayısı aynı kalıyor, çünkü hiçbiri eklenmiyor, hiçbiri eksilmiyor.",
+    de: "Hmm, 3 plus 2 gibt 5. Aber zähl die Stühle: Es sind 6. Es bleiben gleich viele Stühle, weil wir nur drehen.",
+    tr: "Hmm, 3 artı 2, 5 eder. Ama sandalyeleri say: 6 tane. Sandalye sayısı aynı kalıyor, çünkü sadece çeviriyoruz.",
   }, // NEW
   gentleC: {
     de: "Hmm, schau Reihe für Reihe. Vorher 2, 4, 6. Gedreht 3, 6. Beim Drehen wird jede Reihe zu einer Spalte. Das geht mit allen Zahlen.",
     tr: "Hmm, sıra sıra bak. Önceki resimde 2, 4, 6. Çevrilmiş resimde 3, 6. Çevirince her sıra bir sütun olur. Bu bütün sayılarla işe yarar.",
   }, // NEW
   right: {
-    de: "Schnurr! Genau! 3 mal 2 gibt 6. 2 mal 3 gibt auch 6. Nichts kam dazu, nichts ging weg. Nur gedreht.",
-    tr: "Mır mır! Bildin! 3 kere 2, 6 eder. 2 kere 3 de 6 eder. Hiçbir şey eklenmedi, hiçbir şey eksilmedi. Sadece çevrildi.",
+    de: "Schnurr! Genau! 3 mal 2 gibt 6. 2 mal 3 gibt auch 6. Alle Stühle sind noch da. Nur gedreht.",
+    tr: "Mır mır! Bildin! 3 kere 2, 6 eder. 2 kere 3 de 6 eder. Bütün sandalyeler hâlâ burada. Sadece çevrildi.",
   }, // NEW
   egg: {
     de: "Das kennst du aus der Küche: Omas Eierschachtel. Von vorne siehst du 2 Reihen mit je 3 Eiern. Dreh sie! Klick auf «Schachtel drehen».",
@@ -157,7 +158,7 @@ export const T = {
     tr: `${r} sıra, her sırada ${c} sandalye`,
   }), // NEW
   pScene: (r: number, c: number): Bi => ({
-    de: `Neue Stühle! Hier stehen ${r} Reihen mit je ${c} Stühlen. Was passiert, wenn du das Bild drehst?`,
+    de: `Neue Stühle! Hier stehen ${r} Reihen mit je ${c} Stühlen. Was passiert, wenn du das Bild drehst?`, // num-ok: r and c are at least 2
     tr: `Yeni sandalyeler! Burada ${r} sıra var, her sırada ${c} sandalye. Resmi çevirirsen ne olur?`,
   }), // NEW
   pAsk: { de: "Was glaubst du? Nach dem Drehen sind es ...", tr: "Ne dersin? Çevirince ..." }, // NEW
@@ -190,11 +191,11 @@ export const T = {
   }), // NEW
   pRight: (r: number, c: number): Bi => ({
     de: `Genau! ${r} mal ${c} gibt ${r * c}. ${c} mal ${r} gibt auch ${r * c}.`,
-    tr: `Bildin! ${r} kere ${c}, ${r * c} eder. ${c} kere ${r} de ${r * c} eder.`,
+    tr: `Bildin! ${r} kere ${c}, ${r * c} eder. ${c} kere ${r} ${trToo(r)} ${r * c} eder.`,
   }), // NEW
   pMore: {
-    de: "Willst du nochmal mit neuen Zahlen? Dann klick auf den grünen Knopf. Oder klick auf «Steiler».",
-    tr: "Yeni sayılarla bir daha ister misin? O zaman yeşil düğmeye tıkla. Ya da «Daha zor» düğmesine tıkla.",
+    de: "Noch eine Runde? Dann klick auf «Nochmal». Oder klick auf «Steiler».",
+    tr: "Bir tur daha mı? O zaman «Bir daha» düğmesine tıkla. Ya da «Daha zor» düğmesine tıkla.",
   }, // NEW
   pGentle: {
     de: "Hmm, zählen wir Reihe für Reihe. Schau, wo wir ankommen.",

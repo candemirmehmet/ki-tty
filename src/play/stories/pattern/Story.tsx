@@ -327,7 +327,7 @@ export function PatternStory() {
           </BigButton>
         )}
         <BigButton tone="go" onClick={toPractice}>
-          <Txt line={T.toPractice} /> ▶
+          <Txt line={KIT.practise} /> ▶
         </BigButton>
       </>
     );
@@ -470,7 +470,7 @@ export function PatternStory() {
               <ExampleIcon id="stairs" /> <Txt line={T.toExamplesFirst} />
             </BigButton>
             <BigButton tone="go" onClick={toPractice}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </div>
         )}

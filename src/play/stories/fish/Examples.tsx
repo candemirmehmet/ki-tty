@@ -161,7 +161,7 @@ export function Example({
               <Txt line={T.more} />
             </BigButton>
             <BigButton quiet onClick={onPractice}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </>
         )}

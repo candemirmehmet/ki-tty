@@ -1,6 +1,7 @@
 // Story "fractions": one whole, cut fairly. Every line here is NEW: a draft without a native-speaker
 // review (ADR-0015). KIT lines (start, back, again, steeper) come from the kit.
 import type { Bi } from "../../kit/index.ts";
+import { one } from "../../kit/numbers.ts";
 
 const DE_NUM = ["null", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"]; // NEW
 const DE_DEN: Readonly<Record<number, string>> = { 3: "Drittel", 4: "Viertel", 6: "Sechstel", 8: "Achtel", 12: "Zwölftel" }; // NEW
@@ -74,8 +75,8 @@ export const T = {
     tr: "Yarımın üstünde zaten bir çeyrek var. Sağdan bir çeyrek daha yarımın üstüne sürükle. Sonra bak, yarım tamamen örtüldü mü?",
   }, // NEW
   helpNext: {
-    de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. «Nochmal mit neuen Zahlen» ist eine Übung.",
-    tr: "Seçim senin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Yeni sayılarla bir daha» bir alıştırmadır.",
+    de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. Mit «Nochmal» übst du selber.",
+    tr: "Seçim senin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Bir daha» ile kendin denersin.",
   }, // NEW
   doCut: {
     de: "Zieh das Messer auf eine gestrichelte Linie. Oder klick zuerst auf das Messer, dann auf die Linie.",
@@ -138,16 +139,16 @@ export const T = {
   whyB: { de: "Weil 2 kleiner ist als 4. Die kleinere Zahl gewinnt immer.", tr: "Çünkü 2, 4'ten küçük. Küçük sayı hep kazanır." }, // NEW
   whyC: { de: "Weil das Viertel spitz ist und die Hälfte rund.", tr: "Çünkü çeyrek sivri, yarım ise yuvarlak." }, // NEW
   gentleB: {
-    de: "Hmm, bei 2 Äpfeln und 4 Äpfeln gewinnt die kleinere Zahl nicht. Hier sagt die Zahl unten, in wie viele Teile die Pizza geschnitten ist. Zählen wir: zuerst die Hälften, dann die Viertel.",
-    tr: "Hmm, 2 elma ile 4 elmada küçük sayı kazanmaz. Burada alttaki sayı, pizzanın kaç parçaya kesildiğini söyler. Sayalım: önce yarımları, sonra çeyrekleri.",
+    de: "Hmm, bei 2 Äpfeln und 4 Äpfeln sind 4 Äpfel mehr. Hier sagt die Zahl unten, in wie viele Teile die Pizza geschnitten ist. Zählen wir: zuerst die Hälften, dann die Viertel.",
+    tr: "Hmm, 2 elma ile 4 elmada 4 elma daha çok. Burada alttaki sayı, pizzanın kaç parçaya kesildiğini söyler. Sayalım: önce yarımları, sonra çeyrekleri.",
   }, // NEW
   gentleBEnd: {
     de: "2 Teile oder 4 Teile aus einer gleich grossen Pizza. Mehr Teile heisst kleinere Teile.",
     tr: "Aynı büyüklükte pizzadan 2 parça ya da 4 parça. Parça çoğaldıkça parçalar küçülür.",
   }, // NEW
   gentleC: {
-    de: "Hmm, die Form entscheidet nicht. Schau: Ich lege noch ein Viertel dazu. Erst zwei Viertel füllen die Hälfte.",
-    tr: "Hmm, şekil karar vermez. Bak: Bir çeyrek daha koyuyorum. Yarımı ancak iki çeyrek dolduruyor.",
+    de: "Hmm, hier zählt, wie gross ein Stück ist. Schau: Ich lege noch ein Viertel dazu. Erst zwei Viertel füllen die Hälfte.",
+    tr: "Hmm, burada önemli olan parçanın büyüklüğü. Bak: Bir çeyrek daha koyuyorum. Yarımı ancak iki çeyrek dolduruyor.",
   }, // NEW
   gentleCEnd: {
     de: "Also ist ein Viertel nur ein Teil der Hälfte. Ich nehme es wieder weg.",
@@ -185,11 +186,11 @@ export const T = {
   pizzaCut: (n: number): Bi => (n === 1 ? { de: "Eine ganze Pizza", tr: "Bütün bir pizza" } : { de: `Pizza in ${n} gleichen Stücken`, tr: `${n} eşit parçaya kesilmiş pizza` }), // NEW
   firstPizza: { de: "Die erste Pizza, in Hälften", tr: "Yarımlara kesilmiş ilk pizza" }, // NEW
   halfSpot: { de: "Eine Hälfte der ersten Pizza", tr: "İlk pizzanın bir yarısı" }, // NEW
-  halfWith: (n: number): Bi => ({ de: `Eine Hälfte, darauf liegen ${n} Viertel`, tr: `Bir yarım, üstünde ${n} çeyrek var` }), // NEW
+  halfWith: (n: number): Bi => ({ de: `Eine Hälfte, darauf ${one(n, "liegt", "liegen")} ${n} Viertel`, tr: `Bir yarım, üstünde ${n} çeyrek var` }), // NEW
   quarterPiece: { de: "Ein Viertel der zweiten Pizza", tr: "İkinci pizzanın bir çeyreği" }, // NEW
   half: { de: "Hälfte", tr: "Yarım" }, // NEW
   quarter: { de: "Viertel", tr: "Çeyrek" }, // NEW
-  taken: { de: "Hmm, das passt jetzt nicht hierhin. Hör mir kurz zu.", tr: "Hmm, şimdi buraya olmaz. Beni bir dinle." }, // NEW
+  taken: { de: "Hmm, warte kurz. Hör mir zuerst zu.", tr: "Hmm, bir dakika. Önce beni dinle." }, // NEW
   waiting: { de: "Papa und du", tr: "Baba ve sen" }, // NEW
   four: { de: "Papa, Mama, Oma und du", tr: "Baba, anne, babaanne ve sen" }, // NEW
   segment: (i: number, d: number): Bi => ({ de: `Teil ${i} von ${d}`, tr: `${d} parçadan ${i}. parça` }), // NEW
@@ -251,7 +252,7 @@ export const T = {
         de: "Jedes Glas füllt den Krug bis zum nächsten Strich. Das ist ein Viertel. Zieh die Gläser auf den Krug, eins nach dem anderen. Wenn es drei Viertel sind, klick auf «Genug».",
         tr: "Her bardak sürahiyi bir sonraki çizgiye kadar doldurur. Bu, dörtte bir. Bardakları teker teker sürahiye sürükle. Dörtte üç olunca «Yeter» düğmesine tıkla.",
       }, // NEW
-      jug: (n: number): Bi => ({ de: `Krug mit 4 Strichen, ${n} Teile voll`, tr: `4 çizgili sürahi, ${n} parçası dolu` }), // NEW
+      jug: (n: number): Bi => ({ de: `Krug mit 4 Strichen, ${n} ${one(n, "Teil", "Teile")} voll`, tr: `4 çizgili sürahi, ${n} parçası dolu` }), // NEW
     },
   },
 
@@ -273,14 +274,14 @@ export const T = {
     tr: "Hmm, rengin nerede bittiğine bak. Bir çizgi çiziyorum. İki şerit de aynı uzunlukta.",
   }, // NEW
   pEqual: (fa: Bi, d: number): Bi => ({
-    de: `Oben sind ${fa.de}. Der untere Streifen ist in ${d} Teile geschnitten. Färbe unten gleich viel wie oben. Klick dafür unten auf die Teile.`,
+    de: `Oben siehst du ${fa.de}. Der untere Streifen ist in ${d} Teile geschnitten. Färbe unten gleich viel wie oben. Klick dafür unten auf die Teile.`,
     tr: `Üstte ${fa.tr} var. Alttaki şerit ${d} parçaya kesilmiş. Altta da üstteki kadar boya. Bunun için alttaki parçalara tıkla.`,
   }), // NEW
   pDoTop: { de: "Klick oben auf die Teile. Färbe so viele, wie die obere Zahl im Bruch sagt.", tr: "Üstteki şeritte parçalara tıkla. Kesrin üstündeki sayı kadar parça boya." }, // NEW
   pDoBottom: { de: "Jetzt klick unten auf die Teile. Färbe so viele, wie die obere Zahl im Bruch sagt.", tr: "Şimdi alttaki şeritte parçalara tıkla. Kesrin üstündeki sayı kadar parça boya." }, // NEW
   pDoDecide: { de: "Wähle: oben mehr, unten mehr oder gleich viel.", tr: "Seç: üstte daha çok, altta daha çok, ya da ikisi aynı." }, // NEW
   pDoEqual: { de: "Klick unten auf die Teile, bis die Farbe bei der Linie aufhört.", tr: "Renk çizgide bitene kadar alttaki parçalara tıkla." }, // NEW
-  pNowBottom: { de: "Oben stimmt! Jetzt klick unten auf die Teile.", tr: "Üstteki tamam! Şimdi alttaki parçalara tıkla." }, // NEW
+  pNowBottom: { de: "Oben stimmt! Jetzt klick unten auf die Teile.", tr: "Üstteki doğru! Şimdi alttaki parçalara tıkla." }, // NEW
   pTooMany: {
     de: "Hmm, das sind zu viele Teile. Klick auf das Teil, wo die Farbe aufhören soll. Dann wird der Rest wieder hell.",
     tr: "Hmm, bu kadar parça fazla. Rengin bitmesi gereken parçaya tıkla. O zaman gerisi yine açık renk olur.",
@@ -310,7 +311,7 @@ export const T = {
     tr: `Tam aynı! ${cap(fc.tr)}, ${fa.tr} ile aynı miktar. Farklı kesimler, aynı miktarda kek.`,
   }), // NEW
   pEqualHint: { de: "Die Linie zeigt, wo oben die Farbe aufhört.", tr: "Çizgi, üstte rengin nerede bittiğini gösteriyor." }, // NEW
-  pMore: { de: "Willst du nochmal mit neuen Zahlen? Oder steiler?", tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?" }, // NEW
+  pMore: { de: "Noch eine Runde? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.", tr: "Bir tur daha ister misin? «Bir daha» düğmesine tıkla. Ya da «Daha zor» düğmesine tıkla, o zaman zorlaşır." }, // NEW
   top: { de: "Oben", tr: "Üstte" }, // NEW
   bottom: { de: "Unten", tr: "Altta" }, // NEW
 };

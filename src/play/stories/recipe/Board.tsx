@@ -342,7 +342,7 @@ export function RecipeBar({ practice }: { practice: Practice<"r"> }) {
           practice.next();
         }}
       >
-        <Txt line={T.again} />
+        <Txt line={KIT.again} />
       </BigButton>
       <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => {
           k.cut();

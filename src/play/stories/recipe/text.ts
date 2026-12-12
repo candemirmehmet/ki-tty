@@ -41,8 +41,8 @@ export const T = {
     tr: "Kartlar yukarıda. Aşağıda yerlerin olduğu sıra var. Sırada ne var? O kartı ilk boş yere sürükle. Ya da önce karta, sonra yere tıkla.",
   }, // NEW
   helpBuildExtra: {
-    de: "Oben liegen die Karten. Eine davon gehört nicht dazu: Lass sie oben liegen. Zieh die anderen der Reihe nach auf die Plätze unten.",
-    tr: "Kartlar yukarıda. Biri bu işe uymuyor: Onu yukarıda bırak. Diğerlerini sırayla aşağıdaki yerlere sürükle.",
+    de: "Oben liegen die Karten. Eine davon gehört zu einer anderen Aufgabe: Lass sie oben liegen. Zieh die anderen der Reihe nach auf die Plätze unten.",
+    tr: "Kartlar yukarıda. Biri başka bir işe ait: Onu yukarıda bırak. Diğerlerini sırayla aşağıdaki yerlere sürükle.",
   }, // NEW
   helpBuildRepeat: {
     de: "Oben liegen die Karten. Die Karte «3 mal» macht den Schritt davor noch 2 mal. Leg sie direkt hinter den Schritt, der 3 mal passieren soll.",
@@ -54,8 +54,8 @@ export const T = {
   }, // NEW
   hFix: { de: "Klick eine Karte in der Reihe an. Dann geht sie zurück.", tr: "Sıradaki bir karta tıkla. O zaman geri gider." }, // NEW
   helpFix: {
-    de: "Eine Karte liegt noch nicht am richtigen Platz. Klick sie in der Reihe an, dann geht sie nach oben zurück. Leg sie neu hin und drück «Los».",
-    tr: "Bir kart henüz doğru yerde değil. Sıradaki o karta tıkla, yukarı geri gider. Onu yeniden koy ve «Başla» düğmesine bas.",
+    de: "Eine Karte gehört an einen anderen Platz. Klick sie in der Reihe an, dann geht sie nach oben zurück. Leg sie neu hin und drück «Los».",
+    tr: "Bir kartın yeri başka. Sıradaki o karta tıkla, yukarı geri gider. Onu yeniden koy ve «Başla» düğmesine bas.",
   }, // NEW
   hStart: { de: "Drück «Los geht's!».", tr: "«Hadi başlayalım!» düğmesine bas." }, // NEW
   helpStart: {
@@ -63,12 +63,12 @@ export const T = {
     tr: "Aşağıdaki yeşil «Hadi başlayalım!» düğmesine bas. Sonra başlıyoruz.",
   }, // NEW
   hChoose: {
-    de: "Du entscheidest: «Ja, stimmt» oder «Nein, stimmt nicht».",
-    tr: "Sen karar ver: «Evet, haklısın» ya da «Hayır, haklı değilsin».",
+    de: "Du entscheidest: «Ja, stimmt» oder «Nein, stimmt nicht».", // neg-ok: quotes the answer button to her claim
+    tr: "Sen karar ver: «Evet, haklısın» ya da «Hayır, haklı değilsin».", // neg-ok: quotes the answer button to her claim
   }, // NEW
   helpClaim: {
-    de: "Ich sage: Die Reihenfolge ist nie wichtig. Stimmt das? Wenn du mir glaubst, drück «Ja, stimmt». Wenn nicht, drück «Nein, stimmt nicht».",
-    tr: "Diyorum ki: Sıra hiç önemli değil. Bu doğru mu? Bana inanıyorsan «Evet, haklısın» düğmesine bas. İnanmıyorsan «Hayır, haklı değilsin» düğmesine bas.",
+    de: "Ich sage: Die Reihenfolge ist nie wichtig. Stimmt das? Wenn du mir glaubst, drück «Ja, stimmt». Wenn nicht, drück «Nein, stimmt nicht».", // neg-ok: her claim to judge
+    tr: "Diyorum ki: Sıra hiç önemli değil. Bu doğru mu? Bana inanıyorsan «Evet, haklısın» düğmesine bas. İnanmıyorsan «Hayır, haklı değilsin» düğmesine bas.", // neg-ok: her claim to judge
   }, // NEW
   hWhy: { de: "Klick den Grund, der für dich passt.", tr: "Sana uygun gelen sebebe tıkla." }, // NEW
   helpWhy: {
@@ -92,21 +92,21 @@ export const T = {
   }, // NEW
   hNext: {
     de: "Du wählst: «Noch ein Beispiel» oder «Jetzt üben».",
-    tr: "Sen seç: «Bir örnek daha» ya da «Şimdi alıştırma».",
+    tr: "Sen seç: «Bir örnek daha» ya da «Şimdi dene».",
   }, // NEW
   helpNext: {
     de: "Willst du noch ein Beispiel sehen? Dann drück «Noch ein Beispiel». Willst du selbst Aufgaben lösen? Dann drück «Jetzt üben».",
-    tr: "Bir örnek daha görmek ister misin? O zaman «Bir örnek daha» düğmesine bas. Kendin görev çözmek ister misin? O zaman «Şimdi alıştırma» düğmesine bas.",
+    tr: "Bir örnek daha görmek ister misin? O zaman «Bir örnek daha» düğmesine bas. Kendin görev çözmek ister misin? O zaman «Şimdi dene» düğmesine bas.",
   }, // NEW
   hExDone: { de: "Geschafft! Wähle unten, wie es weitergeht.", tr: "Başardın! Nasıl devam edeceğini aşağıdan seç." }, // NEW
   helpExDone: {
     de: "Das hat geklappt. Unten sind die Knöpfe. Drück «Jetzt üben», dann bekommst du eigene Aufgaben.",
-    tr: "Oldu. Aşağıda düğmeler var. «Şimdi alıştırma» düğmesine bas, sana kendi görevlerin gelir.",
+    tr: "Oldu. Aşağıda düğmeler var. «Şimdi dene» düğmesine bas, sana kendi görevlerin gelir.",
   }, // NEW
-  hPDone: { de: "Geschafft! Drück «Nochmal mit einer neuen Aufgabe».", tr: "Başardın! «Yeni bir görevle tekrar» düğmesine bas." }, // NEW
+  hPDone: { de: "Geschafft! Drück «Nochmal».", tr: "Başardın! «Bir daha» düğmesine bas." }, // NEW
   helpPDone: {
-    de: "Das hat geklappt. Drück «Nochmal mit einer neuen Aufgabe». Oder drück «Steiler», dann wird es ein bisschen schwieriger.",
-    tr: "Oldu. «Yeni bir görevle tekrar» düğmesine bas. Ya da «Daha zor» düğmesine bas, o zaman görevler biraz zorlaşır.",
+    de: "Das hat geklappt. Drück «Nochmal», dann kommt eine neue Aufgabe. Oder drück «Steiler», dann wird es ein bisschen schwieriger.",
+    tr: "Oldu. «Bir daha» düğmesine bas, yeni bir görev gelir. Ya da «Daha zor» düğmesine bas, o zaman görevler biraz zorlaşır.",
   }, // NEW
   pDo: { de: "Zieh die Karten auf die Plätze. Dann drück «Los».", tr: "Kartları yerlere sürükle. Sonra «Başla» düğmesine bas." }, // NEW
   pRepeatPlace: {
@@ -120,10 +120,10 @@ export const T = {
     de: `Platz ${n}: ${card.de}. Klick, dann geht die Karte zurück.`,
     tr: `${n}. yer: ${card.tr}. Tıklarsan kart geri gider.`,
   }), // NEW
-  tray: { de: "Karten, die noch keinen Platz haben", tr: "Henüz yeri olmayan kartlar" }, // NEW
+  tray: { de: "Karten, die auf einen Platz warten", tr: "Yer bekleyen kartlar" }, // NEW
   sandwichOops: {
-    de: "So ist es passiert. Das ist noch kein Sandwich für Oma. Ändere die Reihenfolge und drück nochmal «Los».",
-    tr: "İşte böyle oldu. Bu henüz babaanne için bir sandviç değil. Sırayı değiştir ve tekrar «Başla» düğmesine bas.",
+    de: "So ist es passiert. Oma wartet noch auf ihr Sandwich. Ändere die Reihenfolge und drück nochmal «Los».",
+    tr: "İşte böyle oldu. Babaanne hâlâ sandviçini bekliyor. Sırayı değiştir ve tekrar «Başla» düğmesine bas.",
   }, // NEW
   sandwichDone: {
     de: "Oma sagt: Mmh, ein feines Sandwich! Danke, kleiner Roboter.",
@@ -132,19 +132,19 @@ export const T = {
 
   // KI-tty wrong on purpose
   claim: {
-    de: "Weisst du was? Ich glaube, die Reihenfolge ist nie wichtig. Wie bei 2 + 3 und 3 + 2. Das gibt beides 5.",
-    tr: "Biliyor musun? Bence sıra hiç önemli değil. Tıpkı 2 + 3 ve 3 + 2 gibi. İkisi de 5 eder.",
+    de: "Weisst du was? Ich glaube, die Reihenfolge ist nie wichtig. Wie bei 2 + 3 und 3 + 2. Das gibt beides 5.", // neg-ok: KI-tty's mistake to judge
+    tr: "Biliyor musun? Bence sıra hiç önemli değil. Tıpkı 2 + 3 ve 3 + 2 gibi. İkisi de 5 eder.", // neg-ok: KI-tty's mistake to judge
   }, // NEW
   question: {
-    de: "Hab ich recht? Du entscheidest: Drück «Ja, stimmt» oder «Nein, stimmt nicht».",
-    tr: "Haklı mıyım? Sen karar ver: «Evet, haklısın» ya da «Hayır, haklı değilsin» düğmesine bas.",
+    de: "Hab ich recht? Du entscheidest: Drück «Ja, stimmt» oder «Nein, stimmt nicht».", // neg-ok: quotes the answer button
+    tr: "Haklı mıyım? Sen karar ver: «Evet, haklısın» ya da «Hayır, haklı değilsin» düğmesine bas.", // neg-ok: quotes the answer button
   }, // NEW
   yes: { de: "Ja, stimmt", tr: "Evet, haklısın" }, // NEW
-  no: { de: "Nein, stimmt nicht", tr: "Hayır, haklı değilsin" }, // NEW
+  no: { de: "Nein, stimmt nicht", tr: "Hayır, haklı değilsin" }, // NEW neg-ok: her answer to the claim
   letsTry: { de: "Probieren wir es aus! Ich drehe die Reihe ganz um.", tr: "Hadi deneyelim! Sırayı tamamen ters çeviriyorum." }, // NEW
   whatNow: {
-    de: "Hmm. Ist das ein Sandwich für Oma? Ist die Reihenfolge wirklich nie wichtig?",
-    tr: "Hmm. Bu babaanne için bir sandviç mi? Sıra gerçekten hiç önemli değil mi?",
+    de: "Hmm. Ist das ein Sandwich für Oma? Ist die Reihenfolge wirklich nie wichtig?", // neg-ok: asks her to judge the claim
+    tr: "Hmm. Bu babaanne için bir sandviç mi? Sıra gerçekten hiç önemli değil mi?", // neg-ok: asks her to judge the claim
   }, // NEW
   fixedMe: {
     de: "Du hast recht, ich habe mich vertan! Die Reihenfolge ist manchmal wichtig.",
@@ -162,7 +162,7 @@ export const T = {
   }, // NEW
   gentleBEnd: {
     de: "Langsam oder schnell: Die Butter landet daneben. Es liegt an der Reihenfolge.",
-    tr: "Yavaş ya da hızlı fark etmez: Tereyağı yine kenara düşüyor. Mesele sırada.",
+    tr: "Yavaş ya da hızlı, hep aynı: Tereyağı yine kenara düşüyor. Mesele sırada.",
   }, // NEW
   gentleC: {
     de: "Hmm, schau, nur zwei Schritte. Zuerst das Brot, dann der Teller.",
@@ -173,8 +173,8 @@ export const T = {
     tr: "Tabak ekmeğin üstünde duruyor! İki adımda bile sıra önemli.",
   }, // NEW
   whyRight: {
-    de: "Schnurr! Genau! Manche Schritte brauchen einen Schritt davor. Bei 2 + 3 darfst du tauschen, beim Sandwich nicht immer.",
-    tr: "Mır mır! Bildin! Bazı adımlar için önce başka bir adım gerekir. 2 + 3'te yer değiştirebilirsin, sandviçte her zaman değil.",
+    de: "Schnurr! Genau! Manche Schritte brauchen einen Schritt davor. Bei 2 + 3 darfst du tauschen, beim Sandwich nur manchmal.",
+    tr: "Mır mır! Bildin! Bazı adımlar için önce başka bir adım gerekir. 2 + 3'te yer değiştirebilirsin, sandviçte sadece bazen.",
   }, // NEW
 
   // The other side: steps that may be swapped
@@ -192,30 +192,30 @@ export const T = {
     tr: "Hmm, dikkatlice bak. İkisinde de ekmek, tereyağı, peynir ve domates var. Hepsi aynı yerde.",
   }, // NEW
   compareRight: {
-    de: "Genau! Käse und Tomate brauchen nur die Butter. Was davon zuerst kommt, ist egal.",
-    tr: "Bildin! Peynir ve domates için sadece tereyağı gerekir. Hangisinin önce geldiği fark etmez.",
+    de: "Genau! Käse und Tomate brauchen nur die Butter. Was davon zuerst kommt, darfst du frei wählen.",
+    tr: "Bildin! Peynir ve domates için sadece tereyağı gerekir. Hangisinin önce geleceğini sen seçebilirsin.",
   }, // NEW
 
   // The idea and what it is good for
   idea: {
-    de: "Eine Liste von Schritten in einer Reihenfolge heisst Algorithmus. Bei manchen Schritten ist die Reihenfolge wichtig, bei anderen nicht.",
-    tr: "Sırayla dizilmiş adımların listesine algoritma denir. Bazı adımlarda sıra önemlidir, bazılarında değildir.",
+    de: "Eine Liste von Schritten in einer Reihenfolge heisst Algorithmus. Manche Schritte brauchen eine feste Reihenfolge, andere darfst du tauschen.",
+    tr: "Sırayla dizilmiş adımların listesine algoritma denir. Bazı adımların sırası sabittir, bazılarının yerini değiştirebilirsin.",
   }, // NEW
   ideaShort: { de: "Algorithmus: Schritte in einer Reihenfolge", tr: "Algoritma: sırayla dizilmiş adımlar" }, // NEW
   useful: {
-    de: "Das brauchst du jeden Tag: beim Anziehen, beim Zähneputzen, beim schriftlichen Rechnen. Und ein Computer macht nichts anderes: Er folgt Schritt für Schritt einem Algorithmus.",
-    tr: "Bunu her gün kullanırsın: giyinirken, diş fırçalarken, alt alta işlem yaparken. Bilgisayar da başka bir şey yapmaz: Bir algoritmayı adım adım izler.",
+    de: "Das brauchst du jeden Tag: beim Anziehen, beim Zähneputzen, beim schriftlichen Rechnen. Und ein Computer macht genau das: Er folgt Schritt für Schritt einem Algorithmus.",
+    tr: "Bunu her gün kullanırsın: giyinirken, diş fırçalarken, alt alta işlem yaparken. Bilgisayar da tam bunu yapar: Bir algoritmayı adım adım izler.",
   }, // NEW
 
   // Running the cards: lines for any routine
   notBelong: (card: Bi): Bi => ({
-    de: `«${card.de}»? Das gehört nicht hierher! Diese Karte lasse ich aus.`,
-    tr: `«${card.tr}»? Bu buraya uymuyor! Bu kartı atlıyorum.`,
+    de: `«${card.de}»? Diese Karte gehört zu einer anderen Aufgabe! Ich lasse sie aus.`,
+    tr: `«${card.tr}»? Bu kart başka bir işe ait! Onu atlıyorum.`,
   }), // NEW
   repeatLabel: { de: "3 mal: der Schritt davor", tr: "Önceki adım: 3 kez" }, // NEW
   repeatNothing: {
-    de: "3 mal? Aber davor ist nichts, was ich wiederholen kann.",
-    tr: "3 kez mi? Ama önünde tekrarlayacağım bir adım yok.",
+    de: "3 mal? Davor muss ein Schritt liegen, den ich wiederholen kann.",
+    tr: "3 kez mi? Önünde tekrarlayacağım bir adım olmalı.",
   }, // NEW
   repeatOk: (card: Bi): Bi => ({
     de: `«${card.de}» noch 2 mal. Jetzt sind es 3 mal!`,
@@ -230,22 +230,21 @@ export const T = {
     tr: `Hmm, «${card.tr}» 3 kez olmalıydı. «3 kez» kartı nereye gitmeli?`,
   }), // NEW
   extraEnd: {
-    de: "Eine Karte gehört nicht dazu. Nimm sie aus der Reihe und leg die richtige hin.",
-    tr: "Bir kart bu işe uymuyor. Onu sıradan çıkar ve doğru kartı koy.",
+    de: "Eine Karte ist zu viel. Nimm sie aus der Reihe und leg die richtige hin.",
+    tr: "Bir kart fazla. Onu sıradan çıkar ve doğru kartı koy.",
   }, // NEW
   pOops: {
     de: "So ist es passiert. Ändere die Reihenfolge und drück nochmal «Los».",
     tr: "İşte böyle oldu. Sırayı değiştir ve tekrar «Başla» düğmesine bas.",
   }, // NEW
   pExtraIntro: {
-    de: "Achtung: Eine Karte ist zu viel. Sie gehört nicht dazu. Lass sie oben liegen.",
-    tr: "Dikkat: Bir kart fazla. Bu işe uymuyor. Onu yukarıda bırak.",
+    de: "Achtung: Eine Karte gehört zu einer anderen Aufgabe. Lass sie oben liegen.",
+    tr: "Dikkat: Bir kart başka bir işe ait. Onu yukarıda bırak.",
   }, // NEW
   pRepeatIntro: {
     de: "Neu ist die Karte «3 mal». Sie macht den Schritt davor noch 2 mal, also 3 mal.",
     tr: "Yeni kart: «3 kez». Önündeki adımı 2 kez daha yapar, yani toplam 3 kez.",
   }, // NEW
-  again: { de: "Nochmal mit einer neuen Aufgabe", tr: "Yeni bir görevle tekrar" }, // NEW
 
   // The sandwich
   sandwich: {
@@ -263,7 +262,7 @@ export const T = {
       needs: {
         plate: {
           de: "Ich lege das Brot hin. Oh, direkt auf den Tisch! Der Teller fehlt noch.",
-          tr: "Ekmeği koyuyorum. Aa, doğrudan masaya! Tabak daha yok.",
+          tr: "Ekmeği koyuyorum. Aa, doğrudan masaya! Tabak eksik.",
         }, // NEW
       },
     },
@@ -272,8 +271,8 @@ export const T = {
       say: { de: "Ich streiche Butter auf das Brot.", tr: "Ekmeğe tereyağı sürüyorum." }, // NEW
       needs: {
         bread: {
-          de: "Ich streiche die Butter. Aber wohin? Das Brot ist noch gar nicht da!",
-          tr: "Tereyağını sürüyorum. Ama nereye? Ekmek daha gelmedi ki!",
+          de: "Ich streiche die Butter. Aber wohin? Zuerst braucht es das Brot!",
+          tr: "Tereyağını sürüyorum. Ama nereye? Önce ekmek lazım!",
         }, // NEW
       },
       late: {
@@ -287,7 +286,7 @@ export const T = {
       needs: {
         butter: {
           de: "Ich lege den Käse hin. Hoppla, er rutscht weg! Die Butter fehlt noch darunter.",
-          tr: "Peyniri koyuyorum. Hoppala, kayıp gidiyor! Altında daha tereyağı yok.",
+          tr: "Peyniri koyuyorum. Hoppala, kayıp gidiyor! Altında tereyağı eksik.",
         }, // NEW
       },
     },
@@ -297,7 +296,7 @@ export const T = {
       needs: {
         butter: {
           de: "Ich lege die Tomate hin. Die Scheiben rollen davon! Die Butter fehlt noch.",
-          tr: "Domatesi koyuyorum. Dilimler yuvarlanıp gidiyor! Daha tereyağı yok.",
+          tr: "Domatesi koyuyorum. Dilimler yuvarlanıp gidiyor! Tereyağı eksik.",
         }, // NEW
       },
     },
@@ -335,7 +334,7 @@ export const T = {
         socks: { de: "Ich ziehe die Schuhe an. Aber ohne Socken! Das drückt.", tr: "Ayakkabıları giydiriyorum. Ama çorapsız! Ayağını sıkıyor." }, // NEW
         pants: {
           de: "Ich ziehe die Schuhe an. Aber die Hose fehlt noch. Wie soll sie jetzt über die Schuhe?",
-          tr: "Ayakkabıları giydiriyorum. Ama pantolon daha yok. Şimdi ayakkabıların üstünden nasıl geçecek?",
+          tr: "Ayakkabıları giydiriyorum. Ama pantolon eksik. Şimdi ayakkabıların üstünden nasıl geçecek?",
         }, // NEW
       },
     },
@@ -372,7 +371,7 @@ export const T = {
       label: { de: "Zähne putzen", tr: "Dişleri fırçala" }, // NEW
       say: { de: "Ich putze die Zähne. Schrubb, schrubb!", tr: "Dişleri fırçalıyorum. Fırt fırt!" }, // NEW
       needs: {
-        paste: { de: "Ich putze. Aber ohne Zahnpasta! Da schäumt gar nichts.", tr: "Fırçalıyorum. Ama macunsuz! Hiç köpük yok." }, // NEW
+        paste: { de: "Ich putze. Aber ohne Zahnpasta! Die Bürste ist ganz trocken.", tr: "Fırçalıyorum. Ama macunsuz! Fırça kupkuru." }, // NEW
       },
     },
     rinse: {
@@ -380,7 +379,7 @@ export const T = {
       say: { de: "Ich spüle den Mund aus.", tr: "Ağzımı çalkalıyorum." }, // NEW
       needs: {
         cup: { de: "Ich will spülen. Aber der Becher ist ja leer!", tr: "Çalkalamak istiyorum. Ama bardak boş!" }, // NEW
-        scrub: { de: "Ich spüle den Mund. Aber geputzt habe ich noch gar nicht.", tr: "Ağzımı çalkalıyorum. Ama daha hiç fırçalamadım ki." }, // NEW
+        scrub: { de: "Ich spüle den Mund. Aber zuerst kommt das Putzen!", tr: "Ağzımı çalkalıyorum. Ama önce fırçalamak gelir!" }, // NEW
       },
     },
   },
@@ -394,8 +393,8 @@ export const T = {
     }, // NEW
     goal: { de: "Der Samen braucht 3 mal Wasser, dann wächst er.", tr: "Tohumun büyümesi için 3 kez su lazım." }, // NEW
     done: {
-      de: "Gepflanzt! Wann der Topf an die Sonne kommt, ist egal. Aber Erde, Samen, Wasser: Da ist die Reihenfolge wichtig.",
-      tr: "Ektik! Saksının ne zaman güneşe çıktığı fark etmez. Ama toprak, tohum, su: Bunlarda sıra önemli.",
+      de: "Gepflanzt! Den Topf darfst du jederzeit an die Sonne stellen. Aber Erde, Samen, Wasser: Da ist die Reihenfolge wichtig.",
+      tr: "Ektik! Saksıyı istediğin zaman güneşe koyabilirsin. Ama toprak, tohum, su: Bunlarda sıra önemli.",
     }, // NEW
     earth: {
       label: { de: "Erde einfüllen", tr: "Toprak doldur" }, // NEW
@@ -403,9 +402,9 @@ export const T = {
     },
     seed: {
       label: { de: "Samen hineinlegen", tr: "Tohumu göm" }, // NEW
-      say: { de: "Ich lege den Samen in die Erde.", tr: "Tohumu toprağa gömüyorum." }, // NEW
+      say: { de: "Ich lege den Samen in die Erde.", tr: "Tohumu toprağa ekiyorum." }, // NEW
       needs: {
-        earth: { de: "Der Samen fällt in den leeren Topf. Da ist ja noch keine Erde!", tr: "Tohum boş saksıya düşüyor. Daha toprak yok ki!" }, // NEW
+        earth: { de: "Der Samen fällt in den leeren Topf. Zuerst braucht es Erde!", tr: "Tohum boş saksıya düşüyor. Önce toprak lazım!" }, // NEW
       },
     },
     water: {
@@ -413,7 +412,7 @@ export const T = {
       say: { de: "Ich giesse die Erde.", tr: "Toprağı suluyorum." }, // NEW
       needs: {
         earth: { de: "Ich giesse den leeren Topf. Jetzt ist es ein kleiner Teich!", tr: "Boş saksıyı suluyorum. Şimdi küçük bir gölet oldu!" }, // NEW
-        seed: { de: "Ich giesse. Aber der Samen ist noch gar nicht drin.", tr: "Suluyorum. Ama tohum daha içinde değil ki." }, // NEW
+        seed: { de: "Ich giesse. Aber der Samen fehlt noch.", tr: "Suluyorum. Ama tohum eksik." }, // NEW
       },
     },
     sun: {
@@ -448,7 +447,7 @@ export const T = {
       label: { de: "Teebeutel hinein", tr: "Poşet çayı koy" }, // NEW
       say: { de: "Ich hänge den Teebeutel in die Tasse.", tr: "Poşet çayı fincana koyuyorum." }, // NEW
       needs: {
-        cup: { de: "Ich lege den Teebeutel hin. Oh, auf den Tisch! Die Tasse fehlt noch.", tr: "Poşet çayı koyuyorum. Aa, masaya! Fincan daha yok." }, // NEW
+        cup: { de: "Ich lege den Teebeutel hin. Oh, auf den Tisch! Die Tasse fehlt noch.", tr: "Poşet çayı koyuyorum. Aa, masaya! Fincan eksik." }, // NEW
       },
     },
     pour: {
@@ -457,9 +456,9 @@ export const T = {
       needs: {
         cup: {
           de: "Ich giesse ein. Oh nein, alles läuft über den Tisch! Die Tasse fehlt noch.",
-          tr: "Suyu döküyorum. Eyvah, hepsi masaya akıyor! Fincan daha yok.",
+          tr: "Suyu döküyorum. Eyvah, hepsi masaya akıyor! Fincan eksik.",
         }, // NEW
-        boil: { de: "Ich giesse ein. Brrr, das Wasser ist ja kalt! Es hat noch nicht gekocht.", tr: "Suyu döküyorum. Brrr, su soğuk! Daha kaynamadı." }, // NEW
+        boil: { de: "Ich giesse ein. Brrr, das Wasser ist ja kalt! Es muss zuerst kochen.", tr: "Suyu döküyorum. Brrr, su soğuk! Önce kaynaması lazım." }, // NEW
       },
     },
   },
@@ -491,7 +490,7 @@ export const T = {
       label: { de: "Futter löffeln", tr: "Mamayı kaşıkla" }, // NEW
       say: { de: "Ich löffle Futter in den Napf.", tr: "Kaba bir kaşık mama koyuyorum." }, // NEW
       needs: {
-        bowl: { de: "Ich löffle Futter. Platsch, auf den Boden! Der Napf fehlt noch.", tr: "Mamayı kaşıklıyorum. Şap, yere! Kap daha yok." }, // NEW
+        bowl: { de: "Ich löffle Futter. Platsch, auf den Boden! Der Napf fehlt noch.", tr: "Mamayı kaşıklıyorum. Şap, yere! Kap eksik." }, // NEW
         can: { de: "Ich will Futter löffeln. Aber die Dose ist ja noch zu!", tr: "Mama koymak istiyorum. Ama kutu daha kapalı!" }, // NEW
       },
     },
@@ -507,14 +506,13 @@ export const T = {
   // Finding the way: extra examples and practice
   slotTaken: { de: "Da liegt schon eine Karte. Such einen freien Platz.", tr: "Orada zaten bir kart var. Boş bir yer bul." }, // NEW
   more: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
-  toPractice: { de: "Jetzt üben", tr: "Şimdi alıştırma" }, // NEW
   exTry: {
     de: "Ich habe die Karten schon hingelegt. Drück «Los» und schau, ob es klappt.",
     tr: "Kartları ben dizdim bile. «Başla» düğmesine bas ve bak, oluyor mu.",
   }, // NEW
   exFix: {
-    de: "Hmm, das hat nicht geklappt. Kannst du meine Reihe reparieren? Klick eine Karte in der Reihe an, dann geht sie zurück. Leg sie neu hin und drück «Los».",
-    tr: "Hmm, olmadı. Sıramı düzeltebilir misin? Sıradaki bir karta tıklarsan geri gider. Onu yeniden yerleştir ve «Başla» düğmesine bas.",
+    de: "Hmm, da ist etwas schiefgegangen. Kannst du meine Reihe reparieren? Klick eine Karte in der Reihe an, dann geht sie zurück. Leg sie neu hin und drück «Los».",
+    tr: "Hmm, bir şeyler ters gitti. Sıramı düzeltebilir misin? Sıradaki bir karta tıklarsan geri gider. Onu yeniden yerleştir ve «Başla» düğmesine bas.",
   }, // NEW
 
   // Extra example: Oma's tea
@@ -536,7 +534,7 @@ export const T = {
       label: { de: "Teebeutel hinein", tr: "Poşet çayı koy" }, // NEW
       say: { de: "Ich hänge den Teebeutel in die Tasse.", tr: "Poşet çayı fincana koyuyorum." }, // NEW
       needs: {
-        cup: { de: "Ich lege den Teebeutel hin. Oh, auf den Tisch! Die Tasse fehlt noch.", tr: "Poşet çayı koyuyorum. Aa, masaya! Fincan daha yok." }, // NEW
+        cup: { de: "Ich lege den Teebeutel hin. Oh, auf den Tisch! Die Tasse fehlt noch.", tr: "Poşet çayı koyuyorum. Aa, masaya! Fincan eksik." }, // NEW
       },
     },
     pour: {
@@ -545,7 +543,7 @@ export const T = {
       needs: {
         cup: {
           de: "Ich giesse ein. Oh nein, alles läuft über den Tisch! Die Tasse fehlt noch.",
-          tr: "Suyu döküyorum. Eyvah, hepsi masaya akıyor! Fincan daha yok.",
+          tr: "Suyu döküyorum. Eyvah, hepsi masaya akıyor! Fincan eksik.",
         }, // NEW
       },
     },

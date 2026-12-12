@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && node tools/content/build.ts",
+    "build": "npm run typecheck && npm run text:check && node tools/content/build.ts",
     "build:release": "npm run typecheck && node tools/content/build.ts --release",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p tsconfig.component.json",

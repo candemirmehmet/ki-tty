@@ -1,6 +1,12 @@
 // Story "halves": divide and conquer with garden sheds, a thick book and a number guess. Every line here
 // is NEW: a draft without a native-speaker review (ADR-0015). KIT lines (start, next, papa) come from the kit.
 import type { Bi } from "../../kit/index.ts";
+import { one } from "../../kit/numbers.ts";
+
+/** "8 Hütten bleiben übrig", "1 Hütte bleibt übrig". */
+const left = (k: number, noun: readonly [string, string]): string => `${k} ${one(k, noun[0], noun[1])} ${one(k, "bleibt", "bleiben")} übrig`;
+const HUT = ["Hütte", "Hütten"] as const;
+const NUM = ["Zahl", "Zahlen"] as const;
 
 export const T = {
   title: {
@@ -18,8 +24,8 @@ export const T = {
     tr: "Kulübeleri tek tek aç. Soldan başla. Sarı çerçeveli kulübeye tıkla.",
   }, // NEW
   strayShed: {
-    de: "Diese Hütte noch nicht. Klick auf die Hütte mit dem gelben Rand.",
-    tr: "Henüz bu kulübe değil. Sarı çerçeveli kulübeye tıkla.",
+    de: "Hmm, wir gehen der Reihe nach. Klick auf die Hütte mit dem gelben Rand.",
+    tr: "Hmm, sırayla gidiyoruz. Sarı çerçeveli kulübeye tıkla.",
   }, // NEW
   slowHint: {
     de: "Klick auf die Hütte mit dem gelben Rand.",
@@ -27,10 +33,10 @@ export const T = {
   }, // NEW
   empty1: { de: "Leer!", tr: "Boş!" }, // NEW
   empty2: { de: "Auch leer.", tr: "Bu da boş." }, // NEW
-  giggle: { de: "Hihi! Hier bin ich nicht.", tr: "Hihi! Burada değilim." }, // NEW
+  giggle: { de: "Hihi! Ich bin woanders.", tr: "Hihi! Ben başka yerdeyim." }, // NEW
   slowLong: {
-    de: "Hihi, ich bin ganz woanders! So kann das 16 Versuche dauern. Geht das nicht schlauer?",
-    tr: "Hihi, ben bambaşka bir yerdeyim! Böyle giderse 16 deneme sürebilir. Daha akıllıca bir yolu yok mu?",
+    de: "Hihi, ich bin ganz woanders! So kann das 16 Versuche dauern. Gibt es einen schlaueren Weg?",
+    tr: "Hihi, ben bambaşka bir yerdeyim! Böyle giderse 16 deneme sürebilir. Daha akıllıca bir yol var mı?",
   }, // NEW
   cleverBtn: { de: "Der schlaue Weg", tr: "Akıllı yol" }, // NEW
 
@@ -65,19 +71,19 @@ export const T = {
   left: { de: "Links!", tr: "Solunda!" }, // NEW
   right: { de: "Rechts!", tr: "Sağında!" }, // NEW
   half: (k: number): Bi => ({
-    de: `Genau die Hälfte! Noch ${k} Hütten.`,
+    de: `Genau die Hälfte! ${left(k, HUT)}.`,
     tr: `Tam yarısı! Kalan kulübe: ${k}.`,
   }), // NEW
   nearHalf: (k: number): Bi => ({
-    de: `Fast genau die Hälfte. Noch ${k} Hütten.`,
+    de: `Fast genau die Hälfte. ${left(k, HUT)}.`,
     tr: `Neredeyse tam yarısı. Kalan kulübe: ${k}.`,
   }), // NEW
   more: (k: number): Bi => ({
-    de: `Noch ${k} Hütten. Das ist mehr als die Hälfte.`,
+    de: `${left(k, HUT)}. Das ist mehr als die Hälfte.`,
     tr: `Kalan kulübe: ${k}. Bu, yarıdan fazla.`,
   }), // NEW
   lucky: (k: number): Bi => ({
-    de: `Noch ${k} Hütten. Glück gehabt: Ich war auf der kleinen Seite.`,
+    de: `${left(k, HUT)}. Glück gehabt: Ich war auf der kleinen Seite.`,
     tr: `Kalan kulübe: ${k}. Şanslıydın: Ben küçük taraftaydım.`,
   }), // NEW
   oneLeft: {
@@ -120,8 +126,8 @@ export const T = {
     tr: "Haklısın! Bir bakalım.",
   }, // NEW
   replayDone: {
-    de: "Nur 5 Mal, nicht 8! Ich habe mich vertan.",
-    tr: "Sadece 5 kere, 8 değil! Yanılmışım.",
+    de: "Nur 5 Mal, und ich hatte 8 gesagt! Ich habe mich vertan.",
+    tr: "Sadece 5 kere, ben 8 demiştim! Yanılmışım.",
   }, // NEW
   n16: { de: "16 Hütten", tr: "16 kulübe" }, // NEW
   n32: { de: "32 Hütten", tr: "32 kulübe" }, // NEW
@@ -184,8 +190,8 @@ export const T = {
 
   // Worked example: the thick book
   bIntro: {
-    de: "Papa hat ein dickes Buch mit 64 Seiten. Er sucht Seite 37. Blättern wir Seite für Seite? Nein: Wir schlagen in der Mitte auf!",
-    tr: "Babanın 64 sayfalık kalın bir kitabı var. 37. sayfayı arıyor. Sayfa sayfa mı çevirelim? Hayır: Ortadan açalım!",
+    de: "Papa hat ein dickes Buch mit 64 Seiten. Er sucht Seite 37. Blättern wir Seite für Seite? Schneller geht es so: Wir schlagen in der Mitte auf!",
+    tr: "Babanın 64 sayfalık kalın bir kitabı var. 37. sayfayı arıyor. Sayfa sayfa mı çevirelim? Daha hızlısı şu: Ortadan açalım!",
   }, // NEW
   bGoal: { de: "Gesucht: Seite 37", tr: "Aranan: 37. sayfa" }, // NEW
   bOpenBtn: { de: "In der Mitte aufschlagen", tr: "Ortadan aç" }, // NEW
@@ -204,7 +210,7 @@ export const T = {
     tr: `Hmm, 37, ${p} sayısından küçük. Küçük sayfa numaraları daha önde.`,
   }), // NEW
   bKept: (k: number): Bi => ({
-    de: `Gut! Noch ${k} Seiten. Schlag wieder in der Mitte auf.`,
+    de: `Gut! ${left(k, ["Seite", "Seiten"])}. Schlag wieder in der Mitte auf.`,
     tr: `Güzel! Kalan sayfa: ${k}. Yine ortadan aç.`,
   }), // NEW
   bFound: (opens: number): Bi => ({
@@ -231,11 +237,11 @@ export const T = {
   xMinus: { de: "Eins weniger", tr: "Bir eksik" }, // NEW
   xPlus: { de: "Eins mehr", tr: "Bir fazla" }, // NEW
   xBigger: (g: number, k: number): Bi => ({
-    de: `Meine Zahl ist grösser als ${g}. Noch ${k} Zahlen.`,
+    de: `Meine Zahl ist grösser als ${g}. ${left(k, NUM)}.`,
     tr: `Benim sayım ${g} sayısından büyük. Kalan sayı: ${k}.`,
   }), // NEW
   xSmaller: (g: number, k: number): Bi => ({
-    de: `Meine Zahl ist kleiner als ${g}. Noch ${k} Zahlen.`,
+    de: `Meine Zahl ist kleiner als ${g}. ${left(k, NUM)}.`,
     tr: `Benim sayım ${g} sayısından küçük. Kalan sayı: ${k}.`,
   }), // NEW
   xFound: (n: number, tries: number): Bi => ({
@@ -253,8 +259,8 @@ export const T = {
     tr: `Yeni tur! ${n} kulübeden birine saklandım. Beni çitle bul!`,
   }), // NEW
   gThink: (total: number): Bi => ({
-    de: `Jetzt tauschen wir! Denk dir eine Zahl von 1 bis ${total}. Sag sie nicht! Ich rate, und du sagst mir: grösser oder kleiner.`,
-    tr: `Şimdi yer değiştirelim! 1 ile ${total} arasında bir sayı tut. Söyleme! Ben tahmin edeceğim, sen de bana daha büyük mü, daha küçük mü söyle.`,
+    de: `Jetzt tauschen wir! Denk dir eine Zahl von 1 bis ${total}. Behalte sie für dich! Ich rate, und du sagst mir: grösser oder kleiner.`,
+    tr: `Şimdi yer değiştirelim! 1 ile ${total} arasında bir sayı tut. Onu kendine sakla! Ben tahmin edeceğim, sen de bana daha büyük mü, daha küçük mü söyle.`,
   }), // NEW
   gReadyBtn: { de: "Ich habe eine Zahl", tr: "Bir sayı tuttum" }, // NEW
   gFirst: (g: number): Bi => ({
@@ -262,7 +268,7 @@ export const T = {
     tr: `Ortadan tahmin ediyorum. Senin sayın ${g} olabilir mi?`,
   }), // NEW
   gIsIt: (g: number, k: number): Bi => ({
-    de: `Noch ${k} Zahlen. Ich rate wieder in der Mitte: Ist es ${g}?`,
+    de: `${left(k, NUM)}. Ich rate wieder in der Mitte: Ist es ${g}?`,
     tr: `Kalan sayı: ${k}. Yine ortadan tahmin ediyorum: Senin sayın ${g} olabilir mi?`,
   }), // NEW
   gOnly: (g: number): Bi => ({
@@ -278,8 +284,8 @@ export const T = {
     tr: `Yaşasın, ${g}! ${tries} kere tahmin ettim, hep ortadan.`,
   }), // NEW
   gEmpty: {
-    de: "Hmm, jetzt bleibt keine Zahl mehr übrig. Vielleicht hast du dich verklickt. Fangen wir nochmal an?",
-    tr: "Hmm, hiç sayı kalmadı. Belki başka bir düğmeye bastın. Baştan başlayalım mı?",
+    de: "Hmm, jetzt sind alle Zahlen weg. Vielleicht hast du dich verklickt. Fangen wir von vorne an?",
+    tr: "Hmm, bütün sayılar elendi. Belki başka bir düğmeye bastın. Baştan başlayalım mı?",
   }, // NEW
   gRestart: { de: "Nochmal von vorne", tr: "Baştan başla" }, // NEW
 
@@ -289,7 +295,6 @@ export const T = {
   backToIdea: { de: "Zurück zur Idee", tr: "Fikre dön" }, // NEW
   backToPractice: { de: "Zurück zum Üben", tr: "Alıştırmaya dön" }, // NEW
   backToExamples: { de: "Zurück zu den Beispielen", tr: "Örneklere dön" }, // NEW
-  toPractice: { de: "Selber üben", tr: "Kendin dene" }, // NEW
   moreOrNext: {
     de: "Willst du noch ein Beispiel sehen? Oder gehen wir weiter?",
     tr: "Bir örnek daha görmek ister misin? Yoksa devam mı edelim?",
@@ -331,8 +336,8 @@ export const T = {
     tr: "İzle, sana göstereyim. Çiti tam ortaya koyuyorum. Solda 8 kulübe var, sağda 8 kulübe var.",
   }, // NEW
   demo2: {
-    de: "Jetzt fragst du mich: Bist du links oder rechts vom Zaun? Und die Seite ohne mich wird blass.",
-    tr: "Şimdi bana sorarsın: Çitin solunda mısın, sağında mı? Benim olmadığım taraf soluklaşır.",
+    de: "Jetzt fragst du mich: Bist du links oder rechts vom Zaun? Und die leere Seite wird blass.",
+    tr: "Şimdi bana sorarsın: Çitin solunda mısın, sağında mı? Boş taraf soluklaşır.",
   }, // NEW
   nowYou: {
     de: "Jetzt du! Nimm den Zaun oben und zieh ihn in die Mitte der hellen Hütten.",
@@ -364,12 +369,12 @@ export const T = {
     tr: "Sen seç: «Bir örnek daha» ile bir örnek daha görürsün. Yeşil düğmeyle devam edersin.",
   }, // NEW
   practiceDoneHint: {
-    de: "Klick auf «Nochmal mit neuen Zahlen» oder auf «Steiler».",
-    tr: "«Yeni sayılarla bir daha» ya da «Daha zor» düğmesine tıkla.",
+    de: "Klick auf «Nochmal» oder auf «Steiler».",
+    tr: "«Bir daha» ya da «Daha zor» düğmesine tıkla.",
   }, // NEW
   helpPracticeDone: {
-    de: "Gefunden! Willst du nochmal? Klick auf «Nochmal mit neuen Zahlen». Soll es schwerer werden? Klick auf «Steiler».",
-    tr: "Buldun! Bir daha ister misin? «Yeni sayılarla bir daha» düğmesine tıkla. Daha zor mu olsun? «Daha zor» düğmesine tıkla.",
+    de: "Gefunden! Willst du nochmal? Klick auf «Nochmal». Soll es schwerer werden? Klick auf «Steiler».",
+    tr: "Buldun! Bir daha ister misin? «Bir daha» düğmesine tıkla. Daha zor mu olsun? «Daha zor» düğmesine tıkla.",
   }, // NEW
   claimHint: {
     de: "Du wählst: Ja oder Nein.",
@@ -397,8 +402,8 @@ export const T = {
     tr: "Bir örnek daha mı, yoksa kendin mi deneyeceksin? Sen seç.",
   }, // NEW
   helpIdea: {
-    de: "Willst du noch ein Beispiel sehen? Klick auf «Noch ein Beispiel». Willst du selber üben? Klick auf den grünen Knopf «Selber üben».",
-    tr: "Bir örnek daha görmek ister misin? «Bir örnek daha» düğmesine tıkla. Kendin denemek ister misin? Yeşil «Kendin dene» düğmesine tıkla.",
+    de: "Willst du noch ein Beispiel sehen? Klick auf «Noch ein Beispiel». Willst du selber üben? Klick auf den grünen Knopf «Jetzt üben».",
+    tr: "Bir örnek daha görmek ister misin? «Bir örnek daha» düğmesine tıkla. Kendin denemek ister misin? Yeşil «Şimdi dene» düğmesine tıkla.",
   }, // NEW
   bOpenHint: {
     de: "Klick auf «In der Mitte aufschlagen».",
@@ -429,8 +434,8 @@ export const T = {
     tr: "Bir sayı tut. Sonra «Bir sayı tuttum» düğmesine tıkla.",
   }, // NEW
   gHelpReady: {
-    de: "Denk dir eine Zahl, ganz leise im Kopf. Sag sie nicht! Dann klick auf den grünen Knopf «Ich habe eine Zahl».",
-    tr: "Kafanda sessizce bir sayı tut. Söyleme! Sonra yeşil «Bir sayı tuttum» düğmesine tıkla.",
+    de: "Denk dir eine Zahl, ganz leise im Kopf. Behalte sie für dich! Dann klick auf den grünen Knopf «Ich habe eine Zahl».",
+    tr: "Kafanda sessizce bir sayı tut. Onu kendine sakla! Sonra yeşil «Bir sayı tuttum» düğmesine tıkla.",
   }, // NEW
   gAnswerHint: {
     de: "Vergleich mit deiner Zahl. Wähl einen Knopf.",

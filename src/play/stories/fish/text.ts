@@ -1,12 +1,15 @@
 // Story 7, KI-tty is wrong about 7 - 3 and 3 - 7. Lines without a mark come from prototype/src/text.ts
 // (reviewed module text); NEW lines are drafts without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
+import { count, one } from "../../kit/numbers.ts";
+
+const FISH = { de: ["Fisch", "Fische"], tr: "balık" } as const;
 
 export const T = {
   title: { de: "Ist 7 minus 3 das Gleiche wie 3 minus 7?", tr: "7 eksi 3, 3 eksi 7 ile aynı mı?" }, // NEW
   scene: {
-    de: "Miau! Ich habe etwas herausgefunden! Beim Zusammenzählen ist die Reihenfolge egal. Also ist 7 minus 3 das Gleiche wie 3 minus 7. Stimmt doch, oder?",
-    tr: "Miyav! Bir şey keşfettim! Toplarken sıra önemli değil. O zaman 7 eksi 3, 3 eksi 7 ile aynı. Değil mi?",
+    de: "Miau! Ich habe etwas herausgefunden! Beim Zusammenzählen darf ich tauschen: Es kommt gleich viel heraus. Also ist 7 minus 3 das Gleiche wie 3 minus 7. Stimmt doch, oder?",
+    tr: "Miyav! Bir şey keşfettim! Toplarken sayıların yerini değiştirebilirim: Sonuç aynı kalır. O zaman 7 eksi 3, 3 eksi 7 ile aynı. Değil mi?", // neg-ok: tag question on her claim to judge
   },
   scene1: {
     de: "Komm, wir probieren es mit meinen Fischen aus. Ich habe 7 Fische. Ich esse 3.",
@@ -20,12 +23,12 @@ export const T = {
     de: "Hat KI-tty recht? Ist 7 minus 3 gleich wie 3 minus 7? Gleich oder anders?",
     tr: "KI-tty haklı mı? 7 eksi 3, 3 eksi 7 ile aynı mı? Aynı mı, farklı mı?",
   },
-  whyA: { de: "Mit 3 Fischen kann KI-tty keine 7 essen.", tr: "KI-tty 3 balıkla 7 balık yiyemez." },
+  whyA: { de: "Von 3 Fischen kann KI-tty höchstens 3 essen.", tr: "KI-tty 3 balıktan en fazla 3 balık yiyebilir." },
   whyB: { de: "Wegnehmen ist wie Zusammenzählen.", tr: "Çıkarmak da toplamak gibidir." },
   whyC: { de: "Wenn KI-tty schneller isst, geht es.", tr: "KI-tty daha hızlı yerse olur." },
   right: {
-    de: "Oh! Da habe ich mich vertan. Danke, dass du mir hilfst! 7 Fische, 3 gegessen: Es bleiben 4. Aber mit 3 Fischen kann ich keine 7 essen.",
-    tr: "Aa! Yanılmışım. Bana yardım ettiğin için teşekkürler! 7 balıktan üçünü yersem 4 kalır. Ama elimde 3 balık varken 7 balık yiyemem.",
+    de: "Oh! Da habe ich mich vertan. Danke, dass du mir hilfst! 7 Fische, 3 gegessen: Es bleiben 4. Aber von 3 Fischen kann ich höchstens 3 essen.",
+    tr: "Aa! Yanılmışım. Bana yardım ettiğin için teşekkürler! 7 balıktan üçünü yersem 4 kalır. Ama 3 balıktan en fazla 3 balık yiyebilirim.",
   },
   gentleSame: {
     de: "Juhu, du denkst wie ich! Aber warte. Lass uns zählen. Ich habe 3 Fische. Ich esse einen. Noch einen. Noch einen. Oh, mein Teller ist leer! Wo sind die anderen 4?",
@@ -38,8 +41,8 @@ export const T = {
   }, // NEW
   idea: { de: "Beim Wegnehmen spielt die Reihenfolge eine Rolle.", tr: "Çıkarırken sıra önemlidir." }, // NEW
   useful: {
-    de: "Das ist wichtig: Wenn du 3 Murmeln hast, kannst du keine 7 verschenken.",
-    tr: "Bu önemli: 3 bilyen varsa, 7 bilye hediye edemezsin.",
+    de: "Das ist wichtig: Wenn du 3 Murmeln hast, kannst du höchstens 3 verschenken.",
+    tr: "Bu önemli: 3 bilyen varsa, en fazla 3 bilye hediye edebilirsin.",
   }, // NEW
   fish: { de: "Fisch für KI-tty", tr: "KI-tty için balık" }, // NEW
 
@@ -50,7 +53,7 @@ export const T = {
   }), // NEW
   guessLeft: { de: "Es bleiben Fische übrig.", tr: "Balık artar." }, // NEW
   guessExact: { de: "Der Teller wird genau leer.", tr: "Tabak tam boşalır." }, // NEW
-  guessShort: { de: "Die Fische reichen nicht.", tr: "Balıklar yetmez." }, // NEW
+  guessShort: { de: "Es sind zu wenig Fische.", tr: "Balık az gelir." }, // NEW
   pFeed: {
     de: "Jetzt füttere mich, dann sehen wir es. Zieh einen Fisch zu mir, oder klick ihn an.",
     tr: "Şimdi beni besle, görelim. Bir balığı bana sürükle ya da üstüne tıkla.",
@@ -72,13 +75,12 @@ export const T = {
     tr: `Tabak tam boş. ${have} eksi ${have}, 0 eder.`,
   }), // NEW
   pShort: (have: number, want: number): Bi => ({
-    de: `Oh! Mein Teller ist leer. Mit ${have} Fischen kann ich keine ${want} essen.`,
-    tr: `Aa! Tabağım boş. ${have} balıkla ${want} balık yiyemem.`,
+    de: `Oh! Mein Teller ist leer. ${want} Fische sind mehr als ${have}.`,
+    tr: `Aa! Tabağım boş. ${want} balık, ${have} balıktan fazla.`,
   }), // NEW
 
   // Two more worked examples: the same idea with stairs and with pocket money.
   more: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
-  toPractice: { de: "Zum Üben", tr: "Alıştırmaya geç" }, // NEW
   sameIdea: {
     de: "Siehst du? Wie bei den Fischen: Beim Wegnehmen spielt die Reihenfolge eine Rolle.",
     tr: "Gördün mü? Balıklardaki gibi: Çıkarırken sıra önemlidir.",
@@ -94,8 +96,8 @@ export const T = {
     tr: "Şimdi 2. basamaktayım. 5 basamak aşağı inmek istiyorum.",
   }, // NEW
   stairsEnd: {
-    de: "Oh! Ich bin schon ganz unten. Hier gibt es keine Stufe mehr. Von Stufe 2 kann ich nicht 5 Stufen hinunter.",
-    tr: "Aa! Zaten en aşağıdayım. Burada başka basamak yok. 2. basamaktan 5 basamak aşağı inemem.",
+    de: "Oh! Ich bin schon ganz unten, auf dem Boden. Von Stufe 2 komme ich höchstens 2 Stufen hinunter.",
+    tr: "Aa! Zaten en aşağıdayım, zemindeyim. 2. basamaktan en fazla 2 basamak aşağı inebilirim.",
   }, // NEW
   token: { de: "KI-tty auf der Treppe", tr: "Merdivendeki KI-tty" }, // NEW
   step: (n: number): Bi => (n === 0 ? { de: "Boden", tr: "Zemin" } : { de: `Stufe ${n}`, tr: `${n}. basamak` }), // NEW
@@ -107,8 +109,8 @@ export const T = {
   moneyLeft: { de: "Ich habe den Ball! Es bleiben 3 Franken. 8 minus 5 gibt 3.", tr: "Topu aldım! 3 liram kaldı. 8 eksi 5, 3 eder." }, // NEW
   moneyB: { de: "Jetzt habe ich 5 Franken. Der Drachen kostet 8 Franken.", tr: "Şimdi 5 liram var. Uçurtma 8 lira." }, // NEW
   moneyEnd: {
-    de: "Oh! Mein Portemonnaie ist leer. Mit 5 Franken kann ich keinen Drachen für 8 Franken kaufen.",
-    tr: "Aa! Cüzdanım boş. 5 lirayla 8 liralık uçurtma alamam.",
+    de: "Oh! Mein Portemonnaie ist leer. Der Drachen kostet 8 Franken. 5 Franken sind zu wenig.",
+    tr: "Aa! Cüzdanım boş. Uçurtma 8 lira. 5 lira az gelir.",
   }, // NEW
   coin: { de: "Münze, 1 Franken", tr: "Madeni para, 1 lira" }, // NEW
   till: { de: "Kasse", tr: "Kasa" }, // NEW
@@ -122,17 +124,17 @@ export const T = {
   bigDo: { de: "Zieh Fische, Bündel oder Kisten zu KI-tty.", tr: "Balıkları, desteleri ya da kasaları KI-tty'ye sürükle." }, // NEW
   bigNeed: { de: "Ich will noch:", tr: "Daha istediğim:" }, // NEW
   openTen: {
-    de: "Oh, zu wenig einzelne Fische! Mach ein Bündel auf: Drück auf Bündel aufmachen. Aus 1 Bündel werden 10 einzelne Fische.",
-    tr: "Aa, tek balık yetmiyor! Bir desteyi aç: Desteyi aç'a bas. 1 desteden 10 tek balık çıkar.",
+    de: "Oh, ich brauche einzelne Fische! Mach ein Bündel auf: Drück auf Bündel aufmachen. Aus 1 Bündel werden 10 einzelne Fische.",
+    tr: "Aa, tek balık lazım! Bir desteyi aç: Desteyi aç'a bas. 1 desteden 10 tek balık çıkar.",
   }, // NEW
   openHundred: {
-    de: "Oh, zu wenig Bündel! Mach eine Kiste auf: Drück auf Kiste aufmachen. Aus 1 Kiste werden 10 Bündel.",
-    tr: "Aa, deste yetmiyor! Bir kasayı aç: Kasayı aç'a bas. 1 kasadan 10 deste çıkar.",
+    de: "Oh, ich brauche Bündel! Mach eine Kiste auf: Drück auf Kiste aufmachen. Aus 1 Kiste werden 10 Bündel.",
+    tr: "Aa, deste lazım! Bir kasayı aç: Kasayı aç'a bas. 1 kasadan 10 deste çıkar.",
   }, // NEW
   opened10: { de: "Schau: 10 einzelne Fische!", tr: "Bak: 10 tek balık!" }, // NEW
   opened100: { de: "Schau: 10 Bündel mit je 10 Fischen!", tr: "Bak: 10'ar balıklık 10 deste!" }, // NEW
   bigLeft: (have: number, want: number): Bi => ({
-    de: `Mmh, satt! Es bleiben ${have - want} Fische. ${have} minus ${want} gibt ${have - want}.`,
+    de: `Mmh, satt! Es bleiben ${have - want} Fische. ${have} minus ${want} gibt ${have - want}.`, // num-ok: 101-199 minus 11-99 leaves at least 2
     tr: `Mmm, doydum! ${have - want} balık kaldı. ${have} eksi ${want}, ${have - want} eder.`,
   }), // NEW
   bigB: (have: number, want: number): Bi => ({
@@ -140,23 +142,23 @@ export const T = {
     tr: `Şimdi tersi! ${have} balığım var ve ${want} balık yemek istiyorum. Ne olur?`,
   }), // NEW
   bigLook: (have: number, want: number): Bi => ({
-    de: `Hmm, vergleich mal: ${have} sind ${partsDe(have)}. ${want} sind ${partsDe(want)}.`,
+    de: `Hmm, vergleich mal: ${have} sind ${partsDe(have)}. ${want} sind ${partsDe(want)}.`, // num-ok: the subjects are 11 to 199
     tr: `Hmm, karşılaştır: ${have} demek ${partsTr(have)}. ${want} demek ${partsTr(want)}.`,
   }), // NEW
   // `rest`: how many she still wants; `left`: how many are still on the plate (fewer than `rest`).
   bigShort: (have: number, want: number, rest: number, left: number): Bi =>
     left === 0
       ? {
-          de: `Oh! Mein Teller ist leer, und ich will noch ${rest} Fische. ${want} Fische sind mehr als ${have}.`,
+          de: `Oh! Mein Teller ist leer, und ich will ${count(rest, FISH).de} mehr. ${want} Fische sind mehr als ${have}.`,
           tr: `Aa! Tabağım boş, ama daha ${rest} balık istiyorum. ${want} balık, ${have} balıktan fazla.`,
         }
       : {
-          de: `Oh! Ich will noch ${rest} Fische, und auf dem Teller ${left === 1 ? "ist noch 1 Fisch" : `sind noch ${left} Fische`}. ${want} Fische sind mehr als ${have}.`,
+          de: `Oh! Ich will ${count(rest, FISH).de} mehr, und ${count(left, FISH).de} ${one(left, "liegt", "liegen")} noch auf dem Teller. ${want} Fische sind mehr als ${have}.`,
           tr: `Aa! Daha ${rest} balık istiyorum, tabakta ${left} balık kaldı. ${want} balık, ${have} balıktan fazla.`,
         }, // NEW (reworded: says what is really missing)
   bigEnd: (big: number, small: number): Bi => ({
-    de: `${big} minus ${small} geht. ${small} minus ${big} geht nicht. Auch bei grossen Zahlen spielt die Reihenfolge eine Rolle.`,
-    tr: `${big} eksi ${small} olur. ${small} eksi ${big} olmaz. Büyük sayılarda da sıra önemlidir.`,
+    de: `${big} minus ${small} geht. ${small} minus ${big} geht nicht. Auch bei grossen Zahlen spielt die Reihenfolge eine Rolle.`, // neg-ok: the fact taught
+    tr: `${big} eksi ${small} olur. ${small} eksi ${big} olmaz. Büyük sayılarda da sıra önemlidir.`, // neg-ok: the fact taught
   }), // NEW
   crate: { de: "Kiste mit 100 Fischen", tr: "100 balıklık kasa" }, // NEW
   bundle: { de: "Bündel mit 10 Fischen", tr: "10 balıklık deste" }, // NEW
@@ -201,8 +203,8 @@ export const T = {
   }, // NEW
   chooseHint: { de: "Wähl: noch ein Beispiel oder üben.", tr: "Seç: bir örnek daha ya da alıştırma." }, // NEW
   helpChoose: {
-    de: "Du darfst wählen. Drück auf Noch ein Beispiel. Oder drück auf Zum Üben.",
-    tr: "Sen seçebilirsin. Bir örnek daha'ya bas. Ya da Alıştırmaya geç'e bas.",
+    de: "Du darfst wählen. Drück auf Noch ein Beispiel. Oder drück auf Jetzt üben.",
+    tr: "Sen seçebilirsin. Bir örnek daha'ya bas. Ya da Şimdi dene'ye bas.",
   }, // NEW
   helpStairs: {
     de: "Ich stehe auf einer Stufe. Zieh mich auf die Stufe gleich darunter. Oder klick mich an, dann hüpfe ich hinunter.",
@@ -214,30 +216,30 @@ export const T = {
   }, // NEW
   guessHint: { de: "Wähl, was du glaubst.", tr: "Ne düşündüğünü seç." }, // NEW
   helpGuess: {
-    de: "Was glaubst du? Bleiben Fische übrig, wird der Teller genau leer, oder reichen sie nicht? Drück auf eine Karte.",
-    tr: "Ne dersin? Balık artar mı, tabak tam boşalır mı, yoksa balıklar yetmez mi? Bir karta bas.",
+    de: "Was glaubst du? Bleiben Fische übrig, wird der Teller genau leer, oder sind es zu wenig Fische? Drück auf eine Karte.",
+    tr: "Ne dersin? Balık artar mı, tabak tam boşalır mı, yoksa balık az mı gelir? Bir karta bas.",
   }, // NEW
   helpFeed: {
     de: "Gib mir einen Fisch nach dem anderen. Zieh ihn zu mir, oder klick ihn an. Dann siehst du, was passiert.",
     tr: "Bana balıkları tek tek ver. Bana sürükle ya da üstüne tıkla. O zaman ne olduğunu görürsün.",
   }, // NEW
   pNext: {
-    de: "Du wählst: Drück auf Nochmal mit neuen Zahlen. Oder auf Steiler, dann werden die Zahlen gross.",
-    tr: "Sen seç: Yeni sayılarla bir daha'ya bas. Ya da Daha zor'a bas, o zaman sayılar büyür.",
+    de: "Du wählst: Drück auf Nochmal, dann kommen neue Zahlen. Oder auf Steiler, dann werden die Zahlen gross.",
+    tr: "Sen seç: Bir daha'ya bas, yeni sayılar gelir. Ya da Daha zor'a bas, o zaman sayılar büyür.",
   }, // NEW
   pNextBig: {
-    de: "Du wählst: Drück auf Nochmal mit neuen Zahlen, dann kommen neue grosse Zahlen. Oder auf Steiler, dann werden sie wieder klein.",
-    tr: "Sen seç: Yeni sayılarla bir daha'ya bas, yeni büyük sayılar gelir. Ya da Daha zor'a bas, sayılar yine küçülür.",
+    de: "Du wählst: Drück auf Nochmal, dann kommen neue grosse Zahlen. Oder auf Steiler, dann werden sie wieder klein.",
+    tr: "Sen seç: Bir daha'ya bas, yeni büyük sayılar gelir. Ya da Daha zor'a bas, sayılar yine küçülür.",
   }, // NEW
   helpChoose2: {
-    de: "Diese Runde ist fertig. Für neue Fische drück auf Nochmal mit neuen Zahlen. Mit Steiler kommen grosse Zahlen.",
-    tr: "Bu tur bitti. Yeni balıklar için Yeni sayılarla bir daha'ya bas. Daha zor'a basarsan büyük sayılar gelir.",
+    de: "Diese Runde ist fertig. Für neue Fische drück auf Nochmal. Mit Steiler kommen grosse Zahlen.",
+    tr: "Bu tur bitti. Yeni balıklar için Bir daha'ya bas. Daha zor'a basarsan büyük sayılar gelir.",
   }, // NEW
   helpAfterBig: {
-    de: "Diese Runde ist fertig. Für neue grosse Zahlen drück auf Nochmal mit neuen Zahlen. Mit Steiler werden sie wieder klein.",
-    tr: "Bu tur bitti. Yeni büyük sayılar için Yeni sayılarla bir daha'ya bas. Daha zor'a basarsan sayılar yine küçülür.",
+    de: "Diese Runde ist fertig. Für neue grosse Zahlen drück auf Nochmal. Mit Steiler werden sie wieder klein.",
+    tr: "Bu tur bitti. Yeni büyük sayılar için Bir daha'ya bas. Daha zor'a basarsan sayılar yine küçülür.",
   }, // NEW
-  afterHint: { de: "Drück auf Nochmal mit neuen Zahlen.", tr: "Yeni sayılarla bir daha'ya bas." }, // NEW
+  afterHint: { de: "Drück auf Nochmal.", tr: "Bir daha'ya bas." }, // NEW
   helpBigEat: {
     de: "Rechts steht, wie viele Fische ich noch will. Gib mir Kisten, Bündel oder einzelne Fische. Zieh sie zu mir, oder klick sie an.",
     tr: "Sağda daha kaç balık istediğim yazıyor. Bana kasa, deste ya da tek balık ver. Bana sürükle ya da üstüne tıkla.",
@@ -245,20 +247,20 @@ export const T = {
   hintOpenTen: { de: "Drück auf Bündel aufmachen.", tr: "Desteyi aç'a bas." }, // NEW
   hintOpenHundred: { de: "Drück auf Kiste aufmachen.", tr: "Kasayı aç'a bas." }, // NEW
   helpOpenTen: {
-    de: "Ich will noch einzelne Fische, aber es sind keine mehr da. Drück auf Bündel aufmachen. Aus 1 Bündel werden 10 einzelne Fische.",
-    tr: "Hâlâ tek balık istiyorum ama hiç kalmadı. Desteyi aç'a bas. 1 desteden 10 tek balık çıkar.",
+    de: "Ich will noch einzelne Fische. Dafür machst du ein Bündel auf: Drück auf Bündel aufmachen. Aus 1 Bündel werden 10 einzelne Fische.",
+    tr: "Hâlâ tek balık istiyorum. Bunun için bir desteyi aç: Desteyi aç'a bas. 1 desteden 10 tek balık çıkar.",
   }, // NEW
   helpOpenHundred: {
-    de: "Es sind keine Bündel mehr da. Drück auf Kiste aufmachen. Aus 1 Kiste werden 10 Bündel.",
-    tr: "Hiç deste kalmadı. Kasayı aç'a bas. 1 kasadan 10 deste çıkar.",
+    de: "Ich brauche Bündel. Dafür machst du eine Kiste auf: Drück auf Kiste aufmachen. Aus 1 Kiste werden 10 Bündel.",
+    tr: "Deste lazım. Bunun için bir kasayı aç: Kasayı aç'a bas. 1 kasadan 10 deste çıkar.",
   }, // NEW
   showOpenTen: {
-    de: "Oh, zu wenig einzelne Fische! Schau zu, ich zeige es dir. Ich mache ein Bündel auf.",
-    tr: "Aa, tek balık yetmiyor! İzle, sana göstereyim. Bir desteyi açıyorum.",
+    de: "Oh, ich brauche einzelne Fische! Schau zu, ich zeige es dir. Ich mache ein Bündel auf.",
+    tr: "Aa, tek balık lazım! İzle, sana göstereyim. Bir desteyi açıyorum.",
   }, // NEW
   showOpenHundred: {
-    de: "Oh, keine Bündel mehr! Schau zu, ich zeige es dir. Ich mache eine Kiste auf.",
-    tr: "Aa, deste kalmadı! İzle, sana göstereyim. Bir kasayı açıyorum.",
+    de: "Oh, ich brauche Bündel! Schau zu, ich zeige es dir. Ich mache eine Kiste auf.",
+    tr: "Aa, deste lazım! İzle, sana göstereyim. Bir kasayı açıyorum.",
   }, // NEW
   nowYou: {
     de: "Jetzt du! Gib mir weiter Fische. Wenn wieder etwas fehlt, machst du selbst ein Bündel oder eine Kiste auf.",

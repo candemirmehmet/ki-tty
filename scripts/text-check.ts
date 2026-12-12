@@ -41,10 +41,11 @@ const RULES: readonly Rule[] = [
     ok: "neg-ok",
     say: "say what is and what to do, not what is not",
   },
+  // Not negations, though they look like one: "tamam", and a verbal noun with -dır ("taşınmadır").
   {
     name: "negative-tr",
     on: "tr",
-    pattern: /(^|[\s"'`«(])(değil\w*|olmaz|yok|hiç|[a-zçğıöşü]+m[ae]z|[a-zçğıöşü]+m[ae]zs[ae]\w*|[a-zçğıöşü]+m[ıiuü]yor\w*|[a-zçğıöşü]+m[ae]d[ıi]\w*|[a-zçğıöşü]+[ae]m[ae]m|[a-zçğıöşü]+[ae]m[ae]z\w*)(?=$|[\s"'`».,!?:;)])/i,
+    pattern: /(^|[\s"'`«(])(?!tamam)(değil\w*|olmaz|yok|hiç|[a-zçğıöşü]+m[ae]z|[a-zçğıöşü]+m[ae]zs[ae]\w*|[a-zçğıöşü]+m[ıiuü]yor\w*|[a-zçğıöşü]+m[ae]d[ıi](?!r)\w*|[a-zçğıöşü]+[ae]m[ae]m|[a-zçğıöşü]+[ae]m[ae]z\w*)(?=$|[\s"'`».,!?:;)])/i,
     ok: "neg-ok",
     say: "say what is and what to do, not what is not",
   },

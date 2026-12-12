@@ -102,8 +102,8 @@ export const T = {
   }), // NEW
   placed: (word: string): Bi => ({ de: `${word}!`, tr: `${word}!` }), // NEW
   claim: {
-    de: "Jetzt kommen el und çocuk. Das kann doch niemand wissen! Bei jedem Wort musst du einfach auswendig lernen, ob -ler oder -lar kommt.",
-    tr: "Şimdi el ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.",
+    de: "Jetzt kommen el und çocuk. Das kann doch niemand wissen! Bei jedem Wort musst du einfach auswendig lernen, ob -ler oder -lar kommt.", // neg-ok: KI-tty's wrong claim she must judge
+    tr: "Şimdi el ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.", // neg-ok: KI-tty's wrong claim she must judge
   }, // NEW
   question: {
     de: "Hab ich recht? Muss man alles auswendig lernen, oder gibt es ein Muster? Du entscheidest: Drück unten auf einen Knopf.",
@@ -154,8 +154,8 @@ export const T = {
   gentleB1: { de: "Hmm, zählen wir die Buchstaben. Zuerst kedi.", tr: "Hmm, harfleri sayalım. Önce kedi." }, // NEW
   gentleB2: { de: "Und jetzt okul.", tr: "Şimdi de okul." }, // NEW
   gentleB3: {
-    de: "Beide haben 4 Buchstaben. Trotzdem heisst es kediler und okullar. An der Länge liegt es nicht.",
-    tr: "İkisinde de 4 harf var. Yine de kediler ve okullar diyoruz. Uzunlukla ilgisi yok.",
+    de: "Beide haben 4 Buchstaben. Trotzdem heisst es kediler und okullar. Es kommt also auf etwas anderes an als die Länge.",
+    tr: "İkisinde de 4 harf var. Yine de kediler ve okullar diyoruz. Demek ki uzunluktan başka bir şey karar veriyor.",
   }, // NEW
   gentleC: {
     de: "Hmm, schau die ersten Buchstaben an: kedi, kitap und kuş fangen alle mit k an. Trotzdem kediler, aber kitaplar und kuşlar.",
@@ -188,8 +188,8 @@ export const T = {
   }, // NEW
   joinOnto: (b: string): Bi => ({ de: `Wort ${b}, hier etwas davorstecken`, tr: `${b} kelimesi, önüne bir kelime tak` }), // NEW
   joinUnknown: (ab: string, b: string, btr: string): Bi => ({
-    de: `${ab}! Dieses Wort kenne ich nicht, es ist wohl kein echtes. Aber du verstehst es sofort. Das letzte Wort sagt, was es ist: eine Art ${b}. Schau, wie lustig das aussieht!`,
-    tr: `${ab}! Bu kelimeyi bilmiyorum, galiba gerçek bir kelime değil. Ama hemen anlarsın. Son kelime ne olduğunu söyler: bir çeşit ${b}, yani ${btr}. Bak ne komik görünüyor!`,
+    de: `${ab}! Dieses Wort ist neu für mich, du hast es wohl erfunden. Und du verstehst es sofort. Das letzte Wort sagt, was es ist: eine Art ${b}. Schau, wie lustig das aussieht!`,
+    tr: `${ab}! Bu kelime benim için yeni, galiba sen uydurdun. Ve hemen anlarsın. Son kelime ne olduğunu söyler: bir çeşit ${b}, yani ${btr}. Bak ne komik görünüyor!`,
   }), // NEW
   real: {
     Apfelbaum: {
@@ -223,8 +223,8 @@ export const T = {
   }, // NEW
   taken: { de: "Da ist schon etwas. Nimm einen freien Platz.", tr: "Orada zaten bir şey var. Boş bir yer seç." }, // NEW
   idea: {
-    de: "Wörter haben Muster, wie Zahlen. Wer das Muster findet, muss nicht alles auswendig lernen.",
-    tr: "Kelimelerin de sayılar gibi kalıpları var. Kalıbı bulan her şeyi ezberlemek zorunda kalmaz.",
+    de: "Wörter haben Muster, wie Zahlen. Wer das Muster findet, sagt auch neue Wörter richtig.",
+    tr: "Kelimelerin de sayılar gibi kalıpları var. Kalıbı bulan, yeni kelimeleri de doğru söyler.",
   }, // NEW
   useful: {
     de: "Das hilft dir wirklich: Mit einer Regel sagst du tausende türkische Wörter richtig, auch ganz neue. Und ein langes deutsches Wort liest du von hinten: Das letzte Stück sagt dir, was es ist.",

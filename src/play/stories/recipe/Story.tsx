@@ -334,7 +334,7 @@ export function RecipeStory() {
             }}
           />
         )}
-        <NavBtn line={T.toPractice} onClick={() => toPractice("more")} />
+        <NavBtn line={KIT.practise} onClick={() => toPractice("more")} />
       </RecipeExample>
     );
   }
@@ -446,7 +446,7 @@ export function RecipeStory() {
             {s.step === "idea" && (
               <>
                 <NavBtn line={T.more} onClick={() => s.go("more")} />
-                <NavBtn line={T.toPractice} onClick={() => toPractice("idea")} />
+                <NavBtn line={KIT.practise} onClick={() => toPractice("idea")} />
               </>
             )}
           </div>

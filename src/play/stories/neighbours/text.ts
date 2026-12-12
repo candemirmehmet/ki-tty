@@ -1,6 +1,7 @@
 // Story "neighbours": carrying and borrowing in written sums, told as a street of houses. Every
 // line here is NEW: a draft without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
+import { one, sein } from "../../kit/numbers.ts";
 import type { Op } from "./logic.ts";
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -95,7 +96,7 @@ export const T = {
   }, // NEW
   sub1Done: {
     de: "Das Hunderterhaus hatte zu wenig. Der Nachbar hat einen Block gebracht. Der ist aufgegangen: 10 Platten! Jetzt rechne ich einmal ganz allein. Schau zu!",
-    tr: "Yüzler evinde yeterince yoktu. Komşu bir blok getirdi, blok açıldı: 10 plaka! Şimdi bir de ben tek başıma hesaplayayım. İzle!",
+    tr: "Yüzler evinde az vardı. Komşu bir blok getirdi, blok açıldı: 10 plaka! Şimdi bir de ben tek başıma hesaplayayım. İzle!",
   }, // NEW
 
   // KI-tty on purpose the other way round
@@ -108,7 +109,7 @@ export const T = {
   whyHint: { de: "Klick auf die Karte, die stimmt.", tr: "Doğru olan karta tıkla." }, // NEW
   pickAgain: { de: "Wähl noch eine Karte.", tr: "Bir kart daha seç." }, // NEW
   yes: { de: "Ja, stimmt", tr: "Evet, doğru" }, // NEW
-  no: { de: "Nein, stimmt nicht", tr: "Hayır, doğru değil" }, // NEW
+  no: { de: "Nein, stimmt nicht", tr: "Hayır, doğru değil" }, // NEW neg-ok: her answer to KI-tty's claim
   gentleYes: {
     de: "Hmm, schauen wir ins Einerhaus. Zähl mit!",
     tr: "Hmm, birler evine bakalım. Benimle say!",
@@ -117,14 +118,14 @@ export const T = {
     de: "4 Würfel. Das Einerhaus muss aber 7 hergeben. Geht das einfach so? Schau gut und wähl noch einmal.",
     tr: "4 küp. Ama birler evi 7 vermeli. Bu öylece olur mu? İyi bak ve bir daha seç.",
   }, // NEW
-  caught: { de: "Du hast recht, da passt etwas nicht!", tr: "Haklısın, burada bir şey uymuyor!" }, // NEW
+  caught: { de: "Du hast recht, da habe ich mich vertan!", tr: "Haklısın, burada yanılmışım!" }, // NEW
   whyA: {
     de: "Das Einerhaus hat nur 4 und muss 7 hergeben. Es muss zuerst den Nachbarn fragen.",
     tr: "Birler evinde sadece 4 var ama 7 vermesi lazım. Önce komşusuna sormalı.",
   }, // NEW
   whyB: {
-    de: "Minus geht hier gar nicht. Die Zahl unten ist zu gross.",
-    tr: "Burada çıkarma hiç olmaz. Alttaki sayı çok büyük.",
+    de: "Minus geht hier gar nicht. Die Zahl unten ist zu gross.", // neg-ok: wrong reason card
+    tr: "Burada çıkarma hiç olmaz. Alttaki sayı çok büyük.", // neg-ok: wrong reason card
   }, // NEW
   whyC: {
     de: "Oben und unten darf man tauschen. 4 weg von 7 ist dasselbe wie 7 weg von 4.",
@@ -132,21 +133,21 @@ export const T = {
   }, // NEW
   gentleB: {
     de: "Hmm, 567 ist kleiner als 1234. Das geht schon! Nur das Einerhaus allein hat zu wenig. Schau, sein Nachbar hat 3 Stäbe.",
-    tr: "Hmm, 567, 1234'ten küçük. Bu olur! Sadece birler evi tek başına yetmiyor. Bak, komşusunda 3 çubuk var.",
+    tr: "Hmm, 567, 1234'ten küçük. Bu olur! Sadece birler evinde az var. Bak, komşusunda 3 çubuk var.",
   }, // NEW
   gentleC: {
-    de: "Hmm, beim Plus darf man tauschen, beim Minus nicht. Die obere Zahl in der Rechnung wohnt in den Häusern. Zähl mit: Im Einerhaus wohnen 4, nicht 7.",
-    tr: "Hmm, toplamada yer değiştirebilirsin, çıkarmada değil. İşlemdeki üstteki sayı evlerde oturuyor. Say bakalım: Birler evinde 4 var, 7 değil.",
+    de: "Hmm, tauschen darf man beim Plus. Beim Minus bleibt die obere Zahl oben, und sie wohnt in den Häusern. Zähl mit: Im Einerhaus wohnen 4.",
+    tr: "Hmm, yer değiştirmek toplamada olur. Çıkarmada üstteki sayı üstte kalır ve evlerde oturur. Say bakalım: Birler evinde 4 var.",
   }, // NEW
   right: {
-    de: "Schnurr! Genau! Ich darf nicht einfach tauschen. Wenn ein Haus zu wenig hat, fragt es den Nachbarn. Machen wir es richtig, du und ich!",
-    tr: "Mır mır! Bildin! Öylece yer değiştiremem. Bir evde yeterince yoksa komşusuna sorar. Hadi doğrusunu birlikte yapalım!",
+    de: "Schnurr! Genau! Beim Minus bleibt jede Ziffer an ihrem Platz. Wenn ein Haus zu wenig hat, fragt es den Nachbarn. Machen wir es richtig, du und ich!",
+    tr: "Mır mır! Bildin! Çıkarmada her rakam yerinde kalır. Bir evde az varsa komşusuna sorar. Hadi doğrusunu birlikte yapalım!",
   }, // NEW
 
   // The idea and what it is good for
   idea: {
-    de: "Das ist die Idee: Ein Haus hat nie mehr als 9. Zehn werden gebündelt und ziehen zum Nachbarn links. Hat ein Haus zu wenig, bringt der Nachbar ein Bündel. Das Bündel geht auf: zehn Teile!",
-    tr: "Fikir şu: Bir evde asla 9'dan fazla olmaz. On tane bir demet olur ve soldaki komşuya taşınır. Bir evde yeterince yoksa, komşu bir demet getirir. Demet açılır: on parça!",
+    de: "Das ist die Idee: Ein Haus hat höchstens 9. Zehn werden gebündelt und ziehen zum Nachbarn links. Hat ein Haus zu wenig, bringt der Nachbar ein Bündel. Das Bündel geht auf: zehn Teile!",
+    tr: "Fikir şu: Bir evde en çok 9 olur. On tane bir demet olur ve soldaki komşuya taşınır. Bir evde az varsa, komşu bir demet getirir. Demet açılır: on parça!",
   }, // NEW
   useful: {
     de: "So rechnest du jede grosse Rechnung. Beim Geld ist es gleich: Zehn 1-Franken-Stücke tauschst du gegen eine 10-Franken-Note. Und ein Taschenrechner macht innen drin genau das: Stelle für Stelle zum Nachbarn weitergeben, nur blitzschnell.",
@@ -163,12 +164,11 @@ export const T = {
   hard: { de: "schwer", tr: "zor" }, // NEW
   back: { de: "Zur Auswahl", tr: "Seçime dön" }, // NEW
   nextExample: { de: "Nächste Rechnung", tr: "Sonraki işlem" }, // NEW
-  toPractice: { de: "Üben", tr: "Alıştırma yap" }, // NEW
   /** Said when an extra example opens, keyed "a op b". */
   extraIntro: {
     "1234−213": {
-      de: "1234 minus 213. Schau gut: Hat jedes Haus genug zum Hergeben? Dann braucht es keinen Nachbarn.",
-      tr: "1234 eksi 213. İyi bak: Her evde vermeye yetecek kadar var mı? O zaman komşuya gerek yok.",
+      de: "1234 minus 213. Schau gut: Hat jedes Haus genug zum Hergeben? Dann rechnet jedes Haus allein.",
+      tr: "1234 eksi 213. İyi bak: Her evde vermeye yetecek kadar var mı? O zaman her ev kendi başına hesaplar.",
     }, // NEW
     "123−14": {
       de: "123 minus 14. Das Einerhaus hat 3 und muss 4 hergeben. Der Nachbar im Zehnerhaus hilft.",
@@ -184,7 +184,7 @@ export const T = {
     }, // NEW
     "1234−534": {
       de: "1234 minus 534. Diesmal hat das Hunderterhaus zu wenig.",
-      tr: "1234 eksi 534. Bu sefer yüzler evinde yeterince yok.",
+      tr: "1234 eksi 534. Bu sefer yüzler evinde az var.",
     }, // NEW
     "1234−567": {
       de: "1234 minus 567. Bei dieser Rechnung habe ich mich vertan. Jetzt machst du sie!",
@@ -224,12 +224,12 @@ export const T = {
     tr: "Harika! «Sonraki işlem» düğmesine tıkla. Ya da seçime geri dön.",
   }, // NEW
   extraDoneLast: {
-    de: "Toll gemacht! Das war die letzte Rechnung. Klick auf «Üben», dann gibt es neue Zahlen.",
-    tr: "Harika! Bu son işlemdi. «Alıştırma yap» düğmesine tıkla, yeni sayılar gelsin.",
+    de: "Toll gemacht! Das war die letzte Rechnung. Klick auf «Jetzt üben», dann gibt es neue Zahlen.",
+    tr: "Harika! Bu son işlemdi. «Şimdi dene» düğmesine tıkla, yeni sayılar gelsin.",
   }, // NEW
   rightDone: {
-    de: "Siehst du? 667, nicht 1333. Die Nachbarn haben geholfen.",
-    tr: "Gördün mü? 667, 1333 değil. Komşular yardım etti.",
+    de: "Siehst du? Es gibt 667. Die Nachbarn haben geholfen.",
+    tr: "Gördün mü? Sonuç 667. Komşular yardım etti.",
   }, // NEW
   ideaLabel: {
     de: "10 Würfel sind ein Zehnerstab, 10 Zehnerstäbe sind eine Hunderterplatte, 10 Hunderterplatten sind ein Tausenderblock.",
@@ -237,8 +237,8 @@ export const T = {
   }, // NEW
   notThere: { de: "Hmm, das gehört woanders hin.", tr: "Hmm, bu başka bir yere gidiyor." }, // NEW
   payTo: {
-    de: "Die Teile gehören in die Tasche über dem gelben Haus.",
-    tr: "Parçalar sarı evin üstündeki keseye gidiyor.",
+    de: "Die Teile gehören in die Tasche über dem Haus mit dem gelben Rand.",
+    tr: "Parçalar, sarı çerçeveli evin üstündeki keseye gidiyor.",
   }, // NEW
   // KI-tty shows the new move once herself
   watch: { de: "Das ist neu. Schau zu, ich zeige es dir.", tr: "Bu yeni. İzle, sana göstereyim." }, // NEW
@@ -260,11 +260,11 @@ export const T = {
           tr: `${a} eksi ${b} yapalım. ${a} evlerde oturuyor. Yukarıda her evin ne vermesi gerektiği yazıyor. Sağdan, birler evinden başlıyoruz.`,
         }, // NEW
   bring: (p: number, n: number): Bi => ({
-    de: `Fahr die ${n} ${U(p).de} ins ${H(p).de}.`,
+    de: `Fahr den Wagen mit ${n} ${U(p).de} ins ${H(p).de}.`,
     tr: `${n} ${U(p).tr} ${H(p).tr}ne taşı.`,
   }), // NEW
   over: (p: number, n: number): Bi => ({
-    de: `Jetzt wohnen ${n} ${U(p).de} im ${H(p).de}. Das sind zu viele: Höchstens 9 passen hinein. Bündle 10 zusammen!`,
+    de: `Jetzt wohnen ${n} ${U(p).de} im ${H(p).de}. Das sind zu viele: Höchstens 9 passen hinein. Bündle 10 zusammen!`, // num-ok: said only from 10 up
     tr: `Şimdi ${H(p).tr}nde ${n} ${U(p).tr} var. Bu çok fazla: En çok 9 sığar. 10 tanesini bir demet yap!`,
   }), // NEW
   carryGo: (p: number): Bi => ({
@@ -290,20 +290,20 @@ export const T = {
   digitAsk: (p: number, n: number): Bi =>
     n === 0
       ? { de: `Das ${H(p).de} ist leer. Welche Ziffer schreibst du?`, tr: `${cap(H(p).tr)} boş. Hangi rakamı yazarsın?` }
-      : { de: `Im ${H(p).de} wohnen ${n}. Welche Ziffer schreibst du?`, tr: `${cap(H(p).tr)}nde ${n} tane var. Hangi rakamı yazarsın?` }, // NEW
+      : { de: `Im ${H(p).de} ${one(n, "wohnt", "wohnen")} ${n}. Welche Ziffer schreibst du?`, tr: `${cap(H(p).tr)}nde ${n} tane var. Hangi rakamı yazarsın?` }, // NEW
   digitRight: (d: number): Bi => ({ de: `Ja, ${d}!`, tr: `Evet, ${d}!` }), // NEW
   digitGentle: (p: number): Bi => ({
     de: `Hmm, zählen wir zusammen, was im ${H(p).de} wohnt.`,
     tr: `Hmm, ${H(p).tr}nde ne var, birlikte sayalım.`,
   }), // NEW
-  counted: (n: number): Bi => (n === 0 ? { de: "Es ist leer: 0.", tr: "Boş: 0." } : { de: `Es sind ${n}.`, tr: `${n} tane.` }), // NEW
+  counted: (n: number): Bi => (n === 0 ? { de: "Es ist leer: 0.", tr: "Boş: 0." } : { de: `Es ${sein(n)} ${n}.`, tr: `${n} tane.` }), // NEW
   need: (p: number, have: number, give: number): Bi => ({
-    de: `Das ${H(p).de} hat ${have} und muss ${give} hergeben. Das reicht nicht! Es fragt den Nachbarn links.`,
-    tr: `${cap(H(p).tr)}nde ${have} var ama ${give} vermesi lazım. Yetmiyor! Soldaki komşusuna soruyor.`,
+    de: `Das ${H(p).de} hat ${have} und muss ${give} hergeben. Das ist zu wenig! Es fragt den Nachbarn links.`,
+    tr: `${cap(H(p).tr)}nde ${have} var ama ${give} vermesi lazım. Bu az! Soldaki komşusuna soruyor.`,
   }), // NEW
   empty: (p: number, from: number): Bi => ({
     de: `Oh, das ${H(p + 1).de} ist leer!${from > p + 2 ? ` Das ${H(p + 2).de} auch!` : ""} Es muss zuerst seinen eigenen Nachbarn fragen: das ${H(from).de}.`,
-    tr: `Aa, ${H(p + 1).tr} boş!${from > p + 2 ? ` ${cap(H(p + 2).tr)} da boş!` : ""} Önce o da kendi komşusuna sormalı: ${H(from).tr}.`,
+    tr: `Aa, ${H(p + 1).tr} boş!${from > p + 2 ? ` ${cap(H(p + 2).tr)} de boş!` : ""} Önce o da kendi komşusuna sormalı: ${H(from).tr}.`, // num-ok: a house name ending in "evi", so "de"
   }), // NEW
   borrowGo: (from: number): Bi => ({
     de: `Bring ${pick(ONE, from).de} aus dem ${H(from).de} ins ${H(from - 1).de}.`,
@@ -316,8 +316,8 @@ export const T = {
     tr: `${cap(H(p).tr)}nde ${have} var. Yeter. ${give} ${U(p).tr} yukarıdaki keseye koy.`,
   }), // NEW
   leadZero: (p: number): Bi => ({
-    de: `Das ${H(p).de} ist leer. Eine 0 ganz vorne schreiben wir nicht.`,
-    tr: `${cap(H(p).tr)} boş. En başa 0 yazmayız.`,
+    de: `Das ${H(p).de} ist leer. Eine 0 ganz vorne lassen wir weg.`,
+    tr: `${cap(H(p).tr)} boş. En baştaki 0'ı atlarız.`,
   }), // NEW
   done: (a: number, b: number, op: Op, r: number): Bi => ({
     de: `Fertig! ${a} ${opDe(op)} ${b} gibt ${r}. Die Häuser und die Rechnung sagen dasselbe.`,
@@ -326,13 +326,13 @@ export const T = {
 
   // What to do now, under the street
   hint: {
-    bring: { de: "Zieh den Wagen ins gelbe Haus. Oder klick ihn an.", tr: "Arabayı sarı eve sürükle. Ya da üstüne tıkla." }, // NEW
+    bring: { de: "Zieh den Wagen ins Haus mit dem gelben Rand. Oder klick ihn an.", tr: "Arabayı sarı çerçeveli eve sürükle. Ya da üstüne tıkla." }, // NEW
     bundle: { de: "Klick auf «10 bündeln» unter dem Haus.", tr: "Evin altındaki «10'u demet yap» düğmesine tıkla." }, // NEW
     carry: { de: "Zieh das Bündel ins Haus links. Oder klick es an.", tr: "Demeti soldaki eve sürükle. Ya da üstüne tıkla." }, // NEW
     borrow: { de: "Zieh das Bündel ins Haus rechts daneben. Oder klick es an.", tr: "Demeti sağdaki eve sürükle. Ya da üstüne tıkla." }, // NEW
     open: { de: "Klick auf «aufmachen» unter dem Haus.", tr: "Evin altındaki «aç» düğmesine tıkla." }, // NEW
     pay: { de: "Zieh die Teile in die Tasche über dem Haus. Oder klick sie an.", tr: "Parçaları evin üstündeki keseye sürükle. Ya da üstlerine tıkla." }, // NEW
-    digit: { de: "Klick auf die Ziffer, die oben am gelben Haus steht.", tr: "Sarı evin üstünde yazan rakama tıkla." }, // NEW
+    digit: { de: "Klick auf die Ziffer, die oben am Haus mit dem gelben Rand steht.", tr: "Sarı çerçeveli evin üstünde yazan rakama tıkla." }, // NEW
   },
   // KI-tty's "Was soll ich tun?" button
   help: {
@@ -342,17 +342,17 @@ export const T = {
       tr: "Burada dört ev var. Bir eve tıkla, içinde kim oturuyor birlikte sayalım. Sağdaki birler evinden başla.",
     }, // NEW
     decide: {
-      de: "Ich habe 1333 gerechnet. Stimmt das? Du entscheidest. Klick auf «Ja, stimmt» oder auf «Nein, stimmt nicht».",
-      tr: "Ben 1333 buldum. Doğru mu? Sen karar ver. «Evet, doğru» ya da «Hayır, doğru değil» düğmesine tıkla.",
+      de: "Ich habe 1333 gerechnet. Stimmt das? Du entscheidest. Klick auf «Ja, stimmt» oder auf «Nein, stimmt nicht».", // neg-ok: quotes the answer button
+      tr: "Ben 1333 buldum. Doğru mu? Sen karar ver. «Evet, doğru» ya da «Hayır, doğru değil» düğmesine tıkla.", // neg-ok: quotes the answer button
     }, // NEW
     why: {
-      de: "Unten liegen Karten mit Gründen. Welche sagt, warum 1333 nicht stimmt? Klick auf die Karte, die du richtig findest.",
-      tr: "Aşağıda sebep kartları var. Hangisi 1333'ün neden doğru olmadığını söylüyor? Doğru bulduğun karta tıkla.",
+      de: "Unten liegen Karten mit Gründen. Welche erklärt, wo ich mich bei 1333 vertan habe? Klick auf die Karte, die du richtig findest.",
+      tr: "Aşağıda sebep kartları var. Hangisi 1333'te nerede yanıldığımı açıklıyor? Doğru bulduğun karta tıkla.",
     }, // NEW
     idea: { de: "Hör gut zu, ich erkläre die Idee. Danach klick auf «Weiter».", tr: "İyi dinle, fikri anlatıyorum. Sonra «Devam» düğmesine tıkla." }, // NEW
     menu: {
-      de: "Hier sind viele Rechnungen. Oben Minus, unten Plus. Die ersten sind leicht, die letzten schwer. Klick auf eine Rechnung. Oder klick auf «Üben».",
-      tr: "Burada bir sürü işlem var. Üstte eksi, altta artı. İlk işlemler kolay, son işlemler zor. Bir işleme tıkla. Ya da «Alıştırma yap» düğmesine tıkla.",
+      de: "Hier sind viele Rechnungen. Oben Minus, unten Plus. Die ersten sind leicht, die letzten schwer. Klick auf eine Rechnung. Oder klick auf «Jetzt üben».",
+      tr: "Burada bir sürü işlem var. Üstte eksi, altta artı. İlk işlemler kolay, son işlemler zor. Bir işleme tıkla. Ya da «Şimdi dene» düğmesine tıkla.",
     }, // NEW
     practice: { de: "Rechne in den Häusern, wie vorher. Mit den Knöpfen Plus und Minus wählst du, was du rechnest.", tr: "Evlerde hesapla, önceki gibi. Artı ve eksi düğmeleriyle ne hesaplayacağını seçersin." }, // NEW
     next: { de: "Fertig! Klick auf «Weiter».", tr: "Bitti! «Devam» düğmesine tıkla." }, // NEW
@@ -360,18 +360,18 @@ export const T = {
       de: "Diese Rechnung ist fertig. Klick auf «Nächste Rechnung». Oder klick auf «Zur Auswahl» und such dir eine aus.",
       tr: "Bu işlem bitti. «Sonraki işlem» düğmesine tıkla. Ya da «Seçime dön» düğmesine tıkla ve bir tane seç.",
     }, // NEW
-    extraLast: { de: "Das war die letzte Rechnung. Klick auf «Üben», dann gibt es neue Zahlen.", tr: "Bu son işlemdi. «Alıştırma yap» düğmesine tıkla, yeni sayılar gelsin." }, // NEW
+    extraLast: { de: "Das war die letzte Rechnung. Klick auf «Jetzt üben», dann gibt es neue Zahlen.", tr: "Bu son işlemdi. «Şimdi dene» düğmesine tıkla, yeni sayılar gelsin." }, // NEW
     practiceDone: {
-      de: "Fertig! Klick auf «Nochmal mit neuen Zahlen». Oder auf «Steiler», dann wird es schwerer.",
-      tr: "Bitti! «Yeni sayılarla bir daha» düğmesine tıkla. Ya da «Daha zor» düğmesine tıkla, o zaman zorlaşır.",
+      de: "Fertig! Klick auf «Nochmal», dann gibt es neue Zahlen. Oder auf «Steiler», dann wird es schwerer.",
+      tr: "Bitti! «Bir daha» düğmesine tıkla, yeni sayılar gelsin. Ya da «Daha zor» düğmesine tıkla, o zaman zorlaşır.",
     }, // NEW
     bring: {
-      de: "Oben steht ein Wagen mit Teilen. Zieh den Wagen in das gelbe Haus darunter. Oder klick einfach auf den Wagen.",
-      tr: "Yukarıda içinde parçalar olan bir araba var. Arabayı altındaki sarı eve sürükle. Ya da sadece arabaya tıkla.",
+      de: "Oben steht ein Wagen mit Teilen. Zieh den Wagen in das Haus mit dem gelben Rand darunter. Oder klick einfach auf den Wagen.",
+      tr: "Yukarıda içinde parçalar olan bir araba var. Arabayı altındaki, sarı çerçeveli eve sürükle. Ya da sadece arabaya tıkla.",
     }, // NEW
     bundle: {
-      de: "Im gelben Haus wohnen jetzt 10 oder mehr. Das sind zu viele. Klick auf den gelben Knopf «10 bündeln» unter dem Haus.",
-      tr: "Sarı evde şimdi 10 ya da daha fazla var. Bu çok fazla. Evin altındaki sarı «10'u demet yap» düğmesine tıkla.",
+      de: "Im Haus mit dem gelben Rand wohnen jetzt 10 oder mehr. Das sind zu viele. Klick auf den gelben Knopf «10 bündeln» unter dem Haus.",
+      tr: "Sarı çerçeveli evde şimdi 10 ya da daha fazla var. Bu çok fazla. Evin altındaki sarı «10'u demet yap» düğmesine tıkla.",
     }, // NEW
     carry: {
       de: "Unter dem Haus liegt jetzt ein Bündel. Zieh es ins Haus links daneben. Oder klick einfach auf das Bündel.",
@@ -386,12 +386,12 @@ export const T = {
       tr: "Demet geldi. Evin altındaki sarı «aç» düğmesine tıkla. O zaman 10 küçük parçaya dönüşür.",
     }, // NEW
     pay: {
-      de: "Über dem gelben Haus hängt eine Tasche. Zieh die Teile unter dem Haus in die Tasche. Oder klick einfach auf die Teile.",
-      tr: "Sarı evin üstünde bir kese asılı. Evin altındaki parçaları keseye sürükle. Ya da sadece parçalara tıkla.",
+      de: "Über dem Haus mit dem gelben Rand hängt eine Tasche. Zieh die Teile unter dem Haus in die Tasche. Oder klick einfach auf die Teile.",
+      tr: "Sarı çerçeveli evin üstünde bir kese asılı. Evin altındaki parçaları keseye sürükle. Ya da sadece parçalara tıkla.",
     }, // NEW
     digit: {
-      de: "Wie viele wohnen im gelben Haus? Die grosse Zahl oben am Haus sagt es dir. Klick auf dieselbe Ziffer bei den Zahlenknöpfen.",
-      tr: "Sarı evde kaç tane oturuyor? Evin üstündeki büyük sayı bunu söylüyor. Rakam düğmelerinde aynı rakama tıkla.",
+      de: "Wie viele wohnen im Haus mit dem gelben Rand? Die grosse Zahl oben am Haus sagt es dir. Klick auf dieselbe Ziffer bei den Zahlenknöpfen.",
+      tr: "Sarı çerçeveli evde kaç tane oturuyor? Evin üstündeki büyük sayı bunu söylüyor. Rakam düğmelerinde aynı rakama tıkla.",
     }, // NEW
   },
   bundleBtn: { de: "10 bündeln", tr: "10'u demet yap" }, // NEW

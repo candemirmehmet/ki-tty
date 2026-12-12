@@ -3,7 +3,11 @@
 // (ADR-0015). KIT lines (start, same, different, again, steeper) come from the kit.
 import type { Bi } from "../../kit/index.ts";
 
+import { count } from "../../kit/numbers.ts";
+
 const SEEDLINGS: Bi = { de: "Setzlinge", tr: "fide" }; // NEW
+const SEEDLING = { de: ["Setzling", "Setzlinge"], tr: "fide" } as const;
+const ROWS = { de: ["Reihe", "Reihen"], tr: "sıra" } as const;
 
 export const T = {
   title: { de: "Opas Gemüsebeet", tr: "Dedenin sebze tarhı" }, // NEW
@@ -19,7 +23,7 @@ export const T = {
   countBtn: { de: "Einen zählen", tr: "Bir tane say" }, // NEW
   countJoin: { de: "Ich zähle mit, ganz schnell!", tr: "Ben de sayıyorum, hem de çok hızlı!" }, // NEW
   dizzy: {
-    de: "Puh, mir dreht sich alles! Einzeln zählen dauert viel zu lange. Und jetzt weiss ich nicht mehr, wo ich war.",
+    de: "Puh, mir dreht sich alles! Einzeln zählen dauert viel zu lange. Und jetzt habe ich vergessen, wo ich war.",
     tr: "Of, başım döndü! Tek tek saymak çok uzun sürüyor. Şimdi de nerede kaldığımı unuttum.",
   }, // NEW
   stringIdea: {
@@ -35,8 +39,8 @@ export const T = {
     tr: "Alttaki makarayı yana sürükle ya da iki fidenin arasına tıkla.",
   }, // NEW
   cutHint: (a: number, b: number, cols: number): Bi => ({
-    de: `Hmm, ${a} mal ${cols} und ${b} mal ${cols}? Das weiss ich nicht im Kopf. Welche Zahl ist ganz leicht? Die 10! Schneid so, dass ein Stück 10 Reihen hat.`,
-    tr: `Hmm, ${a} kere ${cols} ve ${b} kere ${cols} mı? Bunları kafadan bilmiyorum. Hangi sayı çok kolay? 10! Bir parça 10 sıra olacak şekilde kes.`,
+    de: `Hmm, ${a} mal ${cols} und ${b} mal ${cols}? Das ist schwer im Kopf. Welche Zahl ist ganz leicht? Die 10! Schneid so, dass ein Stück 10 Reihen hat.`,
+    tr: `Hmm, ${a} kere ${cols} ve ${b} kere ${cols} mı? Bunlar kafadan zor. Hangi sayı çok kolay? 10! Bir parça 10 sıra olacak şekilde kes.`,
   }), // NEW
   cut1Done: {
     de: "Schnipp! Jetzt sind es zwei Stücke. Das grosse hat 10 Reihen mit je 14 Setzlingen. 10 mal 14, das geht schnell!",
@@ -57,14 +61,14 @@ export const T = {
         tr: `Hmm, ${tens} için bir yol var: Önce ${tens / 10} kere ${other} hesapla, sonra sonuna bir sıfır ekle. Kontrol için sıra sıra sayalım.`,
       };
     return {
-      de: `Hmm, zählen wir Reihe für Reihe. In jeder Reihe sind ${q} ${thing.de}.`,
+      de: `Hmm, zählen wir Reihe für Reihe. Jede Reihe hat ${q}.`,
       tr: `Hmm, sıra sıra sayalım. Her sırada ${q} ${thing.tr} var.`,
     };
   }, // NEW
   rightProduct: (p: number, q: number, v: number): Bi => ({ de: `Ja! ${p} mal ${q} gibt ${v}.`, tr: `Evet! ${p} kere ${q}, ${v} eder.` }), // NEW
   stripHard: {
-    de: "Und das schmale Stück? 3 mal 14 geht nicht so schnell. Schneiden wir es nochmal! Diesmal geht die Schnur von oben nach unten. Die Spule ist jetzt unten am Beet. Zieh sie zur Seite, bis ein Stück 10 Setzlinge breit ist.",
-    tr: "Ya ince parça? 3 kere 14 o kadar çabuk değil. Onu bir daha keselim! Bu sefer ip yukarıdan aşağı gidiyor. Makara şimdi tarhın altında. Bir parça 10 fide genişliğinde olana kadar onu yana sürükle.",
+    de: "Und das schmale Stück? 3 mal 14 ist noch schwer. Schneiden wir es nochmal! Diesmal geht die Schnur von oben nach unten. Die Spule ist jetzt unten am Beet. Zieh sie zur Seite, bis ein Stück 10 Setzlinge breit ist.",
+    tr: "Ya ince parça? 3 kere 14 hâlâ zor. Onu bir daha keselim! Bu sefer ip yukarıdan aşağı gidiyor. Makara şimdi tarhın altında. Bir parça 10 fide genişliğinde olana kadar onu yana sürükle.",
   }, // NEW
   cutHintCol: (rows: number, a: number, b: number): Bi => ({
     de: `Hmm, ${rows} mal ${a} und ${rows} mal ${b}? Das ist noch schwer. Schneid so, dass ein Stück 10 Setzlinge breit ist.`,
@@ -108,22 +112,22 @@ export const T = {
     tr: "Haklısın, yanılmışım! Aynı sayıda fide var.",
   }, // NEW
   whyA: {
-    de: "Die Schnur liegt nur zwischen den Setzlingen. Keiner geht weg, keiner kommt dazu.",
-    tr: "İp sadece fidelerin arasında duruyor. Hiç fide eksilmiyor, hiç fide eklenmiyor.",
+    de: "Die Schnur liegt zwischen den Setzlingen. Jeder Setzling bleibt an seinem Platz.",
+    tr: "İp fidelerin arasında duruyor. Her fide yerinde kalıyor.",
   }, // NEW
-  whyB: { de: "Weil Opa gut aufpasst.", tr: "Çünkü Dede çok dikkatli." }, // NEW
+  whyB: { de: "Weil Opa gut aufpasst.", tr: "Çünkü dede çok dikkatli." }, // NEW
   whyC: { de: "Weil alle Stücke gleich gross sind.", tr: "Çünkü bütün parçalar aynı büyüklükte." }, // NEW
   gentleB: {
-    de: "Opa passt gut auf, das stimmt! Aber schau die Schnur an: Sie liegt zwischen den Reihen, auf keinem Setzling. Zählen wir die Reihen.",
-    tr: "Dede dikkatlidir, doğru! Ama ipe bak: Sıraların arasında duruyor, hiçbir fidenin üstünde değil. Sıraları sayalım.",
+    de: "Opa passt gut auf, das stimmt! Aber schau die Schnur an: Sie liegt genau zwischen den Reihen. Zählen wir die Reihen.",
+    tr: "Dede dikkatlidir, doğru! Ama ipe bak: Tam sıraların arasında duruyor. Sıraları sayalım.",
   }, // NEW
   gentleC: {
-    de: "Hmm, die Stücke sind verschieden gross: 140, 30 und 12. Trotzdem fehlt keiner. Zählen wir die kleine Ecke.",
-    tr: "Hmm, parçalar farklı büyüklükte: 140, 30 ve 12. Yine de hiçbiri eksik değil. Küçük köşeyi sayalım.",
+    de: "Hmm, die Stücke sind verschieden gross: 140, 30 und 12. Trotzdem sind alle Setzlinge noch da. Zählen wir die kleine Ecke.",
+    tr: "Hmm, parçalar farklı büyüklükte: 140, 30 ve 12. Yine de bütün fideler yerinde. Küçük köşeyi sayalım.",
   }, // NEW
   right: {
-    de: "Schnurr! Genau! Die Schnur nimmt nichts weg und bringt nichts dazu. Alle Stücke zusammen sind das ganze Beet: 13 mal 14 gibt 182.",
-    tr: "Mır mır! Bildin! İp hiçbir şey almıyor, hiçbir şey eklemiyor. Bütün parçalar birlikte tarhın tamamı: 13 kere 14, 182 eder.",
+    de: "Schnurr! Genau! Die Schnur teilt das Beet nur auf. Alle Stücke zusammen sind das ganze Beet: 13 mal 14 gibt 182.",
+    tr: "Mır mır! Bildin! İp tarhı sadece parçalara böler. Bütün parçalar birlikte tarhın tamamı: 13 kere 14, 182 eder.",
   }, // NEW
   idea: {
     de: "Das merken wir uns: Ein grosses Problem schneidest du in kleine Stücke, die du schon kannst. Dann zählst du alles zusammen.",
@@ -145,11 +149,11 @@ export const T = {
     tr: "Bahçe ipi. Ok tuşları kaydırır, Enter gerer.",
   }, // NEW
   knobRow: (top: number, bottom: number): Bi => ({
-    de: `Oben ${top} Reihen, unten ${bottom} Reihen`,
+    de: `Oben ${count(top, ROWS).de}, unten ${count(bottom, ROWS).de}`,
     tr: `Üstte ${top} sıra, altta ${bottom} sıra`,
   }), // NEW
   knobCol: (left: number, right: number): Bi => ({
-    de: `Links ${left} Setzlinge, rechts ${right} Setzlinge`,
+    de: `Links ${count(left, SEEDLING).de}, rechts ${count(right, SEEDLING).de}`,
     tr: `Solda ${left} fide, sağda ${right} fide`,
   }), // NEW
 
@@ -187,7 +191,6 @@ export const T = {
 
   // Moving around (drafts)
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
-  practiceBtn: { de: "Jetzt üben", tr: "Şimdi alıştırma yapalım" }, // NEW
   backIdea: { de: "Zurück zur Idee", tr: "Fikre geri dön" }, // NEW
   backExample: { de: "Zurück zum Beispiel", tr: "Örneğe geri dön" }, // NEW
   backPractice: { de: "Zurück zum Üben", tr: "Alıştırmaya geri dön" }, // NEW
@@ -337,14 +340,14 @@ export const T = {
   doNext: { de: "Du wählst: noch ein Beispiel oder üben.", tr: "Sen seç: bir örnek daha ya da alıştırma." }, // NEW
   helpNext: {
     de: "Willst du noch ein Beispiel sehen? Dann klick auf «Noch ein Beispiel». Willst du selber üben? Dann klick auf «Jetzt üben».",
-    tr: "Bir örnek daha görmek ister misin? O zaman «Bir örnek daha» düğmesine tıkla. Kendin alıştırma yapmak ister misin? O zaman «Şimdi alıştırma yapalım» düğmesine tıkla.",
+    tr: "Bir örnek daha görmek ister misin? O zaman «Bir örnek daha» düğmesine tıkla. Kendin alıştırma yapmak ister misin? O zaman «Şimdi dene» düğmesine tıkla.",
   }, // NEW
   doPDone: {
-    de: "Klick auf «Nochmal mit neuen Zahlen» oder auf «Steiler».",
-    tr: "«Yeni sayılarla bir daha» ya da «Daha zor» düğmesine tıkla.",
+    de: "Klick auf «Nochmal» oder auf «Steiler».",
+    tr: "«Bir daha» ya da «Daha zor» düğmesine tıkla.",
   }, // NEW
   helpPDone: {
-    de: "Fertig! Für ein neues Beet klick auf «Nochmal mit neuen Zahlen». Für ein grosses Beet klick auf «Steiler».",
-    tr: "Bitti! Yeni bir tarh için «Yeni sayılarla bir daha» düğmesine tıkla. Kocaman bir tarh için «Daha zor» düğmesine tıkla.",
+    de: "Fertig! Für ein neues Beet klick auf «Nochmal». Für ein grosses Beet klick auf «Steiler».",
+    tr: "Bitti! Yeni bir tarh için «Bir daha» düğmesine tıkla. Kocaman bir tarh için «Daha zor» düğmesine tıkla.",
   }, // NEW
 };

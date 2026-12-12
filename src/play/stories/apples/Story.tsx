@@ -246,7 +246,7 @@ export function ApplesStory() {
       );
     const practiceButton = (
       <BigButton tone="go" onClick={toPractice}>
-        <Txt line={T.toPractice} /> ▶
+        <Txt line={KIT.practise} /> ▶
       </BigButton>
     );
     const forward = last ? (
@@ -387,7 +387,7 @@ export function ApplesStory() {
               <Txt line={T.nextExample} /> ▶
             </BigButton>
             <BigButton tone="go" onClick={toPractice}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
             <Hint line={T.ideaHint} silent />
           </>

@@ -336,7 +336,7 @@ export function FishStory() {
             <Hint line={T.chooseHint} silent />
             {moreButton}
             <BigButton quiet onClick={() => s.go("practice")}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </>
         )}

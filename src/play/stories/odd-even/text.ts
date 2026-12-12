@@ -1,6 +1,7 @@
 // Story "odd-even": socks in pairs, gerade and ungerade. Every line here is NEW: a draft without a
 // native-speaker review (ADR-0015). KIT lines (start, back, again, steeper) come from the kit.
 import type { Bi } from "../../kit/index.ts";
+import { count } from "../../kit/numbers.ts";
 
 const ORD: readonly Bi[] = [
   { de: "ersten", tr: "birinci" }, // NEW
@@ -36,16 +37,16 @@ export const T = {
     tr: "Yukarıda ipte çoraplar asılı. Aşağıda bölmeler var, her bölmeye 2 çorap sığar. Bir çorabı boş bir yere sürükle ya da önce çoraba, sonra o yere tıkla.",
   }, // NEW
   even6: {
-    de: "6 Socken, 3 Paare, und keine bleibt allein. So eine Zahl heisst gerade.",
-    tr: "6 çorap, 3 çift ve hiçbiri yalnız kalmadı. Böyle bir sayıya çift sayı denir.",
+    de: "6 Socken, 3 Paare, und jede Socke hat einen Partner. So eine Zahl heisst gerade.",
+    tr: "6 çorap, 3 çift ve her çorabın eşi var. Böyle bir sayıya çift sayı denir.",
   }, // NEW
   pair7: {
     de: "Oh, da hängt noch eine Socke! Jetzt sind es 7. Zieh die Socken wieder zu zweit in die Fächer.",
     tr: "Aa, bir çorap daha var! Şimdi 7 tane. Çorapları yine ikişer ikişer bölmelere sürükle.",
   }, // NEW
   odd7: {
-    de: "3 Paare, und eine Socke bleibt allein. Sie hat keinen Partner. So eine Zahl heisst ungerade.",
-    tr: "3 çift ve bir çorap yalnız kaldı. Eşi yok. Böyle bir sayıya tek sayı denir.",
+    de: "3 Paare, und eine Socke bleibt allein. So eine Zahl heisst ungerade.",
+    tr: "3 çift ve bir çorap yalnız kaldı. Böyle bir sayıya tek sayı denir.",
   }, // NEW
   taken: { de: "Da liegt schon eine Socke. Nimm einen freien Platz.", tr: "Orada zaten bir çorap var. Boş bir yer seç." }, // NEW
   sock: { de: "Socke an der Leine", tr: "İpteki çorap" }, // NEW
@@ -89,8 +90,8 @@ export const T = {
     tr: "Birinci sepette bir çorap yalnız, ikincide de. Bir yalnız çorabı öbürünün yanına sürükle. Ya da önce ona, sonra öbür yalnız çoraba tıkla.",
   }, // NEW
   joined: {
-    de: "Oh! Die zwei einsamen Socken sind jetzt ein Paar. Keine bleibt allein. Zählen wir die Paare.",
-    tr: "Aa! İki yalnız çorap şimdi bir çift oldu. Hiçbiri yalnız kalmadı. Çiftleri sayalım.",
+    de: "Oh! Die zwei einsamen Socken sind jetzt ein Paar. Jetzt hat jede Socke einen Partner. Zählen wir die Paare.",
+    tr: "Aa! İki yalnız çorap şimdi bir çift oldu. Artık her çorabın eşi var. Çiftleri sayalım.",
   }, // NEW
   fixedMe: {
     de: "4 Paare, 8 Socken. 3 plus 5 ist gerade! Ich habe mich vertan.",
@@ -98,7 +99,7 @@ export const T = {
   }, // NEW
   loneFrom: (i: number): Bi => ({ de: `Einsame Socke im ${ord(i).de} Korb`, tr: `${ord(i).tr} sepetteki yalnız çorap` }), // NEW
   placeIn: (i: number): Bi => ({ de: `Freier Platz im ${ord(i).de} Korb`, tr: `${ord(i).tr} sepette boş yer` }), // NEW
-  basketN: (n: number): Bi => ({ de: `${n} Socken`, tr: `${n} çorap` }), // NEW
+  basketN: (n: number): Bi => count(n, { de: ["Socke", "Socken"], tr: "çorap" }), // NEW
   newPair: { de: "neues Paar", tr: "yeni çift" }, // NEW
 
   // WHY
@@ -128,7 +129,7 @@ export const T = {
   // She predicts even plus odd before trying it.
   predictScene: {
     de: "Jetzt bringt Opa zwei Körbe: 4 Socken und 3 Socken. Bevor wir es ausprobieren: Ist 4 plus 3 gerade oder ungerade? Klick auf deine Antwort.",
-    tr: "Şimdi Dede iki sepet getirdi: 4 çorap ve 3 çorap. Denemeden önce: 4 artı 3 çift mi, tek mi? Cevabına tıkla.",
+    tr: "Şimdi dede iki sepet getirdi: 4 çorap ve 3 çorap. Denemeden önce: 4 artı 3 çift mi, tek mi? Cevabına tıkla.",
   }, // NEW
   predictGo: {
     de: "Gut, jetzt prüfen wir. Zieh die einsame Socke aus dem Korb mit 3 Socken auf den leeren Platz im Korb mit 4 Socken.",
@@ -147,12 +148,12 @@ export const T = {
     tr: "3 çoraplı sepette bir çorap yalnız. 4 çoraplı sepette boş bir yer var. Yalnız çorabı oraya sürükle ya da önce ona, sonra boş yere tıkla.",
   }, // NEW
   predictOdd: {
-    de: "Genau, wie du gesagt hast! Die einsame Socke sucht einen Partner, aber im anderen Korb ist keine allein. 4 plus 3 gibt 7: ungerade.",
-    tr: "Aynen dediğin gibi! Yalnız çorap eş arıyor ama öbür sepette yalnız çorap yok. 4 artı 3, 7 eder: tek.",
+    de: "Genau, wie du gesagt hast! Die einsame Socke sucht einen Partner, aber im anderen Korb hat jede Socke schon einen. 4 plus 3 gibt 7: ungerade.",
+    tr: "Aynen dediğin gibi! Yalnız çorap eş arıyor ama öbür sepetteki her çorabın zaten eşi var. 4 artı 3, 7 eder: tek.",
   }, // NEW
   predictEven: {
-    de: "Hmm, schau: Die einsame Socke sucht und sucht, aber im anderen Korb ist keine allein. Sie bleibt allein. 4 plus 3 gibt 7: ungerade.",
-    tr: "Hmm, bak: Yalnız çorap arıyor, arıyor ama öbür sepette yalnız çorap yok. Yalnız kalıyor. 4 artı 3, 7 eder: tek.",
+    de: "Hmm, schau: Die einsame Socke sucht und sucht, aber im anderen Korb hat jede Socke schon einen Partner. Sie bleibt allein. 4 plus 3 gibt 7: ungerade.",
+    tr: "Hmm, bak: Yalnız çorap arıyor, arıyor ama öbür sepetteki her çorabın zaten eşi var. Yalnız kalıyor. 4 artı 3, 7 eder: tek.",
   }, // NEW
 
   // The idea and what it is good for.
@@ -174,8 +175,8 @@ export const T = {
   }, // NEW
   doMore: { de: "Du wählst: noch ein Beispiel, oder selber üben.", tr: "Sen seç: bir örnek daha ya da kendin dene." }, // NEW
   helpMore: {
-    de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. «Nochmal mit neuen Zahlen» heisst: Du übst selber.",
-    tr: "Seçebilirsin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Yeni sayılarla bir daha» ise kendin denemek demek.",
+    de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. Mit «Nochmal» übst du selber.",
+    tr: "Seçebilirsin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Bir daha» ile kendin denersin.",
   }, // NEW
 
   walk: {
@@ -222,8 +223,8 @@ export const T = {
       tr: "Kapının önünde babanın, annenin, dedenin ve babaannenin ayakkabıları duruyor. Ayakkabıların sayısı çift mi, tek mi? Cevabına tıkla, sonra sayarız.",
     }, // NEW
     helpShop: {
-      de: "Im Regal stehen 100 Schuhe, immer zwei zusammen. Ist 100 gerade oder ungerade? Du musst nicht zählen. Klick auf deine Antwort.",
-      tr: "Rafta 100 ayakkabı var, hep ikişer ikişer. 100 çift mi, tek mi? Saymana gerek yok. Cevabına tıkla.",
+      de: "Im Regal stehen 100 Schuhe, immer zwei zusammen. Ist 100 gerade oder ungerade? Das findest du ohne Zählen heraus. Klick auf deine Antwort.",
+      tr: "Rafta 100 ayakkabı var, hep ikişer ikişer. 100 çift mi, tek mi? Bunu saymadan da bulursun. Cevabına tıkla.",
     }, // NEW
     countIt: { de: "Zählen wir zusammen.", tr: "Birlikte sayalım." }, // NEW
     counted: {
@@ -278,8 +279,8 @@ export const T = {
   joinBtn: { de: "Zusammenlegen", tr: "Birleştir" }, // NEW
   doJoinBtn: { de: "Klick auf «Zusammenlegen».", tr: "«Birleştir» düğmesine tıkla." }, // NEW
   helpRound: {
-    de: "Oben steht die Rechnung. Ist das Ergebnis gerade oder ungerade? Du musst nicht rechnen: Denk an die einsamen Socken. Klick auf deine Antwort.",
-    tr: "Yukarıda işlem yazıyor. Sonuç çift mi, tek mi? Hesaplamana gerek yok: Yalnız çorapları düşün. Cevabına tıkla.",
+    de: "Oben steht die Rechnung. Ist das Ergebnis gerade oder ungerade? Das geht ohne Rechnen: Denk an die einsamen Socken. Klick auf deine Antwort.",
+    tr: "Yukarıda işlem yazıyor. Sonuç çift mi, tek mi? Hesaplamadan da bulursun: Yalnız çorapları düşün. Cevabına tıkla.",
   }, // NEW
   helpRoundBig: {
     de: "Bei grossen Zahlen schau nur die rote letzte Ziffer an. Ist sie ungerade, bringt sie eine einsame Socke mit. Klick auf gerade oder auf ungerade.",
@@ -295,13 +296,13 @@ export const T = {
   }, // NEW
   doAgain: { de: "Du wählst: neue Zahlen, steiler, oder noch ein Beispiel.", tr: "Sen seç: yeni sayılar, daha zor ya da bir örnek daha." }, // NEW
   helpAgain: {
-    de: "Du darfst wählen. «Nochmal mit neuen Zahlen» bringt neue Körbe. «Steiler» macht es schwieriger. «Noch ein Beispiel» zeigt dir eine neue Geschichte.",
-    tr: "Seçebilirsin. «Yeni sayılarla bir daha» yeni sepetler getirir. «Daha zor» işi zorlaştırır. «Bir örnek daha» sana yeni bir hikâye gösterir.",
+    de: "Du darfst wählen. «Nochmal» bringt neue Körbe. «Steiler» macht es schwieriger. «Noch ein Beispiel» zeigt dir eine neue Geschichte.",
+    tr: "Seçebilirsin. «Bir daha» yeni sepetler getirir. «Daha zor» işi zorlaştırır. «Bir örnek daha» sana yeni bir hikâye gösterir.",
   }, // NEW
   onlyLast: (n: number): Bi => ({ de: `${n}: nur die ${n % 10} zählt`, tr: `${n}: sadece ${n % 10} önemli` }), // NEW
   bag: (a: number): Bi => ({ de: `Sack mit ${a} Socken`, tr: `${a} çoraplı torba` }), // NEW
   loneSocks: { de: "die einsamen Socken", tr: "yalnız çoraplar" }, // NEW
-  resEven: { de: "Keine Socke bleibt allein. Gerade!", tr: "Hiç yalnız çorap kalmadı. Çift!" }, // NEW
+  resEven: { de: "Jede Socke hat einen Partner. Gerade!", tr: "Her çorabın eşi var. Çift!" }, // NEW
   resOdd: { de: "Eine Socke bleibt allein. Ungerade!", tr: "Bir çorap yalnız kaldı. Tek!" }, // NEW
   pSame: { de: "Genau wie du gesagt hast!", tr: "Aynen dediğin gibi!" }, // NEW
   pOther: { de: "Hmm, zählen wir die Paare und schauen, ob eine Socke allein bleibt.", tr: "Hmm, çiftleri sayalım ve yalnız çorap kalıyor mu bakalım." }, // NEW

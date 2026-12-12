@@ -1,6 +1,7 @@
 // Story 1, apples from Papa and Mama. Lines without a mark come from prototype/src/text.ts (reviewed
 // module text); NEW lines are drafts without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
+import { one, trToo } from "../../kit/numbers.ts";
 
 export const T = {
   title: { de: "Spielt die Reihenfolge eine Rolle?", tr: "Sıra önemli mi?" },
@@ -25,8 +26,8 @@ export const T = {
   whyB: { de: "Mama gibt mehr, darum muss sie zuerst kommen.", tr: "Anne daha çok veriyor, o yüzden önce o vermeli." },
   whyC: { de: "Wer zuerst gibt, gibt mehr.", tr: "Önce veren daha çok vermiş olur." },
   right: {
-    de: "Schnurr! Genau! 2 plus 3 gibt 5. 3 plus 2 gibt auch 5. Beim Zusammenzählen spielt die Reihenfolge keine Rolle.",
-    tr: "Mır mır! Bildin! 2 artı 3, 5 eder. 3 artı 2 de 5 eder. Toplarken sıra önemli değil.",
+    de: "Schnurr! Genau! 2 plus 3 gibt 5. 3 plus 2 gibt auch 5. Beim Zusammenzählen darfst du die Reihenfolge ändern: Es kommt gleich viel heraus.",
+    tr: "Mır mır! Bildin! 2 artı 3, 5 eder. 3 artı 2 de 5 eder. Toplarken sırayı değiştirebilirsin: Sonuç aynı kalır.",
   },
   gentleSame: {
     de: "Hmm, lass uns zusammen zählen. Eins, zwei, drei, vier, fünf. Und im anderen Korb?",
@@ -54,7 +55,7 @@ export const T = {
     tr: "Bu çok işe yarar: 2 artı 9 için 9'dan başla, sadece 2 tane daha say.",
   }, // NEW
   apple: { de: "Apfel", tr: "Elma" }, // NEW
-  basket: (n: number): Bi => ({ de: `Korb mit ${n} Äpfeln`, tr: `${n} elmalı sepet` }), // NEW
+  basket: (n: number): Bi => ({ de: `Korb mit ${n} ${one(n, "Apfel", "Äpfeln")}`, tr: `${n} elmalı sepet` }), // NEW
   emptyBasket: { de: "Leerer Korb", tr: "Boş sepet" }, // NEW
 
   // Practice
@@ -68,15 +69,15 @@ export const T = {
   }, // NEW
   pDoubt: {
     de: "Hmm, mit so grossen Zahlen ist es bestimmt anders. Oder?",
-    tr: "Hmm, bu kadar büyük sayılarda kesin farklıdır. Değil mi?",
+    tr: "Hmm, bu kadar büyük sayılarda kesin farklıdır. Değil mi?", // neg-ok: KI-tty's doubt she must judge
   }, // NEW
   pRight: (a: number, b: number): Bi => ({
     de: `Genau! ${a} plus ${b} gibt ${a + b}. ${b} plus ${a} gibt auch ${a + b}.`,
-    tr: `Bildin! ${a} artı ${b}, ${a + b} eder. ${b} artı ${a} da ${a + b} eder.`,
+    tr: `Bildin! ${a} artı ${b}, ${a + b} eder. ${b} artı ${a} ${trToo(a)} ${a + b} eder.`,
   }), // NEW
   pDoubtFixed: {
-    de: "Du hast recht, ich habe mich vertan! Auch bei grossen Zahlen spielt die Reihenfolge keine Rolle.",
-    tr: "Haklısın, yanılmışım! Büyük sayılarda da sıra önemli değil.",
+    de: "Du hast recht, ich habe mich vertan! Auch bei grossen Zahlen darfst du die Reihenfolge ändern: Es kommt gleich viel heraus.",
+    tr: "Haklısın, yanılmışım! Büyük sayılarda da sırayı değiştirebilirsin: Sonuç aynı kalır.",
   }, // NEW
   pGentle: (a: number, b: number): Bi => ({
     de: `Hmm, schau in die Körbe. In beiden liegt ein Sack mit ${a} Äpfeln von Papa und einer mit ${b} von Mama.`,
@@ -88,7 +89,6 @@ export const T = {
   // More worked examples of the same idea
   nextExample: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   toExamples: { de: "Zu den Beispielen", tr: "Örneklere dön" }, // NEW
-  toPractice: { de: "Jetzt üben", tr: "Şimdi alıştırma yapalım" }, // NEW
   backToIdea: { de: "Zurück zur Idee", tr: "Fikre geri dön" }, // NEW
   prevExample: { de: "Voriges Beispiel", tr: "Önceki örnek" }, // NEW
   dedeFirst: { de: "Zuerst Opa", tr: "Önce dede" }, // NEW
@@ -105,8 +105,8 @@ export const T = {
   }, // NEW
   exGentle: { de: "Hmm, lass uns beide zusammen zählen.", tr: "Hmm, hadi ikisini de birlikte sayalım." }, // NEW
   sameIdea: {
-    de: "Das ist wieder die gleiche Idee: Die Reihenfolge spielt keine Rolle.",
-    tr: "Yine aynı fikir: Sıra önemli değil.",
+    de: "Das ist wieder die gleiche Idee: Du darfst die Reihenfolge ändern, es kommt gleich viel heraus.",
+    tr: "Yine aynı fikir: Sırayı değiştirebilirsin, sonuç aynı kalır.",
   }, // NEW
 
   // Example: walnuts from Dede and Babaanne
@@ -118,7 +118,7 @@ export const T = {
     de: "Und jetzt andersherum: Zuerst bringt Oma 2 Nüsse, dann Opa 4.",
     tr: "Şimdi tersini yapalım: Önce babaanne 2 ceviz getiriyor, sonra dede 4 ceviz.",
   }, // NEW
-  nDo: { de: "Leg die Nüsse in die Schüssel.", tr: "Cevizleri kaseye koy." }, // NEW
+  nDo: { de: "Leg die Nüsse in die Schüssel.", tr: "Cevizleri kâseye koy." }, // NEW
   nRight: {
     de: "Genau! 4 plus 2 gibt 6. 2 plus 4 gibt auch 6.",
     tr: "Bildin! 4 artı 2, 6 eder. 2 artı 4 de 6 eder.",
@@ -126,8 +126,8 @@ export const T = {
   nut: { de: "Nuss", tr: "Ceviz" }, // NEW
   bowl: (n: number): Bi =>
     n === 0
-      ? { de: "Leere Schüssel", tr: "Boş kase" }
-      : { de: n === 1 ? "Schüssel mit 1 Nuss" : `Schüssel mit ${n} Nüssen`, tr: `${n} cevizli kase` }, // NEW
+      ? { de: "Leere Schüssel", tr: "Boş kâse" }
+      : { de: n === 1 ? "Schüssel mit 1 Nuss" : `Schüssel mit ${n} Nüssen`, tr: `${n} cevizli kâse` }, // NEW
 
   // Example: strawberries from Papa, Mama and Dede
   sScene1: {
@@ -197,13 +197,13 @@ export const T = {
   ideaHint: { de: "Noch ein Beispiel oder üben? Du wählst.", tr: "Bir örnek daha mı, alıştırma mı? Sen seç." }, // NEW
   helpIdea: {
     de: "Klick auf Noch ein Beispiel, dann zeige ich dir mehr. Oder klick auf Jetzt üben. Du wählst.",
-    tr: "Bir örnek daha düğmesine tıkla, sana daha fazlasını göstereyim. Ya da Şimdi alıştırma yapalım düğmesine tıkla. Sen seç.",
+    tr: "Bir örnek daha düğmesine tıkla, sana daha fazlasını göstereyim. Ya da Şimdi dene düğmesine tıkla. Sen seç.",
   }, // NEW
 
   // What to do now in the examples
   nHow1: {
     de: "Klick eine Nuss von Opa an. Dann springt sie in die Schüssel. Du kannst sie auch hineinziehen.",
-    tr: "Dedenin bir cevizine tıkla. Ceviz kaseye atlar. İstersen kaseye sürükleyebilirsin de.",
+    tr: "Dedenin bir cevizine tıkla. Ceviz kâseye atlar. İstersen kâseye sürükleyebilirsin de.",
   }, // NEW
   nHow2: { de: "Jetzt fängt Oma an. Klick eine Nuss von Oma an.", tr: "Şimdi babaanne başlıyor. Babaannenin bir cevizine tıkla." }, // NEW
   nTurn: {
@@ -211,23 +211,23 @@ export const T = {
     babaanne: { de: "Jetzt gibt Oma. Klick auf Omas Nüsse.", tr: "Şimdi babaanne veriyor. Babaannenin cevizlerine tıkla." },
   }, // NEW
   nHint: {
-    dede: { de: "Leg Opas Nüsse in die Schüssel.", tr: "Dedenin cevizlerini kaseye koy." },
-    babaanne: { de: "Leg Omas Nüsse in die Schüssel.", tr: "Babaannenin cevizlerini kaseye koy." },
+    dede: { de: "Leg Opas Nüsse in die Schüssel.", tr: "Dedenin cevizlerini kâseye koy." },
+    babaanne: { de: "Leg Omas Nüsse in die Schüssel.", tr: "Babaannenin cevizlerini kâseye koy." },
   }, // NEW
   nHelp: {
     dede: {
       de: "Siehst du die Nüsse neben Opa? Klick eine an, dann springt sie in die Schüssel. Oder zieh sie hinein. Die blassen Nüsse kommen später dran.",
-      tr: "Dedenin yanındaki cevizleri görüyor musun? Birine tıkla, kaseye atlar. Ya da kaseye sürükle. Soluk cevizlerin sırası sonra gelecek.",
+      tr: "Dedenin yanındaki cevizleri görüyor musun? Birine tıkla, kâseye atlar. Ya da kâseye sürükle. Soluk cevizlerin sırası sonra gelecek.",
     },
     babaanne: {
       de: "Siehst du die Nüsse neben Oma? Klick eine an, dann springt sie in die Schüssel. Oder zieh sie hinein. Die blassen Nüsse kommen später dran.",
-      tr: "Babaannenin yanındaki cevizleri görüyor musun? Birine tıkla, kaseye atlar. Ya da kaseye sürükle. Soluk cevizlerin sırası sonra gelecek.",
+      tr: "Babaannenin yanındaki cevizleri görüyor musun? Birine tıkla, kâseye atlar. Ya da kâseye sürükle. Soluk cevizlerin sırası sonra gelecek.",
     },
   }, // NEW
-  nCount: { de: "Klick auf eine Schüssel, dann zählen wir.", tr: "Bir kaseye tıkla, birlikte sayalım." }, // NEW
+  nCount: { de: "Klick auf eine Schüssel, dann zählen wir.", tr: "Bir kâseye tıkla, birlikte sayalım." }, // NEW
   nDecideHelp: {
     de: "Du entscheidest. Willst du zählen? Dann klick auf eine Schüssel. Danach klick auf Gleich oder auf Anders.",
-    tr: "Sen karar ver. Saymak ister misin? O zaman bir kaseye tıkla. Sonra Aynı ya da Farklı düğmesine tıkla.",
+    tr: "Sen karar ver. Saymak ister misin? O zaman bir kâseye tıkla. Sonra Aynı ya da Farklı düğmesine tıkla.",
   }, // NEW
   sHow1: {
     de: "Klick auf Papas Erdbeeren. Dann springen sie auf den Teller. Du kannst sie auch hinziehen.",
@@ -265,16 +265,16 @@ export const T = {
   }, // NEW
   exMore: {
     de: "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
-    tr: "Bir örnek daha düğmesine tıkla. Ya da Şimdi alıştırma yapalım düğmesine tıkla.",
+    tr: "Bir örnek daha düğmesine tıkla. Ya da Şimdi dene düğmesine tıkla.",
   }, // NEW
-  exLast: { de: "Jetzt bist du dran. Klick auf Jetzt üben.", tr: "Sıra sende. Şimdi alıştırma yapalım düğmesine tıkla." }, // NEW
+  exLast: { de: "Jetzt bist du dran. Klick auf Jetzt üben.", tr: "Sıra sende. Şimdi dene düğmesine tıkla." }, // NEW
   helpExMore: {
     de: "Du wählst. Klick auf Noch ein Beispiel, dann zeige ich dir noch eins. Oder klick auf Jetzt üben.",
-    tr: "Sen seç. Bir örnek daha düğmesine tıkla, sana bir tane daha göstereyim. Ya da Şimdi alıştırma yapalım düğmesine tıkla.",
+    tr: "Sen seç. Bir örnek daha düğmesine tıkla, sana bir tane daha göstereyim. Ya da Şimdi dene düğmesine tıkla.",
   }, // NEW
   helpExLast: {
     de: "Klick auf den grünen Knopf Jetzt üben. Dann bekommst du neue Zahlen zum Üben.",
-    tr: "Yeşil Şimdi alıştırma yapalım düğmesine tıkla. Sonra alıştırma için yeni sayılar gelir.",
+    tr: "Yeşil Şimdi dene düğmesine tıkla. Sonra alıştırma için yeni sayılar gelir.",
   }, // NEW
 
   // What to do now in practice
@@ -306,8 +306,8 @@ export const T = {
     tr: "İki sepete bak. Aynı sayıda elma var mı? Aynı ya da Farklı düğmesine tıkla. Sen karar ver.",
   }, // NEW
   pNext: {
-    de: "Noch eine Runde? Klick auf Nochmal mit neuen Zahlen. Oder klick auf Steiler, dann werden die Zahlen grösser.",
-    tr: "Bir tur daha ister misin? Yeni sayılarla bir daha düğmesine tıkla. Ya da Daha zor düğmesine tıkla, sayılar büyür.",
+    de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler, dann werden die Zahlen grösser.",
+    tr: "Bir tur daha ister misin? Bir daha düğmesine tıkla. Ya da Daha zor düğmesine tıkla, sayılar büyür.",
   }, // NEW
   pNextHint: { de: "Nochmal oder Steiler? Du wählst.", tr: "Bir daha mı, daha zor mu? Sen seç." }, // NEW
 };

@@ -1,6 +1,7 @@
 // Story "balance": the equals sign is a kitchen scale. What you do to one side you do to the other, and
 // so you find the hidden number. Every line here is NEW: a draft without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
+import { sein } from "../../kit/numbers.ts";
 
 export type FruitKind = "apple" | "pear";
 
@@ -86,8 +87,8 @@ export const T = {
     tr: "Sağda bir şey eksik, o yüzden terazi yana yattı. Şimdi sol kefeden de aynısını al. Üstüne tıkla, sepete gider.",
   }, // NEW
   helpShare: {
-    de: "Die Früchte von rechts kommen auf die Teller. Klick auf eine Frucht, dann auf einen Teller. Immer reihum, eine auf jeden Teller, bis rechts nichts mehr liegt.",
-    tr: "Sağdaki meyveler tabaklara gidiyor. Önce bir meyveye, sonra bir tabağa tıkla. Sağda hiç kalmayana kadar sırayla her tabağa bir tane.",
+    de: "Die Früchte von rechts kommen auf die Teller. Klick auf eine Frucht, dann auf einen Teller. Immer reihum, eine auf jeden Teller, bis rechts alles verteilt ist.",
+    tr: "Sağdaki meyveler tabaklara gidiyor. Önce bir meyveye, sonra bir tabağa tıkla. Sağdakilerin hepsi dağıtılana kadar sırayla her tabağa bir tane.",
   }, // NEW
 
   // KI-tty shows the hard move once herself
@@ -125,8 +126,8 @@ export const T = {
     tr: "Hmm, önce sol taraf. Oradan aynısını al, terazi yine düzelir.",
   }, // NEW
   noMatch: {
-    de: "Hmm, das bleibt liegen. Auf der anderen Seite gibt es davon nichts zum Wegnehmen.",
-    tr: "Hmm, bu kalsın. Öbür tarafta bundan alınacak bir şey yok.",
+    de: "Hmm, das bleibt liegen. Nimm etwas, das links und rechts liegt.",
+    tr: "Hmm, bu kalsın. Hem solda hem sağda olan bir şeyi al.",
   }, // NEW
   share: (n: number): Bi => ({
     de: `Jetzt liegen links ${n} gleiche Schachteln. Teile die Früchte von rechts gerecht auf ${n} Teller auf. Ein Teller für jede Schachtel. Klick auf eine Frucht, dann auf einen Teller.`,
@@ -177,8 +178,8 @@ export const T = {
     tr: "Aşağıdaki yeşil düğmeye tıkla. Sonra başlıyoruz.",
   }, // NEW
   helpNext: {
-    de: "Klick auf Noch ein Beispiel, dann machen wir noch eins zusammen. Oder klick auf Nochmal mit neuen Zahlen, dann übst du allein.",
-    tr: "Bir örnek daha düğmesine tıkla, birlikte bir tane daha yapalım. Ya da Yeni sayılarla bir daha düğmesine tıkla, kendin dene.",
+    de: "Klick auf «Noch ein Beispiel», dann machen wir noch eins zusammen. Oder klick auf «Nochmal», dann übst du allein.",
+    tr: "«Bir örnek daha» düğmesine tıkla, birlikte bir tane daha yapalım. Ya da «Bir daha» düğmesine tıkla, kendin dene.",
   }, // NEW
   gentle7: {
     de: "Hmm, am Anfang lagen rechts 7 Äpfel. Aber neben der Schachtel lagen auch noch 3. Zählen wir, was jetzt rechts liegt.",
@@ -193,8 +194,8 @@ export const T = {
     tr: `Kutu tek başına ${n} tane kadar ağır. Şimdi ne dersin?`,
   }), // NEW
   fixedMe: {
-    de: "Du hast recht, ich habe mich vertan! In der Schachtel sind 4 Äpfel, nicht 7.",
-    tr: "Haklısın, yanılmışım! Kutuda 7 değil, 4 elma var.",
+    de: "Du hast recht, ich habe mich vertan! In der Schachtel sind 4 Äpfel.",
+    tr: "Haklısın, yanılmışım! Kutuda 4 elma var.",
   }, // NEW
   whyA: {
     de: "Wir haben auf beiden Seiten 3 Äpfel weggenommen. So blieb die Waage gerade.",
@@ -206,8 +207,8 @@ export const T = {
   }, // NEW
   whyC: { de: "Man darf einfach links 3 Äpfel wegnehmen.", tr: "Sadece soldan 3 elma almak da olur." }, // NEW
   gentleB: {
-    de: "Hmm, in die Schachtel sehen wir nicht hinein. Nur die Waage verrät es: Die Schachtel ist so schwer wie die Äpfel rechts. Zählen wir sie.",
-    tr: "Hmm, kutunun içini göremiyoruz. Bunu sadece terazi söylüyor: Kutu, sağdaki elmalar kadar ağır. Sayalım.",
+    de: "Hmm, die Schachtel ist zu. Die Waage verrät es uns: Die Schachtel ist so schwer wie die Äpfel rechts. Zählen wir sie.",
+    tr: "Hmm, kutu kapalı. Bunu bize terazi söylüyor: Kutu, sağdaki elmalar kadar ağır. Sayalım.",
   }, // NEW
   gentleC: {
     de: "Hmm, schau, was passiert, wenn wir nur links wegnehmen.",
@@ -237,8 +238,8 @@ export const T = {
   }, // NEW
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   moreOrPractice: {
-    de: "Willst du noch ein Beispiel? Dann klick auf Noch ein Beispiel. Oder übe gleich selber: Klick auf Nochmal mit neuen Zahlen.",
-    tr: "Bir örnek daha ister misin? O zaman Bir örnek daha düğmesine tıkla. Ya da hemen kendin dene: Yeni sayılarla bir daha düğmesine tıkla.",
+    de: "Willst du noch ein Beispiel? Dann klick auf «Noch ein Beispiel». Oder übe gleich selber: Klick auf «Nochmal».",
+    tr: "Bir örnek daha ister misin? O zaman «Bir örnek daha» düğmesine tıkla. Ya da hemen kendin dene: «Bir daha» düğmesine tıkla.",
   }, // NEW
 
   // Two more worked examples
@@ -285,11 +286,11 @@ export const T = {
     };
   }, // NEW
   pRight: (h: number): Bi => ({
-    de: `Schnurr! In einer Schachtel sind ${h}. Du hast es Schritt für Schritt gefunden.`,
+    de: `Schnurr! In einer Schachtel ${sein(h)} ${h}. Du hast es Schritt für Schritt gefunden.`,
     tr: `Mır mır! Bir kutuda ${h} tane var. Adım adım buldun.`,
   }), // NEW
   pMore: {
-    de: "Willst du nochmal? Klick auf Nochmal mit neuen Zahlen. Oder auf Steiler, das ist schwerer.",
-    tr: "Bir daha ister misin? Yeni sayılarla bir daha düğmesine tıkla. Daha zorunu istersen Daha zor düğmesine tıkla.",
+    de: "Willst du nochmal? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.",
+    tr: "Bir daha ister misin? «Bir daha» düğmesine tıkla. Daha zorunu istersen «Daha zor» düğmesine tıkla.",
   }, // NEW
 };

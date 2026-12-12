@@ -418,7 +418,7 @@ export function GardenStory() {
           <Txt line={T.moreBtn} />
         </BigButton>
         <BigButton tone="go" quiet onClick={() => s.go("practice")}>
-          <Txt line={T.practiceBtn} /> ▶
+          <Txt line={KIT.practise} /> ▶
         </BigButton>
       </GardenExample>
     );
@@ -563,7 +563,7 @@ export function GardenStory() {
               <Txt line={T.moreBtn} />
             </BigButton>
             <BigButton tone="go" quiet onClick={() => s.go("practice")}>
-              <Txt line={T.practiceBtn} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </>
         )}

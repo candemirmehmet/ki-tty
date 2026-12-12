@@ -49,8 +49,8 @@ export const T = {
     tr: "Ben kuralı biliyorum! Büyük şeyler batar, küçük şeyler yüzer. Çok kolay!",
   }, // NEW
   doGuess: {
-    de: "Rate zuerst: Schwimmt es oder sinkt es? Klick in der gelben Zeile auf schwimmt oder sinkt. Dann zieh das Ding in die Wanne. Weisst du nicht, wie es geht? Klick auf Zeig es mir.",
-    tr: "Önce tahmin et: Yüzer mi, batar mı? Sarı satırda yüzer ya da batar düğmesine tıkla. Sonra nesneyi küvete sürükle. Nasıl yapılacağını bilmiyor musun? Bana göster düğmesine tıkla.",
+    de: "Rate zuerst: Schwimmt es oder sinkt es? Klick in der gelben Zeile auf schwimmt oder sinkt. Dann zieh das Ding in die Wanne. Brauchst du Hilfe? Klick auf Zeig es mir.",
+    tr: "Önce tahmin et: Yüzer mi, batar mı? Sarı satırda yüzer ya da batar düğmesine tıkla. Sonra nesneyi küvete sürükle. Yardım ister misin? Bana göster düğmesine tıkla.",
   }, // NEW
   float: { de: "schwimmt", tr: "yüzer" }, // NEW
   sink: { de: "sinkt", tr: "batar" }, // NEW
@@ -75,11 +75,11 @@ export const T = {
 
   // Decide: KI-tty's rule
   decideQ: {
-    de: "Alles getestet! Schau die Tabelle an. Passt meine Regel zu allem? Grosse Dinge sinken, kleine schwimmen. Du entscheidest: Klick auf Passt oder auf Passt nicht.",
-    tr: "Hepsini denedik! Tabloya bak. Kuralım hepsine uyuyor mu? Büyük şeyler batar, küçükler yüzer. Sen karar ver: Uyuyor ya da Uymuyor düğmesine tıkla.",
+    de: "Alles getestet! Schau die Tabelle an. Passt meine Regel zu allem? Grosse Dinge sinken, kleine schwimmen. Du entscheidest: Klick auf Passt oder auf Passt nicht.", // neg-ok: names the answer she judges KI-tty's rule with
+    tr: "Hepsini denedik! Tabloya bak. Kuralım hepsine uyuyor mu? Büyük şeyler batar, küçükler yüzer. Sen karar ver: Uyuyor ya da Uymuyor düğmesine tıkla.", // neg-ok: names the answer she judges KI-tty's rule with
   }, // NEW
   fits: { de: "Passt", tr: "Uyuyor" }, // NEW
-  fitsNot: { de: "Passt nicht", tr: "Uymuyor" }, // NEW
+  fitsNot: { de: "Passt nicht", tr: "Uymuyor" }, // neg-ok: the answer she judges KI-tty's rule with
   gentleFits: {
     de: "Hmm, schauen wir zwei Zeilen genau an.",
     tr: "Hmm, iki satıra dikkatlice bakalım.",
@@ -88,8 +88,8 @@ export const T = {
   stoneLook: { de: "Der Stein ist klein. Und er sinkt.", tr: "Taş küçük. Ama batıyor." }, // NEW
   askAgain: { de: "Passt meine Regel jetzt noch? Was meinst du?", tr: "Kuralım hâlâ uyuyor mu? Ne dersin?" }, // NEW
   fixedMe: {
-    de: "Du hast recht, ich habe mich vertan! Der grosse Stamm schwimmt, und der kleine Stein sinkt. Die Grösse allein entscheidet nicht.",
-    tr: "Haklısın, yanılmışım! Büyük kütük yüzüyor, küçük taş batıyor. Karar veren tek şey büyüklük değil.",
+    de: "Du hast recht, ich habe mich vertan! Der grosse Stamm schwimmt, und der kleine Stein sinkt. Es kommt also noch auf etwas anderes an als die Grösse.",
+    tr: "Haklısın, yanılmışım! Büyük kütük yüzüyor, küçük taş batıyor. Demek ki büyüklükten başka bir şey de önemli.",
   }, // NEW
 
   // The clay surprise
@@ -117,8 +117,8 @@ export const T = {
     tr: "Hmm, hamur parçalarını sayalım. Önce topta, sonra teknede.",
   }, // NEW
   sameLumps: {
-    de: "Beide Male 5 Stücke. Es fehlt nichts. Das Boot ist gleich schwer wie die Kugel.",
-    tr: "İkisinde de 5 parça. Hiçbir şey eksilmedi. Tekne, top kadar ağır.",
+    de: "Beide Male 5 Stücke. Die ganze Knete ist noch da. Das Boot ist gleich schwer wie die Kugel.",
+    tr: "İkisinde de 5 parça. Hamurun hepsi duruyor. Tekne, top kadar ağır.",
   }, // NEW
   gentleC: {
     de: "Hmm, schau, was passiert, wenn Wasser ins Boot läuft.",
@@ -138,8 +138,8 @@ export const T = {
 
   // The idea and what it is good for
   idea: {
-    de: "Die Regel: Ob etwas schwimmt, hängt davon ab, wie schwer es für seine Grösse ist. Nicht nur von der Grösse oder vom Gewicht.",
-    tr: "Kural şu: Bir şeyin yüzüp yüzmemesi, büyüklüğüne göre ne kadar ağır olduğuna bağlı. Sadece büyüklüğüne ya da ağırlığına değil.",
+    de: "Die Regel: Ob etwas schwimmt, hängt davon ab, wie schwer es für seine Grösse ist. Es kommt auf beides zusammen an: Grösse und Gewicht.",
+    tr: "Kural şu: Bir şeyin yüzüp yüzmemesi, büyüklüğüne göre ne kadar ağır olduğuna bağlı. Büyüklük ve ağırlık birlikte önemli.",
   }, // NEW
   ideaShort: { de: "Schwer für seine Grösse: sinkt. Leicht für seine Grösse: schwimmt.", tr: "Büyüklüğüne göre ağır: batar. Büyüklüğüne göre hafif: yüzer." }, // NEW
   useful: {
@@ -227,7 +227,7 @@ export const T = {
   smallSinks: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist klein und sinkt trotzdem.`, tr: `Bak: ${NAMES[id].tr} küçük, ama yine de batıyor.` }), // NEW
   heavyFloats: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist schwer und schwimmt trotzdem.`, tr: `Bak: ${NAMES[id].tr} ağır, ama yine de yüzüyor.` }), // NEW
   lightSinks: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist leicht und sinkt trotzdem.`, tr: `Bak: ${NAMES[id].tr} hafif, ama yine de batıyor.` }), // NEW
-  ruleNotAll: { de: "Diese Regel passt hier nicht zu allen drei. Probier die andere.", tr: "Bu kural burada üçüne birden uymuyor. Ötekini dene." }, // NEW
+  ruleNotAll: { de: "Diese Regel passt hier nicht zu allen. Probier die andere.", tr: "Bu kural burada hepsine uymuyor. Ötekini dene." }, // neg-ok: the fact she has just checked
   // What to do now: hints under the scene and KI-tty's help button
   hintGuess: { de: "Klick in der gelben Zeile auf schwimmt oder sinkt.", tr: "Sarı satırda yüzer ya da batar düğmesine tıkla." }, // NEW
   hintGuessAll: { de: "Klick bei jedem Ding auf schwimmt oder sinkt.", tr: "Her nesne için yüzer ya da batar düğmesine tıkla." }, // NEW
@@ -259,10 +259,10 @@ export const T = {
     tr: "Şimdi sarı satırdaki yeni nesne. Önce tahmin et, sonra küvete at.",
   }, // NEW
   helpStart: { de: "Klick auf Los geht's. Dann testen wir die Sachen im Wasser.", tr: "Hadi başlayalım düğmesine tıkla. Sonra eşyaları suda deneriz." }, // NEW
-  hintDecide: { de: "Wähle: Passt oder Passt nicht.", tr: "Seç: Uyuyor ya da Uymuyor." }, // NEW
+  hintDecide: { de: "Wähle: Passt oder Passt nicht.", tr: "Seç: Uyuyor ya da Uymuyor." }, // neg-ok: names the answer she judges KI-tty's rule with
   helpDecide: {
-    de: "Schau die Tabelle an, Zeile für Zeile. Sinken wirklich alle grossen Dinge? Schwimmen alle kleinen? Dann klick auf Passt oder auf Passt nicht.",
-    tr: "Tabloya satır satır bak. Bütün büyük şeyler gerçekten batıyor mu? Bütün küçükler yüzüyor mu? Sonra Uyuyor ya da Uymuyor düğmesine tıkla.",
+    de: "Schau die Tabelle an, Zeile für Zeile. Sinken wirklich alle grossen Dinge? Schwimmen alle kleinen? Dann klick auf Passt oder auf Passt nicht.", // neg-ok: names the answer she judges KI-tty's rule with
+    tr: "Tabloya satır satır bak. Bütün büyük şeyler gerçekten batıyor mu? Bütün küçükler yüzüyor mu? Sonra Uyuyor ya da Uymuyor düğmesine tıkla.", // neg-ok: names the answer she judges KI-tty's rule with
   }, // NEW
   hintPress: { de: "Klick auf den gelben Knopf Zum Boot drücken.", tr: "Sarı Tekne yap düğmesine tıkla." }, // NEW
   helpPress: {
