@@ -147,12 +147,12 @@ export const T = {
   bigShort: (have: number, want: number, rest: number, left: number): Bi =>
     left === 0
       ? {
-          de: `Oh! Mein Teller ist leer, und ich will noch ${rest} Fische. Mit ${have} Fischen kann ich keine ${want} essen.`,
-          tr: `Aa! Tabağım boş, ama daha ${rest} balık istiyorum. ${have} balıkla ${want} balık yiyemem.`,
+          de: `Oh! Mein Teller ist leer, und ich will noch ${rest} Fische. ${want} Fische sind mehr als ${have}.`,
+          tr: `Aa! Tabağım boş, ama daha ${rest} balık istiyorum. ${want} balık, ${have} balıktan fazla.`,
         }
       : {
-          de: `Oh! Ich will noch ${rest} Fische, aber auf dem Teller ${left === 1 ? "ist nur noch 1 Fisch" : `sind nur noch ${left} Fische`}. Mit ${have} Fischen kann ich keine ${want} essen.`,
-          tr: `Aa! Daha ${rest} balık istiyorum ama tabakta sadece ${left} balık kaldı. ${have} balıkla ${want} balık yiyemem.`,
+          de: `Oh! Ich will noch ${rest} Fische, und auf dem Teller ${left === 1 ? "ist noch 1 Fisch" : `sind noch ${left} Fische`}. ${want} Fische sind mehr als ${have}.`,
+          tr: `Aa! Daha ${rest} balık istiyorum, tabakta ${left} balık kaldı. ${want} balık, ${have} balıktan fazla.`,
         }, // NEW (reworded: says what is really missing)
   bigEnd: (big: number, small: number): Bi => ({
     de: `${big} minus ${small} geht. ${small} minus ${big} geht nicht. Auch bei grossen Zahlen spielt die Reihenfolge eine Rolle.`,

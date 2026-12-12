@@ -352,8 +352,8 @@ export const T = {
     tr: "Bu ikisi tam onluk etmiyor. Bu da olur! Numarayı denemek istersen Kâseyi boşalt'a tıkla ve başka bir çift al.",
   }, // NEW
   helpPRetry100: {
-    de: "Diese zwei machen nicht genau 100. Das geht auch! Wenn du den Trick üben willst, klick auf Schale leeren und nimm ein anderes Paar.",
-    tr: "Bu ikisi tam yüz etmiyor. Bu da olur! Numarayı denemek istersen Kâseyi boşalt'a tıkla ve başka bir çift al.",
+    de: "Das geht auch! Für den Trick such das Paar, das genau 100 macht: Klick auf Schale leeren und nimm ein anderes Paar.",
+    tr: "Bu da olur! Numara için tam yüz eden çifti bul: Kâseyi boşalt'a tıkla ve başka bir çift al.",
   }, // NEW
   helpPDone: {
     de: "Fertig, gut gemacht! Klick auf Nochmal mit neuen Zahlen. Oder probier Steiler.",
@@ -376,8 +376,8 @@ export const T = {
     tr: "Bu da olur! Bu ikisi tam onluk yapmıyor. İstersen kâseyi boşalt ve başka bir çift dene.",
   }, // NEW
   pNoPartner100: {
-    de: "Das geht auch! Diese zwei machen nicht genau 100. Wenn du magst, leer die Schale und probier ein anderes Paar.",
-    tr: "Bu da olur! Bu ikisi tam yüz etmiyor. İstersen kâseyi boşalt ve başka bir çift dene.",
+    de: "Das geht auch! Wenn du magst, leer die Schale und such das Paar, das genau 100 macht.",
+    tr: "Bu da olur! İstersen kâseyi boşalt ve tam yüz eden çifti bul.",
   }, // NEW
   empty: { de: "Schale leeren", tr: "Kâseyi boşalt" }, // NEW
   pDone: (t: number): Bi => ({
