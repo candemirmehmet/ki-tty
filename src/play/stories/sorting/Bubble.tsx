@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LookIcon, Shelf } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
-import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 import type { Kind } from "./text.ts";
 
@@ -68,6 +67,7 @@ export function BubbleBoard({
 
   const choosePair = (i: number, byKitty = false) => {
     if (demoing && !byKitty) return;
+    if (!byKitty) k.cut();
     if (phase === "compare") {
       sfx.lookAgain();
       k.say(T.decideFirst, { mood: "thinking" });
@@ -123,6 +123,7 @@ export function BubbleBoard({
     const a = row[pos];
     const b = row[pos + 1];
     if ((demoing && !byKitty) || phase !== "compare" || !a || !b) return false;
+    if (!byKitty) k.cut();
     if (action === "swap") {
       if (a.v < b.v) {
         k.say(T.noNeed(kind), { mood: "thinking" });
@@ -155,7 +156,8 @@ export function BubbleBoard({
   const live = useRef({ row, pos, choosePair, decide });
   live.current = { row, pos, choosePair, decide };
 
-  /** KI-tty does `left` more pairs herself, saying each move, then hands over. */
+  /** KI-tty does `left` more pairs herself, saying each move, then hands over. Everything is locked while
+   * she shows (useWatch) and the help button is an aside, so no line can drop these `then`s. */
   const demoPair = (left: number) => {
     const L = live.current;
     L.choosePair(L.pos, true);
@@ -163,22 +165,26 @@ export function BubbleBoard({
     const b = L.row[L.pos + 1];
     const swap = !!a && !!b && a.v > b.v;
     k.later(400, () => showMe());
-    sayThen(k, swap ? T.demoSwap : T.demoLeave, { mood: "thinking" }, () => {
-      live.current.decide(swap ? "swap" : "leave", true);
-      if (swap) sfx.place();
-      if (left > 1) {
-        k.later(500, () => showMe());
-        sayThen(k, T.demoNext, { mood: "curious" }, () => demoPair(left - 1));
-        return;
-      }
-      setDemoing(false);
-      k.say(T.demoYou, { mood: "happy" });
+    k.say(swap ? T.demoSwap : T.demoLeave, {
+      mood: "thinking",
+      then: () => {
+        live.current.decide(swap ? "swap" : "leave", true);
+        if (swap) sfx.place();
+        if (left > 1) {
+          k.later(500, () => showMe());
+          k.say(T.demoNext, { mood: "curious", then: () => demoPair(left - 1) });
+          return;
+        }
+        setDemoing(false);
+        k.say(T.demoYou, { mood: "happy" });
+      },
     });
   };
   const startDemo = () => {
+    k.cut();
     setDemoing(true);
     k.later(300, () => showMe());
-    sayThen(k, T.demoStart, { mood: "curious" }, () => demoPair(2));
+    k.say(T.demoStart, { mood: "curious", then: () => demoPair(2) });
   };
 
   const comparing = phase === "compare";

@@ -140,8 +140,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
 
 /** Lights up `groups` running totals one after another; KI-tty says each one aloud (3, 6, 9...). */
 export function countTotals(k: Kitty, count: Counting, key: string, groups: number, per: number, step: number, then?: () => void): void {
-  count.run(key, groups, { step, then });
-  for (let i = 1; i <= groups; i++) k.later(i * step, () => k.say(T.num(i * per), { queue: true }));
+  count.run(key, groups, { step, say: (i) => k.t(T.num(i * per)), then });
 }
 
 /** Counts several piles one after another (keys `${prefix}0`, `${prefix}1`...), every number spoken. */

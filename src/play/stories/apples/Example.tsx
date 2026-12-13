@@ -143,6 +143,7 @@ export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: b
     if (from !== panel || step !== active) return false;
     const list = placed[panel];
     if (list.includes(unit)) return false;
+    k.cut();
     const expected = whoOf(units(panel)[list.length]);
     if (whoOf(unit) !== expected) {
       k.react("hop");
@@ -176,6 +177,7 @@ export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: b
   };
 
   const decide = (choice: "same" | "different") => {
+    k.cut();
     if (choice === "same") {
       setStep("done");
       k.react("cheer");

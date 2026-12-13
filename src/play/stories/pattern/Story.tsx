@@ -122,6 +122,7 @@ export function PatternStory() {
   };
 
   const finish = (n: number) => {
+    k.cut();
     if (n === 2) {
       advance("b3", "b3");
       k.say(T.built2, { mood: "happy" });
@@ -163,6 +164,8 @@ export function PatternStory() {
   };
 
   const pickGuess = (n: number) => {
+    // Also drops the magnifier's ring counts: a later count on tray 4 must not show them (ring badges win).
+    k.cut();
     setGuess(n);
     setPhase("b4");
     k.react("search");
@@ -170,6 +173,7 @@ export function PatternStory() {
   };
 
   const lookLupe = () => {
+    k.cut();
     const next = lupe + 1;
     setLupe(next);
     k.react("search");
@@ -178,14 +182,14 @@ export function PatternStory() {
   };
 
   const toWhy = () => {
-    count.clear();
+    k.cut();
     advance("why", "why");
     k.say(T.whyQ, { mood: "thinking" });
   };
 
   const why = (id: string) => {
+    k.cut();
     if (id === "a") {
-      count.clear();
       k.react("cheer");
       setPhase("square");
       k.say(T.right, { mood: "happy" });
@@ -206,13 +210,14 @@ export function PatternStory() {
   };
 
   const toKitty = () => {
-    count.clear();
+    k.cut();
     advance("kitty", "kitty");
     k.react("dance");
     k.say(T.kittyWrong, { mood: "proud" });
   };
 
   const answerKitty = (agree: boolean) => {
+    k.cut();
     if (agree) {
       sfx.lookAgain();
       k.setMood("confused");
@@ -221,13 +226,13 @@ export function PatternStory() {
       countRings([["ring2", 3], ["ring3", 5], ["ring4", 7]]);
       return;
     }
-    count.clear();
     sfx.page();
     setPhase("kittyAsk");
     k.say(T.kittyAsk, { mood: "thinking" });
   };
 
   const pickJump = (j: number) => {
+    k.cut();
     if (j === 7) {
       sfx.lookAgain();
       k.setMood("confused");
@@ -236,7 +241,6 @@ export function PatternStory() {
       countRings([["ring2", 3], ["ring3", 5], ["ring4", 7]]);
       return;
     }
-    count.clear();
     setPhase("fixed");
     k.react("cheer");
     k.say(T.jump9, { mood: "happy" });
@@ -257,7 +261,9 @@ export function PatternStory() {
   };
 
   const toIdea = () => {
-    count.clear();
+    // Stops tray 5's filling and its ring count if «Weiter» came early; the tray is then filled at once.
+    k.cut();
+    setFilled(FILLED.idea);
     advance("idea", "done");
     sfx.done();
     k.setHat(<MagnifierSvg size={44} />);
@@ -321,7 +327,7 @@ export function PatternStory() {
           </BigButton>
         )}
         <BigButton tone="go" onClick={toPractice}>
-          <Txt line={T.toPractice} /> ▶
+          <Txt line={KIT.practise} /> ▶
         </BigButton>
       </>
     );
@@ -464,7 +470,7 @@ export function PatternStory() {
               <ExampleIcon id="stairs" /> <Txt line={T.toExamplesFirst} />
             </BigButton>
             <BigButton tone="go" onClick={toPractice}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </div>
         )}

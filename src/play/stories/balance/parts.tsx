@@ -93,7 +93,7 @@ export function Scale({ left, right, tilt, label }: { left: ReactNode; right: Re
 }
 
 /** What lies in a pan when nothing there can be picked up; `shown` puts count badges on the fruit. */
-export function StaticPan({ boxes, items, fruit, value, shown = 0 }: { boxes: number; items: number; fruit: FruitKind; value?: number | null; shown?: number }) {
+export function StaticPan({ boxes, items, fruit, value, shown = 0, faded = 0 }: { boxes: number; items: number; fruit: FruitKind; value?: number | null; shown?: number; faded?: number }) {
   return (
     <>
       {Array.from({ length: boxes }, (_, i) => (
@@ -101,7 +101,7 @@ export function StaticPan({ boxes, items, fruit, value, shown = 0 }: { boxes: nu
           <BoxSvg value={value} />
         </span>
       ))}
-      {items > 0 && <Pile n={items} item={<span className="bl-cell"><Fruit kind={fruit} /></span>} shown={shown} className="bl-pile" />}
+      {items > 0 && <Pile n={items} item={<span className="bl-cell"><Fruit kind={fruit} /></span>} shown={shown} faded={faded} className="bl-pile" />}
     </>
   );
 }
@@ -172,6 +172,7 @@ export const LOOK = `
 .pl-piece.bl-piece { display: grid; place-items: center; width: 50px; height: 50px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; background: #fff8e4; border: 3px solid #f0c060; }
 .pl-piece.bl-piece[aria-disabled="true"] { background: transparent; border-color: transparent; }
 .bl-quiet { cursor: default; opacity: 0.7; }
+.bl-copied, .bl-pile .pl-pile-item[data-faded="true"] { opacity: 0.45; }
 .bl-show { display: inline-flex; }
 .bl-side { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 210px; }
 .bl-trail { display: flex; flex-direction: column; align-items: center; gap: 2px; }

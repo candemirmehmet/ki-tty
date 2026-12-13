@@ -104,6 +104,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
   };
 
   const finish = (shared: boolean) => {
+    k.cut();
     setDone(true);
     sfx.group();
     onDone?.(shared);
@@ -143,6 +144,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     const s = piece[0] as Side;
     const kind = piece[2] as Kind;
     if (!canTake(s, kind)) return false;
+    k.cut();
     tookLine(doTake(s, kind), s, kind);
     return true;
   };
@@ -164,6 +166,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     if (!plates) return false;
     const j = Number(spot.slice(1));
     if ((plates[j] ?? 0) > Math.min(...plates)) {
+      k.cut();
       k.say(T.fair, { mood: "thinking" });
       return false;
     }
@@ -181,6 +184,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
   // "Schau zu, ich zeige es dir": one pair taken away, or one round of sharing, then "Jetzt du".
   const showTake = () => {
     const kind: Kind = Math.min(aLi, aRi) > 0 ? "i" : "b";
+    k.cut();
     setRunning(true);
     setShownTake(true);
     sayThen(k, T.demoTake1, { mood: "curious" }, () =>
@@ -200,6 +204,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     );
   };
   const showShare = () => {
+    k.cut();
     setRunning(true);
     setShownShare(true);
     const n = platesRef.current?.length ?? 0;
@@ -264,25 +269,32 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
       {pic}
     </Piece>
   );
-  const pan = (s: Side, nb: number, ni: number) => {
+  // `copied`: fruit already shared out. It stays in the pan, pale, so the pan never empties and the level scale stays true.
+  const pan = (s: Side, nb: number, ni: number, copied = 0) => {
     const left = s === "L";
     const live = taking || (sharing && !left);
     if (!live) {
       const counted = !plates && !left ? shown : 0;
-      return <StaticPan boxes={nb} items={ni} fruit={cfg.fruit} value={value} shown={counted} />;
+      return <StaticPan boxes={nb} items={ni} fruit={cfg.fruit} value={value} shown={counted} faded={copied} />;
     }
     const takeB = taking && canTake(s, "b");
     const takeI = !taking || canTake(s, "i");
     const boxes = Array.from({ length: nb }, (_, i) =>
       takeB ? cell(`${s}-b-${i}`, T.box(left), <BoxSvg value={value} />) : still(`${s}-b-${i}`, <BoxSvg value={value} />),
     );
-    const items = Array.from({ length: ni }, (_, i) =>
+    const items = Array.from({ length: ni - copied }, (_, i) =>
       takeI ? cell(`${s}-i-${i}`, T.piece(cfg.fruit, left), <Fruit kind={cfg.fruit} />) : still(`${s}-i-${i}`, <Fruit kind={cfg.fruit} />),
     );
+    const copies = Array.from({ length: copied }, (_, i) => (
+      <span key={`${s}-c-${i}`} className="bl-cell bl-copied" aria-hidden="true">
+        <Fruit kind={cfg.fruit} />
+      </span>
+    ));
     return (
       <>
         {boxes}
         {items}
+        {copies}
       </>
     );
   };
@@ -306,7 +318,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
         <PickPlace onPlace={place}>
           <div className="bl-wrap">
             <div className="bl-main">
-              <Scale left={pan("L", aLb, aLi)} right={pan("R", aRb, aRi - onPlates)} tilt={tilt} label={k.t(T.scaleLabel(current))} />
+              <Scale left={pan("L", aLb, aLi)} right={pan("R", aRb, aRi, onPlates)} tilt={tilt} label={k.t(T.scaleLabel(current))} />
               {plates && (
                 <div className="bl-plates">
                   {plates.map((n, j) => (

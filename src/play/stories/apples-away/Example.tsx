@@ -46,6 +46,7 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
   );
 
   const toB = () => {
+    k.cut();
     sfx.page();
     setGave([]);
     setPhase("b");
@@ -56,6 +57,7 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
     if (spot !== "to" || locked) return;
     if (piece === "ghost") {
       if (!showGhost) return false;
+      k.cut();
       setMissing(true);
       k.react("tumble", { item: def.ghost(30) });
       count.run("holes", d, {
@@ -73,6 +75,7 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
       return true;
     }
     if (gave.includes(piece) || gave.length >= small) return false;
+    k.cut();
     const next = [...gave, piece];
     setGave(next);
     if (next.length < small) return true;

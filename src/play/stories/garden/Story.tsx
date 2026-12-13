@@ -18,7 +18,7 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Bi, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Bi, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import {
   Choices,
   CutBed,
@@ -246,6 +246,7 @@ export function GardenStory() {
   };
 
   const cut = (axis: Axis, gap: number) => {
+    k.cut();
     setDemoRun(false);
     if (phase === "cut1" && axis === "row") {
       if (!goodCut(R, gap)) return refuse(T.cutHint(gap, R - gap, C), "rails", 10);
@@ -279,7 +280,6 @@ export function GardenStory() {
 
   const pickTotal = (n: number) => {
     const sum = values.reduce((x, y) => x + y, 0);
-    count.clear();
     if (n !== sum) {
       sfx.lookAgain();
       k.setMood("thinking");
@@ -299,10 +299,10 @@ export function GardenStory() {
 
   const pick = (n: number) => {
     if (!ask) return;
+    k.cut();
     if (ask.key === "total") return pickTotal(n);
     const a = ask;
     const v = a.p * a.q;
-    count.clear();
     if (n !== v) {
       sfx.lookAgain();
       k.setMood("thinking");
@@ -340,7 +340,7 @@ export function GardenStory() {
   };
 
   const decide = (choice: "same" | "different") => {
-    count.clear();
+    k.cut();
     if (choice === "same") {
       sfx.group();
       setPhase("fixed");
@@ -360,7 +360,7 @@ export function GardenStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     setGlowKey(null);
     if (id === "a") {
       sfx.done();
@@ -388,6 +388,7 @@ export function GardenStory() {
   };
 
   const nextExample = () => {
+    k.cut();
     sfx.page();
     setExIdx((i) => i + 1);
     setExRound((r) => r + 1);
@@ -417,13 +418,21 @@ export function GardenStory() {
           <Txt line={T.moreBtn} />
         </BigButton>
         <BigButton tone="go" quiet onClick={() => s.go("practice")}>
-          <Txt line={T.practiceBtn} /> ▶
+          <Txt line={KIT.practise} /> ▶
         </BigButton>
       </GardenExample>
     );
   }
 
   if (s.step === "practice" && practice.nums) {
+    // The kit's bar starts the new round; the old round's lines and laters must stop first.
+    const newRound: Practice<"a" | "b"> = {
+      ...practice,
+      next: (band) => {
+        k.cut();
+        practice.next(band);
+      },
+    };
     return (
       <GardenRound
         key={practice.round}
@@ -437,7 +446,7 @@ export function GardenStory() {
           </>
         }
       >
-        <PracticeBar practice={practice} />
+        <PracticeBar practice={newRound} />
       </GardenRound>
     );
   }
@@ -477,6 +486,7 @@ export function GardenStory() {
               onStray={stray}
               goal={phase === "cut1" ? CUT : phase === "cut2" ? goalOf(C) : null}
               demo={phase === "cut1" ? demoGap : null}
+              locked={demoRun}
             />
             <Side>
               <Legend
@@ -553,7 +563,7 @@ export function GardenStory() {
               <Txt line={T.moreBtn} />
             </BigButton>
             <BigButton tone="go" quiet onClick={() => s.go("practice")}>
-              <Txt line={T.practiceBtn} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </>
         )}

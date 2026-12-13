@@ -12,6 +12,8 @@ export { drawNumbers, randInt, shuffle, usePractice } from "./practice.ts";
 export type { Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
 export { sfx } from "./sound.ts";
 export type { SoundName } from "./sound.ts";
+export { count, one, sein, trCase, trToo } from "./numbers.ts";
+export type { TrCase } from "./numbers.ts";
 export { KIT } from "./text.ts";
 export { defineStory } from "./types.ts";
 export type { Bi, Lang, Mood, StoryDef, StoryProps } from "./types.ts";

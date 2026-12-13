@@ -20,7 +20,7 @@ import {
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Band, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { BigRound } from "./BigRound.tsx";
 import { EXAMPLES, Example } from "./Examples.tsx";
 import type { ExampleKind } from "./Examples.tsx";
@@ -149,6 +149,7 @@ export function FishStory() {
   };
 
   const decide = (choice: "same" | "different") => {
+    k.cut();
     if (choice === "different") {
       s.go("why");
       return;
@@ -166,6 +167,7 @@ export function FishStory() {
   };
 
   const why = (id: string) => {
+    k.cut();
     if (id === "a") {
       setHelp(null);
       setHatOn(false);
@@ -218,6 +220,7 @@ export function FishStory() {
           kind={example.kind}
           onBack={() => s.go(from.current.examples)}
           onMore={() => {
+            k.cut();
             sfx.page();
             nextExample();
           }}
@@ -231,10 +234,18 @@ export function FishStory() {
   if (step === "practice") {
     if (!practice.nums) return null;
     const back = () => s.go(from.current.practice);
+    // The kit's bar starts the new round; the old round's lines and laters must stop first.
+    const newRound = {
+      ...practice,
+      next: (b?: Band) => {
+        k.cut();
+        practice.next(b);
+      },
+    };
     const bar = (
       <>
         {moreButton}
-        <PracticeBar practice={practice} />
+        <PracticeBar practice={newRound} />
       </>
     );
     return (
@@ -325,7 +336,7 @@ export function FishStory() {
             <Hint line={T.chooseHint} silent />
             {moreButton}
             <BigButton quiet onClick={() => s.go("practice")}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
           </>
         )}

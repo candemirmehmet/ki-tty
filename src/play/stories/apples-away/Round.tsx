@@ -29,32 +29,29 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
   const place = (piece: string, spot: string): boolean | void => {
     const panel = piece as Panel;
     if (panel !== spot || panel !== now) return;
-    const next = { ...given, [panel]: true };
-    setGiven(next);
-    if (panel === "right") {
-      k.react("search");
-      k.say(T.pEmpty, { mood: "confused" });
-    } else {
+    k.cut();
+    setGiven({ ...given, [panel]: true });
+    // Left always comes first, so the right bundle ends the filling: the cards come at once, the lines follow.
+    if (panel === "left") {
       k.react("hop");
+      return true;
     }
-    if (next.left && next.right) {
-      sfx.group();
-      k.later(1400, () => {
-        sfx.page();
-        setPhase("ask");
-        const choose = () => k.say(T.pChoose, { mood: "curious" });
-        if (steep) {
-          k.setHat(<AppleSvg size={30} />);
-          k.say(T.pDoubt(d), { mood: "proud", then: choose });
-        } else {
-          k.say(T.pQuestion, { mood: "thinking", then: choose });
-        }
-      });
+    sfx.group();
+    k.react("search");
+    setPhase("ask");
+    const choose = () => k.say(T.pChoose, { mood: "curious" });
+    if (steep) {
+      // No "empty" line first: her doubt that d apples are left would contradict it.
+      k.setHat(<AppleSvg size={30} />);
+      k.say(T.pDoubt(d), { mood: "proud", then: choose });
+    } else {
+      k.say(T.pEmpty, { mood: "confused", then: () => k.say(T.pQuestion, { mood: "thinking", then: choose }) });
     }
     return true;
   };
 
   const pick = (id: string) => {
+    k.cut();
     setHolesShown(true);
     if (id === "d") {
       setPhase("done");

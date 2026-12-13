@@ -1,6 +1,7 @@
 // Story "sharing": dividing is fair sharing, and the same as making groups; sometimes something is left
 // over. Every line here is NEW: a draft without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
+import { one } from "../../kit/numbers.ts";
 
 const num = (n: number): Bi => ({ de: String(n), tr: String(n) });
 
@@ -12,8 +13,8 @@ export const T = {
     tr: "Miyav! Bu kokuyu alıyor musun? Babaanne 12 kurabiye pişirdi. Kurabiyeler 3 tabak için: baban, annen ve sen.",
   }, // NEW
   deal: {
-    de: "Teil die Guetzli aus wie Spielkarten. Jeder Teller bekommt eins, dann wieder jeder eins. So lange, bis keins mehr da ist.",
-    tr: "Kurabiyeleri iskambil kâğıdı dağıtır gibi dağıt. Her tabağa bir tane, sonra yine her tabağa bir tane. Hiç kalmayana kadar devam et.",
+    de: "Teil die Guetzli aus wie Spielkarten. Jeder Teller bekommt eins, dann wieder jeder eins. So lange, bis alle verteilt sind.",
+    tr: "Kurabiyeleri iskambil kâğıdı dağıtır gibi dağıt. Her tabağa bir tane, sonra yine her tabağa bir tane. Hepsi dağıtılana kadar devam et.",
   }, // NEW
   doDeal: {
     de: "Zieh ein Guetzli auf einen Teller. Oder klick zuerst das Guetzli, dann den Teller.",
@@ -57,7 +58,7 @@ export const T = {
   }, // NEW
   question: { de: "Was meinst du? Ist das gerecht?", tr: "Sen ne dersin? Bu adil mi?" }, // NEW
   fairBtn: { de: "Ja, das ist gerecht", tr: "Evet, adil" }, // NEW
-  unfairBtn: { de: "Nein, nicht gerecht", tr: "Hayır, adil değil" }, // NEW
+  unfairBtn: { de: "Nein, das ist ungerecht", tr: "Hayır, bu haksızlık" }, // NEW
   gentleFair: { de: "Hmm, zählen wir jeden Teller gemeinsam.", tr: "Hmm, her tabağı birlikte sayalım." }, // NEW
   countedFair: {
     de: "Papa hat 4, alle anderen haben 3. Bekommen alle gleich viel? Was meinst du jetzt?",
@@ -72,10 +73,10 @@ export const T = {
     tr: "Adil demek, herkesin eşit alması demek. Son kurabiye de kalan olarak artar.",
   }, // NEW
   whyB: { de: "Papa ist der Grösste. Er darf mehr haben.", tr: "Baban en büyüğü. Onun daha fazla alması normal." }, // NEW
-  whyC: { de: "13 Guetzli kann man gar nicht teilen.", tr: "13 kurabiye hiç paylaştırılamaz." }, // NEW
+  whyC: { de: "13 Guetzli kann man gar nicht teilen.", tr: "13 kurabiye hiç paylaştırılamaz." }, // NEW neg-ok: a wrong reason card she must judge
   gentleB: {
-    de: "Hmm, beim gerechten Teilen zählt nicht, wer gross ist. Jeder Teller bekommt gleich viele. Zählen wir nochmal.",
-    tr: "Hmm, adil paylaşırken kimin büyük olduğu önemli değil. Her tabak eşit sayıda alır. Bir daha sayalım.",
+    de: "Hmm, beim gerechten Teilen bekommen alle gleich viele, Grosse und Kleine. Zählen wir nochmal.",
+    tr: "Hmm, adil paylaşırken büyük küçük herkes eşit sayıda alır. Bir daha sayalım.",
   }, // NEW
   gentleC: {
     de: "Hmm, Teilen geht schon! Jeder bekommt 3, nur eins bleibt übrig. Zähl mit, Teller für Teller.",
@@ -100,8 +101,8 @@ export const T = {
     tr: "Bölmek, çarpmanın tersidir. 3 kere 4, 12 eder. Bu yüzden 12 bölü 3, 4 eder. 12 bölü 4 de 3 eder.",
   }, // NEW
   useful: {
-    de: "Das brauchst du oft: eine Pizza für Freunde, Mannschaften im Turnen, wie viele Autos es für einen Ausflug braucht. Wer das Einmaleins kennt, muss nicht alles austeilen. Er weiss es sofort.",
-    tr: "Buna sık ihtiyacın olur: arkadaşlarla pizza, beden dersinde takımlar, bir gezi için kaç araba lazım. Çarpım tablosunu bilen her şeyi tek tek dağıtmak zorunda kalmaz. Sonucu hemen bilir.",
+    de: "Das brauchst du oft: eine Pizza für Freunde, Mannschaften im Turnen, wie viele Autos es für einen Ausflug braucht. Wer das Einmaleins kennt, rechnet es im Kopf aus und weiss es sofort.",
+    tr: "Buna sık ihtiyacın olur: arkadaşlarla pizza, beden dersinde takımlar, bir gezi için kaç araba lazım. Çarpım tablosunu bilen bunu kafadan hesaplar ve sonucu hemen bilir.",
   }, // NEW
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   moreOrPractice: {
@@ -177,8 +178,8 @@ export const T = {
   }, // NEW
   hChoose: { de: "Wähl: noch ein Beispiel oder selber üben.", tr: "Seç: bir örnek daha ya da kendin dene." }, // NEW
   helpChoose: {
-    de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. Mit «Nochmal mit neuen Zahlen» übst du selber.",
-    tr: "Sen seçebilirsin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Yeni sayılarla bir daha» ile kendin alıştırma yaparsın.",
+    de: "Du darfst wählen. «Noch ein Beispiel» zeigt dir eine neue Geschichte. Mit «Nochmal» übst du selber.",
+    tr: "Sen seçebilirsin. «Bir örnek daha» sana yeni bir hikâye gösterir. «Bir daha» ile kendin denersin.",
   }, // NEW
 
   // Two shorter worked examples.
@@ -195,15 +196,15 @@ export const T = {
       }, // NEW
       hint: { de: "Klick auf «Eine Runde austeilen».", tr: "«Bir tur dağıt» düğmesine tıkla." }, // NEW
       help: {
-        de: "Die Murmeln liegen oben. Klick auf den Knopf «Eine Runde austeilen». Dann bekommt jedes Kind eine Murmel, bis keine mehr da ist.",
-        tr: "Bilyeler yukarıda. «Bir tur dağıt» düğmesine tıkla. O zaman her çocuk bir bilye alır, hiç kalmayana kadar.",
+        de: "Die Murmeln liegen oben. Klick auf den Knopf «Eine Runde austeilen». Dann bekommt jedes Kind eine Murmel, bis alle verteilt sind.",
+        tr: "Bilyeler yukarıda. «Bir tur dağıt» düğmesine tıkla. O zaman her çocuk bir bilye alır, hepsi dağıtılana kadar.",
       }, // NEW
       done: {
         de: "Jedes Kind hat 4 Murmeln. 20 geteilt durch 5 gibt 4, weil 5 mal 4 gleich 20 ist. Hast du es gehört? 5, 10, 15, 20: Wir haben in Fünferschritten gezählt.",
         tr: "Her çocukta 4 bilye var. 20 bölü 5, 4 eder, çünkü 5 kere 4, 20 eder. Duydun mu? 5, 10, 15, 20: Beşer beşer saydık.",
       }, // NEW
-      pile: (n: number): Bi => ({ de: `${n} Murmeln`, tr: `${n} bilye` }), // NEW
-      kid: (i: number, n: number): Bi => ({ de: `Kind ${i}: ${n} Murmeln`, tr: `${i}. çocuk: ${n} bilye` }), // NEW
+      pile: (n: number): Bi => ({ de: `${n} ${one(n, "Murmel", "Murmeln")}`, tr: `${n} bilye` }), // NEW
+      kid: (i: number, n: number): Bi => ({ de: `Kind ${i}: ${n} ${one(n, "Murmel", "Murmeln")}`, tr: `${i}. çocuk: ${n} bilye` }), // NEW
     },
     eggs: {
       intro: {
@@ -217,17 +218,17 @@ export const T = {
       }, // NEW
       hint: { de: "Klick auf «Eine Schachtel füllen».", tr: "«Bir kutu doldur» düğmesine tıkla." }, // NEW
       help: {
-        de: "Die Eier liegen oben. Klick auf den Knopf «Eine Schachtel füllen». In jede Schachtel kommen 6 Eier. Mach weiter, bis keine Schachtel mehr voll wird.",
-        tr: "Yumurtalar yukarıda. «Bir kutu doldur» düğmesine tıkla. Her kutuya 6 yumurta girer. Yumurtalar bir kutuya yetmeyene kadar devam et.",
+        de: "Die Eier liegen oben. Klick auf den Knopf «Eine Schachtel füllen». In jede Schachtel kommen 6 Eier. Mach weiter, solange die Eier für eine ganze Schachtel reichen.",
+        tr: "Yumurtalar yukarıda. «Bir kutu doldur» düğmesine tıkla. Her kutuya 6 yumurta girer. Yumurtalar bir kutuya yettiği sürece devam et.",
       }, // NEW
       again: { de: "Noch eine Schachtel? Klick nochmal.", tr: "Bir kutu daha mı? Bir daha tıkla." }, // NEW
       full: { de: "Eine Schachtel ist voll!", tr: "Bir kutu doldu!" }, // NEW
       done: {
-        de: "Nur noch 5 Eier. Die reichen nicht für eine ganze Schachtel. 17 Eier: 2 volle Schachteln, und 5 bleiben übrig. 2 mal 6 ist 12, und 5 dazu gibt 17.",
-        tr: "Sadece 5 yumurta kaldı. Tam bir kutuya yetmez. 17 yumurta: 2 dolu kutu ve 5 tane artıyor. 2 kere 6, 12 eder. 5 de eklenince 17 olur.",
+        de: "Nur noch 5 Eier. Für eine ganze Schachtel braucht es 6. 17 Eier: 2 volle Schachteln, und 5 bleiben übrig. 2 mal 6 ist 12, und 5 dazu gibt 17.",
+        tr: "Sadece 5 yumurta kaldı. Tam bir kutu için 6 tane gerekir. 17 yumurta: 2 dolu kutu ve 5 tane artıyor. 2 kere 6, 12 eder. 5 de eklenince 17 olur.",
       }, // NEW
-      pile: (n: number): Bi => ({ de: `${n} Eier`, tr: `${n} yumurta` }), // NEW
-      box: (i: number, n: number): Bi => ({ de: `Schachtel ${i}: ${n} Eier`, tr: `${i}. kutu: ${n} yumurta` }), // NEW
+      pile: (n: number): Bi => ({ de: `${n} ${one(n, "Ei", "Eier")}`, tr: `${n} yumurta` }), // NEW
+      box: (i: number, n: number): Bi => ({ de: `Schachtel ${i}: ${n} ${one(n, "Ei", "Eier")}`, tr: `${i}. kutu: ${n} yumurta` }), // NEW
     },
   },
 
@@ -248,23 +249,23 @@ export const T = {
     tr: `Her tabağa onluk paketlerle ${per * 10} kurabiye düştü.`,
   }), // NEW
   tensLeft: (left: number): Bi => ({
-    de: `${left * 10} Guetzli in Packs reichen nicht mehr für jeden. Die öffnen wir.`,
-    tr: `Paketlerde kalan ${left * 10} kurabiye herkese yetmiyor. Onları açalım.`,
+    de: `${left * 10} Guetzli in Packs: Das sind weniger Packs als Teller. Die öffnen wir.`,
+    tr: `Paketlerde ${left * 10} kurabiye kaldı: Paket sayısı tabak sayısından az. Onları açalım.`,
   }), // NEW
   tensFew: (tens: number, g: number): Bi => ({
-    de: `Nur ${tens} Zehnerpacks für ${g} Teller: Das reicht nicht für jeden. Die öffnen wir.`,
-    tr: `${g} tabak için sadece ${tens} onluk paket var: Herkese yetmiyor. Onları açalım.`,
+    de: `Nur ${tens} ${one(tens, "Zehnerpack", "Zehnerpacks")} für ${g} Teller: weniger Packs als Teller. Die öffnen wir.`,
+    tr: `${g} tabak için sadece ${tens} onluk paket var: Paket sayısı tabak sayısından az. Onları açalım.`,
   }), // NEW
   openBtn: { de: "Packs öffnen", tr: "Paketleri aç" }, // NEW
   opened: (ones: number): Bi => ({
-    de: `Jetzt liegen ${ones} einzelne Guetzli da. Wir machen Runde für Runde weiter.`,
+    de: `Jetzt ${one(ones, "liegt", "liegen")} ${ones} ${one(ones, "einzelnes", "einzelne")} Guetzli da. Wir machen Runde für Runde weiter.`,
     tr: `Şimdi ${ones} tane tek kurabiye var. Tur tur devam edelim.`,
   }), // NEW
   roundBtn: { de: "Eine Runde austeilen", tr: "Bir tur dağıt" }, // NEW
   roundHint: { de: "Bei jeder Runde bekommt jeder Teller eins.", tr: "Her turda her tabağa bir tane gider." }, // NEW
   pDone: (q: number, r: number, hit: boolean): Bi => ({
-    de: `${hit ? "Genau wie du gedacht hast! " : ""}Jeder Teller hat ${q}.${r > 0 ? ` ${r} ${r === 1 ? "bleibt" : "bleiben"} übrig: Das ist der Rest.` : " Nichts bleibt übrig."}`,
-    tr: `${hit ? "Tam düşündüğün gibi! " : ""}Her tabakta ${q} tane var.${r > 0 ? ` ${r} tane arttı: İşte bu kalan.` : " Hiç artmadı."}`,
+    de: `${hit ? "Genau wie du gedacht hast! " : ""}Jeder Teller hat ${q}.${r > 0 ? ` ${r} ${one(r, "bleibt", "bleiben")} übrig: Das ist der Rest.` : " Der Rest ist 0."}`,
+    tr: `${hit ? "Tam düşündüğün gibi! " : ""}Her tabakta ${q} tane var.${r > 0 ? ` ${r} tane arttı: İşte bu kalan.` : " Kalan 0."}`,
   }), // NEW
   pMul: (g: number, q: number, r: number): Bi =>
     r === 0
@@ -274,8 +275,8 @@ export const T = {
           tr: `${g} kere ${q}, ${g * q} eder. Üstüne ${r} eklenince ${g * q + r} olur.`,
         }, // NEW
   pMore: {
-    de: "Willst du nochmal mit neuen Zahlen? Oder steiler?",
-    tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?",
+    de: "Noch eine Runde? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.",
+    tr: "Bir tur daha ister misin? «Bir daha» düğmesine tıkla. Ya da «Daha zor» düğmesine tıkla, o zaman zorlaşır.",
   }, // NEW
   pPick: { de: "Klick auf eine Zahl.", tr: "Bir sayıya tıkla." }, // NEW
   hPGuess: { de: "Klick auf die Zahl, die du für richtig hältst.", tr: "Sence doğru olan sayıya tıkla." }, // NEW
@@ -290,19 +291,19 @@ export const T = {
   }, // NEW
   pDoOpen: { de: "Klick auf «Packs öffnen».", tr: "«Paketleri aç» düğmesine tıkla." }, // NEW
   helpOpen: {
-    de: "Die Packs oben reichen nicht für jeden Teller. Klick auf «Packs öffnen». Dann werden sie zu einzelnen Guetzli, und wir teilen weiter aus.",
-    tr: "Yukarıdaki paketler her tabağa yetmiyor. «Paketleri aç» düğmesine tıkla. O zaman tek tek kurabiye olurlar ve dağıtmaya devam ederiz.",
+    de: "Oben sind weniger Packs als Teller. Klick auf «Packs öffnen». Dann werden sie zu einzelnen Guetzli, und wir teilen weiter aus.",
+    tr: "Yukarıdaki paketler tabaklardan az. «Paketleri aç» düğmesine tıkla. O zaman tek tek kurabiye olurlar ve dağıtmaya devam ederiz.",
   }, // NEW
   pDoRound: { de: "Klick auf «Eine Runde austeilen».", tr: "«Bir tur dağıt» düğmesine tıkla." }, // NEW
   helpRound: {
-    de: "Klick auf «Eine Runde austeilen». Bei jeder Runde bekommt jeder Teller ein Guetzli. Mach weiter, bis es nicht mehr für jeden reicht.",
-    tr: "«Bir tur dağıt» düğmesine tıkla. Her turda her tabağa bir kurabiye gider. Herkese yetmeyene kadar devam et.",
+    de: "Klick auf «Eine Runde austeilen». Bei jeder Runde bekommt jeder Teller ein Guetzli. Mach weiter, solange es für jeden Teller eins gibt.",
+    tr: "«Bir tur dağıt» düğmesine tıkla. Her turda her tabağa bir kurabiye gider. Her tabağa bir tane düştüğü sürece devam et.",
   }, // NEW
-  hPDone: { de: "Wähl: neue Zahlen, steiler oder noch ein Beispiel.", tr: "Seç: yeni sayılar, daha zor ya da bir örnek daha." }, // NEW
+  hPDone: { de: "Wähl: «Nochmal», «Steiler» oder «Noch ein Beispiel».", tr: "Seç: «Bir daha», «Daha zor» ya da «Bir örnek daha»." }, // NEW
   helpPDone: {
-    de: "Du darfst wählen. «Nochmal mit neuen Zahlen» bringt neue Guetzli. Mit «Steiler» wird es schwieriger. «Noch ein Beispiel» zeigt eine Geschichte.",
-    tr: "Sen seçebilirsin. «Yeni sayılarla bir daha» yeni kurabiyeler getirir. «Daha zor» ile sayılar zorlaşır. «Bir örnek daha» bir hikâye gösterir.",
+    de: "Du darfst wählen. «Nochmal» bringt neue Guetzli. Mit «Steiler» wird es schwieriger. «Noch ein Beispiel» zeigt eine Geschichte.",
+    tr: "Sen seçebilirsin. «Bir daha» yeni kurabiyeler getirir. «Daha zor» ile sayılar zorlaşır. «Bir örnek daha» bir hikâye gösterir.",
   }, // NEW
-  pPile: (n: number): Bi => ({ de: `${n} Guetzli warten`, tr: `${n} kurabiye bekliyor` }), // NEW
+  pPile: (n: number): Bi => ({ de: `${n} Guetzli ${one(n, "wartet", "warten")}`, tr: `${n} kurabiye bekliyor` }), // NEW
   pPlate: (i: number, n: number): Bi => ({ de: `Teller ${i}: ${n} Guetzli`, tr: `${i}. tabak: ${n} kurabiye` }), // NEW
 };

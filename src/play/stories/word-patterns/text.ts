@@ -18,7 +18,7 @@ export const TR_SCENE: readonly TrWord[] = [
   { w: "kuş", de: "Vogel", pic: "bird" }, // NEW
   { w: "gül", de: "Rose", pic: "rose" }, // NEW
   { w: "okul", de: "Schule", pic: "school" }, // NEW
-  { w: "göz", de: "Auge", pic: "eye" }, // NEW
+  { w: "el", de: "Hand", pic: "hand" }, // NEW
   { w: "çocuk", de: "Kind", pic: "child" }, // NEW
 ];
 
@@ -102,8 +102,8 @@ export const T = {
   }), // NEW
   placed: (word: string): Bi => ({ de: `${word}!`, tr: `${word}!` }), // NEW
   claim: {
-    de: "Jetzt kommen göz und çocuk. Das kann doch niemand wissen! Bei jedem Wort musst du einfach auswendig lernen, ob -ler oder -lar kommt.",
-    tr: "Şimdi göz ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.",
+    de: "Jetzt kommen el und çocuk. Das kann doch niemand wissen! Bei jedem Wort musst du einfach auswendig lernen, ob -ler oder -lar kommt.", // neg-ok: KI-tty's wrong claim she must judge
+    tr: "Şimdi el ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.", // neg-ok: KI-tty's wrong claim she must judge
   }, // NEW
   question: {
     de: "Hab ich recht? Muss man alles auswendig lernen, oder gibt es ein Muster? Du entscheidest: Drück unten auf einen Knopf.",
@@ -125,13 +125,13 @@ export const T = {
     tr: "Görüyor musun? -ler tarafında: e, i, ü. -lar tarafında: a, u, u. Şimdi ne dersin? Bir düğmeye daha bas.",
   }, // NEW
   fixedMe: {
-    de: "Du hast recht, ich habe mich vertan! Da ist ein Muster. Zeig es mir: Zieh göz und çocuk je auf ihren Stapel. Schau dabei auf den letzten Selbstlaut.",
-    tr: "Haklısın, yanılmışım! Bir kalıp var. Bana göster: göz ve çocuk kartlarını yığınlarına sürükle. Son ünlüye bak.",
+    de: "Du hast recht, ich habe mich vertan! Da ist ein Muster. Zeig es mir: Zieh el und çocuk je auf ihren Stapel. Schau dabei auf den letzten Selbstlaut.",
+    tr: "Haklısın, yanılmışım! Bir kalıp var. Bana göster: el ve çocuk kartlarını yığınlarına sürükle. Son ünlüye bak.",
   }, // NEW
-  doNew: { de: "Zieh göz und çocuk auf ihren Stapel.", tr: "göz ve çocuk kartlarını yığınlarına sürükle." }, // NEW
+  doNew: { de: "Zieh el und çocuk auf ihren Stapel.", tr: "el ve çocuk kartlarını yığınlarına sürükle." }, // NEW
   helpNew: {
-    de: "Oben liegen noch göz und çocuk. Schau den letzten Selbstlaut an. Steht er bei -ler oder bei -lar? Dorthin ziehst du die Karte.",
-    tr: "Yukarıda göz ile çocuk kaldı. Son ünlüye bak. O ünlü -ler tarafında mı, -lar tarafında mı? Kartı oraya sürükle.",
+    de: "Oben liegen noch el und çocuk. Schau den letzten Selbstlaut an. Steht er bei -ler oder bei -lar? Dorthin ziehst du die Karte.",
+    tr: "Yukarıda el ile çocuk kaldı. Son ünlüye bak. O ünlü -ler tarafında mı, -lar tarafında mı? Kartı oraya sürükle.",
   }, // NEW
   helpWhy: {
     de: "Unten stehen drei Gründe. Welcher erklärt, warum -ler oder -lar kommt? Du wählst: Klick auf die Karte, die für dich stimmt.",
@@ -142,8 +142,8 @@ export const T = {
     tr: `Hmm, ${w} kelimesinin son ünlüsüne bak: ${v}. ${v} olan öbür kelimeler nerede?`,
   }), // NEW
   bothNew: {
-    de: "Gözler und çocuklar. Du hast es gewusst, ohne es auswendig zu lernen!",
-    tr: "Gözler ve çocuklar. Ezberlemeden bildin!",
+    de: "Eller und çocuklar. Du hast es gewusst, ohne es auswendig zu lernen!",
+    tr: "Eller ve çocuklar. Ezberlemeden bildin!",
   }, // NEW
   whyA: {
     de: "Der letzte Selbstlaut entscheidet: Bei e, i, ö, ü kommt -ler, bei a, ı, o, u kommt -lar.",
@@ -154,8 +154,8 @@ export const T = {
   gentleB1: { de: "Hmm, zählen wir die Buchstaben. Zuerst kedi.", tr: "Hmm, harfleri sayalım. Önce kedi." }, // NEW
   gentleB2: { de: "Und jetzt okul.", tr: "Şimdi de okul." }, // NEW
   gentleB3: {
-    de: "Beide haben 4 Buchstaben. Trotzdem heisst es kediler und okullar. An der Länge liegt es nicht.",
-    tr: "İkisinde de 4 harf var. Yine de kediler ve okullar diyoruz. Uzunlukla ilgisi yok.",
+    de: "Beide haben 4 Buchstaben. Trotzdem heisst es kediler und okullar. Es kommt also auf etwas anderes an als die Länge.",
+    tr: "İkisinde de 4 harf var. Yine de kediler ve okullar diyoruz. Demek ki uzunluktan başka bir şey karar veriyor.",
   }, // NEW
   gentleC: {
     de: "Hmm, schau die ersten Buchstaben an: kedi, kitap und kuş fangen alle mit k an. Trotzdem kediler, aber kitaplar und kuşlar.",
@@ -188,8 +188,8 @@ export const T = {
   }, // NEW
   joinOnto: (b: string): Bi => ({ de: `Wort ${b}, hier etwas davorstecken`, tr: `${b} kelimesi, önüne bir kelime tak` }), // NEW
   joinUnknown: (ab: string, b: string, btr: string): Bi => ({
-    de: `${ab}! Dieses Wort kenne ich nicht, es ist wohl kein echtes. Aber du verstehst es sofort. Das letzte Wort sagt, was es ist: eine Art ${b}. Schau, wie lustig das aussieht!`,
-    tr: `${ab}! Bu kelimeyi bilmiyorum, galiba gerçek bir kelime değil. Ama hemen anlarsın. Son kelime ne olduğunu söyler: bir çeşit ${b}, yani ${btr}. Bak ne komik görünüyor!`,
+    de: `${ab}! Dieses Wort ist neu für mich, du hast es wohl erfunden. Und du verstehst es sofort. Das letzte Wort sagt, was es ist: eine Art ${b}. Schau, wie lustig das aussieht!`,
+    tr: `${ab}! Bu kelime benim için yeni, galiba sen uydurdun. Ve hemen anlarsın. Son kelime ne olduğunu söyler: bir çeşit ${b}, yani ${btr}. Bak ne komik görünüyor!`,
   }), // NEW
   real: {
     Apfelbaum: {
@@ -223,8 +223,8 @@ export const T = {
   }, // NEW
   taken: { de: "Da ist schon etwas. Nimm einen freien Platz.", tr: "Orada zaten bir şey var. Boş bir yer seç." }, // NEW
   idea: {
-    de: "Wörter haben Muster, wie Zahlen. Wer das Muster findet, muss nicht alles auswendig lernen.",
-    tr: "Kelimelerin de sayılar gibi kalıpları var. Kalıbı bulan her şeyi ezberlemek zorunda kalmaz.",
+    de: "Wörter haben Muster, wie Zahlen. Wer das Muster findet, sagt auch neue Wörter richtig.",
+    tr: "Kelimelerin de sayılar gibi kalıpları var. Kalıbı bulan, yeni kelimeleri de doğru söyler.",
   }, // NEW
   useful: {
     de: "Das hilft dir wirklich: Mit einer Regel sagst du tausende türkische Wörter richtig, auch ganz neue. Und ein langes deutsches Wort liest du von hinten: Das letzte Stück sagt dir, was es ist.",

@@ -183,6 +183,8 @@ interface BedProps {
   readonly goal?: number | null | undefined;
   /** KI-tty moves the dashed string here herself while she shows the cut. */
   readonly demo?: number | null | undefined;
+  /** Her show runs ("Schau zu"): the bed and the knob take nothing. The kit locks only its own pieces. */
+  readonly locked?: boolean | undefined;
   readonly look?: Look | undefined;
   /** The picture's name for screen readers (default: the bed). */
   readonly label?: Bi | undefined;
@@ -211,6 +213,7 @@ export function CutBed({
   onStray,
   goal = null,
   demo = null,
+  locked = false,
   look = "bed",
   label,
 }: BedProps) {
@@ -237,6 +240,7 @@ export function CutBed({
       : clamp(Math.round((e.clientY - r.top - TOP) / pitch), 1, rows - 1);
   };
   const down = (e: PEvent<HTMLDivElement>) => {
+    if (locked) return;
     if (!active) {
       (onBedClick ?? onStray)?.();
       return;
@@ -246,17 +250,17 @@ export function CutBed({
     show(gapAt(e));
   };
   const move = (e: PEvent<HTMLDivElement>) => {
-    if (active && (pressed.current || e.pointerType === "mouse")) show(gapAt(e));
+    if (active && !locked && (pressed.current || e.pointerType === "mouse")) show(gapAt(e));
   };
   const up = (e: PEvent<HTMLDivElement>) => {
-    if (!active || !pressed.current) return;
+    if (!active || locked || !pressed.current) return;
     pressed.current = false;
     const g = gapAt(e);
     show(g);
     onCut?.(active, g);
   };
   const key = (e: KEvent<HTMLButtonElement>) => {
-    if (!active) return;
+    if (!active || locked) return;
     const d = e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : 0;
     if (d) {
       e.preventDefault();
@@ -450,6 +454,7 @@ export function CutBed({
           className="gd-knob"
           data-pop
           aria-label={k.t(T.knob)}
+          aria-disabled={locked}
           aria-orientation={active === "row" ? "vertical" : "horizontal"}
           aria-valuemin={1}
           aria-valuemax={lim - 1}
@@ -579,12 +584,9 @@ export function useTalkCount() {
       const go = () => {
         if (!live()) return;
         const then = opts.then;
-        c.run(key, labels.length, then ? { step, then: () => live() && then() } : { step });
-        labels.forEach((v, i) =>
-          k.later((i + 1) * step, () => {
-            if (live()) k.say(num(v), { queue: true });
-          }),
-        );
+        // The kit says each label, so `clear` and `k.cut` stop the voice with the ticks.
+        const say = (i: number) => String(labels[i - 1] ?? i);
+        c.run(key, labels.length, then ? { step, say, then: () => live() && then() } : { step, say });
       };
       if (opts.delay) k.later(opts.delay, go);
       else go();

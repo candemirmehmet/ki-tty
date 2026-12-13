@@ -181,6 +181,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
   useHelp(help);
 
   const judge = () => {
+    k.cut();
     setPhase("checked");
     if (guess === d) {
       k.react("cheer");
@@ -215,6 +216,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
   };
 
   const pick = (n: number) => {
+    k.cut();
     setGuess(n);
     setPhase("b4");
     k.react("search");
@@ -222,7 +224,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
   };
 
   const toRule = () => {
-    count.clear();
+    k.cut();
     sfx.page();
     setPhase("rule");
     k.say(spec.rule, { mood: "happy", then: () => k.say(T.sameIdea, { mood: "proud" }) });

@@ -22,7 +22,7 @@ import {
 import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { DigitStreet } from "./Digits.tsx";
 import { EXAMPLES, TimesExample } from "./Example.tsx";
-import { BackButton, CoinSvg, LOOK, PieceArt, countBy } from "./parts.tsx";
+import { BackButton, CoinSvg, LOOK, PieceArt } from "./parts.tsx";
 import { TimesRound } from "./Round.tsx";
 import { Street } from "./Street.tsx";
 import { T } from "./text.ts";
@@ -70,6 +70,8 @@ export function TimesTenStory() {
   const [francs, setFrancs] = useState(5);
   const [ideaVal, setIdeaVal] = useState(2300);
   const [ideaSaid, setIdeaSaid] = useState(false);
+  // The right reason is found: the cards go, so no pick can drop the line that leads on to the idea.
+  const [solved, setSolved] = useState(false);
   const [exSeq, setExSeq] = useState(0);
   const exNav = useRef<ExNav>(EX0);
   const pendEx = useRef<ExNav | null>(null);
@@ -82,6 +84,9 @@ export function TimesTenStory() {
   const [moving, setMoving] = useState(false);
   const run = useRef(0);
   useWatch(moving);
+
+  /** The ten Fünfliber counted in fives, 5 to 50; `count.clear` and `k.cut` stop the voice too. */
+  const countFives = (then: () => void) => count.run("five", 10, { step: 700, say: (i) => String(i * 5), then });
 
   const sayDecide = () => {
     k.react("search");
@@ -96,6 +101,7 @@ export function TimesTenStory() {
       setFrancs(5);
       setIdeaVal(2300);
       setIdeaSaid(false);
+      setSolved(false);
       run.current += 1;
       setMoving(false);
       if (id === "decide") sayDecide();
@@ -152,7 +158,7 @@ export function TimesTenStory() {
   };
 
   const decide = (agree: boolean) => {
-    count.clear();
+    k.cut();
     if (!agree) {
       k.react("hop");
       setFixed(true);
@@ -167,14 +173,15 @@ export function TimesTenStory() {
     }
     sfx.lookAgain();
     k.setMood("thinking");
-    k.say(T.agreeHelp, { then: () => countBy(k, count, "five", 10, 5, 700, () => k.say(T.countedFive, { mood: "curious", queue: true })) });
+    k.say(T.agreeHelp, { then: () => countFives(() => k.say(T.countedFive, { mood: "curious", queue: true })) });
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     run.current += 1;
     setMoving(false);
     if (id === "a") {
+      setSolved(true);
       k.react("cheer");
       setFrancs(50);
       k.say(T.right, {
@@ -207,7 +214,7 @@ export function TimesTenStory() {
         },
       });
     } else {
-      k.say(T.gentleC, { then: () => countBy(k, count, "five", 10, 5, 700, () => k.say(T.gentleCDone, { queue: true, then: calmDown })) });
+      k.say(T.gentleC, { then: () => countFives(() => k.say(T.gentleCDone, { queue: true, then: calmDown })) });
     }
   };
 
@@ -361,7 +368,7 @@ export function TimesTenStory() {
             <Hint line={T.hintDecide} />
           </>
         )}
-        {step === "why" && (
+        {step === "why" && !solved && (
           <WhyChooser
             key={s.visit}
             reasons={[

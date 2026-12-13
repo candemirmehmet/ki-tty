@@ -144,6 +144,7 @@ export function WordPatternsStory() {
   const placeTr = (piece: string, spot: string): boolean => {
     const open = s.step === "sort" || (s.step === "claim" && askPhase === "place");
     if (!open || placed[piece] || (spot !== "front" && spot !== "back")) return false;
+    k.cut();
     const side = sideOf(piece);
     if (spot !== side) {
       if (s.step === "sort") k.say(T.tryOther(piece, PLURAL[spot], PLURAL[side]), { mood: "thinking" });
@@ -184,7 +185,7 @@ export function WordPatternsStory() {
   };
 
   const answerClaim = (choice: "heart" | "pattern") => {
-    count.clear();
+    k.cut();
     if (choice === "pattern") {
       k.react("hop");
       setMark(null);
@@ -201,18 +202,13 @@ export function WordPatternsStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     setMark(null);
     if (id === "a") {
       k.react("cheer");
-      k.say(T.right, {
-        mood: "happy",
-        then: () => {
-          sfx.page();
-          s.to("compound");
-          k.say(T.compound, { mood: "curious" });
-        },
-      });
+      sfx.page();
+      s.to("compound");
+      k.say(T.right, { mood: "happy", then: () => k.say(T.compound, { mood: "curious" }) });
       return;
     }
     sfx.lookAgain();
@@ -234,6 +230,7 @@ export function WordPatternsStory() {
   };
 
   const join = (piece: string, spot: string): boolean => {
+    k.cut();
     if (s.step !== "compound" || joined[spot] || Object.values(joined).includes(piece)) {
       k.say(T.taken, { mood: "thinking" });
       return false;

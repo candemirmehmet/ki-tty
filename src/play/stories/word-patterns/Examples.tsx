@@ -1,5 +1,5 @@
 // The two shorter worked examples: Turkish -de or -da with the same vowel rule, and German words she invents.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, Scene, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LOOK } from "./art.tsx";
@@ -32,29 +32,27 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
     k.say(T.locIntro, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // KI-tty moves the first card (ev, last vowel e) herself, then it is her turn.
-  // A later line (help button, replay) drops the `then`, so a slow fallback makes the move too; it runs once.
-  const moved = useRef(false);
+  // KI-tty moves the first card (ev, last vowel e) herself, then it is her turn. Nothing can drop the
+  // `then` during the show: the board is locked and the help button is an aside.
   const demo = () => {
+    k.cut();
     setPhase("watch");
     setMark("last");
-    const move = () => {
-      if (moved.current) return;
-      moved.current = true;
-      setPlaced({ ev: "front" });
-      sfx.place();
-      k.react("hop");
-      k.later(600, () => {
+    k.say(T.locDemo, {
+      mood: "thinking",
+      then: () => {
+        setPlaced({ ev: "front" });
+        sfx.place();
+        k.react("hop");
         setPhase("do");
         k.say(T.locNow, { mood: "happy" });
-      });
-    };
-    k.say(T.locDemo, { mood: "thinking", then: () => k.later(300, move) });
-    k.later(20000, move);
+      },
+    });
   };
 
   const place = (piece: string, spot: string): boolean => {
     if (phase !== "do" || done || placed[piece] || (spot !== "front" && spot !== "back")) return false;
+    k.cut();
     const side = sideOf(piece);
     if (spot !== side) {
       setMark("last");

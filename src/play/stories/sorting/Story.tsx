@@ -27,7 +27,6 @@ import { BackButton, LOOK, Shelf, ThingSvg } from "./parts.tsx";
 import { AFTER1, MERGE, REPLAY, SORTED, START } from "./shelves.ts";
 import type { Item } from "./parts.tsx";
 import { KINDS, SortRound } from "./Round.tsx";
-import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type Step = "intro" | "walk" | "decide" | "why" | "finish" | "merge" | "idea" | "examples" | "practice";
@@ -134,29 +133,29 @@ export function SortingStory() {
   };
 
   const decide = (choice: "sorted" | "notYet") => {
-    count.clear();
+    k.cut();
     if (choice === "notYet") {
       k.react("hop");
       setFixed(true);
-      sayThen(k, T.fixedMe, { mood: "happy" }, () => flowTo("why"));
+      // The buttons are gone now, so nothing can drop this `then`.
+      k.say(T.fixedMe, { mood: "happy", then: () => flowTo("why") });
       return;
     }
     sfx.lookAgain();
     k.setMood("thinking");
+    const ok = (i: number) => (AFTER1[i - 1]?.v ?? 0) < (AFTER1[i]?.v ?? 0);
     k.say(T.gentleYes, {
-      then: () => {
-        const step = 1500;
-        count.run("check", AFTER1.length - 1, { step, then: () => k.say(T.checked, { mood: "curious", queue: true }) });
-        for (let i = 0; i + 1 < AFTER1.length; i++) {
-          const ok = (AFTER1[i]?.v ?? 0) < (AFTER1[i + 1]?.v ?? 0);
-          k.later((i + 1) * step, () => k.say(T.pairCheck(i + 1, ok), { queue: true }));
-        }
-      },
+      then: () =>
+        count.run("check", AFTER1.length - 1, {
+          step: 1500,
+          say: (i) => k.t(T.pairCheck(i, ok(i))),
+          then: () => k.say(T.checked, { mood: "curious", queue: true }),
+        }),
     });
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     setReplay(null);
     run.current += 1;
     setReplaying(false);
@@ -221,16 +220,20 @@ export function SortingStory() {
           pick
           stopAfterFirst={walk}
           demo={walk}
+          // The board is done in both: nothing is left to press that could drop the `then`.
           onWalkEnd={() =>
-            sayThen(k, T.walkEnd, { mood: "happy" }, () => {
-              flowTo("decide");
-              sayDecide();
+            k.say(T.walkEnd, {
+              mood: "happy",
+              then: () => {
+                flowTo("decide");
+                sayDecide();
+              },
             })
           }
           onSorted={() => {
             sfx.done();
             k.react("cheer");
-            sayThen(k, T.sortedAll, { mood: "proud" }, () => flowTo("merge", T.mergeIntro));
+            k.say(T.sortedAll, { mood: "proud", then: () => flowTo("merge", T.mergeIntro) });
           }}
           side={opa}
         />
@@ -242,10 +245,13 @@ export function SortingStory() {
   if (s.step === "merge") {
     const done = () => {
       k.react("cheer");
-      sayThen(k, T.mergeDone, { mood: "proud" }, () => {
-        sfx.page();
-        s.to("idea");
-        sayIdea();
+      k.say(T.mergeDone, {
+        mood: "proud",
+        then: () => {
+          sfx.page();
+          s.to("idea");
+          sayIdea();
+        },
       });
     };
     return (

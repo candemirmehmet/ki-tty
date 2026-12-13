@@ -151,6 +151,7 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
               { id: "short", text: T.guessShort },
             ]}
             onPick={(id) => {
+              k.cut();
               sfx.page();
               guessRef.current = id as Outcome;
               setPhase("feed");

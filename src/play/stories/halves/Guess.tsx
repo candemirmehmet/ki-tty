@@ -33,6 +33,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
 
   const guess = () => {
     if (found) return;
+    k.cut();
     const g = pick;
     if (g === secret) {
       setFound(true);

@@ -153,18 +153,18 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
     const next = { ...placed, [spot]: piece };
     setPlaced(next);
     if (Object.keys(next).length === C) {
+      k.cut();
       sfx.group();
       k.react("dance");
-      k.later(700, () => {
-        setPhase("turn");
-        k.say(X.built, { mood: "curious" });
-      });
+      setPhase("turn");
+      k.say(X.built, { mood: "curious" });
     }
     return true;
   };
 
   const turn = () => {
     if (turning) return;
+    k.cut();
     sfx.whoosh();
     const after = () => {
       setTurning(false);
@@ -183,7 +183,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
   };
 
   const decide = (choice: "same" | "different") => {
-    count.clear();
+    k.cut();
     if (choice === "same") {
       k.react("cheer");
       sfx.done();

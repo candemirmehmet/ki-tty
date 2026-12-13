@@ -16,6 +16,7 @@ export interface NbPractice {
 
 /** Two practice draws, one per operation; switching keeps the band and starts a round if one is running. */
 export function useNbPractice(): NbPractice {
+  const k = useKitty();
   const plus = usePractice(PLUS);
   const minus = usePractice(MINUS);
   const [op, setOp] = useState<Op>("+");
@@ -25,6 +26,8 @@ export function useNbPractice(): NbPractice {
     p,
     choose(next) {
       if (next === op) return;
+      // The old sum's lines and its done fallback must not play into the new one.
+      k.cut();
       sfx.page();
       setOp(next);
       if (p.nums) (next === "+" ? plus : minus).next(p.band);
@@ -35,6 +38,14 @@ export function useNbPractice(): NbPractice {
 /** With `done`, the show-me hand points at the new-round buttons instead of "Zur Auswahl". */
 export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: boolean }) {
   const k = useKitty();
+  // The kit's bar starts the new round; the old round's lines and laters must stop first.
+  const fresh: Practice<"a" | "b"> = {
+    ...pr.p,
+    next: (band) => {
+      k.cut();
+      pr.p.next(band);
+    },
+  };
   return (
     <div className="nb-row">
       <span className="nb-ops" role="group">
@@ -46,7 +57,7 @@ export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: 
         </button>
       </span>
       <span className="nb-tap" data-guide={done ? "tap" : undefined}>
-        <PracticeBar practice={pr.p} />
+        <PracticeBar practice={fresh} />
       </span>
     </div>
   );

@@ -95,10 +95,15 @@ export function BigRound({
       k.say(T.bigLeft(have, want), { mood: "happy", then: () => k.say(T.toNext) });
       return;
     }
-    k.setHat(<PlateSvg />);
-    k.react("squash");
+    const p = pvRef.current;
+    const left = p.h.length * 100 + p.t.length * 10 + p.o.length;
+    // The plate goes on her head only when it is really empty; often a bundle or a few fish are still on it.
+    if (left === 0) {
+      k.setHat(<PlateSvg />);
+      k.react("squash");
+    }
     const end = () =>
-      k.say(T.bigShort(want, have), {
+      k.say(T.bigShort(want, have, p.nh * 100 + p.nt * 10 + p.no, left), {
         mood: "confused",
         then: () => k.say(T.bigEnd(have, want), { mood: "proud", then: () => k.say(T.pNextBig, { mood: "curious" }) }),
       });
@@ -182,6 +187,7 @@ export function BigRound({
   };
 
   const toPart = (which: "a" | "b") => {
+    k.cut();
     sfx.page();
     gen.current++;
     guessRef.current = null;
@@ -297,6 +303,7 @@ export function BigRound({
               { id: "short", text: T.guessShort },
             ]}
             onPick={(id) => {
+              k.cut();
               sfx.page();
               guessRef.current = id as Outcome;
               setPhase("feed");

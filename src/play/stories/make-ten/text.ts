@@ -28,7 +28,9 @@ export interface Named {
   readonly n: number;
 }
 
-const list = (piles: readonly Named[], lang: "de" | "tr") => piles.map((p) => `${WHO_NAME[p.who][lang]} ${p.n}`).join(", ");
+/** Turkish family words are common nouns: lower case inside a sentence. */
+const name = (who: Who, lang: "de" | "tr") => (lang === "tr" ? WHO_NAME[who].tr.toLocaleLowerCase("tr") : WHO_NAME[who].de);
+const list = (piles: readonly Named[], lang: "de" | "tr") => piles.map((p) => `${name(p.who, lang)} ${p.n}`).join(", ");
 
 export const T = {
   title: { de: "Welche zwei zuerst?", tr: "Önce hangi ikisi?" }, // NEW
@@ -60,7 +62,7 @@ export const T = {
   }, // NEW
   kittyOrder: (who: Who): Bi => ({
     de: `So wie es dasteht, bitte: jetzt ${WHO_NAME[who].de}.`,
-    tr: `Yazıldığı gibi lütfen: şimdi ${WHO_NAME[who].tr}.`,
+    tr: `Yazıldığı gibi lütfen: şimdi ${name(who, "tr")}.`,
   }), // NEW
   kitty9: { de: "6 plus 3 gibt 9.", tr: "6 artı 3, 9 eder." }, // NEW
   kittyHard: {
@@ -85,7 +87,7 @@ export const T = {
     de: "Oh! 6 und 4 machen genau 10. Ein volles Zehnerfeld! Jetzt noch der letzte Haufen.",
     tr: "Aa! 6 ile 4 tam 10 ediyor. Onluk çerçeve doldu! Şimdi son yığın.",
   }, // NEW
-  ownPair: (s: number): Bi => ({ de: `Das sind ${s}. Und jetzt der letzte Haufen.`, tr: `Bu ${s} eder. Şimdi son yığın.` }), // NEW
+  ownPair: (s: number): Bi => ({ de: `Das sind ${s}. Und jetzt der letzte Haufen.`, tr: `Bu ${s} eder. Şimdi son yığın.` }), // NEW num-ok: 7 or 9
   add: (s: number, z: number): Bi => ({ de: `${s} plus ${z} gibt ${s + z}.`, tr: `${s} artı ${z}, ${s + z} eder.` }), // NEW
   ownNotTen: {
     de: "Auch 13! Gibt es zwei Haufen, die zusammen genau 10 machen? Schau ins Zehnerfeld: Opa hat 6. Wie viele fehlen bis 10?",
@@ -129,7 +131,7 @@ export const T = {
   }, // NEW
   claimAgain: {
     de: "Aber halt! Ich habe gesagt: immer von links nach rechts. Dein Weg ist doch geschummelt, oder? Was meinst du? Klick auf deine Antwort.",
-    tr: "Ama dur! Ben her zaman soldan sağa dedim. Senin yolun hileli, değil mi? Sen ne dersin? Cevabına tıkla.",
+    tr: "Ama dur! Ben her zaman soldan sağa dedim. Senin yolun hileli, değil mi? Sen ne dersin? Cevabına tıkla.", // neg-ok: KI-tty's claim she must judge
   }, // NEW
   allowed: { de: "Nein, das darf man", tr: "Hayır, buna izin var" }, // NEW
   cheated: { de: "Ja, geschummelt", tr: "Evet, hileli" }, // NEW
@@ -177,10 +179,10 @@ export const T = {
     de: "Das hilft beim Rechnen im Kopf, zum Beispiel beim Einkaufen: 7 plus 5 plus 3? Zuerst 7 plus 3, das gibt 10. Dann noch 5, also 15.",
     tr: "Bu kafadan hesapta işe yarar, mesela alışverişte: 7 artı 5 artı 3? Önce 7 artı 3, 10 eder, sonra 5 daha, yani 15.",
   }, // NEW
-  hintIdea: { de: "Klick auf Noch ein Beispiel, oder üb mit neuen Zahlen.", tr: "Bir örnek daha'ya tıkla ya da yeni sayılarla alıştırma yap." }, // NEW
+  hintIdea: { de: "Klick auf Noch ein Beispiel. Oder klick auf Nochmal und üb mit neuen Zahlen.", tr: "Bir örnek daha'ya tıkla. Ya da Bir daha'ya tıkla ve yeni sayılarla alıştırma yap." }, // NEW
   helpIdea: {
-    de: "Du kennst jetzt den Trick: zuerst die zwei, die 10 machen. Klick auf Noch ein Beispiel, dann rechnen wir mit Geld. Oder üb gleich mit neuen Zahlen.",
-    tr: "Artık numarayı biliyorsun: önce 10 eden ikisi. Bir örnek daha'ya tıkla, parayla hesaplayalım. Ya da hemen yeni sayılarla alıştırma yap.",
+    de: "Du kennst jetzt den Trick: zuerst die zwei, die 10 machen. Klick auf Noch ein Beispiel, dann rechnen wir mit Geld. Oder klick auf Nochmal und üb gleich mit neuen Zahlen.",
+    tr: "Artık numarayı biliyorsun: önce 10 eden ikisi. Bir örnek daha'ya tıkla, parayla hesaplayalım. Ya da Bir daha'ya tıkla ve hemen yeni sayılarla alıştırma yap.",
   }, // NEW
   kittyBowl: { de: "Schale von KI-tty", tr: "KI-tty'nin kâsesi" }, // NEW
   myBowl: { de: "Meine Schale", tr: "Benim kâsem" }, // NEW
@@ -197,24 +199,24 @@ export const T = {
   toIdea: { de: "Zurück zum Trick", tr: "Numaraya geri dön" }, // NEW
   exPrev: { de: "Beispiel davor", tr: "Önceki örnek" }, // NEW
   helpExDone: {
-    de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder üb mit neuen Zahlen.",
-    tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da yeni sayılarla alıştırma yap.",
+    de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Nochmal und üb mit neuen Zahlen.",
+    tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Bir daha'ya tıkla ve yeni sayılarla alıştırma yap.",
   }, // NEW
   helpExDoneLast: {
-    de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Nochmal mit neuen Zahlen.",
-    tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Yeni sayılarla bir daha'ya tıkla.",
+    de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Nochmal.",
+    tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Bir daha'ya tıkla.",
   }, // NEW
   exNextDo: {
-    de: "Klick auf Noch ein Beispiel. Oder üb mit neuen Zahlen.",
-    tr: "Bir örnek daha'ya tıkla. Ya da yeni sayılarla alıştırma yap.",
+    de: "Klick auf Noch ein Beispiel. Oder klick auf Nochmal und üb mit neuen Zahlen.",
+    tr: "Bir örnek daha'ya tıkla. Ya da Bir daha'ya tıkla ve yeni sayılarla alıştırma yap.",
   }, // NEW
   exLastDo: {
-    de: "Jetzt kannst du üben. Klick auf Nochmal mit neuen Zahlen.",
-    tr: "Şimdi alıştırma yapabilirsin. Yeni sayılarla bir daha'ya tıkla.",
+    de: "Jetzt kannst du üben. Klick auf Nochmal.",
+    tr: "Şimdi alıştırma yapabilirsin. Bir daha'ya tıkla.",
   }, // NEW
   pNextDo: {
-    de: "Noch eine Runde? Klick auf Nochmal mit neuen Zahlen. Oder klick auf Steiler.",
-    tr: "Bir tur daha? Yeni sayılarla bir daha'ya tıkla. Ya da Daha zor'a tıkla.",
+    de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.",
+    tr: "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla.",
   }, // NEW
   coins: {
     scene: {
@@ -240,8 +242,8 @@ export const T = {
     }, // NEW
     retry: { de: "Klick auf Geldbeutel leeren, und probier ein anderes Paar.", tr: "Cüzdanı boşalt'a tıkla ve başka bir çift dene." }, // NEW
     retryHelp: {
-      de: "Diese zwei machen nicht genau 10. Das geht auch! Wenn du den Trick üben willst, klick auf Geldbeutel leeren und nimm ein anderes Paar.",
-      tr: "Bu ikisi tam 10 etmiyor. Bu da olur! Numarayı denemek istersen Cüzdanı boşalt'a tıkla ve başka bir çift al.",
+      de: "Das geht auch! Für den Trick such zwei, die genau 10 machen: Klick auf Geldbeutel leeren und nimm ein anderes Paar.",
+      tr: "Bu da olur! Numara için tam 10 eden ikisini bul: Cüzdanı boşalt'a tıkla ve başka bir çift al.",
     }, // NEW
     box: { de: "Geldbeutel", tr: "Cüzdan" }, // NEW
     heap: (who: Who, n: number): Bi => ({
@@ -284,8 +286,8 @@ export const T = {
     }, // NEW
     retry: { de: "Klick auf Schachtel leeren, und probier ein anderes Paar.", tr: "Kutuyu boşalt'a tıkla ve başka bir çift dene." }, // NEW
     retryHelp: {
-      de: "Diese zwei machen die Schachtel nicht genau voll. Das geht auch! Wenn du den Trick üben willst, klick auf Schachtel leeren und nimm ein anderes Paar.",
-      tr: "Bu ikisi kutuyu tam doldurmuyor. Bu da olur! Numarayı denemek istersen Kutuyu boşalt'a tıkla ve başka bir çift al.",
+      de: "Das geht auch! Für den Trick such zwei, die die Schachtel genau voll machen: Klick auf Schachtel leeren und nimm ein anderes Paar.",
+      tr: "Bu da olur! Numara için kutuyu tam dolduran ikisini bul: Kutuyu boşalt'a tıkla ve başka bir çift al.",
     }, // NEW
     box: { de: "Eierschachtel", tr: "Yumurta kutusu" }, // NEW
     heap: (who: Who, n: number): Bi => ({
@@ -300,7 +302,7 @@ export const T = {
       tr: `${a} ile ${b} tam 10 ediyor. Kutu doldu!`,
     }), // NEW
     done: (t: number): Bi => ({
-      de: `Zusammen ${t} Eier: eine volle Schachtel und noch ${t - 10}.`,
+      de: `Zusammen ${t} Eier: eine volle Schachtel und noch ${t - 10}.`, // num-ok: t is 16
       tr: `Hepsi ${t} yumurta: dolu bir kutu ve ${t - 10} tane daha.`,
     }), // NEW
   } satisfies ExampleText,
@@ -315,8 +317,8 @@ export const T = {
     tr: "İki yığını kâseye sürükle ya da üstlerine tıkla. Sonra üçüncüsünü.",
   }, // NEW
   pSceneSteep: (piles: readonly Named[]): Bi => ({
-    de: `Vier Haufen! ${list(piles, "de")}. Mach zwei Paare, eins in jede Schale.`,
-    tr: `Dört yığın! ${list(piles, "tr")}. İki çift yap, her kâseye bir tane.`,
+    de: `Vier Haufen: ${list(piles, "de")}. Mach zwei Paare, eins in jede Schale.`,
+    tr: `Dört yığın: ${list(piles, "tr")}. İki çift yap, her kâseye bir tane.`,
   }), // NEW
   pHowSteep: {
     de: "Zuerst ein Paar in die erste Schale, dann das andere Paar in die zweite. Zieh die Haufen hinein, oder klick sie an.",
@@ -339,17 +341,25 @@ export const T = {
     de: "Hier sind vier Haufen. Such zwei, die zusammen volle Zehner machen, und zieh sie in die erste Schale. Die anderen zwei kommen in die zweite Schale.",
     tr: "Burada dört yığın var. Birlikte tam onluk eden ikisini bul ve birinci kâseye sürükle. Diğer ikisi ikinci kâseye gider.",
   }, // NEW
+  helpPSteep100: {
+    de: "Hier sind vier Haufen. Such zwei, die zusammen genau 100 machen, und zieh sie in die erste Schale. Die anderen zwei kommen in die zweite Schale.",
+    tr: "Burada dört yığın var. Birlikte tam yüz eden ikisini bul ve birinci kâseye sürükle. Diğer ikisi ikinci kâseye gider.",
+  }, // NEW
   helpPSteep2: {
     de: "Die erste Schale ist fertig. Zieh die anderen zwei Haufen in die zweite Schale.",
-    tr: "Birinci kâse tamam. Diğer iki yığını ikinci kâseye sürükle.",
+    tr: "Birinci kâse hazır. Diğer iki yığını ikinci kâseye sürükle.",
   }, // NEW
   helpPRetry: {
-    de: "Diese zwei machen keinen vollen Zehner. Das geht auch! Wenn du den Trick üben willst, klick auf Schale leeren und nimm ein anderes Paar.",
-    tr: "Bu ikisi tam onluk etmiyor. Bu da olur! Numarayı denemek istersen Kâseyi boşalt'a tıkla ve başka bir çift al.",
+    de: "Das geht auch! Für den Trick such zwei, die zusammen volle Zehner machen: Klick auf Schale leeren und nimm ein anderes Paar.",
+    tr: "Bu da olur! Numara için birlikte tam onluk eden ikisini bul: Kâseyi boşalt'a tıkla ve başka bir çift al.",
+  }, // NEW
+  helpPRetry100: {
+    de: "Das geht auch! Für den Trick such das Paar, das genau 100 macht: Klick auf Schale leeren und nimm ein anderes Paar.",
+    tr: "Bu da olur! Numara için tam yüz eden çifti bul: Kâseyi boşalt'a tıkla ve başka bir çift al.",
   }, // NEW
   helpPDone: {
-    de: "Fertig, gut gemacht! Klick auf Nochmal mit neuen Zahlen. Oder probier Steiler.",
-    tr: "Bitti, aferin! Yeni sayılarla bir daha'ya tıkla. Ya da Daha zor'u dene.",
+    de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.",
+    tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene.",
   }, // NEW
   pRound: (s: number): Bi =>
     s === 10
@@ -360,12 +370,16 @@ export const T = {
           ? { de: "Genau 100! Zehn Zehner, ein volles Feld.", tr: "Tam 100! On tane onluk, çerçeve doldu." }
           : { de: `Genau ${s}! Lauter volle Zehnerfelder.`, tr: `Tam ${s}! Bütün onluk çerçeveler dolu.` }, // NEW
   pMissing: (have: number, need: number, target: number): Bi => ({
-    de: `Das geht auch! Schau: Von ${have} bis ${target} fehlen noch ${need}. Wer hat ${need}?`,
+    de: `Das geht auch! Schau: Von ${have} bis ${target} fehlen noch ${need}. Wer hat ${need}?`, // num-ok: every pile holds at least 2
     tr: `Bu da olur! Bak: ${have} ile ${target} arasında ${need} fark var. Kimde ${need} var?`,
   }), // NEW
   pNoPartner: {
-    de: "Das geht auch! Diese zwei machen keinen vollen Zehner. Wenn du magst, leer die Schale und probier ein anderes Paar.",
-    tr: "Bu da olur! Bu ikisi tam onluk yapmıyor. İstersen kâseyi boşalt ve başka bir çift dene.",
+    de: "Das geht auch! Willst du volle Zehner? Dann leer die Schale und probier ein anderes Paar.",
+    tr: "Bu da olur! Tam onluk için istersen kâseyi boşalt ve başka bir çift dene.",
+  }, // NEW
+  pNoPartner100: {
+    de: "Das geht auch! Wenn du magst, leer die Schale und such das Paar, das genau 100 macht.",
+    tr: "Bu da olur! İstersen kâseyi boşalt ve tam yüz eden çifti bul.",
   }, // NEW
   empty: { de: "Schale leeren", tr: "Kâseyi boşalt" }, // NEW
   pDone: (t: number): Bi => ({
@@ -379,5 +393,13 @@ export const T = {
   pBoth: (s1: number, s2: number): Bi => ({
     de: `${s1} plus ${s2} gibt ${s1 + s2}. Volle Zehner sind leicht zu zählen!`,
     tr: `${s1} artı ${s2}, ${s1 + s2} eder. Tam onlukları saymak kolay!`,
+  }), // NEW
+  pDoneOther100: (t: number): Bi => ({
+    de: `Zusammen ${t}. Mit vollen Hundertern geht es noch leichter.`,
+    tr: `Hepsi ${t}. Tam yüzlerle daha da kolay olur.`,
+  }), // NEW
+  pBoth100: (s1: number, s2: number): Bi => ({
+    de: `${s1} plus ${s2} gibt ${s1 + s2}. Volle Hunderter sind leicht zu zählen!`,
+    tr: `${s1} artı ${s2}, ${s1 + s2} eder. Tam yüzleri saymak kolay!`,
   }), // NEW
 };

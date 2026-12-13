@@ -30,6 +30,7 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
 
   const place = (_piece: string, spot: string): boolean => {
     if (done || (spot !== "front" && spot !== "back")) return false;
+    k.cut();
     const side = sideOf(word.w);
     if (spot !== side) {
       setMark("last");
@@ -45,6 +46,7 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
   };
 
   const show = () => {
+    k.cut();
     setMark("last");
     k.say(T.pShow(word.w, v), { mood: "thinking" });
   };
@@ -96,6 +98,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
   const place = (piece: string, spot: string): boolean => {
     const j = filled.length;
     if (phase !== "build" || spot !== `slot${j}`) return false;
+    k.cut();
     if (parts[j] !== piece) {
       k.say(T.pDeOrder, { mood: "thinking" });
       return false;
@@ -111,6 +114,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
   };
 
   const pick = (p: string) => {
+    k.cut();
     if (p === last) {
       setPhase("done");
       setHl(true);

@@ -130,7 +130,16 @@ export interface SpeakOptions {
   readonly patient?: boolean;
   /** Called once when the line is over: spoken, cut off, or (silent) after the time it would take. */
   readonly onEnd?: () => void;
+  /**
+   * A word in between (replay, help, a hint click): it cuts the line being said, but that line's
+   * `onEnd` waits until the aside is over, so the story's chain goes on after it and not under it.
+   */
+  readonly aside?: boolean;
 }
+
+/** Asides being said, and the ends of the lines they cut, kept until the last aside is over. */
+let asides = 0;
+let parked: (() => void)[] = [];
 
 /** Counts every cut-off, so a line that was waiting to start knows it is no longer wanted. */
 let generation = 0;
@@ -202,8 +211,25 @@ function play(url: string, end: () => void, fallback: () => void, limit: number)
 
 export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
   let fired = false;
+  // True once this aside has cut in, so only then does its end give the parked lines back.
+  let cutIn = false;
   const end = () => {
     if (fired) return;
+    if (opts.aside) {
+      fired = true;
+      if (cutIn) asides -= 1;
+      if (cutIn && asides === 0) {
+        const waitingEnds = parked;
+        parked = [];
+        waitingEnds.forEach((fn) => fn());
+      }
+      opts.onEnd?.();
+      return;
+    }
+    if (asides > 0) {
+      if (!parked.includes(end)) parked.push(end);
+      return;
+    }
     fired = true;
     opts.onEnd?.();
   };
@@ -216,7 +242,7 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
     return;
   }
   // Safety net for a lost end event.
-  if (opts.onEnd) window.setTimeout(end, estimate * 2 + 4000);
+  if (opts.onEnd || opts.aside) window.setTimeout(end, estimate * 2 + 4000);
 
   const browser = () => {
     if (!s || !voice) {
@@ -258,6 +284,25 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
   if (!activated()) {
     // Only the newest line is kept; it is said on her first click or key press.
     waiting = go;
+    return;
+  }
+  if (opts.aside) {
+    const start = () => {
+      asides += 1;
+      cutIn = true;
+      const mine = generation;
+      // The cut line's end parks itself (see `end`); queued lines stay and follow the aside.
+      synth()?.cancel();
+      talking.clear();
+      stopClip();
+      window.setTimeout(() => {
+        // A story line or a stop in this moment wins over the aside.
+        if (enabled && mine === generation) go();
+        else end();
+      }, 70);
+    };
+    if (held) held.push(start);
+    else start();
     return;
   }
   if (opts.queue && opts.patient) {

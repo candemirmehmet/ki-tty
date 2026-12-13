@@ -14,7 +14,7 @@ import { AppleSvg, HeartSvg, SpeakerIcon } from "./art.tsx";
 import { helpNow, showMe } from "./guide.tsx";
 import { isWatching, nudgeWatch } from "./turn.tsx";
 import { setSoundEnabled, sfx } from "./sound.ts";
-import { setSpeechEnabled, speak, stopSpeech } from "./speech.ts";
+import { isSpeaking, setSpeechEnabled, speak, stopSpeech } from "./speech.ts";
 import { KIT } from "./text.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
 
@@ -39,8 +39,14 @@ export interface Kitty {
   react(reaction: Reaction, opts?: { item?: ReactNode }): void;
   /** Something on her head (a plate, a crown of blocks), or null. */
   setHat(hat: ReactNode | null): void;
-  /** A delayed step, cancelled when the story closes. */
+  /** A delayed step, cancelled by a step start, `cut()` or the home button. */
   later(ms: number, fn: () => void): void;
+  /**
+   * Drop everything still pending: the line being said, its `then`, every `later` and all counting.
+   * Call it first in every answer handler and when a round is left, so nothing from before plays into
+   * what comes next. Mood and hat stay.
+   */
+  cut(): void;
 }
 
 interface Effect {
@@ -124,6 +130,8 @@ export function KittyProvider({ children }: { children: ReactNode }) {
   const moodRef = useRef(mood);
   moodRef.current = mood;
   const timers = useRef<number[]>([]);
+  // Asleep after 30 quiet seconds: only her look changes, the bubble keeps the line she may be thinking about.
+  const sleep = useRef<{ asleep: boolean; before: Mood }>({ asleep: false, before: "curious" });
   // `seq` moves on with every new line, `epoch` with every reset: a `then` runs only if neither moved.
   const seq = useRef(0);
   const epoch = useRef(0);
@@ -139,30 +147,33 @@ export function KittyProvider({ children }: { children: ReactNode }) {
     if (shownLang.current === lang) return;
     shownLang.current = lang;
     setOverride(null);
-    speak(lineRef.current[lang], lang);
+    speak(lineRef.current[lang], lang, { aside: true });
   }, [lang]);
 
   // Left alone for 30 s she falls asleep; any click or key wakes her.
   useEffect(() => {
     if (calm) return;
     let last = Date.now();
-    let asleep = false;
-    let before: Mood = "curious";
+    let wakeTimer = 0;
+    const z = sleep.current;
     const act = () => {
       last = Date.now();
-      if (!asleep) return;
-      asleep = false;
-      setMood(before);
+      if (!z.asleep) return;
+      z.asleep = false;
+      setMood(z.before);
       setOverride(KIT.wake[langRef.current]);
       sfx.meow();
-      speak(KIT.wake[langRef.current], langRef.current);
+      speak(KIT.wake[langRef.current], langRef.current, { aside: true });
+      // Her line and its buttons come back by themselves; a stuck child needs them.
+      window.clearTimeout(wakeTimer);
+      wakeTimer = window.setTimeout(() => setOverride(null), 1500);
     };
     const tick = window.setInterval(() => {
-      if (asleep || Date.now() - last < SLEEP_AFTER) return;
-      asleep = true;
-      before = moodRef.current;
+      if (isSpeaking() || isWatching()) last = Date.now();
+      if (z.asleep || Date.now() - last < SLEEP_AFTER) return;
+      z.asleep = true;
+      z.before = moodRef.current;
       setMood("sleepy");
-      setOverride(KIT.zzz[langRef.current]);
     }, 2000);
     window.addEventListener("pointerdown", act);
     window.addEventListener("keydown", act);
@@ -170,11 +181,13 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       window.clearInterval(tick);
       window.removeEventListener("pointerdown", act);
       window.removeEventListener("keydown", act);
-      if (asleep) setMood(before);
+      window.clearTimeout(wakeTimer);
+      if (z.asleep) setMood(z.before);
+      z.asleep = false;
     };
   }, [calm]);
 
-  const value = useMemo<Inner>(() => {
+  const value: Inner = useMemo<Inner>(() => {
     const later = (ms: number, fn: () => void) => {
       timers.current.push(window.setTimeout(fn, ms));
     };
@@ -193,6 +206,11 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       say(l, opts = {}) {
         setOverride(null);
         setLine(l);
+        if (sleep.current.asleep) {
+          // A new line wakes her without a word.
+          sleep.current.asleep = false;
+          if (!opts.mood) setMood(sleep.current.before);
+        }
         if (opts.mood) setMood(opts.mood);
         if (!opts.queue) seq.current += 1;
         const mySeq = seq.current;
@@ -211,7 +229,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         setOverride(null);
         setLine(l);
         if (m) setMood(m);
-        speak(l[langRef.current], langRef.current);
+        speak(l[langRef.current], langRef.current, { aside: true });
       },
       setMood,
       react(r, opts = {}) {
@@ -237,6 +255,9 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       setSoundOn(on) {
         writeStored(SOUND_KEY, on ? "on" : "off");
         setSoundState(on);
+      },
+      cut() {
+        value.interrupt();
       },
       interrupt() {
         epoch.current += 1;
@@ -359,7 +380,7 @@ export function KittyPanel() {
       k.react("sneeze");
       sfx.sneeze();
       k.setOverride(KIT.sneeze[lang]);
-      speak(KIT.sneeze[lang], lang);
+      speak(KIT.sneeze[lang], lang, { aside: true });
       window.clearTimeout(sneezeTimer.current);
       sneezeTimer.current = window.setTimeout(() => k.setOverride(null), 1400);
     } else {
@@ -385,7 +406,15 @@ export function KittyPanel() {
         >
           <p>{text}</p>
           {!k.override && (
-            <button type="button" className="pl-replay" onClick={() => speak(k.line[lang], lang)}>
+            <button
+              type="button"
+              className="pl-replay"
+              onClick={() => {
+                // During her show a replay would run over what she is doing.
+                if (isWatching()) nudgeWatch();
+                else speak(k.line[lang], lang, { aside: true });
+              }}
+            >
               <SpeakerIcon /> {KIT.replay[lang]}
             </button>
           )}
@@ -402,7 +431,7 @@ export function KittyPanel() {
                 sfx.tap();
                 const { help, hint } = helpNow();
                 if (help) k.tell(help, "happy");
-                else speak((hint ?? k.line)[lang], lang);
+                else speak((hint ?? k.line)[lang], lang, { aside: true });
                 showMe();
               }}
             >

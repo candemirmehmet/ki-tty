@@ -151,12 +151,14 @@ export function ShedGame({
 
   const ask = () => {
     if (phase !== "ask" || fence === null || showing) return;
+    k.cut();
     cut(fence);
   };
 
   // KI-tty shows the first cut once: the fence flies to the middle, she asks herself, then "Jetzt du".
   const show = () => {
     if (!canShow) return;
+    k.cut();
     setShowing(true);
     setFence(mid);
     setPhase("ask");
@@ -206,6 +208,7 @@ export function ShedGame({
 
   const open = () => {
     if (phase !== "open") return;
+    k.cut();
     sfx.meow();
     setPhase("found");
     k.react("cheer");

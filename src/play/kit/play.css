@@ -129,6 +129,8 @@ button.pl-hint:hover { background: #fff; }
   border: 0; border-radius: 24px; background: #fff8dd; box-shadow: 0 6px 0 #0001;
 }
 .pl-why-card:hover { background: #fff1b8; }
+.pl-why-card[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.pl-why-card[aria-disabled="true"]:hover { background: #fff8dd; }
 
 .pl-practice { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
 .pl-steep {

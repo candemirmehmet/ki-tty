@@ -49,6 +49,7 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
   const place = (piece: string, spot: string): boolean => {
     const [panel, giver] = piece.split(":") as [PanelId, Giver];
     if (panel !== spot || panel !== cur) return false;
+    k.cut();
     if (giver !== expected) {
       k.react("hop");
       k.say(expected === "papa" ? T.waitPapa : T.waitMama);
@@ -71,6 +72,7 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
   };
 
   const decide = (choice: "same" | "different") => {
+    k.cut();
     if (choice === "same") {
       setPhase("done");
       setGroups(true);

@@ -50,17 +50,18 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     k.say(T.pScene(total, g, steep), { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pPick) }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const finish = (first?: number) => {
+  // `first`: the line of the last move, said before the result. The round is over at once, not after it.
+  const finish = (first: Bi) => {
     setPhase("done");
     sfx.done();
     k.react("cheer");
     const lines = () =>
       k.say(T.pDone(q, r, guess === q), { mood: "proud", then: () => k.say(T.pMul(g, q, r), { then: () => k.say(T.pMore, { mood: "curious" }) }) });
-    if (first === undefined) lines();
-    else k.say(T.num(first), { then: lines });
+    k.say(first, { then: lines });
   };
 
   const pick = (n: number) => {
+    k.cut();
     sfx.pop();
     setGuess(n);
     setPhase(steep ? "tens" : "deal");
@@ -68,6 +69,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
   };
 
   const dealTens = () => {
+    k.cut();
     const per = Math.floor(pile.tens / g);
     const left = pile.tens % g;
     if (per === 0) {
@@ -82,7 +84,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
       k.say(T.tensDealt(per), { then: () => k.say(T.tensLeft(left), { mood: "thinking", then: () => k.say(T.pDoOpen) }) });
       setPhase("open");
     } else if (pile.ones < g) {
-      k.say(T.tensDealt(per), { then: () => finish() });
+      finish(T.tensDealt(per));
     } else {
       k.say(T.tensDealt(per), { mood: "happy", then: () => k.say(T.pDoRound) });
       setPhase("deal");
@@ -90,10 +92,11 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
   };
 
   const openPacks = () => {
+    k.cut();
     sfx.snip();
     const ones = pile.ones + pile.tens * 10;
     setPile({ tens: 0, ones });
-    if (ones < g) k.say(T.opened(ones), { then: () => finish() });
+    if (ones < g) finish(T.opened(ones));
     else {
       k.say(T.opened(ones), { mood: "happy", then: () => k.say(T.pDoRound) });
       setPhase("deal");
@@ -102,13 +105,14 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
 
   const round = () => {
     if (phase !== "deal" || pile.ones < g) return;
+    k.cut();
     sfx.place();
     const ones = pile.ones - g;
     setPile({ tens: pile.tens, ones });
     const next = plates.map((p) => ({ ...p, ones: p.ones + 1 }));
     setPlates(next);
     const each = next[0] ? value(next[0]) : 0;
-    if (ones < g) finish(each);
+    if (ones < g) finish(T.num(each));
     else k.say(T.num(each));
   };
 

@@ -27,7 +27,7 @@ import {
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { ApplesExample, EXAMPLE_LOOK } from "./Example.tsx";
 import type { ExampleId } from "./Example.tsx";
 import { LOOK } from "./look.ts";
@@ -117,6 +117,7 @@ export function ApplesStory() {
     const list = placed[panel];
     const apple = APPLES.find((x) => x.id === appleId);
     if (!apple || list.includes(appleId)) return false;
+    k.cut();
     const expected = SEQ[panel][list.length];
     if (apple.giver !== expected) {
       k.react("hop");
@@ -149,6 +150,7 @@ export function ApplesStory() {
   };
 
   const decide = (choice: "same" | "different") => {
+    k.cut();
     if (choice === "same") {
       sfx.page();
       s.to("why");
@@ -164,6 +166,7 @@ export function ApplesStory() {
   };
 
   const why = (id: string) => {
+    k.cut();
     if (id === "a") {
       k.react("cheer");
       s.to("idea");
@@ -184,10 +187,19 @@ export function ApplesStory() {
   };
 
   const toExample = (i: number) => {
+    k.cut();
     sfx.page();
     setExIndex(i);
   };
   const toPractice = () => s.go("practice");
+  // A new round must not hear the last round's pending lines.
+  const newRound: Practice<"a" | "b"> = {
+    ...practice,
+    next: (band) => {
+      k.cut();
+      practice.next(band);
+    },
+  };
 
   const look = (
     <style href="ki-tty-apples" precedence="default">
@@ -212,7 +224,7 @@ export function ApplesStory() {
           >
             ◀ <Txt line={T.toExamples} />
           </button>
-          <PracticeBar practice={practice} />
+          <PracticeBar practice={newRound} />
         </Actions>
         {look}
       </>
@@ -234,7 +246,7 @@ export function ApplesStory() {
       );
     const practiceButton = (
       <BigButton tone="go" onClick={toPractice}>
-        <Txt line={T.toPractice} /> ▶
+        <Txt line={KIT.practise} /> ▶
       </BigButton>
     );
     const forward = last ? (
@@ -375,7 +387,7 @@ export function ApplesStory() {
               <Txt line={T.nextExample} /> ▶
             </BigButton>
             <BigButton tone="go" onClick={toPractice}>
-              <Txt line={T.toPractice} /> ▶
+              <Txt line={KIT.practise} /> ▶
             </BigButton>
             <Hint line={T.ideaHint} silent />
           </>

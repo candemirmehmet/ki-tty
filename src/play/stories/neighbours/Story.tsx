@@ -82,7 +82,7 @@ export function NeighboursStory() {
   });
 
   const visit = (p: number) => {
-    count.clear();
+    k.cut();
     const seen = visited.includes(p) ? visited : [...visited, p];
     const all = seen.length === 4 && visited.length === 3;
     setVisited(seen);
@@ -99,7 +99,7 @@ export function NeighboursStory() {
   };
 
   const decide = (agree: boolean) => {
-    count.clear();
+    k.cut();
     if (!agree) {
       s.next();
       return;
@@ -110,7 +110,7 @@ export function NeighboursStory() {
   };
 
   const why = (id: string) => {
-    count.clear();
+    k.cut();
     if (id === "a") {
       s.next();
       k.react("cheer");
@@ -125,8 +125,8 @@ export function NeighboursStory() {
   };
 
   const openExtra = (i: number) => {
+    k.cut();
     sfx.page();
-    count.clear();
     setFinished(false);
     setExtra(i);
     setOpened((o) => (o.includes(i) ? o : [...o, i]));
@@ -134,8 +134,8 @@ export function NeighboursStory() {
   const nextCard = EXTRAS.findIndex((_, i) => !opened.includes(i));
 
   const toChooser = () => {
+    k.cut();
     sfx.page();
-    count.clear();
     setExtra(null);
     k.setMood("curious");
     k.say(T.menu);
@@ -195,7 +195,7 @@ export function NeighboursStory() {
           {backBtn}
           <span className="nb-tap" data-guide={finished ? "tap" : undefined}>
             <BigButton tone="go" onClick={last ? () => s.go("practice") : () => openExtra(extra + 1)}>
-              <Txt line={last ? T.toPractice : T.nextExample} /> ▶
+              <Txt line={last ? KIT.practise : T.nextExample} /> ▶
             </BigButton>
           </span>
         </Worker>
@@ -355,11 +355,17 @@ export function NeighboursStory() {
         {s.step === "idea" && next(s.next)}
         {s.step === "extras" && (
           <BigButton tone="go" onClick={() => s.go("practice")}>
-            <Txt line={T.toPractice} /> ▶
+            <Txt line={KIT.practise} /> ▶
           </BigButton>
         )}
         {s.step === "practice" && (
-          <BigButton tone="go" onClick={() => pr.p.next()}>
+          <BigButton
+            tone="go"
+            onClick={() => {
+              k.cut();
+              pr.p.next();
+            }}
+          >
             <Txt line={T.pNew} /> ▶
           </BigButton>
         )}
