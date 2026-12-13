@@ -49,3 +49,30 @@ export function speak(text: string, lang: Lang, opts: { queue?: boolean } = {}) 
   u.pitch = 1.15;
   window.speechSynthesis.speak(u);
 }
+
+// D1 design page: speak one line and report progress and the end. Only a local voice is used;
+// without one it returns false and the caller shows the playing state silently.
+export function speakTracked(
+  text: string,
+  lang: Lang,
+  on: { boundary?: (charIndex: number) => void; end: () => void },
+): boolean {
+  if (!enabled || !("speechSynthesis" in window)) return false;
+  const v = pickVoice(lang);
+  if (!v) return false;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = v;
+  u.lang = v.lang;
+  u.rate = 0.92;
+  u.pitch = 1.15;
+  u.onboundary = (e) => on.boundary?.(e.charIndex);
+  u.onend = () => on.end();
+  u.onerror = () => on.end();
+  window.speechSynthesis.speak(u);
+  return true;
+}
+
+export function stopSpeech() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}

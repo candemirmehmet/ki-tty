@@ -12,6 +12,37 @@ real app: no story engine, no data files, no tests. Throw it away once it has do
 - Rebuild the single file: `npm run build`.
 - Jump to a step for testing: add `?step=s1decide` (or `s1b`, `s1why`, `s1done`, `s7intro`, `s7a`, `s7b`, `s7decide`, `end`) to the address.
 
+## D1 design session page
+
+Session D1 (ADR-0026, `docs/sprints/sprint-01.md`) compares variants of the first screens before
+tasks 0015 to 0018 are coded.
+
+- **Open it:** add `?design=d1` to the address, for example `dist/index.html?design=d1`. Without it
+  the story prototype opens as before.
+- **Jump to a part:** `?design=d1&part=frame` (or `kitty`, `bubble`, `cards`, `replay`, `picture`).
+- The dark bar on top is session chrome, not a design: it switches parts, DE/TR and calm mode.
+- Each part shows A, B and C side by side; "A large" and so on shows one variant big.
+  "Use in one picture" picks that variant for the combined view.
+- **One picture** puts the picked variant of every part on one real screen. The "Design" tab at
+  the left edge opens the switches (A, B or C per part, and "Next line" for KI-tty's moods).
+- Picks, language and calm mode are kept in localStorage, so the page reopens as you left it.
+
+What to compare and decide:
+
+1. **Frame:** top bar, open corners or bottom dock; the DE/TR toggle in each; the gear and the calm
+   switch behind it; the "Entwurf / Taslak" badge. Try Tab, the toggle and the gear in each.
+2. **KI-tty (her choice, ADR-0005):** Peach, Calico or Lavender, each in the six moods. Turn calm
+   mode on and off: outside it she blinks, breathes and swishes her tail; in it a mood change is a
+   fade and nothing else moves. Her eyes follow the pointer outside calm mode; a click gives a hop.
+3. **Bubble and card:** three pairings of the spoken bubble and the quiet task card.
+4. **Cards:** lift and tick, box tiles or push keys, at 56, 72 or 96 px. Tab into a group, arrow
+   keys move, Space or Enter selects; click works too.
+5. **Nochmal hören:** speaker pill, round button or read along, and their playing state. It speaks
+   with the Mac's local German or Turkish voice if one is installed; otherwise the playing state is
+   shown silently for about the time the card would take to read.
+
+New text on the D1 page is marked `// NEW, not reviewed` in `src/d1/content.ts`.
+
 ## Things to try
 
 - Click or drag the apples into the baskets. Click Mama's apples first in the left panel and see what KI-tty says.
