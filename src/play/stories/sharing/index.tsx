@@ -5,6 +5,7 @@ import { T } from "./text.ts";
 
 export default defineStory({
   id: "sharing",
+  category: "teilen",
   order: 80,
   title: T.title,
   icon: <ShareIcon />,

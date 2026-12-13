@@ -5,6 +5,7 @@ import { T } from "./text.ts";
 
 export default defineStory({
   id: "float-sink",
+  category: "knobeln",
   order: 110,
   title: T.title,
   icon: (

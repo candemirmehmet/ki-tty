@@ -7,8 +7,10 @@ Import only from `../../kit/index.ts`. Examples: `stories/apples/`, `stories/fis
 
 ```tsx
 // index.tsx
-export default defineStory({ id: "coins", order: 30, title: T.title, icon: <CoinSvg size={90} />, Component: CoinsStory });
+export default defineStory({ id: "coins", category: "zeit-geld", order: 30, title: T.title, icon: <CoinSvg size={90} />, Component: CoinsStory });
 ```
+
+`category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door.
 
 **Screen.** KI-tty and her bubble sit left; your component fills the right. Return
 `<><Scene>pictures</Scene><Actions>buttons</Actions></>`. A home button is always in the bar.

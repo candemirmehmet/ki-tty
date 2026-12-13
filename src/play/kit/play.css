@@ -184,6 +184,12 @@ button.pl-hint:hover { background: #fff; }
   .pl-tiles .pl-tile { min-height: 170px; padding: 12px; gap: 8px; font-size: 18px; border-radius: 26px; }
   .pl-tiles .pl-tile-icon { min-height: 76px; transform: scale(0.8); }
 }
+/* The doors: eleven fit in two rows. */
+.pl-doors { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 900px) { .pl-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .pl-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pl-doors .pl-door { min-height: 190px; padding: 12px; gap: 6px; font-size: 20px; hyphens: auto; overflow-wrap: anywhere; }
+.pl-door-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; font-size: 30px; }
 .pl-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   min-height: 210px; padding: 20px; font-size: 24px; line-height: 1.25; text-align: center;

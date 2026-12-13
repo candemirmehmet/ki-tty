@@ -5,6 +5,8 @@ import type { Bi } from "./types.ts";
 export const KIT = {
   greeting: { de: "Miau! Schön, dass du da bist.", tr: "Miyav! İyi ki geldin." },
   homeAsk: { de: "Was wollen wir heute herausfinden? Such dir eine Geschichte aus.", tr: "Bugün neyi keşfedelim? Bir hikâye seç." }, // NEW
+  doorsAsk: { de: "Welche Tür machen wir auf?", tr: "Hangi kapıyı açalım?" }, // NEW
+  pickStory: { de: "Such dir eine Geschichte aus.", tr: "Bir hikâye seç." }, // NEW
   home: { de: "Nach Hause", tr: "Eve dön" }, // NEW
   start: { de: "Los geht's!", tr: "Hadi başlayalım!" }, // NEW
   next: { de: "Weiter", tr: "Devam" },

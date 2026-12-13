@@ -15,8 +15,10 @@ export type { SoundName } from "./sound.ts";
 export { count, one, sein, trCase, trToo } from "./numbers.ts";
 export type { TrCase } from "./numbers.ts";
 export { KIT } from "./text.ts";
+export { CATEGORIES, DoorIcon } from "./categories.tsx";
+export type { Category } from "./categories.tsx";
 export { defineStory } from "./types.ts";
-export type { Bi, Lang, Mood, StoryDef, StoryProps } from "./types.ts";
+export type { Bi, CategoryId, Lang, Mood, StoryDef, StoryProps } from "./types.ts";
 export {
   Actions,
   BigButton,
