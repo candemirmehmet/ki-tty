@@ -4,7 +4,7 @@ export { PickPlace, Piece, Spot, ToKitty } from "./drag.tsx";
 export type { OnPlace } from "./drag.tsx";
 export { showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
-export { useWatch } from "./turn.tsx";
+export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps, StepsOptions } from "./steps.tsx";
 export type { Kitty, Reaction, SayOptions } from "./kitty.tsx";
@@ -15,8 +15,10 @@ export type { SoundName } from "./sound.ts";
 export { count, one, sein, trCase, trToo } from "./numbers.ts";
 export type { TrCase } from "./numbers.ts";
 export { KIT } from "./text.ts";
+export { CATEGORIES, DoorIcon } from "./categories.tsx";
+export type { Category } from "./categories.tsx";
 export { defineStory } from "./types.ts";
-export type { Bi, Lang, Mood, StoryDef, StoryProps } from "./types.ts";
+export type { Bi, CategoryId, Lang, Mood, StoryDef, StoryProps } from "./types.ts";
 export {
   Actions,
   BigButton,
@@ -24,6 +26,7 @@ export {
   CountBadge,
   Hint,
   MathCard,
+  NumberChoices,
   Pile,
   PracticeBar,
   SameOrDifferent,

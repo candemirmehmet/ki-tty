@@ -96,6 +96,23 @@ export function CoinSvg({ size = 44, value }: { size?: number; value?: number })
   );
 }
 
+const NOTE_COLORS: Record<number, string> = { 5: "#c9b6f0", 10: "#ffd866", 20: "#ff9e8c", 50: "#9bdeac", 100: "#8fb8ff", 200: "#d9a77a", 1000: "#d6a4f5" };
+
+/** A banknote with its value, about 7 to 4. The colour follows the value and is the same in both languages. */
+export function NoteSvg({ value, width = 84 }: { value: number; width?: number }) {
+  const fill = NOTE_COLORS[value] ?? "#d9d9d9";
+  return (
+    <svg width={width} height={Math.round((width * 4) / 7)} viewBox="0 0 84 48" aria-hidden="true">
+      <rect x="2" y="4" width="80" height="42" rx="6" fill="#0002" />
+      <rect x="2" y="2" width="80" height="42" rx="6" fill={fill} stroke="#3b2f2f" strokeOpacity="0.35" strokeWidth="3" />
+      <ellipse cx="17" cy="23" rx="8" ry="12" fill="#fff" opacity="0.45" />
+      <text x="46" y="30" textAnchor="middle" fontSize={value >= 1000 ? 16 : 20} fontWeight="bold" fill="#3b2f2f" fontFamily="inherit">
+        {value}
+      </text>
+    </svg>
+  );
+}
+
 export const BLOCK_COLORS = ["#FF7A6B", "#2EC4B6", "#FFD23F", "#6C7BD9", "#9AD66B"] as const;
 
 /** A toy block seen a little from above. */

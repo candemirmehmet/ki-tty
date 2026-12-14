@@ -5,6 +5,7 @@ import { T } from "./text.ts";
 
 export default defineStory({
   id: "garden",
+  category: "gross-klein",
   order: 40,
   title: T.title,
   icon: <BedIcon size={90} />,

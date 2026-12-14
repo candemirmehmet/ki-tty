@@ -1,38 +1,66 @@
 import { motion } from "motion/react";
 import { useEffect } from "react";
+import type { ReactNode } from "react";
 import { HTML_LANG } from "../ui/lang.ts";
-import { KIT, useKitty } from "./kit/index.ts";
-import type { StoryDef } from "./kit/index.ts";
+import { DoorIcon, KIT, useKitty } from "./kit/index.ts";
+import type { Category, StoryDef } from "./kit/index.ts";
 
-const GREETING = { de: `${KIT.greeting.de} ${KIT.homeAsk.de}`, tr: `${KIT.greeting.tr} ${KIT.homeAsk.tr}` };
+const GREETING = { de: `${KIT.greeting.de} ${KIT.doorsAsk.de}`, tr: `${KIT.greeting.tr} ${KIT.doorsAsk.tr}` };
 
-/** KI-tty greets her and shows every story as a big tile, in any order. */
-export function Home({ stories, onOpen }: { stories: readonly StoryDef[]; onOpen: (id: string) => void }) {
+function Tile({ index, className, onClick, icon, label }: { index: number; className?: string; onClick: () => void; icon: ReactNode; label: string }) {
+  const k = useKitty();
+  return (
+    <motion.button
+      type="button"
+      className={className ? `pl-tile ${className}` : "pl-tile"}
+      lang={HTML_LANG[k.lang]}
+      onClick={onClick}
+      initial={k.calm ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.9 }}
+      animate={k.calm ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      whileHover={k.calm ? undefined : { y: -6, rotate: index % 2 ? 1.5 : -1.5 }}
+      whileTap={k.calm ? undefined : { scale: 0.95 }}
+      transition={k.calm ? undefined : { type: "spring", stiffness: 300, damping: 16, delay: index * 0.05 }}
+    >
+      <span className="pl-tile-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span>{label}</span>
+    </motion.button>
+  );
+}
+
+/** KI-tty greets her and shows one door per kind of story. */
+export function Home({ categories, onOpen }: { categories: readonly Category[]; onOpen: (id: Category["id"]) => void }) {
   const k = useKitty();
   useEffect(() => {
     k.say(GREETING, { mood: "happy" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="pl-scene">
+      <div className="pl-tiles pl-doors">
+        {categories.map((c, i) => (
+          <Tile key={c.id} index={i} className="pl-door" onClick={() => onOpen(c.id)} icon={<DoorIcon category={c} />} label={c.title[k.lang]} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Behind one door: the stories of that kind, as big tiles, in any order. */
+export function CategoryScreen({ category, stories, onOpen }: { category: Category; stories: readonly StoryDef[]; onOpen: (id: string) => void }) {
+  const k = useKitty();
+  useEffect(() => {
+    k.say({ de: `${category.title.de}. ${KIT.pickStory.de}`, tr: `${category.title.tr}. ${KIT.pickStory.tr}` }, { mood: "curious" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="pl-scene">
+      <h2 className="pl-door-head" lang={HTML_LANG[k.lang]}>
+        <DoorIcon category={category} size={64} />
+        <span>{category.title[k.lang]}</span>
+      </h2>
       <div className="pl-tiles">
         {stories.map((s, i) => (
-          <motion.button
-            key={s.id}
-            type="button"
-            className="pl-tile"
-            lang={HTML_LANG[k.lang]}
-            onClick={() => onOpen(s.id)}
-            initial={k.calm ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.9 }}
-            animate={k.calm ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            whileHover={k.calm ? undefined : { y: -6, rotate: i % 2 ? 1.5 : -1.5 }}
-            whileTap={k.calm ? undefined : { scale: 0.95 }}
-            transition={k.calm ? undefined : { type: "spring", stiffness: 300, damping: 16, delay: i * 0.06 }}
-          >
-            <span className="pl-tile-icon" aria-hidden="true">
-              {s.icon}
-            </span>
-            <span>{s.title[k.lang]}</span>
-          </motion.button>
+          <Tile key={s.id} index={i} onClick={() => onOpen(s.id)} icon={s.icon} label={s.title[k.lang]} />
         ))}
       </div>
     </div>

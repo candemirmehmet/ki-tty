@@ -14,11 +14,16 @@ export interface StoryProps {
   readonly goHome: () => void;
 }
 
+/** The doors of the home screen (categories.tsx). */
+export type CategoryId = "plus" | "minus" | "mal" | "teilen" | "zahlen" | "geheimzahlen" | "muster" | "formen" | "zeit-geld" | "knobeln" | "gross-klein";
+
 /** What `src/play/stories/<id>/index.tsx` default-exports. */
 export interface StoryDef {
   /** The folder name. */
   readonly id: string;
-  /** Place among the home tiles, smallest first. */
+  /** The door it lives behind on the home screen. */
+  readonly category: CategoryId;
+  /** Place among the tiles behind its door, smallest first. */
   readonly order: number;
   readonly title: Bi;
   /** The tile's picture, about 120 px wide. */

@@ -5,6 +5,7 @@ import { T } from "./text.ts";
 
 export default defineStory({
   id: "pattern",
+  category: "muster",
   order: 60,
   title: T.title,
   icon: (

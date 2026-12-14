@@ -4,6 +4,7 @@ import { T } from "./text.ts";
 
 export default defineStory({
   id: "fish",
+  category: "minus",
   order: 20,
   title: T.title,
   icon: (

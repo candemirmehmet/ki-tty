@@ -5,6 +5,7 @@ import { T } from "./text.ts";
 
 export default defineStory({
   id: "apples-away",
+  category: "minus",
   order: 33,
   title: T.title,
   icon: (

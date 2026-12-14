@@ -14,6 +14,8 @@ import type { Bi } from "./types.ts";
 interface SpotEntry {
   readonly el: HTMLElement;
   readonly accepts: boolean;
+  /** False for an unmarked spot: it listens, but shows no ring and does not count as the one open place. */
+  readonly marked: boolean;
 }
 
 interface PickCtx {
@@ -72,12 +74,31 @@ export function PickPlace({ onPlace, children }: { onPlace: OnPlace; children: R
 }
 
 function spotAt(spots: Map<string, SpotEntry>, x: number, y: number): string | null {
+  // Under the finger first (the smallest spot wins, so a spot inside another is reachable); else the nearest one within reach.
+  let inside: string | null = null;
+  let area = Infinity;
+  let near: string | null = null;
+  let dist = Infinity;
   for (const [id, s] of spots) {
     if (!s.accepts) continue;
     const r = s.el.getBoundingClientRect();
-    if (x >= r.left - 24 && x <= r.right + 24 && y >= r.top - 40 && y <= r.bottom + 24) return id;
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+      const a = r.width * r.height;
+      if (a < area) {
+        area = a;
+        inside = id;
+      }
+    } else if (x >= r.left - 24 && x <= r.right + 24 && y >= r.top - 40 && y <= r.bottom + 24) {
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = Math.hypot(dx, dy);
+      if (d < dist) {
+        dist = d;
+        near = id;
+      }
+    }
   }
-  return null;
+  return inside ?? near;
 }
 
 interface PieceProps {
@@ -118,7 +139,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       showMe();
       return;
     }
-    const open = [...ctx.spots].filter(([, s]) => s.accepts);
+    const open = [...ctx.spots].filter(([, s]) => s.accepts && s.marked);
     if (open.length === 1) {
       ctx.place(id, open[0][0]);
       return;
@@ -174,6 +195,8 @@ interface SpotProps {
   readonly label: Bi;
   /** False: nothing can be put here now (a click still runs `onClick`). */
   readonly accepts?: boolean;
+  /** With `accepts`: a drop still reaches `onPlace` (to refuse it with a line), but the spot shows no ring, is not the one-click place and the show-me hand never ends here. For wrong stations. */
+  readonly unmarked?: boolean;
   /** A click when nothing is held, for example to count what is inside. */
   readonly onClick?: () => void;
   /** The show-me hand ends here (otherwise at the first open Spot). */
@@ -183,7 +206,7 @@ interface SpotProps {
   readonly children?: ReactNode;
 }
 
-export function Spot({ id, label, accepts = true, onClick, guide = false, className, style, children }: SpotProps) {
+export function Spot({ id, label, accepts = true, unmarked = false, onClick, guide = false, className, style, children }: SpotProps) {
   const ctx = usePick();
   const { lang } = useKitty();
   const ref = useRef<HTMLButtonElement>(null);
@@ -194,13 +217,13 @@ export function Spot({ id, label, accepts = true, onClick, guide = false, classN
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    spots.set(id, { el, accepts });
+    spots.set(id, { el, accepts, marked: !unmarked });
     return () => {
       spots.delete(id);
     };
-  }, [id, accepts, spots]);
+  }, [id, accepts, unmarked, spots]);
 
-  const ready = ctx.held !== null && accepts;
+  const ready = ctx.held !== null && accepts && !unmarked;
   return (
     <button
       ref={ref}
@@ -208,7 +231,7 @@ export function Spot({ id, label, accepts = true, onClick, guide = false, classN
       className={`pl-spot${ready ? " is-ready" : ""}${className ? ` ${className}` : ""}`}
       style={style}
       aria-label={label[lang]}
-      data-open={accepts}
+      data-open={accepts && !unmarked}
       data-guide={guide ? "to" : undefined}
       onClick={() => {
         if (ctx.held !== null && accepts) ctx.place(ctx.held, id);
