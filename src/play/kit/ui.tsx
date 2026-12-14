@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
 import { MountainIcon } from "./art.tsx";
-import { setHintLine } from "./guide.tsx";
+import { helpNow, setHintLine, showMe } from "./guide.tsx";
 import { onKittyInterrupt, useKitty } from "./kitty.tsx";
 import { shuffle } from "./practice.ts";
 import type { Practice } from "./practice.ts";
@@ -115,6 +115,8 @@ export function BigButton({
   disabled = false,
   label,
   quiet = false,
+  pop = false,
+  guide = false,
   children,
 }: {
   tone?: Tone;
@@ -124,24 +126,37 @@ export function BigButton({
   quiet?: boolean;
   /** For a button that shows only a picture or a sign. */
   label?: Bi;
+  /** Hers to press when her turn begins: it pops with the pieces, and while KI-tty shows something it is locked like a piece. */
+  pop?: boolean;
+  /** The show-me hand points here. Never on the one right answer of a decision. */
+  guide?: boolean;
   children: ReactNode;
 }) {
   const { lang, calm } = useKitty();
+  const watching = useWatching();
+  const locked = pop && watching;
   return (
     <motion.button
       type="button"
       className="pl-big"
       data-tone={tone}
+      data-pop={pop ? "" : undefined}
+      data-guide={guide && !disabled ? "tap" : undefined}
       disabled={disabled}
+      aria-disabled={locked || undefined}
       aria-label={label?.[lang]}
       onClick={() => {
+        if (locked) {
+          nudgeWatch();
+          return;
+        }
         if (!quiet) sfx.tap();
         onClick();
       }}
       initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      whileHover={calm || disabled ? undefined : { scale: 1.06, rotate: -1 }}
-      whileTap={calm || disabled ? undefined : { scale: 0.92 }}
+      whileHover={calm || disabled || locked ? undefined : { scale: 1.06, rotate: -1 }}
+      whileTap={calm || disabled || locked ? undefined : { scale: 0.92 }}
       transition={calm ? undefined : POP}
     >
       {children}
@@ -204,6 +219,85 @@ export function WhyChooser({ reasons, onPick, prompt = KIT.whyPrompt }: { reason
           {r.text[k.lang]}
         </motion.button>
       ))}
+    </div>
+  );
+}
+
+export interface NumberChoicesProps {
+  /** The numbers on offer, 2 to 6 of them. Shown smallest first, duplicates dropped. Whole numbers (a time goes in as minutes). */
+  readonly options: readonly number[];
+  /** Called with the number she tapped. Start the handler with `k.cut()`. */
+  readonly onPick: (n: number) => void;
+  /** Her current pick: a neutral outline. Never a right or wrong colour. */
+  readonly picked?: number | null;
+  /** Numbers she has already tried: paler, still tappable. For exploring only, never in a prediction round. */
+  readonly tried?: readonly number[];
+  /** What one button shows. Default: the number. */
+  readonly text?: (n: number) => Bi | string;
+  /** What a screen reader hears for one option. Default: what the button shows. */
+  readonly say?: (n: number) => Bi;
+  /** Name of the group, for example "Dein Tipp". */
+  readonly label?: Bi;
+  /** Not yet: a tap reads the help and shows the hand, like a locked piece. */
+  readonly disabled?: boolean;
+  /** The show-me hand points at the row (never at one option). */
+  readonly guide?: boolean;
+  /** Height and smallest width of a button in px, at least 48. Default 64. */
+  readonly size?: number;
+}
+
+/** A row of numbers to pick one from: a prediction, a guess, a number to try. The kit never judges the pick; the story does. */
+export function NumberChoices({ options, onPick, picked = null, tried, text, say, label, disabled = false, guide = false, size = 64 }: NumberChoicesProps) {
+  const { lang, calm } = useKitty();
+  const watching = useWatching();
+  const off = watching || disabled;
+  const px = Math.max(48, size);
+  const sorted = [...new Set(options)].sort((a, b) => a - b);
+  return (
+    <div className="pl-choices" role="group" aria-label={label?.[lang]} data-guide={guide ? "tap" : undefined}>
+      {sorted.map((n) => {
+        const shown = text ? text(n) : String(n);
+        const face = typeof shown === "string" ? shown : shown[lang];
+        const heard = say ? say(n)[lang] : face;
+        return (
+          <motion.button
+            key={n}
+            type="button"
+            className="pl-choice"
+            lang={HTML_LANG[lang]}
+            data-pop=""
+            data-tried={tried?.includes(n) || undefined}
+            aria-pressed={picked === n}
+            aria-disabled={off}
+            aria-label={heard}
+            style={{ height: px, minWidth: px, fontSize: Math.round(px * 0.45) }}
+            initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
+            animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+            whileHover={calm || off ? undefined : { y: -3 }}
+            whileTap={calm || off ? undefined : { scale: 0.94 }}
+            transition={calm ? undefined : POP}
+            onClick={() => {
+              if (watching) {
+                nudgeWatch();
+                return;
+              }
+              if (disabled) {
+                // Not yet: say what comes first, as a locked piece does.
+                sfx.lookAgain();
+                const { help, hint } = helpNow();
+                const line = help ?? hint;
+                if (line) speak(line[lang], lang, { aside: true });
+                showMe();
+                return;
+              }
+              sfx.tap();
+              onPick(n);
+            }}
+          >
+            {face}
+          </motion.button>
+        );
+      })}
     </div>
   );
 }

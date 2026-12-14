@@ -4,7 +4,7 @@ export { PickPlace, Piece, Spot, ToKitty } from "./drag.tsx";
 export type { OnPlace } from "./drag.tsx";
 export { showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
-export { useWatch } from "./turn.tsx";
+export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps, StepsOptions } from "./steps.tsx";
 export type { Kitty, Reaction, SayOptions } from "./kitty.tsx";
@@ -26,6 +26,7 @@ export {
   CountBadge,
   Hint,
   MathCard,
+  NumberChoices,
   Pile,
   PracticeBar,
   SameOrDifferent,

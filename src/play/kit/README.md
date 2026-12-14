@@ -29,6 +29,14 @@ Give the placed copy the same `layoutId` and it flies. All targets are at least 
 
 **UI.** `BigButton` (`tone`: go, same, diff, sun, plain), `SameOrDifferent onPick`, `Hint line`, `Txt line`,
 `Card active?`, `MathCard` ("2 + 3 = 5", use "−" for minus), `TitleCard title>pics</TitleCard>`.
+`BigButton pop` is hers to press when her turn begins: it pops with the pieces and is locked while KI-tty shows
+something. `BigButton guide` makes the show-me hand point at it; never on the one right answer of a decision.
+
+**A number to pick.** `<NumberChoices options={[4, 5, 6]} onPick={n => ...} picked? tried? text? say? label? disabled? guide? size? />`
+shows 2 to 6 numbers, smallest first, for a prediction or a guess. The kit never judges: no right or wrong colour;
+`picked` gets a neutral outline. `text={(n) => ...}` changes what a button shows (a time goes in as minutes, money
+through your own helper). `tried` (paler, still tappable) is for exploring only, never in a prediction round. Never
+tell options apart by their position. Use it for every number she picks: no hand-rolled number buttons.
 
 **WHY.** `<WhyChooser reasons={[{ id, text }]} onPick={id => ...} prompt? />` shuffles 2 or 3 cards and asks
 "Warum?" (`prompt={null}` for a guess). Give every wrong reason its own gentle line plus a counting help; never "falsch".
@@ -41,7 +49,7 @@ then `const p = usePractice(SPEC)`. `p.next(band?)` draws numbers that never rep
 `{p.nums && <Round key={p.round} {...p.nums} />}` and `<PracticeBar practice={p} />` ("Nochmal mit neuen Zahlen", "Steiler").
 Also `drawNumbers`, `randInt`, `shuffle`.
 
-**Art.** `AppleSvg`, `PearSvg`, `BasketSvg`, `FishSvg ghost?`, `PlateSvg`, `CoinSvg value?`, `BlockSvg color?`
+**Art.** `AppleSvg`, `PearSvg`, `BasketSvg`, `FishSvg ghost?`, `PlateSvg`, `CoinSvg value?`, `NoteSvg value width?` (a banknote; the story names the currency), `BlockSvg color?`
 (`BLOCK_COLORS`), `Person who="papa" | "mama" | "dede" | "babaanne"` (`WHO_NAME`), `HeartSvg`. Your own SVG: a
 component in your folder; any ReactNode works as a picture. Names: `KIT.papa` and so on.
 
@@ -77,7 +85,9 @@ The show-me hand comes by itself after 9 quiet seconds: ring 1 on what to take, 
 finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button. When that
 would show the wrong move (several spots, only one is right; a custom button; an order), mark the right ones:
 `<Piece guide>`, `<Spot guide>`, or `data-guide="from" | "to" | "tap"` on your own element (`tap` = click
-here, wins over the rest). Keep `accepts` false on spots that cannot take anything now, so no ring shows there.
+here, wins over the rest). Keep `accepts` false on spots where nothing can go and nothing needs saying, so no ring shows there. Where a wrong drop
+should get its own line, give the spot `accepts` and `unmarked`: the drop reaches `onPlace`, but no ring shows, it is
+not the one-click place and the hand never ends there. `guide` goes only on the right spot.
 Never leave her with a screen where nothing is marked, nothing is said and something must be found by trying.
 
 **Steps.** Every story keeps its steps with `useSteps`. The stage then shows the step bar in the top bar next
@@ -131,7 +141,9 @@ Pieces carry `aria-disabled`, never the native `disabled`: style a locked piece 
 `.pl-piece[aria-disabled="true"]`.
 
 Anything that is not a `Piece` but is hers to press when her turn begins (a digit pad, a "bundle" button)
-gets `data-pop`, so it pops with the pieces. Never put it on the one right answer.
+gets `data-pop`, so it pops with the pieces. Never put it on the one right answer. Such a control of your own
+must also stay still during a show: `const watching = useWatching()`, then `aria-disabled={watching}` and in its
+click handler `if (watching) { nudgeWatch(); return; }`.
 The help button never cancels a `then`: no story needs its own guard for that.
 
 ## Nothing from before plays into what comes next
