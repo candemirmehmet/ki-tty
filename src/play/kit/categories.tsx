@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DOORS } from "./text.ts";
+import { KIT } from "./text.ts";
 import type { Bi, CategoryId } from "./types.ts";
 
 export interface Category {
@@ -16,12 +16,12 @@ const dot = (cx: number, cy: number, r = 5) => <circle key={`${cx}-${cy}`} cx={c
 
 /** The doors of the home screen, in the order they hang. A door with no story behind it is left out. */
 export const CATEGORIES: readonly Category[] = [
-  { id: "plus", title: DOORS.plus, color: "#ffd166", sign: <path d="M30 10v40M10 30h40" {...INK} /> },
-  { id: "minus", title: DOORS.minus, color: "#ff9e80", sign: <path d="M10 30h40" {...INK} /> },
-  { id: "mal", title: DOORS.mal, color: "#9bdeac", sign: <path d="M14 14l32 32M46 14L14 46" {...INK} /> },
+  { id: "plus", title: KIT.doorPlus, color: "#ffd166", sign: <path d="M30 10v40M10 30h40" {...INK} /> },
+  { id: "minus", title: KIT.doorMinus, color: "#ff9e80", sign: <path d="M10 30h40" {...INK} /> },
+  { id: "mal", title: KIT.doorMal, color: "#9bdeac", sign: <path d="M14 14l32 32M46 14L14 46" {...INK} /> },
   {
     id: "teilen",
-    title: DOORS.teilen,
+    title: KIT.doorTeilen,
     color: "#a0c4ff",
     sign: (
       <>
@@ -33,7 +33,7 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "zahlen",
-    title: DOORS.zahlen,
+    title: KIT.doorZahlen,
     color: "#ffc6ff",
     sign: (
       <text x="30" y="42" textAnchor="middle" fontSize="34" fontWeight="700" fill="#3b2f2f">
@@ -43,7 +43,7 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "geheimzahlen",
-    title: DOORS.geheimzahlen,
+    title: KIT.doorGeheimzahlen,
     color: "#cdb4db",
     sign: (
       <text x="30" y="46" textAnchor="middle" fontSize="46" fontWeight="700" fill="#3b2f2f">
@@ -53,7 +53,7 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "muster",
-    title: DOORS.muster,
+    title: KIT.doorMuster,
     color: "#fdffb6",
     sign: (
       <>
@@ -63,10 +63,10 @@ export const CATEGORIES: readonly Category[] = [
       </>
     ),
   },
-  { id: "formen", title: DOORS.formen, color: "#bde0fe", sign: <path d="M30 10l22 38H8z" {...INK} /> },
+  { id: "formen", title: KIT.doorFormen, color: "#bde0fe", sign: <path d="M30 10l22 38H8z" {...INK} /> },
   {
     id: "zeit-geld",
-    title: DOORS["zeit-geld"],
+    title: KIT.doorZeitGeld,
     color: "#ffe5b4",
     sign: (
       <>
@@ -77,13 +77,13 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "knobeln",
-    title: DOORS.knobeln,
+    title: KIT.doorKnobeln,
     color: "#caffbf",
     sign: <path d="M30 8l6 15h16l-13 10 5 16-14-10-14 10 5-16L8 23h16z" {...INK} />,
   },
   {
     id: "gross-klein",
-    title: DOORS["gross-klein"],
+    title: KIT.doorGrossKlein,
     color: "#ffadad",
     sign: (
       <>
