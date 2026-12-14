@@ -27,6 +27,7 @@ export function StoneField({
   box,
   scope,
   flyKey,
+  stagger,
   onFlown,
   waiting,
   pieceGuide,
@@ -37,6 +38,8 @@ export function StoneField({
   box: { w: number; h: number };
   scope: string;
   flyKey: number;
+  /** Ms between stones; Papa's slower show passes more. */
+  stagger?: number;
   onFlown?: () => void;
   waiting: boolean;
   pieceGuide?: boolean;
@@ -57,7 +60,8 @@ export function StoneField({
     i < inFrame ? { id, r: Math.floor(i / cols), c: i % cols } : { id, r: full + 8 / p, c: i - inFrame, glow: true },
   );
   const frame = { id: "frame", at: { r: 0, c: 0, rows: full, cols }, pad: 2, width: 3 };
-  const fly: GridFly | null = flyKey > 0 ? { key: flyKey, order: ids, stagger: Math.min(30, Math.floor(300 / n)), onDone: onFlown } : null;
+  // No kit watch: her own reflow must not end in "Du bist dran"; Papa's show holds its own useWatch.
+  const fly: GridFly | null = flyKey > 0 ? { key: flyKey, order: ids, stagger: stagger ?? Math.min(30, Math.floor(300 / n)), onDone: onFlown, watch: false } : null;
   const pic = <StoneSvg size={p - 2} />;
   return (
     <div className="rect-field">
@@ -161,6 +165,33 @@ export function PlanCard({ card, glow = false, ring = false, flown = null, small
           <TwinSvg size={small ? 12 : 18} />
         </motion.span>
       )}
+    </div>
+  );
+}
+
+/** A tiny card under a sack (steep C): the mini terrace and "a×b". */
+export function MiniCard({ card }: { card: PlanCardData }) {
+  const { lang } = useKitty();
+  return (
+    <span className="rect-mini" role="img" aria-label={T.cardAria(card.a, card.b)[lang]}>
+      <MiniRect rows={card.rows} cols={card.cols} w={34} h={14} />
+      <span>
+        {card.a}×{card.b}
+      </span>
+    </span>
+  );
+}
+
+/** The cards KI-tty's claim is judged by, each with its number of stones. */
+export function ProofShelf({ items }: { items: readonly { n: number; card: PlanCardData }[] }) {
+  return (
+    <div className="rect-shelf">
+      {items.map(({ n, card }) => (
+        <span key={n} className="rect-shelf-item">
+          <span className="rect-numchip">{n}</span>
+          <PlanCard card={card} small />
+        </span>
+      ))}
     </div>
   );
 }
@@ -274,7 +305,27 @@ export function RectLook() {
 
 const LOOK = `
 .rect-board { display: grid; grid-template-rows: 52px 288px 56px 88px 48px; gap: 4px; width: 100%; max-width: 664px; margin: 0 auto; }
-.rect-board[data-auto] { grid-template-rows: 52px 92px 236px 56px 48px; }
+.rect-board[data-c] { grid-template-rows: 52px 108px 236px 56px 48px; }
+.rect-board[data-hunt] { grid-template-rows: 52px 228px 56px 96px 48px; }
+.rect-board[data-sieve] { grid-template-rows: 52px auto 72px; justify-items: center; gap: 10px; }
+.rect-board > .rect-row-q { display: flex; justify-content: center; align-items: center; }
+.rect-num { box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 100%; font-size: 24px; font-weight: 700; background: #fffdf6; border: 2px solid #e2dccb; border-radius: 10px; }
+.rect-num.is-empty { background: #f4f1ea; border-style: dashed; opacity: 0.6; }
+.rect-numcard { display: grid; place-items: center; width: 54px; height: 52px; font-size: 24px; font-weight: 700; background: #fffdf6; border: 2px solid #e2dccb; border-radius: 10px; }
+.rect-numcard.is-on { border: 3px solid var(--violet); }
+.rect-cards { display: flex; gap: 8px; }
+.pl-spot.rect-path { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; background: #e9f5e3; border: 3px dashed #b7d7a8; border-radius: 14px; }
+.rect-baskets { display: flex; justify-content: center; gap: 40px; }
+.pl-spot.rect-basket { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 200px; height: 96px; padding: 0 0 4px; background: transparent; border-radius: 14px; font-size: 16px; font-weight: 700; }
+.pl-spot.rect-basket svg { width: 140px; height: 48px; }
+.rect-basket-in { display: flex; gap: 4px; min-height: 24px; }
+.rect-basket-in span { padding: 0 6px; font-size: 16px; background: #fff; border-radius: 6px; }
+.rect-sack-face { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; font-size: 22px; font-weight: 700; }
+.pl-grid-tap.rect-sack { background: #fff8ec; border-radius: 14px; box-shadow: inset 0 -3px 0 #0001; }
+.rect-sack-ready { display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; font-size: 22px; font-weight: 700; background: #f4efe4; border-radius: 14px; }
+.rect-minis { display: flex; justify-content: center; align-items: center; gap: 3px; height: 100%; }
+.rect-mini { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 40px; height: 40px; font-size: 10px; font-weight: 700; background: #fffdf6; border: 1.5px solid #e2dccb; border-radius: 6px; }
+.rect-empty-field { width: 100%; height: 100%; }
 .rect-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rect-top-mid { flex: 1; display: flex; justify-content: center; align-items: center; gap: 6px; min-width: 0; }
 .rect-count { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; font-size: 22px; font-weight: 700; background: #fff; border-radius: 22px; box-shadow: 0 3px 0 #0001; }

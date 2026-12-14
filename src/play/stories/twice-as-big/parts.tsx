@@ -260,6 +260,9 @@ const LOOK = `
 .twice-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .twice-tray .pl-grid-ground { background: #F6EFE2; }
 .twice-tool { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.twice-tool .twice-label { font-size: 15px; line-height: 18px; white-space: normal; text-align: center; max-width: 150px; }
+.twice-side { display: flex; flex-direction: column; align-items: center; gap: 18px; flex: none; min-width: 96px; padding-top: 24px; }
+.twice-cube { display: flex; justify-content: center; }
 .twice-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
 .twice-bowl { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 .twice-mid { position: relative; display: block; width: 28px; height: 28px; }

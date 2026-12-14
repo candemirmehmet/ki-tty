@@ -244,9 +244,20 @@ export function parLines(b: number, o: number, cols: number, slot: number, seed:
       sets.push({ ls, score: (pos === want ? 10 : 0) + (par ? 5 : 0) });
     }
   }
+  if (sets.length === 0) throw new Error(`parLines: no cut lines fit base ${b}, offset ${o}`);
   const best = Math.max(...sets.map((s) => s.score));
   const top = sets.filter((s) => s.score === best);
   return [...top[at(seed, top.length)].ls].sort((p, q) => p.bx - q.bx);
+}
+
+/** False where no wrong line fits beside the straight one (base 7 offset 6, base 8 offset 5): practice skips those. */
+export function parFits(b: number, o: number, cols: number): boolean {
+  try {
+    parLines(b, o, cols, 1, 0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

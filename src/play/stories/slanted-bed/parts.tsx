@@ -14,6 +14,10 @@ export const LEAN = parallelogram(5, 3, 4);
 export const COLS = 13;
 export const PITCH = 48;
 
+let boards = 0;
+/** A layout scope of its own for every mounted board, so a fresh board never flies out of the last one's cells. */
+export const freshScope = (base: string): string => `${base}-${++boards}`;
+
 /** A polygon drawn as cells, shifted right by `dx` columns. */
 export interface Shape {
   readonly id: string;
