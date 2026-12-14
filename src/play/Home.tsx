@@ -5,8 +5,6 @@ import { HTML_LANG } from "../ui/lang.ts";
 import { DoorIcon, KIT, useKitty } from "./kit/index.ts";
 import type { Category, StoryDef } from "./kit/index.ts";
 
-const GREETING = { de: `${KIT.greeting.de} ${KIT.doorsAsk.de}`, tr: `${KIT.greeting.tr} ${KIT.doorsAsk.tr}` };
-
 function Tile({ index, className, onClick, icon, label }: { index: number; className?: string; onClick: () => void; icon: ReactNode; label: string }) {
   const k = useKitty();
   return (
@@ -33,7 +31,8 @@ function Tile({ index, className, onClick, icon, label }: { index: number; class
 export function Home({ categories, onOpen }: { categories: readonly Category[]; onOpen: (id: Category["id"]) => void }) {
   const k = useKitty();
   useEffect(() => {
-    k.say(GREETING, { mood: "happy" });
+    // Two lines, not one joined sentence: a recording is found by the exact text of a line.
+    k.say(KIT.greeting, { mood: "happy", then: () => k.say(KIT.doorsAsk, { mood: "happy" }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="pl-scene">
