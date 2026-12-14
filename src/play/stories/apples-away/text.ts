@@ -107,7 +107,7 @@ export const T = {
   }, // NEW
   useful: {
     de: "Das hilft dir beim Geld und beim Wetter: Hast du 2 Franken und willst 5 ausgeben, fehlen dir 3. Und sind es 2 Grad, und es wird 5 Grad kälter, dann sind es 3 Grad unter null.",
-    tr: "Bu, para ve hava konusunda işine yarar: 2 frankın varsa ve 5 frank harcamak istersen, 3 frankın eksik kalır. Hava 2 dereceyse ve 5 derece soğursa, sıfırın 3 altına iner.",
+    tr: "Bu, para ve hava konusunda işine yarar: 2 liran varsa ve 5 lira harcamak istersen, 3 liran eksik kalır. Hava 2 dereceyse ve 5 derece soğursa, sıfırın 3 altına iner.",
   }, // NEW
 
   // Labels

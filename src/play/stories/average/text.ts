@@ -260,7 +260,7 @@ export const T = {
   }, // NEW
   useful: {
     de: "Im Durchschnitt hörst du oft: Im Juli ist es mittags im Durchschnitt 25 Grad warm. Ein Fussballteam schiesst im Durchschnitt 2 Tore pro Spiel. Wer in einer Woche 21 Franken ausgibt, gibt im Durchschnitt 3 Franken pro Tag aus.",
-    tr: "Ortalama kelimesini sık duyarsın: Temmuzda öğlen hava ortalama 25 derece. Bir futbol takımı maç başına ortalama 2 gol atıyor. Bir haftada 21 frank harcayan, günde ortalama 3 frank harcar.",
+    tr: "Ortalama kelimesini sık duyarsın: Temmuzda öğlen hava ortalama 25 derece. Bir futbol takımı maç başına ortalama 2 gol atıyor. Bir haftada 21 lira harcayan, günde ortalama 3 lira harcar.",
   }, // NEW
   usefulPull: {
     de: "Und pass auf: Ein grosser Wert zieht den Durchschnitt nach oben. Hat einer sehr viele, steigt das Band für alle.",

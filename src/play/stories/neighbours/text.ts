@@ -151,7 +151,7 @@ export const T = {
   }, // NEW
   useful: {
     de: "So rechnest du jede grosse Rechnung. Beim Geld ist es gleich: Zehn 1-Franken-Stücke tauschst du gegen eine 10-Franken-Note. Und ein Taschenrechner macht innen drin genau das: Stelle für Stelle zum Nachbarn weitergeben, nur blitzschnell.",
-    tr: "Her büyük işlemi böyle yaparsın. Parada da aynı: On tane 1 franklık bozuk parayı bir 10 franklık banknotla değiştirirsin. Hesap makinesi de içinde tam bunu yapar: Basamak basamak komşuya aktarır, hem de şimşek gibi hızlı.",
+    tr: "Her büyük işlemi böyle yaparsın. Parada da aynı: On tane 1 liralık bozuk parayı bir 10 liralık banknotla değiştirirsin. Hesap makinesi de içinde tam bunu yapar: Basamak basamak komşuya aktarır, hem de şimşek gibi hızlı.",
   }, // NEW
   menu: {
     de: "Such dir eine Rechnung aus! Bei Minus und bei Plus geht es von leicht nach schwer. Oder übe mit neuen Zahlen.",
