@@ -4,11 +4,12 @@
 // A line may keep a finding on purpose with a comment on the same line:
 //   // neg-ok: <why>      a negation that is a claim to judge, or the fact being taught
 //   // num-ok: <why>      a number that can never be 1 here, or a fixed sentence
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..", "src", "play");
-const files = [join(ROOT, "kit", "text.ts"), ...readdirSync(join(ROOT, "stories")).map((id) => join(ROOT, "stories", id, "text.ts"))];
+// A story folder that has no text.ts yet (one being built) is skipped.
+const files = [join(ROOT, "kit", "text.ts"), ...readdirSync(join(ROOT, "stories")).map((id) => join(ROOT, "stories", id, "text.ts"))].filter((f) => existsSync(f));
 
 interface Rule {
   readonly name: string;
