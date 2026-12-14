@@ -49,7 +49,8 @@ export function Home({ categories, onOpen }: { categories: readonly Category[]; 
 export function CategoryScreen({ category, stories, onOpen }: { category: Category; stories: readonly StoryDef[]; onOpen: (id: string) => void }) {
   const k = useKitty();
   useEffect(() => {
-    k.say({ de: `${category.title.de}. ${KIT.pickStory.de}`, tr: `${category.title.tr}. ${KIT.pickStory.tr}` }, { mood: "curious" });
+    // Two lines, as on the home screen, so each finds its recording.
+    k.say(category.title, { mood: "curious", then: () => k.say(KIT.pickStory, { mood: "curious" }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="pl-scene">

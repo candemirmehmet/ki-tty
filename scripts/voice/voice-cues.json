@@ -1,6 +1,105 @@
 [
   {
-    "cueId": "kit.greeting",
+    "cueId": "kit.doors.plus",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Plus",
+    "secondaryText": "Toplama"
+  },
+  {
+    "cueId": "kit.doors.minus",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Minus",
+    "secondaryText": "Çıkarma"
+  },
+  {
+    "cueId": "kit.doors.mal",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Mal",
+    "secondaryText": "Çarpma"
+  },
+  {
+    "cueId": "kit.doors.teilen",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Teilen",
+    "secondaryText": "Bölme"
+  },
+  {
+    "cueId": "kit.doors.zahlen",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zahlen",
+    "secondaryText": "Sayılar"
+  },
+  {
+    "cueId": "kit.doors.geheimzahlen",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Geheimzahlen",
+    "secondaryText": "Gizli sayılar"
+  },
+  {
+    "cueId": "kit.doors.muster",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Muster",
+    "secondaryText": "Örüntüler"
+  },
+  {
+    "cueId": "kit.doors.formen",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Formen",
+    "secondaryText": "Şekiller"
+  },
+  {
+    "cueId": "kit.doors.zeit_geld",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zeit und Geld",
+    "secondaryText": "Zaman ve para"
+  },
+  {
+    "cueId": "kit.doors.knobeln",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Knobeln",
+    "secondaryText": "Akıl oyunları"
+  },
+  {
+    "cueId": "kit.doors.gross_klein",
+    "category": "kit",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Gross in klein",
+    "secondaryText": "Büyüğü küçült"
+  },
+  {
+    "cueId": "kit.kit.greeting",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -9,7 +108,7 @@
     "secondaryText": "Miyav! İyi ki geldin."
   },
   {
-    "cueId": "kit.home_ask",
+    "cueId": "kit.kit.home_ask",
     "category": "kit",
     "emotion": "curious",
     "voiceRole": "playful",
@@ -18,7 +117,7 @@
     "secondaryText": "Bugün neyi keşfedelim? Bir hikâye seç."
   },
   {
-    "cueId": "kit.doors_ask",
+    "cueId": "kit.kit.doors_ask",
     "category": "kit",
     "emotion": "curious",
     "voiceRole": "playful",
@@ -27,7 +126,7 @@
     "secondaryText": "Hangi kapıyı açalım?"
   },
   {
-    "cueId": "kit.pick_story",
+    "cueId": "kit.kit.pick_story",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "mentor",
@@ -36,7 +135,7 @@
     "secondaryText": "Bir hikâye seç."
   },
   {
-    "cueId": "kit.home",
+    "cueId": "kit.kit.home",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -45,16 +144,16 @@
     "secondaryText": "Eve dön"
   },
   {
-    "cueId": "kit.start",
+    "cueId": "kit.kit.start",
     "category": "kit",
-    "emotion": "enthusiastic",
+    "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
     "primaryText": "Los geht's!",
     "secondaryText": "Hadi başlayalım!"
   },
   {
-    "cueId": "kit.next",
+    "cueId": "kit.kit.next",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -63,7 +162,7 @@
     "secondaryText": "Devam"
   },
   {
-    "cueId": "kit.back",
+    "cueId": "kit.kit.back",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -72,7 +171,7 @@
     "secondaryText": "Geri"
   },
   {
-    "cueId": "kit.steps",
+    "cueId": "kit.kit.steps",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -81,7 +180,7 @@
     "secondaryText": "Adımlar"
   },
   {
-    "cueId": "kit.replay",
+    "cueId": "kit.kit.replay",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -90,16 +189,16 @@
     "secondaryText": "Tekrar dinle"
   },
   {
-    "cueId": "kit.help",
+    "cueId": "kit.kit.help",
     "category": "kit",
-    "emotion": "curious",
+    "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Was soll ich tun?",
     "secondaryText": "Ne yapmalıyım?"
   },
   {
-    "cueId": "kit.watch",
+    "cueId": "kit.kit.watch",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -108,7 +207,7 @@
     "secondaryText": "İzle"
   },
   {
-    "cueId": "kit.your_turn",
+    "cueId": "kit.kit.your_turn",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "mentor",
@@ -117,7 +216,7 @@
     "secondaryText": "Sıra sende!"
   },
   {
-    "cueId": "kit.soon",
+    "cueId": "kit.kit.soon",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -126,7 +225,7 @@
     "secondaryText": "Birazdan sıra sende."
   },
   {
-    "cueId": "kit.same",
+    "cueId": "kit.kit.same",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -135,7 +234,7 @@
     "secondaryText": "aynı"
   },
   {
-    "cueId": "kit.different",
+    "cueId": "kit.kit.different",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -144,7 +243,7 @@
     "secondaryText": "farklı"
   },
   {
-    "cueId": "kit.why_prompt",
+    "cueId": "kit.kit.why_prompt",
     "category": "kit",
     "emotion": "curious",
     "voiceRole": "playful",
@@ -153,16 +252,16 @@
     "secondaryText": "Peki neden? Bir sebep seç."
   },
   {
-    "cueId": "kit.again",
+    "cueId": "kit.kit.again",
     "category": "kit",
-    "emotion": "encouraging",
+    "emotion": "warm",
     "voiceRole": "playful",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
     "primaryText": "Nochmal",
     "secondaryText": "Bir daha"
   },
   {
-    "cueId": "kit.practise",
+    "cueId": "kit.kit.practise",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -171,16 +270,16 @@
     "secondaryText": "Şimdi dene"
   },
   {
-    "cueId": "kit.steeper",
+    "cueId": "kit.kit.steeper",
     "category": "kit",
-    "emotion": "encouraging",
+    "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
     "primaryText": "Steiler",
     "secondaryText": "Daha zor"
   },
   {
-    "cueId": "kit.papa",
+    "cueId": "kit.kit.papa",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -189,7 +288,7 @@
     "secondaryText": "Baba"
   },
   {
-    "cueId": "kit.mama",
+    "cueId": "kit.kit.mama",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -198,7 +297,7 @@
     "secondaryText": "Anne"
   },
   {
-    "cueId": "kit.dede",
+    "cueId": "kit.kit.dede",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -207,7 +306,7 @@
     "secondaryText": "Dede"
   },
   {
-    "cueId": "kit.babaanne",
+    "cueId": "kit.kit.babaanne",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -216,25 +315,25 @@
     "secondaryText": "Babaanne"
   },
   {
-    "cueId": "kit.sneeze",
+    "cueId": "kit.kit.sneeze",
     "category": "kit",
-    "emotion": "playful",
+    "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Hatschi!",
     "secondaryText": "Hapşu!"
   },
   {
-    "cueId": "kit.wake",
+    "cueId": "kit.kit.wake",
     "category": "kit",
-    "emotion": "surprised",
+    "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
     "primaryText": "Miau? Ich bin wach!",
     "secondaryText": "Miyav? Uyandım!"
   },
   {
-    "cueId": "kit.zzz",
+    "cueId": "kit.kit.zzz",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -243,7 +342,7 @@
     "secondaryText": "Zzz..."
   },
   {
-    "cueId": "kit.sound",
+    "cueId": "kit.kit.sound",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -252,7 +351,7 @@
     "secondaryText": "Ses"
   },
   {
-    "cueId": "kit.calm",
+    "cueId": "kit.kit.calm",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -261,7 +360,7 @@
     "secondaryText": "Sakin"
   },
   {
-    "cueId": "kit.calm_locked",
+    "cueId": "kit.kit.calm_locked",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -270,7 +369,7 @@
     "secondaryText": "Cihazında az hareket ayarı açık. Bu yüzden her şey sakin kalıyor."
   },
   {
-    "cueId": "kit.settings",
+    "cueId": "kit.kit.settings",
     "category": "kit",
     "emotion": "warm",
     "voiceRole": "playful",
@@ -279,7 +378,7 @@
     "secondaryText": "Ayarlar"
   },
   {
-    "cueId": "kit.which_cat",
+    "cueId": "kit.kit.which_cat",
     "category": "kit",
     "emotion": "curious",
     "voiceRole": "playful",
@@ -288,9 +387,9 @@
     "secondaryText": "Hangi KI-tty?"
   },
   {
-    "cueId": "kit.voice_missing",
+    "cueId": "kit.kit.voice_missing",
     "category": "kit",
-    "emotion": "warm",
+    "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Auf diesem Gerät fehlt die deutsche Stimme.",

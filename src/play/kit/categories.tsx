@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DOORS } from "./text.ts";
 import type { Bi, CategoryId } from "./types.ts";
 
 export interface Category {
@@ -15,12 +16,12 @@ const dot = (cx: number, cy: number, r = 5) => <circle key={`${cx}-${cy}`} cx={c
 
 /** The doors of the home screen, in the order they hang. A door with no story behind it is left out. */
 export const CATEGORIES: readonly Category[] = [
-  { id: "plus", title: { de: "Plus", tr: "Toplama" }, color: "#ffd166", sign: <path d="M30 10v40M10 30h40" {...INK} /> },
-  { id: "minus", title: { de: "Minus", tr: "Çıkarma" }, color: "#ff9e80", sign: <path d="M10 30h40" {...INK} /> },
-  { id: "mal", title: { de: "Mal", tr: "Çarpma" }, color: "#9bdeac", sign: <path d="M14 14l32 32M46 14L14 46" {...INK} /> },
+  { id: "plus", title: DOORS.plus, color: "#ffd166", sign: <path d="M30 10v40M10 30h40" {...INK} /> },
+  { id: "minus", title: DOORS.minus, color: "#ff9e80", sign: <path d="M10 30h40" {...INK} /> },
+  { id: "mal", title: DOORS.mal, color: "#9bdeac", sign: <path d="M14 14l32 32M46 14L14 46" {...INK} /> },
   {
     id: "teilen",
-    title: { de: "Teilen", tr: "Bölme" },
+    title: DOORS.teilen,
     color: "#a0c4ff",
     sign: (
       <>
@@ -32,7 +33,7 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "zahlen",
-    title: { de: "Zahlen", tr: "Sayılar" },
+    title: DOORS.zahlen,
     color: "#ffc6ff",
     sign: (
       <text x="30" y="42" textAnchor="middle" fontSize="34" fontWeight="700" fill="#3b2f2f">
@@ -42,7 +43,7 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "geheimzahlen",
-    title: { de: "Geheimzahlen", tr: "Gizli sayılar" },
+    title: DOORS.geheimzahlen,
     color: "#cdb4db",
     sign: (
       <text x="30" y="46" textAnchor="middle" fontSize="46" fontWeight="700" fill="#3b2f2f">
@@ -52,7 +53,7 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "muster",
-    title: { de: "Muster", tr: "Örüntüler" },
+    title: DOORS.muster,
     color: "#fdffb6",
     sign: (
       <>
@@ -62,10 +63,10 @@ export const CATEGORIES: readonly Category[] = [
       </>
     ),
   },
-  { id: "formen", title: { de: "Formen", tr: "Şekiller" }, color: "#bde0fe", sign: <path d="M30 10l22 38H8z" {...INK} /> },
+  { id: "formen", title: DOORS.formen, color: "#bde0fe", sign: <path d="M30 10l22 38H8z" {...INK} /> },
   {
     id: "zeit-geld",
-    title: { de: "Zeit und Geld", tr: "Zaman ve para" },
+    title: DOORS["zeit-geld"],
     color: "#ffe5b4",
     sign: (
       <>
@@ -76,13 +77,13 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     id: "knobeln",
-    title: { de: "Knobeln", tr: "Akıl oyunları" },
+    title: DOORS.knobeln,
     color: "#caffbf",
     sign: <path d="M30 8l6 15h16l-13 10 5 16-14-10-14 10 5-16L8 23h16z" {...INK} />,
   },
   {
     id: "gross-klein",
-    title: { de: "Gross in klein", tr: "Büyüğü küçült" },
+    title: DOORS["gross-klein"],
     color: "#ffadad",
     sign: (
       <>
