@@ -175,3 +175,68 @@ Rules for every line in a `text.ts`, checked by `npm run text:check`:
    ("3 de", "6 da") and `trCase(n, "abl")` ("3'ten"). A number that can never be 1 is marked `// num-ok: <why>`.
 3. **One word for one thing.** Entering practice is `KIT.practise`, a new round is `KIT.again`. Turkish family words are
    common nouns: "dedenin", "babaannene", "annenin". "kâse" has its circumflex.
+
+## Cells in rows and columns (`grid.tsx`)
+
+For anything laid out on a pitch: stones, cake pieces, trays, beds. The `Grid` only draws; what she takes or taps
+goes in its children, the overlay, through `GridPiece`, `GridSpot` and `GridTap`.
+
+**The pitch.** `fitPitch(shapes, { w, h }, { max?, min?, extra? })` gives the largest whole pitch (default 48 down to 1)
+at which every shape `{ rows, cols, padW?, padH? }` fits the box; `extra(p)` adds px that grow with the pitch. Below
+`BAR_PX` (14) draw bars. `gridGeometry({ rows, cols, pitch, gap?, reserve? })` and `cellBox(at, pitch, gap?, min?)` give
+the same px for things outside a Grid (a handle column, two parts side by side). A pitch is a number (square) or
+`{ x, y }`; a rect `at` is `{ r, c, rows?, cols? }` in cell units, fractions and places outside the frame allowed.
+
+```tsx
+const p = fitPitch({ rows: 3, cols: 4 }, { w: 660, h: 292 }, { max: 40 });
+<Grid rows={3} cols={4} pitch={p} scope="stones" label={T.field} pic={<StoneSvg size={p - 4} />}
+  cells={stones.map((s, i) => ({ id: s.id, r: Math.floor(i / L), c: i % L, glow: s.left }))}
+  outlines={[{ id: "frame", at: { r: 0, c: 0, rows: 3, cols: 4 } }]}
+  fly={{ key: round, order: moved, stagger: 60, onDone: () => k.say(T.look) }}>
+  <GridTap at={{ r: 0, c: 0, cols: 4 }} label={T.rowOne} onTap={() => { k.cut(); pickRow(0); }} />
+</Grid>
+```
+
+**Cells.** `{ id, r, c, pic?, ghost?, glow?, ring?: "on" | "strong", badge?, run? }`. Keep `id` stable per thing. With
+`scope`, a cell whose `r` or `c` changes flies there, and a cell that leaves one Grid (or a GridPiece) and appears in
+another Grid with the same scope and id flies across. Leave `scope` out for still pictures (thumbnails, cards). Up to
+about 200 cells; above that use `bars`. A board remounted with the same scope and ids (`key={p.round}`, `key={s.visit}`)
+flies out of the last board's layout, with no watch: put the round or visit in the scope (``scope={`rect-${p.round}`}``)
+when a fresh board must start fresh.
+
+**Flights.** Change the cells and set `fly={{ key, order, stagger, onDone? }}` in the same update, on the Grid where the
+cells land. A new `key` starts it: the cells in `order` go one after the other, the rest at once, and KI-tty's watch
+runs until it ends (`watch: false` skips that). `onDone` comes once at the end, also after `k.cut()`; start the next
+flight from a handler or from `onDone`, never from a `then`. `onDone` is the one from the update that set the key and
+sees that update's state: inside it use functional updates (`setStep((x) => x + 1)`). A new key ends the running
+flight and calls its `onDone` at once, so chain flights from `onDone` only where no handler can start one during the
+watch. Keep `fly` on its key between flights: going to `null` and back to the same key starts the flight again and
+calls `onDone` again. `fly={null}` when nothing flies. A cell that arrives with
+nothing to fly from fades in (the same order and stagger). In calm mode moved cells just reappear in their new place.
+
+**Drawn on the grid.** `outlines` (`{ id, at, look?: "solid" | "dashed", color?, width?, pad?, radius?, fill?, glow? }`:
+frames, trays, empty dashed slots, highlights), `bands` (a thick round line from the centre of one cell to another,
+`lit` turns it gold, also over `color`), `lines` (in boundary units `x1 y1 x2 y2`, looks `dashed`, `faint`, `solid`, `string`; only with
+gap 0), `ground` (`"lines"` or a picture under every frame cell), `reserve` (px around the frame for what sits
+outside), `ghostMs` (default 600). `bars` (`true` or `{ markEvery?, lengthBadge?, shape?, color? }`) draws each row,
+or each `run` of a row, as one bar; give every run key to one row only. The `shape` badge sits above the frame's
+top right corner and `lengthBadge` right of each bar, both outside the frame: give `reserve.top` about 26 px with
+`shape` and `reserve.right` about 28 px with `lengthBadge`.
+
+**In the overlay.** All four sit at a cell rect, padded to `min` px and centred; `useGrid()` gives the px for your own SVG.
+- `<GridPiece at id label ...>` is a kit `Piece` (all its props), at least 48 px. Put the cells that move with it in a
+  nested `Grid` of the same pitch as its children, and leave those cells out of the board Grid while it exists.
+- `<GridSpot at id label accepts? ...>` is a kit `Spot`, at least 48 px. Its children are scenery; draw a slot's line
+  in the board Grid's `outlines`. GridSpot and GridTap tint see-through (ready, or under a mouse), so the cells
+  below stay visible.
+- `<GridTap at label onTap guide? pop? disabled? pressed?>` is a tap target of at least 48 px for a cell, a row band or a
+  sack. It is locked while KI-tty shows something, and `disabled` answers like a not-yet piece. Start `onTap` with `k.cut()`.
+- `<GridAt at min?>` places scenery: sum chips, row-end `CountBadge`s, marks, labels. Clicks pass through it.
+Below a 48 px pitch neighbouring pads overlap: keep only one target live there (the live strip, the top open row,
+the next nail).
+
+**Around the board.** `<Actions compact>` is one 72 px row; the Scene above it may be 556 px at most.
+`<PractiseButton onClick={() => s.go("practice")} />` is the way into practice ("Jetzt üben ▶"); `guide` only where it
+is the one way on. `<BackArrow label={T.toIdea} onClick={...} />` is a round arrow back for idea and example screens.
+`<PracticeBar practice={p} back={{ label: KIT.back, onClick: ... }} guide={roundDone} />` puts the arrow first in one row;
+`guide` points the hand at "Nochmal" once the round is done, never during it.

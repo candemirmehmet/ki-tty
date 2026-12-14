@@ -31,6 +31,8 @@
   position: relative; z-index: 2; display: flex; justify-content: center; align-items: center;
   flex-wrap: wrap; gap: 24px; min-height: 110px; padding: 6px 0 4px;
 }
+/* Actions compact: one 72 px row, so a Scene of 556 px fits above it in the 640 px story area. */
+.pl-actions[data-compact] { min-height: 72px; padding: 0; gap: 12px; flex-wrap: nowrap; }
 
 /* KI-tty and her bubble */
 .pl-kitty-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; }
@@ -146,6 +148,14 @@ button.pl-hint:hover { background: #fff; }
 }
 .pl-frame .pl-steep { color: #4b58b8; }
 .pl-frame .pl-steep[aria-pressed="true"] { color: #fff; background: var(--violet); }
+/* PracticeBar with a back arrow: arrow, Nochmal and Steiler in one row. */
+.pl-practice[data-row] { flex-wrap: nowrap; gap: 12px; }
+/* BackArrow: a round arrow like the step bar's. */
+.pl-back {
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px; padding: 0; font-size: 22px;
+  border: 0; border-radius: 50%; background: var(--teal); box-shadow: 0 3px 0 #0000001a;
+}
+.pl-frame .pl-back { color: #fff; }
 
 /* Pieces, spots, piles */
 .pl-pickplace { display: contents; }
@@ -171,6 +181,47 @@ button.pl-hint:hover { background: #fff; }
 .pl-piece:not([aria-disabled="true"]) { cursor: grab; filter: drop-shadow(0 3px 0 #0002); }
 .pl-spot[data-open="true"] { outline: 3px dashed #b9bff0; outline-offset: 4px; }
 .pl-spot.is-ready { outline: 4px dashed var(--violet); }
+
+/* Grid (grid.tsx): cells are scenery; the overlay holds what she takes or taps. */
+.pl-grid { position: relative; flex: none; overflow: visible; }
+.pl-grid-ground, .pl-grid-svg, .pl-grid-cells, .pl-grid-over { position: absolute; overflow: visible; pointer-events: none; }
+.pl-grid-ground-cell { position: absolute; display: grid; place-items: center; overflow: hidden; }
+.pl-grid-cell { position: absolute; display: grid; place-items: center; }
+.pl-grid-cell-body { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 6px; transition-property: opacity; }
+.pl-grid-cell-body[data-ghost], .pl-grid-bar-body[data-ghost] { opacity: 0.25; outline: 2px dashed #9a9a9a; outline-offset: -1px; }
+.pl-grid-cell-body[data-glow], .pl-grid-bar-body[data-glow] { animation: pl-grid-glow 1.6s ease-in-out infinite; }
+.pl-grid[data-calm] .pl-grid-cell-body[data-glow], .pl-grid[data-calm] .pl-grid-bar-body[data-glow] { animation: none; outline: 3px solid #ff9f1c; outline-offset: 1px; }
+.pl-grid-cell-body[data-ring="on"] { outline: 3px solid var(--violet); outline-offset: 1px; }
+.pl-grid-cell-body[data-ring="strong"] { outline: 6px solid var(--violet); outline-offset: 1px; }
+@keyframes pl-grid-glow { 0%, 100% { box-shadow: 0 0 0 0 #ffd23f00; } 50% { box-shadow: 0 0 12px 5px #ffd23fcc; } }
+.pl-grid-outline-glow { animation: pl-grid-outline-glow 1.6s ease-in-out infinite; }
+.pl-grid[data-calm] .pl-grid-outline-glow { animation: none; filter: drop-shadow(0 0 3px #ff9f1c); }
+@keyframes pl-grid-outline-glow { 0%, 100% { filter: drop-shadow(0 0 0 #ffd23f00); } 50% { filter: drop-shadow(0 0 6px #ffd23f); } }
+.pl-grid-bar { position: absolute; }
+.pl-grid-bar-body { width: 100%; height: 100%; border-radius: 999px; transition-property: opacity; }
+.pl-grid-bar-n { position: absolute; left: 100%; top: 50%; translate: 4px -50%; font-size: 13px; line-height: 1; white-space: nowrap; }
+.pl-grid-shape {
+  position: absolute; translate: -100% -100%; padding: 2px 8px; font-size: 14px; white-space: nowrap;
+  background: #fff; border: 2px solid var(--violet); border-radius: 999px;
+}
+.pl-grid-over button { pointer-events: auto; }
+.pl-grid-at { position: absolute; display: grid; place-items: center; pointer-events: none; }
+.pl-piece.pl-grid-piece { padding: 0; min-width: 48px; min-height: 48px; background: transparent; }
+.pl-spot.pl-grid-spot { display: grid; place-items: center; min-width: 48px; min-height: 48px; border-radius: 12px; }
+/* Grid targets sit above the cells: a see-through tint keeps the cells visible, and hover only where a mouse hovers. */
+.pl-spot.pl-grid-spot:hover { background: transparent; }
+.pl-spot.pl-grid-spot.is-ready { background: #fff7d166; }
+.pl-grid-tap {
+  position: absolute; z-index: 1; display: grid; place-items: center; padding: 0; font: inherit;
+  border: 0; border-radius: 12px; background: transparent;
+}
+@media (hover: hover) {
+  .pl-grid-tap:hover, .pl-spot.pl-grid-spot:hover { background: #fff7d166; }
+}
+.pl-grid-tap:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
+.pl-grid-tap[aria-disabled="true"] { cursor: default; }
+.pl-grid-tap[aria-disabled="true"]:hover { background: transparent; }
+
 .pl-help { margin-left: 6px; background: #fff1b8; }
 .pl-frame .pl-help { color: #6b4a00; }
 .pl-help span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ffc83d; font-weight: 700; }

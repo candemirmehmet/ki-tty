@@ -26,9 +26,13 @@ export function Scene({ children }: { children: ReactNode }) {
   return <div className="pl-scene">{children}</div>;
 }
 
-/** The bar under the scene, for big buttons, hints and the practice bar. */
-export function Actions({ children }: { children?: ReactNode }) {
-  return <div className="pl-actions">{children}</div>;
+/** The bar under the scene, for big buttons, hints and the practice bar. `compact`: one 72 px row (a Scene of at most 556 px fits above it). */
+export function Actions({ children, compact = false }: { children?: ReactNode; compact?: boolean }) {
+  return (
+    <div className="pl-actions" data-compact={compact || undefined}>
+      {children}
+    </div>
+  );
 }
 
 /** A short instruction under the scene. It is read aloud once after KI-tty's current line, and again on a click. */
@@ -392,16 +396,66 @@ export function useCounting(): Counting {
   };
 }
 
-/** "Nochmal mit neuen Zahlen" and the "Steiler" switch. Both start a new round; steep stays until she switches it off. */
-export function PracticeBar<K extends string>({ practice }: { practice: Practice<K> }) {
+/** A round 52 px arrow back (to the idea, to the examples). Navigation: never locked by a watch. */
+export function BackArrow({ label, onClick }: { label: Bi; onClick: () => void }) {
+  const { lang } = useKitty();
+  return (
+    <button
+      type="button"
+      className="pl-back"
+      aria-label={label[lang]}
+      title={label[lang]}
+      onClick={() => {
+        sfx.page();
+        onClick();
+      }}
+    >
+      <span aria-hidden="true">◀</span>
+    </button>
+  );
+}
+
+/** The way into practice: "Jetzt üben ▶". `guide` only where it is the one way on, never on a decision. */
+export function PractiseButton({ onClick, guide = false }: { onClick: () => void; guide?: boolean }) {
+  return (
+    <BigButton
+      tone="go"
+      quiet
+      guide={guide}
+      onClick={() => {
+        sfx.page();
+        onClick();
+      }}
+    >
+      <Txt line={KIT.practise} /> ▶
+    </BigButton>
+  );
+}
+
+/**
+ * "Nochmal mit neuen Zahlen" and the "Steiler" switch. Both start a new round; steep stays until she switches it off.
+ * `back` puts a BackArrow first and keeps the three in one row; `guide` points the show-me hand at "Nochmal"
+ * (set it when the round is done).
+ */
+export function PracticeBar<K extends string>({
+  practice,
+  guide = false,
+  back,
+}: {
+  practice: Practice<K>;
+  guide?: boolean;
+  back?: { readonly label: Bi; readonly onClick: () => void };
+}) {
   // A new round must not hear the last round's pending lines and timers.
   const k = useKitty();
   const steep = practice.band === "steep";
   return (
-    <div className="pl-practice">
+    <div className="pl-practice" data-row={back ? "" : undefined}>
+      {back && <BackArrow label={back.label} onClick={back.onClick} />}
       <BigButton
         tone="go"
         quiet
+        guide={guide}
         onClick={() => {
           sfx.page();
           k.cut();

@@ -101,7 +101,7 @@ function spotAt(spots: Map<string, SpotEntry>, x: number, y: number): string | n
   return inside ?? near;
 }
 
-interface PieceProps {
+export interface PieceProps {
   readonly id: string;
   /** Read by screen readers; the picture carries no words. */
   readonly label: Bi;
@@ -114,10 +114,12 @@ interface PieceProps {
   readonly guide?: boolean;
   readonly className?: string;
   readonly style?: CSSProperties;
+  /** For the kit (GridPiece sets it on a large block): hover scale 1.03 without a turn, drag scale 1.05. Stories leave it out. */
+  readonly subtle?: boolean;
   readonly children: ReactNode;
 }
 
-export function Piece({ id, label, disabled = false, wiggle = false, layoutId, guide = false, className, style, children }: PieceProps) {
+export function Piece({ id, label, disabled = false, wiggle = false, layoutId, guide = false, className, style, subtle = false, children }: PieceProps) {
   const ctx = usePick();
   const { lang, calm } = useKitty();
   const watching = useWatching();
@@ -163,8 +165,8 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       drag={!off}
       dragSnapToOrigin
       dragMomentum={false}
-      whileDrag={{ scale: 1.2, zIndex: 50 }}
-      whileHover={off || calm ? undefined : { scale: 1.12, rotate: 6 }}
+      whileDrag={{ scale: subtle ? 1.05 : 1.2, zIndex: 50 }}
+      whileHover={off || calm ? undefined : subtle ? { scale: 1.03 } : { scale: 1.12, rotate: 6 }}
       animate={moving ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }}
       // Three wiggles say "me next"; after that the show-me hand takes over.
       transition={moving ? { repeat: 2, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
@@ -190,7 +192,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
   );
 }
 
-interface SpotProps {
+export interface SpotProps {
   readonly id: string;
   readonly label: Bi;
   /** False: nothing can be put here now (a click still runs `onClick`). */
