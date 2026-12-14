@@ -1,0 +1,96 @@
+import { useState } from "react";
+import { Actions, BigButton, Hint, KIT, NumberChoices, PickPlace, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import type { Bi, Practice } from "../../kit/index.ts";
+import { BackwardsLook, TimeStrip, clockTime } from "./parts.tsx";
+import type { K } from "./practice.tsx";
+import { T } from "./text.ts";
+import { disp, timeDe, timeTr } from "./time.ts";
+
+const TIMES = [420, 440, 460, 520] as const;
+const FEEDBACK: Readonly<Record<number, Bi>> = { 440: T.getupGuessRight, 460: T.getupGuess740, 520: T.getupGuess840, 420: T.getupGuess700 };
+
+/**
+ * The school morning: she picks a get-up time, walks the clock card back from 8:00 tile by tile, then plays
+ * the morning forward. The step's lines (scene, ask) come from the story's onEnter.
+ */
+export function Getup({ onMore, practice }: { onMore: () => void; practice: Practice<K> }) {
+  const k = useKitty();
+  const [pick, setPick] = useState<number | null>(null);
+  const [p, setP] = useState(4);
+  const [checked, setChecked] = useState(false);
+  const walking = pick !== null && p > 0;
+  useHelp(pick === null ? T.helpGetupPick : p > 0 ? T.helpGetupWalk : checked ? T.helpUseful : T.helpCheck);
+
+  const choose = (t: number) => {
+    k.cut();
+    setPick(t);
+    k.say(T.getupPicked(t));
+  };
+
+  const place = (piece: string, spot: string): boolean => {
+    if (piece !== "clock" || !(spot.startsWith("t") || spot === "up") || !walking) return false;
+    k.cut();
+    const j = spot === "up" ? -1 : Number(spot.slice(1));
+    if (j !== p - 1) {
+      k.say(T.hintGetupWalk);
+      return false;
+    }
+    setP(j);
+    if (j === 2) {
+      sfx.group();
+      k.say(T.getupLeave, { mood: "happy" });
+    } else if (j === 0) {
+      sfx.group();
+      k.say(T.getupDone, { mood: "proud" });
+    } else k.say(T.getupTile(clockTime(j)));
+    return true;
+  };
+
+  const check = () => {
+    k.cut();
+    setChecked(true);
+    sfx.done();
+    k.react("cheer");
+    const fb = FEEDBACK[pick ?? 440];
+    k.say(T.getupCheck, { mood: "proud", then: () => k.say(fb, { then: () => k.say(T.useful, { then: () => k.say(T.hintUseful) }) }) });
+  };
+
+  const hint = pick === null ? T.hintGetupPick : p > 0 ? T.hintGetupWalk : checked ? T.hintUseful : T.hintCheck;
+  return (
+    <>
+      <Scene>
+        <PickPlace onPlace={place}>
+          <TimeStrip p={p} active={walking} ready={pick !== null} checked={checked} />
+        </PickPlace>
+      </Scene>
+      <Actions>
+        <NumberChoices
+          options={TIMES}
+          onPick={choose}
+          picked={pick}
+          disabled={pick !== null}
+          guide={pick === null}
+          text={disp}
+          say={(t) => ({ de: timeDe(t), tr: timeTr(t) })}
+        />
+        {p === 0 && !checked && (
+          <BigButton tone="go" pop guide onClick={check}>
+            <Txt line={T.checkBtn} />
+          </BigButton>
+        )}
+        {checked && (
+          <>
+            <BigButton tone="sun" quiet guide onClick={onMore}>
+              <Txt line={T.exMore} /> ▶
+            </BigButton>
+            <BigButton tone="go" quiet onClick={() => practice.next()}>
+              <Txt line={KIT.practise} />
+            </BigButton>
+          </>
+        )}
+        <Hint line={hint} />
+      </Actions>
+      <BackwardsLook />
+    </>
+  );
+}
