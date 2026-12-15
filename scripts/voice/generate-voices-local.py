@@ -270,6 +270,9 @@ def main() -> int:
             if out.exists() and not args.force and not is_placeholder(out) and made.get(name, sig) == sig:
                 continue
             jobs.append((name, out, text, lang, params, ref, sig))
+    # Lines with no voice yet (the placeholder clip, or no file) come before remakes of older takes:
+    # a placeholder is silence for the child, an older take is only less clean.
+    jobs.sort(key=lambda j: 0 if not j[1].exists() or is_placeholder(j[1]) else 1)
     if args.limit:
         jobs = jobs[: args.limit]
 
