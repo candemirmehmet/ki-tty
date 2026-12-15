@@ -99,7 +99,21 @@ Last brought up to date: 2026-12-15.
 - After lines change: `npm run voice:cues`, placeholder files, `npm run voice:queue`, one commit.
 - A recording's path is always `public/audio/kitty/<de or tr>/<cueId>.mp3`.
 
-## 7. How to report to the owner
+## 7. Skills, agents and scripts
+
+What a Claude Code session needs on a new machine, beyond a clone of this repo:
+
+| What | Where it comes from | Used for |
+|---|---|---|
+| `mattpocock-skills` plugin (`grilling`, `codebase-design`, `code-review`) | the official plugin marketplace; `.claude/settings.json` in this repo enables it, or install by hand: `/plugin install mattpocock-skills@claude-plugins-official` | stress-testing a plan before the owner sees it, module design, review after a build |
+| Workflow tool and its `workflow-authoring` reference | built into Claude Code | running the role agents of a wave |
+| `ki-tty-voices` skill | this repo, `.claude/skills/` | the voice routine on both machines |
+| `ki-tty-*` agents and `/ki-tty-build` | this repo, `.claude/agents/` and `.claude/commands/` | the older plan, split, code, review pipeline |
+| Wave workflow scripts | this repo, `tools/workflows/` | examples to copy for the next wave |
+
+Nothing else is needed. The app itself needs Node.js; recording needs Python 3.11.
+
+## 8. How to report to the owner
 
 - **The answer first,** then the reasons. Short paragraphs, plain words, full sentences.
 - Say what was done, what was checked and how, and what was not checked. "Written but never run" is
@@ -110,7 +124,7 @@ Last brought up to date: 2026-12-15.
 - When a request can be read two ways and the difference matters, ask one short question with a
   recommendation.
 
-## 8. Open points on 2026-12-15
+## 9. Open points on 2026-12-15
 
 - All child-facing text is draft; the Turkish needs its native reading.
 - The 19 newest stories are reviewed in code but not yet played by the owner or the child.
