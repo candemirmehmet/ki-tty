@@ -370,8 +370,8 @@ def main() -> int:
         except Exception as err:  # one bad line must not stop the run
             failed += 1
             print(f"  failed, skipped: {err}", flush=True)
-        if i % 10 == 0:
-            save()
+        # Saved after every file, so a run that is killed or loses power never forgets a finished file.
+        save()
     save()
     print(f"Done: {len(new_made)} made, {failed} failed, {still_flagged} kept but flagged (listen: {FLAGGED.relative_to(ROOT).as_posix()}).")
     return 1 if failed else 0

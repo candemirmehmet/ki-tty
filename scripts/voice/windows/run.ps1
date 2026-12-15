@@ -2,7 +2,7 @@
 # Usually started in the background by voice.cmd start; it can also run in a window:
 #   powershell -ExecutionPolicy Bypass -File scripts\voice\windows\run.ps1
 #   -Batch 50        files per batch (each batch starts with fresh memory)
-#   -PushEvery 10    commit and push after this many batches (and always at the end)
+#   -PushEvery 10    push after this many batches (every batch is committed; the end always pushes)
 #   -Lang de         only one language (de or tr)
 #   -Max 300         stop after this many files
 #   -NoPull          do not fetch the newest lines first
@@ -39,15 +39,19 @@ if ($Lang) { $langArgs = @("--lang", $Lang) }
 function Left { [int]((& $Py $Gen --dry-run @langArgs | Select-Object -First 1) -split " ")[0] }
 
 # Commits whatever this PC has recorded and not yet committed, so a run that was killed loses nothing.
-function Save([string]$why) {
+# Only between batches, when no file is being written. -Push also sends it to GitHub.
+function Save([string]$why, [switch]$Push) {
   if ($NoCommit) { return }
   git add public/audio/kitty
   git add -f scripts/voice/.local-cache/made.json
   git diff --cached --quiet
-  if ($LASTEXITCODE -eq 0) { return }
-  git commit -q -m "Voice recordings: $(Left) left ($why)"
-  if ($LASTEXITCODE -ne 0) { Say "git commit failed; the recordings are on disk."; return }
-  if ($NoPush) { return }
+  if ($LASTEXITCODE -ne 0) {
+    git commit -q -m "Voice recordings: $(Left) left ($why)"
+    if ($LASTEXITCODE -ne 0) { Say "git commit failed; the recordings are on disk."; return }
+  }
+  if ($NoPush -or -not $Push) { return }
+  git status -sb | Select-Object -First 1 | Out-String | Set-Variable head
+  if ($head -notmatch "ahead") { return }
   git pull -q --rebase --autostash
   if ($LASTEXITCODE -ne 0) { Say "git pull --rebase failed; the recordings are committed here. Bring 'git status' to a session."; return }
   git push -q
@@ -55,6 +59,8 @@ function Save([string]$why) {
 }
 
 Remove-Item $Stop -ErrorAction SilentlyContinue
+# What a killed or crashed run left on disk is committed before anything new is made.
+Save "left by the last run" -Push
 $start = Left
 Say "[run] started: $start files to record, batches of $Batch."
 $crashes = 0; $done = 0; $batches = 0
@@ -79,8 +85,8 @@ while ($true) {
     $crashes++
     if ($crashes -ge 2) { Say "[run] two batches in a row made no files. Stopping; see the log."; break }
   } else { $crashes = 0; $done += $left - $now; $batches++ }
-  if ($batches -gt 0 -and $batches % $PushEvery -eq 0) { Save "batch $batches" }
+  if ($batches -gt 0 -and $batches % $PushEvery -eq 0) { Save "batch $batches" -Push } else { Save "batch $batches" }
 }
-Save "end of run"
+Save "end of run" -Push
 Remove-Item $Stop -ErrorAction SilentlyContinue
 Say "[run] ended: $done files recorded this run, $(Left) left."
