@@ -54,9 +54,6 @@ class Checker:
         self._numbers = numbers_as_words
         self._model = whisper.load_model(WHISPER_MODEL, device=device)
         self._fp16 = device == "cuda"
-        if self._fp16:
-            # Half precision halves Whisper's memory, so two recording runs fit on a 10 GB card.
-            self._model = self._model.half()
         if device == "cuda":
             import torch
 
