@@ -27,7 +27,8 @@ Add-Type -Namespace KiTty -Name Power -MemberDefinition '[DllImport("kernel32.dl
 [KiTty.Power]::SetThreadExecutionState([uint32]"0x80000001") | Out-Null
 
 if (-not $NoPull) {
-  git pull --ff-only
+  # --no-rebase: a global pull.rebase would refuse to run while unrecorded files lie uncommitted after a stop.
+  git pull --ff-only --no-rebase
   if ($LASTEXITCODE -ne 0) { Say "git pull failed. Bring this folder up to date by hand, then start again."; exit 1 }
 }
 
@@ -45,7 +46,7 @@ function Save([string]$why) {
   git commit -q -m "Voice recordings: $(Left) left ($why)"
   if ($LASTEXITCODE -ne 0) { Say "git commit failed; the recordings are on disk."; return }
   if ($NoPush) { return }
-  git pull -q --rebase
+  git pull -q --rebase --autostash
   if ($LASTEXITCODE -ne 0) { Say "git pull --rebase failed; the recordings are committed here. Bring 'git status' to a session."; return }
   git push -q
   if ($LASTEXITCODE -eq 0) { Say "Committed and pushed." } else { Say "git push failed; committed here, push later with: git push" }
