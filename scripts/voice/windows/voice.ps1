@@ -22,10 +22,6 @@ function RunPid {
   if ($p -and $p.CommandLine -match 'run\.ps1') { return $id }
   return $null
 }
-function Count([string[]]$extra) {
-  $env:PYTHONIOENCODING = "utf-8"
-  [int]((& $Py $Gen --dry-run @extra | Select-Object -First 1) -split " ")[0]
-}
 
 switch ($Action) {
   "start" {
@@ -57,23 +53,13 @@ switch ($Action) {
   }
   "status" {
     $id = RunPid
-    $left = Count @()
-    $total = Count @("--force")
-    $done = $total - $left
-    $pct = if ($total) { [Math]::Floor(100 * $done / $total) } else { 100 }
     Write-Host ""
     if ($id) { Write-Host "Recording: yes (process $id)" } else { Write-Host "Recording: no" }
-    Write-Host ("Made:      {0:N0} of {1:N0} ({2}%)" -f $done, $total, $pct)
-    Write-Host ("Left:      {0:N0}" -f $left)
+    $env:PYTHONIOENCODING = "utf-8"
+    $runArg = @()
+    if ($id) { $runArg = @("--running") }
+    & $Py (Join-Path $PSScriptRoot "progress.py") @runArg
     if (Test-Path $Log) {
-      $since = (Get-Date).AddMinutes(-30)
-      $recent = Get-Content $Log -Encoding utf8 | Where-Object { $_ -match '^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \[\d+/\d+\]' -and [datetime]$Matches[1] -ge $since }
-      $perHour = 2 * @($recent).Count
-      if ($id -and $perHour -gt 0) {
-        $hours = $left / $perHour
-        Write-Host ("Speed:     about {0:N0} files an hour (last 30 minutes)" -f $perHour)
-        Write-Host ("Done at:   about {0:HH:mm} ({1:N1} hours)" -f (Get-Date).AddHours($hours), $hours)
-      }
       $last = Get-Content $Log -Tail 1 -Encoding utf8
       Write-Host "Last:      $last"
     }
