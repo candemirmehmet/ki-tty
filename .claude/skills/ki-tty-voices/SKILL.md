@@ -28,10 +28,16 @@ reference voices `scripts/voice/reference-{de,tr}.wav`). It works out what to ma
 Keep a kit line's cue id stable: a second export in `src/play/kit/text.ts` renames every kit cue and
 orphans its recordings. Check that the count of files to make moved by what you expected.
 
+## Who writes what
+
+The Windows PC writes only recordings (`public/audio/kitty/**/*.mp3`) and `made.json`. The Mac writes
+everything else: cues, index, queue, placeholder files. Keep it that way and a pull never clashes.
+After pulling recordings on the Mac: `npm run voice:cues`, `npm run voice:queue`, commit both.
+
 ## Recording
 
 - Windows PC (RTX 3080): `scripts/voice/windows/README.md`. `run.ps1` pulls, records in batches,
-  rebuilds queue and index, commits and pushes.
+  commits the recordings and pushes.
 - Mac: `scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py --limit 100`, batch by
   batch; the Mac runs short of memory on long runs.
 - `--dry-run` prints the count and loads nothing. If the count is thousands above the queue, stop:

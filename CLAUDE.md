@@ -5,6 +5,8 @@ cat. Personal project, not client work.
 
 ## Read before acting
 
+0. `docs/working-rules.md`: the owner's working rules, style and expectations in one place. Where it
+   and this file differ, `docs/working-rules.md` is newer.
 1. `docs/README.md`: knowledge base map
 2. `docs/SPEC.md`: what we build; section 16 is the acceptance criteria
 3. For content: `docs/catalogue.md`, `docs/content/` and `docs/style-guide.md`. `docs/archive/` is history; read it
