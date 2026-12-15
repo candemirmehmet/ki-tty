@@ -23,7 +23,7 @@ Needs: Git, Python 3.11 (python.org, with the `py` launcher), a current NVIDIA d
 optional (see "After a run").
 
 ```powershell
-git clone https://github.com/candemir-mca/ki-tty.git
+git clone https://github.com/candemirmehmet/ki-tty.git
 cd ki-tty
 git switch task/0030-play-app
 powershell -ExecutionPolicy Bypass -File scripts\voice\windows\setup.ps1

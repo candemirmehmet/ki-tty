@@ -18,7 +18,7 @@ The build needs no secret and no environment variable.
 ## Setting it up (in the Cloudflare dashboard, once)
 
 1. **Workers & Pages > Create > Pages > Connect to Git.** Authorise the GitHub repo
-   `candemir-mca/ki-tty` only (pick "Only select repositories").
+   `candemirmehmet/ki-tty` only (pick "Only select repositories").
 2. Build settings:
    - Production branch: `main`
    - Framework preset: None
