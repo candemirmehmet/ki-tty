@@ -5882,7 +5882,7 @@
     "emotion": "curious",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
-    "primaryText": "7 Tage nach Omas Besuch geht Papa mit dir Schlittschuh laufen. Wo landet die Pfote dann? Tipp auf den Tag, den du denkst.",
+    "primaryText": "7 Tage nach Omas Besuch geht Papa mit dir Schlittschuh laufen. Wo landet die Pfote dann? Tipp auf den Tag, den du vermutest.",
     "secondaryText": "Babaannenin gelişinden 7 gün sonra baban seni buz patenine götürüyor. Pati o zaman nereye konar? Aklındaki güne dokun."
   },
   {
@@ -5900,7 +5900,7 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Die Pfote steht bei Oma, auf dem 10. Dezember. Papa kommt 7 Tage später. Tipp auf den Tag, an dem du die Pfote siehst. Raten ist erlaubt.",
+    "primaryText": "Die Pfote steht bei Oma, auf dem 10. Dezember. Papa kommt 7 Tage später. Tipp auf den Tag, an dem die Pfote landet. Raten ist erlaubt.",
     "secondaryText": "Pati babaannede, 10 Aralık'ta. Baban 7 gün sonra geliyor. Patiyi göreceğini düşündüğün güne dokun. Tahmin etmek serbest."
   },
   {
@@ -6036,7 +6036,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
     "primaryText": "Am Dienstag, dem 1. Dezember, habe ich Katzengras gesät. In 30 Tagen ist es gross. 30 Tage sind ein Monat, und ein Monat später ist immer der gleiche Wochentag. Also wieder Dienstag!",
-    "secondaryText": "1 Aralık Salı günü kedi çimi ektim. 30 gün sonra boy atmış olacak. 30 gün bir ay eder, bir ay sonra da hep aynı gün gelir. Yani yine salı!"
+    "secondaryText": "1 Aralık Salı günü kedi çimi ektim. 30 gün sonra boy atmış olacak. 30 gün bir ay eder, bir ay sonra da hep haftanın aynı günü gelir. Yani yine salı!"
   },
   {
     "cueId": "calendar_jumps.t.claim_ask",
@@ -6143,8 +6143,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Ein Monat später ist immer Donnerstag.",
-    "secondaryText": "Bir ay sonra hep perşembe olur."
+    "primaryText": "30 Tage sind ein Monat, und ein Monat später ist immer Donnerstag.",
+    "secondaryText": "30 gün bir ay eder, bir ay sonra hep perşembe olur."
   },
   {
     "cueId": "calendar_jumps.t.why_last",
@@ -6152,8 +6152,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Der letzte Tag im Monat ist immer ein Donnerstag.",
-    "secondaryText": "Ayın son günü hep perşembedir."
+    "primaryText": "Der 31. ist der letzte Tag, und der letzte Tag im Monat ist immer ein Donnerstag.",
+    "secondaryText": "Ayın 31'i son gündür, ayın son günü de hep perşembedir."
   },
   {
     "cueId": "calendar_jumps.t.why_month_line",
@@ -6352,6 +6352,24 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Klick auf Nochmal für einen neuen Sprung.",
     "secondaryText": "Yeni bir atlama için Bir daha'ya tıkla."
+  },
+  {
+    "cueId": "calendar_jumps.t.p_regroup",
+    "category": "calendar_jumps",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Je 7 Perlen sind eine Woche.",
+    "secondaryText": "Her 7 boncuk bir hafta eder."
+  },
+  {
+    "cueId": "calendar_jumps.t.help_step",
+    "category": "calendar_jumps",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die Pfote am Rad steht dort, wohin die ganzen Wochen führen. Tipp auf den Tag gleich nach der Pfote, dann geht sie einen Schritt weiter. So zählst du den Rest.",
+    "secondaryText": "Çarktaki pati, tam haftaların getirdiği günde. Patiden hemen sonraki güne dokun, pati bir adım ilerler. Böylece kalanı sayarsın."
   },
   {
     "cueId": "calendar_jumps.t.p_date_count",
@@ -6723,6 +6741,15 @@
     "secondaryText": "Akşam"
   },
   {
+    "cueId": "clock_day.part.late_evening",
+    "category": "clock_day",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Am späten Abend",
+    "secondaryText": "Akşam geç saatte"
+  },
+  {
     "cueId": "clock_day.t.title",
     "category": "clock_day",
     "emotion": "warm",
@@ -6847,6 +6874,24 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Dreh den grossen Zeiger, oder klick auf Eine Stunde weiter.",
     "secondaryText": "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Yelkovanı çevir ya da Bir saat ileri'ye tıkla."
+  },
+  {
+    "cueId": "clock_day.t.akrep_tap_set",
+    "category": "clock_day",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Dreh den grossen Zeiger, oder klick auf die Zahl für den kleinen Zeiger.",
+    "secondaryText": "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Yelkovanı çevir ya da akrebin gideceği sayıya tıkla."
+  },
+  {
+    "cueId": "clock_day.t.akrep_tap_steep",
+    "category": "clock_day",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Wähl rechts Kleiner Zeiger und klick auf eine Zahl.",
+    "secondaryText": "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Sağdan Akrep'i seç ve bir sayıya tıkla."
   },
   {
     "cueId": "clock_day.t.sun_up",
@@ -7277,8 +7322,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Das ist der Trick für den Nachmittag: die Zahl auf der Uhr plus 12.",
-    "secondaryText": "Öğleden sonranın numarası bu: Saatteki sayı artı 12."
+    "primaryText": "Das ist der Trick für die zweite Runde, ab Mittag: die Zahl auf der Uhr plus 12.",
+    "secondaryText": "İkinci turun kuralı bu, öğleden itibaren: Saatteki sayı artı 12."
   },
   {
     "cueId": "clock_day.t.help_fold_done",
@@ -7304,8 +7349,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
-    "primaryText": "Bis Mittag ist der kleine Zeiger schon einmal rundherum, das sind 12 Stunden. Dann noch 3: 12 plus 3 gibt 15.",
-    "secondaryText": "Akrep öğlene kadar bir tur atmıştır, bu 12 saat eder. Sonra 3 saat daha: 12 artı 3, 15 eder."
+    "primaryText": "Bis Mittag eine ganze Runde, 12 Stunden. Dann noch 3.",
+    "secondaryText": "Öğlene kadar tam bir tur, 12 saat. Sonra 3 saat daha."
   },
   {
     "cueId": "clock_day.t.why_b",
@@ -7376,8 +7421,8 @@
     "emotion": "enthusiastic",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
-    "primaryText": "Schnurr! Genau so. Eine Runde sind 12 Stunden. Darum rechnest du am Nachmittag plus 12.",
-    "secondaryText": "Mır mır! Aynen öyle. Bir tur 12 saattir. Bu yüzden öğleden sonra artı 12 eklersin."
+    "primaryText": "Schnurr! Genau so. Eine Runde sind 12 Stunden. Darum rechnest du ab Mittag plus 12.",
+    "secondaryText": "Mır mır! Aynen öyle. Bir tur 12 saattir. Bu yüzden öğleden itibaren artı 12 eklersin."
   },
   {
     "cueId": "clock_day.t.idea",
@@ -7385,8 +7430,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
-    "primaryText": "Der kleine Zeiger dreht an einem Tag zwei Runden. Bis Mittag bleibt die Zahl gleich. Am Nachmittag rechnest du plus 12: Die 3 wird 15 Uhr.",
-    "secondaryText": "Akrep bir günde iki tur atar. Öğlene kadar sayı aynı kalır. Öğleden sonra artı 12 eklersin: 3, saat 15 olur."
+    "primaryText": "Der kleine Zeiger dreht an einem Tag zwei Runden. Bis Mittag bleibt die Zahl gleich. Ab Mittag rechnest du plus 12: Die 3 wird 15 Uhr.",
+    "secondaryText": "Akrep bir günde iki tur atar. Öğlene kadar sayı aynı kalır. Öğleden itibaren artı 12 eklersin: 3, saat 15 olur."
   },
   {
     "cueId": "clock_day.t.inner_ring",
@@ -7403,8 +7448,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
-    "primaryText": "Das brauchst du am Bahnhof: Auf dem Fahrplan steht 17.00 Uhr, die Uhr zeigt 5 Uhr. Das Handy zeigt die Zeit auch so.",
-    "secondaryText": "Bu, otogarda işine yarar: Tabelada 17.00 yazar, saat 5'i gösterir. Telefon da saati böyle gösterir."
+    "primaryText": "Das brauchst du am Bahnhof: Auf dem Fahrplan steht 19.00 Uhr, die Uhr zeigt 7 Uhr. Das Handy zeigt die Zeit auch so.",
+    "secondaryText": "Bu, otogarda işine yarar: Tabelada 19.00 yazar, saat 7'yi gösterir. Telefon da saati böyle gösterir."
   },
   {
     "cueId": "clock_day.t.midnight",
@@ -7430,8 +7475,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Du kennst jetzt den Trick: am Nachmittag plus 12. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Oma und Opa. Oder klick auf Jetzt üben.",
-    "secondaryText": "Artık numarayı biliyorsun: Öğleden sonra artı 12. Bir örnek daha'ya tıkla, babayla, babaanneyle ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
+    "primaryText": "Du kennst jetzt den Trick: ab Mittag plus 12. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Oma und Opa. Oder klick auf Jetzt üben.",
+    "secondaryText": "Artık kuralı biliyorsun: Öğleden itibaren artı 12. Bir örnek daha'ya tıkla, babayla, babaanneyle ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
   },
   {
     "cueId": "clock_day.t.handy_label",
@@ -7476,7 +7521,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
     "primaryText": "Zurück zum Trick",
-    "secondaryText": "Numaraya geri dön"
+    "secondaryText": "Kurala geri dön"
   },
   {
     "cueId": "clock_day.t.ex_prev",
@@ -7556,8 +7601,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Denk an den Trick: am Nachmittag plus 12. Klick dann auf eine Zahl.",
-    "secondaryText": "Numarayı düşün: Öğleden sonra artı 12. Sonra bir sayıya tıkla."
+    "primaryText": "Denk an den Trick: ab Mittag plus 12. Klick dann auf eine Zahl.",
+    "secondaryText": "Kuralı düşün: Öğleden itibaren artı 12. Sonra bir sayıya tıkla."
   },
   {
     "cueId": "clock_day.t.ex_oma_four",
@@ -7565,8 +7610,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Die 4 zeigt die Uhr. Am Nachmittag rechnest du plus 12.",
-    "secondaryText": "4'ü saat gösteriyor. Öğleden sonra artı 12 eklersin."
+    "primaryText": "Die 4 zeigt die Uhr. Ab Mittag rechnest du plus 12.",
+    "secondaryText": "4'ü saat gösteriyor. Öğleden itibaren artı 12 eklersin."
   },
   {
     "cueId": "clock_day.t.ex_oma_fourteen",
@@ -7601,17 +7646,17 @@
     "emotion": "curious",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
-    "primaryText": "Opa geht um 22 Uhr schlafen. Oma geht um 9 Uhr am Abend schlafen. Wer ist zuerst im Bett?",
-    "secondaryText": "Dede saat 22'de yatıyor. Babaanne akşam saat 9'da yatıyor. Kim önce yatar?"
+    "primaryText": "Opa geht um 10 Uhr am Abend schlafen. Oma geht um 21 Uhr schlafen. Wer ist zuerst im Bett?",
+    "secondaryText": "Dede akşam saat 10'da yatıyor. Babaanne saat 21'de yatıyor. Kim önce yatar?"
   },
   {
-    "cueId": "clock_day.t.card_oma9",
+    "cueId": "clock_day.t.card_opa10",
     "category": "clock_day",
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "9 Uhr am Abend",
-    "secondaryText": "Akşam saat 9"
+    "primaryText": "10 Uhr am Abend",
+    "secondaryText": "Akşam saat 10"
   },
   {
     "cueId": "clock_day.t.hint_who",
@@ -7637,8 +7682,8 @@
     "emotion": "playful",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
-    "primaryText": "9 Uhr am Abend ist 9 plus 12, also 21 Uhr. Und 21 kommt vor 22.",
-    "secondaryText": "Akşam saat 9, 9 artı 12, yani saat 21. 21 de 22'den önce gelir."
+    "primaryText": "10 Uhr am Abend ist 10 plus 12, also 22 Uhr. Und 21 kommt vor 22.",
+    "secondaryText": "Akşam saat 10, 10 artı 12, yani saat 22. 21 de 22'den önce gelir."
   },
   {
     "cueId": "clock_day.t.ex_opa_right",
@@ -7646,8 +7691,8 @@
     "emotion": "enthusiastic",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
-    "primaryText": "Oma! 9 Uhr am Abend ist 21 Uhr, und 21 kommt vor 22.",
-    "secondaryText": "Babaanne! Akşam saat 9, saat 21 demek. 21 de 22'den önce gelir."
+    "primaryText": "Oma! 10 Uhr am Abend ist 22 Uhr, und 21 kommt vor 22.",
+    "secondaryText": "Babaanne! Akşam saat 10, saat 22 demek. 21 de 22'den önce gelir."
   },
   {
     "cueId": "clock_day.t.help_ex_done",
@@ -7962,7 +8007,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Das ist der kleine Zeiger, der Stundenzeiger. Er geht von selbst mit. Dreh am grossen Zeiger.",
-    "secondaryText": "Bu akrep, saati gösterir. Kendiliğinden gelir. Yelkovanı çevir."
+    "secondaryText": "Bu akrep, saati gösterir. Yelkovanla birlikte kendi kendine ilerler. Yelkovanı çevir."
   },
   {
     "cueId": "clock_duration.bake_turn",
@@ -8177,8 +8222,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Ganze Runden kann ich gut zählen. Eine Runde soll genau von einer vollen Stunde zur nächsten gehen, so wie von 15 Uhr bis 16 Uhr. Bis wohin drehen wir zuerst? Tipp auf die Zahl.",
-    "secondaryText": "Tam turları kolayca sayarım. Bir tur tam saatten tam saate gitmeli, saat 15'ten 16'ya gibi. Önce nereye kadar çevirelim? Sayıya dokun."
+    "primaryText": "Ganze Runden kann ich gut zählen. Meine Runden ab 14.40 Uhr enden um 15.40 Uhr und um 16.40 Uhr, Opas Bahnhof liegt mitten in der zweiten Runde. Wo soll die erste ganze Runde beginnen? Tipp auf die Zahl.",
+    "secondaryText": "Tam turları kolayca sayarım. 14.40'tan başlayan turlarım 15.40'ta ve 16.40'ta bitiyor, dedenin istasyonu ikinci turun ortasında kalıyor. İlk tam tur nerede başlamalı? Sayıya dokun."
   },
   {
     "cueId": "clock_duration.hint_find",
@@ -8376,7 +8421,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "2 Stunden war mein schneller Trick. Zähl die drei leuchtenden Stücke zusammen.",
-    "secondaryText": "2 saat benim hızlı hilemdi. Parlayan üç parçayı topla."
+    "secondaryText": "2 saat benim kestirme yolumdu. Parlayan üç parçayı topla."
   },
   {
     "cueId": "clock_duration.why_ask",
@@ -8439,7 +8484,7 @@
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "16 minus 14 zählt ab 14 Uhr. Der Zug fährt erst um 14.40 Uhr ab, darum war mein Trick 25 Minuten zu lang. Wähl noch einmal.",
-    "secondaryText": "16 eksi 14, saat 14'ten sayar. Tren 14.40'ta kalkıyor, bu yüzden hilem 25 dakika fazla uzundu. Bir daha seç."
+    "secondaryText": "16 eksi 14, saat 14'ten sayar. Tren 14.40'ta kalkıyor, bu yüzden kestirme yolum 25 dakika fazla uzundu. Bir daha seç."
   },
   {
     "cueId": "clock_duration.hint_why",
@@ -8466,7 +8511,7 @@
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
     "primaryText": "Das ist der Trick: Erst bis zur vollen Stunde. Dann ganze Runden, eine für jede Stunde. Dann der Rest. Am Ende zählst du alles zusammen.",
-    "secondaryText": "İşte hile: Önce tam saate kadar. Sonra tam turlar, her saat için bir tur. Sonra kalan. Sonunda hepsini toplarsın."
+    "secondaryText": "İşte püf noktası: Önce tam saate kadar. Sonra tam turlar, her saat için bir tur. Sonra kalan. Sonunda hepsini toplarsın."
   },
   {
     "cueId": "clock_duration.idea_use",
@@ -8565,7 +8610,7 @@
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Die drei Bilder zeigen den Trick: bis zur vollen Stunde, ganze Stunden, der Rest. Klick auf Beispiele, oder gleich auf Jetzt üben.",
-    "secondaryText": "Üç resim hileyi gösteriyor: tam saate kadar, tam saatler, kalan. Örnekler'e ya da hemen Şimdi dene'ye tıkla."
+    "secondaryText": "Üç resim püf noktasını gösteriyor: tam saate kadar, tam saatler, kalan. Örnekler'e ya da hemen Şimdi dene'ye tıkla."
   },
   {
     "cueId": "clock_duration.to_idea",
@@ -8574,7 +8619,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
     "primaryText": "Zurück zum Trick",
-    "secondaryText": "Hileye geri dön"
+    "secondaryText": "Püf noktasına geri dön"
   },
   {
     "cueId": "clock_duration.ex_prev",
@@ -8627,8 +8672,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Auf dem Zeitstrahl liegen die Stücke noch leer. Tipp auf das linke Stück. Der grosse Zeiger dreht es, und du siehst, wie lange es ist.",
-    "secondaryText": "Zaman çizgisindeki parçalar henüz boş. Soldaki parçaya dokun. Yelkovan onu çevirir ve ne kadar sürdüğünü görürsün."
+    "primaryText": "Tipp auf das nächste leere Stück auf dem Zeitstrahl, es hat einen gestrichelten Rand. Der grosse Zeiger dreht es, und du siehst, wie lange es ist.",
+    "secondaryText": "Zaman çizgisinde kesik çizgili sıradaki boş parçaya dokun. Yelkovan onu çevirir ve ne kadar sürdüğünü görürsün."
   },
   {
     "cueId": "clock_duration.ex_order",
@@ -8789,7 +8834,7 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Das Kärtchen rechts zeigt, wie viel Zeit noch fehlt. Dreh den grossen Zeiger: zuerst bis zur vollen Stunde, dann ganze Runden, dann den Rest, bis das Kärtchen fertig zeigt. Dann lies die Uhr und klick auf die Uhrzeit.",
+    "primaryText": "Das Kärtchen rechts zeigt, wie viel Zeit noch fehlt. Dreh den grossen Zeiger: zuerst bis zur vollen Stunde, dann ganze Runden, dann den Rest, bis auf dem Kärtchen fertig steht. Dann lies die Uhr und klick auf die Uhrzeit.",
     "secondaryText": "Sağdaki kart ne kadar zaman kaldığını gösteriyor. Yelkovanı çevir: önce tam saate, sonra tam turlar, sonra kalan, ta ki kart bitti diyene kadar. Sonra saati oku ve saate tıkla."
   },
   {
@@ -9042,7 +9087,7 @@
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Klick auf Los geht's.",
-    "secondaryText": "Hadi başlayalım'a tıkla."
+    "secondaryText": "Hadi başlayalım düğmesine tıkla."
   },
   {
     "cueId": "clock_hands.help_intro",
@@ -9051,7 +9096,7 @@
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Heute lernen wir Opas Uhr kennen. Klick auf Los geht's, dann fangen wir an.",
-    "secondaryText": "Bugün dedenin saatini tanıyoruz. Hadi başlayalım'a tıkla, sonra başlıyoruz."
+    "secondaryText": "Bugün dedenin saatini tanıyoruz. Hadi başlayalım düğmesine tıkla, sonra başlıyoruz."
   },
   {
     "cueId": "clock_hands.clock_face",
@@ -9124,6 +9169,24 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
     "primaryText": "Eine Runde: Der grosse Zeiger dreht einmal ganz herum",
     "secondaryText": "Bir tur: Yelkovan bir tam tur atar"
+  },
+  {
+    "cueId": "clock_hands.back_btn",
+    "category": "clock_hands",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zurück drehen",
+    "secondaryText": "Geri çevir"
+  },
+  {
+    "cueId": "clock_hands.back_btn_aria",
+    "category": "clock_hands",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zurück drehen: Der grosse Zeiger dreht eine Runde zurück",
+    "secondaryText": "Geri çevir: Yelkovan bir tur geri döner"
   },
   {
     "cueId": "clock_hands.cuckoo",
@@ -9429,7 +9492,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Der kleine Zeiger kriecht langsam wie eine Schnecke. Der grosse rennt schnell rundherum.",
-    "secondaryText": "Akrep, o küçük hayvan gibi ağır ağır yürür. Yelkovan, rüzgârdaki fırıldak gibi hızlı döner."
+    "secondaryText": "Akrep, karttaki akrep gibi ağır ağır yürür. Yelkovan, rüzgârdaki fırıldak gibi hızlı döner."
   },
   {
     "cueId": "clock_hands.hint_turn_done",
@@ -10103,7 +10166,7 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "der kleine Zeiger: Stundenzeiger",
+    "primaryText": "kleiner Zeiger",
     "secondaryText": "akrep"
   },
   {
@@ -10112,7 +10175,7 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "der grosse Zeiger: Minutenzeiger",
+    "primaryText": "grosser Zeiger",
     "secondaryText": "yelkovan"
   },
   {
@@ -10355,8 +10418,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
-    "primaryText": "Von einer Zahl zur nächsten sind es 5 Striche, also 5 Minuten. Bis zur 3 sind das 3 mal 5 Minuten.",
-    "secondaryText": "Bir sayıdan ötekine 5 çizgi var, yani 5 dakika. 3'e kadar 3 kere 5 dakika eder."
+    "primaryText": "Von Zahl zu Zahl sind es 5 Striche. Bis zur 3 sind das 3 mal 5.",
+    "secondaryText": "Sayıdan sayıya 5 çizgi var. 3'e kadar 3 kere 5 eder."
   },
   {
     "cueId": "clock_minutes.why_b",
@@ -10373,8 +10436,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
-    "primaryText": "3 und 12 sind zusammen 15.",
-    "secondaryText": "3 ile 12'nin toplamı 15."
+    "primaryText": "Ich rechne 3 und 12, das gibt zusammen 15.",
+    "secondaryText": "3 ile 12'yi topluyorum, 15 eder."
   },
   {
     "cueId": "clock_minutes.hint_why",
@@ -10526,8 +10589,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Stell den grossen Zeiger auf 17 Minuten, dann klick auf Fertig.",
-    "secondaryText": "Yelkovanı 17 dakikaya getir, sonra Tamam'a tıkla."
+    "primaryText": "Stell 17 Minuten ein, dann Fertig.",
+    "secondaryText": "17 dakikaya getir, sonra Tamam."
   },
   {
     "cueId": "clock_minutes.help_min_set",
@@ -10706,8 +10769,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Schau zuerst den kleinen Zeiger an: Er zeigt die Stunde. Dann zähl beim grossen Zeiger in Fünfern. Klick auf die Uhrzeit, die passt.",
-    "secondaryText": "Önce akrebe bak: Saati o gösterir. Sonra yelkovanda beşer beşer say. Uyan saate tıkla."
+    "primaryText": "Der kleine Zeiger zeigt die Stunde: Nimm die Zahl, an der er zuletzt vorbei ist. Dann zähl beim grossen Zeiger in Fünfern. Klick auf die Uhrzeit, die passt.",
+    "secondaryText": "Akrep saati gösterir: En son geçtiği sayıyı al. Sonra yelkovanda beşer beşer say. Uyan saate tıkla."
   },
   {
     "cueId": "clock_minutes.miss_swap",
@@ -15935,8 +15998,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Klick auf Nochmal für ein neues Blech, oder auf Steiler.",
-    "secondaryText": "Yeni bir tepsi için Bir daha'ya ya da Daha zor'a tıkla."
+    "primaryText": "Klick auf Nochmal für neue Zahlen, oder auf Steiler.",
+    "secondaryText": "Yeni sayılar için Bir daha'ya ya da Daha zor'a tıkla."
   },
   {
     "cueId": "halve_double.t.miss_near",
@@ -23882,8 +23945,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Nur Quadratzahlen wie 9, 16 und 36 haben eine einsame Karte. Darum haben sie eine ungerade Zahl von Reihenlängen.",
-    "secondaryText": "Sadece 9, 16 ve 36 gibi kare sayıların yalnız bir kartı olur. Bu yüzden onların sıra uzunluğu sayısı tektir."
+    "primaryText": "Nur Quadratzahlen wie 9, 16 und 36 haben eine einsame Karte. Darum haben sie eine ungerade Anzahl Reihenlängen.",
+    "secondaryText": "Sadece 9, 16 ve 36 gibi kare sayıların yalnız kalan bir kartı vardır, 36'da 6 çarpı 6 gibi. Bu yüzden onların sıra uzunluğu sayısı tektir."
   },
   {
     "cueId": "rectangles.useful",
@@ -26195,8 +26258,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
-    "primaryText": "Alle wollen eine Stunde lang mit mir spielen, jeder gleich lang. Für zwei ist es leicht, schau rechts: 30 und 30. Jetzt für vier: Dreh für Papa, dann klick auf Wechseln.",
-    "secondaryText": "Herkes benimle bir saat oynamak istiyor, her biri eşit süre. İki kişi için kolay, sağa bak: 30 ve 30. Şimdi dört kişi için: Baba için çevir, sonra Sıra değişsin'e tıkla."
+    "primaryText": "Ich habe eine Stunde Zeit zum Spielen. Papa, Mama, Opa und Oma wollen alle mit mir spielen, jeder gleich lang. Für zwei ist es leicht, schau rechts: 30 und 30. Jetzt für vier: Dreh für Papa, dann klick auf Wechseln.",
+    "secondaryText": "Bir saatlik oyun zamanım var. Baba, anne, dede ve babaanne benimle oynamak istiyor, her biri eşit süre. İki kişi için kolay, sağa bak: 30 ve 30. Şimdi dört kişi için: Baba için çevir, sonra Sıra değişsin'e tıkla."
   },
   {
     "cueId": "sixty.t.mini_share2",
@@ -26456,8 +26519,8 @@
     "emotion": "playful",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
-    "primaryText": "Hm, fast! Klappt es mit 100, oder bekommt immer einer mehr? Was meinst du? Du kannst auch neu teilen.",
-    "secondaryText": "Hımm, az kaldı! 100 ile oluyor mu, yoksa hep birine fazla mı düşüyor? Sen ne dersin? İstersen yeniden paylaştırabilirsin."
+    "primaryText": "Hm! Klappt es mit 100, oder bekommt immer einer mehr? Was meinst du? Du kannst auch neu teilen.",
+    "secondaryText": "Hımm! 100 ile oluyor mu, yoksa hep birine fazla mı düşüyor? Sen ne dersin? İstersen yeniden paylaştırabilirsin."
   },
   {
     "cueId": "sixty.t.btn_works",
@@ -26519,8 +26582,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
-    "primaryText": "60 kann man gerecht in 2, 3 und 4 Teile teilen. Bei 100 bleibt beim Teilen in 3 eine Minute übrig.",
-    "secondaryText": "60, 2'ye, 3'e ve 4'e adil bölünür. 100'ü 3'e bölünce 1 dakika artar."
+    "primaryText": "60 kann man gerecht in 3 Teile teilen. Bei 100 bleibt eine Minute übrig.",
+    "secondaryText": "60, 3 kişiye eşit bölünür. 100'ü 3'e bölünce 1 dakika artar."
   },
   {
     "cueId": "sixty.t.why_b",
@@ -26528,7 +26591,7 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
-    "primaryText": "Weil 100 zu viel ist: Eine Stunde mit 100 Minuten wäre viel zu lang.",
+    "primaryText": "Weil 100 zu viel ist: Eine Stunde mit 100 Minuten wäre für uns zu lang.",
     "secondaryText": "Çünkü 100 çok fazla: 100 dakikalık bir saat çok uzun olurdu."
   },
   {
@@ -26537,8 +26600,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
-    "primaryText": "Weil man in einer Minute genau bis 60 zählen kann.",
-    "secondaryText": "Çünkü bir dakikada tam 60'a kadar sayılabilir."
+    "primaryText": "Weil man in einer Minute genau bis 60 zählen kann, wenn man ruhig zählt.",
+    "secondaryText": "Çünkü sakin sayınca bir dakikada tam 60'a kadar sayılabilir."
   },
   {
     "cueId": "sixty.t.hint_why",
@@ -26781,7 +26844,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Beide! 60 Minuten und 30 Minuten sind 90 Minuten, und das sind eineinhalb Stunden. Zwei Wörter für dieselbe Zeit.",
-    "secondaryText": "İkimiz de! 60 dakika ve 30 dakika, 90 dakika eder, bu da bir buçuk saattir. Aynı süre için iki söz."
+    "secondaryText": "İkimiz de! 60 dakika ve 30 dakika, 90 dakika eder, bu da bir buçuk saattir. Aynı sürenin iki adı."
   },
   {
     "cueId": "sixty.t.help_hike_done",
@@ -27027,13 +27090,31 @@
     "secondaryText": "Evet! 60, 60 ve 30, 150 dakika eder."
   },
   {
+    "cueId": "sixty.t.ex_opa_tag",
+    "category": "sixty",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "180 Sekunden",
+    "secondaryText": "180 saniye"
+  },
+  {
+    "cueId": "sixty.t.ex_mama_tag",
+    "category": "sixty",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "zweieinhalb Stunden",
+    "secondaryText": "iki buçuk saat"
+  },
+  {
     "cueId": "sixty.t.ex_help",
     "category": "sixty",
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "KI-tty hat dir die Frage gesagt. Denk an die Uhr: Eine Stunde hat 60 Minuten, eine Minute 60 Sekunden. Klick dann auf eine Zahl.",
-    "secondaryText": "KI-tty sana soruyu söyledi. Saati düşün: Bir saat 60 dakika, bir dakika 60 saniyedir. Sonra bir sayıya tıkla."
+    "primaryText": "Ich habe dir eine Frage gestellt. Denk an die Uhr: Eine Stunde hat 60 Minuten, eine Minute 60 Sekunden. Klick dann auf eine Zahl.",
+    "secondaryText": "Sana bir soru sordum. Saati düşün: Bir saat 60 dakika, bir dakika 60 saniyedir. Sonra bir sayıya tıkla."
   },
   {
     "cueId": "sixty.t.help_ex_done",
@@ -27070,6 +27151,15 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist 60 Minuten. Zähl: 60, 120, und dann das Stück auf der Uhr.",
     "secondaryText": "Bu benim yüzlük saatimle olurdu. Her pul 60 dakika. Say: 60, 120, sonra da saatteki parça."
+  },
+  {
+    "cueId": "sixty.t.p_miss100_full",
+    "category": "sixty",
+    "emotion": "enthusiastic",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist 60 Minuten. Zähl die Plättchen: 60, 120 und so weiter.",
+    "secondaryText": "Bu benim yüzlük saatimle olurdu. Her pul 60 dakika. Pulları say: 60, 120, böyle devam."
   },
   {
     "cueId": "sixty.t.p_miss_part",
@@ -27321,7 +27411,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
     "primaryText": "11 ganze Quadrate. Und dazu diese 8 Stückli an den Enden. Wie viele Säckli sind die Stückli zusammen? Das ist knifflig. Opa, hilfst du uns?",
-    "secondaryText": "11 tam kare. Bir de uçlarda bu 8 küçük parça. Bu parçalar toplam kaç paket eder? Bu çok zor. Dede, bize yardım eder misin?"
+    "secondaryText": "11 tam kare. Bir de uçlarda bu 8 küçük parça. Bu parçalar toplam kaç paket eder? Bu biraz karışık. Dede, bize yardım eder misin?"
   },
   {
     "cueId": "slanted_bed.btn_ask_opa",
@@ -27608,7 +27698,7 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Die Seiten sind länger, das stimmt. Die Säckli kommen aber auf die Erde drin. Zählen wir die Reihen nach dem Schnitt.",
+    "primaryText": "Die Seiten sind länger, das stimmt. Die Säckli kommen aber auf die Erde im Beet. Zählen wir die Reihen nach dem Schnitt.",
     "secondaryText": "Kenarlar daha uzun, bu doğru. Ama paketler içerideki toprağa gidiyor. Kesikten sonraki sıraları sayalım."
   },
   {
@@ -27747,6 +27837,51 @@
     "secondaryText": "Bu, bir sütun eksik. Dikdörtgenin altta kaç kare olduğunu bir daha say."
   },
   {
+    "cueId": "slanted_bed.w_row_few",
+    "category": "slanted_bed",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist eine Reihe zu wenig. Schau, wie viele Reihen das Rechteck hat.",
+    "secondaryText": "Bu, bir sıra eksik. Dikdörtgenin kaç sırası olduğuna bak."
+  },
+  {
+    "cueId": "slanted_bed.w_row_many",
+    "category": "slanted_bed",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist eine Reihe zu viel. Schau, wie viele Reihen das Rechteck hat.",
+    "secondaryText": "Bu, bir sıra fazla. Dikdörtgenin kaç sırası olduğuna bak."
+  },
+  {
+    "cueId": "slanted_bed.w_every_piece",
+    "category": "slanted_bed",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Da ist jedes Stückli als ganzes Quadrat gezählt. Ein Stückli ist nur ein Teil von einem Quadrat.",
+    "secondaryText": "Burada her küçük parça tam kare sayılmış. Bir parça, bir karenin sadece bir kısmı."
+  },
+  {
+    "cueId": "slanted_bed.w_half_row_less",
+    "category": "slanted_bed",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist die Hälfte von einem Rechteck mit einer Reihe zu wenig. Zähl die Reihen vom ganzen Rechteck.",
+    "secondaryText": "Bu, bir sırası eksik dikdörtgenin yarısı. Bütün dikdörtgenin sıralarını say."
+  },
+  {
+    "cueId": "slanted_bed.w_half_col_less",
+    "category": "slanted_bed",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist die Hälfte von einem Rechteck mit einer Spalte zu wenig. Zähl, wie lang das ganze Rechteck unten ist.",
+    "secondaryText": "Bu, bir sütunu eksik dikdörtgenin yarısı. Bütün dikdörtgenin altta kaç kare olduğunu say."
+  },
+  {
     "cueId": "slanted_bed.w_row_less",
     "category": "slanted_bed",
     "emotion": "warm",
@@ -27788,7 +27923,7 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
-    "primaryText": "Noch ein Beispiel",
+    "primaryText": "Noch eins",
     "secondaryText": "Bir örnek daha"
   },
   {
@@ -27806,8 +27941,17 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
-    "secondaryText": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+    "primaryText": "Klick auf Noch eins oder Jetzt üben.",
+    "secondaryText": "Bir örnek daha'ya ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "slanted_bed.hint_practise",
+    "category": "slanted_bed",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Jetzt üben.",
+    "secondaryText": "Şimdi dene'ye tıkla."
   },
   {
     "cueId": "slanted_bed.help_idea",
@@ -27815,7 +27959,7 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Du kennst jetzt den Trick: gerade nach oben schneiden, schieben, dann zählen, wie lang und wie hoch. Klick auf Noch ein Beispiel, dann rechnen wir mit Mama, Papa und Opa. Oder klick auf Jetzt üben.",
+    "primaryText": "Du kennst jetzt den Trick: gerade nach oben schneiden, schieben, dann zählen, wie lang und wie hoch. Klick auf Noch eins, dann rechnen wir mit Mama, Papa und Opa. Oder klick auf Jetzt üben.",
     "secondaryText": "Artık numarayı biliyorsun: dümdüz yukarı kes, kaydır, sonra ne kadar uzun ve ne kadar yüksek olduğunu say. Bir örnek daha'ya tıkla, anneyle, babayla ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
   },
   {
@@ -27853,6 +27997,15 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Schau, wie lang die Form unten ist und wie hoch sie ist. Denk an Opas Schere. Dann klick auf eine Zahl.",
     "secondaryText": "Şeklin altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Dedenin makasını düşün. Sonra bir sayıya tıkla."
+  },
+  {
+    "cueId": "slanted_bed.ex_help_tri",
+    "category": "slanted_bed",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau, wie lang die Wand unten ist und wie hoch sie ist. Denk an Mamas Kopie: Zusammen sind sie ein Rechteck. Dann klick auf eine Zahl.",
+    "secondaryText": "Duvarın altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Annenin kopyasını düşün: İkisi birlikte bir dikdörtgen. Sonra bir sayıya tıkla."
   },
   {
     "cueId": "slanted_bed.help_ex_done",
@@ -27941,8 +28094,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Ein Dreieck mit der Spitze oben über dem Beet. Schneid es in zwei Eckbeete: Zieh die Schere auf den Knopf einer Linie.",
-    "secondaryText": "Tepesi tarhın üstünde duran bir üçgen. Onu iki köşe tarhına böl: Makası bir çizginin düğmesine sürükle."
+    "primaryText": "Ein dreieckiges Beet, die Spitze ist oben. Schneid es in zwei Eckbeete: Zieh die Schere auf den Knopf einer Linie.",
+    "secondaryText": "Üçgen bir tarh, tepesi yukarıda. Onu iki köşe tarhına böl: Makası bir çizginin düğmesine sürükle."
   },
   {
     "cueId": "slanted_bed.p_trap",
@@ -27951,7 +28104,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Ein Beet mit einer schrägen Seite. Schneid es in ein Rechteck und ein Eckbeet: Zieh die Schere auf den Knopf einer Linie.",
-    "secondaryText": "Bir kenarı eğik bir tarh. Onu bir dikdörtgen ve bir köşe tarhı olarak kes: Makası bir çizginin düğmesine sürükle."
+    "secondaryText": "Bir kenarı eğik bir tarh. Onu bir dikdörtgene ve bir köşe tarhına böl: Makası bir çizginin düğmesine sürükle."
   },
   {
     "cueId": "slanted_bed.help_psteep",
@@ -28006,6 +28159,15 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
     "primaryText": "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.",
     "secondaryText": "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla."
+  },
+  {
+    "cueId": "slanted_bed.hint_pdone",
+    "category": "slanted_bed",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Nochmal oder Steiler.",
+    "secondaryText": "Bir daha'ya ya da Daha zor'a tıkla."
   },
   {
     "cueId": "slanted_bed.aria_scissors",
@@ -29274,7 +29436,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
     "primaryText": "Jetzt ein kleiner Kuchen: 5 mal 5, für ein Blech 4 mal 6. Bevor du schiebst: Wie viele Stücke bleiben übrig? Zieh so viele Tipp-Stücke auf den Teller, wie du glaubst. Dann klick auf Mein Tipp steht.",
-    "secondaryText": "Şimdi küçük bir kek: 5 kere 5, 4 kere 6 dilimlik bir tepsi için. Kaydırmadan önce: Kaç dilim arta kalır? Ne kadar düşünüyorsan o kadar tahmin dilimini tabağa sürükle. Sonra Tahminim hazır'a tıkla."
+    "secondaryText": "Şimdi küçük bir kek: 5 kere 5, 4 kere 6 dilimlik bir tepsi için. Kaydırmadan önce: Kaç dilim arta kalır? Kaç dilim arta kalacak sanıyorsan, o kadar tahmin dilimini tabağa sürükle. Sonra Tahminim hazır'a tıkla."
   },
   {
     "cueId": "square_neighbours.hint_guess",
@@ -29291,8 +29453,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Rechts liegen Tipp-Stücke. Zieh so viele auf den Teller, wie Stücke übrig bleiben werden. Null ist auch ein Tipp, dann bleibt der Teller leer. Dann klick auf Mein Tipp steht.",
-    "secondaryText": "Sağda tahmin dilimleri var. Kaç dilim arta kalacaksa o kadarını tabağa sürükle. Sıfır da bir tahmin, o zaman tabak boş kalır. Sonra Tahminim hazır'a tıkla."
+    "primaryText": "Rechts liegen Tipp-Stücke. Zieh so viele auf den Teller, wie Stücke übrig bleiben werden. Null ist auch ein Tipp, dann bleibt der Teller leer. Ein Klick auf den Teller holt ein Tipp-Stück zurück. Dann klick auf Mein Tipp steht.",
+    "secondaryText": "Sağda tahmin dilimleri var. Kaç dilim arta kalacaksa o kadarını tabağa sürükle. Sıfır da bir tahmin, o zaman tabak boş kalır. Tabağa tıklarsan bir tahmin dilimi geri gelir. Sonra Tahminim hazır'a tıkla."
   },
   {
     "cueId": "square_neighbours.tip_btn",
@@ -29363,8 +29525,26 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
-    "primaryText": "Fürs Quartierfest backt Oma einen Riesenkuchen: 20 mal 20 Stücke. Mamas grosses Blech ist 19 mal 21. Schau zu, ich schiebe den Streifen.",
-    "secondaryText": "Mahalle şenliği için babaanne kocaman bir kek yapıyor: 20 kere 20 dilim. Annenin büyük tepsisi 19 kere 21. İzle, şeridi ben kaydırıyorum."
+    "primaryText": "Fürs Quartierfest backt Oma einen Riesenkuchen: 20 mal 20 Stücke. Mamas grosses Blech ist 19 mal 21. Klick auf Los geht's und schau zu, wie ich den Streifen schiebe.",
+    "secondaryText": "Mahalle şenliği için babaanne kocaman bir kek yapıyor: 20 kere 20 dilim. Annenin büyük tepsisi 19 kere 21. Hadi başlayalım'a tıkla ve şeridi nasıl kaydırdığımı izle."
+  },
+  {
+    "cueId": "square_neighbours.hint_go",
+    "category": "square_neighbours",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Los geht's und schau zu.",
+    "secondaryText": "Hadi başlayalım'a tıkla ve izle."
+  },
+  {
+    "cueId": "square_neighbours.help_go",
+    "category": "square_neighbours",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hier ist ein grosser Kuchen. Klick auf Los geht's, dann schiebe ich den Streifen in die leere Reihe. Du schaust zu.",
+    "secondaryText": "İşte büyük bir kek. Hadi başlayalım'a tıkla, sonra şeridi ben boş sıraya kaydırırım. Sen izle."
   },
   {
     "cueId": "square_neighbours.big_watched",
@@ -29372,8 +29552,8 @@
     "emotion": "curious",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
-    "primaryText": "20 Stücke im Streifen, 19 Plätze in der neuen Reihe. Jetzt du: Wie viel ist 19 mal 21?",
-    "secondaryText": "Şeritte 20 dilim, yeni sırada 19 yer. Şimdi sen: 19 kere 21 kaç eder?"
+    "primaryText": "20 mal 20 sind 400 Stücke. Im Streifen 20, in der neuen Reihe 19 Plätze. Jetzt du: Wie viel ist 19 mal 21?",
+    "secondaryText": "20 kere 20, 400 dilim eder. Şeritte 20 dilim, yeni sırada 19 yer. Şimdi sen: 19 kere 21 kaç eder?"
   },
   {
     "cueId": "square_neighbours.lbl_product",
@@ -29444,8 +29624,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Schau zu, ich schiebe den Streifen.",
-    "secondaryText": "İzle, şeridi ben kaydırıyorum."
+    "primaryText": "Hier ist der Kuchen 30 mal 30. Klick auf Los geht's und schau zu, wie ich den Streifen schiebe.",
+    "secondaryText": "İşte 30 kere 30 dilimlik kek. Hadi başlayalım'a tıkla ve şeridi nasıl kaydırdığımı izle."
   },
   {
     "cueId": "square_neighbours.big2_hit",
@@ -29454,7 +29634,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
     "primaryText": "1 Stück übrig, wie dein Tipp. 29 mal 31 ist 900 minus 1: 899. Klick auf Weiter.",
-    "secondaryText": "Tahminin gibi 1 dilim arta kaldı. 29 kere 31, 900 eksi 1: 899. Devam'a tıkla."
+    "secondaryText": "Tahmin ettiğin gibi 1 dilim arta kaldı. 29 kere 31, 900 eksi 1: 899. Devam'a tıkla."
   },
   {
     "cueId": "square_neighbours.idea",
@@ -29552,8 +29732,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Zieh einen Streifen nach dem anderen in die nächste leere Reihe.",
-    "secondaryText": "Şeritleri birer birer sıradaki boş sıraya sürükle."
+    "primaryText": "Zieh den leuchtenden Streifen in die nächste leere Reihe.",
+    "secondaryText": "Parlayan şeridi sıradaki boş sıraya sürükle."
   },
   {
     "cueId": "square_neighbours.p_plus",
@@ -31284,6 +31464,15 @@
     "secondaryText": "Bugün anneyle kek pişiriyoruz. Hadi başlayalım'a tıkla, sonra başlıyoruz."
   },
   {
+    "cueId": "twice_as_big.hint_intro",
+    "category": "twice_as_big",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Los geht's.",
+    "secondaryText": "Hadi başlayalım'a tıkla."
+  },
+  {
     "cueId": "twice_as_big.small_go",
     "category": "twice_as_big",
     "emotion": "warm",
@@ -31419,13 +31608,22 @@
     "secondaryText": "Sol altta annenin keki gibi keklerden bir yığın var. Bir keki babaannenin tepsisine sürükle ya da önce keke, sonra yere tıkla. Tepsi tamamen dolana kadar devam et."
   },
   {
-    "cueId": "twice_as_big.taken_spot",
+    "cueId": "twice_as_big.taken_cake",
     "category": "twice_as_big",
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Dieser Platz ist schon belegt. Leg es auf einen leeren Platz.",
-    "secondaryText": "Bu yer zaten dolu. Onu boş bir yere koy."
+    "primaryText": "Dieser Platz ist schon belegt. Leg den Kuchen auf einen leeren Platz.",
+    "secondaryText": "Bu yer zaten dolu. Keki boş bir yere koy."
+  },
+  {
+    "cueId": "twice_as_big.taken_pizza",
+    "category": "twice_as_big",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Dieses Feld ist schon belegt. Leg die Pizza auf ein freies Feld.",
+    "secondaryText": "Bu bölme zaten dolu. Pizzayı boş bir bölmeye koy."
   },
   {
     "cueId": "twice_as_big.fill_full",
@@ -31590,6 +31788,15 @@
     "secondaryText": "Annenin tepsisinin altında babaannenin ip makarası duruyor. Makaradan bir ipi babaannenin tepsisinin kenarındaki parlayan çiviye sürükle ya da önce makaraya, sonra çiviye tıkla. Çiviler, küçük bir kekin bittiği yerlerde."
   },
   {
+    "cueId": "twice_as_big.copy_on_nail",
+    "category": "twice_as_big",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Der Nagel ist für Omas Schnur. Leg den Kuchen auf einen leeren Platz im Blech.",
+    "secondaryText": "Çivi babaannenin ipi için. Keki tepsideki boş bir yere koy."
+  },
+  {
     "cueId": "twice_as_big.string_on_tray",
     "category": "twice_as_big",
     "emotion": "warm",
@@ -31731,7 +31938,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Du hast die kleinen gewählt. Jetzt siehst du: Die grosse gibt mehr.",
-    "secondaryText": "Sen küçük pizzaları seçtin. Şimdi görüyorsun: Büyük pizza daha çok eder."
+    "secondaryText": "Sen küçük pizzaları seçtin. Şimdi görüyorsun: 12 liraya büyük pizzayla daha çok pizza alırsın."
   },
   {
     "cueId": "twice_as_big.help_pizza_done",
@@ -31766,8 +31973,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
-    "primaryText": "Das ist der Trick: Werden alle Seiten zweimal so lang, passt das Kleine 2 mal 2, also 4-mal hinein. Bei dreimal so langen Seiten passt es 3 mal 3, also 9-mal hinein.",
-    "secondaryText": "İşte numara: Bütün kenarlar iki katına çıkınca küçük olan 2 kere 2, yani 4 kez sığar. Kenarlar üç katına çıkınca 3 kere 3, yani 9 kez sığar."
+    "primaryText": "Bei flachen Dingen wie Blech und Pizza ist das der Trick: Werden alle Seiten zweimal so lang, passt das Kleine 2 mal 2, also 4-mal hinein. Bei dreimal so langen Seiten passt es 3 mal 3, also 9-mal hinein.",
+    "secondaryText": "Tepsi ve pizza gibi düz şeylerde numara şu: Bütün kenarlar iki katına çıkınca küçük olan 2 kere 2, yani 4 kez sığar. Kenarlar üç katına çıkınca 3 kere 3, yani 9 kez sığar."
   },
   {
     "cueId": "twice_as_big.useful",
@@ -31775,8 +31982,8 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
-    "primaryText": "Das hilft im Leben: bei Pizzas, bei Farbe für eine Wand, bei Fotos und Postern. Sind die Seiten zweimal so lang, brauchst du viermal so viel.",
-    "secondaryText": "Bu hayatta da işe yarar: pizzada, bir duvarın boyasında, fotoğraflarda ve posterlerde. Kenarlar iki katı olunca dört katı malzeme gerekir."
+    "primaryText": "Das hilft im Leben: bei Pizzas, bei Farbe für eine Wand, bei Fotos und Postern. Bei flachen Dingen gilt: Sind die Seiten zweimal so lang, brauchst du viermal so viel.",
+    "secondaryText": "Bu hayatta da işe yarar: pizzada, bir duvarın boyasında, fotoğraflarda ve posterlerde. Düz şeylerde kenarlar iki katı olunca dört katı malzeme gerekir."
   },
   {
     "cueId": "twice_as_big.hint_idea",
@@ -31793,8 +32000,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Du kennst jetzt den Trick: Seiten zweimal so lang geben viermal so viel. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Opa und Mama. Oder klick auf Jetzt üben.",
-    "secondaryText": "Artık numarayı biliyorsun: Kenarlar iki katı olunca dört katı eder. Bir örnek daha'ya tıkla, babayla, dedeyle ve anneyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
+    "primaryText": "Du kennst jetzt den Trick: Bei flachen Dingen geben Seiten zweimal so lang viermal so viel. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Opa und Mama. Oder klick auf Jetzt üben.",
+    "secondaryText": "Artık numarayı biliyorsun: Düz şeylerde kenarlar iki katı olunca dört katı eder. Bir örnek daha'ya tıkla, babayla, dedeyle ve anneyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
   },
   {
     "cueId": "twice_as_big.ex_more",
@@ -31812,7 +32019,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
     "primaryText": "Papa streicht Mamas kleine Wand mit 1 Kessel Farbe. Opas Wand ist dreimal so lang und dreimal so hoch. Wie viele Kessel Farbe braucht Papa für Opas Wand?",
-    "secondaryText": "Baba annenin küçük duvarını 1 kova boyayla boyuyor. Dedenin duvarının boyu üç katı, yüksekliği de üç katı. Baba dedenin duvarı için kaç kova boya almalı?"
+    "secondaryText": "Annenin küçük duvarı için baba 1 kova boya kullanıyor. Dedenin duvarının boyu üç katı, yüksekliği de üç katı. Dedenin duvarı için baba kaç kova boya almalı?"
   },
   {
     "cueId": "twice_as_big.ex_bulbs",
@@ -31884,7 +32091,7 @@
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Schau, wie oft Mamas Kuchen in die Länge passt und wie oft in die Breite. Dann klick auf eine Zahl.",
-    "secondaryText": "Annenin kekinin boya kaç kez, ene kaç kez sığdığına bak. Sonra bir sayıya tıkla."
+    "secondaryText": "Annenin kekinin boyuna kaç kez, enine kaç kez sığdığına bak. Sonra bir sayıya tıkla."
   },
   {
     "cueId": "twice_as_big.p_copy_plus",
@@ -31911,7 +32118,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Schau noch einmal hin: Wie oft passt Mamas Kuchen in die Länge, wie oft in die Breite? Wähl noch einmal.",
-    "secondaryText": "Bir daha bak: Annenin keki boya kaç kez, ene kaç kez sığıyor? Bir daha seç."
+    "secondaryText": "Bir daha bak: Annenin keki boyuna kaç kez, enine kaç kez sığıyor? Bir daha seç."
   },
   {
     "cueId": "twice_as_big.hint_check",
@@ -31966,6 +32173,42 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Das ist nur eine Reihe von Kuchen. Im Blech liegen mehr Reihen. Rechne alle Kuchen mal die Stück von einem Kuchen.",
     "secondaryText": "Bu sadece bir sıra kek. Tepside daha çok sıra var. Bütün kekleri bir kekteki dilim sayısıyla çarp."
+  },
+  {
+    "cueId": "twice_as_big.p_pieces_down",
+    "category": "twice_as_big",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist nur eine Spalte von Kuchen, von oben nach unten. Im Blech liegen mehr Spalten. Rechne alle Kuchen mal die Stück von einem Kuchen.",
+    "secondaryText": "Bu sadece yukarıdan aşağıya bir sütun kek. Tepside daha çok sütun var. Bütün kekleri bir kekteki dilim sayısıyla çarp."
+  },
+  {
+    "cueId": "twice_as_big.p_pieces_count",
+    "category": "twice_as_big",
+    "emotion": "warm",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Slow, clear and patient, as if counting together; every number distinct.",
+    "primaryText": "Schau noch einmal hin: Zähl die Kuchen im Blech und rechne mal die Stück von einem Kuchen.",
+    "secondaryText": "Bir daha bak: Tepsideki kekleri say ve bir kekteki dilim sayısıyla çarp."
+  },
+  {
+    "cueId": "twice_as_big.hint_pieces",
+    "category": "twice_as_big",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Wie viele Stück sind es zusammen? Wähl eine Zahl.",
+    "secondaryText": "Hepsi birlikte kaç dilim? Bir sayı seç."
+  },
+  {
+    "cueId": "twice_as_big.hint_pdone",
+    "category": "twice_as_big",
+    "emotion": "encouraging",
+    "voiceRole": "mentor",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Nochmal. Oder klick auf Steiler.",
+    "secondaryText": "Bir daha'ya tıkla. Ya da Daha zor'a tıkla."
   },
   {
     "cueId": "twice_as_big.p_pieces_twice",
@@ -32999,7 +33242,7 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
-    "primaryText": "Jetzt malen wir die Geburtstage an den Jahresring. Zieh jede Karte zu ihrem Monat.",
+    "primaryText": "Jetzt bringen wir die Geburtstage an den Jahresring. Zieh jede Karte zu ihrem Monat.",
     "secondaryText": "Şimdi doğum günlerini yıl halkasına koyuyoruz. Her kartı kendi ayına sürükle."
   },
   {
@@ -33174,15 +33417,6 @@
     "secondaryText": "Her ay ne kadar uzun? Halkada ocak ayına tıkla. Sonra onun takvim yaprağını görürsün."
   },
   {
-    "cueId": "year.hint_sheet_tap",
-    "category": "year",
-    "emotion": "encouraging",
-    "voiceRole": "mentor",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Klick am Ring auf den nächsten Monat.",
-    "secondaryText": "Halkada bir sonraki aya tıkla."
-  },
-  {
     "cueId": "year.hint_sheet_drag",
     "category": "year",
     "emotion": "encouraging",
@@ -33207,7 +33441,7 @@
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
     "primaryText": "Rechts ist das Kalenderblatt. Die Zahl mit dem Kreis ist der letzte Tag. Zieh sie auf den Monat am Ring, oder klick sie an.",
-    "secondaryText": "Sağda takvim yaprağı var. Halkalı sayı son gün. Onu halkadaki aya sürükle ya da ona tıkla."
+    "secondaryText": "Sağda takvim yaprağı var. Yuvarlak içindeki sayı son gün. Onu halkadaki aya sürükle ya da ona tıkla."
   },
   {
     "cueId": "year.sheets_show",
@@ -33381,6 +33615,15 @@
     "secondaryText": "Burada iki yumruk sıkıca birbirine değiyor. Ağustos bir sonraki tümseğe gelir."
   },
   {
+    "cueId": "year.august_place",
+    "category": "year",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Der August kommt auf den ersten Berg der rechten Faust.",
+    "secondaryText": "Ağustos sağ yumruğun ilk tümseğine gelir."
+  },
+  {
     "cueId": "year.first_place",
     "category": "year",
     "emotion": "warm",
@@ -33413,7 +33656,7 @@
     "emotion": "warm",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
-    "primaryText": "Jeder Berg ist ein Monat mit 31 Tagen. Wo die Fäuste aneinanderstossen, folgen zwei Berge: Juli und August.",
+    "primaryText": "Jeder Berg ist ein Monat mit 31 Tagen. Wo sich die Fäuste berühren, folgen zwei Berge: Juli und August.",
     "secondaryText": "Her tümsek 31 günlük bir ay. Yumrukların birleştiği yerde iki tümsek art arda gelir: temmuz ve ağustos."
   },
   {
@@ -33476,7 +33719,7 @@
     "emotion": "enthusiastic",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
-    "primaryText": "Ja! Jeder Berg ist ein Monat mit 31 Tagen, und wo die Fäuste aneinanderstossen, kommen zwei Berge nacheinander. Die Fäuste sind ein Merktrick: So hast du die langen Monate immer dabei.",
+    "primaryText": "Ja! Jeder Berg ist ein Monat mit 31 Tagen, und wo sich die Fäuste berühren, kommen zwei Berge nacheinander. Die Fäuste sind ein Merktrick: So hast du die langen Monate immer dabei.",
     "secondaryText": "Evet! Her tümsek 31 günlük bir ay, yumrukların birleştiği yerde de iki tümsek art arda gelir. Yumruklar bir hatırlama numarası: böylece uzun aylar hep yanında."
   },
   {
@@ -33647,8 +33890,8 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
-    "primaryText": "Die Erde braucht für eine Runde um die Sonne 365 Tage und noch einen Viertel Tag. Leg die vier Viertel zusammen.",
-    "secondaryText": "Dünya güneşin etrafındaki bir turu 365 gün ve bir çeyrek günde atar. Dört çeyreği bir araya koy."
+    "primaryText": "Die Erde braucht für eine Runde um die Sonne 365 Tage und noch einen Vierteltag. Leg die vier Viertel zusammen.",
+    "secondaryText": "Dünya, Güneş'in etrafındaki bir turu 365 gün ve bir çeyrek günde atar. Dört çeyreği bir araya koy."
   },
   {
     "cueId": "year.hint_leap",
@@ -33665,7 +33908,7 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Unter jedem Jahr liegt ein Viertel Tag. Zieh alle vier in den runden Tag in der Mitte. Vier Viertel machen einen ganzen Tag.",
+    "primaryText": "Unter jedem Jahr liegt ein Vierteltag. Zieh alle vier in den runden Tag in der Mitte. Vier Viertel machen einen ganzen Tag.",
     "secondaryText": "Her yılın altında bir çeyrek gün var. Dördünü de ortadaki yuvarlak güne sürükle. Dört çeyrek bir tam gün eder."
   },
   {
@@ -34007,8 +34250,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Dreh den Zeiger bis zum Fähnchen.",
-    "secondaryText": "İbreyi bayrağa kadar çevir."
+    "primaryText": "Dreh den Zeiger bis zum Sonnenschirm.",
+    "secondaryText": "İbreyi şemsiyeye kadar çevir."
   },
   {
     "cueId": "year.help_pring",
@@ -34016,8 +34259,8 @@
     "emotion": "encouraging",
     "voiceRole": "mentor",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
-    "primaryText": "Der Zeiger steht auf heute. Das Fähnchen zeigt den Monat, in dem ich ans Meer fahre. Dreh den Zeiger vorwärts bis zum Fähnchen, oder klick auf den Monat mit dem Fähnchen. Zähl dann die bunten Stücke.",
-    "secondaryText": "İbre bugünü gösteriyor. Bayrak denize gideceğim ayı gösteriyor. İbreyi bayrağa kadar ileri çevir ya da bayraklı aya tıkla. Sonra renkli dilimleri say."
+    "primaryText": "Der Zeiger steht auf heute. Der Sonnenschirm zeigt den Monat, in dem ich ans Meer fahre. Dreh den Zeiger vorwärts bis zum Sonnenschirm, oder klick auf den Monat mit dem Sonnenschirm. Zähl dann die bunten Stücke.",
+    "secondaryText": "İbre bugünü gösteriyor. Şemsiye denize gideceğim ayı gösteriyor. İbreyi şemsiyeye kadar ileri çevir ya da şemsiyeli aya tıkla. Sonra renkli dilimleri say."
   },
   {
     "cueId": "year.p_ring_pick",
@@ -34090,6 +34333,15 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Die Bergmonate haben 31 Tage, einen mehr als 30. Zähl die Berge in den Ferien.",
     "secondaryText": "Tümsek ayları 31 gün çeker, 30'dan bir fazla. Tatildeki tümsekleri say."
+  },
+  {
+    "cueId": "year.p_miss_all30_feb",
+    "category": "year",
+    "emotion": "warm",
+    "voiceRole": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Bergmonate haben 31 Tage, der Februar nur 28. Zähl die Tage der Monate zusammen.",
+    "secondaryText": "Tümsek ayları 31 gün çeker, şubat sadece 28. Ayların günlerini topla."
   },
   {
     "cueId": "year.p_miss_all31",
@@ -34277,7 +34529,7 @@
     "emotion": "warm",
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Viertel Tag, 6 Stunden",
+    "primaryText": "Vierteltag, 6 Stunden",
     "secondaryText": "Çeyrek gün, 6 saat"
   },
   {
@@ -34287,7 +34539,7 @@
     "voiceRole": "playful",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
     "primaryText": "6 h",
-    "secondaryText": "6 sa"
+    "secondaryText": "6 sa."
   },
   {
     "cueId": "year.lbl_day_circle",

@@ -5,6 +5,9 @@
 import type { Bi } from "../../kit/types.ts";
 import { trCase } from "../../kit/numbers.ts";
 
+// The Turkish question particle after a dial number 1..12, by vowel harmony with the spoken word (üç mü, altı mı, on mu).
+const TR_Q = ["", "mi", "mi", "mü", "mü", "mi", "mı", "mi", "mi", "mu", "mu", "mi", "mi"];
+
 export const T = {
   title: { de: "Zwei Runden am Tag", tr: "Akrebin iki turu" }, // NEW
   intro: { de: "Miau! Ein Tag geht von Mitternacht bis Mitternacht. Wie oft dreht sich der kleine Zeiger, der Stundenzeiger, an einem Tag? Finden wir es heraus.", tr: "Miyav! Bir gün gece yarısından gece yarısına kadar sürer. Akrep, yani kısa ibre, bir günde kaç tur atar? Hadi bulalım." }, // NEW
@@ -22,6 +25,8 @@ export const T = {
   helpTurn: { de: "Dreh den langen, grossen Zeiger im Kreis, oder klick auf Eine Stunde weiter. Der kleine Zeiger geht von selbst mit. Oben am Himmel siehst du die Tageszeit.", tr: "Uzun ibreyi, yani yelkovanı daire boyunca çevir ya da Bir saat ileri'ye tıkla. Akrep kendiliğinden gelir. Yukarıdaki gökyüzünde günün vaktini görürsün." }, // NEW
   yelkovanNote: { de: "Schau: Der grosse Zeiger dreht eine ganze Runde, und der kleine Zeiger geht eine Zahl weiter. Das ist eine Stunde.", tr: "Bak: Yelkovan tam bir tur atıyor, akrep bir sayı ilerliyor. Bu bir saat." }, // NEW
   akrepTap: { de: "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Dreh den grossen Zeiger, oder klick auf Eine Stunde weiter.", tr: "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Yelkovanı çevir ya da Bir saat ileri'ye tıkla." }, // NEW
+  akrepTapSet: { de: "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Dreh den grossen Zeiger, oder klick auf die Zahl für den kleinen Zeiger.", tr: "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Yelkovanı çevir ya da akrebin gideceği sayıya tıkla." }, // NEW set rounds and example 1, where the +1 button is absent
+  akrepTapSteep: { de: "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Wähl rechts Kleiner Zeiger und klick auf eine Zahl.", tr: "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Sağdan Akrep'i seç ve bir sayıya tıkla." }, // NEW steep set rounds
   sunUp: { de: "Die Sonne geht auf. Guten Morgen!", tr: "Güneş doğuyor. Günaydın!" }, // NEW
 
   claim: { de: "Einmal ganz rundherum! Der Tag ist vorbei. Ich gehe schlafen. Gute Nacht!", tr: "Tam bir tur! Gün bitti. Ben yatıyorum. İyi geceler!" }, // NEW
@@ -74,11 +79,11 @@ export const T = {
   gapEighteen: { de: "18 ist die Zahl unten. Gesucht ist, wie viel sie grösser ist. Zählen wir die Stunden von 6 bis 18.", tr: "18 alttaki sayı. Ne kadar büyük olduğunu arıyoruz. 6'dan 18'e kadar saatleri sayalım." }, // NEW
   gapRetry: { de: "Wähl noch einmal.", tr: "Bir daha seç." }, // NEW
   gapRight: { de: "12! In jeder Spalte ist die untere Zahl 12 grösser. Eine ganze Runde sind 12 Stunden.", tr: "12! Her sütunda alttaki sayı 12 fazla. Tam bir tur 12 saattir." }, // NEW num-ok: fixed 12
-  plusTwelve: { de: "Das ist der Trick für den Nachmittag: die Zahl auf der Uhr plus 12.", tr: "Öğleden sonranın numarası bu: Saatteki sayı artı 12." }, // NEW
+  plusTwelve: { de: "Das ist der Trick für die zweite Runde, ab Mittag: die Zahl auf der Uhr plus 12.", tr: "İkinci turun kuralı bu, öğleden itibaren: Saatteki sayı artı 12." }, // NEW
   helpFoldDone: { de: "Unten stehen drei Rechnungen: 3 plus 12, 6 plus 12, 8 plus 12. Klick auf Weiter.", tr: "Aşağıda üç işlem var: 3 artı 12, 6 artı 12, 8 artı 12. Devam'a tıkla." }, // NEW
 
   whyAsk: { de: "Oma kommt um 15 Uhr, und der kleine Zeiger zeigt auf die 3.", tr: "Babaanne saat 15'te geliyor ve akrep 3'ü gösteriyor." }, // NEW
-  whyA: { de: "Bis Mittag ist der kleine Zeiger schon einmal rundherum, das sind 12 Stunden. Dann noch 3: 12 plus 3 gibt 15.", tr: "Akrep öğlene kadar bir tur atmıştır, bu 12 saat eder. Sonra 3 saat daha: 12 artı 3, 15 eder." }, // NEW num-ok: fixed 12
+  whyA: { de: "Bis Mittag eine ganze Runde, 12 Stunden. Dann noch 3.", tr: "Öğlene kadar tam bir tur, 12 saat. Sonra 3 saat daha." }, // NEW num-ok: fixed 12 and 3; as short as the wrong cards
   whyB: { de: "Bei 15 streicht man die 1 vorne weg.", tr: "15'in başındaki 1 silinir." }, // NEW wrong reason she judges
   whyC: { de: "Um 3 Uhr steht die Sonne am höchsten.", tr: "Güneş saat 3'te en tepededir." }, // NEW wrong reason she judges
   hintWhy: { de: "Klick auf den Grund, der stimmt.", tr: "Doğru sebebe tıkla." }, // NEW
@@ -86,19 +91,19 @@ export const T = {
   whyGentleB: { de: "Ohne die 1 bleibt die 5. Der kleine Zeiger zeigt auf die 3. Zählen wir ab Mittag mit: 13, 14, 15.", tr: "1'i silince 5 kalır. Akrep 3'ü gösteriyor. Öğleden itibaren birlikte sayalım: 13, 14, 15." }, // NEW
   whyGentleC: { de: "Am höchsten steht die Sonne um 12 Uhr, am Mittag. Um 15 Uhr wandert sie schon nach unten. Zählen wir ab Mittag mit: 13, 14, 15.", tr: "Güneş öğlen saat 12'de en tepededir. Saat 15'te alçalmaya başlar. Öğleden itibaren birlikte sayalım: 13, 14, 15." }, // NEW
   whyOnce: { de: "Wähl noch einmal einen Grund.", tr: "Bir sebep daha seç." }, // NEW
-  whyRight: { de: "Schnurr! Genau so. Eine Runde sind 12 Stunden. Darum rechnest du am Nachmittag plus 12.", tr: "Mır mır! Aynen öyle. Bir tur 12 saattir. Bu yüzden öğleden sonra artı 12 eklersin." }, // NEW num-ok: fixed 12
+  whyRight: { de: "Schnurr! Genau so. Eine Runde sind 12 Stunden. Darum rechnest du ab Mittag plus 12.", tr: "Mır mır! Aynen öyle. Bir tur 12 saattir. Bu yüzden öğleden itibaren artı 12 eklersin." }, // NEW num-ok: fixed 12
 
-  idea: { de: "Der kleine Zeiger dreht an einem Tag zwei Runden. Bis Mittag bleibt die Zahl gleich. Am Nachmittag rechnest du plus 12: Die 3 wird 15 Uhr.", tr: "Akrep bir günde iki tur atar. Öğlene kadar sayı aynı kalır. Öğleden sonra artı 12 eklersin: 3, saat 15 olur." }, // NEW
+  idea: { de: "Der kleine Zeiger dreht an einem Tag zwei Runden. Bis Mittag bleibt die Zahl gleich. Ab Mittag rechnest du plus 12: Die 3 wird 15 Uhr.", tr: "Akrep bir günde iki tur atar. Öğlene kadar sayı aynı kalır. Öğleden itibaren artı 12 eklersin: 3, saat 15 olur." }, // NEW
   innerRing: { de: "Manche Uhren haben innen einen zweiten Ring. Dort stehen die Zahlen der zweiten Runde: 13 bis 24.", tr: "Bazı saatlerin içinde ikinci bir halka vardır. Orada ikinci turun sayıları yazar: 13'ten 24'e kadar." }, // NEW
-  useful: { de: "Das brauchst du am Bahnhof: Auf dem Fahrplan steht 17.00 Uhr, die Uhr zeigt 5 Uhr. Das Handy zeigt die Zeit auch so.", tr: "Bu, otogarda işine yarar: Tabelada 17.00 yazar, saat 5'i gösterir. Telefon da saati böyle gösterir." }, // NEW Swiss station in German, Turkish bus terminal in Turkish
+  useful: { de: "Das brauchst du am Bahnhof: Auf dem Fahrplan steht 19.00 Uhr, die Uhr zeigt 7 Uhr. Das Handy zeigt die Zeit auch so.", tr: "Bu, otogarda işine yarar: Tabelada 19.00 yazar, saat 7'yi gösterir. Telefon da saati böyle gösterir." }, // NEW Swiss station in German, Turkish bus terminal in Turkish; 19.00, so example 1 (17.00) asks something new
   midnight: { de: "Um Mitternacht beginnt ein neuer Tag. Dann zeigt das Handy 0.00 Uhr.", tr: "Gece yarısı yeni bir gün başlar. O zaman telefon 00.00 gösterir." }, // NEW
   hintIdea: { de: "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
-  helpIdea: { de: "Du kennst jetzt den Trick: am Nachmittag plus 12. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Oma und Opa. Oder klick auf Jetzt üben.", tr: "Artık numarayı biliyorsun: Öğleden sonra artı 12. Bir örnek daha'ya tıkla, babayla, babaanneyle ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla." }, // NEW
+  helpIdea: { de: "Du kennst jetzt den Trick: ab Mittag plus 12. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Oma und Opa. Oder klick auf Jetzt üben.", tr: "Artık kuralı biliyorsun: Öğleden itibaren artı 12. Bir örnek daha'ya tıkla, babayla, babaanneyle ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla." }, // NEW
   handyLabel: { de: "Handy", tr: "Telefon" }, // NEW
   boardLabel: { de: "Fahrplan", tr: "Otogar tabelası" }, // NEW
   ringChip: { de: "Eine ganze Runde, 12 Stunden", tr: "Tam bir tur, 12 saat" }, // NEW num-ok: fixed 12
   exMore: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
-  toIdea: { de: "Zurück zum Trick", tr: "Numaraya geri dön" }, // NEW
+  toIdea: { de: "Zurück zum Trick", tr: "Kurala geri dön" }, // NEW
   exPrev: { de: "Beispiel davor", tr: "Önceki örnek" }, // NEW
 
   exPapa: { de: "Papa fährt mit dem Zug zu Opa. Auf dem Fahrplan steht 17.00 Uhr. Stell die Uhr auf diese Zeit: Dreh den grossen Zeiger, oder klick auf die Zahl für den kleinen Zeiger.", tr: "Baba otobüsle dedeye gidiyor. Tabelada 17.00 yazıyor. Saati bu saate ayarla: Yelkovanı çevir ya da akrebin gideceği sayıya tıkla." }, // NEW
@@ -108,17 +113,17 @@ export const T = {
   exPapaOther: { de: "Zählen wir ab Mittag mit: 13, 14, 15, 16, 17. Bei jeder Zahl dreht der grosse Zeiger eine Runde.", tr: "Öğleden itibaren birlikte sayalım: 13, 14, 15, 16, 17. Her sayıda yelkovan bir tur atar." }, // NEW
   exPapaRight: { de: "Die 5! Papas Zug fährt um 5 Uhr am Nachmittag.", tr: "5! Babanın otobüsü öğleden sonra saat 5'te kalkıyor." }, // NEW
   exOma: { de: "Omas Kuchen ist um 4 Uhr am Nachmittag fertig. Mama schreibt die Zeit auf wie auf dem Handy. Welche Zahl schreibt sie?", tr: "Babaannenin keki öğleden sonra saat 4'te hazır olacak. Anne saati telefondaki gibi yazıyor. Hangi sayıyı yazar?" }, // NEW
-  helpExPick: { de: "Denk an den Trick: am Nachmittag plus 12. Klick dann auf eine Zahl.", tr: "Numarayı düşün: Öğleden sonra artı 12. Sonra bir sayıya tıkla." }, // NEW
-  exOmaFour: { de: "Die 4 zeigt die Uhr. Am Nachmittag rechnest du plus 12.", tr: "4'ü saat gösteriyor. Öğleden sonra artı 12 eklersin." }, // NEW
+  helpExPick: { de: "Denk an den Trick: ab Mittag plus 12. Klick dann auf eine Zahl.", tr: "Kuralı düşün: Öğleden itibaren artı 12. Sonra bir sayıya tıkla." }, // NEW
+  exOmaFour: { de: "Die 4 zeigt die Uhr. Ab Mittag rechnest du plus 12.", tr: "4'ü saat gösteriyor. Öğleden itibaren artı 12 eklersin." }, // NEW
   exOmaFourteen: { de: "Das ist plus 10. Eine Runde hat 12 Stunden: 4 plus 12.", tr: "Bu artı 10 oldu. Bir tur 12 saattir: 4 artı 12." }, // NEW num-ok: fixed 12
   exOmaSeventeen: { de: "Zählen wir ab Mittag mit: 13, 14, 15, 16. Bei der 16 steht der kleine Zeiger auf der 4.", tr: "Öğleden itibaren birlikte sayalım: 13, 14, 15, 16. 16'da akrep 4'ün üstündedir." }, // NEW
   exOmaRight: { de: "16! 4 plus 12 gibt 16. Um 16 Uhr gibt es Kuchen.", tr: "16! 4 artı 12, 16 eder. Saat 16'da kek var." }, // NEW
-  exOpa: { de: "Opa geht um 22 Uhr schlafen. Oma geht um 9 Uhr am Abend schlafen. Wer ist zuerst im Bett?", tr: "Dede saat 22'de yatıyor. Babaanne akşam saat 9'da yatıyor. Kim önce yatar?" }, // NEW
-  cardOma9: { de: "9 Uhr am Abend", tr: "Akşam saat 9" }, // NEW
+  exOpa: { de: "Opa geht um 10 Uhr am Abend schlafen. Oma geht um 21 Uhr schlafen. Wer ist zuerst im Bett?", tr: "Dede akşam saat 10'da yatıyor. Babaanne saat 21'de yatıyor. Kim önce yatar?" }, // NEW 10 against 21: comparing the bare numbers picks Opa, so only plus 12 finds Oma
+  cardOpa10: { de: "10 Uhr am Abend", tr: "Akşam saat 10" }, // NEW
   hintWho: { de: "Klick auf Opa oder Oma.", tr: "Dedeye ya da babaanneye tıkla." }, // NEW
   helpExWho: { de: "Mach aus beiden Zeiten Zahlen vom Band. Wer die kleinere Zahl hat, ist zuerst im Bett. Klick auf Opa oder Oma.", tr: "İki saati de şeritteki sayılara çevir. Sayısı küçük olan önce yatar. Dedeye ya da babaanneye tıkla." }, // NEW
-  exOpaWrong: { de: "9 Uhr am Abend ist 9 plus 12, also 21 Uhr. Und 21 kommt vor 22.", tr: "Akşam saat 9, 9 artı 12, yani saat 21. 21 de 22'den önce gelir." }, // NEW
-  exOpaRight: { de: "Oma! 9 Uhr am Abend ist 21 Uhr, und 21 kommt vor 22.", tr: "Babaanne! Akşam saat 9, saat 21 demek. 21 de 22'den önce gelir." }, // NEW
+  exOpaWrong: { de: "10 Uhr am Abend ist 10 plus 12, also 22 Uhr. Und 21 kommt vor 22.", tr: "Akşam saat 10, 10 artı 12, yani saat 22. 21 de 22'den önce gelir." }, // NEW
+  exOpaRight: { de: "Oma! 10 Uhr am Abend ist 22 Uhr, und 21 kommt vor 22.", tr: "Babaanne! Akşam saat 10, saat 22 demek. 21 de 22'den önce gelir." }, // NEW
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
 
@@ -148,9 +153,9 @@ export const T = {
   pWrongOver: { de: "Zählen wir ab Mittag mit, eine Stunde nach der anderen.", tr: "Öğleden itibaren saat saat birlikte sayalım." }, // NEW
   pWrongMorningPlus: { de: "Es ist die erste Runde, von Mitternacht bis Mittag. Hier bleibt die Zahl gleich. Zählen wir ab Mitternacht.", tr: "Bu birinci tur, gece yarısından öğlene. Burada sayı aynı kalır. Gece yarısından itibaren sayalım." }, // NEW
   pWrongMorningOther: { de: "Zählen wir ab Mitternacht mit, eine Stunde nach der anderen.", tr: "Gece yarısından itibaren saat saat birlikte sayalım." }, // NEW
-  pSetWrong: (n: number, R: number): Bi => ({ de: `Die ${n}? Zählen wir ab Mittag mit, bis ${R}.`, tr: `${n} mi? Öğleden itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
+  pSetWrong: (n: number, R: number): Bi => ({ de: `Die ${n}? Zählen wir ab Mittag mit, bis ${R}.`, tr: `${n} ${TR_Q[n]}? Öğleden itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
   pSetDrop: (d: number, n: number, R: number): Bi => ({ de: `Ohne die ${d} vorne bleibt die ${n}. Zählen wir ab Mittag mit, bis ${R}.`, tr: `Baştaki ${d} silinince ${n} kalır. Öğleden itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
-  pSetWrongAm: (n: number, R: number): Bi => ({ de: `Die ${n}? Zählen wir ab Mitternacht mit, bis ${R}.`, tr: `${n} mi? Gece yarısından itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
+  pSetWrongAm: (n: number, R: number): Bi => ({ de: `Die ${n}? Zählen wir ab Mitternacht mit, bis ${R}.`, tr: `${n} ${TR_Q[n]}? Gece yarısından itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
   pSetAgain: { de: "Jetzt du: Stell die Uhr.", tr: "Şimdi sen: Saati ayarla." }, // NEW
   pSteepHourOff: { de: "Der grosse Zeiger steht richtig. Der kleine Zeiger zählt die Stunden, zählen wir mit.", tr: "Yelkovan doğru yerde. Akrep saatleri sayar, birlikte sayalım." }, // NEW
   pSteepMinOff: { de: "Der kleine Zeiger passt. Der grosse Zeiger zeigt die Minuten: Jede Zahl ist 5 Minuten.", tr: "Akrep doğru yerde. Yelkovan dakikaları gösterir: Her sayı 5 dakikadır." }, // NEW num-ok: fixed 5
@@ -176,11 +181,13 @@ export const PART = {
   noon: { de: "Am Mittag", tr: "Öğlen" }, // NEW
   afternoon: { de: "Am Nachmittag", tr: "Öğleden sonra" }, // NEW
   evening: { de: "Am Abend", tr: "Akşam" }, // NEW
+  lateEvening: { de: "Am späten Abend", tr: "Akşam geç saatte" }, // NEW 22 and 23 are second round, so they stay out of "In der Nacht" (1 to 4, first round)
 } as const satisfies Record<string, Bi>;
 
 /** The part line of an hour 0..23. */
 export function partOfDay(h24: number): Bi {
-  if (h24 <= 4 || h24 >= 22) return PART.night;
+  if (h24 >= 22) return PART.lateEvening;
+  if (h24 <= 4) return PART.night;
   if (h24 <= 9) return PART.morning;
   if (h24 <= 11) return PART.forenoon;
   if (h24 === 12) return PART.noon;

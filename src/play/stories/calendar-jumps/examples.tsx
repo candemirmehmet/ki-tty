@@ -36,9 +36,10 @@ export function missFor(p: number, s: number, j: number, misses: number): { line
 
 /**
  * Picking a day on the wheel after the rounds: right steps the rest in gold; a wrong slice is outlined and
- * answered; the count show steps the hand with dings. Shared by the examples and practice.
+ * answered. On a counting miss the examples run the count show (the hand steps with dings); with `self`
+ * (practice) she steps the rest herself, one slice after the hand per tap, so the slow way stays hers.
  */
-export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWheel>, onRight: (day: number) => void) {
+export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWheel>, onRight: (day: number) => void, opts: { readonly self?: boolean } = {}) {
   const k = useKitty();
   const c = useCounting();
   const r = j % 7;
@@ -47,29 +48,45 @@ export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWhe
   const [picked, setPicked] = useState<number | null>(null);
   const [counting, setCounting] = useState(false);
   const [counted, setCounted] = useState(false);
+  const [stepped, setStepped] = useState<number | null>(null);
   const ticks = counting ? c.shown("rest") : 0;
   // A cut (the hub, the help) clears the counting: keep its end on the wheel, and never hold the watch.
   useEffect(() => {
     if (counting && ticks >= r) setCounted(true);
   }, [counting, ticks, r]);
-  const shown = counted ? r : ticks;
+  const shown = stepped ?? (counted ? r : ticks);
+  const live = (counting || stepped !== null) && picked === null;
   useWatch(counting && !counted);
   const base = s + 7 * Math.floor(j / 7);
   return {
     tried,
     picked,
-    at: counting && picked === null ? base + shown : undefined,
-    extra: counting && picked === null ? Array.from({ length: shown }, (_, i) => base + i + 1) : [],
+    /** Her own stepping is on: the slice right after the hand is the next one. */
+    stepping: stepped !== null && picked === null,
+    nextStep: stepped !== null && picked === null ? mod7(base + stepped + 1) : null,
+    at: live ? base + shown : undefined,
+    extra: live ? Array.from({ length: shown }, (_, i) => base + i + 1) : [],
     tap: (p: number) => {
       k.cut();
       setCounting(false);
       setCounted(false);
       if (picked !== null) return;
       if (p === answer) {
+        setStepped(null);
         setPicked(p);
         sfx.group();
         wheel.play(Array<Seg>(r).fill("day"));
         onRight(p);
+        return;
+      }
+      if (stepped !== null) {
+        if (p === mod7(base + stepped + 1)) {
+          setStepped(stepped + 1);
+          sfx.ding(stepped + 1);
+        } else {
+          sfx.lookAgain();
+          k.say(T.hintHop, { mood: "thinking" });
+        }
         return;
       }
       sfx.lookAgain();
@@ -77,10 +94,14 @@ export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWhe
       setTried(next);
       const miss = missFor(p, s, j, next.length);
       k.say(miss.line, { mood: "thinking" });
-      if (miss.count) {
-        setCounting(true);
-        c.run("rest", r);
+      if (!miss.count) return;
+      if (opts.self) {
+        setStepped(0);
+        k.say(T.hintHop, { queue: true });
+        return;
       }
+      setCounting(true);
+      c.run("rest", r);
     },
   };
 }

@@ -12,7 +12,6 @@ import {
   Scene,
   TurnButton,
   Txt,
-  forwardTo,
   sfx,
   shuffle,
   useHelp,
@@ -45,6 +44,8 @@ const valid = (x: number) => x >= LO && x <= HI;
 /**
  * Three times for a read round: the right one R and two tempting mistakes, chosen so that exactly `slot`
  * of them are smaller than R (0 top, 1 middle, 2 bottom of the column), so no place always wins.
+ * In steep rounds every mistake keeps minutes that are not a multiple of 5, like R, so the last digit
+ * gives nothing away; that drops the swap and the "number" mistake at the 5 and the 10.
  */
 export function readOptions(h: number, m: number, steep: boolean, slot: number): { options: number[]; misses: Map<number, Miss> } {
   const R = 60 * h + m;
@@ -54,15 +55,17 @@ export function readOptions(h: number, m: number, steep: boolean, slot: number):
   const add = (x: number, miss: Miss) => {
     if (valid(x) && x !== R && !pool.has(x)) pool.set(x, miss);
   };
-  if (f >= 1) add(60 * h + f, { kind: "number", n: f, r });
-  add(h < 12 ? R + 60 : 60 + m, { kind: "hour" });
-  if (h < 12) add(60 * (f === 0 ? 12 : f) + 5 * h, { kind: "swap" });
+  if (f >= 1 && !(steep && f % 5 === 0)) add(60 * h + f, { kind: "number", n: f, r });
+  // The hour before while the short hand has just passed h, the next one once it is past halfway, so the
+  // earlier of two same-minute options is not always right.
+  add(m < 30 ? (h > 1 ? R - 60 : 720 + m) : h < 12 ? R + 60 : 60 + m, { kind: "hour" });
+  if (h < 12 && !steep) add(60 * (f === 0 ? 12 : f) + 5 * h, { kind: "swap" });
+  if (steep && f >= 1) {
+    add(60 * h + 5 * f - r, { kind: "marks", n: f, r }); // the marks counted back from the number
+    add(60 * h + 5 * f + 5 + r, { kind: "marks", n: f, r }); // the marks counted on from the next number
+  }
   add(R + 5, { kind: "five" });
   add(R - 5, { kind: "five" });
-  if (steep && f >= 1) {
-    add(60 * h + 5 * f, { kind: "marks", n: f, r });
-    if (5 * f + 5 <= 55) add(60 * h + 5 * f + 5, { kind: "marks", n: f, r });
-  }
   const keys = shuffle([...pool.keys()]);
   const small = keys.filter((x) => x < R);
   const large = keys.filter((x) => x > R);
@@ -153,11 +156,6 @@ function ReadRound({ time, steep, slot, onDone, bar }: { time: number; steep: bo
   );
 }
 
-/** The largest value below `value` where the long hand points at number n: a turn back. */
-function backTo(value: number, n: number): number {
-  return forwardTo(value, n, "long") - 60;
-}
-
 function SetRound({
   want,
   start,
@@ -178,6 +176,7 @@ function SetRound({
   const k = useKitty();
   const [v, setV] = useState(start);
   const [tried, setTried] = useState(false);
+  const [hourMiss, setHourMiss] = useState(false);
   const [done, setDone] = useState(false);
   const sweep = useSweep();
   useHelp(T.helpSet);
@@ -187,15 +186,28 @@ function SetRound({
     if (vor) k.say(T.pracVor(wrapHour(start / 60), x), { queue: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [wantH, wm] = parts(want);
+  const hour0 = want - wm;
+  const f = Math.floor(wm / 5);
+  const fiveN = f === 0 ? 12 : f;
+  const sameHour = Math.floor(v / 60) === Math.floor(want / 60);
+  // A number tap goes to that number in the card's hour (the 12 back to where the round started), so it
+  // never crosses the 12 and the tap the show-me hand points at always lands where KI-tty says.
+  const numberAt = (n: number) => (n === 12 ? start : hour0 + 5 * n);
+
   const move = (to: number, ms: number, watch = true) => {
     if (to === v) return;
     sweep.start({ from: v, ms, watch });
     setV(to);
   };
-  // A number tap turns the hand there: back in a "vor" round, on in the others.
   const onNumber = (n: number) => {
-    const to = vor ? backTo(v, n) : forwardTo(v, n, "long");
+    k.cut();
+    const to = numberAt(n);
     move(to, Math.min(1200, Math.abs(to - v) * 25 + 150));
+  };
+  const nudge = (d: 1 | -1) => {
+    k.cut();
+    move(v + d, 200, false);
   };
 
   const check = () => {
@@ -203,23 +215,20 @@ function SetRound({
     if (v === want) {
       sfx.group();
       setDone(true);
+      setHourMiss(false);
       k.say(T.pracSetRight(want, vor), { mood: "happy" });
       onDone();
       return;
     }
     setTried(true);
-    if (Math.floor(v / 60) !== Math.floor(want / 60)) k.say(T.setHourOff(v, want, vor, v > want ? "back" : "forward"), { mood: "thinking" });
+    setHourMiss(!sameHour);
+    if (!sameHour) k.say(T.setHourOff(v, want, vor, v > want ? "back" : "forward"), { mood: "thinking" });
     else k.say(T.setOff(v, want, vor), { mood: "thinking" });
   };
 
-  const hour0 = want - parts(want)[1];
-  const wm = want - hour0;
-  const f = Math.floor(wm / 5);
-  const fiveN = f === 0 ? 12 : f;
-  const sameHour = Math.floor(v / 60) === Math.floor(want / 60);
   const near = steep && sameHour && Math.abs(want - v) < 5 && v !== want;
-  const toFive = tried && !done && !near && !knobCovers(PRAC.size, v, fiveN);
-  const underHand = (n: number) => ((5 * n) % 60 === ((v % 60) + 60) % 60 ? "off" : "open");
+  const toFive = tried && !done && v !== want && !near && !knobCovers(PRAC.size, v, fiveN);
+  const showHour = hourMiss && !sameHour && !done;
 
   return (
     <Frame
@@ -232,12 +241,14 @@ function SetRound({
           drive={done ? "none" : "long"}
           snap={steep ? 1 : 5}
           numberTap={done ? "off" : "report"}
-          numberState={underHand}
+          numberState={(n) => (numberAt(n) === v ? "off" : "open")}
           onChange={(y) => setV(y)}
           onNumber={onNumber}
           sweep={sweep.sw}
           slices={done ? [{ id: "past", from: hour0, to: want, color: PASSED_COLOR }] : undefined}
           around={tried ? chipItems(v - (((v % 60) + 60) % 60), ALL, { size: 34 }) : undefined}
+          tags={showHour ? { short: T.tagShort } : undefined}
+          glowNumbers={showHour ? [wantH, (wantH % 12) + 1] : undefined}
           guide={toFive ? { knob: "from", number: { n: fiveN, kind: "to" } } : undefined}
         />
       }
@@ -247,8 +258,8 @@ function SetRound({
           <DigitalClock value={done ? want : null} lit={done} height={56} label={done ? T.displayLabel(want) : T.displayDark} />
           {steep && !done && (
             <>
-              <TurnButton label={T.btnStep} caption={T.btnStep} icon="plus" size={52} pop guide={near && v < want} onPress={() => move(v + 1, 200, false)} />
-              <TurnButton label={T.btnStepBack} caption={T.btnStepBack} icon="minus" size={52} pop guide={near && v > want} onPress={() => move(v - 1, 200, false)} />
+              <TurnButton label={T.btnStep} caption={T.btnStep} icon="plus" size={52} pop guide={near && v < want} onPress={() => nudge(1)} />
+              <TurnButton label={T.btnStepBack} caption={T.btnStepBack} icon="minus" size={52} pop guide={near && v > want} onPress={() => nudge(-1)} />
             </>
           )}
           {!done && (
@@ -258,7 +269,7 @@ function SetRound({
           )}
         </>
       }
-      hint={<HintBox line={T.hintSet} tap={!tried && !done} />}
+      hint={<HintBox line={T.hintSet} tap={!done && (!tried || (!toFive && !near))} />}
     />
   );
 }

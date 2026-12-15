@@ -51,13 +51,13 @@ export function Fives({ onNext }: { onNext: () => void }) {
   };
 
   const onNumber = (n: number) => {
+    k.cut();
     const val = H0 + 5 * n;
     if (val === next) {
       sweep.start({ from: v, ms: 320 });
       setV(val);
       return;
     }
-    k.cut();
     k.say(T.fivesInOrder(atN + 1), { mood: "thinking" });
   };
 

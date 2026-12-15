@@ -70,10 +70,10 @@ export function DayChip({
 }
 
 /** The face of a month slot: short name, the month number like a clock number, and an optional chip. */
-export function SlotFace({ m, size, num = false, chip }: { m: number; size: number; num?: boolean; chip?: ReactNode }) {
+export function SlotFace({ m, size, num = false, chip, live = false }: { m: number; size: number; num?: boolean; chip?: ReactNode; live?: boolean }) {
   const { lang } = useKitty();
   return (
-    <span className="year-slot" style={{ fontSize: Math.round(size * 0.26) }}>
+    <span className="year-slot" data-live={live || undefined} style={{ fontSize: Math.round(size * 0.26), ...(live ? { width: size - 8, height: size - 8 } : null) }}>
       <b>{MONTHS[mon(m) - 1].short[lang]}</b>
       {num && <small>{mon(m)}</small>}
       {chip}
@@ -285,16 +285,20 @@ export function MiniFists({
   lit = [],
   outline = [],
   label = T.lblFists,
+  free = false,
 }: {
   width: number;
   months?: readonly number[];
   lit?: readonly number[];
   outline?: readonly number[];
   label?: Bi;
+  /** The grey "frei" dot on the right little-finger knuckle. */
+  free?: boolean;
 }) {
   const { lang } = useKitty();
+  // Names at 40 in the viewBox read at about 14 px when the picture is 220 px wide.
   return (
-    <svg width={width} height={(width * 310) / 600} viewBox="0 30 600 310" role="img" aria-label={label[lang]} className="year-mini-fists">
+    <svg width={width} height={(width * 316) / 600} viewBox="0 24 600 316" role="img" aria-label={label[lang]} className="year-mini-fists">
       <g transform="translate(0 110)">
         <FistsG />
       </g>
@@ -307,14 +311,22 @@ export function MiniFists({
         const y = placeY(hill);
         return (
           <g key={m}>
-            {outline.includes(m) && <circle cx={x} cy={y} r={36} fill="none" stroke={GOLD} strokeWidth={8} />}
-            <circle cx={x} cy={y} r={28} fill={lit.includes(m) ? LEN_COLOR(len(m)) : hill ? "#FFF3C4" : m === 2 ? "#EFE6FB" : "#DCEAFB"} stroke={LEN_COLOR(len(m))} strokeWidth={lit.includes(m) ? 6 : 3} />
-            <text x={x} y={y + 9} fontSize={26} fontWeight={800} textAnchor="middle" fill="#3b3a55">
+            {outline.includes(m) && <circle cx={x} cy={y} r={40} fill="none" stroke={GOLD} strokeWidth={6} />}
+            <circle cx={x} cy={y} r={34} fill={lit.includes(m) ? LEN_COLOR(len(m)) : hill ? "#FFF3C4" : m === 2 ? "#EFE6FB" : "#DCEAFB"} stroke={LEN_COLOR(len(m))} strokeWidth={lit.includes(m) ? 6 : 3} />
+            <text x={x} y={y + 14} fontSize={40} fontWeight={800} textAnchor="middle" fill="#3b3a55">
               {MONTHS[m - 1].short[lang]}
             </text>
           </g>
         );
       })}
+      {free && (
+        <g>
+          <circle cx={564} cy={placeY(true)} r={34} fill="#e6e6ea" stroke="#b9b9c2" strokeWidth={3} />
+          <text x={564} y={placeY(true) + 11} fontSize={30} fontWeight={700} textAnchor="middle" fill="#777">
+            {T.free[lang]}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }
@@ -396,6 +408,7 @@ export function YearLook() {
 .year-at > button, .year-at .pl-piece { pointer-events: auto; }
 .year-slot { display: grid; place-items: center; gap: 1px; line-height: 1; color: #3b2a1f; }
 .year-slot b { font-weight: 800; }
+.year-slot[data-live] { border-radius: 50%; box-shadow: 0 0 0 4px ${GOLD}; background: #FFF6D6; }
 .year-slot small { font-size: 0.7em; font-weight: 700; color: #7a6a5c; }
 .year-chip { display: inline-grid; place-items: center; position: relative; padding: 0 4px; border-radius: 999px; font-weight: 800; color: #3b2a1f; box-shadow: inset 0 0 0 2px #0000001f; }
 .year-chip[data-ghost] { color: #8a8a8a; box-shadow: none; outline: 2px dashed #9a9a9a; }

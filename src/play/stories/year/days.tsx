@@ -53,7 +53,9 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
   const [flying, setFlying] = useState<readonly number[]>([]);
   const [eaten, setEaten] = useState<readonly number[]>([]);
   const [quarters, setQuarters] = useState<readonly number[]>([]);
-  useWatch(phase === "fly");
+  // The gold 29 flying into Februar 2028 is KI-tty's show: Weiter waits until it has landed.
+  const [goldFly, setGoldFly] = useState(false);
+  useWatch(phase === "fly" || goldFly);
 
   useHelp(
     {
@@ -115,6 +117,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
         sfx.done();
         k.react("cheer");
         setPhase("leapDone");
+        if (!calm) setGoldFly(true);
         k.say(T.leapDone, { mood: "proud" });
       }
       return true;
@@ -308,6 +311,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
                       initial={calm ? { opacity: 0 } : { x: circleMid.x - cell29.x, y: circleMid.y - cell29.y, scale: 3 }}
                       animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
                       transition={calm ? { duration: 0.3 } : { duration: 0.6, delay: 0.5 }}
+                      onAnimationComplete={() => setGoldFly(false)}
                     >
                       29
                     </motion.div>
@@ -330,7 +334,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
             <Txt line={T.btnLeap} />
           </BigButton>
         )}
-        {phase === "leapDone" && (
+        {phase === "leapDone" && !goldFly && (
           <BigButton tone="go" guide onClick={onNext}>
             <Txt line={KIT.next} /> ▶
           </BigButton>

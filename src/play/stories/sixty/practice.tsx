@@ -75,15 +75,19 @@ function missHours(x: number, a: number): Bi {
   const t = 15 * a;
   const h = Math.floor(a / 4);
   const r = a % 4;
+  // Whole hours leave no piece on the clock, so no line may point at one.
+  if (r === 0) return x === 100 * h ? T.pMiss100Full : T.pMissHour;
   if (x === 100 * h + 25 * r) return T.pMiss100;
-  if (r > 0 && x === 60 * h) return T.pMissPart;
+  if (x === 60 * h) return T.pMissPart;
   if (x === t - 60 || x === t + 60) return T.pMissHour;
   return T.pMissNear;
 }
 
 const badge = (n: number): ReactNode => <span className="sixty-badge">{n}</span>;
 const WORD_PIC: Readonly<Record<number, ReactNode>> = { 1: <RicePotSvg />, 2: <BookSvg />, 3: <ShoeSvg /> };
-const SEC_PIC: Readonly<Record<number, ReactNode>> = { 2: <ToothbrushSvg />, 3: <TeapotSvg />, 4: <NotesSvg />, 5: <PanSvg /> };
+/** The word round's given time, shown under its picture (the Turkish word for 45 is the minutes). */
+const WORD_TAG: Readonly<Record<number, Bi>> = { 1: T.quarterLabel, 2: T.halfLabel, 3: T.threeQLabel };
+const SEC_PIC:Readonly<Record<number, ReactNode>> = { 2: <ToothbrushSvg />, 3: <TeapotSvg />, 4: <NotesSvg />, 5: <PanSvg /> };
 
 interface RoundProps {
   readonly onDone: () => void;
@@ -162,8 +166,15 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
   else {
     const m = dealt;
     for (let i = 0; i < shown; i++) {
-      const over = (i + 1) * m > 60;
-      slices.push({ id: `d${i}`, from: i * m, to: (i + 1) * m, color: PCOLOR[people[i]], look: over ? "dashed" : "solid", badge: m >= 8 && !over ? badge(m) : undefined });
+      const from = i * m;
+      const to = (i + 1) * m;
+      const color = PCOLOR[people[i]];
+      // Only the part past the 12 is dashed; a slice that crosses it keeps its part inside the hour solid.
+      if (to <= 60) slices.push({ id: `d${i}`, from, to, color, look: "solid", badge: m >= 8 ? badge(m) : undefined });
+      else {
+        if (from < 60) slices.push({ id: `d${i}`, from, to: 60, color, look: "solid" });
+        slices.push({ id: `d${i}x`, from: Math.max(from, 60), to, color, look: "dashed" });
+      }
     }
     if (shown === n && n * m < 60) slices.push({ id: "left", from: n * m, to: 60, color: LEFT_COLOR, badge: badge(60 - n * m) });
   }
@@ -190,7 +201,7 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
           }}
           onStep={L.onStep}
           slices={slices}
-          guide={done ? undefined : { knob: "from", number: { n: nextNum(L.live), kind: "to" } }}
+          guide={done || L.live > 0 ? undefined : { knob: "from", number: { n: nextNum(L.live), kind: "to" } }}
         />
       }
       under={<Nudges back={T.nudgeBack} on={T.nudgeOn} onBack={() => set(v - 1)} onOn={() => set(v + 1)} disabled={done} />}
@@ -209,7 +220,7 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
             </PicCard>
           )}
           <FamilyPanel people={people} size={n > 4 ? 46 : 52} />
-          <HintBox line={done ? T.pNextDo : T.hintPTurn} />
+          <HintBox line={done ? T.pNextDo : T.hintPTurn} guide={!done && L.live > 0} />
         </>
       }
     />
@@ -265,7 +276,7 @@ function WordRound({ a, onDone, bar }: RoundProps & { a: number }) {
           }}
           onStep={L.onStep}
           slices={[{ id: "w", from: start, to: "hand", color: PASSED_COLOR }]}
-          guide={done ? undefined : { knob: "from", number: { n: nextNum(L.live), kind: "to" } }}
+          guide={done || L.live > start ? undefined : { knob: "from", number: { n: nextNum(L.live), kind: "to" } }}
         />
       }
       under={
@@ -282,9 +293,12 @@ function WordRound({ a, onDone, bar }: RoundProps & { a: number }) {
       }
       right={
         <>
-          <PicCard>{WORD_PIC[a]}</PicCard>
+          <PicCard>
+            {WORD_PIC[a]}
+            <span className="sixty-tag">{k.t(WORD_TAG[a])}</span>
+          </PicCard>
           <MinuteCard m={L.live - start} color={PASSED_COLOR} />
-          <HintBox line={done ? T.pNextDo : T.hintPTurn} />
+          <HintBox line={done ? T.pNextDo : T.hintPTurn} guide={!done && L.live > start} />
         </>
       }
     />
@@ -368,7 +382,7 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
             if (x > start) hour(dir);
           }}
           slices={[{ id: `r${base}`, from: base, to: "hand", color: PASSED_COLOR }]}
-          guide={phase === "turn" ? { knob: "from", number: { n: nextNum(L.live), kind: "to" } } : undefined}
+          guide={phase === "turn" && L.live === start ? { knob: "from", number: { n: nextNum(L.live), kind: "to" } } : undefined}
         >
           {tok.flying && <FaceDisc tok={tok.flying} />}
         </ClockFace>
@@ -391,10 +405,13 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
         <>
           <PicCard>
             <LakeSvg />
+            <span className="sixty-tag" data-wrap="">
+              {k.t(T.hoursTag(a))}
+            </span>
           </PicCard>
           <Shelf tokens={tok.list} label={T.tokenHour} />
           <MinuteCard m={cur - 60 * Math.floor(cur / 60)} color={PASSED_COLOR} />
-          <HintBox line={phase === "turn" ? T.hintPTurn : phase === "pick" ? T.hintPPick : T.pNextDo} />
+          <HintBox line={phase === "turn" ? T.hintPTurn : phase === "pick" ? T.hintPPick : T.pNextDo} guide={phase === "turn" && L.live > start} />
         </>
       }
     />

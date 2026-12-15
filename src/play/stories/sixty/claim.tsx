@@ -195,9 +195,12 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
       onRight();
       return;
     }
-    k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { mood: "thinking" });
+    // Count once the gentle line is over, so each outline lights with its spoken number; whyOnce waits behind them.
     const said = [...SIXTY3, ...HUNDRED3];
-    c.run("w", 6, { say: (i) => String(said[i - 1]), then: () => k.say(T.whyOnce) });
+    k.say(id === "b" ? T.whyGentleB : T.whyGentleC, {
+      mood: "thinking",
+      then: () => c.run("w", 6, { say: (i) => String(said[i - 1]), step: 1000, then: () => k.say(T.whyOnce, { queue: true }) }),
+    });
   };
 
   return (

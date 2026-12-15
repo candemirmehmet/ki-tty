@@ -3,15 +3,15 @@
 //
 // Normal: s (start weekday, 0 Montag .. 6 Sonntag) 0..6, j 8..27, so w = floor(j / 7) is 1..3 and r = j mod 7
 // is 0..6 (0 only for 14 and 21); bead bar and wheel only, no dates.
-// Steep: j 6..24, m indexes the months with 30 or 31 days (Februar left out), b 0..9 days left after today,
-// so today d0 = L - b is 21..31; j > b and the date in the next month t = j - b is 1..14. The strip shows
+// Steep: j 7..24 (so w is at least 1), m indexes the months with 30 or 31 days (Februar left out), b 0..9 days
+// left after today, so today d0 = L - b is 21..31; j > b and the date in the next month t = j - b is 1..14.
+// s is not drawn in steep: it is the real weekday of d0 in 2026, like the December sheet. The strip shows
 // today's row to the target's row: at most floor((6 + 24) / 7) + 1 = 5 rows.
 // The right weekday (s + j) mod 7 moves with s; the date options rotate smallest, middle, largest.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
-  GOLD,
   Grid,
   GridAt,
   GridTap,
@@ -22,6 +22,7 @@ import {
   PracticeBar,
   Scene,
   WEEKDAYS,
+  dayAt,
   daysIn,
   sfx,
   shuffle,
@@ -33,15 +34,15 @@ import {
 import type { Band, Bi, Draw, GridCell, GridLine, Practice, PracticeSpec, Who } from "../../kit/index.ts";
 import { PawSvg, SunSvg } from "./art.tsx";
 import { useFill } from "./boards.tsx";
-import { useDayPick } from "./examples.tsx";
-import { BeadBar, Chip, FillButtons, WeekWheel, mod7, useWheel } from "./parts.tsx";
+import { splitSegs, useDayPick } from "./examples.tsx";
+import { BeadBar, Chip, FillButtons, WeekWheel, YEAR, mod7, useWheel } from "./parts.tsx";
 import type { Seg } from "./parts.tsx";
 import { T } from "./text.ts";
 
 export type K = "s" | "j" | "m" | "b";
 export const SPEC: PracticeSpec<K> = {
   normal: { s: [0, 6], j: [8, 27], m: [0, 0], b: [0, 0] },
-  steep: { s: [0, 6], j: [6, 24], m: [0, 10], b: [0, 9] },
+  steep: { s: [0, 0], j: [7, 24], m: [0, 10], b: [0, 9] },
   where: (d, band) => band === "normal" || (d.j > d.b && d.j - d.b <= 14),
 };
 /** The months with 30 or 31 days. */
@@ -81,18 +82,19 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
   const k = useKitty();
   const c = useCounting();
   const steep = band === "steep";
-  const { s, j } = draw;
+  const { j } = draw;
   const w = Math.floor(j / 7);
   const r = j % 7;
   const month = MONTHS_3031[draw.m];
-  const L = daysIn(month, 2026);
+  const L = daysIn(month, YEAR);
   const next = (month % 12) + 1;
   const d0 = L - draw.b;
   const t = j - draw.b;
+  // Steep dates are real: today's weekday is the column of d0 on the 2026 sheet (Monday first).
+  const s = steep ? dayAt(YEAR, month, d0).c : draw.s;
   const answer = mod7(s + j);
 
   const [phase, setPhase] = useState<Phase>("split");
-  const [dateTried, setDateTried] = useState<readonly number[]>([]);
   const [datePicked, setDatePicked] = useState<number | null>(null);
   const [seamCount, setSeamCount] = useState(false);
   const [seamShown, setSeamShown] = useState(false);
@@ -113,24 +115,34 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
     onDone();
     k.react("cheer");
   };
-  const pick = useDayPick(s, j, wheel, (day) => {
-    k.say(T.exRight(day), { mood: "happy" });
-    if (!steep) {
-      finish();
-      k.say(T.pNext, { queue: true });
-      return;
-    }
-    setPhase("travel");
-    c.run("travel", w + r, { step: 500, then: () => k.say(T.pDateAsk(next), { mood: "curious" }) });
-  });
-  const f = useFill(j, null, () => {
+  // The end of a round: KI-tty's line, then the Hint names Nochmal (pNext), said once.
+  const pick = useDayPick(
+    s,
+    j,
+    wheel,
+    (day) => {
+      k.say(T.exRight(day), { mood: "happy" });
+      if (!steep) {
+        finish();
+        return;
+      }
+      setPhase("travel");
+      c.run("travel", w + r, { step: 500, then: () => k.say(T.pDateAsk(next), { mood: "curious" }) });
+    },
+    { self: true },
+  );
+  const f = useFill(j, null, (segs) => {
     sfx.group();
     setPhase("wheel");
+    // The slow way (1 Tag only) leaves too few week blocks: regroup the beads into 7-blocks, so beads and
+    // wheel show the same split.
+    const regroup = segs.filter((x) => x === "week").length < w;
+    if (regroup) f.setSegs(splitSegs(j));
     wheel.play(Array<Seg>(w).fill("week"));
-    if (r > 0) {
-      k.say(T.pRounds(w, r));
-      k.say(T.pTap, { queue: true });
-    } else k.say(T.pRoundsZero(w));
+    if (regroup) k.say(T.pRegroup);
+    const rounds = r > 0 ? T.pRounds(w, r) : T.pRoundsZero(w);
+    k.say(rounds, { queue: regroup });
+    if (r > 0) k.say(T.pTap, { queue: true });
   });
 
   // Counting shows end on the board even when a later cut clears the counting.
@@ -144,9 +156,10 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
   }, [seamCount, seam, t]);
   useWatch((phase === "travel" && travelled < w + r) || (seamCount && !seamShown && seam < t));
 
-  const help = phase === "split" ? T.helpFillBeads : phase === "wheel" ? T.helpEx : phase === "date" ? T.helpPDate : phase === "done" ? T.pNext : null;
+  const stepping = phase === "wheel" && pick.stepping;
+  const help = phase === "split" ? T.helpFillBeads : stepping ? T.helpStep : phase === "wheel" ? T.helpEx : phase === "date" ? T.helpPDate : phase === "done" ? T.pNext : null;
   useHelp(help);
-  const hint = phase === "split" ? T.hintFill : phase === "date" ? T.hintPDate : phase === "done" ? T.pNext : T.hintEx;
+  const hint = phase === "split" ? T.hintFill : stepping ? T.hintHop : phase === "date" ? T.hintPDate : phase === "done" ? T.pNext : T.hintEx;
 
   const pickDate = (x: number) => {
     k.cut();
@@ -158,11 +171,9 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
       setSeamShown(true);
       finish();
       k.say(T.pDateRight(next, t, answer), { mood: "happy" });
-      k.say(T.pNext, { queue: true });
       return;
     }
     sfx.lookAgain();
-    setDateTried((d) => (d.includes(x) ? d : [...d, x]));
     if (x === d0 + j) {
       k.say(T.pDateNoWrap(month, L, next), { mood: "thinking" });
       return;
@@ -184,10 +195,10 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
       size={steep ? 220 : 260}
       at={pick.at}
       extra={pick.extra}
-      taps={{ onTap: pick.tap, tried: pick.tried, picked: pick.picked, disabled: phase !== "wheel" }}
+      taps={{ onTap: pick.tap, tried: pick.tried, picked: pick.picked, disabled: phase !== "wheel", guide: phase === "wheel" ? pick.nextStep : null }}
       hub={{
         label: T.wheelName,
-        guide: phase === "wheel",
+        guide: phase === "wheel" && !pick.stepping,
         onTap: () => {
           k.cut();
           k.say(phase === "wheel" ? (r > 0 ? T.pRounds(w, r) : T.pRoundsZero(w)) : scene);
@@ -208,7 +219,7 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
           <BeadBar total={j} segs={f.segs} size={steep ? 16 : 18} />
           <div className="cj-buttons">
             {phase === "split" && <FillButtons left={f.left} onWeek={f.week} onDay={f.day} />}
-            {phase === "date" && <NumberChoices options={options} onPick={pickDate} picked={datePicked} tried={dateTried} label={T.datePick} />}
+            {phase === "date" && <NumberChoices options={options} onPick={pickDate} picked={datePicked} label={T.datePick} />}
           </div>
           {steep ? (
             <div className="cj-row">
@@ -245,6 +256,8 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
 
 // 46 px rows keep the steep Scene under 556 px (60 + 16 + 72 + 6 x 46 + 48 + 4 gaps of 16 = 536); taps pad to 48.
 const PITCH = { x: 48, y: 46 };
+/** The gutter left of the strip for the month flag, off the weekday row and the numbers: 84 + 336 + 16 + 220 = 656 px wide. */
+const FLAG_W = 84;
 
 /**
  * The end of this month and the start of the next on one 7 column strip, from today's row to the target's
@@ -284,7 +297,12 @@ function MonthStrip({
     const old = i < first;
     const d = old ? d0 - s + i : i - first + 1;
     const pic = (
-      <div className="pl-sheet-day" style={{ background: old ? (i === s ? `${GOLD}66` : "#fff") : "#F3F1FA", borderRadius: 7 }}>
+      <div className="pl-sheet-day" style={{ background: old ? "#fff" : "#F3F1FA", borderRadius: 7 }}>
+        {i === s && (
+          <span className="cj-sunmark">
+            <SunSvg size={15} />
+          </span>
+        )}
         <span className="pl-sheet-num" style={{ fontSize: 20, opacity: old || d <= known ? 1 : 0.45 }}>
           {old || d <= known ? d : "?"}
         </span>
@@ -313,6 +331,7 @@ function MonthStrip({
       scope={scope}
       label={T.strip(month, next)}
       lines={lines}
+      reserve={{ left: FLAG_W }}
       outlines={[5, 6].map((c) => ({ id: `we${c}`, at: { r: 0, c, rows }, color: "transparent", width: 0, fill: "#FFB38A30", radius: 8 }))}
     >
       {WEEKDAYS.map((wd, c) => (
@@ -322,9 +341,12 @@ function MonthStrip({
           </span>
         </GridAt>
       ))}
-      <GridTap at={{ r: r1, c: c1 }} label={T.flag(next)} guide={flagGuide} onTap={onFlag}>
-        <span className="cj-flag">{MONTHS[next - 1].long[lang]}</span>
-      </GridTap>
+      <GridAt at={{ r: r1, c: -FLAG_W / PITCH.x, cols: FLAG_W / PITCH.x }}>
+        <span className="cj-flag">
+          <span>{MONTHS[next - 1].long[lang]}</span>
+        </span>
+      </GridAt>
+      <GridTap at={{ r: r1, c: c1 }} label={T.flag(next)} guide={flagGuide} onTap={onFlag} />
     </Grid>
   );
 }

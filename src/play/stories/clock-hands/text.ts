@@ -79,8 +79,8 @@ const STUNDE = { de: ["Stunde", "Stunden"], tr: "saat" } as const;
 export const T = {
   title: { de: "Der kleine und der grosse Zeiger", tr: "Akrep ile yelkovan" }, // NEW
   intro: { de: "Miau! Opas Kuckucksuhr ist stehen geblieben. Sie hat zwei Zeiger. Wir lernen sie kennen und stellen die Uhr wieder richtig.", tr: "Miyav! Dedenin guguklu saati durmuş. İki ibresi var. Onları tanıyalım ve saati yeniden doğru ayarlayalım." }, // NEW
-  hintIntro: { de: "Klick auf Los geht's.", tr: "Hadi başlayalım'a tıkla." }, // NEW
-  helpIntro: { de: "Heute lernen wir Opas Uhr kennen. Klick auf Los geht's, dann fangen wir an.", tr: "Bugün dedenin saatini tanıyoruz. Hadi başlayalım'a tıkla, sonra başlıyoruz." }, // NEW
+  hintIntro: { de: "Klick auf Los geht's.", tr: "Hadi başlayalım düğmesine tıkla." }, // NEW
+  helpIntro: { de: "Heute lernen wir Opas Uhr kennen. Klick auf Los geht's, dann fangen wir an.", tr: "Bugün dedenin saatini tanıyoruz. Hadi başlayalım düğmesine tıkla, sonra başlıyoruz." }, // NEW
 
   // Labels for a screen reader. clockFace, watchFace, exClock and valueText are the engineer's (the face needs a name). NEW
   clockFace: { de: "Opas Kuckucksuhr", tr: "Dedenin guguklu saati" }, // NEW
@@ -93,6 +93,9 @@ export const T = {
   numberAria: (n: number): Bi => ({ de: `${n}: der grosse Zeiger läuft bis hierhin`, tr: `${n}: yelkovan buraya kadar gider` }), // NEW num-ok: a dial number, no noun
   roundBtn: { de: "Eine Runde", tr: "Bir tur" }, // NEW
   roundBtnAria: { de: "Eine Runde: Der grosse Zeiger dreht einmal ganz herum", tr: "Bir tur: Yelkovan bir tam tur atar" }, // NEW
+  // The click way back once she is past the target (the engineer's; the button shows only then).
+  backBtn: { de: "Zurück drehen", tr: "Geri çevir" }, // NEW
+  backBtnAria: { de: "Zurück drehen: Der grosse Zeiger dreht eine Runde zurück", tr: "Geri çevir: Yelkovan bir tur geri döner" }, // NEW
   cuckoo: { de: "Kuckuck", tr: "Guguk" }, // NEW
   beadsLabel: { de: "Runden", tr: "Turlar" }, // NEW
   beadsAria: (n: number): Bi => count(n, RUNDE), // NEW
@@ -133,7 +136,7 @@ export const T = {
   turnOne: { de: "Kuckuck! Eine Runde vom grossen Zeiger. Der kleine ist nur von der 3 zur 4 gekrochen: Jetzt ist es vier Uhr.", tr: "Guguk! Yelkovan bir tam tur attı. Akrep ise sadece üçten dörde gitti: Saat dört." }, // NEW num-ok: dial numbers
   turnAgain: { de: "Dreh noch einmal rundherum. Wohin geht der kleine Zeiger jetzt?", tr: "Bir tur daha çevir. Akrep şimdi nereye gidecek?" }, // NEW
   turnTwo: { de: "Wieder eine Runde, wieder eine Zahl weiter: fünf Uhr. Eine Runde vom grossen Zeiger dauert eine Stunde.", tr: "Yine bir tur, yine bir sayı ileri: saat beş. Yelkovanın bir turu bir saat sürer." }, // NEW
-  speed: { de: "Der kleine Zeiger kriecht langsam wie eine Schnecke. Der grosse rennt schnell rundherum.", tr: "Akrep, o küçük hayvan gibi ağır ağır yürür. Yelkovan, rüzgârdaki fırıldak gibi hızlı döner." }, // NEW
+  speed: { de: "Der kleine Zeiger kriecht langsam wie eine Schnecke. Der grosse rennt schnell rundherum.", tr: "Akrep, karttaki akrep gibi ağır ağır yürür. Yelkovan, rüzgârdaki fırıldak gibi hızlı döner." }, // NEW
   hintTurnDone: { de: "Klick auf Weiter.", tr: "Devam'a tıkla." }, // NEW
   helpTurnDone: { de: "Die Uhr ist gestellt. Schau sie noch einmal an, dann klick auf Weiter.", tr: "Saat ayarlandı. Ona bir daha bak, sonra Devam'a tıkla." }, // NEW
   turnForward: { de: "Die Uhr dreht in diese Richtung: von der 12 zur 1, zur 2, zur 3. Schau auf den Pfeil.", tr: "Saat bu yönde döner: on ikiden bire, ikiye, üçe. Oka bak." }, // NEW num-ok: dial numbers

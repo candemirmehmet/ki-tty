@@ -163,8 +163,8 @@ export interface Wheel extends WheelState {
   push(seg: Seg): void;
   /** KI-tty's show: the segments one after the other under one watch, then `then`. */
   play(segs: readonly Seg[], then?: () => void): void;
-  /** Back to the start, nothing drawn. */
-  reset(): void;
+  /** Back to the start (or to `from`), nothing drawn. */
+  reset(from?: number): void;
 }
 
 /**
@@ -268,12 +268,12 @@ export function useWheel(
       setSt((s) => ({ ...s, busy: segs.length > 0 }));
       next();
     },
-    reset: () => {
+    reset: (from = start) => {
       queue.current = [];
       then.current = undefined;
-      atRef.current = start;
+      atRef.current = from;
       ringsRef.current = 0;
-      setSt({ at: start, turn: null, rings: [], golds: [], busy: false });
+      setSt({ at: from, turn: null, rings: [], golds: [], busy: false });
     },
   };
 }
@@ -283,6 +283,8 @@ export interface WheelTaps {
   readonly tried?: readonly number[];
   readonly picked?: number | null;
   readonly disabled?: boolean;
+  /** The slice the show-me hand points at (her own stepping in practice). */
+  readonly guide?: number | null;
 }
 
 /** The Wochenrad: Mo at the top, clockwise; the akrep-look hand with a paw tip. */
@@ -323,6 +325,7 @@ export function WeekWheel({
         label: w.long,
         wedge: true,
         disabled: taps.disabled,
+        guide: taps.guide === p || undefined,
         mark: taps.picked === p ? ("picked" as const) : taps.tried?.includes(p) ? ("tried" as const) : null,
         onTap: () => taps.onTap(p),
         children: (
@@ -464,7 +467,11 @@ export function CalendarJumpsLook() {
 .cj-card { display: flex; align-items: center; justify-content: center; gap: 14px; height: 80px; padding: 0 18px; background: #fff; border-radius: 24px; box-shadow: 0 5px 0 #0000001a; }
 .cj-card[data-small] { height: 60px; }
 .cj-ask { display: grid; place-items: center; width: 100%; height: 100%; }
-.cj-flag { position: absolute; left: -2px; top: -22px; padding: 1px 8px; font-size: 14px; font-weight: 800; color: #fff; background: #3b2f2f; border-radius: 8px 8px 8px 0; white-space: nowrap; pointer-events: none; }
+.cj-flag { display: flex; align-items: center; justify-content: flex-end; width: 100%; height: 100%; padding-right: 4px; box-sizing: border-box; pointer-events: none; }
+.cj-flag span { padding: 2px 6px; font-size: 13px; font-weight: 800; color: #fff; background: #3b2f2f; border-radius: 8px 2px 2px 8px; white-space: nowrap; }
+.cj-sunmark { position: absolute; left: 2px; top: 2px; display: flex; pointer-events: none; }
+.cj-claimed { position: relative; display: grid; place-items: center; }
+.cj-think { position: absolute; right: -12px; top: -14px; padding: 0 5px; font-size: 12px; font-weight: 800; line-height: 18px; color: #4b58b8; background: #fff; border: 2px dashed #6c7bd9; border-radius: 10px; white-space: nowrap; pointer-events: none; }
 .cj-idea { display: flex; align-items: center; justify-content: center; gap: 28px; }
 .cj-idea-left, .cj-idea-right { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cj-blocks { display: flex; gap: 6px; }

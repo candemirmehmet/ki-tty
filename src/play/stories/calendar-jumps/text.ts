@@ -52,12 +52,12 @@ export const T = {
 
   // Week: a guess, then the column.
   weekAsk: {
-    de: "7 Tage nach Omas Besuch geht Papa mit dir Schlittschuh laufen. Wo landet die Pfote dann? Tipp auf den Tag, den du denkst.", // num-ok: fixed 7
+    de: "7 Tage nach Omas Besuch geht Papa mit dir Schlittschuh laufen. Wo landet die Pfote dann? Tipp auf den Tag, den du vermutest.", // num-ok: fixed 7
     tr: "Babaannenin gelişinden 7 gün sonra baban seni buz patenine götürüyor. Pati o zaman nereye konar? Aklındaki güne dokun.",
   }, // NEW
   hintWeek: { de: "Tipp auf deinen Eislauftag.", tr: "Paten gününe dokun." }, // NEW
   helpWeek: {
-    de: "Die Pfote steht bei Oma, auf dem 10. Dezember. Papa kommt 7 Tage später. Tipp auf den Tag, an dem du die Pfote siehst. Raten ist erlaubt.", // num-ok: fixed 7
+    de: "Die Pfote steht bei Oma, auf dem 10. Dezember. Papa kommt 7 Tage später. Tipp auf den Tag, an dem die Pfote landet. Raten ist erlaubt.", // num-ok: fixed 7
     tr: "Pati babaannede, 10 Aralık'ta. Baban 7 gün sonra geliyor. Patiyi göreceğini düşündüğün güne dokun. Tahmin etmek serbest.",
   }, // NEW
   weekRight: { de: "Genau, der 17. Dezember! Wieder Donnerstag.", tr: "Evet, 17 Aralık! Yine perşembe." }, // NEW
@@ -97,7 +97,7 @@ export const T = {
   // Claim: KI-tty wrong on purpose.
   claim: {
     de: "Am Dienstag, dem 1. Dezember, habe ich Katzengras gesät. In 30 Tagen ist es gross. 30 Tage sind ein Monat, und ein Monat später ist immer der gleiche Wochentag. Also wieder Dienstag!", // num-ok: fixed 30
-    tr: "1 Aralık Salı günü kedi çimi ektim. 30 gün sonra boy atmış olacak. 30 gün bir ay eder, bir ay sonra da hep aynı gün gelir. Yani yine salı!",
+    tr: "1 Aralık Salı günü kedi çimi ektim. 30 gün sonra boy atmış olacak. 30 gün bir ay eder, bir ay sonra da hep haftanın aynı günü gelir. Yani yine salı!",
   }, // NEW
   claimAsk: { de: "Hab ich recht?", tr: "Haklı mıyım?" }, // NEW
   btnAgree: { de: "Stimmt", tr: "Doğru" }, // NEW
@@ -115,8 +115,12 @@ export const T = {
   // Why.
   whyAsk: { de: "Warum ist der 31. Dezember ein Donnerstag?", tr: "31 Aralık neden perşembe?" }, // NEW
   whyRight: { de: "4 Wochen führen zurück zum Dienstag, 2 Tage weiter zum Donnerstag.", tr: "4 hafta salıya geri götürür, 2 gün de perşembeye." }, // NEW
-  whyMonth: { de: "Ein Monat später ist immer Donnerstag.", tr: "Bir ay sonra hep perşembe olur." }, // NEW
-  whyLast: { de: "Der letzte Tag im Monat ist immer ein Donnerstag.", tr: "Ayın son günü hep perşembedir." }, // NEW
+  // The wrong cards carry numbers and about the same length, so the right one is found by its reason, not its form.
+  whyMonth: { de: "30 Tage sind ein Monat, und ein Monat später ist immer Donnerstag.", tr: "30 gün bir ay eder, bir ay sonra hep perşembe olur." }, // NEW num-ok: fixed 30
+  whyLast: {
+    de: "Der 31. ist der letzte Tag, und der letzte Tag im Monat ist immer ein Donnerstag.",
+    tr: "Ayın 31'i son gündür, ayın son günü de hep perşembedir.",
+  }, // NEW
   whyMonthLine: {
     de: "Schau aufs Wochenrad: 30 Tage sind 4 Runden und 2 Schritte. Von jedem Tag aus geht es 2 Schritte weiter.", // num-ok: fixed
     tr: "Hafta çarkına bak: 30 gün 4 tur ve 2 adım eder. Hangi günden başlarsan başla, 2 adım ilerlersin.",
@@ -160,7 +164,7 @@ export const T = {
     de: "Die Pfote am Rad zeigt auf heute. Die ganzen Wochen drehen sie rundherum zum gleichen Tag. Geh dann den Rest weiter und tipp auf diesen Tag.",
     tr: "Çarktaki pati bugünü gösteriyor. Tam haftalar onu döndürüp aynı güne getirir. Sonra kalan kadar ilerle ve o güne dokun.",
   }, // NEW
-  exRight: (d: number): Bi => ({ de: `Ja, ${WD_DE[w7(d)]}!`, tr: `Evet, ${WD_CAP_TR[w7(d)]}!` }), // NEW
+  exRight: (d: number): Bi => ({ de: `Ja, ${WD_DE[w7(d)]}!`, tr: `Evet, ${WD_TR[w7(d)]}!` }), // NEW
   exMissStart: (s: number, r: number): Bi => ({
     de: `Die Wochen führen zurück zum ${WD_DE[w7(s)]}. Dann noch ${count(r, TAG_N).de} weiter.`, // num-ok: count() agrees with r
     tr: `Haftalar ${WD_DAT_TR[w7(s)]} geri götürür. Sonra ${r} gün daha ileri.`,
@@ -195,8 +199,15 @@ export const T = {
   }), // NEW
   pTap: { de: "Jetzt der Rest: Tipp auf den Tag.", tr: "Şimdi kalan: Güne dokun." }, // NEW
   pNext: { de: "Klick auf Nochmal für einen neuen Sprung.", tr: "Yeni bir atlama için Bir daha'ya tıkla." }, // NEW
+  /** Practice: her own split had fewer weeks; the beads regroup into 7-blocks before the rounds. */
+  pRegroup: { de: "Je 7 Perlen sind eine Woche.", tr: "Her 7 boncuk bir hafta eder." }, // NEW num-ok: fixed 7
+  /** Practice, after a counting miss: she steps the rest herself. */
+  helpStep: {
+    de: "Die Pfote am Rad steht dort, wohin die ganzen Wochen führen. Tipp auf den Tag gleich nach der Pfote, dann geht sie einen Schritt weiter. So zählst du den Rest.",
+    tr: "Çarktaki pati, tam haftaların getirdiği günde. Patiden hemen sonraki güne dokun, pati bir adım ilerler. Böylece kalanı sayarsın.",
+  }, // NEW
   pSeam: (m: number, d0: number, s: number, j: number, L: number): Bi => ({
-    de: `Heute ist ${WD_DE[w7(s)]}, der ${d0}. ${M_DE[m]}. Der ${M_DE[m]} hat ${L} Tage. Welcher Tag ist in ${j} Tagen? Füll zuerst die Perlen.`, // num-ok: L is 30 or 31, j 6 or more
+    de: `Heute ist ${WD_DE[w7(s)]}, der ${d0}. ${M_DE[m]}. Der ${M_DE[m]} hat ${L} Tage. Welcher Tag ist in ${j} Tagen? Füll zuerst die Perlen.`, // num-ok: L is 30 or 31, j 7 or more
     tr: `Bugün ${d0} ${AY_CAP[m]} ${WD_CAP_TR[w7(s)]}. ${AY_CAP[m]} ${L} gün çeker. ${j} gün sonra hangi gün? Önce boncukları doldur.`,
   }), // NEW
   pDateAsk: (next: number): Bi => ({ de: `Und welches Datum im ${M_DE[next]}? Tipp auf die Zahl.`, tr: `Peki ${AY_LOW[next]} ayının kaçı? Sayıya dokun.` }), // NEW

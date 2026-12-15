@@ -59,13 +59,14 @@ function LeapIcon() {
   );
 }
 
-export function IdeaBoard({ you, onMore, onPractise }: { you: number | null; onMore: () => void; onPractise: () => void }) {
+export function IdeaBoard({ you, sweep, onMore, onPractise }: { you: number | null; sweep: boolean; onMore: () => void; onPractise: () => void }) {
   const k = useKitty();
   const { lang, calm } = k;
-  // Once on entering: the clock's short hand turns one round in 6 s, then the Jahreszeiger one round in 6 s.
+  // Once on entering the step (`sweep`, false on a return from an example): the clock's short hand turns one
+  // round in 6 s, then the Jahreszeiger one round in 6 s.
   const [turn, setTurn] = useState<DialTurn | null>(null);
   const [csw, setCsw] = useState<ClockSweep | null>(() =>
-    calm
+    calm || !sweep
       ? null
       : {
           key: 1,
@@ -101,7 +102,8 @@ export function IdeaBoard({ you, onMore, onPractise }: { you: number | null; onM
               <Txt line={T.twelveMonths} />
             </Abs>
             <Abs x={296} y={4}>
-              <ClockFace size={160} value={720} sweep={csw} labels={{ face: T.lblClock }} />
+              {/* The long hand waits while the short one turns: geared, it would whirl 12 rounds in 6 s. */}
+              <ClockFace size={160} value={720} sweep={csw} hands={csw ? { short: true, long: false } : undefined} labels={{ face: T.lblClock }} />
             </Abs>
             <Abs x={466} y={60} w={146} className="year-label">
               <Txt line={T.twelveHours} />
@@ -184,11 +186,13 @@ function OpaPicture() {
 }
 
 function PapaPicture() {
+  const k = useKitty();
   const [at, setAt] = useState(10);
   const [turn, setTurn] = useState<DialTurn | null>(null);
   const keys = useRef(0);
   const R = 160;
   const go = (to: number) => {
+    k.cut();
     const key = ++keys.current;
     setTurn({ key, from: at, perStep: 250, watch: false, onDone: () => setTurn((t) => (t?.key === key ? null : t)) });
     setAt(to);
@@ -217,7 +221,8 @@ function PapaPicture() {
 }
 
 function OmaPicture() {
-  const { calm } = useKitty();
+  const k = useKitty();
+  const { calm } = k;
   const [hops, setHops] = useState(0);
   return (
     <>
@@ -235,7 +240,14 @@ function OmaPicture() {
       </Abs>
       {hops < 2 && (
         <Abs x={0} y={290} w={616}>
-          <BigButton tone="plain" pop onClick={() => setHops(hops + 1)}>
+          <BigButton
+            tone="plain"
+            pop
+            onClick={() => {
+              k.cut();
+              setHops(hops + 1);
+            }}
+          >
             <Txt line={T.btnHop} />
           </BigButton>
         </Abs>
@@ -276,7 +288,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
               <NumberChoices options={ex.options} picked={picked} onPick={onPick} guide={!solved} disabled={solved} />
             </Abs>
             <Abs x={0} y={458} w={616}>
-              <Hint line={solved ? T.helpExDone(last) : T.hintEx} />
+              <Hint line={solved ? T.helpExDone(last) : T.hintEx} silent={solved} />
             </Abs>
           </div>
         </Card>

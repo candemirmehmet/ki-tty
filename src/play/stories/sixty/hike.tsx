@@ -22,7 +22,8 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
   const roundSaid = useRef(false);
   const turning = phase === "up" || phase === "down";
   const min = phase === "up" ? START : TOP;
-  const max = phase === "up" ? START + 59 : START + 119;
+  // Down stops at 60 minutes past the top, the most the minute card can show.
+  const max = phase === "up" ? START + 59 : TOP + 60;
 
   const crossed = (dir: 1 | -1) => {
     if (phase !== "down") return;
@@ -36,7 +37,7 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
     ]);
     if (!roundSaid.current) {
       roundSaid.current = true;
-      k.say(T.roundFull, { mood: "happy" });
+      k.say(T.roundFull, { mood: "happy", queue: true });
     }
   };
 
@@ -79,6 +80,8 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
   };
 
   const live = L.live;
+  // Once she has turned, the show-me hand goes to the Hint: the knob ring would point past a right stop.
+  const moved = turning && live !== min;
   const slices: ClockSlice[] =
     phase === "up"
       ? [{ id: "up", from: START, to: "hand", color: UP_COLOR }]
@@ -116,7 +119,7 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
                 if (x === HOUR) crossed(dir);
               }}
               slices={slices}
-              guide={turning ? { knob: "from", number: { n: nextNum(live), kind: "to" } } : undefined}
+              guide={turning && !moved ? { knob: "from", number: { n: nextNum(live), kind: "to" } } : undefined}
             >
               {tok.flying && <FaceDisc tok={tok.flying} />}
             </ClockFace>
@@ -134,7 +137,7 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
                 </PicCard>
                 <Shelf tokens={tok.list} label={T.tokenHour} />
                 <MinuteCard m={phase === "up" ? live - START : live - TOP} color={phase === "up" ? UP_COLOR : DOWN_COLOR} />
-                <HintBox line={hint} />
+                <HintBox line={hint} guide={moved} />
               </>
             ) : (
               <>

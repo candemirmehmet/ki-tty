@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 4027,
-  "characters": 287096,
-  "de": 2005,
-  "tr": 2022
+  "files": 4083,
+  "characters": 291716,
+  "de": 2033,
+  "tr": 2050
  },
  "files": [
   {
@@ -4876,7 +4876,7 @@
    "lang": "de",
    "cueId": "calendar_jumps.t.week_ask",
    "why": "new",
-   "text": "sieben Tage nach Omas Besuch geht Papa mit dir Schlittschuh laufen. Wo landet die Pfote dann? Tipp auf den Tag, den du denkst."
+   "text": "sieben Tage nach Omas Besuch geht Papa mit dir Schlittschuh laufen. Wo landet die Pfote dann? Tipp auf den Tag, den du vermutest."
   },
   {
    "file": "public/audio/kitty/tr/calendar_jumps.t.week_ask.mp3",
@@ -4904,7 +4904,7 @@
    "lang": "de",
    "cueId": "calendar_jumps.t.help_week",
    "why": "new",
-   "text": "Die Pfote steht bei Oma, auf dem zehn. Dezember. Papa kommt sieben Tage später. Tipp auf den Tag, an dem du die Pfote siehst. Raten ist erlaubt."
+   "text": "Die Pfote steht bei Oma, auf dem zehn. Dezember. Papa kommt sieben Tage später. Tipp auf den Tag, an dem die Pfote landet. Raten ist erlaubt."
   },
   {
    "file": "public/audio/kitty/tr/calendar_jumps.t.help_week.mp3",
@@ -5121,7 +5121,7 @@
    "lang": "tr",
    "cueId": "calendar_jumps.t.claim",
    "why": "new",
-   "text": "bir Aralık Salı günü kedi çimi ektim. otuz gün sonra boy atmış olacak. otuz gün bir ay eder, bir ay sonra da hep aynı gün gelir. Yani yine salı!"
+   "text": "bir Aralık Salı günü kedi çimi ektim. otuz gün sonra boy atmış olacak. otuz gün bir ay eder, bir ay sonra da hep haftanın aynı günü gelir. Yani yine salı!"
   },
   {
    "file": "public/audio/kitty/de/calendar_jumps.t.claim_ask.mp3",
@@ -5282,28 +5282,28 @@
    "lang": "de",
    "cueId": "calendar_jumps.t.why_month",
    "why": "new",
-   "text": "Ein Monat später ist immer Donnerstag."
+   "text": "dreissig Tage sind ein Monat, und ein Monat später ist immer Donnerstag."
   },
   {
    "file": "public/audio/kitty/tr/calendar_jumps.t.why_month.mp3",
    "lang": "tr",
    "cueId": "calendar_jumps.t.why_month",
    "why": "new",
-   "text": "Bir ay sonra hep perşembe olur."
+   "text": "otuz gün bir ay eder, bir ay sonra hep perşembe olur."
   },
   {
    "file": "public/audio/kitty/de/calendar_jumps.t.why_last.mp3",
    "lang": "de",
    "cueId": "calendar_jumps.t.why_last",
    "why": "new",
-   "text": "Der letzte Tag im Monat ist immer ein Donnerstag."
+   "text": "Der einunddreissig. ist der letzte Tag, und der letzte Tag im Monat ist immer ein Donnerstag."
   },
   {
    "file": "public/audio/kitty/tr/calendar_jumps.t.why_last.mp3",
    "lang": "tr",
    "cueId": "calendar_jumps.t.why_last",
    "why": "new",
-   "text": "Ayın son günü hep perşembedir."
+   "text": "Ayın otuz biri son gündür, ayın son günü de hep perşembedir."
   },
   {
    "file": "public/audio/kitty/de/calendar_jumps.t.why_month_line.mp3",
@@ -5612,6 +5612,34 @@
    "cueId": "calendar_jumps.t.p_next",
    "why": "new",
    "text": "Yeni bir atlama için Bir daha'ya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/calendar_jumps.t.p_regroup.mp3",
+   "lang": "de",
+   "cueId": "calendar_jumps.t.p_regroup",
+   "why": "new",
+   "text": "Je sieben Perlen sind eine Woche."
+  },
+  {
+   "file": "public/audio/kitty/tr/calendar_jumps.t.p_regroup.mp3",
+   "lang": "tr",
+   "cueId": "calendar_jumps.t.p_regroup",
+   "why": "new",
+   "text": "Her yedi boncuk bir hafta eder."
+  },
+  {
+   "file": "public/audio/kitty/de/calendar_jumps.t.help_step.mp3",
+   "lang": "de",
+   "cueId": "calendar_jumps.t.help_step",
+   "why": "new",
+   "text": "Die Pfote am Rad steht dort, wohin die ganzen Wochen führen. Tipp auf den Tag gleich nach der Pfote, dann geht sie einen Schritt weiter. So zählst du den Rest."
+  },
+  {
+   "file": "public/audio/kitty/tr/calendar_jumps.t.help_step.mp3",
+   "lang": "tr",
+   "cueId": "calendar_jumps.t.help_step",
+   "why": "new",
+   "text": "Çarktaki pati, tam haftaların getirdiği günde. Patiden hemen sonraki güne dokun, pati bir adım ilerler. Böylece kalanı sayarsın."
   },
   {
    "file": "public/audio/kitty/de/calendar_jumps.t.p_date_count.mp3",
@@ -6188,6 +6216,20 @@
    "text": "Akşam"
   },
   {
+   "file": "public/audio/kitty/de/clock_day.part.late_evening.mp3",
+   "lang": "de",
+   "cueId": "clock_day.part.late_evening",
+   "why": "new",
+   "text": "Am späten Abend"
+  },
+  {
+   "file": "public/audio/kitty/tr/clock_day.part.late_evening.mp3",
+   "lang": "tr",
+   "cueId": "clock_day.part.late_evening",
+   "why": "new",
+   "text": "Akşam geç saatte"
+  },
+  {
    "file": "public/audio/kitty/de/clock_day.t.title.mp3",
    "lang": "de",
    "cueId": "clock_day.t.title",
@@ -6382,6 +6424,34 @@
    "cueId": "clock_day.t.akrep_tap",
    "why": "new",
    "text": "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Yelkovanı çevir ya da Bir saat ileri'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/clock_day.t.akrep_tap_set.mp3",
+   "lang": "de",
+   "cueId": "clock_day.t.akrep_tap_set",
+   "why": "new",
+   "text": "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Dreh den grossen Zeiger, oder klick auf die Zahl für den kleinen Zeiger."
+  },
+  {
+   "file": "public/audio/kitty/tr/clock_day.t.akrep_tap_set.mp3",
+   "lang": "tr",
+   "cueId": "clock_day.t.akrep_tap_set",
+   "why": "new",
+   "text": "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Yelkovanı çevir ya da akrebin gideceği sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/clock_day.t.akrep_tap_steep.mp3",
+   "lang": "de",
+   "cueId": "clock_day.t.akrep_tap_steep",
+   "why": "new",
+   "text": "Das ist der kleine Zeiger. Er geht von selbst mit, wenn der grosse Zeiger dreht. Wähl rechts Kleiner Zeiger und klick auf eine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/clock_day.t.akrep_tap_steep.mp3",
+   "lang": "tr",
+   "cueId": "clock_day.t.akrep_tap_steep",
+   "why": "new",
+   "text": "Bu akrep. Yelkovan dönünce akrep kendiliğinden ilerler. Sağdan Akrep'i seç ve bir sayıya tıkla."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.sun_up.mp3",
@@ -7046,14 +7116,14 @@
    "lang": "de",
    "cueId": "clock_day.t.plus_twelve",
    "why": "new",
-   "text": "Das ist der Trick für den Nachmittag: die Zahl auf der Uhr plus zwölf."
+   "text": "Das ist der Trick für die zweite Runde, ab Mittag: die Zahl auf der Uhr plus zwölf."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.plus_twelve.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.plus_twelve",
    "why": "new",
-   "text": "Öğleden sonranın numarası bu: Saatteki sayı artı on iki."
+   "text": "İkinci turun kuralı bu, öğleden itibaren: Saatteki sayı artı on iki."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.help_fold_done.mp3",
@@ -7088,14 +7158,14 @@
    "lang": "de",
    "cueId": "clock_day.t.why_a",
    "why": "new",
-   "text": "Bis Mittag ist der kleine Zeiger schon einmal rundherum, das sind zwölf Stunden. Dann noch drei: zwölf plus drei gibt fünfzehn."
+   "text": "Bis Mittag eine ganze Runde, zwölf Stunden. Dann noch drei."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.why_a.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.why_a",
    "why": "new",
-   "text": "Akrep öğlene kadar bir tur atmıştır, bu on iki saat eder. Sonra üç saat daha: on iki artı üç, on beş eder."
+   "text": "Öğlene kadar tam bir tur, on iki saat. Sonra üç saat daha."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.why_b.mp3",
@@ -7200,28 +7270,28 @@
    "lang": "de",
    "cueId": "clock_day.t.why_right",
    "why": "new",
-   "text": "Schnurr! Genau so. Eine Runde sind zwölf Stunden. Darum rechnest du am Nachmittag plus zwölf."
+   "text": "Schnurr! Genau so. Eine Runde sind zwölf Stunden. Darum rechnest du ab Mittag plus zwölf."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.why_right.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.why_right",
    "why": "new",
-   "text": "Mır mır! Aynen öyle. Bir tur on iki saattir. Bu yüzden öğleden sonra artı on iki eklersin."
+   "text": "Mır mır! Aynen öyle. Bir tur on iki saattir. Bu yüzden öğleden itibaren artı on iki eklersin."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.idea.mp3",
    "lang": "de",
    "cueId": "clock_day.t.idea",
    "why": "new",
-   "text": "Der kleine Zeiger dreht an einem Tag zwei Runden. Bis Mittag bleibt die Zahl gleich. Am Nachmittag rechnest du plus zwölf: Die drei wird fünfzehn Uhr."
+   "text": "Der kleine Zeiger dreht an einem Tag zwei Runden. Bis Mittag bleibt die Zahl gleich. Ab Mittag rechnest du plus zwölf: Die drei wird fünfzehn Uhr."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.idea.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.idea",
    "why": "new",
-   "text": "Akrep bir günde iki tur atar. Öğlene kadar sayı aynı kalır. Öğleden sonra artı on iki eklersin: üç, saat on beş olur."
+   "text": "Akrep bir günde iki tur atar. Öğlene kadar sayı aynı kalır. Öğleden itibaren artı on iki eklersin: üç, saat on beş olur."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.inner_ring.mp3",
@@ -7242,14 +7312,14 @@
    "lang": "de",
    "cueId": "clock_day.t.useful",
    "why": "new",
-   "text": "Das brauchst du am Bahnhof: Auf dem Fahrplan steht siebzehn.null null Uhr, die Uhr zeigt fünf Uhr. Das Handy zeigt die Zeit auch so."
+   "text": "Das brauchst du am Bahnhof: Auf dem Fahrplan steht neunzehn.null null Uhr, die Uhr zeigt sieben Uhr. Das Handy zeigt die Zeit auch so."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.useful.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.useful",
    "why": "new",
-   "text": "Bu, otogarda işine yarar: Tabelada on yedi.sıfır sıfır yazar, saat beşi gösterir. Telefon da saati böyle gösterir."
+   "text": "Bu, otogarda işine yarar: Tabelada on dokuz.sıfır sıfır yazar, saat yediyi gösterir. Telefon da saati böyle gösterir."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.midnight.mp3",
@@ -7284,14 +7354,14 @@
    "lang": "de",
    "cueId": "clock_day.t.help_idea",
    "why": "new",
-   "text": "Du kennst jetzt den Trick: am Nachmittag plus zwölf. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Oma und Opa. Oder klick auf Jetzt üben."
+   "text": "Du kennst jetzt den Trick: ab Mittag plus zwölf. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Oma und Opa. Oder klick auf Jetzt üben."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.help_idea.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.help_idea",
    "why": "new",
-   "text": "Artık numarayı biliyorsun: Öğleden sonra artı on iki. Bir örnek daha'ya tıkla, babayla, babaanneyle ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
+   "text": "Artık kuralı biliyorsun: Öğleden itibaren artı on iki. Bir örnek daha'ya tıkla, babayla, babaanneyle ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.handy_label.mp3",
@@ -7361,7 +7431,7 @@
    "lang": "tr",
    "cueId": "clock_day.t.to_idea",
    "why": "new",
-   "text": "Numaraya geri dön"
+   "text": "Kurala geri dön"
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.ex_prev.mp3",
@@ -7480,28 +7550,28 @@
    "lang": "de",
    "cueId": "clock_day.t.help_ex_pick",
    "why": "new",
-   "text": "Denk an den Trick: am Nachmittag plus zwölf. Klick dann auf eine Zahl."
+   "text": "Denk an den Trick: ab Mittag plus zwölf. Klick dann auf eine Zahl."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.help_ex_pick.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.help_ex_pick",
    "why": "new",
-   "text": "Numarayı düşün: Öğleden sonra artı on iki. Sonra bir sayıya tıkla."
+   "text": "Kuralı düşün: Öğleden itibaren artı on iki. Sonra bir sayıya tıkla."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.ex_oma_four.mp3",
    "lang": "de",
    "cueId": "clock_day.t.ex_oma_four",
    "why": "new",
-   "text": "Die vier zeigt die Uhr. Am Nachmittag rechnest du plus zwölf."
+   "text": "Die vier zeigt die Uhr. Ab Mittag rechnest du plus zwölf."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.ex_oma_four.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.ex_oma_four",
    "why": "new",
-   "text": "dörtü saat gösteriyor. Öğleden sonra artı on iki eklersin."
+   "text": "dörtü saat gösteriyor. Öğleden itibaren artı on iki eklersin."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.ex_oma_fourteen.mp3",
@@ -7550,28 +7620,28 @@
    "lang": "de",
    "cueId": "clock_day.t.ex_opa",
    "why": "new",
-   "text": "Opa geht um zweiundzwanzig Uhr schlafen. Oma geht um neun Uhr am Abend schlafen. Wer ist zuerst im Bett?"
+   "text": "Opa geht um zehn Uhr am Abend schlafen. Oma geht um einundzwanzig Uhr schlafen. Wer ist zuerst im Bett?"
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.ex_opa.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.ex_opa",
    "why": "new",
-   "text": "Dede saat yirmi ikide yatıyor. Babaanne akşam saat dokuzda yatıyor. Kim önce yatar?"
+   "text": "Dede akşam saat onda yatıyor. Babaanne saat yirmi birde yatıyor. Kim önce yatar?"
   },
   {
-   "file": "public/audio/kitty/de/clock_day.t.card_oma9.mp3",
+   "file": "public/audio/kitty/de/clock_day.t.card_opa10.mp3",
    "lang": "de",
-   "cueId": "clock_day.t.card_oma9",
+   "cueId": "clock_day.t.card_opa10",
    "why": "new",
-   "text": "neun Uhr am Abend"
+   "text": "zehn Uhr am Abend"
   },
   {
-   "file": "public/audio/kitty/tr/clock_day.t.card_oma9.mp3",
+   "file": "public/audio/kitty/tr/clock_day.t.card_opa10.mp3",
    "lang": "tr",
-   "cueId": "clock_day.t.card_oma9",
+   "cueId": "clock_day.t.card_opa10",
    "why": "new",
-   "text": "Akşam saat dokuz"
+   "text": "Akşam saat on"
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.hint_who.mp3",
@@ -7606,28 +7676,28 @@
    "lang": "de",
    "cueId": "clock_day.t.ex_opa_wrong",
    "why": "new",
-   "text": "neun Uhr am Abend ist neun plus zwölf, also einundzwanzig Uhr. Und einundzwanzig kommt vor zweiundzwanzig."
+   "text": "zehn Uhr am Abend ist zehn plus zwölf, also zweiundzwanzig Uhr. Und einundzwanzig kommt vor zweiundzwanzig."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.ex_opa_wrong.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.ex_opa_wrong",
    "why": "new",
-   "text": "Akşam saat dokuz, dokuz artı on iki, yani saat yirmi bir. yirmi bir de yirmi ikiden önce gelir."
+   "text": "Akşam saat on, on artı on iki, yani saat yirmi iki. yirmi bir de yirmi ikiden önce gelir."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.ex_opa_right.mp3",
    "lang": "de",
    "cueId": "clock_day.t.ex_opa_right",
    "why": "new",
-   "text": "Oma! neun Uhr am Abend ist einundzwanzig Uhr, und einundzwanzig kommt vor zweiundzwanzig."
+   "text": "Oma! zehn Uhr am Abend ist zweiundzwanzig Uhr, und einundzwanzig kommt vor zweiundzwanzig."
   },
   {
    "file": "public/audio/kitty/tr/clock_day.t.ex_opa_right.mp3",
    "lang": "tr",
    "cueId": "clock_day.t.ex_opa_right",
    "why": "new",
-   "text": "Babaanne! Akşam saat dokuz, saat yirmi bir demek. yirmi bir de yirmi ikiden önce gelir."
+   "text": "Babaanne! Akşam saat on, saat yirmi iki demek. yirmi bir de yirmi ikiden önce gelir."
   },
   {
    "file": "public/audio/kitty/de/clock_day.t.help_ex_done.mp3",
@@ -8117,7 +8187,7 @@
    "lang": "tr",
    "cueId": "clock_duration.akrep_tap",
    "why": "new",
-   "text": "Bu akrep, saati gösterir. Kendiliğinden gelir. Yelkovanı çevir."
+   "text": "Bu akrep, saati gösterir. Yelkovanla birlikte kendi kendine ilerler. Yelkovanı çevir."
   },
   {
    "file": "public/audio/kitty/de/clock_duration.bake_turn.mp3",
@@ -8446,14 +8516,14 @@
    "lang": "de",
    "cueId": "clock_duration.split_find",
    "why": "new",
-   "text": "Ganze Runden kann ich gut zählen. Eine Runde soll genau von einer vollen Stunde zur nächsten gehen, so wie von fünfzehn Uhr bis sechzehn Uhr. Bis wohin drehen wir zuerst? Tipp auf die Zahl."
+   "text": "Ganze Runden kann ich gut zählen. Meine Runden ab vierzehn.vierzig Uhr enden um fünfzehn.vierzig Uhr und um sechzehn.vierzig Uhr, Opas Bahnhof liegt mitten in der zweiten Runde. Wo soll die erste ganze Runde beginnen? Tipp auf die Zahl."
   },
   {
    "file": "public/audio/kitty/tr/clock_duration.split_find.mp3",
    "lang": "tr",
    "cueId": "clock_duration.split_find",
    "why": "new",
-   "text": "Tam turları kolayca sayarım. Bir tur tam saatten tam saate gitmeli, saat on beşten on altıya gibi. Önce nereye kadar çevirelim? Sayıya dokun."
+   "text": "Tam turları kolayca sayarım. on dört.kırktan başlayan turlarım on beş.kırkta ve on altı.kırkta bitiyor, dedenin istasyonu ikinci turun ortasında kalıyor. İlk tam tur nerede başlamalı? Sayıya dokun."
   },
   {
    "file": "public/audio/kitty/de/clock_duration.hint_find.mp3",
@@ -8761,7 +8831,7 @@
    "lang": "tr",
    "cueId": "clock_duration.sum_miss120",
    "why": "new",
-   "text": "iki saat benim hızlı hilemdi. Parlayan üç parçayı topla."
+   "text": "iki saat benim kestirme yolumdu. Parlayan üç parçayı topla."
   },
   {
    "file": "public/audio/kitty/de/clock_duration.why_ask.mp3",
@@ -8859,7 +8929,7 @@
    "lang": "tr",
    "cueId": "clock_duration.why_gentle_c",
    "why": "new",
-   "text": "on altı eksi on dört, saat on dörtten sayar. Tren on dört.kırkta kalkıyor, bu yüzden hilem yirmi beş dakika fazla uzundu. Bir daha seç."
+   "text": "on altı eksi on dört, saat on dörtten sayar. Tren on dört.kırkta kalkıyor, bu yüzden kestirme yolum yirmi beş dakika fazla uzundu. Bir daha seç."
   },
   {
    "file": "public/audio/kitty/de/clock_duration.hint_why.mp3",
@@ -8901,7 +8971,7 @@
    "lang": "tr",
    "cueId": "clock_duration.idea",
    "why": "new",
-   "text": "İşte hile: Önce tam saate kadar. Sonra tam turlar, her saat için bir tur. Sonra kalan. Sonunda hepsini toplarsın."
+   "text": "İşte püf noktası: Önce tam saate kadar. Sonra tam turlar, her saat için bir tur. Sonra kalan. Sonunda hepsini toplarsın."
   },
   {
    "file": "public/audio/kitty/de/clock_duration.idea_use.mp3",
@@ -9055,7 +9125,7 @@
    "lang": "tr",
    "cueId": "clock_duration.help_idea",
    "why": "new",
-   "text": "Üç resim hileyi gösteriyor: tam saate kadar, tam saatler, kalan. Örnekler'e ya da hemen Şimdi dene'ye tıkla."
+   "text": "Üç resim püf noktasını gösteriyor: tam saate kadar, tam saatler, kalan. Örnekler'e ya da hemen Şimdi dene'ye tıkla."
   },
   {
    "file": "public/audio/kitty/de/clock_duration.to_idea.mp3",
@@ -9069,7 +9139,7 @@
    "lang": "tr",
    "cueId": "clock_duration.to_idea",
    "why": "new",
-   "text": "Hileye geri dön"
+   "text": "Püf noktasına geri dön"
   },
   {
    "file": "public/audio/kitty/de/clock_duration.ex_prev.mp3",
@@ -9146,14 +9216,14 @@
    "lang": "de",
    "cueId": "clock_duration.help_ex_tap",
    "why": "new",
-   "text": "Auf dem Zeitstrahl liegen die Stücke noch leer. Tipp auf das linke Stück. Der grosse Zeiger dreht es, und du siehst, wie lange es ist."
+   "text": "Tipp auf das nächste leere Stück auf dem Zeitstrahl, es hat einen gestrichelten Rand. Der grosse Zeiger dreht es, und du siehst, wie lange es ist."
   },
   {
    "file": "public/audio/kitty/tr/clock_duration.help_ex_tap.mp3",
    "lang": "tr",
    "cueId": "clock_duration.help_ex_tap",
    "why": "new",
-   "text": "Zaman çizgisindeki parçalar henüz boş. Soldaki parçaya dokun. Yelkovan onu çevirir ve ne kadar sürdüğünü görürsün."
+   "text": "Zaman çizgisinde kesik çizgili sıradaki boş parçaya dokun. Yelkovan onu çevirir ve ne kadar sürdüğünü görürsün."
   },
   {
    "file": "public/audio/kitty/de/clock_duration.ex_order.mp3",
@@ -9398,7 +9468,7 @@
    "lang": "de",
    "cueId": "clock_duration.help_practice_end",
    "why": "new",
-   "text": "Das Kärtchen rechts zeigt, wie viel Zeit noch fehlt. Dreh den grossen Zeiger: zuerst bis zur vollen Stunde, dann ganze Runden, dann den Rest, bis das Kärtchen fertig zeigt. Dann lies die Uhr und klick auf die Uhrzeit."
+   "text": "Das Kärtchen rechts zeigt, wie viel Zeit noch fehlt. Dreh den grossen Zeiger: zuerst bis zur vollen Stunde, dann ganze Runden, dann den Rest, bis auf dem Kärtchen fertig steht. Dann lies die Uhr und klick auf die Uhrzeit."
   },
   {
    "file": "public/audio/kitty/tr/clock_duration.help_practice_end.mp3",
@@ -9797,7 +9867,7 @@
    "lang": "tr",
    "cueId": "clock_hands.hint_intro",
    "why": "new",
-   "text": "Hadi başlayalım'a tıkla."
+   "text": "Hadi başlayalım düğmesine tıkla."
   },
   {
    "file": "public/audio/kitty/de/clock_hands.help_intro.mp3",
@@ -9811,7 +9881,7 @@
    "lang": "tr",
    "cueId": "clock_hands.help_intro",
    "why": "new",
-   "text": "Bugün dedenin saatini tanıyoruz. Hadi başlayalım'a tıkla, sonra başlıyoruz."
+   "text": "Bugün dedenin saatini tanıyoruz. Hadi başlayalım düğmesine tıkla, sonra başlıyoruz."
   },
   {
    "file": "public/audio/kitty/de/clock_hands.clock_face.mp3",
@@ -9924,6 +9994,34 @@
    "cueId": "clock_hands.round_btn_aria",
    "why": "new",
    "text": "Bir tur: Yelkovan bir tam tur atar"
+  },
+  {
+   "file": "public/audio/kitty/de/clock_hands.back_btn.mp3",
+   "lang": "de",
+   "cueId": "clock_hands.back_btn",
+   "why": "new",
+   "text": "Zurück drehen"
+  },
+  {
+   "file": "public/audio/kitty/tr/clock_hands.back_btn.mp3",
+   "lang": "tr",
+   "cueId": "clock_hands.back_btn",
+   "why": "new",
+   "text": "Geri çevir"
+  },
+  {
+   "file": "public/audio/kitty/de/clock_hands.back_btn_aria.mp3",
+   "lang": "de",
+   "cueId": "clock_hands.back_btn_aria",
+   "why": "new",
+   "text": "Zurück drehen: Der grosse Zeiger dreht eine Runde zurück"
+  },
+  {
+   "file": "public/audio/kitty/tr/clock_hands.back_btn_aria.mp3",
+   "lang": "tr",
+   "cueId": "clock_hands.back_btn_aria",
+   "why": "new",
+   "text": "Geri çevir: Yelkovan bir tur geri döner"
   },
   {
    "file": "public/audio/kitty/de/clock_hands.cuckoo.mp3",
@@ -10399,7 +10497,7 @@
    "lang": "tr",
    "cueId": "clock_hands.speed",
    "why": "new",
-   "text": "Akrep, o küçük hayvan gibi ağır ağır yürür. Yelkovan, rüzgârdaki fırıldak gibi hızlı döner."
+   "text": "Akrep, karttaki akrep gibi ağır ağır yürür. Yelkovan, rüzgârdaki fırıldak gibi hızlı döner."
   },
   {
    "file": "public/audio/kitty/de/clock_hands.hint_turn_done.mp3",
@@ -11442,7 +11540,7 @@
    "lang": "de",
    "cueId": "clock_minutes.tag_short",
    "why": "new",
-   "text": "der kleine Zeiger: Stundenzeiger"
+   "text": "kleiner Zeiger"
   },
   {
    "file": "public/audio/kitty/tr/clock_minutes.tag_short.mp3",
@@ -11456,7 +11554,7 @@
    "lang": "de",
    "cueId": "clock_minutes.tag_long",
    "why": "new",
-   "text": "der grosse Zeiger: Minutenzeiger"
+   "text": "grosser Zeiger"
   },
   {
    "file": "public/audio/kitty/tr/clock_minutes.tag_long.mp3",
@@ -11834,14 +11932,14 @@
    "lang": "de",
    "cueId": "clock_minutes.why_a",
    "why": "new",
-   "text": "Von einer Zahl zur nächsten sind es fünf Striche, also fünf Minuten. Bis zur drei sind das drei mal fünf Minuten."
+   "text": "Von Zahl zu Zahl sind es fünf Striche. Bis zur drei sind das drei mal fünf."
   },
   {
    "file": "public/audio/kitty/tr/clock_minutes.why_a.mp3",
    "lang": "tr",
    "cueId": "clock_minutes.why_a",
    "why": "new",
-   "text": "Bir sayıdan ötekine beş çizgi var, yani beş dakika. üçe kadar üç kere beş dakika eder."
+   "text": "Sayıdan sayıya beş çizgi var. üçe kadar üç kere beş eder."
   },
   {
    "file": "public/audio/kitty/de/clock_minutes.why_b.mp3",
@@ -11862,14 +11960,14 @@
    "lang": "de",
    "cueId": "clock_minutes.why_c",
    "why": "new",
-   "text": "drei und zwölf sind zusammen fünfzehn."
+   "text": "Ich rechne drei und zwölf, das gibt zusammen fünfzehn."
   },
   {
    "file": "public/audio/kitty/tr/clock_minutes.why_c.mp3",
    "lang": "tr",
    "cueId": "clock_minutes.why_c",
    "why": "new",
-   "text": "üç ile on ikinin toplamı on beş."
+   "text": "üç ile on ikiyi topluyorum, on beş eder."
   },
   {
    "file": "public/audio/kitty/de/clock_minutes.hint_why.mp3",
@@ -12100,14 +12198,14 @@
    "lang": "de",
    "cueId": "clock_minutes.hint_min_set",
    "why": "new",
-   "text": "Stell den grossen Zeiger auf siebzehn Minuten, dann klick auf Fertig."
+   "text": "Stell siebzehn Minuten ein, dann Fertig."
   },
   {
    "file": "public/audio/kitty/tr/clock_minutes.hint_min_set.mp3",
    "lang": "tr",
    "cueId": "clock_minutes.hint_min_set",
    "why": "new",
-   "text": "Yelkovanı on yedi dakikaya getir, sonra Tamam'a tıkla."
+   "text": "on yedi dakikaya getir, sonra Tamam."
   },
   {
    "file": "public/audio/kitty/de/clock_minutes.help_min_set.mp3",
@@ -12380,14 +12478,14 @@
    "lang": "de",
    "cueId": "clock_minutes.help_ex",
    "why": "new",
-   "text": "Schau zuerst den kleinen Zeiger an: Er zeigt die Stunde. Dann zähl beim grossen Zeiger in Fünfern. Klick auf die Uhrzeit, die passt."
+   "text": "Der kleine Zeiger zeigt die Stunde: Nimm die Zahl, an der er zuletzt vorbei ist. Dann zähl beim grossen Zeiger in Fünfern. Klick auf die Uhrzeit, die passt."
   },
   {
    "file": "public/audio/kitty/tr/clock_minutes.help_ex.mp3",
    "lang": "tr",
    "cueId": "clock_minutes.help_ex",
    "why": "new",
-   "text": "Önce akrebe bak: Saati o gösterir. Sonra yelkovanda beşer beşer say. Uyan saate tıkla."
+   "text": "Akrep saati gösterir: En son geçtiği sayıyı al. Sonra yelkovanda beşer beşer say. Uyan saate tıkla."
   },
   {
    "file": "public/audio/kitty/de/clock_minutes.miss_swap.mp3",
@@ -14970,14 +15068,14 @@
    "lang": "de",
    "cueId": "halve_double.t.p_next",
    "why": "new",
-   "text": "Klick auf Nochmal für ein neues Blech, oder auf Steiler."
+   "text": "Klick auf Nochmal für neue Zahlen, oder auf Steiler."
   },
   {
    "file": "public/audio/kitty/tr/halve_double.t.p_next.mp3",
    "lang": "tr",
    "cueId": "halve_double.t.p_next",
    "why": "new",
-   "text": "Yeni bir tepsi için Bir daha'ya ya da Daha zor'a tıkla."
+   "text": "Yeni sayılar için Bir daha'ya ya da Daha zor'a tıkla."
   },
   {
    "file": "public/audio/kitty/de/halve_double.t.miss_near.mp3",
@@ -17987,14 +18085,14 @@
    "lang": "de",
    "cueId": "rectangles.idea4",
    "why": "new",
-   "text": "Nur Quadratzahlen wie neun, sechzehn und sechsunddreissig haben eine einsame Karte. Darum haben sie eine ungerade Zahl von Reihenlängen."
+   "text": "Nur Quadratzahlen wie neun, sechzehn und sechsunddreissig haben eine einsame Karte. Darum haben sie eine ungerade Anzahl Reihenlängen."
   },
   {
    "file": "public/audio/kitty/tr/rectangles.idea4.mp3",
    "lang": "tr",
    "cueId": "rectangles.idea4",
    "why": "new",
-   "text": "Sadece dokuz, on altı ve otuz altı gibi kare sayıların yalnız bir kartı olur. Bu yüzden onların sıra uzunluğu sayısı tektir."
+   "text": "Sadece dokuz, on altı ve otuz altı gibi kare sayıların yalnız kalan bir kartı vardır, otuz altıda altı çarpı altı gibi. Bu yüzden onların sıra uzunluğu sayısı tektir."
   },
   {
    "file": "public/audio/kitty/de/rectangles.useful.mp3",
@@ -19037,14 +19135,14 @@
    "lang": "de",
    "cueId": "sixty.t.share_intro",
    "why": "new",
-   "text": "Alle wollen eine Stunde lang mit mir spielen, jeder gleich lang. Für zwei ist es leicht, schau rechts: dreissig und dreissig. Jetzt für vier: Dreh für Papa, dann klick auf Wechseln."
+   "text": "Ich habe eine Stunde Zeit zum Spielen. Papa, Mama, Opa und Oma wollen alle mit mir spielen, jeder gleich lang. Für zwei ist es leicht, schau rechts: dreissig und dreissig. Jetzt für vier: Dreh für Papa, dann klick auf Wechseln."
   },
   {
    "file": "public/audio/kitty/tr/sixty.t.share_intro.mp3",
    "lang": "tr",
    "cueId": "sixty.t.share_intro",
    "why": "new",
-   "text": "Herkes benimle bir saat oynamak istiyor, her biri eşit süre. İki kişi için kolay, sağa bak: otuz ve otuz. Şimdi dört kişi için: Baba için çevir, sonra Sıra değişsin'e tıkla."
+   "text": "Bir saatlik oyun zamanım var. Baba, anne, dede ve babaanne benimle oynamak istiyor, her biri eşit süre. İki kişi için kolay, sağa bak: otuz ve otuz. Şimdi dört kişi için: Baba için çevir, sonra Sıra değişsin'e tıkla."
   },
   {
    "file": "public/audio/kitty/de/sixty.t.mini_share2.mp3",
@@ -19443,14 +19541,14 @@
    "lang": "de",
    "cueId": "sixty.t.claim_judge",
    "why": "new",
-   "text": "Hm, fast! Klappt es mit hundert, oder bekommt immer einer mehr? Was meinst du? Du kannst auch neu teilen."
+   "text": "Hm! Klappt es mit hundert, oder bekommt immer einer mehr? Was meinst du? Du kannst auch neu teilen."
   },
   {
    "file": "public/audio/kitty/tr/sixty.t.claim_judge.mp3",
    "lang": "tr",
    "cueId": "sixty.t.claim_judge",
    "why": "new",
-   "text": "Hımm, az kaldı! yüz ile oluyor mu, yoksa hep birine fazla mı düşüyor? Sen ne dersin? İstersen yeniden paylaştırabilirsin."
+   "text": "Hımm! yüz ile oluyor mu, yoksa hep birine fazla mı düşüyor? Sen ne dersin? İstersen yeniden paylaştırabilirsin."
   },
   {
    "file": "public/audio/kitty/de/sixty.t.btn_works.mp3",
@@ -19541,21 +19639,21 @@
    "lang": "de",
    "cueId": "sixty.t.why_a",
    "why": "new",
-   "text": "sechzig kann man gerecht in zwei, drei und vier Teile teilen. Bei hundert bleibt beim Teilen in drei eine Minute übrig."
+   "text": "sechzig kann man gerecht in drei Teile teilen. Bei hundert bleibt eine Minute übrig."
   },
   {
    "file": "public/audio/kitty/tr/sixty.t.why_a.mp3",
    "lang": "tr",
    "cueId": "sixty.t.why_a",
    "why": "new",
-   "text": "altmış, ikiye, üçe ve dörte adil bölünür. yüzü üçe bölünce bir dakika artar."
+   "text": "altmış, üç kişiye eşit bölünür. yüzü üçe bölünce bir dakika artar."
   },
   {
    "file": "public/audio/kitty/de/sixty.t.why_b.mp3",
    "lang": "de",
    "cueId": "sixty.t.why_b",
    "why": "new",
-   "text": "Weil hundert zu viel ist: Eine Stunde mit hundert Minuten wäre viel zu lang."
+   "text": "Weil hundert zu viel ist: Eine Stunde mit hundert Minuten wäre für uns zu lang."
   },
   {
    "file": "public/audio/kitty/tr/sixty.t.why_b.mp3",
@@ -19569,14 +19667,14 @@
    "lang": "de",
    "cueId": "sixty.t.why_c",
    "why": "new",
-   "text": "Weil man in einer Minute genau bis sechzig zählen kann."
+   "text": "Weil man in einer Minute genau bis sechzig zählen kann, wenn man ruhig zählt."
   },
   {
    "file": "public/audio/kitty/tr/sixty.t.why_c.mp3",
    "lang": "tr",
    "cueId": "sixty.t.why_c",
    "why": "new",
-   "text": "Çünkü bir dakikada tam altmışa kadar sayılabilir."
+   "text": "Çünkü sakin sayınca bir dakikada tam altmışa kadar sayılabilir."
   },
   {
    "file": "public/audio/kitty/de/sixty.t.hint_why.mp3",
@@ -19954,7 +20052,7 @@
    "lang": "tr",
    "cueId": "sixty.t.who_both",
    "why": "new",
-   "text": "İkimiz de! altmış dakika ve otuz dakika, doksan dakika eder, bu da bir buçuk saattir. Aynı süre için iki söz."
+   "text": "İkimiz de! altmış dakika ve otuz dakika, doksan dakika eder, bu da bir buçuk saattir. Aynı sürenin iki adı."
   },
   {
    "file": "public/audio/kitty/de/sixty.t.help_hike_done.mp3",
@@ -20335,18 +20433,46 @@
    "text": "Evet! altmış, altmış ve otuz, yüz elli dakika eder."
   },
   {
+   "file": "public/audio/kitty/de/sixty.t.ex_opa_tag.mp3",
+   "lang": "de",
+   "cueId": "sixty.t.ex_opa_tag",
+   "why": "new",
+   "text": "hundertachtzig Sekunden"
+  },
+  {
+   "file": "public/audio/kitty/tr/sixty.t.ex_opa_tag.mp3",
+   "lang": "tr",
+   "cueId": "sixty.t.ex_opa_tag",
+   "why": "new",
+   "text": "yüz seksen saniye"
+  },
+  {
+   "file": "public/audio/kitty/de/sixty.t.ex_mama_tag.mp3",
+   "lang": "de",
+   "cueId": "sixty.t.ex_mama_tag",
+   "why": "new",
+   "text": "zweieinhalb Stunden"
+  },
+  {
+   "file": "public/audio/kitty/tr/sixty.t.ex_mama_tag.mp3",
+   "lang": "tr",
+   "cueId": "sixty.t.ex_mama_tag",
+   "why": "new",
+   "text": "iki buçuk saat"
+  },
+  {
    "file": "public/audio/kitty/de/sixty.t.ex_help.mp3",
    "lang": "de",
    "cueId": "sixty.t.ex_help",
    "why": "new",
-   "text": "Kitty hat dir die Frage gesagt. Denk an die Uhr: Eine Stunde hat sechzig Minuten, eine Minute sechzig Sekunden. Klick dann auf eine Zahl."
+   "text": "Ich habe dir eine Frage gestellt. Denk an die Uhr: Eine Stunde hat sechzig Minuten, eine Minute sechzig Sekunden. Klick dann auf eine Zahl."
   },
   {
    "file": "public/audio/kitty/tr/sixty.t.ex_help.mp3",
    "lang": "tr",
    "cueId": "sixty.t.ex_help",
    "why": "new",
-   "text": "Kitty sana soruyu söyledi. Saati düşün: Bir saat altmış dakika, bir dakika altmış saniyedir. Sonra bir sayıya tıkla."
+   "text": "Sana bir soru sordum. Saati düşün: Bir saat altmış dakika, bir dakika altmış saniyedir. Sonra bir sayıya tıkla."
   },
   {
    "file": "public/audio/kitty/de/sixty.t.help_ex_done.mp3",
@@ -20403,6 +20529,20 @@
    "cueId": "sixty.t.p_miss100",
    "why": "new",
    "text": "Bu benim yüzlük saatimle olurdu. Her pul altmış dakika. Say: altmış, yüz yirmi, sonra da saatteki parça."
+  },
+  {
+   "file": "public/audio/kitty/de/sixty.t.p_miss100_full.mp3",
+   "lang": "de",
+   "cueId": "sixty.t.p_miss100_full",
+   "why": "new",
+   "text": "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist sechzig Minuten. Zähl die Plättchen: sechzig, hundertzwanzig und so weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/sixty.t.p_miss100_full.mp3",
+   "lang": "tr",
+   "cueId": "sixty.t.p_miss100_full",
+   "why": "new",
+   "text": "Bu benim yüzlük saatimle olurdu. Her pul altmış dakika. Pulları say: altmış, yüz yirmi, böyle devam."
   },
   {
    "file": "public/audio/kitty/de/sixty.t.p_miss_part.mp3",
@@ -20794,7 +20934,7 @@
    "lang": "tr",
    "cueId": "slanted_bed.stall",
    "why": "new",
-   "text": "on bir tam kare. Bir de uçlarda bu sekiz küçük parça. Bu parçalar toplam kaç paket eder? Bu çok zor. Dede, bize yardım eder misin?"
+   "text": "on bir tam kare. Bir de uçlarda bu sekiz küçük parça. Bu parçalar toplam kaç paket eder? Bu biraz karışık. Dede, bize yardım eder misin?"
   },
   {
    "file": "public/audio/kitty/de/slanted_bed.btn_ask_opa.mp3",
@@ -21235,7 +21375,7 @@
    "lang": "de",
    "cueId": "slanted_bed.why_gentle_b",
    "why": "new",
-   "text": "Die Seiten sind länger, das stimmt. Die Säckli kommen aber auf die Erde drin. Zählen wir die Reihen nach dem Schnitt."
+   "text": "Die Seiten sind länger, das stimmt. Die Säckli kommen aber auf die Erde im Beet. Zählen wir die Reihen nach dem Schnitt."
   },
   {
    "file": "public/audio/kitty/tr/slanted_bed.why_gentle_b.mp3",
@@ -21455,6 +21595,76 @@
    "text": "Bu, bir sütun eksik. Dikdörtgenin altta kaç kare olduğunu bir daha say."
   },
   {
+   "file": "public/audio/kitty/de/slanted_bed.w_row_few.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.w_row_few",
+   "why": "new",
+   "text": "Das ist eine Reihe zu wenig. Schau, wie viele Reihen das Rechteck hat."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.w_row_few.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.w_row_few",
+   "why": "new",
+   "text": "Bu, bir sıra eksik. Dikdörtgenin kaç sırası olduğuna bak."
+  },
+  {
+   "file": "public/audio/kitty/de/slanted_bed.w_row_many.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.w_row_many",
+   "why": "new",
+   "text": "Das ist eine Reihe zu viel. Schau, wie viele Reihen das Rechteck hat."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.w_row_many.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.w_row_many",
+   "why": "new",
+   "text": "Bu, bir sıra fazla. Dikdörtgenin kaç sırası olduğuna bak."
+  },
+  {
+   "file": "public/audio/kitty/de/slanted_bed.w_every_piece.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.w_every_piece",
+   "why": "new",
+   "text": "Da ist jedes Stückli als ganzes Quadrat gezählt. Ein Stückli ist nur ein Teil von einem Quadrat."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.w_every_piece.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.w_every_piece",
+   "why": "new",
+   "text": "Burada her küçük parça tam kare sayılmış. Bir parça, bir karenin sadece bir kısmı."
+  },
+  {
+   "file": "public/audio/kitty/de/slanted_bed.w_half_row_less.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.w_half_row_less",
+   "why": "new",
+   "text": "Das ist die Hälfte von einem Rechteck mit einer Reihe zu wenig. Zähl die Reihen vom ganzen Rechteck."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.w_half_row_less.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.w_half_row_less",
+   "why": "new",
+   "text": "Bu, bir sırası eksik dikdörtgenin yarısı. Bütün dikdörtgenin sıralarını say."
+  },
+  {
+   "file": "public/audio/kitty/de/slanted_bed.w_half_col_less.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.w_half_col_less",
+   "why": "new",
+   "text": "Das ist die Hälfte von einem Rechteck mit einer Spalte zu wenig. Zähl, wie lang das ganze Rechteck unten ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.w_half_col_less.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.w_half_col_less",
+   "why": "new",
+   "text": "Bu, bir sütunu eksik dikdörtgenin yarısı. Bütün dikdörtgenin altta kaç kare olduğunu say."
+  },
+  {
    "file": "public/audio/kitty/de/slanted_bed.w_row_less.mp3",
    "lang": "de",
    "cueId": "slanted_bed.w_row_less",
@@ -21515,7 +21725,7 @@
    "lang": "de",
    "cueId": "slanted_bed.ex_more",
    "why": "new",
-   "text": "Noch ein Beispiel"
+   "text": "Noch eins"
   },
   {
    "file": "public/audio/kitty/tr/slanted_bed.ex_more.mp3",
@@ -21543,21 +21753,35 @@
    "lang": "de",
    "cueId": "slanted_bed.hint_idea",
    "why": "new",
-   "text": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."
+   "text": "Klick auf Noch eins oder Jetzt üben."
   },
   {
    "file": "public/audio/kitty/tr/slanted_bed.hint_idea.mp3",
    "lang": "tr",
    "cueId": "slanted_bed.hint_idea",
    "why": "new",
-   "text": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+   "text": "Bir örnek daha'ya ya da Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/slanted_bed.hint_practise.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.hint_practise",
+   "why": "new",
+   "text": "Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.hint_practise.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.hint_practise",
+   "why": "new",
+   "text": "Şimdi dene'ye tıkla."
   },
   {
    "file": "public/audio/kitty/de/slanted_bed.help_idea.mp3",
    "lang": "de",
    "cueId": "slanted_bed.help_idea",
    "why": "new",
-   "text": "Du kennst jetzt den Trick: gerade nach oben schneiden, schieben, dann zählen, wie lang und wie hoch. Klick auf Noch ein Beispiel, dann rechnen wir mit Mama, Papa und Opa. Oder klick auf Jetzt üben."
+   "text": "Du kennst jetzt den Trick: gerade nach oben schneiden, schieben, dann zählen, wie lang und wie hoch. Klick auf Noch eins, dann rechnen wir mit Mama, Papa und Opa. Oder klick auf Jetzt üben."
   },
   {
    "file": "public/audio/kitty/tr/slanted_bed.help_idea.mp3",
@@ -21621,6 +21845,20 @@
    "cueId": "slanted_bed.ex_help",
    "why": "new",
    "text": "Şeklin altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Dedenin makasını düşün. Sonra bir sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/slanted_bed.ex_help_tri.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.ex_help_tri",
+   "why": "new",
+   "text": "Schau, wie lang die Wand unten ist und wie hoch sie ist. Denk an Mamas Kopie: Zusammen sind sie ein Rechteck. Dann klick auf eine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.ex_help_tri.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.ex_help_tri",
+   "why": "new",
+   "text": "Duvarın altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Annenin kopyasını düşün: İkisi birlikte bir dikdörtgen. Sonra bir sayıya tıkla."
   },
   {
    "file": "public/audio/kitty/de/slanted_bed.help_ex_done.mp3",
@@ -21753,14 +21991,14 @@
    "lang": "de",
    "cueId": "slanted_bed.p_apex",
    "why": "new",
-   "text": "Ein Dreieck mit der Spitze oben über dem Beet. Schneid es in zwei Eckbeete: Zieh die Schere auf den Knopf einer Linie."
+   "text": "Ein dreieckiges Beet, die Spitze ist oben. Schneid es in zwei Eckbeete: Zieh die Schere auf den Knopf einer Linie."
   },
   {
    "file": "public/audio/kitty/tr/slanted_bed.p_apex.mp3",
    "lang": "tr",
    "cueId": "slanted_bed.p_apex",
    "why": "new",
-   "text": "Tepesi tarhın üstünde duran bir üçgen. Onu iki köşe tarhına böl: Makası bir çizginin düğmesine sürükle."
+   "text": "Üçgen bir tarh, tepesi yukarıda. Onu iki köşe tarhına böl: Makası bir çizginin düğmesine sürükle."
   },
   {
    "file": "public/audio/kitty/de/slanted_bed.p_trap.mp3",
@@ -21774,7 +22012,7 @@
    "lang": "tr",
    "cueId": "slanted_bed.p_trap",
    "why": "new",
-   "text": "Bir kenarı eğik bir tarh. Onu bir dikdörtgen ve bir köşe tarhı olarak kes: Makası bir çizginin düğmesine sürükle."
+   "text": "Bir kenarı eğik bir tarh. Onu bir dikdörtgene ve bir köşe tarhına böl: Makası bir çizginin düğmesine sürükle."
   },
   {
    "file": "public/audio/kitty/de/slanted_bed.help_psteep.mp3",
@@ -21859,6 +22097,20 @@
    "cueId": "slanted_bed.p_next_do",
    "why": "new",
    "text": "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/slanted_bed.hint_pdone.mp3",
+   "lang": "de",
+   "cueId": "slanted_bed.hint_pdone",
+   "why": "new",
+   "text": "Klick auf Nochmal oder Steiler."
+  },
+  {
+   "file": "public/audio/kitty/tr/slanted_bed.hint_pdone.mp3",
+   "lang": "tr",
+   "cueId": "slanted_bed.hint_pdone",
+   "why": "new",
+   "text": "Bir daha'ya ya da Daha zor'a tıkla."
   },
   {
    "file": "public/audio/kitty/de/slanted_bed.aria_scissors.mp3",
@@ -22572,7 +22824,7 @@
    "lang": "tr",
    "cueId": "square_neighbours.predict_intro",
    "why": "new",
-   "text": "Şimdi küçük bir kek: beş kere beş, dört kere altı dilimlik bir tepsi için. Kaydırmadan önce: Kaç dilim arta kalır? Ne kadar düşünüyorsan o kadar tahmin dilimini tabağa sürükle. Sonra Tahminim hazır'a tıkla."
+   "text": "Şimdi küçük bir kek: beş kere beş, dört kere altı dilimlik bir tepsi için. Kaydırmadan önce: Kaç dilim arta kalır? Kaç dilim arta kalacak sanıyorsan, o kadar tahmin dilimini tabağa sürükle. Sonra Tahminim hazır'a tıkla."
   },
   {
    "file": "public/audio/kitty/de/square_neighbours.hint_guess.mp3",
@@ -22593,14 +22845,14 @@
    "lang": "de",
    "cueId": "square_neighbours.help_guess",
    "why": "new",
-   "text": "Rechts liegen Tipp-Stücke. Zieh so viele auf den Teller, wie Stücke übrig bleiben werden. Null ist auch ein Tipp, dann bleibt der Teller leer. Dann klick auf Mein Tipp steht."
+   "text": "Rechts liegen Tipp-Stücke. Zieh so viele auf den Teller, wie Stücke übrig bleiben werden. Null ist auch ein Tipp, dann bleibt der Teller leer. Ein Klick auf den Teller holt ein Tipp-Stück zurück. Dann klick auf Mein Tipp steht."
   },
   {
    "file": "public/audio/kitty/tr/square_neighbours.help_guess.mp3",
    "lang": "tr",
    "cueId": "square_neighbours.help_guess",
    "why": "new",
-   "text": "Sağda tahmin dilimleri var. Kaç dilim arta kalacaksa o kadarını tabağa sürükle. Sıfır da bir tahmin, o zaman tabak boş kalır. Sonra Tahminim hazır'a tıkla."
+   "text": "Sağda tahmin dilimleri var. Kaç dilim arta kalacaksa o kadarını tabağa sürükle. Sıfır da bir tahmin, o zaman tabak boş kalır. Tabağa tıklarsan bir tahmin dilimi geri gelir. Sonra Tahminim hazır'a tıkla."
   },
   {
    "file": "public/audio/kitty/de/square_neighbours.tip_btn.mp3",
@@ -22705,28 +22957,56 @@
    "lang": "de",
    "cueId": "square_neighbours.big_intro",
    "why": "new",
-   "text": "Fürs Quartierfest backt Oma einen Riesenkuchen: zwanzig mal zwanzig Stücke. Mamas grosses Blech ist neunzehn mal einundzwanzig. Schau zu, ich schiebe den Streifen."
+   "text": "Fürs Quartierfest backt Oma einen Riesenkuchen: zwanzig mal zwanzig Stücke. Mamas grosses Blech ist neunzehn mal einundzwanzig. Klick auf Los geht's und schau zu, wie ich den Streifen schiebe."
   },
   {
    "file": "public/audio/kitty/tr/square_neighbours.big_intro.mp3",
    "lang": "tr",
    "cueId": "square_neighbours.big_intro",
    "why": "new",
-   "text": "Mahalle şenliği için babaanne kocaman bir kek yapıyor: yirmi kere yirmi dilim. Annenin büyük tepsisi on dokuz kere yirmi bir. İzle, şeridi ben kaydırıyorum."
+   "text": "Mahalle şenliği için babaanne kocaman bir kek yapıyor: yirmi kere yirmi dilim. Annenin büyük tepsisi on dokuz kere yirmi bir. Hadi başlayalım'a tıkla ve şeridi nasıl kaydırdığımı izle."
+  },
+  {
+   "file": "public/audio/kitty/de/square_neighbours.hint_go.mp3",
+   "lang": "de",
+   "cueId": "square_neighbours.hint_go",
+   "why": "new",
+   "text": "Klick auf Los geht's und schau zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/square_neighbours.hint_go.mp3",
+   "lang": "tr",
+   "cueId": "square_neighbours.hint_go",
+   "why": "new",
+   "text": "Hadi başlayalım'a tıkla ve izle."
+  },
+  {
+   "file": "public/audio/kitty/de/square_neighbours.help_go.mp3",
+   "lang": "de",
+   "cueId": "square_neighbours.help_go",
+   "why": "new",
+   "text": "Hier ist ein grosser Kuchen. Klick auf Los geht's, dann schiebe ich den Streifen in die leere Reihe. Du schaust zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/square_neighbours.help_go.mp3",
+   "lang": "tr",
+   "cueId": "square_neighbours.help_go",
+   "why": "new",
+   "text": "İşte büyük bir kek. Hadi başlayalım'a tıkla, sonra şeridi ben boş sıraya kaydırırım. Sen izle."
   },
   {
    "file": "public/audio/kitty/de/square_neighbours.big_watched.mp3",
    "lang": "de",
    "cueId": "square_neighbours.big_watched",
    "why": "new",
-   "text": "zwanzig Stücke im Streifen, neunzehn Plätze in der neuen Reihe. Jetzt du: Wie viel ist neunzehn mal einundzwanzig?"
+   "text": "zwanzig mal zwanzig sind vierhundert Stücke. Im Streifen zwanzig, in der neuen Reihe neunzehn Plätze. Jetzt du: Wie viel ist neunzehn mal einundzwanzig?"
   },
   {
    "file": "public/audio/kitty/tr/square_neighbours.big_watched.mp3",
    "lang": "tr",
    "cueId": "square_neighbours.big_watched",
    "why": "new",
-   "text": "Şeritte yirmi dilim, yeni sırada on dokuz yer. Şimdi sen: on dokuz kere yirmi bir kaç eder?"
+   "text": "yirmi kere yirmi, dört yüz dilim eder. Şeritte yirmi dilim, yeni sırada on dokuz yer. Şimdi sen: on dokuz kere yirmi bir kaç eder?"
   },
   {
    "file": "public/audio/kitty/de/square_neighbours.lbl_product.mp3",
@@ -22831,14 +23111,14 @@
    "lang": "de",
    "cueId": "square_neighbours.big2_show",
    "why": "new",
-   "text": "Schau zu, ich schiebe den Streifen."
+   "text": "Hier ist der Kuchen dreissig mal dreissig. Klick auf Los geht's und schau zu, wie ich den Streifen schiebe."
   },
   {
    "file": "public/audio/kitty/tr/square_neighbours.big2_show.mp3",
    "lang": "tr",
    "cueId": "square_neighbours.big2_show",
    "why": "new",
-   "text": "İzle, şeridi ben kaydırıyorum."
+   "text": "İşte otuz kere otuz dilimlik kek. Hadi başlayalım'a tıkla ve şeridi nasıl kaydırdığımı izle."
   },
   {
    "file": "public/audio/kitty/de/square_neighbours.big2_hit.mp3",
@@ -22852,7 +23132,7 @@
    "lang": "tr",
    "cueId": "square_neighbours.big2_hit",
    "why": "new",
-   "text": "Tahminin gibi bir dilim arta kaldı. yirmi dokuz kere otuz bir, dokuz yüz eksi bir: sekiz yüz doksan dokuz. Devam'a tıkla."
+   "text": "Tahmin ettiğin gibi bir dilim arta kaldı. yirmi dokuz kere otuz bir, dokuz yüz eksi bir: sekiz yüz doksan dokuz. Devam'a tıkla."
   },
   {
    "file": "public/audio/kitty/de/square_neighbours.idea.mp3",
@@ -22999,14 +23279,14 @@
    "lang": "de",
    "cueId": "square_neighbours.hint_cols",
    "why": "new",
-   "text": "Zieh einen Streifen nach dem anderen in die nächste leere Reihe."
+   "text": "Zieh den leuchtenden Streifen in die nächste leere Reihe."
   },
   {
    "file": "public/audio/kitty/tr/square_neighbours.hint_cols.mp3",
    "lang": "tr",
    "cueId": "square_neighbours.hint_cols",
    "why": "new",
-   "text": "Şeritleri birer birer sıradaki boş sıraya sürükle."
+   "text": "Parlayan şeridi sıradaki boş sıraya sürükle."
   },
   {
    "file": "public/audio/kitty/de/square_neighbours.p_plus.mp3",
@@ -24528,6 +24808,20 @@
    "text": "Bugün anneyle kek pişiriyoruz. Hadi başlayalım'a tıkla, sonra başlıyoruz."
   },
   {
+   "file": "public/audio/kitty/de/twice_as_big.hint_intro.mp3",
+   "lang": "de",
+   "cueId": "twice_as_big.hint_intro",
+   "why": "new",
+   "text": "Klick auf Los geht's."
+  },
+  {
+   "file": "public/audio/kitty/tr/twice_as_big.hint_intro.mp3",
+   "lang": "tr",
+   "cueId": "twice_as_big.hint_intro",
+   "why": "new",
+   "text": "Hadi başlayalım'a tıkla."
+  },
+  {
    "file": "public/audio/kitty/de/twice_as_big.small_go.mp3",
    "lang": "de",
    "cueId": "twice_as_big.small_go",
@@ -24738,18 +25032,32 @@
    "text": "Sol altta annenin keki gibi keklerden bir yığın var. Bir keki babaannenin tepsisine sürükle ya da önce keke, sonra yere tıkla. Tepsi tamamen dolana kadar devam et."
   },
   {
-   "file": "public/audio/kitty/de/twice_as_big.taken_spot.mp3",
+   "file": "public/audio/kitty/de/twice_as_big.taken_cake.mp3",
    "lang": "de",
-   "cueId": "twice_as_big.taken_spot",
+   "cueId": "twice_as_big.taken_cake",
    "why": "new",
-   "text": "Dieser Platz ist schon belegt. Leg es auf einen leeren Platz."
+   "text": "Dieser Platz ist schon belegt. Leg den Kuchen auf einen leeren Platz."
   },
   {
-   "file": "public/audio/kitty/tr/twice_as_big.taken_spot.mp3",
+   "file": "public/audio/kitty/tr/twice_as_big.taken_cake.mp3",
    "lang": "tr",
-   "cueId": "twice_as_big.taken_spot",
+   "cueId": "twice_as_big.taken_cake",
    "why": "new",
-   "text": "Bu yer zaten dolu. Onu boş bir yere koy."
+   "text": "Bu yer zaten dolu. Keki boş bir yere koy."
+  },
+  {
+   "file": "public/audio/kitty/de/twice_as_big.taken_pizza.mp3",
+   "lang": "de",
+   "cueId": "twice_as_big.taken_pizza",
+   "why": "new",
+   "text": "Dieses Feld ist schon belegt. Leg die Pizza auf ein freies Feld."
+  },
+  {
+   "file": "public/audio/kitty/tr/twice_as_big.taken_pizza.mp3",
+   "lang": "tr",
+   "cueId": "twice_as_big.taken_pizza",
+   "why": "new",
+   "text": "Bu bölme zaten dolu. Pizzayı boş bir bölmeye koy."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.fill_full.mp3",
@@ -25004,6 +25312,20 @@
    "text": "Annenin tepsisinin altında babaannenin ip makarası duruyor. Makaradan bir ipi babaannenin tepsisinin kenarındaki parlayan çiviye sürükle ya da önce makaraya, sonra çiviye tıkla. Çiviler, küçük bir kekin bittiği yerlerde."
   },
   {
+   "file": "public/audio/kitty/de/twice_as_big.copy_on_nail.mp3",
+   "lang": "de",
+   "cueId": "twice_as_big.copy_on_nail",
+   "why": "new",
+   "text": "Der Nagel ist für Omas Schnur. Leg den Kuchen auf einen leeren Platz im Blech."
+  },
+  {
+   "file": "public/audio/kitty/tr/twice_as_big.copy_on_nail.mp3",
+   "lang": "tr",
+   "cueId": "twice_as_big.copy_on_nail",
+   "why": "new",
+   "text": "Çivi babaannenin ipi için. Keki tepsideki boş bir yere koy."
+  },
+  {
    "file": "public/audio/kitty/de/twice_as_big.string_on_tray.mp3",
    "lang": "de",
    "cueId": "twice_as_big.string_on_tray",
@@ -25225,7 +25547,7 @@
    "lang": "tr",
    "cueId": "twice_as_big.pizza_you_small",
    "why": "new",
-   "text": "Sen küçük pizzaları seçtin. Şimdi görüyorsun: Büyük pizza daha çok eder."
+   "text": "Sen küçük pizzaları seçtin. Şimdi görüyorsun: on iki liraya büyük pizzayla daha çok pizza alırsın."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.help_pizza_done.mp3",
@@ -25274,28 +25596,28 @@
    "lang": "de",
    "cueId": "twice_as_big.idea",
    "why": "new",
-   "text": "Das ist der Trick: Werden alle Seiten zweimal so lang, passt das Kleine zwei mal zwei, also vier-mal hinein. Bei dreimal so langen Seiten passt es drei mal drei, also neun-mal hinein."
+   "text": "Bei flachen Dingen wie Blech und Pizza ist das der Trick: Werden alle Seiten zweimal so lang, passt das Kleine zwei mal zwei, also vier-mal hinein. Bei dreimal so langen Seiten passt es drei mal drei, also neun-mal hinein."
   },
   {
    "file": "public/audio/kitty/tr/twice_as_big.idea.mp3",
    "lang": "tr",
    "cueId": "twice_as_big.idea",
    "why": "new",
-   "text": "İşte numara: Bütün kenarlar iki katına çıkınca küçük olan iki kere iki, yani dört kez sığar. Kenarlar üç katına çıkınca üç kere üç, yani dokuz kez sığar."
+   "text": "Tepsi ve pizza gibi düz şeylerde numara şu: Bütün kenarlar iki katına çıkınca küçük olan iki kere iki, yani dört kez sığar. Kenarlar üç katına çıkınca üç kere üç, yani dokuz kez sığar."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.useful.mp3",
    "lang": "de",
    "cueId": "twice_as_big.useful",
    "why": "new",
-   "text": "Das hilft im Leben: bei Pizzas, bei Farbe für eine Wand, bei Fotos und Postern. Sind die Seiten zweimal so lang, brauchst du viermal so viel."
+   "text": "Das hilft im Leben: bei Pizzas, bei Farbe für eine Wand, bei Fotos und Postern. Bei flachen Dingen gilt: Sind die Seiten zweimal so lang, brauchst du viermal so viel."
   },
   {
    "file": "public/audio/kitty/tr/twice_as_big.useful.mp3",
    "lang": "tr",
    "cueId": "twice_as_big.useful",
    "why": "new",
-   "text": "Bu hayatta da işe yarar: pizzada, bir duvarın boyasında, fotoğraflarda ve posterlerde. Kenarlar iki katı olunca dört katı malzeme gerekir."
+   "text": "Bu hayatta da işe yarar: pizzada, bir duvarın boyasında, fotoğraflarda ve posterlerde. Düz şeylerde kenarlar iki katı olunca dört katı malzeme gerekir."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.hint_idea.mp3",
@@ -25316,14 +25638,14 @@
    "lang": "de",
    "cueId": "twice_as_big.help_idea",
    "why": "new",
-   "text": "Du kennst jetzt den Trick: Seiten zweimal so lang geben viermal so viel. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Opa und Mama. Oder klick auf Jetzt üben."
+   "text": "Du kennst jetzt den Trick: Bei flachen Dingen geben Seiten zweimal so lang viermal so viel. Klick auf Noch ein Beispiel, dann rechnen wir mit Papa, Opa und Mama. Oder klick auf Jetzt üben."
   },
   {
    "file": "public/audio/kitty/tr/twice_as_big.help_idea.mp3",
    "lang": "tr",
    "cueId": "twice_as_big.help_idea",
    "why": "new",
-   "text": "Artık numarayı biliyorsun: Kenarlar iki katı olunca dört katı eder. Bir örnek daha'ya tıkla, babayla, dedeyle ve anneyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
+   "text": "Artık numarayı biliyorsun: Düz şeylerde kenarlar iki katı olunca dört katı eder. Bir örnek daha'ya tıkla, babayla, dedeyle ve anneyle hesaplayalım. Ya da Şimdi dene'ye tıkla."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.ex_more.mp3",
@@ -25351,7 +25673,7 @@
    "lang": "tr",
    "cueId": "twice_as_big.ex_paint",
    "why": "new",
-   "text": "Baba annenin küçük duvarını bir kova boyayla boyuyor. Dedenin duvarının boyu üç katı, yüksekliği de üç katı. Baba dedenin duvarı için kaç kova boya almalı?"
+   "text": "Annenin küçük duvarı için baba bir kova boya kullanıyor. Dedenin duvarının boyu üç katı, yüksekliği de üç katı. Dedenin duvarı için baba kaç kova boya almalı?"
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.ex_bulbs.mp3",
@@ -25463,7 +25785,7 @@
    "lang": "tr",
    "cueId": "twice_as_big.help_p",
    "why": "new",
-   "text": "Annenin kekinin boya kaç kez, ene kaç kez sığdığına bak. Sonra bir sayıya tıkla."
+   "text": "Annenin kekinin boyuna kaç kez, enine kaç kez sığdığına bak. Sonra bir sayıya tıkla."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.p_copy_plus.mp3",
@@ -25505,7 +25827,7 @@
    "lang": "tr",
    "cueId": "twice_as_big.p_copy_other",
    "why": "new",
-   "text": "Bir daha bak: Annenin keki boya kaç kez, ene kaç kez sığıyor? Bir daha seç."
+   "text": "Bir daha bak: Annenin keki boyuna kaç kez, enine kaç kez sığıyor? Bir daha seç."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.hint_check.mp3",
@@ -25590,6 +25912,62 @@
    "cueId": "twice_as_big.p_pieces_along",
    "why": "new",
    "text": "Bu sadece bir sıra kek. Tepside daha çok sıra var. Bütün kekleri bir kekteki dilim sayısıyla çarp."
+  },
+  {
+   "file": "public/audio/kitty/de/twice_as_big.p_pieces_down.mp3",
+   "lang": "de",
+   "cueId": "twice_as_big.p_pieces_down",
+   "why": "new",
+   "text": "Das ist nur eine Spalte von Kuchen, von oben nach unten. Im Blech liegen mehr Spalten. Rechne alle Kuchen mal die Stück von einem Kuchen."
+  },
+  {
+   "file": "public/audio/kitty/tr/twice_as_big.p_pieces_down.mp3",
+   "lang": "tr",
+   "cueId": "twice_as_big.p_pieces_down",
+   "why": "new",
+   "text": "Bu sadece yukarıdan aşağıya bir sütun kek. Tepside daha çok sütun var. Bütün kekleri bir kekteki dilim sayısıyla çarp."
+  },
+  {
+   "file": "public/audio/kitty/de/twice_as_big.p_pieces_count.mp3",
+   "lang": "de",
+   "cueId": "twice_as_big.p_pieces_count",
+   "why": "new",
+   "text": "Schau noch einmal hin: Zähl die Kuchen im Blech und rechne mal die Stück von einem Kuchen."
+  },
+  {
+   "file": "public/audio/kitty/tr/twice_as_big.p_pieces_count.mp3",
+   "lang": "tr",
+   "cueId": "twice_as_big.p_pieces_count",
+   "why": "new",
+   "text": "Bir daha bak: Tepsideki kekleri say ve bir kekteki dilim sayısıyla çarp."
+  },
+  {
+   "file": "public/audio/kitty/de/twice_as_big.hint_pieces.mp3",
+   "lang": "de",
+   "cueId": "twice_as_big.hint_pieces",
+   "why": "new",
+   "text": "Wie viele Stück sind es zusammen? Wähl eine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/twice_as_big.hint_pieces.mp3",
+   "lang": "tr",
+   "cueId": "twice_as_big.hint_pieces",
+   "why": "new",
+   "text": "Hepsi birlikte kaç dilim? Bir sayı seç."
+  },
+  {
+   "file": "public/audio/kitty/de/twice_as_big.hint_pdone.mp3",
+   "lang": "de",
+   "cueId": "twice_as_big.hint_pdone",
+   "why": "new",
+   "text": "Klick auf Nochmal. Oder klick auf Steiler."
+  },
+  {
+   "file": "public/audio/kitty/tr/twice_as_big.hint_pdone.mp3",
+   "lang": "tr",
+   "cueId": "twice_as_big.hint_pdone",
+   "why": "new",
+   "text": "Bir daha'ya tıkla. Ya da Daha zor'a tıkla."
   },
   {
    "file": "public/audio/kitty/de/twice_as_big.p_pieces_twice.mp3",
@@ -26156,7 +26534,7 @@
    "lang": "de",
    "cueId": "year.bd_intro",
    "why": "new",
-   "text": "Jetzt malen wir die Geburtstage an den Jahresring. Zieh jede Karte zu ihrem Monat."
+   "text": "Jetzt bringen wir die Geburtstage an den Jahresring. Zieh jede Karte zu ihrem Monat."
   },
   {
    "file": "public/audio/kitty/tr/year.bd_intro.mp3",
@@ -26432,20 +26810,6 @@
    "text": "Her ay ne kadar uzun? Halkada ocak ayına tıkla. Sonra onun takvim yaprağını görürsün."
   },
   {
-   "file": "public/audio/kitty/de/year.hint_sheet_tap.mp3",
-   "lang": "de",
-   "cueId": "year.hint_sheet_tap",
-   "why": "new",
-   "text": "Klick am Ring auf den nächsten Monat."
-  },
-  {
-   "file": "public/audio/kitty/tr/year.hint_sheet_tap.mp3",
-   "lang": "tr",
-   "cueId": "year.hint_sheet_tap",
-   "why": "new",
-   "text": "Halkada bir sonraki aya tıkla."
-  },
-  {
    "file": "public/audio/kitty/de/year.hint_sheet_drag.mp3",
    "lang": "de",
    "cueId": "year.hint_sheet_drag",
@@ -26485,7 +26849,7 @@
    "lang": "tr",
    "cueId": "year.help_sheet_drag",
    "why": "new",
-   "text": "Sağda takvim yaprağı var. Halkalı sayı son gün. Onu halkadaki aya sürükle ya da ona tıkla."
+   "text": "Sağda takvim yaprağı var. Yuvarlak içindeki sayı son gün. Onu halkadaki aya sürükle ya da ona tıkla."
   },
   {
    "file": "public/audio/kitty/de/year.sheets_show.mp3",
@@ -26754,6 +27118,20 @@
    "text": "Burada iki yumruk sıkıca birbirine değiyor. Ağustos bir sonraki tümseğe gelir."
   },
   {
+   "file": "public/audio/kitty/de/year.august_place.mp3",
+   "lang": "de",
+   "cueId": "year.august_place",
+   "why": "new",
+   "text": "Der August kommt auf den ersten Berg der rechten Faust."
+  },
+  {
+   "file": "public/audio/kitty/tr/year.august_place.mp3",
+   "lang": "tr",
+   "cueId": "year.august_place",
+   "why": "new",
+   "text": "Ağustos sağ yumruğun ilk tümseğine gelir."
+  },
+  {
    "file": "public/audio/kitty/de/year.first_place.mp3",
    "lang": "de",
    "cueId": "year.first_place",
@@ -26800,7 +27178,7 @@
    "lang": "de",
    "cueId": "year.why_a",
    "why": "new",
-   "text": "Jeder Berg ist ein Monat mit einunddreissig Tagen. Wo die Fäuste aneinanderstossen, folgen zwei Berge: Juli und August."
+   "text": "Jeder Berg ist ein Monat mit einunddreissig Tagen. Wo sich die Fäuste berühren, folgen zwei Berge: Juli und August."
   },
   {
    "file": "public/audio/kitty/tr/year.why_a.mp3",
@@ -26898,7 +27276,7 @@
    "lang": "de",
    "cueId": "year.why_right",
    "why": "new",
-   "text": "Ja! Jeder Berg ist ein Monat mit einunddreissig Tagen, und wo die Fäuste aneinanderstossen, kommen zwei Berge nacheinander. Die Fäuste sind ein Merktrick: So hast du die langen Monate immer dabei."
+   "text": "Ja! Jeder Berg ist ein Monat mit einunddreissig Tagen, und wo sich die Fäuste berühren, kommen zwei Berge nacheinander. Die Fäuste sind ein Merktrick: So hast du die langen Monate immer dabei."
   },
   {
    "file": "public/audio/kitty/tr/year.why_right.mp3",
@@ -27164,14 +27542,14 @@
    "lang": "de",
    "cueId": "year.leap_intro",
    "why": "new",
-   "text": "Die Erde braucht für eine Runde um die Sonne dreihundertfünfundsechzig Tage und noch einen Viertel Tag. Leg die vier Viertel zusammen."
+   "text": "Die Erde braucht für eine Runde um die Sonne dreihundertfünfundsechzig Tage und noch einen Vierteltag. Leg die vier Viertel zusammen."
   },
   {
    "file": "public/audio/kitty/tr/year.leap_intro.mp3",
    "lang": "tr",
    "cueId": "year.leap_intro",
    "why": "new",
-   "text": "Dünya güneşin etrafındaki bir turu üç yüz altmış beş gün ve bir çeyrek günde atar. Dört çeyreği bir araya koy."
+   "text": "Dünya, Güneş'in etrafındaki bir turu üç yüz altmış beş gün ve bir çeyrek günde atar. Dört çeyreği bir araya koy."
   },
   {
    "file": "public/audio/kitty/de/year.hint_leap.mp3",
@@ -27192,7 +27570,7 @@
    "lang": "de",
    "cueId": "year.help_leap",
    "why": "new",
-   "text": "Unter jedem Jahr liegt ein Viertel Tag. Zieh alle vier in den runden Tag in der Mitte. Vier Viertel machen einen ganzen Tag."
+   "text": "Unter jedem Jahr liegt ein Vierteltag. Zieh alle vier in den runden Tag in der Mitte. Vier Viertel machen einen ganzen Tag."
   },
   {
    "file": "public/audio/kitty/tr/year.help_leap.mp3",
@@ -27724,28 +28102,28 @@
    "lang": "de",
    "cueId": "year.hint_pring",
    "why": "new",
-   "text": "Dreh den Zeiger bis zum Fähnchen."
+   "text": "Dreh den Zeiger bis zum Sonnenschirm."
   },
   {
    "file": "public/audio/kitty/tr/year.hint_pring.mp3",
    "lang": "tr",
    "cueId": "year.hint_pring",
    "why": "new",
-   "text": "İbreyi bayrağa kadar çevir."
+   "text": "İbreyi şemsiyeye kadar çevir."
   },
   {
    "file": "public/audio/kitty/de/year.help_pring.mp3",
    "lang": "de",
    "cueId": "year.help_pring",
    "why": "new",
-   "text": "Der Zeiger steht auf heute. Das Fähnchen zeigt den Monat, in dem ich ans Meer fahre. Dreh den Zeiger vorwärts bis zum Fähnchen, oder klick auf den Monat mit dem Fähnchen. Zähl dann die bunten Stücke."
+   "text": "Der Zeiger steht auf heute. Der Sonnenschirm zeigt den Monat, in dem ich ans Meer fahre. Dreh den Zeiger vorwärts bis zum Sonnenschirm, oder klick auf den Monat mit dem Sonnenschirm. Zähl dann die bunten Stücke."
   },
   {
    "file": "public/audio/kitty/tr/year.help_pring.mp3",
    "lang": "tr",
    "cueId": "year.help_pring",
    "why": "new",
-   "text": "İbre bugünü gösteriyor. Bayrak denize gideceğim ayı gösteriyor. İbreyi bayrağa kadar ileri çevir ya da bayraklı aya tıkla. Sonra renkli dilimleri say."
+   "text": "İbre bugünü gösteriyor. Şemsiye denize gideceğim ayı gösteriyor. İbreyi şemsiyeye kadar ileri çevir ya da şemsiyeli aya tıkla. Sonra renkli dilimleri say."
   },
   {
    "file": "public/audio/kitty/de/year.p_ring_pick.mp3",
@@ -27858,6 +28236,20 @@
    "cueId": "year.p_miss_all30",
    "why": "new",
    "text": "Tümsek ayları otuz bir gün çeker, otuzdan bir fazla. Tatildeki tümsekleri say."
+  },
+  {
+   "file": "public/audio/kitty/de/year.p_miss_all30_feb.mp3",
+   "lang": "de",
+   "cueId": "year.p_miss_all30_feb",
+   "why": "new",
+   "text": "Die Bergmonate haben einunddreissig Tage, der Februar nur achtundzwanzig. Zähl die Tage der Monate zusammen."
+  },
+  {
+   "file": "public/audio/kitty/tr/year.p_miss_all30_feb.mp3",
+   "lang": "tr",
+   "cueId": "year.p_miss_all30_feb",
+   "why": "new",
+   "text": "Tümsek ayları otuz bir gün çeker, şubat sadece yirmi sekiz. Ayların günlerini topla."
   },
   {
    "file": "public/audio/kitty/de/year.p_miss_all31.mp3",
@@ -28144,7 +28536,7 @@
    "lang": "de",
    "cueId": "year.lbl_quarter",
    "why": "new",
-   "text": "Viertel Tag, sechs Stunden"
+   "text": "Vierteltag, sechs Stunden"
   },
   {
    "file": "public/audio/kitty/tr/year.lbl_quarter.mp3",
@@ -28165,7 +28557,7 @@
    "lang": "tr",
    "cueId": "year.quarter_tag",
    "why": "new",
-   "text": "altı sa"
+   "text": "altı sa."
   },
   {
    "file": "public/audio/kitty/de/year.lbl_day_circle.mp3",

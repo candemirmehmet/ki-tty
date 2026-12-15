@@ -201,6 +201,22 @@ export function FaceDisc({ tok }: { tok: Tok }) {
   );
 }
 
+/** Inside a ClockFace: the whole face as one tap target with the show-me hand on it; a tap calls `onTap`. */
+export function FaceTap({ label, onTap }: { label: Bi; onTap: () => void }) {
+  const k = useKitty();
+  const g = useClock();
+  return (
+    <button
+      type="button"
+      className="sixty-face-tap"
+      data-guide="tap"
+      aria-label={k.t(label)}
+      style={{ left: g.cx - g.R, top: g.cy - g.R, width: 2 * g.R, height: 2 * g.R }}
+      onClick={onTap}
+    />
+  );
+}
+
 /** The shelf of tokens with a word under each. `lit` counts tokens with a gold ring (counting help). */
 export function Shelf({ tokens, label, lit = 0 }: { tokens: readonly Tok[]; label: Bi; lit?: number }) {
   const k = useKitty();
@@ -340,13 +356,15 @@ export function SixtyLook() {
 .sixty-mcard-num { display: flex; flex-direction: column; }
 .sixty-mcard-num b { font-size: 40px; line-height: 1; }
 .sixty-mcard-num span { font-size: 17px; }
-.sixty-pic { display: grid; place-items: center; padding: 6px; background: #fff; border-radius: 18px; box-shadow: 0 3px 0 #0000001a; }
+.sixty-pic { display: grid; place-items: center; gap: 6px; padding: 6px; background: #fff; border-radius: 18px; box-shadow: 0 3px 0 #0000001a; }
 .sixty-badge { font-size: 20px; font-weight: 800; }
 .sixty-tag { white-space: nowrap; padding: 2px 10px; font-size: 15px; font-weight: 800; background: #fff; border: 3px solid #F5C542; border-radius: 999px; }
+.sixty-tag[data-wrap] { white-space: normal; text-align: center; border-radius: 14px; }
+.sixty-face-tap { position: absolute; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; z-index: 3; }
 .sixty-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; text-align: center; }
 .sixty-minis { display: flex; justify-content: center; gap: 8px; }
 .sixty-words { display: flex; justify-content: center; gap: 8px; }
-.sixty-word { display: flex; align-items: center; gap: 8px; width: 150px; min-height: 64px; padding: 4px 8px; background: #fff; border-radius: 16px; box-shadow: 0 3px 0 #0000001a; font-size: 16px; font-weight: 700; line-height: 1.15; }
+.sixty-word { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 156px; min-width: 0; padding: 6px 4px; background: #fff; border-radius: 16px; box-shadow: 0 3px 0 #0000001a; font-size: 14px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .sixty-word b { font-size: 20px; }
 .sixty-row { display: flex; justify-content: center; align-items: center; gap: 20px; }
 .sixty-speech { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; border-radius: 18px; box-shadow: 0 3px 0 #0000001a; }

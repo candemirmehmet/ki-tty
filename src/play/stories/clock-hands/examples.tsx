@@ -7,7 +7,8 @@ import { T, hour12, isHalf, timeWords } from "./text.ts";
 
 /** Her pick against the time shown: the line that says what that pick would look like. */
 export function missLine(pick: number, shown: number): Bi {
-  const long = isHalf(shown) ? 360 : shown === 720 ? 750 : 720;
+  // At 12:00 the long-hand misread is 12:00 itself, so there is none; its stand-in 750 is a half picked for a full hour.
+  const long = isHalf(shown) ? 360 : shown === 720 ? null : 720;
   if (pick === long) return T.missLong;
   if (isHalf(pick)) return isHalf(shown) ? T.missHalf(pick, shown) : T.missHalfForFull(pick);
   if (isHalf(shown)) return T.missFull(pick);

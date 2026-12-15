@@ -95,6 +95,8 @@ interface Example {
   readonly who: Who;
   readonly line: Bi;
   readonly pic: (calm: boolean) => ReactNode;
+  /** The given time as tags under the picture, so it stays on screen after the question is said. */
+  readonly given: readonly Bi[];
   /** The right answer is the largest, the smallest, then the middle. */
   readonly options: readonly number[];
   readonly right: number;
@@ -109,6 +111,7 @@ export const EXAMPLES: readonly Example[] = [
     who: "babaanne",
     line: T.exOma,
     pic: () => <CakeSvg />,
+    given: [T.halfLabel, T.quarterLabel],
     options: [15, 30, 45],
     right: 45,
     miss: { 15: T.exOma15, 30: T.exOma30 },
@@ -119,6 +122,7 @@ export const EXAMPLES: readonly Example[] = [
     who: "dede",
     line: T.exOpa,
     pic: (calm) => <EggTimerSvg calm={calm} />,
+    given: [T.exOpaTag],
     options: [3, 18, 30],
     right: 3,
     miss: { 18: T.exOpa18, 30: T.exOpa30 },
@@ -129,6 +133,7 @@ export const EXAMPLES: readonly Example[] = [
     who: "mama",
     line: T.exMama,
     pic: () => <TrainSvg />,
+    given: [T.exMamaTag],
     options: [120, 150, 250],
     right: 150,
     miss: { 120: T.exMama120, 250: T.exMama250 },
@@ -162,10 +167,12 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
     }
     sfx.group();
     setDone(true);
-    k.say(ex.rightLine, { mood: "happy" });
+    // The parts fill after the right line, each with its word; the help line comes last.
     const words = ex.counts(k.lang);
-    c.run("r", words.length, { say: (i) => words[i - 1], step: 900 });
-    k.say(onMore ? T.helpExDone : T.helpExDoneLast, { queue: true });
+    k.say(ex.rightLine, {
+      mood: "happy",
+      then: () => c.run("r", words.length, { say: (i) => words[i - 1], step: 1100, then: () => k.say(onMore ? T.helpExDone : T.helpExDoneLast, { queue: true }) }),
+    });
   };
 
   let slices: ClockSlice[] = [];
@@ -193,6 +200,13 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
               <div className="sixty-ex-left">
                 <Person who={ex.who} size={80} />
                 {ex.pic(k.calm)}
+                <div className="sixty-legend">
+                  {ex.given.map((g, i) => (
+                    <span key={i} className="sixty-tag">
+                      {k.t(g)}
+                    </span>
+                  ))}
+                </div>
               </div>
               <div className="sixty-ex-left">
                 <ClockFace size={200} value={0} hands={{ short: false, long: false }} seconds={seconds} labels={LABELS60} slices={slices} />

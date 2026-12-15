@@ -30,7 +30,8 @@ export type K = "kind" | "a" | "d";
 /**
  * normal kind 0: month a 2..12 on the fists, asker d 1..4 (Papa, Mama, Opa, Oma).
  * normal kind 1: today a 1..11, d = m 1..6 months forward, a + d <= 12 (no wrap).
- * steep kind 2: a 9..12, m = d 5..11, the trip month a + d - 12 lands in 2..11 of the next year.
+ * steep kind 2: a 9..11, m = d 5..11, the trip month a + d - 12 lands in 2..10 of the next year. a 12 is
+ *   left out: there the trip month's number equals the answer, and "the month number" would win.
  * steep kind 3: d = 2 or 3 whole months from a (wrap allowed), 2026; total 59..92 days.
  * steep kind 4: year y = 2024 + a + 12 (d - 1), d 1..3, a not a multiple of 4: y 2025..2060, next leap year 2028..2064.
  */
@@ -43,7 +44,7 @@ export const SPEC: PracticeSpec<K> = {
         ? n.a >= 2 && n.d <= 4
         : n.a + n.d <= 12
       : n.kind === 2
-        ? n.a >= 9 && n.d >= 5
+        ? n.a >= 9 && n.a <= 11 && n.d >= 5
         : n.kind === 3
           ? n.d >= 2 && n.d <= 3
           : n.d <= 3 && n.a % 4 !== 0,
@@ -190,7 +191,8 @@ function RingRound({ n, slot, onDone, bar }: RoundProps) {
   const [options] = useState(() => buildOptions(m, [m + 1, m - 1, 12 - m, b, m + 2, m - 2].filter((x) => x >= 1 && x <= 12), slot));
   const p = usePickRound(
     m,
-    (x) => (x === m + 1 ? T.pMissBoth(a) : x === m - 1 ? T.pMissShort : x === 12 - m ? T.pMissOther : x === b ? T.pMissNumber(b, b, a) : T.pMissShort),
+    // b before 12 - m: where both are the same number, "the month number" is the likelier habit.
+    (x) => (x === m + 1 ? T.pMissBoth(a) : x === m - 1 ? T.pMissShort : x === b ? T.pMissNumber(b, b, a) : x === 12 - m ? T.pMissOther : T.pMissShort),
     T.pRingRight(m),
     onDone,
   );
@@ -235,7 +237,7 @@ function RingRound({ n, slot, onDone, bar }: RoundProps) {
             kind: "tap",
             guide: j === b && !reached,
             onTap: () => turnTo(a + mod(j - a, 12)),
-            children: <SlotFace m={j} size={56} chip={j === b ? <UmbrellaSvg size={22} /> : undefined} />,
+            children: <SlotFace m={j} size={56} chip={j === b ? <UmbrellaSvg size={28} /> : undefined} />,
           })}
           center={<CenterDisc d={60}>2026</CenterDisc>}
         />
@@ -258,7 +260,8 @@ function RunRound({ n, slot, onDone, bar }: RoundProps) {
   const [flipped, setFlipped] = useState<readonly number[]>([]);
   const all = flipped.length === count;
   const [options] = useState(() => buildOptions(total, [30 * count, 31 * count, total - 1, total + 1, total - 2, total + 2], slot));
-  const p = usePickRound(total, (x) => (x === 30 * count ? T.pMissAll30 : x === 31 * count ? T.pMissAll31 : T.pMissOne), T.pRunRight(total, days.join(" + ")), onDone);
+  const all30 = months.includes(2) ? T.pMissAll30Feb : T.pMissAll30;
+  const p = usePickRound(total, (x) => (x === 30 * count ? all30 : x === 31 * count ? T.pMissAll31 : T.pMissOne), T.pRunRight(total, days.join(" + ")), onDone);
   useAsk([T.pRunAsk(months[0], months[count - 1]), T.pRunTap]);
   useHelp(p.solved ? T.pNextDo : all ? T.helpPPick : T.helpPRun);
   const firstOpen = months.find((x) => !flipped.includes(x));
@@ -292,7 +295,8 @@ function RunRound({ n, slot, onDone, bar }: RoundProps) {
               onTap: () => flip(j),
               children: inRun ? (
                 <span className="year-run">
-                  <SlotFace m={j} size={52} chip={<DayChip n={len(j)} hidden={!flipped.includes(j)} flip={flipped.includes(j)} size={20} />} />
+                  {/* The key changes with the state, so the chip remounts and the flip plays. */}
+                  <SlotFace m={j} size={52} chip={<DayChip key={flipped.includes(j) ? "open" : "hidden"} n={len(j)} hidden={!flipped.includes(j)} flip={flipped.includes(j)} size={20} />} />
                 </span>
               ) : (
                 <SlotFace m={j} size={56} />

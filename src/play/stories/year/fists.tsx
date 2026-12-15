@@ -28,7 +28,9 @@ export function FistsStepBoard({ onDone }: { onDone: () => void }) {
     if (piece !== "deck" || next === null) return false;
     k.cut();
     if (spot !== `p${PLACE_X[next]}`) {
-      k.say(next === 8 && spot === "gap" ? T.gapLine : next === 1 ? T.firstPlace : T.wrongPlace(next, next - 1), { mood: "thinking" });
+      // Right of Juli is the gap, so wrongPlace would send August there: it gets its own line.
+      const line = next === 8 ? (spot === "gap" ? T.gapLine : T.augustPlace) : next === 1 ? T.firstPlace : T.wrongPlace(next, next - 1);
+      k.say(line, { mood: "thinking" });
       return false;
     }
     setPlaced([...placed, next]);
@@ -47,7 +49,8 @@ export function FistsStepBoard({ onDone }: { onDone: () => void }) {
       <Scene>
         <PickPlace onPlace={onPlace}>
           <div className="year-board" style={{ height: 470 }}>
-            <FistsBoard placed={placed} next={next} markNext guideNext free={next === null} />
+            {/* From August on no place is marked, so julyEdge's question is hers to answer; the hand still guides. */}
+            <FistsBoard placed={placed} next={next} markNext={next !== null && next < 8} guideNext free={next === null} />
             {next !== null && (
               <Abs x={270} y={370}>
                 <Piece id="deck" label={T.lblDeck(next)} guide>
@@ -95,11 +98,12 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
     <>
       <Scene>
         <div className="year-board" style={{ height: 556 }}>
-          <Abs x={8} y={8}>
-            <DaysRing size={130} />
+          {/* 190 px: at 130 the day chips overlap. */}
+          <Abs x={8} y={4}>
+            <DaysRing size={190} />
           </Abs>
-          <Abs x={150} y={12}>
-            <MiniFists width={360} outline={[7, 8]} lit={[7, 8]} />
+          <Abs x={236} y={6}>
+            <MiniFists width={360} outline={[7, 8]} lit={[7, 8]} free />
           </Abs>
           <Abs x={0} y={200} w={660} h={340}>
             <WhyChooser

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, ClockFace, GOLD, KIT, NumberChoices, Scene, Txt, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
-import type { ClockAround, ClockSlice, ClockSpoke } from "../../kit/index.ts";
+import type { ClockSlice, ClockSpoke } from "../../kit/index.ts";
 import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, nextNum, useLive } from "./parts.tsx";
 import { T } from "./text.ts";
 import type { Pid } from "./text.ts";
@@ -57,8 +57,8 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
     }
     if (round === "b") {
       sfx.group();
-      k.say(T.shareEqual4, { mood: "happy", queue: true });
-      c.run("q", 3, { say: (i) => QUARTER_WORDS[i - 1][k.lang], step: 900 });
+      // The outlines start once shareEqual4 is over, so each word is said as its outline appears.
+      k.say(T.shareEqual4, { mood: "happy", queue: true, then: () => c.run("q", 3, { say: (i) => QUARTER_WORDS[i - 1][k.lang], step: 1300 }) });
       return;
     }
     sfx.done();
@@ -97,17 +97,14 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
     L.setLive(to);
   };
 
-  const qShown = round === "b" && even ? (k.calm && c.shown("q") > 0 ? 3 : c.shown("q")) : 0;
+  const qSaid = round === "b" && even ? c.shown("q") : 0;
+  const qShown = k.calm && qSaid > 0 ? 3 : qSaid;
   const slices: ClockSlice[] = cuts.slice(1).map((x, i) => ({ id: `p${i}`, from: cuts[i], to: x, color: PCOLOR[people[i]], badge: badge(x - cuts[i]) }));
   if (phase === "turn") slices.push({ id: "live", from: last, to: "hand", color: PCOLOR[people[active]], badge: L.live > last ? badge(L.live - last) : undefined });
   if (round === "c" && even) cuts.slice(1).forEach((x, i) => slices.push({ id: `tint${i}`, from: cuts[i], to: x, color: PCOLOR[people[i]], band: [0.6, 0.8], opacity: 0.6 }));
   for (let i = 0; i < qShown; i++) slices.push({ id: `q${i}`, from: START, to: START + 15 * (i + 1), color: GOLD, opacity: 0, outline: "gold" });
-  const around: ClockAround[] = Array.from({ length: qShown }, (_, i) => ({
-    id: `qt${i}`,
-    at: START + 15 * i + 7.5,
-    r: 0.74,
-    pic: <span className="sixty-tag">{k.t(QUARTER_WORDS[i])}</span>,
-  }));
+  // The word of the outline just said sits under the clock; on the face it would land inside one person's 15.
+  const qWord = qSaid > 0 ? QUARTER_WORDS[qSaid - 1] : null;
   const spokes: ClockSpoke[] = cuts.map((x, i) => ({ id: `c${i}`, at: x, look: "solid", r: [0, 0.93] }));
 
   const hint = phase === "predict" ? T.hintPredict : phase === "turn" ? T.hintShareWho(people[active]) : even ? T.hintNext : T.hintReshare;
@@ -137,11 +134,14 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
               onStep={L.onStep}
               slices={slices}
               spokes={spokes}
-              around={around}
               guide={phase === "turn" ? { knob: "from", number: { n: nextNum(L.live), kind: "to" } } : undefined}
             />
           }
-          under={<Nudges back={T.nudgeBack} on={T.nudgeOn} onBack={() => set(v - 1)} onOn={() => set(v + 1)} disabled={phase !== "turn"} />}
+          under={
+            <Nudges back={T.nudgeBack} on={T.nudgeOn} onBack={() => set(v - 1)} onOn={() => set(v + 1)} disabled={phase !== "turn"}>
+              {qWord && <span className="sixty-tag">{k.t(qWord)}</span>}
+            </Nudges>
+          }
           right={
             <>
               <div className="sixty-mini">

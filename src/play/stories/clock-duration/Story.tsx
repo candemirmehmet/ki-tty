@@ -64,6 +64,14 @@ export function ClockDurationStory() {
     const list = SETTINGS[b];
     const forceAsk0 = b === "steep" && !t.steepSeen;
     if (b === "steep") t.steepSeen = true;
+    // A fresh order every third round keeps the slots balanced without a pattern she can learn; the new
+    // order never starts where the last one ended, so the slot never repeats across the seam.
+    if (t.n > 0 && t.n % 3 === 0) {
+      const last = t.cycle[t.cycle.length - 1];
+      let c = newSlotCycle();
+      while (c[0] === last) c = newSlotCycle();
+      t.cycle = c;
+    }
     const slot: Slot = t.cycle[t.n % t.cycle.length];
     meta.current = { setting: list[t.n % list.length], slot, cycle: t.cycle, forceAsk0 };
     t.n += 1;
@@ -156,7 +164,7 @@ export function ClockDurationStory() {
         </>
       );
     return (
-      <PracticeRoundHost key={round} nums={practice.nums} meta={meta.current} band={practice.band} onDone={() => setDoneRound(round)} actions={bar} />
+      <PracticeRoundHost key={round} roundKey={round} nums={practice.nums} meta={meta.current} band={practice.band} onDone={() => setDoneRound(round)} actions={bar} />
     );
   }
 
@@ -214,9 +222,9 @@ export function ClockDurationStory() {
 }
 
 /** The round is built once, at mount, from the draw and what Story decided for it. */
-function PracticeRoundHost({ nums, meta, band, onDone, actions }: { nums: NonNullable<Practice<K>["nums"]>; meta: RoundMeta; band: Band; onDone: () => void; actions: ReactNode }) {
+function PracticeRoundHost({ roundKey, nums, meta, band, onDone, actions }: { roundKey: number; nums: NonNullable<Practice<K>["nums"]>; meta: RoundMeta; band: Band; onDone: () => void; actions: ReactNode }) {
   const [r] = useState(() => buildRound(nums, meta));
-  return <PracticeRound r={r} setting={meta.setting} band={band} onDone={onDone} actions={actions} />;
+  return <PracticeRound r={r} roundKey={roundKey} setting={meta.setting} band={band} onDone={onDone} actions={actions} />;
 }
 
 /** WHY: three mini clocks over the three parts on the rails, the reason cards below. */

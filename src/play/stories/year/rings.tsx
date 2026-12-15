@@ -113,7 +113,7 @@ export function WeekBoard({ onNext }: { onNext: () => void }) {
         </PickPlace>
       </Scene>
       <Actions>
-        <Hint line={done ? T.hintNext : T.hintWeek} />
+        <Hint line={done ? T.hintNext : T.hintWeek} silent={done} />
         {done && <Next onNext={onNext} />}
       </Actions>
     </>
@@ -184,7 +184,11 @@ export function RingBoard({ onNext }: { onNext: () => void }) {
                       },
                     },
               }}
-              slot={(j) => ({ kind: "tap", disabled: done || j !== mon(m + 1), onTap: () => advance(true), children: <SlotFace m={j} size={64} num /> })}
+              slot={(j) => {
+                // The next month glows, as helpRing says: an order, not a decision.
+                const live = !done && j === mon(m + 1);
+                return { kind: "tap", disabled: !live, onTap: () => advance(true), children: <SlotFace m={j} size={64} num live={live} /> };
+              }}
               center={<CenterDisc d={70}>2026</CenterDisc>}
             >
               {!done && <AtPos pos={m + 1} r={170} w={64} h={64} guide="to" />}

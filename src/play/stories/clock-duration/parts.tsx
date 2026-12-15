@@ -364,14 +364,15 @@ export function TimeChip({ label, time, icon }: { label: Bi; time: number; icon?
 export function DurChip({ d, end, live }: { d: number; end: number; live: Live }) {
   const { lang } = useKitty();
   const v = useLive(live);
-  const left = Math.max(0, Math.ceil(end - v));
+  // Negative past the end: "fertig" only on the end itself, so pPast's "turn back until it says fertig" holds.
+  const left = Math.ceil(end - v) || 0;
   return (
     <div className="cd-chip" data-wide="">
       <span className="cd-chip-text">
         <span className="cd-chip-label">{T.chipDur[lang]}</span>
         <span className="cd-chip-time cd-chip-dur">{durShort(d)[lang]}</span>
-        <span className="cd-chip-left" data-done={left === 0 || undefined}>
-          {left === 0 ? T.chipDone[lang] : T.chipLeft(left)[lang]}
+        <span className="cd-chip-left" data-done={left === 0 || undefined} data-over={left < 0 || undefined}>
+          {left === 0 ? T.chipDone[lang] : left > 0 ? T.chipLeft(left)[lang] : T.chipOver(-left)[lang]}
         </span>
       </span>
     </div>
@@ -458,6 +459,7 @@ export function ClockDurationStyle() {
 .cd-chip-dur { font-size: 20px; }
 .cd-chip-left { font-size: 15px; font-weight: 700; color: #4b58b8; }
 .cd-chip-left[data-done] { color: #1E9E92; }
+.cd-chip-left[data-over] { color: #b4532a; }
 .cd-readrow { display: flex; align-items: center; justify-content: space-between; height: 76px; }
 .cd-linebox { position: absolute; left: 0; top: 340px; width: 648px; }
 .cd-board[data-practice] .cd-linebox { top: 336px; }
@@ -539,11 +541,11 @@ export function ClockDurationStyle() {
 .cd-why-cards { width: 648px; height: 290px; display: flex; align-items: center; }
 .cd-why-cards .pl-why-card { font-size: 20px; }
 .cd-idea { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 648px; height: 548px; margin: 0 auto; flex: none; }
-.cd-idea-panels { display: flex; align-items: center; gap: 4px; }
-.cd-idea-panel { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 196px; height: 250px; padding-top: 8px; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #0001; }
-.cd-idea-cap { font-size: 17px; font-weight: 800; text-align: center; }
-.cd-idea-bar { width: 160px; height: 20px; border-radius: 10px; }
-.cd-idea-plus { font-size: 24px; font-weight: 900; color: ${INK}; }
+.cd-idea-panels { display: flex; align-items: stretch; gap: 4px; }
+.cd-idea-panel { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 196px; min-height: 250px; box-sizing: border-box; padding: 8px 0 8px; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #0001; }
+.cd-idea-cap { padding: 0 6px; font-size: 16px; font-weight: 800; line-height: 1.1; text-align: center; }
+.cd-idea-bar { flex: none; width: 160px; height: 20px; margin-top: auto; border-radius: 10px; }
+.cd-idea-plus { align-self: center; font-size: 24px; font-weight: 900; color: ${INK}; }
 .cd-idea-uses { display: flex; gap: 30px; }
 .cd-idea-use { display: flex; flex-direction: column; align-items: center; font-size: 17px; font-weight: 700; }
 `}</style>

@@ -21,7 +21,7 @@ import {
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi, ClockFaceProps, ClockSlice, HandKind } from "../../kit/index.ts";
-import { CakeSvg, KeySvg } from "./art.tsx";
+import { BackTurnIcon, CakeSvg, KeySvg } from "./art.tsx";
 import {
   BeadString,
   Board,
@@ -31,6 +31,7 @@ import {
   HOUR_BAND,
   MAIN_GEO,
   NameCard,
+  handsApart,
   nextStop,
   turnColor,
   useBeadId,
@@ -72,6 +73,11 @@ export function GuideHint({ line }: { line: Bi }) {
 /** "Eine Runde": the trick after turning by hand. */
 export function RoundButton({ onPress, disabled = false, guide = false }: { onPress: () => void; disabled?: boolean; guide?: boolean }) {
   return <TurnButton label={T.roundBtnAria} caption={T.roundBtn} icon="round" pop disabled={disabled} guide={guide} onPress={onPress} />;
+}
+
+/** "Zurück drehen": the click way back, in the round button's place once she is past the target. */
+export function BackRoundButton({ onPress }: { onPress: () => void }) {
+  return <TurnButton label={T.backBtnAria} caption={T.backBtn} icon={<BackTurnIcon />} guide onPress={onPress} />;
 }
 
 function OpaWithKey() {
@@ -314,7 +320,7 @@ export function TurnBoard({ onNext }: { onNext: () => void }) {
                 pulse
                 arrow={tc.arrow ? "cw" : null}
                 disabled={done}
-                onHandTap={onHand}
+                onHandTap={handsApart(tc.v) ? onHand : undefined}
                 glowHand={flash}
                 slices={tc.slices()}
                 guide={done ? undefined : { knob: "from", number: { n: mod(tc.v, 60) < 30 ? 6 : 12, kind: "to" } }}
@@ -416,7 +422,7 @@ export function HoursBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
                 pace={400}
                 arrow={tc.arrow ? "cw" : null}
                 disabled={!turning}
-                onHandTap={onHand}
+                onHandTap={handsApart(tc.v) ? onHand : undefined}
                 glowHand={flash}
                 slices={tc.slices()}
                 guide={turning && !onNumber ? { knob: "from", number: { n: 12, kind: "to" } } : undefined}
@@ -444,10 +450,11 @@ export function HoursBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
       </Scene>
       <Actions>
         <Hint line={picked === null ? T.hintPredict : done ? T.hintTurnDone : T.hintHours} />
+        {/* The choices belong to the prediction only: while she turns, Actions hold the hint alone (DE wraps to two lines). */}
         {done ? (
           <NextButton onNext={onNext} />
         ) : (
-          <NumberChoices options={PREDICT[cycle % PREDICT.length]} picked={picked} onPick={pick} label={T.yourGuess} disabled={tc.v !== 300} guide={picked === null} />
+          picked === null && <NumberChoices options={PREDICT[cycle % PREDICT.length]} picked={picked} onPick={pick} label={T.yourGuess} guide />
         )}
       </Actions>
     </>
@@ -479,14 +486,24 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
       return;
     }
     setPhase("done");
+    counting.current = true;
     c.run("cuckoo", 8, {
       speak: true,
       then: () => {
+        counting.current = false;
         k.setHat(null);
         k.say(T.claimFix, { mood: "confused" });
         k.say(T.readRule, { mood: "happy", queue: true });
       },
     });
+  };
+  // A card tap cuts, and a cut during the eight calls would drop the count's end and with it the fix:
+  // the cards wait until the cuckoo is done. (Weiter leaves, and the next step's onEnter clears the hat.)
+  const counting = useRef(false);
+  const replay = (line: Bi) => {
+    if (counting.current) return;
+    k.cut();
+    k.say(line);
   };
   const counted = c.shown("cuckoo");
 
@@ -509,8 +526,8 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
           }
           right={
             <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 140 }}>
-              <NameCard which="short" filled compact guide={phase === "tap"} onTap={() => (k.cut(), k.say(T.nameShort))} />
-              <NameCard which="long" filled compact onTap={() => (k.cut(), k.say(T.nameLong))} />
+              <NameCard which="short" filled compact guide={phase === "tap"} onTap={() => replay(T.nameShort)} />
+              <NameCard which="long" filled compact onTap={() => replay(T.nameLong)} />
             </div>
           }
         />
@@ -560,6 +577,7 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
       k.cut();
       sfx.done();
       setPhase("done");
+      flashGhosts(true);
       k.say(T.halfSetDone, { mood: "happy" });
     } else if (x > HALF_TARGET) {
       k.cut();
@@ -600,9 +618,19 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
           { id: "aPiece", from: 180, to: 210, scale: "short", band: HOUR_BAND, color: turnColor(0), opacity: 0.9 },
         ]
       : [];
+  // At 5:30 her own result is painted as the WHY board will show it: the half from 5:00 in the last turn's colour.
+  const halfB: ClockSlice[] =
+    phase === "done"
+      ? [
+          { id: "bDisc", from: 300, to: HALF_TARGET, color: turnColor(2), opacity: 0.35, badge: <span className="clock-hands-half">½</span> },
+          { id: "bPiece", from: 300, to: HALF_TARGET, scale: "short", band: HOUR_BAND, color: turnColor(2), opacity: 0.9 },
+        ]
+      : [];
+  const over = phase === "b" && tc.v > HALF_TARGET;
   const stop = nextStop(tc.v, HALF_TARGET);
   const guide: ClockFaceProps["guide"] =
-    phase === "a" ? { knob: "from", number: { n: 6, kind: "to" } } : phase === "b" && !stop.round ? { knob: "from", number: { n: stop.n, kind: "to" } } : undefined;
+    phase === "a" ? { knob: "from", number: { n: 6, kind: "to" } } : phase === "b" && !over && !stop.round ? { knob: "from", number: { n: stop.n, kind: "to" } } : undefined;
+  const ghostAt = phase === "done" ? [300, 360] : [180, 240];
 
   return (
     <>
@@ -619,15 +647,15 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
                 pace={400}
                 arrow={tc.arrow ? "cw" : null}
                 disabled={phase === "done"}
-                onHandTap={onHand}
+                onHandTap={handsApart(tc.v) ? onHand : undefined}
                 glowHand={flash}
-                slices={[...tc.slices(phase === "a" && tc.v === 210), ...halfA]}
-                spokes={tc.v === 210 ? HALF_SPOKES : undefined}
+                slices={[...tc.slices(phase === "a" && tc.v === 210), ...halfA, ...halfB]}
+                spokes={tc.v === 210 || phase === "done" ? HALF_SPOKES : undefined}
                 ghosts={
                   ghosts
                     ? [
-                        { id: "g3", value: 180, hand: "short" },
-                        { id: "g4", value: 240, hand: "short" },
+                        { id: "gFrom", value: ghostAt[0], hand: "short" },
+                        { id: "gTo", value: ghostAt[1], hand: "short" },
                       ]
                     : undefined
                 }
@@ -641,15 +669,24 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
           right={
             <>
               <BeadString id={beadId} turns={tc.turns} flying={tc.flying} offset={tc.offset} />
-              {phase !== "a" && (
-                <RoundButton
-                  disabled={phase === "done"}
-                  guide={phase === "b" && stop.round}
+              {over ? (
+                <BackRoundButton
                   onPress={() => {
                     k.cut();
-                    tc.runTo(tc.v + 60);
+                    tc.runTo(tc.v - 60);
                   }}
                 />
+              ) : (
+                phase !== "a" && (
+                  <RoundButton
+                    disabled={phase === "done"}
+                    guide={phase === "b" && stop.round}
+                    onPress={() => {
+                      k.cut();
+                      tc.runTo(tc.v + 60);
+                    }}
+                  />
+                )
               )}
               <OmaWithCake />
             </>
@@ -657,11 +694,7 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
         />
       </Scene>
       <Actions>
-        {phase === "b" && tc.v > HALF_TARGET ? (
-          <GuideHint line={T.hintHalfSet} />
-        ) : (
-          <Hint line={phase === "a" ? T.hintHalf : phase === "b" ? T.hintHalfSet : T.hintTurnDone} />
-        )}
+        <Hint line={phase === "a" ? T.hintHalf : phase === "b" ? T.hintHalfSet : T.hintTurnDone} />
         {phase === "done" && <NextButton onNext={onNext} />}
       </Actions>
     </>
@@ -702,7 +735,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       <Scene>
         <div className="clock-hands-why">
           <ClockFace
-            size={340}
+            size={320}
             value={330}
             labels={{ face: T.clockFace }}
             slices={slices}
@@ -714,7 +747,8 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
             glowHand={glow === "c" ? "long" : null}
             litMarks={glow === "c" ? { from: 300, to: 330 } : undefined}
           />
-          <div className="clock-hands-panel" style={{ height: 400 }}>
+          {/* 380, not the script's 400: room for a reason card that wraps one line more after the native check. */}
+          <div className="clock-hands-panel" style={{ height: 380 }}>
             <BeadString id={beadId} turns={2} offset={1} />
             <OmaWithCake />
           </div>

@@ -35,6 +35,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
   const target = base + 15;
   const tN = (target - H0) / 5;
   const full = q === 4;
+  const sweep = useSweep();
   useHelp(full ? null : T.helpQuarter(tN));
 
   const onSettle = (x: number) => {
@@ -51,6 +52,19 @@ export function Quarter({ onNext }: { onNext: () => void }) {
       k.cut();
       k.say(T.quarterOff((x - H0) / 5, tN), { mood: "thinking" });
     }
+  };
+
+  // A tap goes to the number, back as well as on (a tap past the target can be undone by a tap); a report
+  // tap gets no onSettle, so it runs the same check.
+  const onNumber = (n: number) => {
+    if (full) return;
+    k.cut();
+    const to = Math.min(H0 + 60, Math.max(base, H0 + 5 * n));
+    if (to !== v) {
+      sweep.start({ from: v, ms: Math.min(1200, Math.abs(to - v) * 30 + 150) });
+      setV(to);
+    }
+    onSettle(to);
   };
 
   const slices: ClockSlice[] = [{ id: "past", from: H0, to: "hand", color: PASSED_COLOR }];
@@ -72,10 +86,12 @@ export function Quarter({ onNext }: { onNext: () => void }) {
               snap={5}
               min={base}
               max={H0 + 60}
-              numberTap={full ? "off" : "forward"}
-              numberState={(n) => (H0 + 5 * n <= v ? "off" : "open")}
+              numberTap={full ? "off" : "report"}
+              numberState={(n) => (H0 + 5 * n >= base && H0 + 5 * n !== v ? "open" : "off")}
               onChange={(x) => setV(x)}
               onSettle={onSettle}
+              onNumber={onNumber}
+              sweep={sweep.sw}
               slices={slices}
               spokes={[0, 15, 30, 45].map((m) => ({ id: `q${m}`, at: H0 + m }))}
               around={around}
@@ -123,6 +139,7 @@ export function Minute({ onNext }: { onNext: () => void }) {
   useHelp(phase === "set" ? T.helpMinSet : phase === "read" ? T.helpMinRead : null);
 
   const nudge = (d: 1 | -1) => {
+    k.cut();
     const to = Math.min(H0 + 59, Math.max(H0, v + d));
     if (to === v) return;
     sweep.start({ from: v, ms: 200, watch: false });
@@ -130,6 +147,7 @@ export function Minute({ onNext }: { onNext: () => void }) {
   };
 
   const onNumber = (n: number) => {
+    k.cut();
     const val = n === 12 ? H0 : H0 + 5 * n;
     if (val === v) return;
     sweep.start({ from: v, ms: Math.max(260, Math.abs(val - v) * 30) });

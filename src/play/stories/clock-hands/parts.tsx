@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockHand, CountBadge, TURN_COLORS, sfx, useClock, useKitty } from "../../kit/index.ts";
+import { ClockHand, CountBadge, TURN_COLORS, mod, sfx, useClock, useKitty } from "../../kit/index.ts";
 import type { ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { BirdSvg, HouseArt, OpenShutter, Scorpion, Snail, TickArc, Vane } from "./art.tsx";
 import { T, hour12 } from "./text.ts";
@@ -11,10 +11,19 @@ import { T, hour12 } from "./text.ts";
 // ---------------------------------------------------------------------------------------------------
 // Sound and small helpers
 
-/** One cuckoo call: two falling notes. sfx is silent in calm mode and with the sound off by itself. */
-export function cuckooCall(): void {
+/** One cuckoo call: two falling notes. sfx is silent in calm mode and with the sound off by itself.
+ * Returns the timer of the second note, for the owner to clear on unmount (k.later would die in the next k.cut). */
+export function cuckooCall(): number {
   sfx.ding(5);
-  window.setTimeout(() => sfx.ding(3), 230);
+  return window.setTimeout(() => sfx.ding(3), 230);
+}
+
+/** True while the two hands stand 20 degrees or more apart: only then is each half of a hand tap 48 px with a knob. */
+export function handsApart(v: number): boolean {
+  const short = mod(v, 720) / 2;
+  const long = mod(v, 60) * 6;
+  const d = Math.abs(short - long);
+  return Math.min(d, 360 - d) >= 20;
 }
 
 /** A value that falls back to null after ms (a brief glow). Cleared by its own timer, never by a `then`. */
@@ -101,6 +110,8 @@ export function useTurnClock(o: TurnClockOpts) {
   const reached = useRef(new Set<number>());
   const [flying, setFlying] = useState<number | null>(null);
   const [arrow, setArrow] = useState(false);
+  const callTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(callTimer.current), []);
 
   // The disc stays in the clock for one frame, then the bead takes its layoutId on the string and flies there.
   useEffect(() => {
@@ -121,10 +132,10 @@ export function useTurnClock(o: TurnClockOpts) {
     setFlying(null);
   };
 
-  /** KI-tty's kind of run (the round button): value and sweep in one update. */
+  /** KI-tty's kind of run (the round button, forward or back): value and sweep in one update. */
   const runTo = (to: number) => {
     const from = v;
-    const end = Math.min(ev.current.max, to);
+    const end = Math.max(ev.current.min, Math.min(ev.current.max, to));
     if (end === from) return;
     const key = ++keys.current;
     setSweep({
@@ -159,7 +170,7 @@ export function useTurnClock(o: TurnClockOpts) {
       if (dir < 0 || reached.current.has(x)) return;
       reached.current.add(x);
       setBird({ key: ++birdKey.current, hour: hour12(x) });
-      if (!flushed) cuckooCall();
+      if (!flushed) callTimer.current = cuckooCall();
       if (ev.current.ratchet) setFloor((f) => Math.max(f, x));
       ev.current.onArrive?.(x, flushed);
     },
@@ -394,7 +405,7 @@ export function ClockHandsLook() {
 .clock-hands-ex-card .pl-card { display: flex; flex-direction: column; align-items: center; padding: 12px; }
 .clock-hands-practice { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 660px; margin: 0 auto; }
 .clock-hands-middle { min-height: 64px; display: flex; align-items: center; justify-content: center; }
-.clock-hands-why { display: flex; align-items: flex-start; justify-content: center; gap: 16px; height: 400px; width: 100%; max-width: 660px; margin: 0 auto; }
+.clock-hands-why { display: flex; align-items: flex-start; justify-content: center; gap: 16px; height: 380px; width: 100%; max-width: 660px; margin: 0 auto; }
 `}</style>
   );
 }

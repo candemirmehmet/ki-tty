@@ -1,7 +1,7 @@
 // Pictures of this story: the tile, Oma's oven with its display, the recipe card, the cake plate in
 // quarters, Opa's phone card and the family's train, bus and car. Still pictures; motion lives in parts.tsx.
 import type { ReactNode } from "react";
-import { GOLD, HAND_INK, PASSED_COLOR, polar, wedgePath } from "../../kit/clock-math.ts";
+import { GOLD, HAND_INK, PASSED_COLOR, polar, wedgePath } from "../../kit/index.ts";
 
 const BROWN = "#4A2E1F";
 const CREAM = "#FFF8EC";

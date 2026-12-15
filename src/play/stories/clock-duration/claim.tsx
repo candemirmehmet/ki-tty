@@ -33,7 +33,8 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
   const [order] = useState<Judge[]>(() => shuffle(["short", "exact", "long"] as Judge[]));
   const [sw, setSw] = useState<ClockSweep | null>(null);
   const sweeps = useRef(0);
-  const right = judge === "long";
+  // Kept once found: a later tap on another judge button must not take the right answer back.
+  const [right, setRight] = useState(false);
   const judging = rounds === 2 && !right;
 
   useHelp(rounds < 2 ? T.helpRounds : right ? T.helpNext : T.helpJudge);
@@ -67,8 +68,10 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
 
   const pick = (j: Judge) => {
     k.cut();
+    if (right) return;
     setJudge(j);
     if (j === "long") {
+      setRight(true);
       sfx.done();
       k.say(T.judgeRight, { mood: "happy" });
       k.say(T.judgeNext, { queue: true });
@@ -105,6 +108,11 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
       labels={CLOCK_LABELS}
       onChange={(x) => setV(x)}
       onStep={(x, dir) => reach(x, dir)}
+      onSettle={(x) => {
+        // A drag that reached 15:40 keeps its old floor until release: put the hand back on the finished round.
+        const floor = DEPART + 60 * roundsRef.current;
+        if (x < floor) setV(floor);
+      }}
       onHandTap={handTap}
       sweep={sw}
       slices={slices}
@@ -119,7 +127,8 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
     ...(rounds >= 1 ? [{ id: "r1", from: DEPART, to: DEPART + 60, color: TEAL, label: durShort(60), fly: fly1 }] : []),
     ...(rounds >= 2
       ? [
-          { id: "r2", from: DEPART + 60, to: ARRIVE, color: TEAL_DARK, label: durShort(60), fly: fly2 },
+          // One whole "1 Std." block; the hatch lies over its part after 16:15.
+          { id: "r2", from: DEPART + 60, to: CEIL, color: TEAL_DARK, label: durShort(60), fly: fly2 },
           { id: "over", from: ARRIVE, to: CEIL, color: TEAL_DARK, look: "hatch" as const, label: right ? durShort(CEIL - ARRIVE) : undefined },
         ]
       : []),

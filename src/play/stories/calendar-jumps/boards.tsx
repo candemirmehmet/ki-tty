@@ -369,7 +369,18 @@ export function ClaimBoard({ scope, onNext }: { scope: string; onNext: () => voi
 
   const looks: Looks = { 1: { sticker: <PotSvg size={26} /> } };
   for (const [d, c] of Object.entries(dayTints(1, f.segs))) looks[Number(d)] = { ...looks[Number(d)], tint: c };
-  looks[31] = { ...looks[31], sticker: f.done ? <PotSvg grown size={28} calm={k.calm} /> : <AskSvg size={28} /> };
+  // KI-tty's claim stays drawn on the 31st (a thought chip "Di") until the 30th bead brings the grown pot.
+  looks[31] = {
+    ...looks[31],
+    sticker: f.done ? (
+      <PotSvg grown size={28} calm={k.calm} />
+    ) : (
+      <span className="cj-claimed">
+        <AskSvg size={28} />
+        <span className="cj-think">{WEEKDAYS[1].short[k.lang]}</span>
+      </span>
+    ),
+  };
 
   return (
     <>
@@ -432,8 +443,12 @@ export function WhyBoard({ scope, onNext }: { scope: string; onNext: () => void 
       k.say(T.whyDone, { mood: "happy" });
     } else if (id === "month") {
       k.say(T.whyMonthLine, { mood: "thinking" });
+      // From Dienstag, then once more from Samstag (to Montag): 2 steps on from every start day.
       wheel.reset();
-      wheel.play(CLAIM_SEGS);
+      wheel.play(CLAIM_SEGS, () => {
+        wheel.reset(5);
+        wheel.play(CLAIM_SEGS);
+      });
     } else k.say(T.whyLastLine, { mood: "thinking" });
   };
 

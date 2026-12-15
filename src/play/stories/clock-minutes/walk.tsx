@@ -59,6 +59,7 @@ export function Walk({ onNext }: { onNext: () => void }) {
 
   const stepOn = () => {
     if (done || v >= target) return;
+    k.cut();
     sweep.start({ from: v, ms: 220, watch: false });
     setV(v + 1);
   };
@@ -202,25 +203,22 @@ export function Claim({ onNext }: { onNext: () => void }) {
             </>
           }
         />
+        {/* The hint sits under the clock (440 + 16 + 48 of the 518 px Scene), so the two judge buttons keep one Actions row. */}
+        {!done && (judged ? <HintBox line={T.hintTapQ} /> : <HintBox line={T.hintJudge} tap />)}
       </Scene>
       <Actions>
         {done ? (
           <BigButton guide onClick={onNext}>
             <Txt line={KIT.next} /> ▶
           </BigButton>
-        ) : judged ? (
-          <HintBox line={T.hintTapQ} />
-        ) : (
-          <>
-            <HintBox line={T.hintJudge} tap />
-            <div className="cm-judge">
-              {order.map((j) => (
-                <BigButton key={j} tone="plain" onClick={() => judge(j)}>
-                  <Txt line={j === "agree" ? T.btnAgree : T.btnCount} />
-                </BigButton>
-              ))}
-            </div>
-          </>
+        ) : judged ? null : (
+          <div className="cm-judge">
+            {order.map((j) => (
+              <BigButton key={j} tone="plain" onClick={() => judge(j)}>
+                <Txt line={j === "agree" ? T.btnAgree : T.btnCount} />
+              </BigButton>
+            ))}
+          </div>
         )}
       </Actions>
       <Look />

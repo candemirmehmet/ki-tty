@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockFace, GOLD, Txt, sfx, useKitty, wedgePath } from "../../kit/index.ts";
+import { ClockFace, GOLD, Txt, mod, sfx, useKitty, wedgePath } from "../../kit/index.ts";
 import type { Bi, ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { MOMENTS, MoonIcon, Paw, SunIcon, skyColor } from "./art.tsx";
 import { T, disp } from "./text.ts";
@@ -90,6 +90,17 @@ export function useDayClock(start: number) {
   };
 }
 export type DayClock = ReturnType<typeof useDayClock>;
+
+/**
+ * Whether the hands stand 20 degrees or more apart at value v. Closer together the kit splits the two hand
+ * buttons along the hand, and on these faces (280 and 288 px with a knob) each part is under 48 px: pass
+ * onHandTap only while this is true (12:00 and 0:00 above all).
+ */
+export function handsApart(v: number): boolean {
+  const short = mod(v, 720) / 2;
+  const long = mod(v, 60) * 6;
+  return Math.abs(mod(short - long + 180, 360) - 180) >= 20;
+}
 
 /** The labels every big clock of the story carries. */
 export function bigLabels(): ClockFaceProps["labels"] {
@@ -223,11 +234,16 @@ export function DayBand({
           <Paw size={16} />
         </motion.g>
       )}
+      {/* Stems and glows first, every picture after them: a glow never covers a neighbour's picture (7 and 8). */}
       {pins?.map((p) => (
-        <g key={p.id}>
+        <g key={`s${p.id}`}>
           <line x1={x(p.h)} y1={cellsEnd} x2={x(p.h)} y2={pinTop + p.stem} stroke="#8C7B6B" strokeWidth={2} />
-          {p.glow && <circle cx={x(p.h)} cy={pinTop + p.stem + 15} r={17} fill="#fff" stroke={GOLD} strokeWidth={3} />}
-          <g transform={`translate(${x(p.h) - 14} ${pinTop + p.stem + 1})`}>{p.pic}</g>
+          {p.glow && <circle cx={x(p.h)} cy={pinTop + p.stem + 15} r={15} fill="#fff" stroke={GOLD} strokeWidth={3} />}
+        </g>
+      ))}
+      {pins?.map((p) => (
+        <g key={`p${p.id}`} transform={`translate(${x(p.h) - 14} ${pinTop + p.stem + 1})`}>
+          {p.pic}
         </g>
       ))}
     </svg>
@@ -288,7 +304,7 @@ const LOOK = `
 .clockday-row { display: grid; grid-template-columns: 164px auto 164px; gap: 8px; align-items: center; justify-items: center; }
 .clockday-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
 .clockday-hint { display: flex; justify-content: center; }
-.clockday-hint .pl-hint { font-size: 20px; min-height: 44px; padding: 6px 20px; }
+.clockday-hint .pl-hint { font-size: 20px; min-height: 48px; padding: 6px 20px; }
 .clockday-acts { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: nowrap; }
 .clockday-acts .pl-big { font-size: 22px; min-height: 64px; padding: 8px 22px; }
 .clockday-acts .pl-choices { flex-wrap: nowrap; }

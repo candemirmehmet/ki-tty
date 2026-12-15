@@ -28,7 +28,7 @@ import {
 } from "../../kit/index.ts";
 import type { Bi, HandKind } from "../../kit/index.ts";
 import { MOMENTS, MoonIcon, Nightcap, SkyStrip, SunIcon, skyColor } from "./art.tsx";
-import { DayBand, GuideHint, Look, Pip, Tagesplan, bigLabels, daySlices, momentPins, timeLabel, useDayClock } from "./parts.tsx";
+import { DayBand, GuideHint, Look, Pip, Tagesplan, bigLabels, daySlices, handsApart, momentPins, timeLabel, useDayClock } from "./parts.tsx";
 import { T } from "./text.ts";
 
 type DayStep = "round1" | "claim" | "round2";
@@ -173,7 +173,7 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
               onChange={c.set}
               onHour={c.onHour}
               onSettle={(x) => settled(x)}
-              onHandTap={handTap}
+              onHandTap={handsApart(c.v) ? handTap : undefined}
             />
           }
           right={<TurnButton label={T.stepBtn} caption="+1" size={88} disabled={still} guide={!still} onPress={stepHour} />}
@@ -284,12 +284,16 @@ export function MomentsBoard({ onNext }: { onNext: () => void }) {
               onChange={c.set}
               onHour={c.onHour}
               onSettle={(x) => settled(x)}
-              onHandTap={(hand) => {
-                if (hand === "short") {
-                  k.cut();
-                  k.say(T.akrepTap);
-                } else stepHour();
-              }}
+              onHandTap={
+                handsApart(c.v)
+                  ? (hand) => {
+                      if (hand === "short") {
+                        k.cut();
+                        k.say(T.akrepTap);
+                      } else stepHour();
+                    }
+                  : undefined
+              }
             />
           }
           right={<TurnButton label={T.stepBtn} caption="+1" size={88} disabled={still} guide={!still} onPress={stepHour} />}

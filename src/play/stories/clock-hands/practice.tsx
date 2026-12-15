@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, mod, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw, Practice, PracticeSpec, Who } from "../../kit/index.ts";
 import type { ReactNode } from "react";
-import { GuideHint, LABELS, PersonWithWatch, RoundButton } from "./boards.tsx";
+import { BackRoundButton, LABELS, PersonWithWatch, RoundButton } from "./boards.tsx";
 import { missLine } from "./examples.tsx";
-import { BeadString, Board, CuckooHouse, FlyingDisc, PRACTICE_GEO, nextStop, useBeadId, useTurnClock } from "./parts.tsx";
+import { BeadString, Board, CuckooHouse, FlyingDisc, PRACTICE_GEO, handsApart, nextStop, useBeadId, useTurnClock } from "./parts.tsx";
 import { T, hour12, isHalf, nextHour, timeWords } from "./text.ts";
 
 export type K = "mode" | "a" | "d";
@@ -68,7 +68,12 @@ const WHO: readonly Who[] = ["papa", "mama", "dede", "babaanne"];
 export function PracticeStep({ practice, onBack }: { practice: Practice<K>; onBack: () => void }) {
   const [doneRound, setDoneRound] = useState(-1);
   const [cycle] = useState(() => shuffle([0, 1, 2]));
+  // The slot cycle moves on per pick question (read and turns), not per round: set rounds leave it where it is.
+  const picks = useRef({ round: -1, n: -1 });
   const p = practice;
+  if (p.nums && picks.current.round !== p.round) {
+    picks.current = { round: p.round, n: picks.current.n + (p.nums.mode === 0 || p.nums.mode === 2 ? 0 : 1) };
+  }
   const bar = <PracticeBar practice={p} back={{ label: T.toIdea, onClick: onBack }} guide={doneRound === p.round} />;
   if (!p.nums) {
     return (
@@ -79,7 +84,7 @@ export function PracticeStep({ practice, onBack }: { practice: Practice<K>; onBa
     );
   }
   const round = p.round;
-  return <Round key={round} draw={p.nums} band={p.band} slot={cycle[round % 3]} who={WHO[round % 4]} onDone={() => setDoneRound(round)} bar={bar} />;
+  return <Round key={round} draw={p.nums} band={p.band} slot={cycle[mod(Math.max(0, picks.current.n), 3)]} who={WHO[round % 4]} onDone={() => setDoneRound(round)} bar={bar} />;
 }
 
 interface RoundProps {
@@ -166,7 +171,7 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
   return (
     <Layout
       bar={bar}
-      hint={!done && over ? <GuideHint line={T.hintPSet(target)} /> : <Hint line={done ? T.hintPDone : T.hintPSet(target)} />}
+      hint={<Hint line={done ? T.hintPDone : T.hintPSet(target)} />}
       house={
         <CuckooHouse geo={G} bird={tc.bird}>
           <ClockFace
@@ -178,10 +183,14 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
             pace={400}
             arrow={tc.arrow ? "cw" : null}
             disabled={done}
-            onHandTap={(h) => {
-              k.cut();
-              if (h === "short") k.say(T.shortFollows, { mood: "thinking" });
-            }}
+            onHandTap={
+              handsApart(tc.v)
+                ? (h) => {
+                    k.cut();
+                    if (h === "short") k.say(T.shortFollows, { mood: "thinking" });
+                  }
+                : undefined
+            }
             slices={tc.slices()}
             guide={done || over || stop.round ? undefined : { knob: "from", number: { n: stop.n, kind: "to" } }}
             {...tc.props}
@@ -193,14 +202,23 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
       right={
         <>
           <BeadString id={beadId} turns={tc.turns} flying={tc.flying} />
-          <RoundButton
-            disabled={done}
-            guide={!done && !over && stop.round}
-            onPress={() => {
-              k.cut();
-              tc.runTo(tc.v + 60);
-            }}
-          />
+          {!done && over ? (
+            <BackRoundButton
+              onPress={() => {
+                k.cut();
+                tc.runTo(tc.v - 60);
+              }}
+            />
+          ) : (
+            <RoundButton
+              disabled={done}
+              guide={!done && stop.round}
+              onPress={() => {
+                k.cut();
+                tc.runTo(tc.v + 60);
+              }}
+            />
+          )}
           <Person who={who} size={130} />
         </>
       }
@@ -260,10 +278,16 @@ function TurnsRound({ draw, slot, who, onDone, bar }: RoundProps) {
   const start = draw.a * 30;
   const target = (draw.a + draw.d) * 30;
   const rounds = draw.d / 2;
-  const [options] = useState(() => placeAt(rounds, [rounds - 1, rounds + 1, hour12(target), hour12(start)], slot));
+  // placeAt takes the first fitting pair: for the middle the hours go first, so "the middle of k-1, k, k+1" never decides.
+  const [options] = useState(() => {
+    const near = [rounds - 1, rounds + 1];
+    const hours = [hour12(target), hour12(start)];
+    return placeAt(rounds, slot === 1 ? [...hours, ...near] : [...near, ...hours], slot);
+  });
   const [picked, setPicked] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const pickRef = useRef<number | null>(null);
+  const toldForward = useRef(false);
   useEffect(() => k.say(T.pTurnsAsk(start, target), { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(done ? T.helpPDone : T.helpPTurns);
   const tc = useTurnClock({
@@ -279,6 +303,12 @@ function TurnsRound({ draw, slot, who, onDone, bar }: RoundProps) {
       const p = pickRef.current ?? 0;
       k.say(p === rounds ? T.pTurnsDone(rounds) : T.pTurnsOther(p, rounds), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
+    },
+    onBackBlocked: () => {
+      if (toldForward.current) return;
+      toldForward.current = true;
+      k.cut();
+      k.say(T.turnForward, { mood: "thinking" });
     },
   });
   const turning = picked !== null && !done;
@@ -303,11 +333,16 @@ function TurnsRound({ draw, slot, who, onDone, bar }: RoundProps) {
             drive="long"
             numberTap="forward"
             pace={400}
+            arrow={tc.arrow ? "cw" : null}
             disabled={!turning}
-            onHandTap={(h) => {
-              k.cut();
-              if (h === "short") k.say(T.shortFollows, { mood: "thinking" });
-            }}
+            onHandTap={
+              handsApart(tc.v)
+                ? (h) => {
+                    k.cut();
+                    if (h === "short") k.say(T.shortFollows, { mood: "thinking" });
+                  }
+                : undefined
+            }
             slices={tc.slices()}
             guide={turning && !onNumber ? { knob: "from", number: { n: 12, kind: "to" } } : undefined}
             {...tc.props}

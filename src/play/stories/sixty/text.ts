@@ -55,13 +55,13 @@ const WORD_SCENE_TR: Readonly<Record<number, string>> = {
 const WORD_DE: Readonly<Record<number, string>> = { 1: "Eine Viertelstunde", 2: "Eine halbe Stunde", 3: "Eine Dreiviertelstunde" };
 const WORD_TR: Readonly<Record<number, string>> = { 1: "Çeyrek saat, 15 dakika", 2: "Yarım saat, 30 dakika", 3: "Kırk beş dakika" };
 const PHRASE_DE: Readonly<Record<number, string>> = {
-  5: "eine Stunde und eine Viertelstunde",
+  5: "eine Stunde und 15 Minuten", // num-ok: a fixed 15
   6: "eineinhalb Stunden",
-  7: "eine Stunde und eine Dreiviertelstunde",
+  7: "eine Stunde und 45 Minuten", // num-ok: a fixed 45
   8: "zwei Stunden",
-  9: "zwei Stunden und eine Viertelstunde",
+  9: "zwei Stunden und 15 Minuten", // num-ok: a fixed 15
   10: "zweieinhalb Stunden",
-  11: "zwei Stunden und eine Dreiviertelstunde",
+  11: "zwei Stunden und 45 Minuten", // num-ok: a fixed 45
   12: "drei Stunden",
 };
 const PHRASE_TR: Readonly<Record<number, string>> = {
@@ -178,8 +178,8 @@ export const T = {
 
   // Share: one hour, everyone the same.
   shareIntro: {
-    de: "Alle wollen eine Stunde lang mit mir spielen, jeder gleich lang. Für zwei ist es leicht, schau rechts: 30 und 30. Jetzt für vier: Dreh für Papa, dann klick auf Wechseln.",
-    tr: "Herkes benimle bir saat oynamak istiyor, her biri eşit süre. İki kişi için kolay, sağa bak: 30 ve 30. Şimdi dört kişi için: Baba için çevir, sonra Sıra değişsin'e tıkla.",
+    de: "Ich habe eine Stunde Zeit zum Spielen. Papa, Mama, Opa und Oma wollen alle mit mir spielen, jeder gleich lang. Für zwei ist es leicht, schau rechts: 30 und 30. Jetzt für vier: Dreh für Papa, dann klick auf Wechseln.",
+    tr: "Bir saatlik oyun zamanım var. Baba, anne, dede ve babaanne benimle oynamak istiyor, her biri eşit süre. İki kişi için kolay, sağa bak: 30 ve 30. Şimdi dört kişi için: Baba için çevir, sonra Sıra değişsin'e tıkla.",
   }, // NEW
   miniShare2: { de: "Papa und Mama", tr: "baba ve anne" }, // NEW
   btnSwitch: { de: "Wechseln", tr: "Sıra değişsin" }, // NEW
@@ -236,8 +236,8 @@ export const T = {
   miniFor4: { de: "für 4", tr: "4 kişiye" }, // NEW
   claimUneven: (a: number, b: number, c: number): Bi => ({ de: `Papa ${a}, Mama ${b}, Opa ${c}. Die Stücke sind verschieden gross.`, tr: `Baba ${a}, anne ${b}, dede ${c}. Parçalar farklı büyüklükte.` }), // NEW
   claimJudge: {
-    de: "Hm, fast! Klappt es mit 100, oder bekommt immer einer mehr? Was meinst du? Du kannst auch neu teilen.",
-    tr: "Hımm, az kaldı! 100 ile oluyor mu, yoksa hep birine fazla mı düşüyor? Sen ne dersin? İstersen yeniden paylaştırabilirsin.",
+    de: "Hm! Klappt es mit 100, oder bekommt immer einer mehr? Was meinst du? Du kannst auch neu teilen.",
+    tr: "Hımm! 100 ile oluyor mu, yoksa hep birine fazla mı düşüyor? Sen ne dersin? İstersen yeniden paylaştırabilirsin.",
   }, // NEW
   btnWorks: { de: "Mit 100 klappt es", tr: "100 ile oluyor" }, // NEW
   btnMore: { de: "Mit 100 bekommt einer mehr", tr: "100 ile birine fazla düşüyor" }, // NEW
@@ -253,9 +253,10 @@ export const T = {
   }, // NEW
 
   // WHY
-  whyA: { de: "60 kann man gerecht in 2, 3 und 4 Teile teilen. Bei 100 bleibt beim Teilen in 3 eine Minute übrig.", tr: "60, 2'ye, 3'e ve 4'e adil bölünür. 100'ü 3'e bölünce 1 dakika artar." }, // NEW
-  whyB: { de: "Weil 100 zu viel ist: Eine Stunde mit 100 Minuten wäre viel zu lang.", tr: "Çünkü 100 çok fazla: 100 dakikalık bir saat çok uzun olurdu." }, // NEW
-  whyC: { de: "Weil man in einer Minute genau bis 60 zählen kann.", tr: "Çünkü bir dakikada tam 60'a kadar sayılabilir." }, // NEW
+  // The three reasons are about the same length, so the longest card gives nothing away.
+  whyA: { de: "60 kann man gerecht in 3 Teile teilen. Bei 100 bleibt eine Minute übrig.", tr: "60, 3 kişiye eşit bölünür. 100'ü 3'e bölünce 1 dakika artar." }, // NEW
+  whyB: { de: "Weil 100 zu viel ist: Eine Stunde mit 100 Minuten wäre für uns zu lang.", tr: "Çünkü 100 çok fazla: 100 dakikalık bir saat çok uzun olurdu." }, // NEW
+  whyC: { de: "Weil man in einer Minute genau bis 60 zählen kann, wenn man ruhig zählt.", tr: "Çünkü sakin sayınca bir dakikada tam 60'a kadar sayılabilir." }, // NEW
   hintWhy: { de: "Klick auf den Grund, der stimmt.", tr: "Doğru sebebe tıkla." }, // NEW
   whyOnce: { de: "Wähl noch einmal einen Grund.", tr: "Bir sebep daha seç." }, // NEW
   helpWhy: {
@@ -327,7 +328,7 @@ export const T = {
   }, // NEW
   whoBoth: {
     de: "Beide! 60 Minuten und 30 Minuten sind 90 Minuten, und das sind eineinhalb Stunden. Zwei Wörter für dieselbe Zeit.",
-    tr: "İkimiz de! 60 dakika ve 30 dakika, 90 dakika eder, bu da bir buçuk saattir. Aynı süre için iki söz.",
+    tr: "İkimiz de! 60 dakika ve 30 dakika, 90 dakika eder, bu da bir buçuk saattir. Aynı sürenin iki adı.",
   }, // NEW
   helpHikeDone: { de: "Opa und ich haben beide recht. Klick auf Weiter.", tr: "Dede de ben de haklıyız. Devam'a tıkla." }, // NEW
   hill: { de: "Hügel mit Weg", tr: "Patikalı tepe" }, // NEW
@@ -384,16 +385,19 @@ export const T = {
     tr: "Bu benim yüzlük saatimle olurdu. Bir saat 60 dakikadır: 60, 120, sonra 30 daha.",
   }, // NEW
   exMamaRight: { de: "Genau! 60 und 60 und 30 sind 150 Minuten.", tr: "Evet! 60, 60 ve 30, 150 dakika eder." }, // NEW
+  /** Tags under the example pictures: the given time, never the answer. */
+  exOpaTag: { de: "180 Sekunden", tr: "180 saniye" }, // NEW; num-ok: a fixed 180
+  exMamaTag: { de: "zweieinhalb Stunden", tr: "iki buçuk saat" }, // NEW
   exHelp: {
-    de: "KI-tty hat dir die Frage gesagt. Denk an die Uhr: Eine Stunde hat 60 Minuten, eine Minute 60 Sekunden. Klick dann auf eine Zahl.",
-    tr: "KI-tty sana soruyu söyledi. Saati düşün: Bir saat 60 dakika, bir dakika 60 saniyedir. Sonra bir sayıya tıkla.",
+    de: "Ich habe dir eine Frage gestellt. Denk an die Uhr: Eine Stunde hat 60 Minuten, eine Minute 60 Sekunden. Klick dann auf eine Zahl.",
+    tr: "Sana bir soru sordum. Saati düşün: Bir saat 60 dakika, bir dakika 60 saniyedir. Sonra bir sayıya tıkla.",
   }, // NEW
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
 
   // Practice
   pShare: (n: number): Bi => ({
-    de: `Die Hängematte ist eine Stunde lang frei. Dran: ${NAMES_DE[n]}. Jeder gleich lang. Dreh den grossen Zeiger bis zum Ende von Papas Zeit. Dann klick auf Fertig.`,
+    de: `Die Hängematte ist eine Stunde lang frei. Der Reihe nach dürfen ${NAMES_DE[n]} hinein. Jeder gleich lang. Dreh den grossen Zeiger bis zum Ende von Papas Zeit. Dann klick auf Fertig.`,
     tr: `Hamak bir saat boyunca boş. Sırayla: ${NAMES_TR[n]}. Herkes eşit süre. Yelkovanı babanın süresinin bittiği yere kadar çevir. Sonra Tamam'a tıkla.`,
   }), // NEW
   pShareRight: (n: number, m: number): Bi => ({ de: `Gerecht! Jeder bekommt ${count(m, MIN).de}. ${n} mal ${m} gibt 60.`, tr: `Adil! Herkese ${trDist(m)} dakika. ${n} kere ${m}, 60 eder.` }), // NEW
@@ -449,6 +453,10 @@ export const T = {
     return { de: `Genau! ${de} gibt ${15 * a} Minuten.`, tr: `Evet! ${tr}, ${15 * a} dakika eder.` };
   }, // NEW
   pMiss100: { de: "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist 60 Minuten. Zähl: 60, 120, und dann das Stück auf der Uhr.", tr: "Bu benim yüzlük saatimle olurdu. Her pul 60 dakika. Say: 60, 120, sonra da saatteki parça." }, // NEW
+  /** For whole hours: no piece on the clock to count. */
+  pMiss100Full: { de: "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist 60 Minuten. Zähl die Plättchen: 60, 120 und so weiter.", tr: "Bu benim yüzlük saatimle olurdu. Her pul 60 dakika. Pulları say: 60, 120, böyle devam." }, // NEW
+  /** The trip's length under the lake picture. */
+  hoursTag: (a: number): Bi => ({ de: PHRASE_DE[a], tr: PHRASE_TR[a] }), // NEW
   pMissPart: { de: "Das sind nur die Plättchen. Das Stück auf der Uhr kommt noch dazu.", tr: "Bu sadece pullar. Saatteki parça da eklenir." }, // NEW
   pMissNear: { de: "Schau das Stück auf der Uhr noch einmal an. Ein Viertel sind 15 Minuten.", tr: "Saatteki parçaya bir daha bak. Bir çeyrek 15 dakikadır." }, // NEW
   pMissHour: { de: "Zähl die Plättchen noch einmal. Jedes ist 60 Minuten.", tr: "Pulları bir daha say. Her biri 60 dakika." }, // NEW

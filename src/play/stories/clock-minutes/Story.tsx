@@ -20,7 +20,7 @@ import { Oven, RecipeCard } from "./art.tsx";
 import { EXAMPLES, ExampleScreen, IdeaScreen } from "./examples.tsx";
 import { Fives, Why } from "./fives.tsx";
 import { LABELS, Look } from "./parts.tsx";
-import { Round, SPEC } from "./practice.tsx";
+import { Round, SPEC, kindOf } from "./practice.tsx";
 import { Minute, Quarter } from "./quarter.tsx";
 import { T } from "./text.ts";
 import { Claim, Walk } from "./walk.tsx";
@@ -131,7 +131,13 @@ export function ClockMinutesStory() {
         />
       );
       return practice.nums ? (
-        <Round key={round} draw={practice.nums} band={practice.band} round={round} slot={slotFor(round)} onDone={() => setDoneRound(round)} bar={bar} />
+        <Round
+          key={round}
+          draw={practice.nums}
+          band={practice.band}
+          round={round}
+          slot={kindOf(round, practice.band) === "read" ? slotFor(round) : 0}
+          onDone={() => setDoneRound(round)} bar={bar} />
       ) : (
         <>
           <Scene>{null}</Scene>

@@ -26,7 +26,7 @@ import {
 import type { Bi } from "../../kit/index.ts";
 import { BedPic, BoardPic, CakePic, HandyPic, RingChip, SkyStrip } from "./art.tsx";
 import { Picked } from "./boards.tsx";
-import { DayBand, GuideHint, Look, MiniClock, bigLabels, daySlices, timeLabel, useDayClock } from "./parts.tsx";
+import { DayBand, GuideHint, Look, MiniClock, bigLabels, daySlices, handsApart, timeLabel, useDayClock } from "./parts.tsx";
 import type { Pin } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -65,10 +65,10 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
             clock={<ClockFace size={288} value={1440} labels={{ face: T.bigClock }} slices={morph ? [] : daySlices(1440)} inner24={morph ? "off" : "on"} />}
             right={
               <>
-                <div role="img" aria-label={`${T.boardLabel[k.lang]} 17:00`}>
-                  <BoardPic lang={k.lang} text="17:00" />
+                <div role="img" aria-label={`${T.boardLabel[k.lang]} 19:00`}>
+                  <BoardPic lang={k.lang} text="19:00" />
                 </div>
-                <MiniClock size={64} value={300} label={T.clockAt(5)} />
+                <MiniClock size={64} value={420} label={T.clockAt(7)} />
               </>
             }
           />
@@ -196,7 +196,9 @@ function PapaEx({ done, onDone }: { done: boolean; onDone: () => void }) {
             ghosts={counting && !done ? [{ id: "g", value: 720 + shown * 60, hand: "short" }] : undefined}
             onChange={c.set}
             onHour={c.onHour}
-            onKnobTap={() => k.say(T.hintSet)}
+            // Queued, so a counting help still pending after a wrong set goes on.
+            onKnobTap={() => k.say(T.hintSet, { queue: true })}
+            onHandTap={handsApart(c.v) ? (hand) => k.say(hand === "short" ? T.akrepTapSet : T.hintSet, { queue: true }) : undefined}
             onSettle={(x, how) => {
               if (how !== "key") answer(x);
             }}
@@ -260,7 +262,10 @@ function OmaEx({ done, onDone }: { done: boolean; onDone: () => void }) {
   );
 }
 
-/** Opa at 22 Uhr, Oma at 9 in the evening: who is in bed first? The cards' sides are shuffled per visit. */
+/**
+ * Opa at 10 in the evening, Oma at 21 Uhr: who is in bed first? Comparing the bare numbers (10 and 21) picks
+ * Opa, so only plus 12 finds Oma. The cards' sides are shuffled per visit.
+ */
 function BedEx({ done, onDone }: { done: boolean; onDone: () => void }) {
   const k = useKitty();
   const [order] = useState(() => shuffle(["dede", "babaanne"] as const));
@@ -292,12 +297,12 @@ function BedEx({ done, onDone }: { done: boolean; onDone: () => void }) {
             <div className="clockday-who-card">
               <Person who={who} size={80} />
               <BedPic size={40} moon={false} />
-              {who === "dede" ? (
-                <DigitalClock value={1320} label={timeLabel(1320)} height={48} />
+              {who === "babaanne" ? (
+                <DigitalClock value={1260} label={timeLabel(1260)} height={48} />
               ) : (
                 <>
-                  <MiniClock size={64} value={1260} label={T.cardOma9} badge="moon" />
-                  <Txt line={T.cardOma9} />
+                  <MiniClock size={64} value={1320} label={T.cardOpa10} badge="moon" />
+                  <Txt line={T.cardOpa10} />
                 </>
               )}
             </div>

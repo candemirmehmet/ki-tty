@@ -120,10 +120,10 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
                 slotR={RING.slotR}
                 slotSize={56}
                 slot={(j) => {
-                  const face = <SlotFace m={j} size={56} chip={chipFor(j)} />;
-                  if (phase === "drag") return { kind: "spot", accepts: j === target, children: face };
+                  if (phase === "drag") return { kind: "spot", accepts: j === target, children: <SlotFace m={j} size={56} chip={chipFor(j)} /> };
+                  // An order, not a decision: the month to open glows, as helpSheetTap says.
                   const live = phase === "open" && j === target;
-                  return { kind: "tap", disabled: !live, guide: live, onTap: openSheet, children: face };
+                  return { kind: "tap", disabled: !live, guide: live, onTap: openSheet, children: <SlotFace m={j} size={56} chip={chipFor(j)} live={live} /> };
                 }}
                 center={<CenterDisc d={60}>2026</CenterDisc>}
               >
@@ -203,7 +203,8 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
             <Hint line={T.hintJudge} />
           </span>
         ) : (
-          <Hint line={phase === "drag" ? T.hintSheetDrag : phase === "done" ? T.hintNext : T.hintSheetTap} />
+          // At "done" restLine has just said "Klick auf Weiter": the hint shows it without reading it twice.
+          <Hint line={phase === "drag" ? T.hintSheetDrag : phase === "done" ? T.hintNext : T.hintSheetTap(phase === "show" ? 7 : target)} silent={phase === "done"} />
         )}
         {phase === "done" && (
           <BigButton tone="go" guide onClick={onNext}>

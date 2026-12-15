@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { ClockFace, NumberChoices, Scene, shuffle, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, ClockSweep, Draw, HandKind, PracticeSpec } from "../../kit/index.ts";
 import { BikeScene, CORAL, HikeScene, SwimScene, TEAL, TEAL_DARK, TrainTicket, VIOLET } from "./art.tsx";
-import { Board, CLOCK_LABELS, FACE, Feed, HintTap, HourButton, Readout, SumStrip, TimeChip, DurChip, TimeLine, useLiveStore } from "./parts.tsx";
+import { Board, CLOCK_LABELS, FACE, Feed, HintTap, HourButton, Readout, SumStrip, TimeChip, DurChip, TimeLine, goalAround, useLiveStore } from "./parts.tsx";
 import type { TLFlag, TLSeg } from "./parts.tsx";
 import { T, digital, durSaid, durShort, timeSaid } from "./text.ts";
 
@@ -43,7 +43,7 @@ export interface RoundMeta {
   readonly forceAsk0: boolean;
 }
 
-type Kind = "first" | "rest" | "subtract" | "hour" | "hour0" | "startMin" | "restSide" | "recount" | "endRest" | "endHour" | "endFirst";
+type Kind = "first" | "rest" | "subtract" | "subtractShort" | "hour" | "hour0" | "startMin" | "restSide" | "recount" | "endRest" | "endHour" | "endFirst";
 interface Cand {
   readonly v: number;
   readonly kind: Kind;
@@ -117,7 +117,7 @@ export function buildRound(n: Draw<K>, meta: RoundMeta): RoundData {
     right = d;
     const e1 = 60 * (Math.floor(e / 60) - Math.floor(s / 60));
     const hk: Kind = hours > 0 ? "hour" : "hour0";
-    small = [{ v: d - first, kind: "first" }, { v: d - rest, kind: "rest" }, ...(e1 < d ? [{ v: e1, kind: "subtract" as const }] : []), { v: d - 60, kind: hk }];
+    small = [{ v: d - first, kind: "first" }, { v: d - rest, kind: "rest" }, ...(e1 < d ? [{ v: e1, kind: "subtractShort" as const }] : []), { v: d - 60, kind: hk }];
     large = [
       ...(e1 > d ? [{ v: e1, kind: "subtract" as const }] : []),
       ...(d - first + sm > d ? [{ v: d - first + sm, kind: "startMin" as const }] : []),
@@ -145,7 +145,7 @@ export function buildRound(n: Draw<K>, meta: RoundMeta): RoundData {
 /** The number a minute points the long hand at: 15 gives 3, 0 gives 12. */
 const dialNum = (min: number) => (min % 60) / 5 || 12;
 
-export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundData; setting: Setting; band: Band; onDone: () => void; actions: ReactNode }) {
+export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: { r: RoundData; roundKey: number; setting: Setting; band: Band; onDone: () => void; actions: ReactNode }) {
   const k = useKitty();
   const c = useCounting();
   const live = useLiveStore(r.s);
@@ -158,6 +158,7 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
   const [done, setDone] = useState(false);
   const [sw, setSw] = useState<ClockSweep | null>(null);
   const sweeps = useRef(0);
+  const [wiggle, setWiggle] = useState(0);
   const set = SETTING_LINE[setting];
   const normal = band === "normal";
   const ceiling = r.ask === 0 ? r.e : r.e + 55;
@@ -215,6 +216,7 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
     const nextStop = stops.filter((st) => st > v).sort((a, b) => a - b)[0] ?? ceiling;
     const to = Math.min(v + 60, nextStop, ceiling);
     if (to <= v) return;
+    if (to < v + 60) setWiggle((w) => w + 1);
     const key = ++sweeps.current;
     setSw({
       key,
@@ -247,6 +249,8 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
           ? T.missRest(r.rest)
           : kind === "subtract"
             ? T.missSubtract(Math.floor(r.e / 60), Math.floor(r.s / 60))
+            : kind === "subtractShort"
+              ? T.missSubtractShort(Math.floor(r.e / 60), Math.floor(r.s / 60))
             : kind === "hour"
               ? T.missHour(r.hours)
               : kind === "hour0"
@@ -274,13 +278,13 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
   const glowOf = (p: Piece, i: number): number | null => {
     if (!glow) return null;
     if (glow === "first" || glow === "startMin" || glow === "endFirst") return p.kind === "first" ? 0 : null;
-    if (glow === "rest" || glow === "restSide" || glow === "endRest") return p.kind === "rest" ? 0 : null;
+    if (glow === "rest" || glow === "restSide" || glow === "endRest" || glow === "subtractShort") return p.kind === "rest" ? 0 : null;
     if (glow === "hour" || glow === "endHour") return p.kind === "hour" ? i : null;
     return i;
   };
 
   const turning = !done;
-  const flyId = (p: Piece) => (k.calm ? undefined : `cd-fly-pr-${p.id}`);
+  const flyId = (p: Piece) => (k.calm ? undefined : `cd-fly-pr-${roundKey}-${p.id}`);
   const slice = turning && next && !(r.ask === 1 && next.kind === "rest" && v > r.e) ? next : null;
   const litFirst = Array.from({ length: c.shown("first") }, (_, i) => dialNum(r.s + 5 * (i + 1)));
   const litRest = Array.from({ length: c.shown("rest") }, (_, i) => dialNum(r.lastHour + 5 * (i + 1)));
@@ -290,6 +294,8 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
   const minuteNext = !done && next && next.kind !== "hour" && !(r.ask === 1 && next.kind === "rest");
   const hourNext = !done && next && next.kind === "hour";
   const guide = minuteNext && next ? { knob: "from" as const, number: { n: dialNum(next.to), kind: "to" as const } } : undefined;
+  // The goal flag at the stop the hand will halt at next (ask 1: only the first full hour).
+  const goalAt = done ? undefined : r.ask === 0 ? stops.filter((st) => st > reached).sort((a, b) => a - b)[0] : reached < r.firstHour ? r.firstHour : undefined;
 
   const clock = (
     <ClockFace
@@ -305,6 +311,9 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
       labels={CLOCK_LABELS}
       onChange={(x) => setV(x)}
       onSettle={(x) => arrive(x)}
+      onBlocked={(_, dir, why) => {
+        if (dir > 0 && (why === "stop" || why === "max")) setWiggle((w) => w + 1);
+      }}
       onHandTap={handTap}
       sweep={sw}
       slices={
@@ -313,6 +322,7 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
           : []
       }
       litNumbers={[...litFirst, ...litRest]}
+      around={goalAt !== undefined ? [goalAround(goalAt, wiggle, k.calm)] : []}
       guide={guide}
     >
       <Feed live={live} />
@@ -324,7 +334,21 @@ export function PracticeRound({ r, setting, band, onDone, actions }: { r: RoundD
   const flags: TLFlag[] = [{ id: "s", at: r.s, label: digital(r.s) }];
   for (let h = r.firstHour; h <= lineTo; h += 60) flags.push({ id: `h${h}`, at: h, label: digital(h), tall: true });
   if (endShown) flags.push({ id: "e", at: r.e, label: digital(r.e), pop: r.ask === 1 });
-  const segs: TLSeg[] = laid.map((p, i) => ({ id: p.id, from: p.from, to: p.to, color: p.color, label: durShort(p.to - p.from), fly: flyId(p), glow: glowOf(p, i) }));
+  // ask 0: every piece lies on the line from the start as an empty dashed piece, so a miss line always has
+  // a piece to light. ask 1 keeps only the turned pieces: the empty ones would show where the end is.
+  const segs: TLSeg[] = (r.ask === 0 ? r.pieces : laid).map((p, i) => {
+    const filled = p.to <= laidUpTo;
+    return {
+      id: p.id,
+      from: p.from,
+      to: p.to,
+      color: p.color,
+      look: filled ? "solid" : "dashed",
+      label: filled ? durShort(p.to - p.from) : undefined,
+      fly: flyId(p),
+      glow: glowOf(p, i),
+    };
+  });
   const marks = [...r.pieces.map((p) => p.to), ...flags.map((f) => f.at)];
   const sumParts = [
     { id: "first", min: r.first, color: CORAL },

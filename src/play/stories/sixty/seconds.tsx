@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Actions, BigButton, ClockFace, DigitalClock, KIT, Scene, Txt, clockDigits, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSweep, HandKind } from "../../kit/index.ts";
-import { Board, FACE, FaceDisc, HintBox, LABELS60, MARGIN, SEC_COLOR, Shelf, SixtyLook, useTokens } from "./parts.tsx";
+import { Board, FACE, FaceDisc, FaceTap, HintBox, LABELS60, MARGIN, SEC_COLOR, Shelf, SixtyLook, useTokens } from "./parts.tsx";
 import { T } from "./text.ts";
 
 const ORDER: readonly HandKind[] = ["short", "long", "second"];
@@ -93,9 +93,11 @@ export function SecondsBoard({ onNext }: { onNext: () => void }) {
                 long: named.includes("long") ? T.flagMinute : undefined,
                 second: named.includes("second") ? T.flagSecond : undefined,
               }}
-              guide={phase === "names" && firstOpen ? { hand: firstOpen } : phase === "run" ? { face: true } : undefined}
+              guide={phase === "names" && firstOpen ? { hand: firstOpen } : undefined}
             >
               {tok.flying && <FaceDisc tok={tok.flying} />}
+              {/* During the run the show-me hand points at the clock she watches; a tap there reads the hint again. */}
+              {phase === "run" && <FaceTap label={T.hintRun} onTap={() => k.say(T.hintRun, { queue: true })} />}
             </ClockFace>
           }
           under={

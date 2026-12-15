@@ -6,7 +6,7 @@ import { DayBoard, FoldBoard, MomentsBoard, WhyBoard } from "./boards.tsx";
 import { IdeaBoard } from "./examples.tsx";
 import { Look } from "./parts.tsx";
 import { Round, SPEC } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import type { K, PlaceRun } from "./practice.tsx";
 import { T } from "./text.ts";
 
 /**
@@ -32,7 +32,7 @@ export function ClockDayStory() {
   const [doneRound, setDoneRound] = useState(-1);
   const [introRound, setIntroRound] = useState(-1);
   const steepSeen = useRef(false);
-  const lastPlace = useRef<number | null>(null);
+  const lastPlace = useRef<PlaceRun | null>(null);
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {

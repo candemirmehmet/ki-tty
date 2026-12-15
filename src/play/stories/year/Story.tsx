@@ -30,13 +30,18 @@ export function YearStory() {
   const [you, setYou] = useState<number | null>(null);
   const [exIdx, setExIdx] = useState(-1);
   const [doneRound, setDoneRound] = useState(-1);
+  // The idea card's sweep plays once per visit of the step, not again on the way back from an example.
+  const [ideaSwept, setIdeaSwept] = useState(false);
 
   const sayWeek = () => k.say(T.intro, { mood: "curious", then: () => k.say(T.weekDo) });
   const s = useSteps(STEPS, {
     onEnter: (id) => {
       if (id === "week") sayWeek();
       if (id === "ring") k.say(T.ringIntro, { then: () => k.say(T.ringDo) });
+      // Her month is chosen fresh on every visit of the birthdays step.
+      if (id === "birthdays") setYou(null);
       if (id === "idea") {
+        setIdeaSwept(false);
         setExIdx(-1);
         k.say(T.idea, { mood: "proud" });
         k.say(T.ideaHands, { queue: true });
@@ -54,6 +59,7 @@ export function YearStory() {
 
   const openEx = (i: number) => {
     k.cut();
+    setIdeaSwept(true);
     setExIdx(i);
     k.say(EXAMPLES[i].line, { mood: "curious" });
   };
@@ -102,7 +108,7 @@ export function YearStory() {
     case "idea":
       body =
         exIdx < 0 ? (
-          <IdeaBoard key={key} you={you} onMore={() => openEx(0)} onPractise={toPractice} />
+          <IdeaBoard key={key} you={you} sweep={!ideaSwept} onMore={() => openEx(0)} onPractise={toPractice} />
         ) : (
           <ExampleScene
             key={`${key}-${exIdx}`}
