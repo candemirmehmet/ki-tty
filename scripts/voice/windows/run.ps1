@@ -1,4 +1,4 @@
-# Records every line in the queue, in batches, then commits and pushes the recordings.
+# Pulls, records every line that has no recording yet, in batches, then commits and pushes the recordings.
 # Run from anywhere:  powershell -ExecutionPolicy Bypass -File scripts\voice\windows\run.ps1
 #   -Batch 100   files per batch (each batch starts with fresh memory)
 #   -Lang de     only one language (de or tr)
@@ -53,23 +53,15 @@ while ($true) {
   } else { $crashes = 0; $done += $left - $now }
 }
 
-# What is still waiting, for the next run and for the Mac.
-& $Py $Gen --write-queue | Out-Null
-# The app finds a recording through this index; it is rebuilt from the files that now exist.
-if (Get-Command npm -ErrorAction SilentlyContinue) {
-  if (-not (Test-Path (Join-Path $Root "node_modules"))) { npm ci }
-  npm run voice:cues
-} else {
-  Write-Host "Node.js is missing here, so the app's recording index was not rebuilt. Run 'npm run voice:cues' on the Mac after pulling."
-}
-
 if ($NoCommit -or $done -eq 0) { Write-Host "$done files recorded, nothing committed."; exit 0 }
-git add public/audio/kitty scripts/voice/queue.json scripts/voice/voice-cues.json src/play/kit/voice-index.ts
+# Only what this PC alone writes: the recordings and the record of what each was made from. The queue
+# and the app's index are rebuilt on the Mac, so the two machines never change the same file.
+git add public/audio/kitty
 git add -f scripts/voice/.local-cache/made.json
 git commit -m "Voice recordings: $done files recorded on Windows, $(Left) left"
 if ($LASTEXITCODE -ne 0) { throw "git commit failed." }
 if ($NoPush) { Write-Host "Committed. Push with: git push"; exit 0 }
 git pull --rebase
-if ($LASTEXITCODE -ne 0) { throw "The Mac pushed changes that clash with this run. The recordings are committed here; settle the clash by hand, then 'git push'." }
+if ($LASTEXITCODE -ne 0) { throw "git pull --rebase failed. The recordings are committed here and nothing is lost; run 'git status' and bring the output to a session." }
 git push
 Write-Host "$done files recorded, committed and pushed."
