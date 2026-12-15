@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | accepted |
+| **Status** | accepted; its voice and settings superseded by ADR-0027 on 2026-12-15 |
 | **Date** | 2026-12-06 |
 | **Deciders** | Project owner, by listening test (`prototype/voice-samples/index.html`) |
 | **Engagement** | Personal project, not client work |

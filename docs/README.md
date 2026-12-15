@@ -17,7 +17,7 @@ Everything needed to understand what KI-tty is, why it is built this way, and wh
 | [archive/proposals/](archive/proposals/) | The fifteen expert and panel proposals and the first catalogue, superseded by the spec and catalogue | Looking up the full text of a task the catalogue points to |
 | [plans/](plans/README.md), [tasks/](tasks/README.md), [sprints/](sprints/README.md) | Plans, task files and sprints of the build pipeline (ADR-0017, ADR-0025) | Following or doing the build work |
 | `tools/kb-bundle/build_bundle.py` | Builds the whole knowledge base into one Markdown file (full and core) in `dist/review/` | Before an outside review |
-| `tools/voice/` | KI-tty's voice pipeline and listening samples (ADR-0019, ADR-0024) | Choosing or changing the voice |
+| [`scripts/voice/`](../scripts/voice/README.md) | KI-tty's voice: the generator, the check and the reference voices (ADR-0027) | Recording lines or changing the voice |
 
 ## How work flows
 

@@ -17,8 +17,7 @@
     "e2e": "playwright test",
     "text:check": "node scripts/text-check.ts",
     "voice:cues": "tsx --tsconfig tsconfig.app.json scripts/voice/extract-cues.ts",
-    "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue",
-    "voice:make": "tsx scripts/voice/generate-voices.ts"
+    "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue"
   },
   "dependencies": {
     "motion": "14.14.0",
@@ -27,8 +26,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@breezystack/lamejs": "1.2.7",
-    "@google/genai": "3.7.0",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

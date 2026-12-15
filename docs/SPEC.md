@@ -92,7 +92,7 @@ projects, not drills. The parent's goals, in short:
 
 - German/Turkish toggle on every screen; language modules show the compared words in both languages.
 - German: **Swiss Standard spelling, never "ß".** Turkish: full alphabet (ç, ğ, ı, ö, ş, ü).
-- KI-tty's lines are **pre-generated audio** from free local tools (ADR-0019). Every line has `text`, `mood` and optional `say`; mixed-language lines are assembled from parts. The voice is **Chatterbox Multilingual's built-in voice, lively**, the same in German and Turkish, at its own pitch (ADR-0024).
+- KI-tty's lines are **pre-generated audio** from free local tools (ADR-0019). Every line has `text`, `mood` and optional `say`; mixed-language lines are assembled from parts. The voice is **Chatterbox Multilingual speaking through two reference voices**, settings per emotion, every take checked with Whisper and made again when it has a ghost or a garble (ADR-0027).
 - Task cards are not narrated automatically; she can play them.
 - Tone and vocabulary: style-guide.md.
 
@@ -207,7 +207,7 @@ ADRs in `docs/adr/` (index: `docs/adr/README.md`); only accepted ones bind. The 
 | Family and home | Dede and Babaanne; no cousin; real cat (observe only); pocket money yes; no calculator; round-tipped scissors allowed; real friends' names allowed |
 | Consolidation | This spec, the catalogue, proposals archived |
 | Version 1 | Three threads (section 10; ADR-0013) |
-| Voice | Chatterbox Multilingual's built-in voice, lively, in German and Turkish; no pitch shift (ADR-0024, owner's listening test, 2026-12-06) |
+| Voice | Chatterbox Multilingual through the reference voices `scripts/voice/reference-{de,tr}.wav`, settings per emotion, every take checked by ear with Whisper (ADR-0027, owner, 2026-12-15) |
 | Version 1 threads | M1, D1 and L1 (ADR-0013); the D1 Gipfel is the fair-game design; binary search waits for T4 |
 | Toolbelt in version 1 | The 7 core tools (ZE, ZI, LI, MU, KS, RW, VE); SW, AU, RP, WB, GL and EX later |
 | Family in content | No siblings; grandparents are Dede and Babaanne only (Grosi, Oma replaced); the owner may add names later |

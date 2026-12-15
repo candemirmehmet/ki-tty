@@ -1,11 +1,12 @@
 // Writes the voice script, scripts/voice/voice-cues.json, from the play app's text, and the app's
 // index of it, src/play/kit/voice-index.ts. Run with `npm run voice:cues`. The contract between the
-// app and the voice-over side is in scripts/voice/README.md.
+// app and the voice generator is in scripts/voice/README.md.
 //
 // A line is an object { de, tr } of two strings in src/play/kit/text.ts or src/play/stories/*/text.ts.
 // Its cue id is "<kit or story>.<key path>" (lower case, dots and underscores) and names its files.
-// Lines made by functions carry changing numbers and are skipped. Emotion, voiceRole, voiceOverride and
-// styleDirection already in voice-cues.json win over the suggestion here; delete one to get it back.
+// Lines made by functions carry changing numbers and are skipped. Emotion (it sets the voice's settings) and
+// styleDirection (how the line should sound, for a person reviewing) already in voice-cues.json win over the
+// suggestion here; delete one to get it back.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join } from "node:path";
@@ -15,8 +16,6 @@ export interface VoiceCue {
   cueId: string;
   category: string;
   emotion: string;
-  voiceRole: "playful" | "mentor";
-  voiceOverride?: string;
   styleDirection: string;
   /** The German line, exactly as the app shows it. */
   primaryText: string;
@@ -34,28 +33,27 @@ const WHO = "A warm, gentle cat called Kitty talking to an 8-year-old child.";
 
 interface Suggestion {
   emotion: string;
-  voiceRole: "playful" | "mentor";
   styleDirection: string;
 }
 
-function say(emotion: string, voiceRole: "playful" | "mentor", how: string): Suggestion {
-  return { emotion, voiceRole, styleDirection: `${WHO} ${how}` };
+function say(emotion: string, how: string): Suggestion {
+  return { emotion, styleDirection: `${WHO} ${how}` };
 }
 
 const S = {
-  label: say("warm", "playful", "A short label or name: plain, friendly, no drama."),
+  label: say("warm", "A short label or name: plain, friendly, no drama."),
   // A WHY card: one of the cards is right, so the voice must not tell which.
-  card: say("warm", "mentor", "One of several answer cards: read it clearly and evenly, with no hint whether it is right."),
-  caught: say("surprised", "playful", "Happily caught out: she laughs at her own mistake and is glad the child found it."),
-  cheeky: say("playful", "playful", "Cheeky and overconfident, a little too sure of herself, so the child wants to check."),
-  gentle: say("encouraging", "mentor", "Soft and reassuring after a miss, never disappointed: a kind nudge to look again."),
-  counting: say("warm", "mentor", "Slow, clear and patient, as if counting together; every number distinct."),
-  delighted: say("enthusiastic", "playful", "Delighted that it worked: warm joy, bright but not loud."),
-  idea: say("warm", "mentor", "Proud, calm and a little solemn: sharing a big idea worth remembering."),
-  question: say("curious", "playful", "Curious and inviting: a real question that waits for the child's answer."),
-  instruction: say("warm", "mentor", "A clear, friendly instruction, unhurried, one step at a time."),
-  opening: say("warm", "playful", "Warm and inviting, opening a little story."),
-  plain: say("warm", "playful", "Friendly, curious and calm, clear and unhurried, never shouting."),
+  card: say("warm", "One of several answer cards: read it clearly and evenly, with no hint whether it is right."),
+  caught: say("surprised", "Happily caught out: she laughs at her own mistake and is glad the child found it."),
+  cheeky: say("playful", "Cheeky and overconfident, a little too sure of herself, so the child wants to check."),
+  gentle: say("encouraging", "Soft and reassuring after a miss, never disappointed: a kind nudge to look again."),
+  counting: say("warm", "Slow, clear and patient, as if counting together; every number distinct."),
+  delighted: say("enthusiastic", "Delighted that it worked: warm joy, bright but not loud."),
+  idea: say("warm", "Proud, calm and a little solemn: sharing a big idea worth remembering."),
+  question: say("curious", "Curious and inviting: a real question that waits for the child's answer."),
+  instruction: say("warm", "A clear, friendly instruction, unhurried, one step at a time."),
+  opening: say("warm", "Warm and inviting, opening a little story."),
+  plain: say("warm", "Friendly, curious and calm, clear and unhurried, never shouting."),
 };
 
 /** Key words that tell what a line is; the first rule with a match wins. */
@@ -199,13 +197,11 @@ async function main(): Promise<void> {
         cueId,
         category: source,
         emotion: old?.emotion || s.emotion,
-        voiceRole: old?.voiceRole || s.voiceRole,
-        ...(old?.voiceOverride ? { voiceOverride: old.voiceOverride } : {}),
         styleDirection: old?.styleDirection || s.styleDirection,
         primaryText: line.de,
         secondaryText: line.tr,
       };
-      if (old && (cue.emotion !== s.emotion || cue.voiceRole !== s.voiceRole || cue.styleDirection !== s.styleDirection || cue.voiceOverride)) {
+      if (old && (cue.emotion !== s.emotion || cue.styleDirection !== s.styleDirection)) {
         edited += 1;
       }
       moods.set(cue.emotion, (moods.get(cue.emotion) ?? 0) + 1);

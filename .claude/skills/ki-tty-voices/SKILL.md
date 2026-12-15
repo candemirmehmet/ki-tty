@@ -6,8 +6,10 @@ description: Record KI-tty's missing voice lines, or bring the voice queue up to
 # KI-tty voices
 
 One generator for both machines: `scripts/voice/generate-voices-local.py` (Chatterbox Multilingual,
-reference voices `scripts/voice/reference-{de,tr}.wav`). It works out what to make from
+reference voices `scripts/voice/reference-{de,tr}.wav`, ADR-0027). It works out what to make from
 `voice-cues.json`, the files in `public/audio/kitty/` and `scripts/voice/.local-cache/made.json`.
+Every take is checked with Whisper (`scripts/voice/voice_check.py`) and made again when it has a
+ghost, a garble or a doubled word. The full method: `scripts/voice/README.md`.
 
 ## Where files go (never anywhere else)
 
@@ -16,6 +18,8 @@ reference voices `scripts/voice/reference-{de,tr}.wav`). It works out what to ma
 - What each recording was made from: `scripts/voice/.local-cache/made.json` (ignored by git but
   tracked: commit it with `git add -f`)
 - The app's index: `src/play/kit/voice-index.ts` (written by `npm run voice:cues`, never by hand)
+- Takes still flagged after the last try: `scripts/voice/.local-cache/flagged.json` (local; report
+  them to the owner to listen to)
 
 ## After lines changed (any machine)
 
@@ -36,7 +40,8 @@ After pulling recordings on the Mac: `npm run voice:cues`, `npm run voice:queue`
 
 ## Recording
 
-- Windows PC (RTX 3080): `scripts/voice/windows/README.md`. `run.ps1` pulls, records in batches,
+- Windows PC (RTX 3080): `scripts/voice/windows/README.md`. `voice.cmd start / status / stop` runs
+  `run.ps1` in the background: it pulls, records in batches of 50,
   commits the recordings and pushes.
 - Mac: `scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py --limit 100`, batch by
   batch; the Mac runs short of memory on long runs.
@@ -46,5 +51,6 @@ After pulling recordings on the Mac: `npm run voice:cues`, `npm run voice:queue`
 ## Rules
 
 - The generator and the scripts play no sound. Scripts that check the app in a browser must not either.
-- Never delete a recording or a voice generation file.
+- Never delete a recording, a reference voice or a voice generation file.
+- Report after a run: files made, files left, files still flagged.
 - Only one machine records at a time; pull before, push after.

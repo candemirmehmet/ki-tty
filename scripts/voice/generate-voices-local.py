@@ -1,20 +1,21 @@
 """
-Local voice generator for KI-tty: Chatterbox Multilingual on this machine, no key and no daily limit.
-The owner's Gemini-written script, fitted to the KI-tty contract: it reads scripts/voice/voice-cues.json
-and writes public/audio/kitty/<lang>/<cueId>.mp3, the same names and folders as generate-voices.ts.
+KI-tty's voice generator (ADR-0027): Chatterbox Multilingual on this machine, no key and no daily limit.
+It reads scripts/voice/voice-cues.json and writes public/audio/kitty/<lang>/<cueId>.mp3. The method is
+in scripts/voice/README.md; the Windows PC runs it through scripts/voice/windows/run.ps1.
 
-Setup, once:
-  python3 -m venv scripts/voice/.venv
+Setup on the Mac, once:
+  python3.11 -m venv scripts/voice/.venv
   scripts/voice/.venv/bin/pip install -r scripts/voice/requirements-local.txt
 
-Reference voices (optional, 10 to 20 seconds of clean speech each, one per language):
-  scripts/voice/reference-de.wav   a German speaker
-  scripts/voice/reference-tr.wav   a Turkish speaker
-Without them Chatterbox uses its built-in voice.
+The voice: scripts/voice/reference-de.wav and reference-tr.wav. They are KI-tty's voice; a changed one
+makes every recording again.
 
 Usage:
   scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py [--only <cueId prefix>]
-      [--lang de|tr] [--force] [--dry-run] [--limit N] [--write-queue]
+      [--lang de|tr] [--force] [--dry-run] [--limit N] [--write-queue] [--tries N] [--no-check]
+Every take is checked by ear with Whisper (voice_check.py) and made again, up to --tries times, when it
+has extra or garbled words or murmuring. Takes still flagged after the last try are kept (the cleanest
+one) and listed in scripts/voice/.local-cache/flagged.json for a person to listen to.
 On Windows with an NVIDIA card: scripts/voice/windows/README.md.
 """
 import argparse
@@ -36,6 +37,13 @@ PLACEHOLDER = (ROOT / "scripts/voice/placeholder/todo.mp3").read_bytes()
 # What each file was made from, so a reworded line is made again.
 # Written with "\n" line ends on every machine, or Windows would change every line of it in git.
 MADE = CACHE / "made.json"
+FLAGGED = CACHE / "flagged.json"
+# Created by scripts/voice/windows/stop.ps1: the run finishes the file it is on, saves and ends.
+STOP = CACHE / "stop"
+# Part of every signature: raising it makes every recording again. 2: lines end with a full stop when
+# spoken, every take is checked with Whisper (the version 1 takes had ghost murmuring), takes are seeded,
+# trimmed and evened out in loudness.
+GENERATOR_VERSION = 2
 BITRATE_KBPS = 64
 LANGS = [("de", "primaryText"), ("tr", "secondaryText")]
 
@@ -49,6 +57,35 @@ EMOTION_PARAMS = {
     "encouraging": (0.55, 0.48),
 }
 DEFAULT_PARAMS = (0.60, 0.45)
+# Short labels ("Minus", "Weiter") are where Chatterbox most often keeps talking after the word. Less
+# randomness and more tries keep them clean; full sentences keep the model's livelier default.
+SHORT_CHARS = 15
+SHORT_TEMPERATURE = 0.5
+SHORT_TRIES = 5
+LOUDNESS_LUFS = -16.0
+
+
+def finish(audio, sr: int):
+    """Trims silence at both ends (a little air stays) and evens loudness out to LOUDNESS_LUFS, so no
+    line is much louder or quieter than the one before it."""
+    import numpy as np
+    import pyloudnorm
+
+    hop = int(0.01 * sr)
+    frames = audio[: len(audio) // hop * hop].reshape(-1, hop)
+    if len(frames):
+        db = 20 * np.log10(np.sqrt((frames ** 2).mean(axis=1) + 1e-12) / (np.abs(audio).max() + 1e-12))
+        loud = np.nonzero(db > -45)[0]
+        if len(loud):
+            audio = audio[max(0, loud[0] * hop - int(0.08 * sr)): min(len(audio), (loud[-1] + 1) * hop + int(0.2 * sr))]
+    if len(audio) >= int(0.4 * sr):  # the meter needs at least 400 ms
+        lufs = pyloudnorm.Meter(sr).integrated_loudness(audio)
+        if np.isfinite(lufs):
+            audio = audio * 10 ** ((LOUDNESS_LUFS - lufs) / 20)
+    peak = np.abs(audio).max()
+    if peak > 0.89:  # -1 dBFS, so the MP3 never clips
+        audio = audio * (0.89 / peak)
+    return audio.astype(np.float32)
 
 
 # Signs the voice would skip or spell out, said as words. The shown text keeps the signs.
@@ -126,7 +163,11 @@ def spoken(text: str, lang: str = "de") -> str:
     for sign, word in SIGNS[lang].items():
         text = text.replace(sign, word)
     text = numbers_as_words(text, lang)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    # Without an end mark Chatterbox often keeps talking after the line (murmuring, the word again).
+    if text and not re.search(r"[.!?…]$", text):
+        text = text.rstrip(":;,") + "."
+    return text
 
 
 def reference(lang: str) -> str | None:
@@ -136,12 +177,42 @@ def reference(lang: str) -> str | None:
     return rel if (ROOT / rel).exists() else None
 
 
+def merge_into(path: Path, changed: dict, removed: set, ascii_only: bool = True) -> None:
+    """Writes this run's entries into a shared record file. Two runs may record at once (German and
+    Turkish side by side), so each re-reads the file under a lock and adds only its own entries;
+    writing a whole dict would wipe the other run's work."""
+    import os
+    import time
+
+    lock = path.with_suffix(".lock")
+    for _ in range(600):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            time.sleep(0.05)
+    else:
+        lock.unlink(missing_ok=True)  # a run that crashed while holding it
+        fd = os.open(lock, os.O_CREAT | os.O_WRONLY)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        data.update(changed)
+        for key in removed:
+            data.pop(key, None)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=ascii_only, indent=1), encoding="utf-8", newline="\n")
+        os.replace(tmp, path)
+    finally:
+        os.close(fd)
+        lock.unlink(missing_ok=True)
+
+
 def is_placeholder(path: Path) -> bool:
     return path.stat().st_size == len(PLACEHOLDER) and path.read_bytes() == PLACEHOLDER
 
 
 def signature(text: str, lang: str, params: tuple[float, float], ref: str | None) -> str:
-    return hashlib.sha256(json.dumps([text, lang, params, ref or "default"]).encode()).hexdigest()
+    return hashlib.sha256(json.dumps([text, lang, params, ref or "default", GENERATOR_VERSION]).encode()).hexdigest()
 
 
 def main() -> int:
@@ -152,6 +223,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="list what would be made, load nothing")
     ap.add_argument("--limit", type=int, help="stop after this many files")
     ap.add_argument("--write-queue", action="store_true", help="write scripts/voice/queue.json (what is left to make), load nothing")
+    ap.add_argument("--tries", type=int, default=3, help="takes per file at most, when the check flags a take")
+    ap.add_argument("--no-check", action="store_true", help="skip the Whisper check (one take per file)")
     args = ap.parse_args()
 
     cues = json.loads(CUES.read_text(encoding="utf-8"))
@@ -205,16 +278,63 @@ def main() -> int:
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     print(f"Loading Chatterbox Multilingual on {device}...")
     model = ChatterboxMultilingualTTS.from_pretrained(device=device)
+    checker = None
+    if not args.no_check:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from voice_check import Checker
 
-    failed = 0
+            checker = Checker(numbers_as_words, device)
+        except ImportError:
+            print("Whisper is not installed: takes are not checked. Install openai-whisper, or pass --no-check.")
+            return 1
+    new_made: dict[str, str] = {}
+    new_flagged: dict[str, dict] = {}
+    cleared: set[str] = set()
+
+    def save() -> None:
+        merge_into(MADE, new_made, set())
+        merge_into(FLAGGED, new_flagged, cleared, ascii_only=False)
+
+    failed = still_flagged = 0
     for i, (name, out, text, lang, params, ref, sig) in enumerate(jobs, start=1):
+        if STOP.exists():
+            print("Stopped on request.", flush=True)
+            break
         print(f"[{i}/{len(jobs)}] {name} (ref={ref or 'default'})", flush=True)
         try:
             kwargs = {"text": text, "language_id": lang, "exaggeration": params[0], "cfg_weight": params[1]}
             if ref:
                 kwargs["audio_prompt_path"] = str(ROOT / ref)
-            wav = model.generate(**kwargs)
-            pcm = np.clip(wav.squeeze().cpu().numpy() * 32767.0, -32768, 32767).astype(np.int16)
+            short = len(text) < SHORT_CHARS
+            if short:
+                kwargs["temperature"] = SHORT_TEMPERATURE
+            best = None
+            for take in range(1, ((SHORT_TRIES if short else args.tries) if checker else 1) + 1):
+                # Seeded from the line and the take, so a run can be repeated take for take.
+                torch.manual_seed(int(sig[:8], 16) + take)
+                audio = finish(model.generate(**kwargs).squeeze().cpu().numpy().astype(np.float32), model.sr)
+                verdict = checker.check(audio, model.sr, text, lang) if checker else {"ok": True, "score": 0}
+                if not verdict["ok"] and verdict.get("cut_at") and verdict["cut_at"] < len(audio) / model.sr - 0.3:
+                    cut = finish(audio[: int(verdict["cut_at"] * model.sr)], model.sr)
+                    second = checker.check(cut, model.sr, text, lang)
+                    if second["ok"]:
+                        print(f"  take {take}: cut after the line (heard: {verdict['heard'][:60]})", flush=True)
+                        audio, verdict = cut, second
+                if best is None or verdict["score"] < best[1]["score"]:
+                    best = (audio, verdict)
+                if verdict["ok"]:
+                    break
+                print(f"  take {take} flagged: cer {verdict['cer']}, unheard {verdict['unheard']}s, heard: {verdict['heard'][:80]}", flush=True)
+            audio, verdict = best
+            if verdict["ok"]:
+                cleared.add(name)
+                new_flagged.pop(name, None)
+            else:
+                still_flagged += 1
+                cleared.discard(name)
+                new_flagged[name] = {"text": text, "heard": verdict["heard"], "cer": verdict["cer"], "unheard": verdict["unheard"]}
+            pcm = np.clip(audio * 32767.0, -32768, 32767).astype(np.int16)
             enc = lameenc.Encoder()
             enc.set_bit_rate(BITRATE_KBPS)
             enc.set_in_sample_rate(model.sr)
@@ -222,14 +342,14 @@ def main() -> int:
             enc.set_quality(2)
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(bytes(enc.encode(pcm.tobytes()) + enc.flush()))
-            made[name] = sig
+            new_made[name] = sig
         except Exception as err:  # one bad line must not stop the run
             failed += 1
             print(f"  failed, skipped: {err}", flush=True)
         if i % 10 == 0:
-            MADE.write_text(json.dumps(made, indent=1), encoding="utf-8", newline="\n")
-    MADE.write_text(json.dumps(made, indent=1), encoding="utf-8", newline="\n")
-    print(f"Done: {len(jobs) - failed} made, {failed} failed.")
+            save()
+    save()
+    print(f"Done: {len(new_made)} made, {failed} failed, {still_flagged} kept but flagged (listen: {FLAGGED.relative_to(ROOT).as_posix()}).")
     return 1 if failed else 0
 
 

@@ -1,8 +1,8 @@
 # KI-tty's recorded voice
 
-KI-tty's fixed lines can be played from recordings instead of the computer's voice. Making them
-runs apart from coding: the owner or the `ki-tty-voiceover` agent (`.claude/agents/ki-tty-voiceover.md`)
-does it whenever the script changes.
+KI-tty's fixed lines play from recordings; a line without one is read by the device voice. The voice
+is Chatterbox Multilingual speaking through two reference voices, made on this machine at build
+time, every take checked by ear with Whisper (ADR-0027). Lively, human and motivating is the target.
 
 ## The contract
 
@@ -10,63 +10,61 @@ The voice script, `scripts/voice/voice-cues.json`, is the one source both sides 
 checked in.
 
 - **Each cue** has a `cueId`, the German line (`primaryText`), the Turkish line (`secondaryText`),
-  an `emotion`, a `voiceRole` (`playful` or `mentor`), a `styleDirection` and optionally a
-  `voiceOverride` (a Gemini voice name).
+  an `emotion` (it sets the voice's settings) and a `styleDirection` (how the line should sound, for a
+  person reviewing it).
 - **The naming rule:** `cueId` is `<kit or story>.<key path>` from the line's place in its `text.ts`,
   in lower case with dots and underscores only, for example `rows.ex.choco.intro`.
 - **The folder:** a cue's recordings are `public/audio/kitty/de/<cueId>.mp3` and
   `public/audio/kitty/tr/<cueId>.mp3`. Nothing else is needed for the app to find them.
 
-Who writes what:
+| Who | Writes |
+|---|---|
+| The owner | the lines in `src/play/**/text.ts`; emotion and style edits in `voice-cues.json` |
+| `npm run voice:cues` | `voice-cues.json` and the app's index `src/play/kit/voice-index.ts` |
+| `generate-voices-local.py` | the MP3 files, `.local-cache/made.json`, `.local-cache/flagged.json`; with `--write-queue`, `queue.json` |
 
-| Who | Writes | Never touches |
-|---|---|---|
-| The owner | the lines in `src/play/**/text.ts`; emotion and style edits in `voice-cues.json` | |
-| `npm run voice:cues` (coding side) | `voice-cues.json` and the app's index `src/play/kit/voice-index.ts` | recordings |
-| `npm run voice:make` (voice-over side) | the MP3 files and `public/audio/kitty/voice-manifest.json` | code, text, the script |
-| The app | nothing | the manifest (it never reads it) |
+The app reads only the index: exact line to `cueId`, per language. A line whose file is the
+placeholder clip is left out of the index and read by the device voice, so code and recordings can
+arrive in any order.
 
-The app reads only the index: exact line to `cueId`, per language. For a line in the index it plays
-`/audio/kitty/<lang>/<cueId>.mp3`, assuming the file is there. If it is missing or fails to load, the
-line is spoken by the browser voice, with nothing on screen or in the app's console (the browser's own
-network panel may still list the failed request). So code and recordings can arrive in any order.
+## After lines change
 
-The manifest is the generator's own record: which files it made, from which text and how long they are.
+1. `npm run voice:cues` rewrites the script and the index. New lines get an emotion and style
+   suggested from their key name; fields a person already set stay.
+2. Review the emotion of new lines in `voice-cues.json`. Change wording only in `text.ts`.
+3. Give every cue without a file a copy of `scripts/voice/placeholder/todo.mp3` under its own name.
+4. `npm run voice:queue` rebuilds `queue.json`, the list of what is left to record.
 
-## The three steps
+## Recording
 
-1. `npm run voice:cues` reads every `text.ts` and rewrites the script and the index. Lines that
-   are new get an emotion and style suggested from their key name (an opening, a question, KI-tty
-   wrong on purpose, a gentle line after a miss, counting help, the big idea, a cheer). Fields a person
-   already set stay as they are; delete a field to get the suggestion back. The texts are always
-   refreshed from `text.ts`.
-2. Review `voice-cues.json`: the emotion and style of each line. Change wording only in `text.ts`.
-3. `npm run voice:make` makes the files that are missing, or whose line changed since they were
-   made. `--dry-run` lists them and the characters that would be sent, and sends nothing.
-   `--only rows.` limits a run to cue ids starting with `rows.`; `--force` remakes them even if
-   unchanged. A line that fails is reported and skipped; the run goes on.
+`scripts/voice/generate-voices-local.py` makes every file that is the placeholder, or whose line or
+generator version changed since it was made (`made.json` holds a signature per file). For each line:
 
-The generator sends every line's text, and its style direction, to Google's Gemini API. It reads the
-key only from the `GEMINI_API_KEY` environment variable; keep the key in the Keychain and pass it
-without writing it to a file:
+- It speaks the line through `reference-de.wav` or `reference-tr.wav`, with the settings of the line's
+  emotion. Lines under 15 characters get less randomness. Numbers and maths signs are said as words,
+  and a line without an end mark gets a full stop, which helps the model stop.
+- **Each take is checked by ear** (`voice_check.py`): Whisper transcribes it. A take with wrong or extra
+  words, or a second of murmuring no word covers, is made again: up to 3 takes, 5 for short lines.
+  A take whose only fault is sound after the line is cut after the line.
+- The take is seeded, trimmed of silence and evened out to -16 LUFS, then written as a 64 kbps MP3.
+- A line still flagged after the last take keeps its cleanest take and is listed in
+  `.local-cache/flagged.json`. Listen to those; Whisper mishears some clean one-word clips.
 
-```bash
-GEMINI_API_KEY=$(security find-generic-password -s ki-tty-gemini -a api_key -w) npm run voice:make
-```
+Options: `--dry-run` (count only, loads nothing), `--limit N`, `--lang de|tr`, `--only <cueId prefix>`,
+`--force` (make again even if unchanged), `--tries N`, `--no-check` (no Whisper, one take).
+
+To scan recordings already made: `python scripts/voice/voice_check.py` writes
+`.local-cache/check-report.csv` with every file and marks the flagged ones.
+
+Recording runs on the Windows PC: `scripts/voice/windows/README.md`. On the Mac:
+`scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py --limit 100`, batch by batch.
 
 ## Good to know
 
 - Lines made by functions contain numbers that change (`counted(n)`, practice rounds). They cannot be
-  recorded ahead and keep the browser voice. `voice:cues` prints how many per story.
-- "KI-tty" in a line is sent for speaking as "Kitty", so it is not spelled out.
+  recorded ahead and keep the device voice. `voice:cues` prints how many per story.
+- "KI-tty" is spoken as "Kitty"; `<laugh>` style tags are dropped.
 - The same line under two cue ids plays the first cue's file.
-- The sound switch, the "wait for her first click" rule and queued lines work the same for
-  recordings as for the browser voice.
-
-## Recording on the Windows PC
-
-The lines without a recording are recorded on the Windows PC with the NVIDIA card:
-`scripts/voice/windows/README.md`. What is waiting is listed in `scripts/voice/queue.json`
-(`npm run voice:queue` rebuilds it; do that after `npm run voice:cues` whenever lines change).
-A line without a recording holds a copy of `scripts/voice/placeholder/todo.mp3` under its own file
-name; the app leaves such a line out of its index and reads it with the device voice.
+- A changed reference voice, setting or `GENERATOR_VERSION` makes every file again. That is a run of
+  hours: check the `--dry-run` count first.
+- Never delete a recording or a reference voice.

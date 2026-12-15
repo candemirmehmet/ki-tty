@@ -7,7 +7,8 @@ $Py = Join-Path $Venv "Scripts\python.exe"
 
 if (-not (Get-Command py -ErrorAction SilentlyContinue)) { throw "The Python launcher 'py' is missing. Install Python 3.11 from python.org first." }
 if (-not (Test-Path $Py)) {
-  # 3.11 is the version the Mac runs; Chatterbox 0.1.7 has no build for newer ones.
+  # 3.11 is the version the Mac runs. 3.12 installs the same pinned packages; 3.14 would pull a newer
+  # torch and numpy, and the voice could drift from the files already recorded.
   py -3.11 -m venv $Venv
   if ($LASTEXITCODE -ne 0) { throw "Python 3.11 is missing. Install it from python.org, then run this again." }
 }

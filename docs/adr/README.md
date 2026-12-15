@@ -36,9 +36,10 @@ later.
 | [0020](0020-challenge-ladder-and-multimodal-learning.md) | Four-level challenge ladder the child steers, met in several ways of learning | proposed |
 | [0021](0021-content-source-format-and-checks.md) | Side-by-side content source, compiled to JSON, with deterministic checks | accepted |
 | [0022](0022-static-scenarios-and-generated-practice.md) | Static scenarios and generated practice; practice speech has no numbers | accepted |
-| [0024](0024-kitty-voice-chatterbox-lively.md) | KI-tty's voice is Chatterbox Multilingual's built-in voice, lively, in both languages | accepted |
+| [0024](0024-kitty-voice-chatterbox-lively.md) | KI-tty's voice is Chatterbox Multilingual's built-in voice, lively, in both languages | accepted; voice and settings superseded by 0027 |
 | [0025](0025-light-scrum-on-the-agent-pipeline.md) | Light Scrum on top of the agent pipeline: stories, sprints, review by playtest, retro | accepted |
 | [0026](0026-mob-and-design-sessions.md) | Design sessions before screen work, and live sessions at the plan and merge gates | accepted |
+| [0027](0027-kitty-voice-cloned-references-checked-takes.md) | KI-tty's voice is cloned from two reference voices, and every take is checked by ear | accepted |
 
 ## Adding or changing a decision
 

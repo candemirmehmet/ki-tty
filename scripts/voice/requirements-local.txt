@@ -4,3 +4,5 @@ numpy
 torch
 torchaudio
 setuptools<81
+# Checks every take for ghost murmuring (voice_check.py).
+openai-whisper==20250625

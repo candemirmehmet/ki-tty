@@ -90,7 +90,10 @@ Last brought up to date: 2026-12-15.
 
 ## 6. Voice
 
-- One generator for both machines, with the same reference voices: `scripts/voice/`.
+- One generator for both machines, with the same reference voices: `scripts/voice/` (ADR-0027).
+- **The voice is lively, human and motivating; quality first, but a full run takes hours, not days.**
+  Every take is checked by ear with Whisper and made again when it has a ghost, a garble or a doubled
+  word; takes still flagged are listed in `scripts/voice/.local-cache/flagged.json` for a person to hear.
 - **A new or reworded line gets no recording by default.** It gets a copy of the placeholder clip
   under its own file name, and the app reads it with the device voice until it is recorded.
 - **The Mac codes, the Windows PC records.** The PC writes only recordings and the record of what
@@ -111,7 +114,7 @@ What a Claude Code session needs on a new machine, beyond a clone of this repo:
 | `ki-tty-*` agents and `/ki-tty-build` | this repo, `.claude/agents/` and `.claude/commands/` | the older plan, split, code, review pipeline |
 | Wave workflow scripts | this repo, `tools/workflows/` | examples to copy for the next wave |
 
-Nothing else is needed. The app itself needs Node.js; recording needs Python 3.11.
+Nothing else is needed. The app itself needs Node.js; recording needs Python 3.11 (3.12 also works).
 
 ## 8. How to report to the owner
 
@@ -128,7 +131,8 @@ Nothing else is needed. The app itself needs Node.js; recording needs Python 3.1
 
 - All child-facing text is draft; the Turkish needs its native reading.
 - The 19 newest stories are reviewed in code but not yet played by the owner or the child.
-- About 4,000 voice files wait to be recorded (`scripts/voice/queue.json`).
+- Every voice file is being made again with the checked generator (version 2, 7,680 files); the
+  first 1,819 recordings per language had ghosts in about 7% of files.
 - Hosting on Cloudflare Pages is prepared (`docs/hosting.md`), not yet set up.
 - Waves 3 to 6 of the story plan and the livelier KI-tty (`docs/tasks/0031-livelier-ki-tty.md`)
   wait for the playtest.
