@@ -62,3 +62,11 @@ GEMINI_API_KEY=$(security find-generic-password -s ki-tty-gemini -a api_key -w) 
 - The same line under two cue ids plays the first cue's file.
 - The sound switch, the "wait for her first click" rule and queued lines work the same for
   recordings as for the browser voice.
+
+## Recording on the Windows PC
+
+The lines without a recording are recorded on the Windows PC with the NVIDIA card:
+`scripts/voice/windows/README.md`. What is waiting is listed in `scripts/voice/queue.json`
+(`npm run voice:queue` rebuilds it; do that after `npm run voice:cues` whenever lines change).
+A line without a recording holds a copy of `scripts/voice/placeholder/todo.mp3` under its own file
+name; the app leaves such a line out of its index and reads it with the device voice.

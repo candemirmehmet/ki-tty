@@ -17,6 +17,7 @@
     "e2e": "playwright test",
     "text:check": "node scripts/text-check.ts",
     "voice:cues": "tsx --tsconfig tsconfig.app.json scripts/voice/extract-cues.ts",
+    "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue",
     "voice:make": "tsx scripts/voice/generate-voices.ts"
   },
   "dependencies": {
