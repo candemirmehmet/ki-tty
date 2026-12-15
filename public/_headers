@@ -1,0 +1,16 @@
+# Cloudflare Pages response headers (docs/hosting.md).
+
+# X-Robots-Tag: the child-facing text is draft, so the site stays out of search engines until the owner lifts this.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
+# Vite puts a content hash in these names, so a file never changes under its name.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# A recording keeps its name when its line is recorded again, so it must be checked again after a day.
+/audio/*
+  Cache-Control: public, max-age=86400
