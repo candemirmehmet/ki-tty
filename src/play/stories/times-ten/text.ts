@@ -103,7 +103,7 @@ export const T = {
   // KI-tty wrong on purpose
   claim: {
     de: "Ich habe auch etwas gerechnet! Oma schenkt mir jede Woche 5 Franken. Nach 10 Wochen habe ich also 500 Franken!",
-    tr: "Ben de bir şey hesapladım! Babaanne bana her hafta 5 frank veriyor. Yani 10 haftada 500 frankım olur!",
+    tr: "Ben de bir şey hesapladım! Babaanne bana her hafta 5 lira veriyor. Yani 10 haftada 500 liram olur!",
   }, // NEW (reworded: she mixes up times 10 and times 100)
   question: {
     de: "Stimmt das? Was meinst du? Drück auf «Stimmt» oder auf «Stimmt nicht».", // neg-ok: quotes the answer button to her claim
@@ -112,7 +112,7 @@ export const T = {
   hintDecide: { de: "Drück auf «Stimmt» oder auf «Stimmt nicht».", tr: "«Doğru» ya da «Doğru değil» düğmesine bas." }, // NEW neg-ok: quotes the answer button
   helpDecide: {
     de: "Ich sage: 10 Wochen lang 5 Franken gibt 500 Franken. Glaubst du mir? Drück auf «Stimmt» oder auf «Stimmt nicht». Du entscheidest.", // neg-ok: quotes the answer button
-    tr: "Ben diyorum ki: 10 hafta boyunca 5 frank, 500 frank eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.", // neg-ok: quotes the answer button
+    tr: "Ben diyorum ki: 10 hafta boyunca 5 lira, 500 lira eder. Bana inanıyor musun? «Doğru» ya da «Doğru değil» düğmesine bas. Sen karar ver.", // neg-ok: quotes the answer button
   }, // NEW
   helpWhy: {
     de: "Unten liegen drei Karten mit Gründen. Hör sie dir an und drück auf den Grund, der für dich stimmt. Du suchst aus.",
@@ -120,26 +120,28 @@ export const T = {
   }, // NEW
   agree: { de: "Stimmt", tr: "Doğru" }, // NEW
   disagree: { de: "Stimmt nicht", tr: "Doğru değil" }, // NEW neg-ok: her answer to KI-tty's claim
-  claimMath: { de: "10 × 5 Franken = 500 Franken ?", tr: "10 × 5 frank = 500 frank ?" }, // NEW
+  claimMath: { de: "10 × 5 Franken = 500 Franken ?", tr: "10 × 5 lira = 500 lira ?" }, // NEW
   weekly: { de: "jede Woche", tr: "her hafta" }, // NEW
-  coin: { de: "5 Franken", tr: "5 frank" }, // NEW
-  fiveFr: (week: number): Bi => ({ de: `Fünfliber aus Woche ${week}`, tr: `${week}. haftanın 5 franklığı` }), // NEW
+  coin: { de: "5 Franken", tr: "5 lira" }, // NEW
+  // The face of the big coin.
+  coinFace: { de: "5 Fr.", tr: "5 TL" }, // NEW
+  fiveFr: (week: number): Bi => ({ de: `Fünfliber aus Woche ${week}`, tr: `${week}. haftanın 5 liralığı` }), // NEW
   agreeHelp: {
     de: "Hmm, zählen wir die Fünfliber. Jede Woche kommt einer dazu.",
-    tr: "Hmm, 5 franklıkları sayalım. Her hafta bir tane geliyor.",
+    tr: "Hmm, 5 liralıkları sayalım. Her hafta bir tane geliyor.",
   }, // NEW
   countedFive: {
     de: "Das sind 50 Franken. Was meinst du jetzt?",
-    tr: "50 frank etti. Şimdi ne dersin?",
+    tr: "50 lira etti. Şimdi ne dersin?",
   }, // NEW
-  fixedMe: { de: "Du hast recht, ich habe mich vertan! Es sind 50 Franken.", tr: "Haklısın, yanılmışım! 50 frank eder." }, // NEW
-  inFranken: { de: "in Franken", tr: "frank olarak" }, // NEW
+  fixedMe: { de: "Du hast recht, ich habe mich vertan! Es sind 50 Franken.", tr: "Haklısın, yanılmışım! 50 lira eder." }, // NEW
+  inFranken: { de: "in Franken", tr: "lira olarak" }, // NEW
   whyA: {
     de: "Mal 10 zieht jede Ziffer ein Haus nach links. Ins Einerhaus kommt eine neue 0.",
     tr: "10 kere her rakamı bir ev sola taşır. Birler evine yeni bir 0 gelir.",
   }, // NEW
-  whyB: { de: "Mal 10 heisst 10 dazu: 5 und 10 gibt 15 Franken.", tr: "10 kere demek 10 eklemek: 5 artı 10, 15 frank eder." }, // NEW
-  whyC: { de: "10 Wochen sind 10 Fünfliber, also 10 Franken.", tr: "10 hafta 10 tane 5 franklık eder, yani 10 frank." }, // NEW
+  whyB: { de: "Mal 10 heisst 10 dazu: 5 und 10 gibt 15 Franken.", tr: "10 kere demek 10 eklemek: 5 artı 10, 15 lira eder." }, // NEW
+  whyC: { de: "10 Wochen sind 10 Fünfliber, also 10 Franken.", tr: "10 hafta 10 tane 5 liralık eder, yani 10 lira." }, // NEW
   gentleB: {
     de: "Hmm, mal 10 heisst: zehnmal die 5. Schau, wie die Ziffer umzieht.",
     tr: "Hmm, 10 kere demek: on tane 5. Rakamın nasıl taşındığına bak.",
@@ -147,11 +149,11 @@ export const T = {
   gentleBDone: { de: "50. Die 5 wohnt jetzt im Zehnerhaus.", tr: "50. 5 artık onlar evinde oturuyor." }, // NEW
   gentleC: {
     de: "Hmm, jeder Fünfliber ist 5 Franken wert. Zählen wir in 5er-Schritten.",
-    tr: "Hmm, her 5 franklık 5 frank eder. Beşer beşer sayalım.",
+    tr: "Hmm, her 5 liralık 5 lira eder. Beşer beşer sayalım.",
   }, // NEW
   gentleCDone: {
     de: "Zusammen sind es 50 Franken.",
-    tr: "Hepsi 50 frank eder.",
+    tr: "Hepsi 50 lira eder.",
   }, // NEW
   right: {
     de: "Schnurr! Genau! 5 mal 10 gibt 50. Die 5 ist ein Haus weitergezogen, und im Einerhaus steht die 0.",
@@ -190,7 +192,7 @@ export const T = {
   }, // NEW
   useful: {
     de: "Das brauchst du jeden Tag: Kostet ein Heft 3 Franken, kosten 10 Hefte 30 Franken. Und ein Meter hat 100 Zentimeter, so rechnest du Meter im Kopf in Zentimeter um.",
-    tr: "Bunu her gün kullanırsın: Bir defter 3 frank ise 10 defter 30 frank eder. Bir metre 100 santimetredir, böylece metreyi kafadan santimetreye çevirirsin.",
+    tr: "Bunu her gün kullanırsın: Bir defter 3 lira ise 10 defter 30 lira eder. Bir metre 100 santimetredir, böylece metreyi kafadan santimetreye çevirirsin.",
   }, // NEW
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   moreOrPractice: {

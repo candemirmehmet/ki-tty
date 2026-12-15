@@ -221,7 +221,7 @@ export const T = {
   coins: {
     scene: {
       de: "Wir gehen einkaufen! Papa hat 7 Franken, Mama 5 und Opa 3. Wie viele Franken sind es zusammen?",
-      tr: "Alışverişe gidiyoruz! Babanın 7 frangı var, annenin 5, dedenin 3. Hepsi kaç frank eder?",
+      tr: "Alışverişe gidiyoruz! Babanın 7 lirası var, annenin 5, dedenin 3. Hepsi kaç lira eder?",
     }, // NEW
     same: {
       de: "Das ist wieder derselbe Trick: Such zuerst zwei, die zusammen 10 machen.",
@@ -234,7 +234,7 @@ export const T = {
     doLast: { de: "Jetzt den letzten Haufen in den Geldbeutel.", tr: "Şimdi son yığını cüzdana koy." }, // NEW
     help: {
       de: "Oben siehst du drei Haufen Franken. Such zwei, die zusammen 10 machen, und zieh sie in den Geldbeutel. Du kannst sie auch anklicken.",
-      tr: "Yukarıda üç yığın frank var. Birlikte 10 eden ikisini bul ve cüzdana sürükle. İstersen üstlerine tıkla.",
+      tr: "Yukarıda üç yığın lira var. Birlikte 10 eden ikisini bul ve cüzdana sürükle. İstersen üstlerine tıkla.",
     }, // NEW
     helpLast: {
       de: "Zwei Haufen sind im Geldbeutel. Zieh jetzt den letzten auch hinein.",
@@ -248,18 +248,18 @@ export const T = {
     box: { de: "Geldbeutel", tr: "Cüzdan" }, // NEW
     heap: (who: Who, n: number): Bi => ({
       de: `${WHO_NAME[who].de}: ${n} Franken`,
-      tr: `${WHO_NAME[who].tr}: ${n} frank`,
+      tr: `${WHO_NAME[who].tr}: ${n} lira`,
     }), // NEW
-    full: (n: number): Bi => ({ de: `Geldbeutel mit ${n} Franken`, tr: `İçinde ${n} frank olan cüzdan` }), // NEW
+    full: (n: number): Bi => ({ de: `Geldbeutel mit ${n} Franken`, tr: `İçinde ${n} lira olan cüzdan` }), // NEW
     empty: { de: "Leerer Geldbeutel", tr: "Boş cüzdan" }, // NEW
     clear: { de: "Geldbeutel leeren", tr: "Cüzdanı boşalt" }, // NEW
     ten: (a: number, b: number): Bi => ({
       de: `${a} und ${b} Franken machen genau 10 Franken!`,
-      tr: `${a} ile ${b} frank tam 10 frank ediyor!`,
+      tr: `${a} ile ${b} lira tam 10 lira ediyor!`,
     }), // NEW
     done: (t: number): Bi => ({
       de: `Zusammen ${t} Franken. Zuerst die 10, dann der Rest: ganz leicht!`,
-      tr: `Hepsi ${t} frank. Önce 10, sonra kalanı: çok kolay!`,
+      tr: `Hepsi ${t} lira. Önce 10, sonra kalanı: çok kolay!`,
     }), // NEW
   } satisfies ExampleText,
   eggs: {

@@ -6,6 +6,18 @@ export const KIT = {
   greeting: { de: "Miau! Schön, dass du da bist.", tr: "Miyav! İyi ki geldin." },
   homeAsk: { de: "Was wollen wir heute herausfinden? Such dir eine Geschichte aus.", tr: "Bugün neyi keşfedelim? Bir hikâye seç." }, // NEW
   doorsAsk: { de: "Welche Tür machen wir auf?", tr: "Hangi kapıyı açalım?" }, // NEW
+  // The names on the doors of the home screen (categories.tsx). KI-tty says the name when a door opens. NEW
+  doorPlus: { de: "Plus", tr: "Toplama" },
+  doorMinus: { de: "Minus", tr: "Çıkarma" },
+  doorMal: { de: "Mal", tr: "Çarpma" },
+  doorTeilen: { de: "Teilen", tr: "Bölme" },
+  doorZahlen: { de: "Zahlen", tr: "Sayılar" },
+  doorGeheimzahlen: { de: "Geheimzahlen", tr: "Gizli sayılar" },
+  doorMuster: { de: "Muster", tr: "Örüntüler" },
+  doorFormen: { de: "Formen", tr: "Şekiller" },
+  doorZeitGeld: { de: "Zeit und Geld", tr: "Zaman ve para" },
+  doorKnobeln: { de: "Knobeln", tr: "Akıl oyunları" },
+  doorGrossKlein: { de: "Gross in klein", tr: "Büyüğü küçült" },
   pickStory: { de: "Such dir eine Geschichte aus.", tr: "Bir hikâye seç." }, // NEW
   home: { de: "Nach Hause", tr: "Eve dön" }, // NEW
   start: { de: "Los geht's!", tr: "Hadi başlayalım!" }, // NEW

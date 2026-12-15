@@ -1,7 +1,69 @@
 // Everything a story needs, from one place: import from "../../kit/index.ts".
 export * from "./art.tsx";
 export { PickPlace, Piece, Spot, ToKitty } from "./drag.tsx";
-export type { OnPlace } from "./drag.tsx";
+export type { OnPlace, PieceProps, SpotProps } from "./drag.tsx";
+export { BAR_PX, Grid, GridAt, GridPiece, GridSpot, GridTap, cellBox, fitPitch, gridGeometry, useGrid } from "./grid.tsx";
+export type {
+  CellRect,
+  FitShape,
+  GridBand,
+  GridBars,
+  GridCell,
+  GridFly,
+  GridGeometry,
+  GridLine,
+  GridOutline,
+  GridPieceProps,
+  GridProps,
+  GridSpotProps,
+  GridTapProps,
+  Pitch,
+  PitchIn,
+  Reserve,
+} from "./grid.tsx";
+export { ClockFace, ClockHand, DigitalClock, TurnButton, useClock } from "./clock.tsx";
+export type {
+  ClockAround,
+  ClockFaceProps,
+  ClockGhost,
+  ClockHandProps,
+  ClockInput,
+  ClockLabels,
+  ClockSlice,
+  ClockSpoke,
+  ClockSweep,
+  DigitalClockProps,
+  Ease,
+  TurnButtonProps,
+} from "./clock.tsx";
+export { Dial, useDial } from "./dial.tsx";
+export type { DialHand, DialItem, DialProps, DialSlice, DialSlot, DialTurn } from "./dial.tsx";
+export { MonthSheet, dayAt, sheetSize } from "./calendar.tsx";
+export type { DayLook, MonthSheetProps } from "./calendar.tsx";
+export {
+  GOLD,
+  HAND_INK,
+  PASSED_COLOR,
+  TURN_COLORS,
+  angleAt,
+  clampValue,
+  clockDigits,
+  crossings,
+  forwardPos,
+  forwardTo,
+  hm,
+  mod,
+  pointerDeg,
+  polar,
+  posAngle,
+  snapValue,
+  spanDeg,
+  unwrapDelta,
+  wedgePath,
+} from "./clock-math.ts";
+export type { HandKind, Ring, Scale } from "./clock-math.ts";
+export { MONTHS, WEEKDAYS, addDays, daysIn, isLeap, monthLayout, spanLayout, weekdayOf } from "./calendar-math.ts";
+export type { YMD } from "./calendar-math.ts";
 export { showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
 export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
@@ -21,6 +83,7 @@ export { defineStory } from "./types.ts";
 export type { Bi, CategoryId, Lang, Mood, StoryDef, StoryProps } from "./types.ts";
 export {
   Actions,
+  BackArrow,
   BigButton,
   Card,
   CountBadge,
@@ -29,6 +92,7 @@ export {
   NumberChoices,
   Pile,
   PracticeBar,
+  PractiseButton,
   SameOrDifferent,
   Scene,
   TitleCard,

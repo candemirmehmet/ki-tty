@@ -312,7 +312,7 @@ export function TimesTenStory() {
             <div className="tt-money">
               <Person who="babaanne" size={64} />
               <span role="img" aria-label={k.t(T.coin)} style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                <CoinSvg size={62} text="5 Fr." />
+                <CoinSvg size={62} text={k.t(T.coinFace)} />
               </span>
               <span className="tt-small">
                 <Txt line={T.weekly} />

@@ -292,6 +292,10 @@ export const T = {
     de: `Mit einem einzigen Stück bräuchte es eine Münze zu ${money(n, unit).de}, und hier gibt es ${listOf(coins).de}. Also ist grösste zuerst schon das leichteste. Hier gewinnt die Regel!`,
     tr: `Tek parçayla ödemek için ${n} ${unit === "piep" ? "Ciklik" : "Miyavlık"} bir para gerekirdi, burada ise ${listOf(coins).tr} var. Yani önce en büyük zaten en hafifi. Burada kural kazanıyor!`,
   }), // NEW
+  winWhy3: (n: number, unit: Unit, max: number): Bi => ({
+    de: `Zwei Münzen geben höchstens ${max} und ${max}, also ${money(2 * max, unit).de}. Für ${money(n, unit).de} braucht es mindestens drei Münzen, und grösste zuerst nimmt genau drei. Also ist grösste zuerst schon das leichteste. Hier gewinnt die Regel!`,
+    tr: `İki parayla en fazla ${max} ve ${max}, yani ${money(2 * max, unit).tr} olur. ${money(n, unit).tr} için en az üç para gerekir, önce en büyük de tam üç para kullanıyor. Yani önce en büyük zaten en hafifi. Burada kural kazanıyor!`,
+  }), // NEW (not in the script): Steiler win with three coins, said when (3 - 1) x the biggest coin is below the amount
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
   pScene: (amt: Bi): Bi => ({

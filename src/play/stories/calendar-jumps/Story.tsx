@@ -1,0 +1,101 @@
+import { useState } from "react";
+import { useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import type { StepDef } from "../../kit/index.ts";
+import { ClaimBoard, HopBoard, IdeaBoard, IntroBoard, TenBoard, WeekBoard, WhyBoard } from "./boards.tsx";
+import { EXAMPLES, ExampleBoard } from "./examples.tsx";
+import { CalendarJumpsLook } from "./parts.tsx";
+import { PracticeStep, SPEC } from "./practice.tsx";
+import { T } from "./text.ts";
+
+/**
+ * The December sheet, hopping day by day to Oma, a week as one row down, Woche and 1 Tag, KI-tty's claim
+ * about 30 days, the WHY, the idea (whole weeks turn the wheel round, only the rest counts), examples, practice.
+ */
+type Step = "intro" | "hop" | "week" | "ten" | "claim" | "why" | "idea" | "examples" | "practice";
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "hop", line: T.hopDo, help: T.helpHop },
+  { id: "week", line: T.weekAsk, help: T.helpWeek },
+  { id: "ten", line: T.tenDo, help: T.helpFill },
+  { id: "claim", mood: "proud", help: T.helpJudge }, // onEnter: the claim and its question
+  { id: "why", help: T.helpWhy }, // the WhyChooser asks whyAsk
+  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
+  { id: "examples", help: T.helpEx }, // onEnter or the example buttons say the example
+  { id: "practice" }, // every round says its own line
+];
+
+export function CalendarJumpsStory() {
+  const k = useKitty();
+  const practice = usePractice(SPEC);
+  const [exIdx, setExIdx] = useState(0);
+
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      if (id === "claim") k.say(T.claim, { mood: "proud", then: () => k.say(T.claimAsk) });
+      if (id === "idea") {
+        k.say(T.idea, { mood: "proud" });
+        k.say(T.ideaClock, { queue: true });
+        k.say(T.ideaUse, { queue: true });
+      }
+      if (id === "examples") {
+        setExIdx(0);
+        k.say(EXAMPLES[0].line, { mood: "curious" });
+      }
+      if (id === "practice") practice.next("normal");
+    },
+  });
+  const openExample = (i: number) => {
+    k.cut();
+    setExIdx(i);
+    k.say(EXAMPLES[i].line, { mood: "curious" });
+  };
+
+  const key = `${s.step}-${s.visit}`;
+  const scope = `cj-${key}`;
+  let board;
+  switch (s.step) {
+    case "intro":
+      board = <IntroBoard key={key} onStart={() => s.go("hop")} />;
+      break;
+    case "hop":
+      board = <HopBoard key={key} scope={scope} onNext={() => s.go("week")} />;
+      break;
+    case "week":
+      board = <WeekBoard key={key} scope={scope} onNext={() => s.go("ten")} />;
+      break;
+    case "ten":
+      board = <TenBoard key={key} scope={scope} onNext={() => s.go("claim")} />;
+      break;
+    case "claim":
+      board = <ClaimBoard key={key} scope={scope} onNext={() => s.go("why")} />;
+      break;
+    case "why":
+      board = <WhyBoard key={key} scope={scope} onNext={() => s.go("idea")} />;
+      break;
+    case "idea":
+      board = <IdeaBoard key={key} onExamples={() => s.go("examples")} onPractise={() => s.go("practice")} />;
+      break;
+    case "examples":
+      board = (
+        <ExampleBoard
+          key={`${key}-${exIdx}`}
+          ex={EXAMPLES[exIdx]}
+          first={exIdx === 0}
+          last={exIdx === EXAMPLES.length - 1}
+          onBack={() => (exIdx === 0 ? s.go("idea") : openExample(exIdx - 1))}
+          onMore={() => openExample(exIdx + 1)}
+          onPractise={() => s.go("practice")}
+        />
+      );
+      break;
+    default:
+      board = <PracticeStep key={key} practice={practice} onBack={() => s.go("idea")} />;
+  }
+
+  return (
+    <>
+      {board}
+      <CalendarJumpsLook />
+    </>
+  );
+}

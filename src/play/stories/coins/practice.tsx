@@ -9,8 +9,11 @@ import { T, money } from "./text.ts";
 
 // Normal: an amount from 3 to 99 at home, with at least two pieces in both languages' sets.
 // Steep: Katzenland (set 0) or Mäuseland (set 1). About half the rounds are ones where biggest first
-// wins (win 1, always two coins: Katzenland 7, 8; Mäuseland 6, 9, 10), so she learns to check rather
-// than to distrust every rule. Losing amounts: Katzenland 6, 10, 14; Mäuseland 8, 12, 13.
+// wins (win 1), so she learns to check rather than to distrust every rule. Wins have two or three coins,
+// so "two coins means yes" fails: two coins Katzenland 7, 8, Mäuseland 6, 9, 10; three coins Katzenland
+// 9, 11, 12, Mäuseland 11, 14. A win needs (coins - 1) x biggest < amount, the reason winWhy and winWhy3
+// give; that drops Mäuseland 7 (5, 1, 1 wins, but two coins reach 10). Losing amounts: Katzenland 6 (three
+// coins), 10, 14; Mäuseland 8, 12, 13.
 export type K = "a" | "set" | "win";
 export const SPEC: PracticeSpec<K> = {
   normal: { a: [3, 99], set: [0, 0], win: [0, 0] },
@@ -20,7 +23,7 @@ export const SPEC: PracticeSpec<K> = {
     const values = LANDS[n.set].values;
     const g = greedy(n.a, values).length;
     const lose = g > fewest(n.a, values);
-    return n.win === 1 ? !lose && g === 2 : lose;
+    return n.win === 1 ? !lose && g <= 3 && (g - 1) * Math.max(...values) < n.a : lose;
   },
 };
 
@@ -98,7 +101,10 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
     if (lose) k.say(T.pSteepFound(amt), { mood: "happy", then: () => k.say(echo()) });
     else
       k.say(rel === "heavier" ? T.kittyLighter : T.sameLight, {
-        then: () => k.say(T.winWhy(a, land.unit, land.values), { then: () => k.say(echo()) }),
+        then: () =>
+          k.say(list.length === 2 ? T.winWhy(a, land.unit, land.values) : T.winWhy3(a, land.unit, Math.max(...land.values)), {
+            then: () => k.say(echo()),
+          }),
       });
     return true;
   };

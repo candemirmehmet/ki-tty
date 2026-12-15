@@ -147,10 +147,17 @@ function readExisting(): Map<string, Partial<VoiceCue>> {
 
 function writeIndex(cues: readonly VoiceCue[]): void {
   const index: { de: Record<string, string>; tr: Record<string, string> } = { de: {}, tr: {} };
+  // A cue whose file is still the placeholder clip stays out of the index, so the app reads that
+  // line with the device voice until the next voice run records it.
+  const placeholder = readFileSync(join(ROOT, "scripts/voice/placeholder/todo.mp3"));
+  const recorded = (lang: "de" | "tr", id: string): boolean => {
+    const file = join(ROOT, "public/audio/kitty", lang, `${id}.mp3`);
+    return existsSync(file) && !readFileSync(file).equals(placeholder);
+  };
   for (const c of cues) {
-    // The same line under two ids uses the first one's file.
-    if (c.primaryText.trim()) index.de[c.primaryText] ??= c.cueId;
-    if (c.secondaryText.trim()) index.tr[c.secondaryText] ??= c.cueId;
+    // The same line under two ids uses the first recorded one's file.
+    if (c.primaryText.trim() && recorded("de", c.cueId)) index.de[c.primaryText] ??= c.cueId;
+    if (c.secondaryText.trim() && recorded("tr", c.cueId)) index.tr[c.secondaryText] ??= c.cueId;
   }
   writeFileSync(
     INDEX_PATH,

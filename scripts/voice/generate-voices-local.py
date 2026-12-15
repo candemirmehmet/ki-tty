@@ -14,7 +14,8 @@ Without them Chatterbox uses its built-in voice.
 
 Usage:
   scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py [--only <cueId prefix>]
-      [--lang de|tr] [--force] [--dry-run] [--limit N]
+      [--lang de|tr] [--force] [--dry-run] [--limit N] [--write-queue]
+On Windows with an NVIDIA card: scripts/voice/windows/README.md.
 """
 import argparse
 import hashlib
@@ -23,10 +24,17 @@ import re
 import sys
 from pathlib import Path
 
-CUES = Path("scripts/voice/voice-cues.json")
-OUT = Path("public/audio/kitty")
-CACHE = Path("scripts/voice/.local-cache")
+# Every path hangs on the repo root, so the script writes to the same place from any folder and on
+# macOS and Windows alike.
+ROOT = Path(__file__).resolve().parents[2]
+CUES = ROOT / "scripts/voice/voice-cues.json"
+OUT = ROOT / "public/audio/kitty"
+CACHE = ROOT / "scripts/voice/.local-cache"
+QUEUE = ROOT / "scripts/voice/queue.json"
+# A line without a recording holds a copy of this clip under its own file name.
+PLACEHOLDER = (ROOT / "scripts/voice/placeholder/todo.mp3").read_bytes()
 # What each file was made from, so a reworded line is made again.
+# Written with "\n" line ends on every machine, or Windows would change every line of it in git.
 MADE = CACHE / "made.json"
 BITRATE_KBPS = 64
 LANGS = [("de", "primaryText"), ("tr", "secondaryText")]
@@ -122,8 +130,14 @@ def spoken(text: str, lang: str = "de") -> str:
 
 
 def reference(lang: str) -> str | None:
-    path = Path(f"scripts/voice/reference-{lang}.wav")
-    return str(path) if path.exists() else None
+    # The returned text goes into the signature: repo-relative with forward slashes on every machine,
+    # or a file made on the Mac would look reworded on Windows and be made again.
+    rel = f"scripts/voice/reference-{lang}.wav"
+    return rel if (ROOT / rel).exists() else None
+
+
+def is_placeholder(path: Path) -> bool:
+    return path.stat().st_size == len(PLACEHOLDER) and path.read_bytes() == PLACEHOLDER
 
 
 def signature(text: str, lang: str, params: tuple[float, float], ref: str | None) -> str:
@@ -137,6 +151,7 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="make every file again")
     ap.add_argument("--dry-run", action="store_true", help="list what would be made, load nothing")
     ap.add_argument("--limit", type=int, help="stop after this many files")
+    ap.add_argument("--write-queue", action="store_true", help="write scripts/voice/queue.json (what is left to make), load nothing")
     args = ap.parse_args()
 
     cues = json.loads(CUES.read_text(encoding="utf-8"))
@@ -160,7 +175,7 @@ def main() -> int:
             out = OUT / lang / f"{cue_id}.mp3"
             name = f"{lang}/{cue_id}"
             # A file from another generator has no record here and is left alone unless --force.
-            if out.exists() and not args.force and made.get(name, sig) == sig:
+            if out.exists() and not args.force and not is_placeholder(out) and made.get(name, sig) == sig:
                 continue
             jobs.append((name, out, text, lang, params, ref, sig))
     if args.limit:
@@ -168,6 +183,15 @@ def main() -> int:
 
     chars = sum(len(j[2]) for j in jobs)
     print(f"{len(jobs)} files to make, {chars} characters of text.")
+    if args.write_queue:
+        files = [
+            {"file": f"public/audio/kitty/{name}.mp3", "lang": lang, "cueId": name.split("/", 1)[1], "why": "new" if not out.exists() or is_placeholder(out) else "reworded", "text": text}
+            for name, out, text, lang, *_ in jobs
+        ]
+        summary = {"files": len(files), "characters": chars, "de": sum(f["lang"] == "de" for f in files), "tr": sum(f["lang"] == "tr" for f in files)}
+        QUEUE.write_text(json.dumps({"summary": summary, "files": files}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"Queue written to {QUEUE.relative_to(ROOT).as_posix()}.")
+        return 0
     if args.dry_run or not jobs:
         for name, _, text, *_ in jobs[:20]:
             print(f"  {name}: {text[:60]}")
@@ -188,7 +212,7 @@ def main() -> int:
         try:
             kwargs = {"text": text, "language_id": lang, "exaggeration": params[0], "cfg_weight": params[1]}
             if ref:
-                kwargs["audio_prompt_path"] = ref
+                kwargs["audio_prompt_path"] = str(ROOT / ref)
             wav = model.generate(**kwargs)
             pcm = np.clip(wav.squeeze().cpu().numpy() * 32767.0, -32768, 32767).astype(np.int16)
             enc = lameenc.Encoder()
@@ -203,8 +227,8 @@ def main() -> int:
             failed += 1
             print(f"  failed, skipped: {err}", flush=True)
         if i % 10 == 0:
-            MADE.write_text(json.dumps(made, indent=1), encoding="utf-8")
-    MADE.write_text(json.dumps(made, indent=1), encoding="utf-8")
+            MADE.write_text(json.dumps(made, indent=1), encoding="utf-8", newline="\n")
+    MADE.write_text(json.dumps(made, indent=1), encoding="utf-8", newline="\n")
     print(f"Done: {len(jobs) - failed} made, {failed} failed.")
     return 1 if failed else 0
 
