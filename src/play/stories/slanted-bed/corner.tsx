@@ -15,8 +15,9 @@ import { T } from "./text.ts";
 
 /** The bed's pitch: it must end left of Mama's tray. */
 export const triPitch = (a: number, d: number): number => Math.min(48, Math.floor(340 / a), Math.floor(264 / d));
-/** The copies' pitch: two of them stacked in the tray with a 16 px gap. */
-export const copyPitch = (a: number, d: number): number => Math.min(24, Math.floor(244 / a), Math.floor(232 / (2 * d)));
+/** The copies' pitch: two of them stacked in the tray with a 16 px gap. The tray's inner box is 238 x 242 px and
+ * each Piece adds 4 px of padding, so a copy may be 234 px wide and the two 218 px high together. */
+export const copyPitch = (a: number, d: number): number => Math.min(24, Math.floor(234 / a), Math.floor(218 / (2 * d)));
 
 /** The garden fence along the corner bed's upright side and its top. */
 export function triFence(a: number, d: number, orient: Orient): (readonly [Pt, Pt])[] {

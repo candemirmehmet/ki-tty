@@ -188,6 +188,9 @@ export interface TrayGridProps {
   readonly children?: ReactNode;
 }
 
+/** How long a cell takes to fade to a ghost (0 in calm mode, by the kit). */
+export const GHOST_MS = 1200;
+
 /** The tray in every phase as one Grid, so the cells keep their layoutIds and fly between phases. */
 export function TrayGrid({ tray, pitch, kind, label, bars, scope, fly = null, reserve, decorate, halfLabel, slotId, slotLabel, children }: TrayGridProps) {
   const lay = layoutOf(tray, pitch);
@@ -226,7 +229,7 @@ export function TrayGrid({ tray, pitch, kind, label, bars, scope, fly = null, re
       outlines={outlines}
       lines={lines}
       fly={fly}
-      ghostMs={1200}
+      ghostMs={GHOST_MS}
       reserve={reserve}
       className="hd-tray"
     >

@@ -2,7 +2,7 @@
 // sticking-out strips, the empty rows and the plate), the tip pile and the tip row, the plate for head
 // rounds, the legend chips and the stage that places everything at the scripted px.
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BigButton, CountBadge, Grid, GridPiece, GridSpot, Hint, Person, Piece, Spot, ToKitty, Txt, fitPitch, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, GridOutline } from "../../kit/index.ts";
@@ -75,16 +75,6 @@ export function useStrips(n: number, d: number, p: number, onAll: () => void) {
     return true;
   };
   return { moved, fly, place };
-}
-
-/** Starts a show a moment after the board appears (a watched move). Cleared on unmount, so StrictMode runs it once. */
-export function useStartAfter(ms: number, fn: () => void): void {
-  const f = useRef(fn);
-  f.current = fn;
-  useEffect(() => {
-    const t = window.setTimeout(() => f.current(), ms);
-    return () => window.clearTimeout(t);
-  }, [ms]);
 }
 
 let boards = 0;
@@ -168,7 +158,8 @@ export function CakeBoard({ n, d, p: pitch, moved, live = null, row = false, fly
             wiggle={live === "on"}
             guide={live === "on"}
           >
-            <Grid rows={n} cols={1} pitch={p} scope={scope} pic={pic} cells={Array.from({ length: n }, (_, r) => ({ id: pid(r, n - d + skip), r, c: 0 }))} />
+            {/* The live strip glows: with 2 or 3 strips sticking out, it is the one to take. */}
+            <Grid rows={n} cols={1} pitch={p} scope={scope} pic={pic} cells={Array.from({ length: n }, (_, r) => ({ id: pid(r, n - d + skip), r, c: 0, glow: live === "on" }))} />
           </GridPiece>
         )}
         {row && moved < d && <GridSpot at={{ r: n + moved, c: 0, cols: n - d }} id="row" label={d === 1 ? T.rowSpotAria : T.rowNextAria} guide />}
@@ -183,9 +174,12 @@ export function CakeBoard({ n, d, p: pitch, moved, live = null, row = false, fly
   );
 }
 
-/** The plate as a place to put things: tip pieces while she guesses, a refused strip while she moves. */
-export function PlateSpot({ unmarked = false, guide = false }: { unmarked?: boolean; guide?: boolean }) {
-  return <Spot id="plate" label={T.plateAria} unmarked={unmarked} guide={guide} className="square-neighbours-plate" />;
+/**
+ * The plate as a place to put things: tip pieces while she guesses (a click with nothing held takes one back),
+ * a refused strip while she moves.
+ */
+export function PlateSpot({ unmarked = false, onClick }: { unmarked?: boolean; onClick?: () => void }) {
+  return <Spot id="plate" label={T.plateAria} unmarked={unmarked} onClick={onClick} className="square-neighbours-plate" />;
 }
 
 /** The leftover on the plate, for KI-tty (click it or drag it to her). */
@@ -236,8 +230,8 @@ export function HeadPlate({ children }: { children?: ReactNode }) {
 export const HEAD_PLATE_SIZE = HEAD_PLATE.size;
 
 /**
- * Her tip: pale pieces from the pile onto the plate. A tip piece on the plate goes back to the pile when she
- * drags it there or clicks it (the plate is the one open place, so a click on a plate piece takes it back).
+ * Her tip: pale pieces from the pile onto the plate. On the plate they are a still picture (up to 10 would
+ * overlap as 52 px targets); a click on the plate, with nothing held, takes the last one back.
  */
 export function useTips(total: number) {
   const [on, setOn] = useState<readonly boolean[]>(() => Array.from({ length: total }, () => false));
@@ -252,15 +246,18 @@ export function useTips(total: number) {
     place(piece: string, spot: string): boolean | undefined {
       if (!piece.startsWith("tip-") || set !== null) return undefined;
       const i = Number(piece.slice(4));
-      if (spot === "plate") {
-        setOn((a) => a.map((v, k) => (k === i ? !v : v)));
-        return true;
-      }
-      if (spot === "pile") {
-        setOn((a) => a.map((v, k) => (k === i ? false : v)));
+      if (spot === "plate" || spot === "pile") {
+        setOn((a) => a.map((v, k) => (k === i ? spot === "plate" : v)));
         return true;
       }
       return undefined;
+    },
+    /** One tip piece from the plate back to the pile. */
+    back(): void {
+      if (set !== null || g === 0) return;
+      const last = on.lastIndexOf(true);
+      setOn((a) => a.map((v, k) => (k === last ? false : v)));
+      sfx.place();
     },
     commit(): number {
       setSet(g);
@@ -275,7 +272,6 @@ const pileRows = (total: number): number => Math.ceil(total / 2);
 /** The tip pieces right of the board, 2 by 2 or 2 by 5. The pile takes pieces back while she guesses. */
 export function TipPile({ tips }: { tips: Tips }) {
   const guessing = tips.set === null;
-  const firstFree = tips.on.findIndex((v) => !v);
   return (
     <div className="square-neighbours-pile" style={{ left: PILE_X, top: PILE_Y, width: 2 * PILE_CELL, height: pileRows(tips.total) * PILE_CELL }}>
       {guessing && <Spot id="pile" label={T.pileAria} unmarked className="square-neighbours-pilespot" />}
@@ -283,7 +279,7 @@ export function TipPile({ tips }: { tips: Tips }) {
         if (onPlate) return null;
         const style = { left: (i % 2) * PILE_CELL, top: Math.floor(i / 2) * PILE_CELL };
         return guessing ? (
-          <Piece key={i} id={`tip-${i}`} label={T.spareAria} guide={tips.g === 0 && i === firstFree} className="square-neighbours-tip" style={style}>
+          <Piece key={i} id={`tip-${i}`} label={T.spareAria} className="square-neighbours-tip" style={style}>
             <TipPieceSvg size={38} />
           </Piece>
         ) : (
@@ -296,26 +292,21 @@ export function TipPile({ tips }: { tips: Tips }) {
   );
 }
 
-/** Her tip pieces on the plate while she guesses. */
+/** Her tip pieces on the plate while she guesses: a still picture over the plate's Spot. */
 export function TipsOnPlate({ tips, size }: { tips: Tips; size: number }) {
   const idx = tips.on.flatMap((v, i) => (v ? [i] : []));
   const cols = idx.length <= 1 ? 1 : idx.length <= 4 ? 2 : idx.length <= 9 ? 3 : 4;
-  const cell = size / cols;
-  const pic = Math.max(16, Math.min(38, Math.floor(cell) - 4));
+  const inner = size - 12;
+  const cell = inner / cols;
+  const pic = Math.max(14, Math.min(38, Math.floor(cell) - 4));
   const rows = Math.ceil(idx.length / cols);
   const top0 = (size - rows * cell) / 2;
   return (
     <>
       {idx.map((i, k) => (
-        <Piece
-          key={i}
-          id={`tip-${i}`}
-          label={T.spareAria}
-          className="square-neighbours-tip"
-          style={{ left: (k % cols) * cell + cell / 2 - PILE_CELL / 2, top: top0 + Math.floor(k / cols) * cell + cell / 2 - PILE_CELL / 2 }}
-        >
+        <span key={i} className="square-neighbours-tip-on" style={{ left: 6 + (k % cols) * cell, top: top0 + Math.floor(k / cols) * cell, width: cell, height: cell }}>
           <TipPieceSvg size={pic} />
-        </Piece>
+        </span>
       ))}
     </>
   );
@@ -333,10 +324,10 @@ export function TipRow({ tips }: { tips: Tips }) {
   );
 }
 
-/** "Mein Tipp steht": a valid tip for any count, 0 included. The hand points here once the plate holds a piece. */
-export function TipButton({ tips, onSet }: { tips: Tips; onSet: () => void }) {
+/** "Mein Tipp steht": a valid tip for any count, 0 included. No hand here: it would tell her when to stop. */
+export function TipButton({ onSet }: { onSet: () => void }) {
   return (
-    <BigButton tone="plain" pop guide={tips.g >= 1} onClick={onSet}>
+    <BigButton tone="plain" pop onClick={onSet}>
       <Txt line={T.tipBtn} />
     </BigButton>
   );
@@ -391,10 +382,13 @@ export function Middle({ children }: { children: ReactNode }) {
   return <div className="square-neighbours-mid">{children}</div>;
 }
 
-/** A Hint that wraps to two lines, so it fits a row beside a button. */
-export function ShortHint({ line }: { line: Bi }) {
+/**
+ * A Hint that wraps to two lines, so it fits a row beside a button. `guide`: the show-me hand rests here (a tap
+ * reads the line), for a decision or a guess where pointing at an option or a count would give it away.
+ */
+export function ShortHint({ line, guide = false }: { line: Bi; guide?: boolean }) {
   return (
-    <div className="square-neighbours-hint">
+    <div className="square-neighbours-hint" data-guide={guide ? "tap" : undefined}>
       <Hint line={line} />
     </div>
   );
@@ -434,6 +428,7 @@ const LOOK = `
 .square-neighbours-pilespot.pl-spot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; background: #fff8dd; }
 .square-neighbours-pilespot.pl-spot:hover { background: #fff1b8; }
 .square-neighbours-tip.pl-piece { position: absolute; width: 52px; height: 52px; min-width: 52px; min-height: 52px; padding: 0; }
+.square-neighbours-tip-on { position: absolute; display: grid; place-items: center; pointer-events: none; }
 .square-neighbours-tip-still { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; opacity: 0.4; }
 .square-neighbours-plate.pl-spot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 18px; background: transparent; }
 .square-neighbours-plate.pl-spot:hover, .square-neighbours-plate.pl-spot.is-ready { background: #fff7d166; }

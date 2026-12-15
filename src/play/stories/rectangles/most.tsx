@@ -53,10 +53,10 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
 
   const next = sacks.find((x) => !flagged.includes(x));
   const sackRow = (
-    <Grid rows={1} cols={3} pitch={{ x: 220, y: 108 }} cells={[]}>
+    <Grid rows={1} cols={3} pitch={{ x: 220, y: 128 }} cells={[]}>
       {sacks.map((x, c) =>
         x === ready ? (
-          <GridAt key={x} at={{ r: 0, c, rows: 0.6 }}>
+          <GridAt key={x} at={{ r: 0, c, rows: 0.375 }}>
             <span className="rect-sack-ready" role="img" aria-label={`${k.t(T.stonesCount(x))}, ${k.t(T.flagLabel)}`}>
               <SackSvg size={44} />
               {x}
@@ -66,7 +66,7 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
         ) : (
           <GridTap
             key={x}
-            at={{ r: 0, c, rows: 0.6 }}
+            at={{ r: 0, c, rows: 0.375 }}
             label={T.stonesCount(x)}
             onTap={() => choose(x)}
             disabled={busy || flagged.includes(x)}
@@ -84,7 +84,7 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
         ),
       )}
       {sacks.map((x, c) => (
-        <GridAt key={`m${x}`} at={{ r: 0.62, c, rows: 0.38 }}>
+        <GridAt key={`m${x}`} at={{ r: 0.4, c, rows: 0.6 }}>
           <span className="rect-minis">
             {(cardsBy[x] ?? []).map((card) => (
               <MiniCard key={card.a} card={card} />

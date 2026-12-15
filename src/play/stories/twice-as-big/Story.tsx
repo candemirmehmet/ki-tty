@@ -45,9 +45,10 @@ export function TwiceStory() {
       if (id === "three") setThreeOpts(threeOptions());
       if (id === "pizza") setBigFirst(shuffle([true, false])[0]);
       if (id === "idea") {
-        k.say(T.idea, { mood: "proud" });
-        k.say(T.cubeShow, { queue: true });
+        // cubeShow first: the cubes fly in from mount, so the narration runs with the show.
+        k.say(T.cubeShow, { mood: "proud" });
         k.say(T.cubeIdea, { queue: true });
+        k.say(T.idea, { queue: true });
         k.say(T.useful, { queue: true });
       }
       if (id === "practice") practice.next("normal");

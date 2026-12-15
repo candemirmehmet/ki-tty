@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { Actions, Scene, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { ClaimBoard, IntroScene, WhyBoard } from "./claim.tsx";
 import { IdeaStep, PotsStep } from "./examples.tsx";
 import { HdLook } from "./parts.tsx";
-import { PracticeRound, SPEC } from "./practice.tsx";
+import { PracticeRound, SPEC, newSlotCycle } from "./practice.tsx";
 import { ScraperBoard } from "./scraper.tsx";
 import { T } from "./text.ts";
 
@@ -28,6 +29,7 @@ const STEPS: readonly StepDef<Step>[] = [
 export function HalveDoubleStory() {
   const k = useKitty();
   const practice = usePractice(SPEC);
+  const [slots] = useState(newSlotCycle);
   const s = useSteps(STEPS, {
     onEnter: (id) => {
       if (id === "practice") practice.next("normal");
@@ -69,6 +71,7 @@ export function HalveDoubleStory() {
       band={practice.band}
       round={practice.round}
       practice={practice}
+      slots={slots}
       scope={`hd-p${practice.round}`}
       onBack={() => s.go("idea")}
     />

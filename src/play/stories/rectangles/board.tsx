@@ -73,12 +73,16 @@ function fileShape(s: St, n: number, t: number): { s: St; j: number; isNew: bool
   return { s: { ...s, cards, tested: { ...s.tested, [t]: "copy" }, seq: s.seq + 1, glow: null }, j, isNew: false };
 }
 
-/** The marker goes to tick t: the stones reflow; stones left are noted at once, a fit waits to be filed (or files itself). */
+/**
+ * The marker goes to tick t: the stones reflow; stones left are noted at once, a fit waits to be filed (or files
+ * itself). In Papa's show a turned copy always files itself; only a new card waits for her.
+ */
 function testTick(s: St, n: number, t: number, auto: boolean, stagger?: number): St {
   const moved: St = { ...s, L: t, at: t, readyL: null, fly: s.fly + 1, stagger };
   if (n % t !== 0) return { ...moved, tested: { ...s.tested, [t]: "left" } };
-  if (!auto || s.tested[t] !== undefined) return moved;
-  return fileShape(moved, n, t).s;
+  if (s.tested[t] !== undefined) return moved;
+  if (auto || (s.show !== null && cardOf(s.cards, n / t, t) >= 0)) return fileShape(moved, n, t).s;
+  return moved;
 }
 
 export interface TerraceProps {
@@ -154,7 +158,7 @@ export function TerraceBoard(p: TerraceProps) {
       const c = f.s.cards[f.j];
       if (f.isNew) sfx.group();
       else sfx.place();
-      k.say(f.isNew ? T.newCard(c.a, c.b) : T.twinKnown(c.a, c.b));
+      k.say(f.isNew ? T.newCard(c.a, c.b) : T.twinSack(c.a, c.b));
       settle(f.s);
       return;
     }
@@ -229,12 +233,20 @@ export function TerraceBoard(p: TerraceProps) {
     if (L < S) {
       p.onEarly?.();
       let last = L + 1;
-      if (p.flagRule === "check") while (last < E && !(n % last === 0 && cardOf(s.cards, n / last, last) < 0)) last++;
+      // thirtysix: on to the next new card, at most to S (after S only copies come).
+      if (p.flagRule === "check") while (last < S && !(n % last === 0 && cardOf(s.cards, n / last, last) < 0)) last++;
+      const ticks = range(L + 1, last);
+      if (last === S && ticks.every((t) => s.tested[t] !== undefined)) {
+        // She already tested up to S herself: no show, the flag comes back with the reason to plant it on S.
+        settle({ ...s, early: true });
+        k.say(T.flagReady(n, S), { mood: "thinking" });
+        return;
+      }
       const isNew = n % last === 0 && cardOf(s.cards, n / last, last) < 0;
       const a = Math.min(last, n / last);
       const b = Math.max(last, n / last);
       k.say(T.flagEarly(L), { mood: "curious" });
-      startShow({ ...s, flag: L, early: true }, range(L + 1, last), p.autoFile === true, () => {
+      startShow({ ...s, flag: L, early: true }, ticks, p.autoFile === true, () => {
         const e = ref.current;
         settle({ ...e, flag: null, readyL: e.L });
         if (isNew && !p.autoFile) {
@@ -246,26 +258,26 @@ export function TerraceBoard(p: TerraceProps) {
       });
       return;
     }
-    const wash: readonly [number, number] | null = L > S ? [S + 1, L] : null;
-    if (p.flagRule === "check" && L < E) {
+    const open = range(L + 1, E).filter((t) => s.tested[t] === undefined);
+    if (p.flagRule === "check" && open.length > 0) {
+      // Papa tests only the ticks she left open; "half the work" only when that is all of S + 1 to E.
+      const wash: readonly [number, number] | null = L > S ? [S + 1, L] : null;
+      const saved = L === S && open.length === E - S;
       k.say(T.flagOk(L, true), { mood: "proud" });
-      const finish = () => {
+      startShow({ ...s, flag: L }, open, true, () => {
         const e = ref.current;
         settle({ ...e, wash, done: true });
-        k.say(T.papaDone(L + 1), { mood: "happy", queue: true });
+        k.say(T.papaDone(n, S, open, saved), { mood: "happy", queue: true });
         p.onFlagDone?.(e.cards);
-      };
-      const ticks = range(L + 1, E).filter((t) => s.tested[t] === undefined);
-      if (ticks.length > 0) startShow({ ...s, flag: L }, ticks, true, finish);
-      else {
-        set({ ...s, flag: L });
-        finish();
-      }
+      });
       return;
     }
+    // check with nothing open: she tested up to E herself, so S + 1 to E were skippable.
+    const to = p.flagRule === "check" ? E : L;
+    const wash: readonly [number, number] | null = to > S ? [S + 1, to] : null;
     settle({ ...s, flag: L, done: true, wash });
     if (wash) p.onLate?.();
-    k.say(wash ? T.flagLate(n, S) : T.flagOk(L, false), { mood: "proud" });
+    k.say(wash ? T.flagLate(n, S) : p.autoFile ? T.flagOkSack(L) : T.flagOk(L, false), { mood: "proud" });
     p.onFlagDone?.(s.cards);
   };
 
@@ -318,7 +330,7 @@ export function TerraceBoard(p: TerraceProps) {
             <StoneField
               n={n}
               L={st.L}
-              box={book ? { w: 660, h: 288 } : { w: 660, h: 236 }}
+              box={book ? { w: 660, h: 288 } : { w: 660, h: 216 }}
               scope={`rect-${uid}`}
               flyKey={flyKey}
               stagger={st.stagger}

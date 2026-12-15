@@ -17,9 +17,9 @@ type Ex =
 
 // The right number sits in the middle, then largest, then smallest.
 export const EXAMPLES: readonly Ex[] = [
-  { kind: "par", who: "mama", line: T.exMama, look: "paper", b: 7, h: 2, o: 3, options: [12, 14, 20], why: { 12: T.wColLess, 20: T.wBox(20) } },
+  { kind: "par", who: "mama", line: T.exMama, look: "paper", b: 7, h: 2, o: 3, options: [12, 14, 20], why: { 12: T.exColLess(7), 20: T.wBox(20) } },
   { kind: "tri", who: "papa", line: T.exPapa, look: "soil", a: 8, d: 5, options: [13, 14, 20], why: { 13: T.wSides(8, 5), 14: T.wWhole(14) } },
-  { kind: "par", who: "dede", line: T.exOpa, look: "soil", b: 9, h: 2, o: 4, options: [18, 20, 26], why: { 20: T.wColMore, 26: T.wBox(26) } },
+  { kind: "par", who: "dede", line: T.exOpa, look: "soil", b: 9, h: 2, o: 4, options: [18, 20, 26], why: { 20: T.exColMore(9), 26: T.wBox(26) } },
 ];
 
 export function ExampleBoard({ index }: { index: number }) {
@@ -29,7 +29,7 @@ export function ExampleBoard({ index }: { index: number }) {
   const [pick, setPick] = useState<number | null>(null);
   const [scope] = useState(() => freshScope(`slanted-bed-ex${index}`));
   const solved = pick !== null;
-  useHelp(solved ? T.helpExDone : T.exHelp);
+  useHelp(solved ? T.helpExDone : ex.kind === "tri" ? T.exHelpTri : T.exHelp);
   useEffect(() => {
     k.say(ex.line, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,7 +49,9 @@ export function ExampleBoard({ index }: { index: number }) {
     k.cut();
     setPick(n);
     k.say(n === right ? T.right(n) : (ex.why[n] ?? T.pickAgain), { mood: n === right ? "happy" : "thinking" });
-    c.run("ex", rows, { say: (i) => String(i * width), then: () => k.say(T.exShown(right), { queue: true }) });
+    // The triangle's badges count its whole rectangle, so its last line names the rectangle and the half.
+    const last = ex.kind === "tri" ? T.exShownTri(ex.a * ex.d, right) : T.exShown(right);
+    c.run("ex", rows, { say: (i) => String(i * width), then: () => k.say(last, { queue: true }) });
   };
 
   let shapes: Shape[];
@@ -92,8 +94,9 @@ export function ExampleBoard({ index }: { index: number }) {
     <Column
       top={<Top people={[ex.who]} />}
       board={<BedGrid cols={cols} rows={rows} pitch={PITCH} shapes={shapes} outlines={outlines} lines={lines} rects={rects} scope={scope} label={T.ariaBed(width, rows)} />}
-      below={<NumberChoices options={ex.options} picked={pick} disabled={solved} onPick={choose} />}
-      hint={<Hint key={String(solved)} line={!solved ? T.hintPick : index < EXAMPLES.length - 1 ? T.hintIdea : T.helpExDone} />}
+      // guide on the whole group: otherwise the idle hand falls back to Jetzt üben, the only button in example 3.
+      below={<NumberChoices options={ex.options} picked={pick} disabled={solved} guide={!solved} onPick={choose} />}
+      hint={<Hint key={String(solved)} line={!solved ? T.hintPick : index < EXAMPLES.length - 1 ? T.hintIdea : T.hintPractise} />}
     />
   );
 }

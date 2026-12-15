@@ -40,6 +40,8 @@ const REASONS = [
   { id: "c", text: T.whyC },
 ];
 const EVENS = [2, 4, 6, 8];
+/** The why step's bed: cells of 68 px (the 56 px bags still fit), 66 px lower than the other bed steps. */
+const WHY_PITCH = 76;
 
 const bagOf = (piece: string): number => Number(piece.slice(1));
 const placeOf = (spot: string): number | "row" => (spot === "row" ? "row" : Number(spot.slice(1)));
@@ -396,6 +398,7 @@ export function MagicSquareStory() {
       guideBag,
       guidePatch,
       tapPatch,
+      tapHelp: T.helpCentre,
       panel: <CentreList cards={cards} />,
       onPlace: (piece, spot) => {
         const n = bagOf(piece);
@@ -443,8 +446,10 @@ export function MagicSquareStory() {
     board = {
       bed,
       still: true,
-      // No row here: the reason cards need the room below the bed.
+      // No row and a smaller bed here: the three reason cards (up to 8 lines of 21 px each) and the Hint need
+      // about 340 px below the bed in the 640 px story area.
       under: <></>,
+      pitch: WHY_PITCH,
       chips: "centre",
       target: 15,
       patch: () => ({ accepts: false }),

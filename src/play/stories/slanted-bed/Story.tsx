@@ -91,10 +91,12 @@ function LeanStep({ onNext }: { onNext: () => void }) {
     setPick(n);
     k.say(T.predicted(n));
   };
+  // After the pick her prediction stays in view, disabled, while she cuts and counts.
+  const shown = <NumberChoices options={options} picked={pick} disabled onPick={choose} />;
   const extra =
     pick === null
       ? { below: <NumberChoices options={options} picked={pick} onPick={choose} />, hint: T.hintPick, help: T.helpLean }
-      : { below: done ? <NextButton onClick={onNext} /> : null, hint: T.hintNext, help: T.helpDone };
+      : { below: done ? <NextButton onClick={onNext} /> : shown, keep: shown, hint: T.hintNext, help: T.helpDone };
   return (
     <CutBoard
       scope="slanted-bed-lean"

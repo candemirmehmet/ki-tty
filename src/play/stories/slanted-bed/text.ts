@@ -2,9 +2,10 @@
 // rectangle: only the length along the bottom and the height count. A triangle is half of its rectangle.
 // Every line is a NEW draft for the owner (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
-import { count, sein } from "../../kit/numbers.ts";
+import { count, one, sein } from "../../kit/numbers.ts";
 
 const QUADRAT = { de: ["Quadrat", "Quadrate"], tr: "kare" } as const;
+const GANZ = { de: ["ganzes Quadrat", "ganze Quadrate"], tr: "tam kare" } as const;
 const REIHE = { de: ["Reihe", "Reihen"], tr: "sıra" } as const;
 
 export const T = {
@@ -34,7 +35,7 @@ export const T = {
   helpCount: { de: "Im schiefen Beet sind ganze Quadrate, und an den Enden sind kleine Stückli. Tipp jedes ganze Quadrat einmal an. Es bekommt eine Zahl.", tr: "Eğik tarhta tam kareler var, uçlarda da küçük parçalar. Her tam kareye bir kez dokun. Kareye bir sayı gelir." }, // NEW
   partTap: { de: "Das ist ein Stückli von einem Quadrat. Ist das ein ganzes Säckli oder ein halbes? Zähl zuerst die ganzen Quadrate.", tr: "Bu, bir karenin küçük bir parçası. Bir paket mi, yarım paket mi? Önce tam kareleri say." }, // NEW
   countedTap: { de: "Dieses Quadrat hat schon eine Zahl. Tipp ein leeres ganzes Quadrat an.", tr: "Bu karenin zaten bir sayısı var. Boş bir tam kareye dokun." }, // NEW
-  stall: { de: "11 ganze Quadrate. Und dazu diese 8 Stückli an den Enden. Wie viele Säckli sind die Stückli zusammen? Das ist knifflig. Opa, hilfst du uns?", tr: "11 tam kare. Bir de uçlarda bu 8 küçük parça. Bu parçalar toplam kaç paket eder? Bu çok zor. Dede, bize yardım eder misin?" }, // NEW num-ok: fixed 11 and 8
+  stall: { de: "11 ganze Quadrate. Und dazu diese 8 Stückli an den Enden. Wie viele Säckli sind die Stückli zusammen? Das ist knifflig. Opa, hilfst du uns?", tr: "11 tam kare. Bir de uçlarda bu 8 küçük parça. Bu parçalar toplam kaç paket eder? Bu biraz karışık. Dede, bize yardım eder misin?" }, // NEW num-ok: fixed 11 and 8
   btnAskOpa: { de: "Opa fragen", tr: "Dedeye sor" }, // NEW
   hintAskOpa: { de: "Klick auf Opa fragen.", tr: "Dedeye sor'a tıkla." }, // NEW
   helpAskOpa: { de: "Die ganzen Quadrate sind gezählt. Die Stückli an den Enden sind schwierig. Opa hat ein Werkzeug: Klick auf Opa fragen.", tr: "Tam kareler sayıldı. Uçlardaki küçük parçalar zor. Dedenin bir aleti var: Dedeye sor'a tıkla." }, // NEW
@@ -83,7 +84,7 @@ export const T = {
   whyA: { de: "Das Stück zieht nur ans andere Ende um, so wird jedes Beet ein Rechteck 5 mal 3.", tr: "Parça sadece öbür uca taşınıyor, böylece her tarh 5'e 3'lük bir dikdörtgen oluyor." }, // NEW num-ok: fixed
   whyB: { de: "Lange schiefe Seiten brauchen mehr Erde, darum braucht das Beet mehr Säckli.", tr: "Uzun eğik kenarlar daha çok toprak ister, bu yüzden tarha daha çok paket lazım." }, // NEW: a wrong reason to judge
   whyC: { de: "Beim Schneiden geht ein Stück Erde verloren, und das Beet wird ein bisschen kleiner.", tr: "Keserken bir parça toprak kayboluyor, bu yüzden tarh biraz daha küçük oluyor." }, // NEW: a wrong reason to judge
-  whyGentleB: { de: "Die Seiten sind länger, das stimmt. Die Säckli kommen aber auf die Erde drin. Zählen wir die Reihen nach dem Schnitt.", tr: "Kenarlar daha uzun, bu doğru. Ama paketler içerideki toprağa gidiyor. Kesikten sonraki sıraları sayalım." }, // NEW
+  whyGentleB: { de: "Die Seiten sind länger, das stimmt. Die Säckli kommen aber auf die Erde im Beet. Zählen wir die Reihen nach dem Schnitt.", tr: "Kenarlar daha uzun, bu doğru. Ama paketler içerideki toprağa gidiyor. Kesikten sonraki sıraları sayalım." }, // NEW
   whyGentleC: { de: "Schau genau: Das Stück ist ganz ans andere Ende gerutscht, und alle Erde ist noch da. Zählen wir die Reihen.", tr: "Dikkatli bak: Parça bütünüyle öbür uca kaydı ve bütün toprak yerinde. Sıraları sayalım." }, // NEW
   whyRight: { de: "Schnurr! Genau. Für die Säckli zählt, wie lang das Beet unten ist und wie hoch es ist. Die schiefen Seiten dürfen so lang sein, wie sie wollen.", tr: "Mır mır! Aynen öyle. Paketler için tarhın altta ne kadar uzun ve ne kadar yüksek olduğu önemli. Eğik kenarlar istedikleri kadar uzun olabilir." }, // NEW
   hintWhy: { de: "Klick auf den Grund, der stimmt.", tr: "Doğru sebebe tıkla." }, // NEW
@@ -105,11 +106,22 @@ export const T = {
 
   // Lines for a tempting wrong number.
   wFull: (n: number): Bi => ({ de: `${count(n, QUADRAT).de} hat das ganze Rechteck mit der Kopie. Das Beet ist eine von zwei gleichen Hälften.`, tr: `Kopyayla birlikte bütün dikdörtgende ${count(n, QUADRAT).tr} var. Tarh, iki eşit yarıdan biri.` }), // NEW
-  wWhole: (n: number): Bi => ({ de: `Ganze Quadrate gibt es ${n}. Die Stückli am schrägen Rand gehören auch dazu.`, tr: `Tam kare sayısı ${n}. Eğik kenardaki küçük parçalar da buna dahil.` }), // NEW num-ok: n stands alone
-  wSides: (a: number, b: number): Bi => ({ de: `${a} und ${b} zusammen gibt ${a + b}. Das sind die zwei Seiten. Die Säckli kommen auf die Erde drin.`, tr: `${a} ile ${b}, ${a + b} eder. Bunlar iki kenar. Paketler içerideki toprağa gider.` }), // NEW num-ok: numbers stand alone
+  wWhole: (n: number): Bi => ({ de: `Ganze Quadrate gibt es ${n}. Die Stückli am schrägen Rand gehören auch dazu.`, tr: `Tam kare sayısı ${n}. Eğik kenardaki küçük parçalar da sayılır.` }), // NEW num-ok: n stands alone
+  wWholeBefore: (n: number): Bi => ({
+    de: `Vor dem Schnitt ${one(n, "war", "waren")} es ${count(n, GANZ).de}. Beim Schieben sind die Stückli zu ganzen Quadraten geworden.`,
+    tr: `Kesmeden önce ${count(n, GANZ).tr} vardı. Kaydırınca küçük parçalar da tam kare oldu.`,
+  }), // NEW
+  wSides: (a: number, b: number): Bi => ({ de: `${a} und ${b} zusammen gibt ${a + b}. Das sind die zwei Seiten. Die Säckli kommen auf die Erde im Beet.`, tr: `${a} ile ${b}, ${a + b} eder. Bunlar iki kenar. Paketler içerideki toprağa gider.` }), // NEW num-ok: numbers stand alone
   wBox: (n: number): Bi => ({ de: `${n}: So gross ist das ganze Feld um das Beet herum, mit den leeren Ecken. Das Beet ist kleiner.`, tr: `${n}: Tarhın çevresindeki bütün alan bu kadar, boş köşeleriyle birlikte. Tarh daha küçük.` }), // NEW num-ok: n stands alone
   wColMore: { de: "Das ist eine Spalte zu viel. Zähl noch einmal, wie lang das Rechteck unten ist.", tr: "Bu, bir sütun fazla. Dikdörtgenin altta kaç kare olduğunu bir daha say." }, // NEW
   wColLess: { de: "Das ist eine Spalte zu wenig. Zähl noch einmal, wie lang das Rechteck unten ist.", tr: "Bu, bir sütun eksik. Dikdörtgenin altta kaç kare olduğunu bir daha say." }, // NEW
+  wRowFew: { de: "Das ist eine Reihe zu wenig. Schau, wie viele Reihen das Rechteck hat.", tr: "Bu, bir sıra eksik. Dikdörtgenin kaç sırası olduğuna bak." }, // NEW
+  wRowMany: { de: "Das ist eine Reihe zu viel. Schau, wie viele Reihen das Rechteck hat.", tr: "Bu, bir sıra fazla. Dikdörtgenin kaç sırası olduğuna bak." }, // NEW
+  wEveryPiece: { de: "Da ist jedes Stückli als ganzes Quadrat gezählt. Ein Stückli ist nur ein Teil von einem Quadrat.", tr: "Burada her küçük parça tam kare sayılmış. Bir parça, bir karenin sadece bir kısmı." }, // NEW
+  wPartsLess: (h: number): Bi => ({ de: `Das ${sein(h)} ${count(h, QUADRAT).de} zu wenig. Zähl alle Teile noch einmal zusammen.`, tr: `Bu sayıda ${count(h, QUADRAT).tr} eksik. Bütün parçaları bir daha topla.` }), // NEW
+  wPartsMore: (h: number): Bi => ({ de: `Das ${sein(h)} ${count(h, QUADRAT).de} zu viel. Zähl alle Teile noch einmal zusammen.`, tr: `Bu sayıda ${count(h, QUADRAT).tr} fazla. Bütün parçaları bir daha topla.` }), // NEW
+  wHalfRowLess: { de: "Das ist die Hälfte von einem Rechteck mit einer Reihe zu wenig. Zähl die Reihen vom ganzen Rechteck.", tr: "Bu, bir sırası eksik dikdörtgenin yarısı. Bütün dikdörtgenin sıralarını say." }, // NEW
+  wHalfColLess: { de: "Das ist die Hälfte von einem Rechteck mit einer Spalte zu wenig. Zähl, wie lang das ganze Rechteck unten ist.", tr: "Bu, bir sütunu eksik dikdörtgenin yarısı. Bütün dikdörtgenin altta kaç kare olduğunu say." }, // NEW
   wRowLess: { de: "Das ist das Rechteck mit einer Reihe weniger. Das Beet ist eine von zwei gleichen Hälften.", tr: "Bu, bir sırası eksik dikdörtgen. Tarh, iki eşit yarıdan biri." }, // NEW
   wRectOnly: { de: "Das ist nur das Rechteck. Das Eckbeet daneben braucht auch Säckli.", tr: "Bu sadece dikdörtgen. Yanındaki köşe tarhına da paket lazım." }, // NEW
   right: (n: number): Bi => ({ de: `Genau, ${n}!`, tr: `Evet, ${n}!` }), // NEW num-ok: n stands alone
@@ -123,18 +135,23 @@ export const T = {
     de: "Das brauchst du oft: beim Plättli legen im Bad, beim Stoff schneiden, beim Malen einer schrägen Dachwand. Schiefe Formen machst du so zu Rechtecken, die du zählen kannst.",
     tr: "Bu çok işine yarar: banyoya fayans döşerken, kumaş keserken, eğik bir çatı duvarını boyarken. Eğik şekilleri böyle sayabileceğin dikdörtgenlere çevirirsin.",
   }, // NEW
-  exMore: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
+  exMore: { de: "Noch eins", tr: "Bir örnek daha" }, // NEW
   backIdea: { de: "Zurück zum Trick", tr: "Numaraya geri dön" }, // NEW
-  hintIdea: { de: "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
+  hintIdea: { de: "Klick auf Noch eins oder Jetzt üben.", tr: "Bir örnek daha'ya ya da Şimdi dene'ye tıkla." }, // NEW
+  hintPractise: { de: "Klick auf Jetzt üben.", tr: "Şimdi dene'ye tıkla." }, // NEW
   helpIdea: {
-    de: "Du kennst jetzt den Trick: gerade nach oben schneiden, schieben, dann zählen, wie lang und wie hoch. Klick auf Noch ein Beispiel, dann rechnen wir mit Mama, Papa und Opa. Oder klick auf Jetzt üben.",
+    de: "Du kennst jetzt den Trick: gerade nach oben schneiden, schieben, dann zählen, wie lang und wie hoch. Klick auf Noch eins, dann rechnen wir mit Mama, Papa und Opa. Oder klick auf Jetzt üben.",
     tr: "Artık numarayı biliyorsun: dümdüz yukarı kes, kaydır, sonra ne kadar uzun ve ne kadar yüksek olduğunu say. Bir örnek daha'ya tıkla, anneyle, babayla ve dedeyle hesaplayalım. Ya da Şimdi dene'ye tıkla.",
   }, // NEW
   exMama: { de: "Mama schneidet ein schiefes Stück Stoff für ein Kissen zu. Unten ist es 7 Quadrate lang und 2 Reihen hoch. Wie viele Quadrate Stoff sind das? Wähl eine Zahl.", tr: "Anne bir yastık için eğik bir kumaş parçası kesiyor. Altta 7 kare uzunluğunda ve 2 sıra yüksekliğinde. Bu kaç kare kumaş eder? Bir sayı seç." }, // NEW num-ok: fixed
   exPapa: { de: "Papa malt im Estrich eine schräge Wand an. Sie ist ein Dreieck, unten 8 Quadrate lang und 5 Reihen hoch. Wie viele Quadrate malt Papa? Wähl eine Zahl.", tr: "Baba tavan arasında eğik bir duvarı boyuyor. Duvar bir üçgen: altta 8 kare uzunluğunda, 5 sıra yüksekliğinde. Baba kaç kare boyar? Bir sayı seç." }, // NEW num-ok: fixed
   exOpa: { de: "Opa legt einen schiefen Gartenweg aus Plättli. Unten ist er 9 Plättli lang und 2 Reihen hoch. Wie viele Plättli braucht Opa? Wähl eine Zahl.", tr: "Dede kare taşlardan eğik bir bahçe yolu döşüyor. Altta 9 taş uzunluğunda ve 2 sıra yüksekliğinde. Dedeye kaç taş lazım? Bir sayı seç." }, // NEW num-ok: fixed
   exHelp: { de: "Schau, wie lang die Form unten ist und wie hoch sie ist. Denk an Opas Schere. Dann klick auf eine Zahl.", tr: "Şeklin altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Dedenin makasını düşün. Sonra bir sayıya tıkla." }, // NEW
+  exHelpTri: { de: "Schau, wie lang die Wand unten ist und wie hoch sie ist. Denk an Mamas Kopie: Zusammen sind sie ein Rechteck. Dann klick auf eine Zahl.", tr: "Duvarın altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Annenin kopyasını düşün: İkisi birlikte bir dikdörtgen. Sonra bir sayıya tıkla." }, // NEW
+  exColLess: (b: number): Bi => ({ de: `Das ist eine Spalte zu wenig. Schau, das Rechteck ist unten ${count(b, QUADRAT).de} lang.`, tr: `Bu, bir sütun eksik. Bak, dikdörtgen altta ${count(b, QUADRAT).tr} uzunluğunda.` }), // NEW
+  exColMore: (b: number): Bi => ({ de: `Das ist eine Spalte zu viel. Schau, das Rechteck ist unten ${count(b, QUADRAT).de} lang.`, tr: `Bu, bir sütun fazla. Bak, dikdörtgen altta ${count(b, QUADRAT).tr} uzunluğunda.` }), // NEW
   exShown: (n: number): Bi => ({ de: `Geschnitten, geschoben, gezählt: Es ${sein(n)} ${count(n, QUADRAT).de}.`, tr: `Kestik, kaydırdık, saydık: ${count(n, QUADRAT).tr}.` }), // NEW
+  exShownTri: (full: number, n: number): Bi => ({ de: `Das Rechteck hat ${count(full, QUADRAT).de}, die Wand ist die Hälfte: ${count(n, QUADRAT).de}.`, tr: `Dikdörtgende ${count(full, QUADRAT).tr} var, duvar bunun yarısı: ${count(n, QUADRAT).tr}.` }), // NEW
   helpExDone: { de: "Fertig, gut gemacht! Jetzt kannst du selbst üben: Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi kendin deneyebilirsin: Şimdi dene'ye tıkla." }, // NEW
 
   // Practice.
@@ -146,14 +163,15 @@ export const T = {
   helpPTri: { de: "Rechts liegen zwei Kopien. Die passende legt sich an die schräge Seite, und zusammen sind sie ein Rechteck. Zieh sie auf das Beet.", tr: "Sağda iki kopya var. Uygun olan eğik kenara oturur ve ikisi birlikte bir dikdörtgen olur. Onu tarhın üstüne sürükle." }, // NEW
   pTriCount: { de: "Wie viele Säckli braucht das Eckbeet? Wähl eine Zahl.", tr: "Köşe tarhına kaç paket tohum lazım? Bir sayı seç." }, // NEW
   helpPTriCount: { de: "Das Rechteck ist das Eckbeet und die Kopie zusammen. Zähl das Rechteck, dann nimm die Hälfte. Klick auf eine Zahl.", tr: "Dikdörtgen, köşe tarhı ile kopya birlikte. Dikdörtgeni say, sonra yarısını al. Bir sayıya tıkla." }, // NEW
-  pApex: { de: "Ein Dreieck mit der Spitze oben über dem Beet. Schneid es in zwei Eckbeete: Zieh die Schere auf den Knopf einer Linie.", tr: "Tepesi tarhın üstünde duran bir üçgen. Onu iki köşe tarhına böl: Makası bir çizginin düğmesine sürükle." }, // NEW
-  pTrap: { de: "Ein Beet mit einer schrägen Seite. Schneid es in ein Rechteck und ein Eckbeet: Zieh die Schere auf den Knopf einer Linie.", tr: "Bir kenarı eğik bir tarh. Onu bir dikdörtgen ve bir köşe tarhı olarak kes: Makası bir çizginin düğmesine sürükle." }, // NEW
+  pApex: { de: "Ein dreieckiges Beet, die Spitze ist oben. Schneid es in zwei Eckbeete: Zieh die Schere auf den Knopf einer Linie.", tr: "Üçgen bir tarh, tepesi yukarıda. Onu iki köşe tarhına böl: Makası bir çizginin düğmesine sürükle." }, // NEW
+  pTrap: { de: "Ein Beet mit einer schrägen Seite. Schneid es in ein Rechteck und ein Eckbeet: Zieh die Schere auf den Knopf einer Linie.", tr: "Bir kenarı eğik bir tarh. Onu bir dikdörtgene ve bir köşe tarhına böl: Makası bir çizginin düğmesine sürükle." }, // NEW
   helpPSteep: { de: "Ein Eckbeet hat eine Ecke wie ein Blatt Papier. Wähl die Linie, die gerade nach oben geht, und zieh die Schere auf ihren Knopf.", tr: "Köşe tarhının kâğıt köşesi gibi bir köşesi var. Dümdüz yukarı giden çizgiyi seç ve makası onun düğmesine sürükle." }, // NEW
   pSlantPieces: { de: "Schau: Ein Stück hat nur schiefe Ecken. Ein Eckbeet braucht eine Ecke wie ein Blatt Papier. Klick auf Nochmal schneiden.", tr: "Bak: Bir parçanın bütün köşeleri eğik. Köşe tarhının kâğıt köşesi gibi bir köşesi olur. Yeniden kes'e tıkla." }, // NEW
   pCopies: { de: "Schnipp! Schau: An jedes Eckbeet lege ich seine Kopie.", tr: "Kırt! Bak: Her köşe tarhının yanına kendi kopyasını koyuyorum." }, // NEW
   pSteepCount: { de: "Wie viele Säckli braucht das ganze Beet? Wähl eine Zahl.", tr: "Bütün tarha kaç paket tohum lazım? Bir sayı seç." }, // NEW
   helpPSteepCount: { de: "Jedes Eckbeet ist die Hälfte von seinem gestrichelten Rechteck. Zähl alle Teile zusammen. Dann klick auf eine Zahl.", tr: "Her köşe tarhı, kesik çizgili dikdörtgeninin yarısı. Bütün parçaları topla. Sonra bir sayıya tıkla." }, // NEW
   pNextDo: { de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
+  hintPDone: { de: "Klick auf Nochmal oder Steiler.", tr: "Bir daha'ya ya da Daha zor'a tıkla." }, // NEW
 
   // For screen readers.
   ariaScissors: { de: "Opas Schere", tr: "Dedenin makası" }, // NEW

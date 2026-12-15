@@ -136,7 +136,8 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
               open(ex + 1);
             }}
           >
-            <Txt line={T.exMore} /> ▶
+            {/* No ▶ here: with the back arrow and Jetzt üben the German row is wider than 660 px. */}
+            <Txt line={T.exMore} />
           </BigButton>
         )}
         <PractiseButton onClick={onPractise} guide={right && last} />

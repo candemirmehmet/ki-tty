@@ -1,7 +1,7 @@
 // The bed board and its pieces: the 3 x 3 bed on the shared grid with a line chip at the end of every line,
 // the bag row under it, the Mitte-Liste, and the basket and heap of the practice rounds.
 import type { ReactNode } from "react";
-import { BAR_PX, CountBadge, Grid, GridAt, GridPiece, GridSpot, Piece, PickPlace, Spot, fitPitch, useGrid, useKitty } from "../../kit/index.ts";
+import { BAR_PX, CountBadge, Grid, GridAt, GridPiece, GridSpot, Piece, PickPlace, Spot, fitPitch, nudgeWatch, sfx, showMe, useGrid, useKitty, useWatching } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, OnPlace } from "../../kit/index.ts";
 import { BagBasketSvg, BulbSvg, CentreCardSvg, CentreMarkSvg, HeapSvg, PatchSvg, TulipBagSvg } from "./art.tsx";
 import { CENTRE, CENTRE_LINES, LINES, lineGlows, lineSum } from "./logic.ts";
@@ -148,8 +148,11 @@ export interface BedBoardProps {
   readonly under?: ReactNode;
   readonly guideBag?: number | null;
   readonly guidePatch?: number | null;
-  /** The hand rings only this patch, with no bag. */
+  /** The hand rings only this patch, with no bag. A tap on it says `tapHelp` and shows the hand. */
   readonly tapPatch?: number | null;
+  readonly tapHelp?: Bi;
+  /** The bed's pitch; smaller where the actions below need the room (the why step). */
+  readonly pitch?: number;
   readonly fly?: GridFly | null;
   readonly scope: string;
   readonly panel: ReactNode;
@@ -157,7 +160,23 @@ export interface BedBoardProps {
 
 /** The bed, its chips, the right panel and the bag row, in one PickPlace. */
 export function BedBoard(p: BedBoardProps) {
-  const { calm } = useKitty();
+  const k = useKitty();
+  const { calm } = k;
+  const watching = useWatching();
+  const tapHelp = p.tapHelp;
+  // The marked patch with nothing held: KI-tty says what goes there and shows the hand, so the tap does something.
+  const onTapPatch = tapHelp
+    ? () => {
+        if (watching) {
+          nudgeWatch();
+          return;
+        }
+        sfx.tap();
+        k.cut();
+        k.say(tapHelp, { mood: "curious" });
+        showMe();
+      }
+    : undefined;
   const cells: GridCell[] = [];
   p.bed.forEach((n, i) => {
     if (n === null) return;
@@ -172,7 +191,7 @@ export function BedBoard(p: BedBoardProps) {
           <Grid
             rows={3}
             cols={3}
-            pitch={BED_PITCH}
+            pitch={p.pitch ?? BED_PITCH}
             gap={BED_GAP}
             cells={cells}
             scope={p.scope}
@@ -194,6 +213,7 @@ export function BedBoard(p: BedBoardProps) {
                   accepts={rule.accepts}
                   unmarked={rule.unmarked}
                   guide={p.guidePatch === i}
+                  onClick={p.tapPatch === i ? onTapPatch : undefined}
                 />
               );
             })}
@@ -373,7 +393,7 @@ const LOOK = `
 .magic-square-heap-bulbs { position: absolute; inset: 30px 10px 10px; display: grid; place-items: center; pointer-events: none; }
 .magic-square-heap > .pl-badge { top: 4px; right: 4px; width: 44px; height: 44px; font-size: 20px; }
 .magic-square-judge { display: flex; gap: 16px; }
-.magic-square-navrow { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+.magic-square-navrow { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; max-width: 100%; }
 .magic-square-hintwrap { display: inline-flex; }
 .magic-square-heapboard { position: relative; width: 656px; height: 384px; }
 .magic-square-heapboard > .magic-square-row { position: absolute; left: 40px; top: 0; }

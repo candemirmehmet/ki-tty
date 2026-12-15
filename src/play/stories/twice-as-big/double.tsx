@@ -127,7 +127,7 @@ export function DoubleBoard({
     const i = Number(spot.slice(1));
     if (placed[i] !== undefined) {
       k.cut();
-      k.say(T.takenSpot, { mood: "thinking" });
+      k.say(T.takenCake, { mood: "thinking" });
       return false;
     }
     const next = { ...placed, [i]: copyNo };
@@ -208,7 +208,7 @@ export function DoubleBoard({
             ? whyDone
               ? T.hintNext
               : T.hintWhy
-            : null;
+            : T.hintIntro;
 
   return (
     <>

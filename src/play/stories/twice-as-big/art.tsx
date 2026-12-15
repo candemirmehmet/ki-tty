@@ -136,19 +136,19 @@ export function CubeDemoSvg({ n, calm }: { n: number; calm: boolean }) {
 export function TrayIcon({ size = 110 }: { size?: number }) {
   const cake = (x: number, y: number, k: string) => <rect key={k} x={x + 0.8} y={y + 0.8} width={8.4} height={8.4} rx={1.5} fill="#F2C063" stroke="#C98A2E" strokeWidth={0.8} />;
   const small = [];
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) small.push(cake(8 + c * 10, 52 + r * 10, `s${r}${c}`));
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) small.push(cake(3.2 + c * 10, 52 + r * 10, `s${r}${c}`));
   const field = [];
   for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) field.push(cake(44 + c * 10, 34 + r * 10, `b${r}${c}`));
   return (
     <svg width={size} height={size} viewBox="0 0 110 110" aria-hidden="true">
       <rect x="0" y="0" width="110" height="110" rx="22" fill="#D6ECFF" />
-      <rect x="4" y="48" width="38" height="28" rx="4" fill="#B7BEC7" />
+      <rect x="1" y="48" width="36" height="28" rx="4" fill="#B7BEC7" />
       {small}
       <rect x="40" y="30" width="68" height="48" rx="5" fill="#B7BEC7" />
       <rect x="44" y="34" width="60" height="40" fill="#F6EFE2" />
       {field}
       <line x1="74" y1="27" x2="74" y2="81" stroke="#D8342C" strokeWidth="2" strokeLinecap="round" />
-      <line x1="37" y1="54" x2="108" y2="54" stroke="#D8342C" strokeWidth="2" strokeLinecap="round" />
+      <line x1="40" y1="54" x2="108" y2="54" stroke="#D8342C" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

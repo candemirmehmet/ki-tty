@@ -2,7 +2,7 @@
 // the pairs. Steiler: Opa's triangle (sides of 9, then 12) or Dürer's 4 x 4 square, where she lays the corners.
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, nudgeWatch, sfx, showMe, shuffle, useHelp, useKitty, useWatching } from "../../kit/index.ts";
 import type { Bi, GridFly, GridOutline, PracticeSpec } from "../../kit/index.ts";
 import { PatchSvg, TulipBagSvg } from "./art.tsx";
 import { CENTRE, DUERER, DUERER_CORNERS, EMPTY, LINES4, pairsFor, range, withCentre } from "./logic.ts";
@@ -133,6 +133,7 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
           guideBag={phase === "centre" ? (refused > 0 ? c : null) : phase === "pairs" ? (pairs.guide?.bag ?? null) : null}
           guidePatch={phase === "centre" ? (refused > 0 ? CENTRE : null) : phase === "pairs" ? (pairs.guide?.patch ?? null) : null}
           tapPatch={phase === "centre" && refused === 0 ? CENTRE : null}
+          tapHelp={T.helpPCentre}
           scope="ms"
           panel={
             <BasketHeap
@@ -383,6 +384,7 @@ const D_GLOW = "#f2a20c";
 /** Dürer's square: pour 136, the line 34, KI-tty lays the 12 inner and edge numbers, she lays the 4 corners. */
 export function DuererRound({ kit }: { kit: RoundKit }) {
   const k = useKitty();
+  const watching = useWatching();
   const order = kit.once("row", () => shuffle([1, 4, 13, 16]));
   const options = kit.options("duerer", 34, [15, 16, 31], [37, 136]);
   const [phase, setPhase] = useState<"pour" | "pick" | "fill" | "corners" | "done">("pour");
@@ -470,6 +472,17 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
 
   const firstEmpty = DUERER_CORNERS.find((i) => corners[i] === undefined);
   const placedBags = Object.values(corners);
+  // An empty corner tapped with nothing held: KI-tty says what goes there and shows the hand.
+  const tapCorner = () => {
+    if (watching) {
+      nudgeWatch();
+      return;
+    }
+    sfx.tap();
+    k.cut();
+    k.say(T.duererCorners, { mood: "curious" });
+    showMe();
+  };
   return (
     <>
       <Scene>
@@ -486,6 +499,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
                       label={T.patchAria([0, 2, 6, 8][DUERER_CORNERS.indexOf(i)])}
                       accepts={corners[i] === undefined}
                       guide={refused > 0 && i === firstEmpty}
+                      onClick={corners[i] === undefined ? tapCorner : undefined}
                     />
                   ))}
                 {phase === "corners" && refused === 0 && firstEmpty !== undefined && (
@@ -493,7 +507,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
                     <div className="magic-square-fill" data-guide="tap" />
                   </GridAt>
                 )}
-                {(phase === "corners" || phase === "done") && <LineChips n={4} sums={sums} glow={glow} />}
+                {filled && <LineChips n={4} sums={sums} glow={glow} />}
               </Grid>
               <div className="magic-square-panel">
                 <BasketHeap

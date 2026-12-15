@@ -70,7 +70,7 @@ export function GuetzliSvg({ size = 56 }: { size?: number }) {
 
 const ICON_PIECE = "M0 0 h18 v18 h-18 Z";
 
-/** The tile: a 3 by 3 cake, the dashed 2 by 4 tray over it, the right column lifted, one piece on a plate. */
+/** The tile: a 3 by 3 cake, the dashed 2 by 4 tray over it, the right column lifted, the plate still empty. */
 export function SquareCakeIcon({ size = 90 }: { size?: number }) {
   const piece = (x: number, y: number, key: string) => (
     <path key={key} d={ICON_PIECE} transform={`translate(${x} ${y})`} fill="#F2C14E" stroke="#C98A2B" strokeWidth="1.6" />
@@ -80,10 +80,9 @@ export function SquareCakeIcon({ size = 90 }: { size?: number }) {
       {[0, 1, 2].flatMap((r) => [0, 1].map((c) => piece(15 + c * 20, 9 + r * 20, `${r}-${c}`)))}
       {[0, 1, 2].map((r) => piece(55, 6 + r * 20, `lift-${r}`))}
       <rect x="13" y="7" width="42" height="82" rx="4" fill="none" stroke="#FF7A6B" strokeWidth="2.6" strokeDasharray="5 4" />
-      <rect x="15" y="69" width="18" height="18" rx="2" fill="none" stroke="#FF7A6B" strokeWidth="1.4" strokeDasharray="3 3" />
-      <rect x="35" y="69" width="18" height="18" rx="2" fill="none" stroke="#FF7A6B" strokeWidth="1.4" strokeDasharray="3 3" />
+      <rect x="15" y="69" width="18" height="18" rx="2" fill="none" stroke="#FF7A6B" strokeWidth="2.4" strokeDasharray="4 3" />
+      <rect x="35" y="69" width="18" height="18" rx="2" fill="none" stroke="#FF7A6B" strokeWidth="2.4" strokeDasharray="4 3" />
       <rect x="60" y="68" width="34" height="28" rx="8" fill="#fff" stroke="#9CC9E8" strokeWidth="3" />
-      {piece(68, 73, "left")}
     </svg>
   );
 }

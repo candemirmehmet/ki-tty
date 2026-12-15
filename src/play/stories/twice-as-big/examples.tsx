@@ -88,7 +88,7 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
         {!asking && (
           <>
             <BigButton tone="go" pop guide onClick={more}>
-              <Txt line={T.exMore} /> ▶
+              <Txt line={T.exMore} />
             </BigButton>
             <PractiseButton onClick={onPractise} />
           </>

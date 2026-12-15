@@ -169,15 +169,12 @@ export function PlanCard({ card, glow = false, ring = false, flown = null, small
   );
 }
 
-/** A tiny card under a sack (steep C): the mini terrace and "a×b". */
+/** A card under a sack (steep C): a text chip "a×b", big enough to count its row lengths. */
 export function MiniCard({ card }: { card: PlanCardData }) {
   const { lang } = useKitty();
   return (
     <span className="rect-mini" role="img" aria-label={T.cardAria(card.a, card.b)[lang]}>
-      <MiniRect rows={card.rows} cols={card.cols} w={34} h={14} />
-      <span>
-        {card.a}×{card.b}
-      </span>
+      {card.a}×{card.b}
     </span>
   );
 }
@@ -196,7 +193,10 @@ export function ProofShelf({ items }: { items: readonly { n: number; card: PlanC
   );
 }
 
-/** Papa's plan book: six slots, the cards first, then the one open page. */
+/**
+ * Papa's plan book: six slots, the cards first, then the one open page. While a terrace waits every slot is
+ * marked alike, so the right one is found by thinking; the show-me hand alone points there (`guide`).
+ */
 export function PlanBook({
   cards,
   waiting,
@@ -219,14 +219,17 @@ export function PlanBook({
         const card = cards[i];
         if (card)
           return (
-            <Spot key={i} id={`card-${i}`} label={T.cardAria(card.a, card.b)} accepts={waiting} unmarked={right !== i} guide={waiting && right === i} className="rect-slot">
+            <Spot key={i} id={`card-${i}`} label={T.cardAria(card.a, card.b)} accepts={waiting} guide={waiting && right === i} className="rect-slot">
               <PlanCard card={card} glow={glow === i} flown={flown} />
             </Spot>
           );
         if (i === cards.length)
           return (
-            <Spot key={i} id="page" label={T.pageLabel} accepts={waiting} unmarked={right !== "page"} guide={waiting && right === "page"} className="rect-slot rect-page">
+            <Spot key={i} id="page" label={T.pageLabel} accepts={waiting} guide={waiting && right === "page"} className="rect-slot rect-page">
               <span className="rect-page-txt">
+                <span className="rect-page-plus" aria-hidden="true">
+                  +
+                </span>
                 <Txt line={T.pageLabel} />
               </span>
             </Spot>
@@ -305,7 +308,7 @@ export function RectLook() {
 
 const LOOK = `
 .rect-board { display: grid; grid-template-rows: 52px 288px 56px 88px 48px; gap: 4px; width: 100%; max-width: 664px; margin: 0 auto; }
-.rect-board[data-c] { grid-template-rows: 52px 108px 236px 56px 48px; }
+.rect-board[data-c] { grid-template-rows: 52px 128px 216px 56px 48px; }
 .rect-board[data-hunt] { grid-template-rows: 52px 228px 56px 96px 48px; }
 .rect-board[data-sieve] { grid-template-rows: 52px auto 72px; justify-items: center; gap: 10px; }
 .rect-board > .rect-row-q { display: flex; justify-content: center; align-items: center; }
@@ -323,8 +326,8 @@ const LOOK = `
 .rect-sack-face { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; font-size: 22px; font-weight: 700; }
 .pl-grid-tap.rect-sack { background: #fff8ec; border-radius: 14px; box-shadow: inset 0 -3px 0 #0001; }
 .rect-sack-ready { display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; font-size: 22px; font-weight: 700; background: #f4efe4; border-radius: 14px; }
-.rect-minis { display: flex; justify-content: center; align-items: center; gap: 3px; height: 100%; }
-.rect-mini { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 40px; height: 40px; font-size: 10px; font-weight: 700; background: #fffdf6; border: 1.5px solid #e2dccb; border-radius: 6px; }
+.rect-minis { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px; height: 100%; }
+.rect-mini { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 46px; height: 30px; padding: 0 3px; font-size: 16px; font-weight: 700; background: #fffdf6; border: 1.5px solid #e2dccb; border-radius: 6px; }
 .rect-empty-field { width: 100%; height: 100%; }
 .rect-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rect-top-mid { flex: 1; display: flex; justify-content: center; align-items: center; gap: 6px; min-width: 0; }
@@ -344,7 +347,8 @@ const LOOK = `
 .rect-slot, .pl-spot.rect-slot { box-sizing: border-box; width: 100px; height: 88px; padding: 0; border-radius: 12px; }
 .rect-empty { border: 2px dashed #e6e1d4; opacity: 0.6; }
 .pl-spot.rect-page { display: grid; place-items: center; background: #fffdf6; border: 3px dashed #b9bff0; }
-.rect-page-txt { font-size: 14px; color: #8a8fb3; }
+.rect-page-txt { display: flex; flex-direction: column; align-items: center; font-size: 17px; font-weight: 700; line-height: 1.1; text-align: center; color: #4b58b8; }
+.rect-page-plus { font-size: 30px; line-height: 1; }
 .rect-plan { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; font-size: 18px; font-weight: 700; background: #fffdf6; border: 2px solid #e2dccb; border-radius: 12px; }
 .rect-plan[data-small] { width: 64px; height: 48px; gap: 1px; font-size: 12px; border-radius: 8px; }
 .rect-plan-pic { display: grid; place-items: center; }

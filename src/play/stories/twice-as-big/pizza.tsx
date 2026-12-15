@@ -34,7 +34,7 @@ export function PizzaBoard({ bigFirst, scope, onNext }: { bigFirst: boolean; sco
     const j = Number(spot.slice(1));
     if (laid[j] !== undefined) {
       k.cut();
-      k.say(T.takenSpot, { mood: "thinking" });
+      k.say(T.takenPizza, { mood: "thinking" });
       return false;
     }
     const next = { ...laid, [j]: i };
@@ -51,7 +51,7 @@ export function PizzaBoard({ bigFirst, scope, onNext }: { bigFirst: boolean; sco
   const used = new Set(Object.values(laid));
   const firstPizza = SMALL.find((i) => !used.has(i));
   const firstField = FIELDS.findIndex((_, j) => laid[j] === undefined);
-  const bigCells = FIELDS.flatMap((f, j) => (laid[j] !== undefined ? cakeCells(`sp${laid[j]}`, 2, 2, f.r, f.c) : cakeCells(`bp${j}`, 2, 2, f.r, f.c)));
+  const bigCells = FIELDS.flatMap((f, j) => (laid[j] !== undefined ? cakeCells(`sp${laid[j]}`, 2, 2, f.r, f.c) : cakeCells(`bp${j}`, 2, 2, f.r, f.c, choice !== null)));
   const outlines: GridOutline[] = FIELDS.flatMap((at, j): GridOutline[] =>
     laid[j] !== undefined
       ? [{ id: `f${j}`, at, color: "#8A5A2E", width: 3, radius: 4 }]

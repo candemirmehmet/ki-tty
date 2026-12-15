@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Actions,
   BigButton,
@@ -16,9 +16,10 @@ import {
   useCounting,
   useHelp,
   useKitty,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Reason } from "../../kit/index.ts";
-import { HdLook, TRAY_W, Top, TrayGrid } from "./parts.tsx";
+import { GHOST_MS, HdLook, TRAY_W, Top, TrayGrid } from "./parts.tsx";
 import type { Placed } from "./parts.tsx";
 import { T } from "./text.ts";
 import { freshTray } from "./tray.ts";
@@ -58,11 +59,20 @@ export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
   const c = useCounting();
   const [order] = useState<Judge[]>(() => shuffle(["same", "fewer"]));
   const [shown, setShown] = useState(false);
+  // KI-tty's trick fades three quarters of the tray: her show, so the judge buttons wait for it.
+  const [fading, setFading] = useState(false);
+  useWatch(fading);
+  useEffect(() => {
+    if (!fading) return;
+    const t = window.setTimeout(() => setFading(false), GHOST_MS);
+    return () => window.clearTimeout(t);
+  }, [fading]);
   useHelp(shown ? T.helpJudge : null);
 
   const show = () => {
     k.cut();
     setShown(true);
+    if (!k.calm) setFading(true);
     k.say(T.claimDone, { mood: "proud" });
   };
   const judge = (j: Judge) => {
@@ -73,8 +83,11 @@ export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
       onFewer();
       return;
     }
-    k.say(T.claimCount, { mood: "curious" });
-    c.run("bright", 2, { say: (i) => String(15 * i), then: () => k.say(T.claimAgreeAsk) });
+    // The count starts when the line is over: a line said by the count's `then` would cut it.
+    k.say(T.claimCount, {
+      mood: "curious",
+      then: () => c.run("bright", 2, { say: (i) => String(15 * i), then: () => k.say(T.claimAgreeAsk) }),
+    });
   };
 
   return (
@@ -147,12 +160,16 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       return;
     }
     if (id === "smaller") {
-      k.say(T.gentleSmaller, { mood: "curious" });
-      c.run("bottom", 2, { say: (i) => String(15 * i), then: () => k.say(T.gentleFind) });
+      k.say(T.gentleSmaller, {
+        mood: "curious",
+        then: () => c.run("bottom", 2, { say: (i) => String(15 * i), then: () => k.say(T.gentleFind) }),
+      });
       return;
     }
-    k.say(T.gentleAlways, { mood: "curious" });
-    c.run("top", 4, { say: (i) => String(30 * i), then: () => k.say(T.gentleFind) });
+    k.say(T.gentleAlways, {
+      mood: "curious",
+      then: () => c.run("top", 4, { say: (i) => String(30 * i), then: () => k.say(T.gentleFind) }),
+    });
   };
 
   return (

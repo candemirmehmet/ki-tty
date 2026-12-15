@@ -6,7 +6,7 @@ import { NumberChoices, drawNumbers, randInt, sfx, shuffle, useKitty } from "../
 import type { Band, Bi, Draw, PracticeSpec } from "../../kit/index.ts";
 import { CornerBoard } from "./corner.tsx";
 import { CutBoard } from "./cut.tsx";
-import { apexTri, buildOptions, fanLines, parFits, parLines, parallelogram, rightTrap } from "./geom.ts";
+import { allSlanted, apexTri, buildOptions, ccw, cutApart, fanLines, parFits, parLines, parallelogram, rightTrap } from "./geom.ts";
 import type { CutLine, Orient, Poly, Slot } from "./geom.ts";
 import { parFence } from "./boards.tsx";
 import { COLS, PITCH } from "./parts.tsx";
@@ -79,6 +79,12 @@ interface Setup {
   readonly cut?: { bed: Poly; cols: number; rows: number; pitch: number; lines: CutLine[]; slide: number | null; o?: number };
 }
 
+/** A slanted cut from the top point down to `q` only where one piece has no square corner, so pSlantPieces holds. */
+const slantKeep = (bed: Poly, top: number, h: number) => (q: number) => {
+  const { left, right } = cutApart(bed, q, top, h);
+  return allSlanted(ccw(left)) || allSlanted(ccw(right));
+};
+
 function setup(kind: Kind, draw: Draw<K>, info: RoundInfo): Setup {
   if (kind === "par") {
     const { b, h, o } = draw;
@@ -86,11 +92,13 @@ function setup(kind: Kind, draw: Draw<K>, info: RoundInfo): Setup {
   }
   if (kind === "apex") {
     const base = 2 * draw.b;
-    return { pool: apexPool(base, draw.h, draw.o), start: T.pApex, cut: { bed: apexTri(base, draw.h, draw.o), cols: base, rows: draw.h, pitch: steepPitch(base, draw.h), lines: fanLines(base, draw.o, info.vslot, info.seed), slide: null } };
+    const bed = apexTri(base, draw.h, draw.o);
+    return { pool: apexPool(base, draw.h, draw.o), start: T.pApex, cut: { bed, cols: base, rows: draw.h, pitch: steepPitch(base, draw.h), lines: fanLines(base, draw.o, info.vslot, info.seed, slantKeep(bed, draw.o, draw.h)), slide: null } };
   }
   if (kind === "trap") {
     const { t, w, h } = drawNumbers(TRAP, trapOk);
-    return { pool: trapPool(t, w, h), start: T.pTrap, cut: { bed: rightTrap(t, w, h), cols: t + w, rows: h, pitch: steepPitch(t + w, h), lines: fanLines(t + w, t, info.vslot, info.seed), slide: null } };
+    const bed = rightTrap(t, w, h);
+    return { pool: trapPool(t, w, h), start: T.pTrap, cut: { bed, cols: t + w, rows: h, pitch: steepPitch(t + w, h), lines: fanLines(t + w, t, info.vslot, info.seed, slantKeep(bed, t, h)), slide: null } };
   }
   const { a, d } = drawNumbers(TRI, triOk);
   return { pool: triPool(a, d), start: T.pTri, tri: { a, d, orient: Math.random() < 0.5 ? "bl" : "br" } };
@@ -124,7 +132,7 @@ export function Round({ draw, info, round, onDone }: { draw: Draw<K>; info: Roun
   const countHelp = info.kind === "par" ? T.helpPCount : info.kind === "tri" ? T.helpPTriCount : T.helpPSteepCount;
   const extra = {
     below: <NumberChoices options={opts.options} picked={pick} disabled={won} onPick={choose} />,
-    hint: won ? T.pNextDo : T.hintPick,
+    hint: won ? T.hintPDone : T.hintPick,
     help: won ? T.pNextDo : countHelp,
   };
   const scope = `slanted-bed-p${round}`;

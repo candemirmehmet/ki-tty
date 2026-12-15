@@ -67,6 +67,8 @@ function once(d: object, kind: "copies" | "pieces", make: () => number[]): numbe
 }
 
 type Phase = "predict" | "check" | "pieces" | "done";
+/** The tool she touched last in a fill round: the other tool's targets lose their ring while it is in hand. */
+type Tool = "copy" | "spool" | null;
 
 export function Round({
   draw,
@@ -92,12 +94,14 @@ export function Round({
   const rc = r * c;
   const n = a * d;
   const total = rc * n;
+  const ask = total <= ASK_PIECES;
   const p = pitchFor(r, c, R, C);
   const fill = band === "normal" && c * p >= 48 && r * p >= 48;
   const strings = a - 1 + (d - 1);
   const slots = slotsOf(r, c, a, d);
   const copyOpts = once(draw, "copies", () => copyOptions(a, d));
-  const pieceOpts = once(draw, "pieces", () => pieceOptions(rc, a, d));
+  // Drawn only in rounds that ask, so the slot rotation follows the questions she sees.
+  const pieceOpts = ask ? once(draw, "pieces", () => pieceOptions(rc, a, d)) : [];
 
   const [phase, setPhase] = useState<Phase>("predict");
   const [pick, setPick] = useState<number | null>(null);
@@ -106,6 +110,7 @@ export function Round({
   const [placed, setPlaced] = useState<Readonly<Record<number, number>>>({});
   const [copyNo, setCopyNo] = useState(0);
   const [usedCopy, setUsedCopy] = useState(false);
+  const [tool, setTool] = useState<Tool>(null);
 
   const help: Bi =
     phase === "predict" ? T.helpP : phase === "check" ? (fill ? T.helpCheck : T.helpCheckStrings) : phase === "pieces" ? T.helpPieces(n, rc) : T.helpPDone;
@@ -138,7 +143,6 @@ export function Round({
   const finish = () => {
     k.cut();
     sfx.group();
-    const ask = total <= ASK_PIECES;
     setPhase(ask ? "pieces" : "done");
     setPicked(null);
     const said = pick;
@@ -168,8 +172,21 @@ export function Round({
       return;
     }
     sfx.lookAgain();
+    // rc is one small cake; rc * a one row of copies (only with more rows); rc * d one column (only with more columns).
     const line =
-      x === rc * (a + d) ? T.pPiecesPlus : x === rc * a || x === rc * d ? T.pPiecesAlong : x === 2 * rc ? T.pPiecesTwice : T.pPiecesNear;
+      x === rc * (a + d)
+        ? T.pPiecesPlus
+        : x === rc
+          ? T.pPiecesOne(n)
+          : x === rc * a && d > 1
+            ? T.pPiecesAlong
+            : x === rc * d && a > 1
+              ? T.pPiecesDown
+              : x === 2 * rc
+                ? T.pPiecesTwice
+                : x === total - rc || x === total + rc
+                  ? T.pPiecesNear
+                  : T.pPiecesCount;
     k.say(line, { mood: "thinking" });
   };
 
@@ -188,11 +205,16 @@ export function Round({
       }
       return false;
     }
+    if (piece.startsWith("cp") && spot === "nail") {
+      k.cut();
+      k.say(T.copyOnNail, { mood: "thinking" });
+      return false;
+    }
     if (!piece.startsWith("cp") || !spot.startsWith("s")) return false;
     const i = Number(spot.slice(1));
     if (placed[i] !== undefined) {
       k.cut();
-      k.say(T.takenSpot, { mood: "thinking" });
+      k.say(T.takenCake, { mood: "thinking" });
       return false;
     }
     const next = { ...placed, [i]: copyNo };
@@ -207,6 +229,8 @@ export function Round({
   const shown = phase === "pieces" || phase === "done";
   const counted = cnt.shown("copies");
   const firstEmpty = slots.findIndex((_, i) => placed[i] === undefined);
+  // The show-me hand follows the copies once she has taken or placed one, else the spool.
+  const copyWay = usedCopy || tool === "copy";
 
   // Copies she placed stay; once checked, every slot gets a dashed line and the empty ones a faded copy.
   const cells: GridCell[] = slots.flatMap((at, i) =>
@@ -218,9 +242,21 @@ export function Round({
     else if (placed[i] !== undefined) outlines.push({ id: `b${i}`, at, color: "#8A5A2E", width: 2, radius: 4 });
   });
 
-  const hint: Bi | null =
-    phase === "predict" || phase === "pieces" ? T.hintPredict : checking ? (fill ? (usedCopy ? T.hintFill : T.hintCheck) : T.hintString) : null;
+  const hint: Bi =
+    phase === "predict"
+      ? T.hintPredict
+      : phase === "pieces"
+        ? T.hintPieces
+        : checking
+          ? fill
+            ? usedCopy
+              ? T.hintFill
+              : T.hintCheck
+            : T.hintString
+          : T.hintPDone;
   const leftW = Math.max(c * p + 28, 160);
+  // As wide as the tray with its reserve, so the label row wraps under it; 232 keeps "Babaannenin tepsisi" on one line.
+  const rightW = Math.max(C * p + 56, 232);
 
   return (
     <>
@@ -235,7 +271,7 @@ export function Round({
                 <Chip line={T.sideWid(r)} />
               </div>
               {checking && fill && (
-                <div className="twice-tool">
+                <div className="twice-tool" onPointerDownCapture={() => setTool("copy")} onKeyDownCapture={() => setTool("copy")}>
                   <GridCarry
                     key={copyNo}
                     id={`cp${copyNo}`}
@@ -246,15 +282,19 @@ export function Round({
                     scope={scope}
                     cells={cakeCells(`cp${copyNo}`, r, c)}
                     pic={<CakePieceSvg size={p - 2} />}
-                    guide={usedCopy}
+                    guide={copyWay}
                     stack
                   />
                   <Label line={T.labelStack} />
                 </div>
               )}
-              {checking && <Spool guide={!usedCopy} />}
+              {checking && (
+                <div onPointerDownCapture={() => setTool("spool")} onKeyDownCapture={() => setTool("spool")}>
+                  <Spool guide={!copyWay} />
+                </div>
+              )}
             </div>
-            <div className="twice-col">
+            <div className="twice-col" style={{ width: rightW }}>
               <Grid
                 rows={R}
                 cols={C}
@@ -273,9 +313,16 @@ export function Round({
                 {checking &&
                   fill &&
                   slots.map((at, i) => (
-                    <GridSpot key={i} at={at} id={`s${i}`} label={T.ariaSlot(i + 1)} unmarked={placed[i] !== undefined} guide={usedCopy && i === firstEmpty} />
+                    <GridSpot
+                      key={i}
+                      at={at}
+                      id={`s${i}`}
+                      label={T.ariaSlot(i + 1)}
+                      unmarked={placed[i] !== undefined || tool === "spool"}
+                      guide={copyWay && i === firstEmpty}
+                    />
                   ))}
-                {checking && laid < strings && <NailSpot at={nailRect(laid, r, c, a, C, p)} guide={!usedCopy} />}
+                {checking && laid < strings && <NailSpot at={nailRect(laid, r, c, a, C, p)} unmarked={fill && tool === "copy"} guide={!copyWay} />}
                 {slots.slice(0, counted).map((at, i) => (
                   <SlotBadge key={i} at={at} n={i + 1} />
                 ))}
@@ -288,12 +335,12 @@ export function Round({
             </div>
           </div>
         </PickPlace>
-        {hint && <Hint key={`${phase}:${hint.de}`} line={hint} />}
+        <Hint key={`${phase}:${hint.de}`} line={hint} />
       </Scene>
       <Actions compact>
         {phase === "predict" && <NumberChoices key="copies" options={copyOpts} picked={judged ? picked : null} onPick={chooseCopies} guide />}
         {phase === "pieces" && <NumberChoices key="pieces" options={pieceOpts} picked={picked} onPick={choosePieces} guide />}
-        {(checking || phase === "done") && <PracticeBar practice={practice} guide={phase === "done"} back={{ label: KIT.back, onClick: onBack }} />}
+        {phase === "done" && <PracticeBar practice={practice} guide back={{ label: KIT.back, onClick: onBack }} />}
       </Actions>
       <TwiceLook />
     </>

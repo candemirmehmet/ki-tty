@@ -124,14 +124,18 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
       } else if (m.r === 1) {
         k.say(T.oneRow(m.L), { mood: "proud" });
       } else {
-        k.say(T.slid(m.r, m.L), { mood: "curious" });
-        c.run("rows", m.r, {
-          step: 700,
-          say: (i) => String(i * m.L),
-          then: () => {
-            k.say(T.slidSaved(total, m.r, tray.r), { mood: "proud" });
-            k.say(T.cutMore, { queue: true });
-          },
+        // The count starts when the line is over: a line said by the count's `then` would cut it.
+        k.say(T.slid(m.r, m.L), {
+          mood: "curious",
+          then: () =>
+            c.run("rows", m.r, {
+              step: 700,
+              say: (i) => String(i * m.L),
+              then: () => {
+                k.say(T.slidSaved(total, m.r, tray.r), { mood: "proud" });
+                k.say(T.cutMore, { queue: true });
+              },
+            }),
         });
       }
       return true;
@@ -155,10 +159,12 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
       return;
     }
     sfx.lookAgain();
-    k.say(n === 2 * total ? T.missDouble(n, "bread") : T.missNear, { mood: "thinking" });
-    k.say(T.countIn, { queue: true });
     const L = tray.L;
-    c.run("help", Math.min(2, tray.r - 1), { say: (i) => String(i * L), then: () => k.say(T.missCountOn) });
+    k.say(n === 2 * total ? T.missDouble(n, "bread") : T.missNear, {
+      mood: "thinking",
+      then: () =>
+        k.say(T.countIn, { then: () => c.run("help", Math.min(2, tray.r - 1), { say: (i) => String(i * L), then: () => k.say(T.missCountOn) }) }),
+    });
   };
 
   // What to do now: the hint under the board and the help button's line.

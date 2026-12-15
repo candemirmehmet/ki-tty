@@ -42,7 +42,7 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
     }
     if (active !== null) {
       if (v === active) {
-        k.say(T.sieveChosen(v));
+        k.say(T.sieveChosen(v, multiples(v)));
         return;
       }
       if (v % active === 0) {
@@ -65,13 +65,14 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
       return;
     }
     if (multiples(v).length === 0) {
-      k.say(T.sieveNothing(v), { mood: "curious" });
+      // No multiple on the board at all (17 up to 30) is a different fact from "the smaller sieves took them".
+      k.say(v * 2 > max ? T.sieveAlone(v, max) : T.sieveNothing(v), { mood: "curious" });
       return;
     }
     setActive(v);
     if (!sieves.includes(v)) setSieves([...sieves, v]);
     if (!used.includes(v)) setUsed([...used, v]);
-    k.say(T.sieveChosen(v), { mood: "curious" });
+    k.say(T.sieveChosen(v, multiples(v)), { mood: "curious" });
   };
 
   const finish = () => {

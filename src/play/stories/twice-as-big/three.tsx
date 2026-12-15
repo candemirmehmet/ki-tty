@@ -91,7 +91,7 @@ export function ThreeBoard({ options, onNext }: { options: readonly number[]; on
               </div>
               {laying && <Spool guide />}
             </div>
-            <div className="twice-col">
+            <div className="twice-col" style={{ width: COLS * P + 56 }}>
               <Grid
                 rows={ROWS}
                 cols={COLS}

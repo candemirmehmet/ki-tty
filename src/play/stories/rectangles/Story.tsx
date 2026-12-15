@@ -79,6 +79,8 @@ export function RectanglesStory() {
         k.say(T.useful, { queue: true });
       }
       if (id === "practice") {
+        // Every way into practice (step bar, browser back, home and back again) starts a fresh visit.
+        seen.practice = false;
         prepare("normal", null);
         practice.next("normal");
       }
@@ -145,13 +147,7 @@ export function RectanglesStory() {
     const actions = (
       <PracticeBar
         practice={newRound}
-        back={{
-          label: KIT.back,
-          onClick: () => {
-            seen.practice = false;
-            s.go("idea");
-          },
-        }}
+        back={{ label: KIT.back, onClick: () => s.go("idea") }}
         guide={doneRound === round}
       />
     );

@@ -302,7 +302,7 @@ export const T = {
   }), // NEW
   pOddLen: (L: number, kind: Kind): Bi => ({
     de: `Jede Reihe hat ${L}, eine ungerade Zahl. Die Mitte liegt mitten in einem ${NOUN[kind].de[0]}. Nimm den anderen Griff.`, // num-ok: L is never 1 here
-    tr: `Her sırada ${L} tane var, bu tek bir sayı. Orta nokta bir ${NOUN[kind].trGen} tam içinde. Öbür tutamağı seç.`,
+    tr: `Her sırada ${L} tane var, ${L} tek sayıdır. Orta nokta bir ${NOUN[kind].trGen} tam içinde. Öbür tutamağı seç.`,
   }), // NEW
   pRowCut: { de: "Zwei gleich hohe Hälften. Zieh die untere Hälfte ans Ende der oberen Reihen.", tr: "Aynı yükseklikte iki yarı. Alt yarıyı üst sıraların sonuna sürükle." }, // NEW
   pLenCut: { de: "Zwei gleich breite Hälften. Zieh die rechte Hälfte unter die linke.", tr: "Aynı genişlikte iki yarı. Sağ yarıyı sol yarının altına sürükle." }, // NEW
@@ -310,7 +310,7 @@ export const T = {
     de: `${count(n, NOUN[kind]).de}! ${a} mal ${b} ist so viel wie ${r} mal ${L}.`,
     tr: `${n} ${NOUN[kind].tr}! ${a} kere ${b}, ${r} kere ${L} kadar eder.`,
   }), // NEW
-  pNext: { de: "Klick auf Nochmal für ein neues Blech, oder auf Steiler.", tr: "Yeni bir tepsi için Bir daha'ya ya da Daha zor'a tıkla." }, // NEW
+  pNext: { de: "Klick auf Nochmal für neue Zahlen, oder auf Steiler.", tr: "Yeni sayılar için Bir daha'ya ya da Daha zor'a tıkla." }, // NEW
   missQuarter: (x: number, kind: Kind): Bi => ({
     de: `${count(x, NOUN[kind]).de} wären ein Viertel. So viele bleiben, wenn man beide Zahlen halbiert. Beim Schieben bleiben alle.`,
     tr: `${x} ${NOUN[kind].tr} dörtte bir olurdu. İki sayıyı da yarıya indirince bu kadar kalır. Kaydırınca hepsi kalır.`,

@@ -2,7 +2,8 @@
 // lengths that go up (12 gives 1 x 12, 2 x 6, 3 x 4); after the square every new try is a turned copy; some
 // numbers make only the one long row (single-row numbers, the prime numbers). No line here comes from
 // reviewed module text; every line is a NEW draft for the owner (ADR-0015). Turkish "bir sıralık sayı"
-// (Einreiher, chosen to avoid "tek" = odd), "Sıra tabelası", "plan defteri", "elek": [CHECK] native.
+// (Einreiher, chosen to avoid "tek" = odd), "Sıra tabelası", "plan defteri", "elek", idea4 "yalnız kalan bir
+// kart" (meant: a lonely card, not "only one card"): [CHECK] native.
 import type { Bi } from "../../kit/index.ts";
 import { count, one, sein, trCase } from "../../kit/numbers.ts";
 
@@ -59,6 +60,7 @@ export const T = {
   newCard: (a: number, b: number): Bi => ({ de: `Eine neue Karte: ${a} mal ${b}.`, tr: `Yeni bir kart: ${a} çarpı ${b}.` }), // NEW num-ok: a factor pair
   twinFirst: { de: "Dieselbe Terrasse, nur gedreht! Sie kommt auf dieselbe Karte.", tr: "Aynı teras, sadece döndürülmüş! O da aynı karta gider." }, // NEW
   twinKnown: (a: number, b: number): Bi => ({ de: `Diese Form ist schon im Buch: ${a} mal ${b}.`, tr: `Bu şekil defterde zaten var: ${a} çarpı ${b}.` }), // NEW num-ok: a factor pair
+  twinSack: (a: number, b: number): Bi => ({ de: `Diese Form liegt schon beim Sack: ${a} mal ${b}.`, tr: `Bu şekil çuvalda zaten var: ${a} çarpı ${b}.` }), // NEW: steep C, no book; num-ok: a factor pair
   toNewButTwin: (a: number, b: number): Bi => ({
     de: `Schau die Karte ${a} mal ${b} an. Es ist dieselbe Form, vielleicht gedreht. Leg die Terrasse auf diese Karte.`,
     tr: `${a} çarpı ${b} kartına bak. Aynı şekil, belki döndürülmüş. Terası bu karta koy.`,
@@ -168,18 +170,41 @@ export const T = {
     de: `Papa hat die ${S} probiert. Jetzt bist du sicher: ${S} mal ${S} ist ${S * S}, das passt in ${n}. ${S + 1} mal ${S + 1} ist ${(S + 1) * (S + 1)}, mehr als ${n}. Steck die Fahne wieder ein.`, // num-ok: products
     tr: `Baba ${S} sayısını denedi. Artık eminsin: ${S} çarpı ${S}, ${S * S} eder, ${trCase(n, "dat")} sığar. ${S + 1} çarpı ${S + 1}, ${(S + 1) * (S + 1)} eder, ${trCase(n, "abl")} fazla. Bayrağı yeniden tak.`,
   }), // NEW
+  flagReady: (n: number, S: number): Bi => ({
+    de: `Die ${S} hast du schon probiert: ${S} mal ${S} ist ${S * S}, das passt in ${n}. ${S + 1} mal ${S + 1} ist ${(S + 1) * (S + 1)}, mehr als ${n}. Steck die Fahne auf die ${S}.`, // num-ok: products
+    tr: `${S} sayısını zaten denedin: ${S} çarpı ${S}, ${S * S} eder, ${trCase(n, "dat")} sığar. ${S + 1} çarpı ${S + 1}, ${(S + 1) * (S + 1)} eder, ${trCase(n, "abl")} fazla. Bayrağı ${trCase(S, "dat")} tak.`,
+  }), // NEW: early flag when she already tested every tick up to S herself, no show
   flagOk: (L: number, check: boolean): Bi => ({
     de: `Die Fahne steht auf der ${L}. ${check ? "Papa prüft zur Sicherheit den Rest." : "Danach kommen nur Karten, die schon im Buch sind."}`,
     tr: `Bayrak ${trCase(L, "loc")}. ${check ? "Baba emin olmak için gerisini kontrol ediyor." : "Ondan sonra sadece defterdeki kartlar gelir."}`,
   }), // NEW
+  flagOkSack: (L: number): Bi => ({
+    de: `Die Fahne steht auf der ${L}. Danach kommen nur Karten, die schon beim Sack liegen.`,
+    tr: `Bayrak ${trCase(L, "loc")}. Ondan sonra sadece çuvaldaki kartlar gelir.`,
+  }), // NEW: steep C, no book
   flagLate: (n: number, S: number): Bi => ({
     de: `Schon bei der ${S} warst du sicher: ${S} mal ${S} ist ${S * S}, ${S + 1} mal ${S + 1} ist ${(S + 1) * (S + 1)}, mehr als ${n}. Die Zahlen nach der ${S} darfst du überspringen.`, // num-ok: products
     tr: `${trCase(S, "loc")} zaten emin olabilirdin: ${S} çarpı ${S}, ${S * S} eder; ${S + 1} çarpı ${S + 1}, ${(S + 1) * (S + 1)} eder, ${trCase(n, "abl")} fazla. ${trCase(S, "abl")} sonraki sayıları atlayabilirsin.`,
   }), // NEW
-  papaDone: (from: number): Bi => ({
-    de: `${from === 12 ? "Papa hat noch die 12 probiert: Diese Karte ist schon im Buch." : `Papa hat ${from} bis 12 probiert: Alles war schon im Buch, oder es blieben Steine draussen.`} ${from === 7 ? "Die Fahne hat dir die Hälfte der Arbeit gespart." : "Schon nach der 6 kommen nur Karten, die im Buch sind."}`, // num-ok: tick numbers
-    tr: `${from === 12 ? "Baba 12'yi de denedi: Bu kart zaten defterde." : `Baba ${trCase(from, "abl")} 12'ye kadar denedi: Hepsi zaten defterdeydi ya da dışarıda taş kaldı.`} ${from === 7 ? "Bayrak sayesinde denemelerin yarısı yetti." : "6'dan sonra sadece defterdeki kartlar gelir."}`,
-  }), // NEW
+  // ticks: what Papa tested in his check show (the ticks she left open); saved: that was all of S + 1 to 12.
+  papaDone: (n: number, S: number, ticks: readonly number[], saved: boolean): Bi => {
+    const t = ticks[0];
+    const z = ticks[ticks.length - 1];
+    const run = ticks.every((x, i) => x === t + i);
+    const head = ticks.slice(0, -1).join(", ");
+    const de =
+      ticks.length === 1
+        ? `Papa hat noch die ${t} probiert: ${n % t === 0 ? "Diese Karte ist schon im Buch." : "Da blieben Steine draussen."}` // num-ok: a tick number
+        : `Papa hat ${run ? `${t} bis ${z}` : `noch ${head} und ${z}`} probiert: Alles war schon im Buch, oder es blieben Steine draussen.`; // num-ok: tick numbers
+    const tr =
+      ticks.length === 1
+        ? `Baba ${trCase(t, "acc")} de denedi: ${n % t === 0 ? "Bu kart zaten defterde." : "Dışarıda taş kaldı."}`
+        : `Baba ${run ? `${trCase(t, "abl")} ${trCase(z, "dat")} kadar` : `${head} ve ${trCase(z, "acc")} de`} denedi: Hepsi zaten defterdeydi ya da dışarıda taş kaldı.`;
+    return {
+      de: `${de} ${saved ? "Die Fahne hat dir die Hälfte der Arbeit gespart." : `Schon nach der ${S} kommen nur Karten, die im Buch sind.`}`, // num-ok: a tick number
+      tr: `${tr} ${saved ? "Bayrak sayesinde denemelerin yarısı yetti." : `${trCase(S, "abl")} sonra sadece defterdeki kartlar gelir.`}`,
+    };
+  }, // NEW
   lonelyAsk: {
     de: "Die Karte 4 mal 9 hat zwei Reihenlängen: die 4 und die 9. Wie viele Reihenlängen gehen bei 36 Steinen auf? Schau alle Karten an.", // num-ok: fixed numbers
     tr: "4 çarpı 9 kartının iki sıra uzunluğu var: 4 ve 9. 36 taşta kaç sıra uzunluğu tam sığar? Bütün kartlara bak.",
@@ -216,8 +241,8 @@ export const T = {
     tr: "Tam sığan sıra uzunluklarına bölen denir. 13 gibi bir sıralık sayılara asal sayı denir.",
   }, // NEW
   idea4: {
-    de: "Nur Quadratzahlen wie 9, 16 und 36 haben eine einsame Karte. Darum haben sie eine ungerade Zahl von Reihenlängen.", // num-ok: fixed numbers
-    tr: "Sadece 9, 16 ve 36 gibi kare sayıların yalnız bir kartı olur. Bu yüzden onların sıra uzunluğu sayısı tektir.",
+    de: "Nur Quadratzahlen wie 9, 16 und 36 haben eine einsame Karte. Darum haben sie eine ungerade Anzahl Reihenlängen.", // num-ok: fixed numbers
+    tr: "Sadece 9, 16 ve 36 gibi kare sayıların yalnız kalan bir kartı vardır, 36'da 6 çarpı 6 gibi. Bu yüzden onların sıra uzunluğu sayısı tektir.",
   }, // NEW
   useful: {
     de: "Das hilft im Leben: Stühle in gleich langen Reihen, Fotos an der Wand, Gipfeli auf dem Blech. Mit 12 Dingen geht vieles, mit 13 nur eine lange Reihe.", // num-ok: fixed numbers
@@ -281,9 +306,10 @@ export const T = {
     de: "Tipp die kleinste Karte, die noch steht: Sie wird ein Sieb. Dann zähl in ihren Schritten weiter und tipp jede Zahl, die du triffst. Wenn du sicher bist, dass nur Einreiher stehen, klick auf Fertig.",
     tr: "Hâlâ duran en küçük karta dokun: O bir elek olur. Sonra onun adımlarıyla say ve denk geldiğin her sayıya dokun. Sadece bir sıralık sayıların kaldığından emin olunca Bitti'ye tıkla.",
   }, // NEW
-  sieveChosen: (p: number): Bi => ({
-    de: `Sieb ${p}: Die ${p} bleibt stehen. Tipp jetzt jede Zahl, die in Reihen mit ${p} aufgeht: ${2 * p}, ${3 * p} und so weiter.`, // num-ok: card numbers
-    tr: `${p} eleği: ${p} yerinde kalır. Şimdi her sırada ${p} taş olunca tam sığan her sayıya dokun: ${2 * p}, ${3 * p} ve devamı.`,
+  // next: the multiples of p still standing, smallest first (at least one).
+  sieveChosen: (p: number, next: readonly number[]): Bi => ({
+    de: `Sieb ${p}: Die ${p} bleibt stehen. Tipp jetzt jede Zahl, die in Reihen mit ${p} aufgeht: ${next.length > 1 ? `${next[0]}, ${next[1]} und so weiter` : next[0]}.`, // num-ok: card numbers
+    tr: `${p} eleği: ${p} yerinde kalır. Şimdi her sırada ${p} taş olunca tam sığan her sayıya dokun: ${next.length > 1 ? `${next[0]}, ${next[1]} ve devamı` : next[0]}.`,
   }), // NEW
   sieveOff: (x: number, p: number): Bi => ({
     de: `Bei ${x} bleiben in Reihen mit ${p} Steine übrig. Zähl in Schritten von ${p}: ${p}, ${2 * p}, ${3 * p} und so weiter.`, // num-ok: card numbers
@@ -299,6 +325,10 @@ export const T = {
     de: `Alle Zahlen in Reihen mit ${p} sind schon draussen. Die kleineren Siebe haben die Arbeit gemacht.`,
     tr: `Her sırada ${p} taş olunca tam sığan sayılar zaten düşmüş. Küçük elekler bu işi yapmış.`,
   }), // NEW
+  sieveAlone: (p: number, max: number): Bi => ({
+    de: `In Schritten von ${p} kommt nach der ${p} die ${2 * p}. Papas Karten gehen nur bis ${max}. Die ${p} bleibt einfach stehen.`, // num-ok: card numbers
+    tr: `${p} adımla saydığında ${trCase(p, "abl")} sonra ${2 * p} gelir. Babanın kartları ${trCase(max, "dat")} kadar. ${p} yerinde kalır.`,
+  }), // NEW: a prime with no multiple on the board (17 up to 30)
   sieveEarly: (c: number, a: number, b: number): Bi => ({
     de: `Schau die ${c} an: ${a} Reihen mit je ${b}. Die ${c} steht noch. Siebe weiter.`, // num-ok: a is 2 or more
     tr: `${c} kartına bak: ${a} sıra, her sırada ${b} taş. ${c} hâlâ duruyor. Elemeye devam et.`,

@@ -262,11 +262,11 @@ export function parFits(b: number, o: number, cols: number): boolean {
 
 /**
  * Cut lines from one top point (top, h) down to the bottom edge 0..base: the straight one at `top` and one or
- * two slanted ones, the straight one at `slot` where it can be.
+ * two slanted ones, the straight one at `slot` where it can be. `keep` drops a slanted foot `q`.
  */
-export function fanLines(base: number, top: number, slot: number, seed: number): CutLine[] {
-  const left = Array.from({ length: Math.max(0, top - 1) }, (_, i) => i + 1);
-  const right = Array.from({ length: Math.max(0, base - 1 - top) }, (_, i) => top + 1 + i);
+export function fanLines(base: number, top: number, slot: number, seed: number, keep: (q: number) => boolean = () => true): CutLine[] {
+  const left = Array.from({ length: Math.max(0, top - 1) }, (_, i) => i + 1).filter(keep);
+  const right = Array.from({ length: Math.max(0, base - 1 - top) }, (_, i) => top + 1 + i).filter(keep);
   const pick = (from: number[], n: number, s: number): number[] => {
     const pool = [...from];
     const out: number[] = [];
@@ -337,7 +337,8 @@ export function buildOptions<L>(right: number, pool: readonly Tempting<L>[], slo
   const all = clean(pool, right);
   const smaller = all.filter((t) => t.n < right);
   const larger = all.filter((t) => t.n > right);
-  const tries: Slot[] = [slot, "middle", "smallest", "largest"];
+  // The other end before the middle: a middle-first fallback put the right number in the middle in over half the rounds.
+  const tries: Slot[] = slot === "smallest" ? ["smallest", "largest", "middle"] : slot === "largest" ? ["largest", "smallest", "middle"] : ["middle", "smallest", "largest"];
   let chosen: Tempting<L>[] = [];
   for (const s of tries) {
     if (s === "smallest" && larger.length >= 2) chosen = two(larger, seed);

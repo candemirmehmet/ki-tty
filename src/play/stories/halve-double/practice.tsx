@@ -35,10 +35,11 @@ const STEEP: readonly RoundDef[] = [
 
 export const roundOf = (band: Band, i: number): RoundDef => (band === "steep" ? STEEP : NORMAL)[i];
 
-// Handles: rows only while 3 or more rows are left (the last doubling is hers); length only while the doubled
-// rows stay drawable, and never as the only, odd handle (2 x 15 and 2 x 25 are doubled in her head).
+// Handles show only while 3 or more rows are left: at 2 rows the last doubling is hers (2 x 15, 2 x 25, 2 x 50,
+// and 2 x 30 after a slide). A length handle there would only turn 2 x 50 back into 4 x 25.
+// Length also only while the doubled rows stay drawable.
 const rowsShown = (t: { r: number }): boolean => t.r >= 3;
-const lenShown = (t: { r: number; L: number }): boolean => t.L >= 2 && 2 * t.r <= 24 && (t.L % 2 === 0 || rowsShown(t));
+const lenShown = (t: { r: number; L: number }): boolean => rowsShown(t) && t.L >= 2 && 2 * t.r <= 24;
 
 const BOX = { w: 552, h: 296 };
 function shapesOf(t: { r: number; L: number }): FitShape[] {
@@ -64,8 +65,14 @@ function practicePitch(t: Tray): Pitch {
 type Slot = 0 | 1 | 2;
 // Where the right number sits (0 smallest, 1 middle, 2 largest): each once in every three rounds, never the
 // same twice in a row, also across cycles. Kept per round so StrictMode's second initializer gets the same.
-const cycle: { list: Slot[]; last: Slot | -1; memo: Map<number, Slot> } = { list: [], last: -1, memo: new Map() };
-function slotFor(round: number): Slot {
+// One cycle per story mount (the story holds it): round numbers start again at 1 when the story reopens.
+export interface SlotCycle {
+  list: Slot[];
+  last: Slot | -1;
+  readonly memo: Map<number, Slot>;
+}
+export const newSlotCycle = (): SlotCycle => ({ list: [], last: -1, memo: new Map() });
+function slotFor(cycle: SlotCycle, round: number): Slot {
   const hit = cycle.memo.get(round);
   if (hit !== undefined) return hit;
   const pos = (((round - 1) % 3) + 3) % 3;
@@ -96,6 +103,7 @@ export function PracticeRound({
   band,
   round,
   practice,
+  slots,
   scope,
   onBack,
 }: {
@@ -103,6 +111,7 @@ export function PracticeRound({
   band: Band;
   round: number;
   practice: Practice<K>;
+  slots: SlotCycle;
   scope: string;
   onBack: () => void;
 }) {
@@ -110,7 +119,7 @@ export function PracticeRound({
   const { r, L, kind } = roundOf(band, draw.i);
   const ab = r * L;
   // Built once per round (the story keys this component by round).
-  const [options] = useState(() => productOptions(ab, slotFor(round)));
+  const [options] = useState(() => productOptions(ab, slotFor(slots, round)));
   const hasHandle = rowsShown({ r }) || lenShown({ r, L });
 
   useEffect(() => {

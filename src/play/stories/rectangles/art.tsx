@@ -41,7 +41,8 @@ export function MarkerSvg({ size = 40 }: { size?: number }) {
 
 /** A mini rectangle of rows x cols in a box: the plan of a terrace. Grid lines only where a cell is 3 px or more. */
 export function MiniRect({ rows, cols, w = 84, h = 44 }: { rows: number; cols: number; w?: number; h?: number }) {
-  const p = Math.max(1, Math.min(14, Math.floor(w / cols), Math.floor(h / rows)));
+  // A fractional pitch: the picture never grows past w x h (a floor of 1 px spilled 1 x 50 out of its card).
+  const p = Math.min(14, w / cols, h / rows);
   const W = cols * p;
   const H = rows * p;
   return (

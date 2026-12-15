@@ -172,10 +172,10 @@ function GridSpoolPiece({ guide }: { guide?: boolean }) {
   );
 }
 
-/** The next nail: the one accepting Spot for a string, glowing. Inside the big tray's Grid. */
-export function NailSpot({ at, guide }: { at: CellRect; guide?: boolean }) {
+/** The next nail: the one accepting Spot for a string, glowing. Inside the big tray's Grid. `unmarked` while a cake is in hand. */
+export function NailSpot({ at, guide, unmarked }: { at: CellRect; guide?: boolean; unmarked?: boolean }) {
   return (
-    <GridSpot at={at} id="nail" label={T.ariaNail} guide={guide} className="twice-nail">
+    <GridSpot at={at} id="nail" label={T.ariaNail} guide={guide} unmarked={unmarked} className="twice-nail">
       <NailSvg />
     </GridSpot>
   );

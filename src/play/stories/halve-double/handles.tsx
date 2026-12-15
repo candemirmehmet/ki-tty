@@ -64,6 +64,8 @@ export function HandleBoard({
   const ab = cfg.r * cfg.L;
   const [tray, setTray] = useState(() => freshTray(cfg.r, cfg.L));
   const [chain, setChain] = useState<readonly (readonly [number, number])[]>([[cfg.r, cfg.L]]);
+  // Slides made, counted apart from the chain, which shrinks when a slide returns to an earlier shape.
+  const [slides, setSlides] = useState(0);
   const [fly, setFly] = useState<GridFly | null>(null);
   const [tried, setTried] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
@@ -73,7 +75,6 @@ export function HandleBoard({
 
   const pitch = cfg.pitchOf(tray);
   const bars = cfg.barsOf(tray, pitch);
-  const slides = chain.length - 1;
   const phase = tray.phase.kind;
   const choices = cfg.choicesAtOnce || slides > 0;
   const shown = !done && (phase === "whole" || phase === "split") ? cfg.handles(tray, slides) : { rows: false, len: false };
@@ -112,7 +113,10 @@ export function HandleBoard({
     flights.current += 1;
     setTray(m);
     setFly({ key: flights.current, order: moved, stagger: staggerFor(moved.length) });
-    setChain([...chain, [m.r, m.L]]);
+    // Back to a shape already shown (6 × 15 to 3 × 30 to 6 × 15): the chain goes back to it, so it never outgrows the card.
+    const seen = chain.findIndex(([a, b]) => a === m.r && b === m.L);
+    setChain(seen >= 0 ? chain.slice(0, seen + 1) : [...chain, [m.r, m.L]]);
+    setSlides(slides + 1);
     sayWithBars(m, cfg.slidLine(m));
     return true;
   };
@@ -130,10 +134,13 @@ export function HandleBoard({
       return;
     }
     sfx.lookAgain();
-    k.say(cfg.missLine(n), { mood: "thinking" });
-    k.say(T.countIn, { queue: true });
     const L = tray.L;
-    c.run("help", Math.min(2, tray.r - 1), { say: (i) => String(i * L), then: () => k.say(T.missCountOn) });
+    // The count starts when the lines are over: a line said by the count's `then` would cut them.
+    k.say(cfg.missLine(n), {
+      mood: "thinking",
+      then: () =>
+        k.say(T.countIn, { then: () => c.run("help", Math.min(2, tray.r - 1), { say: (i) => String(i * L), then: () => k.say(T.missCountOn) }) }),
+    });
   };
 
   const deco = (p: Placed): Deco => (phase === "whole" || phase === "split" ? { glow: p.r < c.shown("help") } : {});

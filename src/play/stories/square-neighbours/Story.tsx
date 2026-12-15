@@ -20,7 +20,6 @@ import {
   useKitty,
   usePractice,
   useSteps,
-  useWatch,
 } from "../../kit/index.ts";
 import type { GridCell, GridOutline, StepDef } from "../../kit/index.ts";
 import { ExampleCards } from "./examples.tsx";
@@ -44,7 +43,6 @@ import {
   Total,
   cakePitch,
   plateSize,
-  useStartAfter,
   useStrips,
   useTips,
 } from "./parts.tsx";
@@ -147,8 +145,8 @@ function ClaimStep({ claim, onStart, onPick }: { claim: boolean; onStart: () => 
           <CakeBoard n={8} d={1} moved={0} />
           {claim && (
             <Controls>
-              {/* Both answers are her opinion and both lead to the count: the hand points at the pair. */}
-              <div className="square-neighbours-claim" data-guide="tap">
+              {/* Her own opinion: the hand rests on the Hint, never on a button (the pair's middle lies inside one). */}
+              <div className="square-neighbours-claim">
                 <BigButton tone="plain" pop onClick={() => onPick("same")}>
                   <Txt line={T.btnSame} />
                 </BigButton>
@@ -162,7 +160,7 @@ function ClaimStep({ claim, onStart, onPick }: { claim: boolean; onStart: () => 
       </Scene>
       <Actions compact>
         {claim ? (
-          <ShortHint line={T.hintClaim} />
+          <ShortHint line={T.hintClaim} guide />
         ) : (
           <BigButton tone="go" pop guide onClick={onStart}>
             <Txt line={KIT.start} /> ▶
@@ -272,6 +270,7 @@ function StripStep({ onNext }: { onNext: () => void }) {
     }
   };
   const fed = () => {
+    k.cut();
     sfx.chomp();
     k.react("hop");
     setPhase("done");
@@ -413,6 +412,7 @@ function PredictRound({ n, last, onNextRound, onNext }: { n: number; last: boole
     }
   };
   const fed = () => {
+    k.cut();
     sfx.chomp();
     if (!last) {
       // The 10 x 10 board replaces this one at once, with a full pile and an empty plate.
@@ -427,7 +427,7 @@ function PredictRound({ n, last, onNextRound, onNext }: { n: number; last: boole
   const plateLayer =
     phase === "guess" ? (
       <>
-        <PlateSpot guide={tips.g === 0} />
+        <PlateSpot onClick={tips.back} />
         <TipsOnPlate tips={tips} size={plateSize(1, p)} />
       </>
     ) : phase === "move" ? (
@@ -456,7 +456,7 @@ function PredictRound({ n, last, onNextRound, onNext }: { n: number; last: boole
             <TipRow tips={tips} />
             {phase === "guess" && (
               <Controls>
-                <TipButton tips={tips} onSet={setTip} />
+                <TipButton onSet={setTip} />
               </Controls>
             )}
           </Stage>
@@ -466,7 +466,7 @@ function PredictRound({ n, last, onNextRound, onNext }: { n: number; last: boole
         {phase === "done" ? (
           <NextButton onNext={onNext} />
         ) : (
-          <ShortHint line={phase === "guess" ? T.hintGuess : phase === "move" ? T.hintStrip : T.hintFeed} />
+          <ShortHint line={phase === "guess" ? T.hintGuess : phase === "move" ? T.hintStrip : T.hintFeed} guide={phase === "guess"} />
         )}
       </Actions>
       <SquareNeighboursLook />
@@ -474,28 +474,59 @@ function PredictRound({ n, last, onNextRound, onNext }: { n: number; last: boole
   );
 }
 
-type BigPhase = "watch" | "product" | "square" | "guess" | "reveal" | "done";
+type BigPhase = "ready" | "watch" | "product" | "square" | "guess" | "ready2" | "reveal" | "done";
 
-/** The big ones: KI-tty moves the strip of 20 x 20; then 29 x 31 with her own square and leftover. */
+/**
+ * The big ones: KI-tty moves the strip of 20 x 20; then 29 x 31 with her own square and leftover, and the
+ * 30 x 30 move. Each move starts from her click on Los geht's, with the board already on screen: a Grid that
+ * mounts with a flight fades its cells in instead of flying them.
+ */
 function BigStep({ onNext }: { onNext: () => void }) {
   const k = useKitty();
-  const [phase, setPhase] = useState<BigPhase>("watch");
+  const [phase, setPhase] = useState<BigPhase>("ready");
   const [pick, setPick] = useState<number | null>(null);
   // The right answer's slot is drawn once per visit.
   const prodOpts = useMemo(() => productOptions(400, 1, randInt(0, 2)), []);
   const sqOpts = useMemo(() => squareOptions(30, 10, randInt(0, 2)), []);
   const tips = useTips(4);
+  const g = tips.set ?? 0;
+  const p20 = cakePitch(20, 1);
+  const p30 = cakePitch(30, 1);
+  const s20 = useStrips(20, 1, p20, () => {
+    sfx.group();
+    setPhase("product");
+    k.say(T.bigWatched, { queue: true });
+  });
+  const s30 = useStrips(30, 1, p30, () => {
+    sfx.group();
+    setPhase("done");
+    k.say(g === 1 ? T.big2Hit : T.big2Miss(g), { mood: "proud" });
+  });
   const help =
-    phase === "product"
-      ? HELP_PRODUCT
-      : phase === "square"
-        ? HELP_SQUARE
-        : phase === "guess"
-          ? T.helpGuess
-          : phase === "done"
-            ? T.helpNext
-            : null;
+    phase === "ready" || phase === "ready2"
+      ? T.helpGo
+      : phase === "product"
+        ? HELP_PRODUCT
+        : phase === "square"
+          ? HELP_SQUARE
+          : phase === "guess"
+            ? T.helpGuess
+            : phase === "done"
+              ? T.helpNext
+              : null;
   useHelp(help);
+
+  // The Grid's flight runs KI-tty's watch (board locked, "Schau zu") until the last piece has landed.
+  const show20 = () => {
+    k.cut();
+    setPhase("watch");
+    s20.place(0);
+  };
+  const show30 = () => {
+    k.cut();
+    setPhase("reveal");
+    s30.place(0);
+  };
 
   const pickProduct = (v: number) => {
     k.cut();
@@ -524,58 +555,55 @@ function BigStep({ onNext }: { onNext: () => void }) {
   const setTip = () => {
     k.cut();
     tips.commit();
-    setPhase("reveal");
+    setPhase("ready2");
     k.say(T.big2Show);
   };
-  const g = tips.set ?? 0;
 
-  const card = phase === "product" ? "19 × 21 = ?" : phase === "done" ? "29 × 31 = 900 − 1 = 899" : "29 × 31";
+  const first = phase === "ready" || phase === "watch";
+  const big = phase === "ready2" || phase === "reveal" || phase === "done";
+  const card = phase === "done" ? "29 × 31 = 900 − 1 = 899" : "29 × 31";
   return (
     <>
       <Scene>
         <PickPlace onPlace={(piece, spot) => tips.place(piece, spot)}>
           <Stage>
-            {phase === "watch" ? (
+            {first ? (
               <Legend n={20} d={1} />
+            ) : phase === "product" ? (
+              <Top>
+                {/* The square is given, as everywhere else: the subtraction stays hers. */}
+                <MathCard key="sq20">20 × 20 = 400</MathCard>
+                <MathCard key="prod20">19 × 21 = ?</MathCard>
+              </Top>
             ) : (
               <Top>
                 <MathCard key={card}>{card}</MathCard>
               </Top>
             )}
-            {(phase === "watch" || phase === "product") && (
-              <WatchBoard
-                n={20}
-                start={1200}
-                onDone={() => {
-                  setPhase("product");
-                  k.say(T.bigWatched, { queue: true });
-                }}
-              />
-            )}
+            {(first || phase === "product") && <CakeBoard n={20} d={1} p={p20} moved={s20.moved} fly={s20.fly} />}
             {phase === "guess" && (
               <HeadPlate>
-                <PlateSpot guide={tips.g === 0} />
+                <PlateSpot onClick={tips.back} />
                 <TipsOnPlate tips={tips} size={HEAD_PLATE_SIZE} />
               </HeadPlate>
             )}
-            {(phase === "reveal" || phase === "done") && (
-              <WatchBoard
+            {big && (
+              <CakeBoard
                 n={30}
-                start={700}
+                d={1}
+                p={p30}
+                moved={s30.moved}
+                fly={s30.fly}
                 bars
-                left={phase === "done"}
-                onDone={() => {
-                  setPhase("done");
-                  k.say(g === 1 ? T.big2Hit : T.big2Miss(g), { mood: "proud" });
-                }}
+                plateLayer={phase === "done" ? <PlatePieces d={1} size={plateSize(1, p30)} /> : null}
               />
             )}
-            {(phase === "guess" || phase === "reveal" || phase === "done") && <TipPile tips={tips} />}
+            {(phase === "guess" || big) && <TipPile tips={tips} />}
             <TipRow tips={tips} />
             <Controls>
-              {phase === "product" && <NumberChoices key="prod" options={prodOpts} onPick={pickProduct} picked={pick} label={T.lblProduct} guide />}
-              {phase === "square" && <NumberChoices key="sq" options={sqOpts} onPick={pickSquare} picked={pick} text={T.sqText} label={T.lblSquare} guide size={48} />}
-              {phase === "guess" && <TipButton tips={tips} onSet={setTip} />}
+              {phase === "product" && <NumberChoices key="prod" options={prodOpts} onPick={pickProduct} picked={pick} label={T.lblProduct} />}
+              {phase === "square" && <NumberChoices key="sq" options={sqOpts} onPick={pickSquare} picked={pick} text={T.sqText} label={T.lblSquare} size={48} />}
+              {phase === "guess" && <TipButton onSet={setTip} />}
             </Controls>
           </Stage>
         </PickPlace>
@@ -583,12 +611,19 @@ function BigStep({ onNext }: { onNext: () => void }) {
       <Actions compact>
         {phase === "done" ? (
           <NextButton onNext={onNext} />
+        ) : phase === "ready" || phase === "ready2" ? (
+          <>
+            <BigButton tone="go" pop guide onClick={phase === "ready" ? show20 : show30}>
+              <Txt line={KIT.start} /> ▶
+            </BigButton>
+            <ShortHint line={T.hintGo} />
+          </>
         ) : phase === "product" ? (
-          <ShortHint line={T.hintProduct} />
+          <ShortHint line={T.hintProduct} guide />
         ) : phase === "square" ? (
-          <ShortHint line={T.hintSquare} />
+          <ShortHint line={T.hintSquare} guide />
         ) : phase === "guess" ? (
-          <ShortHint line={T.hintGuess} />
+          <ShortHint line={T.hintGuess} guide />
         ) : null}
       </Actions>
       <SquareNeighboursLook />
@@ -597,33 +632,6 @@ function BigStep({ onNext }: { onNext: () => void }) {
 }
 const HELP_PRODUCT = T.helpProduct(400, 20, 1);
 const HELP_SQUARE = T.helpSquare(29, 31);
-
-/**
- * A watched strip move: the board appears, KI-tty moves the one strip a moment later (the kit locks the
- * board and shows "Schau zu" until the last piece has landed). `bars`: the 30 x 30 drawn as rows, the rows
- * shorten and the new row grows; the leftover appears on the plate.
- */
-function WatchBoard({ n, start, bars = false, left = false, onDone }: { n: number; start: number; bars?: boolean; left?: boolean; onDone: () => void }) {
-  const [showing, setShowing] = useState(true);
-  useWatch(showing);
-  const p = cakePitch(n, 1);
-  const strips = useStrips(n, 1, p, () => {
-    sfx.group();
-    setShowing(false);
-    onDone();
-  });
-  useStartAfter(start, () => strips.place(0));
-  return (
-    <CakeBoard
-      n={n}
-      d={1}
-      moved={strips.moved}
-      fly={strips.fly}
-      bars={bars}
-      plateLayer={bars && left ? <PlatePieces d={1} size={plateSize(1, p)} /> : null}
-    />
-  );
-}
 
 /** The idea and what it is good for: three sums, three examples from the family. */
 function IdeaStep({ onPractise }: { onPractise: () => void }) {

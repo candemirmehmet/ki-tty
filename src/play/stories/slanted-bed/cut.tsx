@@ -2,9 +2,9 @@
 // (steep rounds) see each corner bed get its copy. A straight-up cut makes whole squares; any other cut is
 // shown honestly and she cuts again.
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, GridPiece, GridSpot, Hint, PickPlace, Piece, Txt, sfx, useCounting, useGrid, useHelp, useKitty } from "../../kit/index.ts";
+import { BigButton, GridPiece, GridSpot, Hint, PickPlace, Piece, Txt, nudgeWatch, sfx, showMe, useCounting, useGrid, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
 import type { Bi, GridLine, GridOutline, Mood, Who } from "../../kit/index.ts";
 import { BED_LINE, ChipIcon, PAPER_EDGE, SOIL, ScissorsSvg, pathOf } from "./art.tsx";
 import type { Look } from "./art.tsx";
@@ -19,6 +19,8 @@ type Phase = "choose" | "piece" | "wrong" | "rows" | "done";
 
 export interface CutExtra {
   readonly below?: ReactNode;
+  /** Below while she cuts, slides and counts (the retry button takes the band after a wrong cut). */
+  readonly keep?: ReactNode;
   readonly hint?: Bi;
   readonly help?: Bi | null;
 }
@@ -82,7 +84,22 @@ export function CutBoard(p: CutBoardProps) {
   const [tried, setTried] = useState<readonly string[]>([]);
   const [wrongOnce, setWrongOnce] = useState(false);
   const [morphing, setMorphing] = useState(() => p.morphFrom !== undefined && !k.calm);
+  // KI-tty moves the bed herself: the kit locks pieces, chips and numbers until the lean stands.
+  useWatch(morphing);
+  const watching = useWatching();
   const [scope] = useState(() => freshScope(p.scope));
+  // Whether the scissors are held (the kit marks the Piece aria-pressed); the tap hand must not put them down again.
+  const toolRef = useRef<HTMLDivElement>(null);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    const el = toolRef.current;
+    if (!el) return;
+    const read = () => setHeld(el.querySelector('[aria-pressed="true"]') !== null);
+    const mo = new MutationObserver(read);
+    mo.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
+    read();
+    return () => mo.disconnect();
+  }, []);
 
   const parts = line ? cutApart(p.bed, line.bx, line.tx, H) : null;
   const left = parts ? ccw(parts.left) : null;
@@ -197,8 +214,23 @@ export function CutBoard(p: CutBoardProps) {
   useHelp(help);
 
   const canCut = armed && phase === "choose";
+  // A tap on a chip cuts there with Opa's scissors; before that is possible it reads the help.
+  const tapChip = (l: CutLine) => {
+    if (watching) {
+      nudgeWatch();
+      return;
+    }
+    if (canCut) {
+      onPlace("scissors", `chip:${l.id}`);
+      return;
+    }
+    k.cut();
+    sfx.lookAgain();
+    if (help) k.say(help);
+    showMe();
+  };
   const tool = (
-    <div className="slanted-bed-tool-hand" data-guide={canCut && !wrongOnce ? "tap" : undefined}>
+    <div ref={toolRef} className="slanted-bed-tool-hand" data-guide={canCut && !wrongOnce && !held ? "tap" : undefined}>
       <Piece id="scissors" label={T.ariaScissors} disabled={!canCut} guide={canCut && wrongOnce}>
         <ScissorsSvg size={56} />
       </Piece>
@@ -231,6 +263,7 @@ export function CutBoard(p: CutBoardProps) {
             accepts={canCut}
             unmarked
             guide={canCut && wrongOnce && l.straight}
+            onClick={() => tapChip(l)}
             at={{ r: H + CHIP_GAP / p.pitch, c: (xs[i] - CHIP / 2) / p.pitch, rows: CHIP / p.pitch, cols: CHIP / p.pitch }}
             className={`slanted-bed-chip${tried.includes(l.id) ? " is-tried" : ""}${line?.id === l.id ? " is-cut" : ""}`}
           >
@@ -239,7 +272,17 @@ export function CutBoard(p: CutBoardProps) {
         ))}
       {phase === "piece" && left && p.slide !== null && (
         <>
-          <GridSpot id="end" label={T.ariaEnd} guide at={{ r: 0, c: p.slide, rows: H, cols: p.cols - p.slide }} />
+          {/* Right of the piece, so the two targets never share space; the piece still lands at p.slide. */}
+          <GridSpot
+            id="end"
+            label={T.ariaEnd}
+            guide
+            at={{ r: 0, c: Math.max(p.slide, pieceCols), rows: H, cols: p.cols - Math.max(p.slide, pieceCols) }}
+            onClick={() => {
+              if (watching) nudgeWatch();
+              else if (onPlace("piece", "end") === true) sfx.place();
+            }}
+          />
           <GridPiece id="piece" label={T.ariaPiece} guide at={{ r: 0, c: 0, rows: H, cols: pieceCols }} className="slanted-bed-piece">
             <BedGrid cols={pieceCols} rows={H} pitch={p.pitch} shapes={[{ id: "piece", poly: left, look }]} outlines={[left]} scope={scope} ground={false} />
           </GridPiece>
@@ -256,7 +299,9 @@ export function CutBoard(p: CutBoardProps) {
       </BigButton>
     ) : quiet ? (
       p.extra?.below
-    ) : null;
+    ) : (
+      (p.extra?.keep ?? null)
+    );
 
   return (
     <PickPlace onPlace={onPlace}>
