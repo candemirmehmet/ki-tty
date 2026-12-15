@@ -1,0 +1,134 @@
+import { useEffect, useMemo, useState } from "react";
+import { PracticeBar, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import type { StepDef } from "../../kit/index.ts";
+import { DaysBoard } from "./days.tsx";
+import { EXAMPLES, ExampleScene, IdeaBoard } from "./examples.tsx";
+import { FistsStepBoard, WhyBoard } from "./fists.tsx";
+import { YearLook } from "./parts.tsx";
+import { Round, SPEC } from "./practice.tsx";
+import { BirthdaysBoard, RingBoard, WeekBoard } from "./rings.tsx";
+import { SheetsBoard } from "./sheets.tsx";
+import { T } from "./text.ts";
+
+/** The week ring, the year ring, birthdays, month lengths and KI-tty's pattern, the fists, WHY, 365 and the leap day, the idea, practice. */
+type Step = "week" | "ring" | "birthdays" | "sheets" | "fists" | "why" | "year" | "idea" | "practice";
+const STEPS: readonly StepDef<Step>[] = [
+  { id: "week", mood: "curious", help: T.helpWeek }, // onEnter and mount: intro, then weekDo
+  { id: "ring", help: T.helpRing }, // onEnter: ringIntro, then ringDo
+  { id: "birthdays", line: T.bdIntro, help: T.helpBd },
+  { id: "sheets", line: T.sheetsIntro, help: T.helpSheetTap },
+  { id: "fists", line: T.fistsIntro, help: T.helpFists },
+  { id: "why", line: T.whyAsk, help: T.helpWhy },
+  { id: "year", line: T.yearIntro, help: T.help360 },
+  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: idea, ideaHands, useful
+  { id: "practice", line: T.practice },
+];
+
+export function YearStory() {
+  const k = useKitty();
+  const practice = usePractice(SPEC);
+  const [you, setYou] = useState<number | null>(null);
+  const [exIdx, setExIdx] = useState(-1);
+  const [doneRound, setDoneRound] = useState(-1);
+
+  const sayWeek = () => k.say(T.intro, { mood: "curious", then: () => k.say(T.weekDo) });
+  const s = useSteps(STEPS, {
+    onEnter: (id) => {
+      if (id === "week") sayWeek();
+      if (id === "ring") k.say(T.ringIntro, { then: () => k.say(T.ringDo) });
+      if (id === "idea") {
+        setExIdx(-1);
+        k.say(T.idea, { mood: "proud" });
+        k.say(T.ideaHands, { queue: true });
+        k.say(T.useful, { queue: true });
+      }
+      if (id === "practice") practice.next("normal");
+    },
+  });
+  useEffect(() => {
+    sayWeek();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Where the right answer sits in practice: a shuffled smallest, middle, largest per visit, one per round.
+  const cycle = useMemo(() => shuffle([0, 1, 2]), [s.visit]);
+
+  const openEx = (i: number) => {
+    k.cut();
+    setExIdx(i);
+    k.say(EXAMPLES[i].line, { mood: "curious" });
+  };
+  const toPractice = () => s.go("practice");
+  const key = `${s.visit}-${s.step}`;
+
+  let body;
+  switch (s.step) {
+    case "week":
+      body = <WeekBoard key={key} onNext={() => s.go("ring")} />;
+      break;
+    case "ring":
+      body = <RingBoard key={key} onNext={() => s.go("birthdays")} />;
+      break;
+    case "birthdays":
+      body = <BirthdaysBoard key={key} onNext={() => s.go("sheets")} onYou={setYou} />;
+      break;
+    case "sheets":
+      body = <SheetsBoard key={key} you={you} onNext={() => s.go("fists")} />;
+      break;
+    case "fists":
+      body = (
+        <FistsStepBoard
+          key={key}
+          onDone={() => {
+            s.to("why");
+            k.say(T.whyAsk, { queue: true, mood: "curious" });
+          }}
+        />
+      );
+      break;
+    case "why":
+      body = (
+        <WhyBoard
+          key={key}
+          onRight={() => {
+            s.to("year");
+            k.say(T.yearIntro, { queue: true });
+          }}
+        />
+      );
+      break;
+    case "year":
+      body = <DaysBoard key={key} onNext={() => s.go("idea")} />;
+      break;
+    case "idea":
+      body =
+        exIdx < 0 ? (
+          <IdeaBoard key={key} you={you} onMore={() => openEx(0)} onPractise={toPractice} />
+        ) : (
+          <ExampleScene
+            key={`${key}-${exIdx}`}
+            idx={exIdx}
+            onBack={() => {
+              k.cut();
+              if (exIdx === 0) setExIdx(-1);
+              else openEx(exIdx - 1);
+            }}
+            onMore={exIdx < EXAMPLES.length - 1 ? () => openEx(exIdx + 1) : undefined}
+            onPractise={toPractice}
+          />
+        );
+      break;
+    case "practice": {
+      const round = practice.round;
+      const bar = <PracticeBar practice={practice} back={{ label: T.toIdea, onClick: () => s.go("idea") }} guide={doneRound === round} />;
+      body = practice.nums ? <Round key={round} n={practice.nums} slot={cycle[round % 3]} onDone={() => setDoneRound(round)} bar={bar} /> : null;
+      break;
+    }
+  }
+
+  return (
+    <>
+      {body}
+      <YearLook />
+    </>
+  );
+}

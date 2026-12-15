@@ -21,6 +21,49 @@ export type {
   PitchIn,
   Reserve,
 } from "./grid.tsx";
+export { ClockFace, ClockHand, DigitalClock, TurnButton, useClock } from "./clock.tsx";
+export type {
+  ClockAround,
+  ClockFaceProps,
+  ClockGhost,
+  ClockHandProps,
+  ClockInput,
+  ClockLabels,
+  ClockSlice,
+  ClockSpoke,
+  ClockSweep,
+  DigitalClockProps,
+  Ease,
+  TurnButtonProps,
+} from "./clock.tsx";
+export { Dial, useDial } from "./dial.tsx";
+export type { DialHand, DialItem, DialProps, DialSlice, DialSlot, DialTurn } from "./dial.tsx";
+export { MonthSheet, dayAt, sheetSize } from "./calendar.tsx";
+export type { DayLook, MonthSheetProps } from "./calendar.tsx";
+export {
+  GOLD,
+  HAND_INK,
+  PASSED_COLOR,
+  TURN_COLORS,
+  angleAt,
+  clampValue,
+  clockDigits,
+  crossings,
+  forwardPos,
+  forwardTo,
+  hm,
+  mod,
+  pointerDeg,
+  polar,
+  posAngle,
+  snapValue,
+  spanDeg,
+  unwrapDelta,
+  wedgePath,
+} from "./clock-math.ts";
+export type { HandKind, Ring, Scale } from "./clock-math.ts";
+export { MONTHS, WEEKDAYS, addDays, daysIn, isLeap, monthLayout, spanLayout, weekdayOf } from "./calendar-math.ts";
+export type { YMD } from "./calendar-math.ts";
 export { showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
 export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";

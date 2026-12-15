@@ -240,3 +240,117 @@ the next nail).
 is the one way on. `<BackArrow label={T.toIdea} onClick={...} />` is a round arrow back for idea and example screens.
 `<PracticeBar practice={p} back={{ label: KIT.back, onClick: ... }} guide={roundDone} />` puts the arrow first in one row;
 `guide` points the hand at "Nochmal" once the round is done, never during it.
+
+## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
+
+**The time model.** A clock value is a whole number of minutes since the story's midnight, unwrapped: it may pass
+720 and 1440 (12:00 and 24:00 draw the same but stay apart). A story that keeps 1 to 12 o'clock as `h * 60 + m`
+passes it unchanged. With `ring={100}` a value counts marks and only the long hand exists. `clockDigits` is the
+kit's only formatting (digits read the same in both languages); every time in words ("halb vier", "Viertel vor vier",
+"üç buçuk", "dörde çeyrek var", "15.30 Uhr") is built in the story's `text.ts`. A `text.ts` or practice generator
+imports `clock-math.ts` and `calendar-math.ts` directly, not through this index (like `numbers.ts`).
+One look for the wave: `HAND_INK` (short, long, second), `TURN_COLORS` (one colour per round, `PASSED_COLOR` first),
+`GOLD`. No story passes a hand colour, and no line names a hand by its colour.
+
+```ts
+import { clockDigits, forwardTo, wedgePath } from "../../kit/clock-math.ts";
+clockDigits(930);                 // "15:30"; { h24: false } "3:30"; { pad: true } "07:00" for 420
+forwardTo(185, 6, "long");        // 210: the long hand walks on to the 6
+wedgePath(100, 100, 0, 90, 0, 90); // a quarter slice for your own SVG
+```
+
+**ClockFace: the story owns the value.** Three ways it changes:
+1. Her hand (knob drag, a number walk, a knob tap, arrow keys): the face calls `onChange(v, how)` with the new value
+   (set it), `onStep` and `onHour` on the way, `onSettle(v, how)` once at the end.
+2. KI-tty's show: set `value` to the end **and** `sweep={{ key, from }}` with a new key **in the same update**. The face
+   draws from `from` to `value` under the watch and calls `sweep.onDone` once. Events of a sweep arrive later: use
+   functional updates in them. A new key or an outside value change ends a running sweep at once: its remaining events
+   come with `flushed = true` (play no sounds then) and `onDone` is called. `k.cut()` does not stop a sweep.
+   **The key comes from a counter and never repeats within a mount**: a key seen before draws the end at once, with no
+   show, no events and no `onDone`. Never use the value as the key (she can drag back to it).
+   **A face that mounts with a sweep set plays it again** (a `key={s.visit}` remount, a phase switch): events and
+   `onDone` come a second time. Clear the sweep in `onEnter` and in its own `onDone`, as below; the same holds for a
+   Dial's `turn`.
+3. Anything else: a new `value` without a new key is drawn at once.
+
+`onStep` and `onHour` count a multiple when the hand reaches it going forward and when it leaves it going back, so
+adding up `dir` gives the multiples at or below the hand, also after the glide back to the snap (0 to 62 to 60 is
+one +1 at 60 and nothing more).
+
+```tsx
+const [v, setV] = useState(180);
+const [sw, setSw] = useState<ClockSweep | null>(null);
+const sweeps = useRef(0);
+const turn = (to: number) => {             // KI-tty turns: value and sweep in one update
+  k.cut();
+  const key = ++sweeps.current;
+  setSw({ key, from: v, onDone: () => setSw((s) => (s?.key === key ? null : s)) });
+  setV(to);
+};
+<ClockFace size={344} margin={48} value={v} drive="long" snap={5} numberTap="forward" min={180}
+  labels={{ face: T.clock, knob: T.knob, valueText: (x) => T.timeIs(x), number: (n) => T.num(n) }}
+  onChange={(x) => setV(x)} onHour={(_, dir, flushed) => { if (dir > 0 && !flushed) sfx.ding(1); }}
+  sweep={sw} slices={[{ id: "past", from: 180, to: "hand", color: PASSED_COLOR }]} guide={{ number: { n: 6, kind: "tap" } }} />
+<TurnButton label={T.oneRound} caption={T.oneRoundCap} onPress={() => turn(v + 60)} />
+```
+
+Sizes: `size` is the face, `margin` the room for chips and the arrow; the box is `size + 2 * margin` (count that
+against the 556 px Scene). `frame="watch"` adds a strap and a crown: its box is at least `1.1 * size` wide and
+`1.75 * size` high (a larger margin wins; `useClock().boxH` is the height). Numbers are tappable from `size` 280 (48 px
+circles, 52 from 304); below that `numberTap` is off and the console says so. **The overlap rule:** a number under the
+knob's 56 px circle is inert while it lies there (its button stays, `aria-disabled`, so focus stays), and the knob
+takes the tap; a knob tap without moving goes one `snap` forward (or calls `onKnobTap`).
+**Hand taps.** `onHandTap(hand)` makes each drawn hand a button; give `labels.short` and `labels.long` (and
+`labels.second` with `seconds`), the console warns otherwise. Where the hands lie within 20 degrees of each other
+(12:00, about 3:16, about 6:33) the two buttons split along the hand, the short one inside, the long one outside; each
+part is 48 px or more only from about size 330 with a knob and 280 without. Plan hand-tap rounds at times where the
+hands stand apart.
+`stops` halt a drag or walk; the next gesture goes on past it. `litMarks={{ from, to }}` lights the marks `from < m <= to`.
+Calm: sweeps and walks jump (events flush, the end after 300 ms), the release glide jumps, pulses are a steady ring;
+her own drag follows the finger in calm too.
+
+**Guide.** `guide={{ knob: "from" | "tap", number: { n, kind: "to" | "tap" }, hand, face, around }}`. Never on the one
+right answer. `knob: "from"` also sets `data-guide-dir` for the from-only show-me gesture; until `guide.tsx` reads it,
+the hand does not show a from-only move, and on a page with an open `Spot` it would draw the knob to that spot: there,
+put the hand on the `Hint` or a `tap` target instead.
+
+**TurnButton, DigitalClock, ClockHand.**
+
+```tsx
+<TurnButton label={T.plusHour} caption="+1" icon="plus" size={56} pop onPress={() => turn(v + 60)} /> // turn() as above
+<DigitalClock value={v} label={T.timeIs(v)} height={56} />          // "15:30"; lit={false} for an oven that is off
+<svg width={120} height={120}><ClockHand kind="short" R={60} cx={60} cy={60} deg={90} /></svg> // name cards
+```
+
+A TurnButton counts as its `size` high (default 88), plus 20 px with a caption (108); it is locked by the sweep's own watch.
+
+**Dial: a ring of n positions** (week n 7, year n 12, day circle n 24), position 0 at the top, clockwise. Slots are
+`spot` (a kit Spot, inside your PickPlace) or `tap` (like GridTap; `wedge` makes the slice a target too; `mark` is
+the neutral outline). The hand drags like the knob (`drag.min` for forward only); KI-tty turns it with `hand.at` and
+`turn={{ key, from }}` in one update, as with the clock's sweep (a counter key, cleared in `onDone` and `onEnter`).
+`forwardPos(at, pos, n)` gives the next unwrapped place. The overlap rule holds for slots too: while the knob lies over a
+slot, a tap slot and its wedge do nothing and a spot accepts nothing (and drops its `guide`).
+
+```tsx
+<Dial n={7} size={300} label={T.week} labels={(p) => WEEKDAYS[p].short} ticks
+  hand={{ look: "short", at, tip: <Paw /> }} turn={turn} rings={rounds}
+  slots={WEEKDAYS.map((w, p) => ({ id: `d${p}`, pos: p, kind: "tap", label: w.long, wedge: true, mark: picked === p ? "picked" : null,
+    onTap: () => { k.cut(); setTurn({ key: ++turns.current, from: at }); setAt(forwardPos(at, p, 7)); } }))} />
+```
+
+**MonthSheet: one real month on the Grid**, Monday first, title band and weekday row. Day looks come from `look(d)`;
+targets go in the children at `dayAt(...)`, with the Grid's 48 px rule. Names: `MONTHS[m - 1].long`, `WEEKDAYS[i].short`
+(capitalised, the dated form; lower them in a Turkish sentence with `toLocaleLowerCase("tr-TR")`, and build every case
+ending in your `text.ts`). These tables live in `calendar-math.ts`, where `text:check` and the voice cues do not read
+them yet: use them for what is shown, and write every line KI-tty says (`k.say`, `Hint`) in your `text.ts` with the
+name spelled out. `reveal={{ key, onDone }}` brings the weeks in row by row under the watch (calm: at once);
+a new key, or `reveal={null}`, ends a running reveal and calls its `onDone` at once. Another `year` or `month` shows all
+its rows.
+
+```tsx
+const pitch = 56;
+<MonthSheet year={2026} month={12} pitch={pitch} label={T.december} weekend
+  look={(d) => (d === 24 ? { sticker: <Person who="mama" size={30} /> } : d < today ? { tint: PASSED_COLOR } : undefined)}>
+  <GridTap at={dayAt(2026, 12, 24)} label={T.day24} onTap={() => { k.cut(); pick(24); }} />
+</MonthSheet>
+```

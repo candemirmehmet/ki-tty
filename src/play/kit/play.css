@@ -268,3 +268,97 @@ button.pl-hint:hover { background: #fff; }
 [data-pl-turn="you"] .pl-story .pl-piece:not([aria-disabled="true"]),
 [data-pl-turn="you"] .pl-story [data-pop] { animation: pl-your-turn 0.6s ease-out 2; }
 @keyframes pl-your-turn { 0%, 100% { scale: 1; } 45% { scale: 1.22; } }
+
+/* Clock (clock.tsx) and Dial (dial.tsx): the SVG draws, HTML buttons on top take the taps. A locked knob is
+   styled by aria-disabled; it is never a .pl-piece, so the watch dims nothing of the clock. */
+.pl-clock, .pl-dial { position: relative; flex: none; }
+.pl-clock-svg, .pl-dial-svg { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 6px 0 #0000000f); }
+.pl-dial-wedges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.pl-dial-wedges path { pointer-events: all; cursor: pointer; }
+.pl-clock-over, .pl-dial-over { position: absolute; inset: 0; pointer-events: none; }
+.pl-clock-over button, .pl-dial-over button { pointer-events: auto; }
+.pl-clock-face-guide { position: absolute; border-radius: 50%; }
+.pl-clock-knob, .pl-clock-num, .pl-clock-hand-hit, .pl-dial-tap, .pl-dial-hub {
+  position: absolute; padding: 0; font: inherit; border: 0; border-radius: 50%; background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.pl-clock-knob { z-index: 3; cursor: grab; }
+.pl-clock-knob:active { cursor: grabbing; }
+.pl-clock-hand-hit { border-radius: 24px; }
+.pl-clock-num, .pl-dial-tap { z-index: 1; }
+.pl-clock-knob:focus-visible, .pl-clock-num:focus-visible, .pl-clock-hand-hit:focus-visible, .pl-dial-tap:focus-visible,
+.pl-dial-hub:focus-visible, .pl-clock-around-tap:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
+@media (hover: hover) {
+  .pl-clock-num:not([aria-disabled="true"]):hover, .pl-dial-tap:not([aria-disabled="true"]):hover { background: #f5c54233; }
+  .pl-clock-hand-hit:not([aria-disabled="true"]):hover { background: #f5c54226; }
+}
+.pl-clock-knob[aria-disabled="true"], .pl-clock-num[aria-disabled="true"], .pl-clock-hand-hit[aria-disabled="true"],
+.pl-dial-tap[aria-disabled="true"], .pl-dial-hub[aria-disabled="true"], .pl-clock-around-tap[aria-disabled="true"] { cursor: default; }
+.pl-clock-badge {
+  position: absolute; display: grid; place-items: center; width: 44px; height: 44px; font-size: 18px; font-weight: 800;
+  background: #fff; border: 3px solid #4a2e1f22; border-radius: 50%; box-shadow: 0 3px 0 #0000001a; pointer-events: none;
+}
+.pl-clock-chip { position: absolute; translate: -50% -50%; padding: 2px 10px; font-size: 16px; font-weight: 700; white-space: nowrap; background: #fff; border-radius: 999px; box-shadow: 0 2px 0 #0000001a; pointer-events: none; }
+.pl-clock-tag {
+  position: absolute; translate: -50% -50%; padding: 1px 9px; font-size: 15px; font-weight: 700; white-space: nowrap;
+  background: #fffdf6ee; border: 3px solid; border-radius: 999px; pointer-events: none;
+}
+.pl-clock-around { position: absolute; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: none; }
+.pl-clock-around-tap { z-index: 2; pointer-events: auto; background: #fff; box-shadow: 0 3px 0 #0000001f; }
+.pl-clock-around[data-pulse] { outline: 4px solid #f5c542; outline-offset: 2px; }
+.pl-clock-pulse { transform-box: fill-box; transform-origin: center; animation: pl-clock-pulse 1.4s ease-in-out infinite; }
+@keyframes pl-clock-pulse { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.18; opacity: 0.45; } }
+.pl-clock-glow { animation: pl-clock-glow 1.6s ease-in-out infinite; }
+@keyframes pl-clock-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.35; } }
+
+/* TurnButton: a round button with its caption under it. */
+.pl-clock-turn {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; font: inherit;
+  border: 0; background: transparent;
+}
+.pl-clock-turn-disc { display: grid; place-items: center; border-radius: 50%; background: var(--teal); box-shadow: 0 5px 0 #0002; }
+/* A fixed 16 px caption line: the button counts as its disc plus 20 px (README). */
+.pl-clock-turn-cap { height: 16px; font-size: 16px; font-weight: 700; line-height: 16px; white-space: nowrap; }
+.pl-clock-turn[aria-disabled="true"] { cursor: default; }
+.pl-clock-turn[aria-disabled="true"] .pl-clock-turn-disc { opacity: 0.55; }
+.pl-clock-turn:focus-visible .pl-clock-turn-disc { outline: 4px solid var(--violet); outline-offset: 3px; }
+
+/* DigitalClock: a dark panel with warm digits. */
+.pl-clock-digital {
+  display: inline-block; flex: none; vertical-align: middle; background: linear-gradient(#352c3f, #241e2c);
+  box-shadow: inset 0 0 0 3px #4a4057, 0 4px 0 #0002;
+}
+.pl-clock-digital[data-lit] svg { filter: drop-shadow(0 0 4px #ffb84d88); }
+
+/* Dial parts */
+.pl-dial-label { position: absolute; translate: -50% -50%; display: grid; place-items: center; font-weight: 800; line-height: 1; color: #4a2e1f; white-space: nowrap; pointer-events: none; }
+.pl-dial-item { position: absolute; display: grid; place-items: center; pointer-events: none; perspective: 300px; }
+.pl-dial-item-body { display: grid; place-items: center; width: 100%; height: 100%; }
+.pl-dial-item-body[data-ghost] { opacity: 0.5; outline: 2px dashed #9a9a9a; outline-offset: 2px; border-radius: 50%; }
+.pl-dial-center { position: absolute; translate: -50% -50%; display: grid; place-items: center; pointer-events: none; }
+.pl-dial-tap { display: grid; place-items: center; }
+.pl-dial-tap[data-mark="picked"] { outline: 4px solid var(--violet); outline-offset: -2px; background: #eef0ff99; }
+.pl-dial-tap[data-mark="tried"] { opacity: 0.6; }
+.pl-dial-hub { z-index: 2; width: 56px; height: 56px; background: #5b3a29; box-shadow: inset 0 0 0 4px #f5c542, 0 3px 0 #0002; }
+.pl-spot.pl-dial-spot { display: grid; place-items: center; border-radius: 50%; }
+.pl-dial[data-calm] .pl-clock-pulse, .pl-clock[data-calm] .pl-clock-pulse { animation: none; }
+
+/* MonthSheet (calendar.tsx) on the kit Grid */
+.pl-sheet-day { position: relative; display: grid; place-items: center; width: calc(100% - 2px); height: calc(100% - 2px); box-shadow: inset 0 0 0 1px #e4d6c2; }
+.pl-sheet-day[data-lit] { box-shadow: inset 0 0 0 2px #e0a800; }
+.pl-sheet-num { font-weight: 700; line-height: 1; color: #3b3a55; }
+.pl-sheet-num[data-corner] { position: absolute; left: 8%; top: 6%; }
+.pl-sheet-sticker { display: grid; place-items: center; width: 70%; height: 70%; }
+.pl-sheet-circle, .pl-sheet-star { position: absolute; pointer-events: none; }
+.pl-sheet-circle { inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); }
+.pl-sheet-star { top: -6px; right: -6px; width: 45%; height: 45%; }
+.pl-badge.pl-sheet-badge { width: auto; min-width: 22px; height: 22px; padding: 0 5px; font-size: 13px; border-radius: 999px; }
+.pl-sheet-title {
+  position: relative; display: grid; place-items: center; width: calc(100% - 2px); height: calc(100% - 4px);
+  font-weight: 800; color: #fff; background: linear-gradient(#e8574a, #c9413a); box-shadow: 0 3px 0 #0000001f;
+}
+.pl-sheet-ring {
+  position: absolute; top: -18%; width: 6%; min-width: 4px; height: 36%; border: 2px solid #6b6b7a; border-radius: 999px; background: #f2f2f6;
+}
+.pl-sheet-wd { font-weight: 800; color: #6b5a4e; }
+.pl-sheet-wd[data-weekend] { color: #c9573f; }
