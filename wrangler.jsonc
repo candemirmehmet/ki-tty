@@ -1,0 +1,7 @@
+{
+  // Cloudflare serves the built site as static files; there is no Worker code.
+  // Without this file `wrangler deploy` tries to rewrite the Vite config and fails.
+  "name": "ki-tty",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
