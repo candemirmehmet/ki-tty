@@ -20,6 +20,8 @@ New-Item -ItemType Directory -Force -Path $Cache | Out-Null
 if (-not (Test-Path $Py)) { throw "Run scripts\voice\windows\setup.ps1 first." }
 Set-Location $Root
 $env:PYTHONIOENCODING = "utf-8"
+# Read Python's output as UTF-8, or Turkish letters land garbled in the log.
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 function Say([string]$text) { $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $text"; Add-Content -Path $Log -Value $line -Encoding utf8; Write-Host $line }
 
 # Keep the PC awake while recording; Windows clears this when the run ends.
