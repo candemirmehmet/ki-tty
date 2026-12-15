@@ -1,11 +1,291 @@
 {
  "summary": {
-  "files": 7640,
-  "characters": 524610,
-  "de": 3820,
-  "tr": 3820
+  "files": 7676,
+  "characters": 525015,
+  "de": 3838,
+  "tr": 3838
  },
  "files": [
+  {
+   "file": "public/audio/kitty/de/kit.greeting.mp3",
+   "lang": "de",
+   "cueId": "kit.greeting",
+   "why": "reworded",
+   "text": "Miau! Schön, dass du da bist."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.greeting.mp3",
+   "lang": "tr",
+   "cueId": "kit.greeting",
+   "why": "reworded",
+   "text": "Miyav! İyi ki geldin."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.home_ask.mp3",
+   "lang": "de",
+   "cueId": "kit.home_ask",
+   "why": "reworded",
+   "text": "Was wollen wir heute herausfinden? Such dir eine Geschichte aus."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.home_ask.mp3",
+   "lang": "tr",
+   "cueId": "kit.home_ask",
+   "why": "reworded",
+   "text": "Bugün neyi keşfedelim? Bir hikâye seç."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.doors_ask.mp3",
+   "lang": "de",
+   "cueId": "kit.doors_ask",
+   "why": "reworded",
+   "text": "Welche Tür machen wir auf?"
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.doors_ask.mp3",
+   "lang": "tr",
+   "cueId": "kit.doors_ask",
+   "why": "reworded",
+   "text": "Hangi kapıyı açalım?"
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_plus.mp3",
+   "lang": "de",
+   "cueId": "kit.door_plus",
+   "why": "reworded",
+   "text": "Plus."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_plus.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_plus",
+   "why": "reworded",
+   "text": "Toplama."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_minus.mp3",
+   "lang": "de",
+   "cueId": "kit.door_minus",
+   "why": "reworded",
+   "text": "Minus."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_minus.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_minus",
+   "why": "reworded",
+   "text": "Çıkarma."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_mal.mp3",
+   "lang": "de",
+   "cueId": "kit.door_mal",
+   "why": "reworded",
+   "text": "Mal."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_mal.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_mal",
+   "why": "reworded",
+   "text": "Çarpma."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_teilen.mp3",
+   "lang": "de",
+   "cueId": "kit.door_teilen",
+   "why": "reworded",
+   "text": "Teilen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_teilen.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_teilen",
+   "why": "reworded",
+   "text": "Bölme."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_zahlen.mp3",
+   "lang": "de",
+   "cueId": "kit.door_zahlen",
+   "why": "reworded",
+   "text": "Zahlen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_zahlen.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_zahlen",
+   "why": "reworded",
+   "text": "Sayılar."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_geheimzahlen.mp3",
+   "lang": "de",
+   "cueId": "kit.door_geheimzahlen",
+   "why": "reworded",
+   "text": "Geheimzahlen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_geheimzahlen.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_geheimzahlen",
+   "why": "reworded",
+   "text": "Gizli sayılar."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_muster.mp3",
+   "lang": "de",
+   "cueId": "kit.door_muster",
+   "why": "reworded",
+   "text": "Muster."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_muster.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_muster",
+   "why": "reworded",
+   "text": "Örüntüler."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_formen.mp3",
+   "lang": "de",
+   "cueId": "kit.door_formen",
+   "why": "reworded",
+   "text": "Formen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_formen.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_formen",
+   "why": "reworded",
+   "text": "Şekiller."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_zeit_geld.mp3",
+   "lang": "de",
+   "cueId": "kit.door_zeit_geld",
+   "why": "reworded",
+   "text": "Zeit und Geld."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_zeit_geld.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_zeit_geld",
+   "why": "reworded",
+   "text": "Zaman ve para."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_knobeln.mp3",
+   "lang": "de",
+   "cueId": "kit.door_knobeln",
+   "why": "reworded",
+   "text": "Knobeln."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_knobeln.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_knobeln",
+   "why": "reworded",
+   "text": "Akıl oyunları."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_gross_klein.mp3",
+   "lang": "de",
+   "cueId": "kit.door_gross_klein",
+   "why": "reworded",
+   "text": "Gross in klein."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_gross_klein.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_gross_klein",
+   "why": "reworded",
+   "text": "Büyüğü küçült."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.pick_story.mp3",
+   "lang": "de",
+   "cueId": "kit.pick_story",
+   "why": "reworded",
+   "text": "Such dir eine Geschichte aus."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.pick_story.mp3",
+   "lang": "tr",
+   "cueId": "kit.pick_story",
+   "why": "reworded",
+   "text": "Bir hikâye seç."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.home.mp3",
+   "lang": "de",
+   "cueId": "kit.home",
+   "why": "reworded",
+   "text": "Nach Hause."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.home.mp3",
+   "lang": "tr",
+   "cueId": "kit.home",
+   "why": "reworded",
+   "text": "Eve dön."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.start.mp3",
+   "lang": "de",
+   "cueId": "kit.start",
+   "why": "reworded",
+   "text": "Los geht's!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.start.mp3",
+   "lang": "tr",
+   "cueId": "kit.start",
+   "why": "reworded",
+   "text": "Hadi başlayalım!"
+  },
+  {
+   "file": "public/audio/kitty/de/kit.next.mp3",
+   "lang": "de",
+   "cueId": "kit.next",
+   "why": "reworded",
+   "text": "Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.next.mp3",
+   "lang": "tr",
+   "cueId": "kit.next",
+   "why": "reworded",
+   "text": "Devam."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.back.mp3",
+   "lang": "de",
+   "cueId": "kit.back",
+   "why": "reworded",
+   "text": "Zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.back.mp3",
+   "lang": "tr",
+   "cueId": "kit.back",
+   "why": "reworded",
+   "text": "Geri."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.steps.mp3",
+   "lang": "de",
+   "cueId": "kit.steps",
+   "why": "reworded",
+   "text": "Schritte."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.steps.mp3",
+   "lang": "tr",
+   "cueId": "kit.steps",
+   "why": "reworded",
+   "text": "Adımlar."
+  },
   {
    "file": "public/audio/kitty/de/kit.replay.mp3",
    "lang": "de",
@@ -1169,20 +1449,6 @@
    "text": "Kartları oku. Hangi sebep doğru? Bir karta tıkla. Sen karar ver."
   },
   {
-   "file": "public/audio/kitty/de/apples.why_again.mp3",
-   "lang": "de",
-   "cueId": "apples.why_again",
-   "why": "reworded",
-   "text": "Wähl noch einmal einen Grund."
-  },
-  {
-   "file": "public/audio/kitty/tr/apples.why_again.mp3",
-   "lang": "tr",
-   "cueId": "apples.why_again",
-   "why": "reworded",
-   "text": "Tekrar bir sebep seç."
-  },
-  {
    "file": "public/audio/kitty/de/apples.idea_next.mp3",
    "lang": "de",
    "cueId": "apples.idea_next",
@@ -1195,20 +1461,6 @@
    "cueId": "apples.idea_next",
    "why": "reworded",
    "text": "Bir örnek daha ister misin? Yoksa alıştırma mı yapmak istersin? Bir düğmeye tıkla."
-  },
-  {
-   "file": "public/audio/kitty/de/apples.idea_hint.mp3",
-   "lang": "de",
-   "cueId": "apples.idea_hint",
-   "why": "reworded",
-   "text": "Noch ein Beispiel oder üben? Du wählst."
-  },
-  {
-   "file": "public/audio/kitty/tr/apples.idea_hint.mp3",
-   "lang": "tr",
-   "cueId": "apples.idea_hint",
-   "why": "reworded",
-   "text": "Bir örnek daha mı, alıştırma mı? Sen seç."
   },
   {
    "file": "public/audio/kitty/de/apples.help_idea.mp3",

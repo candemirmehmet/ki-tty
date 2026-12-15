@@ -42,8 +42,9 @@ FLAGGED = CACHE / "flagged.json"
 STOP = CACHE / "stop"
 # Part of every signature: raising it makes every recording again. 2: lines end with a full stop when
 # spoken, every take is checked with Whisper (the version 1 takes had ghost murmuring), takes are seeded,
-# trimmed and evened out in loudness.
-GENERATOR_VERSION = 2
+# trimmed and evened out in loudness. 3: each take ends 0.25 s after its last word (version 2 kept quiet
+# tones, hiss and rumble after the speech) and loses everything below 80 Hz.
+GENERATOR_VERSION = 3
 BITRATE_KBPS = 64
 LANGS = [("de", "primaryText"), ("tr", "secondaryText")]
 
@@ -65,12 +66,30 @@ SHORT_TRIES = 5
 LOUDNESS_LUFS = -16.0
 
 
+def to_speech(audio, sr: int, verdict: dict):
+    """Keeps the take from just before the first heard word to just after the last, with short fades.
+    After the last word Chatterbox can leave a quiet tone, hiss or rumble the loudness trim keeps."""
+    import numpy as np
+
+    if verdict.get("first") is None or verdict.get("last") is None:
+        return audio
+    a = audio[max(0, int((verdict["first"] - 0.15) * sr)): min(len(audio), int((verdict["last"] + 0.25) * sr))].copy()
+    fade_in, fade_out = int(0.02 * sr), int(0.06 * sr)
+    if len(a) > fade_in + fade_out:
+        a[:fade_in] *= np.linspace(0, 1, fade_in, dtype=np.float32)
+        a[-fade_out:] *= np.linspace(1, 0, fade_out, dtype=np.float32)
+    return a
+
+
 def finish(audio, sr: int):
     """Trims silence at both ends (a little air stays) and evens loudness out to LOUDNESS_LUFS, so no
     line is much louder or quieter than the one before it."""
     import numpy as np
     import pyloudnorm
+    from scipy.signal import butter, sosfiltfilt
 
+    # Nothing of the voice lies below 80 Hz; rumble and hum there make a line sound dirty.
+    audio = sosfiltfilt(butter(4, 80, "highpass", fs=sr, output="sos"), audio).astype(np.float32)
     hop = int(0.01 * sr)
     frames = audio[: len(audio) // hop * hop].reshape(-1, hop)
     if len(frames):
@@ -327,6 +346,8 @@ def main() -> int:
                     break
                 print(f"  take {take} flagged: cer {verdict['cer']}, unheard {verdict['unheard']}s, heard: {verdict['heard'][:80]}", flush=True)
             audio, verdict = best
+            if checker:
+                audio = finish(to_speech(audio, model.sr, verdict), model.sr)
             if verdict["ok"]:
                 cleared.add(name)
                 new_flagged.pop(name, None)

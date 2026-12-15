@@ -68,7 +68,8 @@ class Checker:
 
     def check(self, audio: np.ndarray, sr: int, text: str, lang: str) -> dict:
         """audio: mono float32 in -1..1. Returns ok, score (lower is cleaner), cer, unheard, heard, and
-        cut_at: seconds after which only extra sound follows the line, or None."""
+        cut_at: seconds after which only extra sound follows the line, or None; first and last: when
+        the first heard word starts and the last one ends, or None."""
         from scipy.signal import resample_poly
 
         g = gcd(sr, 16000)
@@ -88,7 +89,8 @@ class Checker:
                 cut_at = words[k - 1]["end"] + 0.15
                 break
         return {"ok": cer <= MAX_CER and unheard <= MAX_UNHEARD, "score": cer + 0.2 * unheard,
-                "cer": round(cer, 3), "unheard": round(unheard, 2), "heard": heard, "cut_at": cut_at}
+                "cer": round(cer, 3), "unheard": round(unheard, 2), "heard": heard, "cut_at": cut_at,
+                "first": words[0]["start"] if words else None, "last": words[-1]["end"] if words else None}
 
 
 def main() -> int:
