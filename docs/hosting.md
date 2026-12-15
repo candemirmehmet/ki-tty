@@ -1,7 +1,7 @@
 # Hosting on Cloudflare Pages
 
 The app is a static site: `npm run build` writes it to `dist/`, and nothing is fetched from anywhere
-else after load. Cloudflare Pages builds it from the GitHub repo on every push.
+else after load. GitHub builds and checks it on every push and uploads `main` to Cloudflare Pages.
 
 Domains: **kittylernt.com** is the address; **ki-tty.com** forwards to it.
 
@@ -9,23 +9,37 @@ Domains: **kittylernt.com** is the address; **ki-tty.com** forwards to it.
 
 | File | Purpose |
 |---|---|
-| `.node-version` | Node 22 for the Cloudflare build (matches `engines` in `package.json`) |
+| `.github/workflows/site.yml` | Build and checks on every push and pull request; deploy of `main` |
+| `.node-version` | Node 22 for the build (matches `engines` in `package.json`) |
 | `public/_headers` | Cache rules for `/assets/` and `/audio/`, basic security headers, `noindex` |
 | `public/robots.txt` | Asks search engines to stay out while the text is draft |
 
-The build needs no secret and no environment variable.
+The build needs no secret. The deploy needs two repository secrets; until they exist the workflow
+builds and checks only, and says so in its summary.
 
-## Setting it up (in the Cloudflare dashboard, once)
+## Setting it up (once)
 
-1. **Workers & Pages > Create > Pages > Connect to Git.** Authorise the GitHub repo
-   `candemirmehmet/ki-tty` only (pick "Only select repositories").
-2. Build settings:
-   - Production branch: `main`
-   - Framework preset: None
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-3. **Save and Deploy.** The first build clones about 170 MB of recordings; allow a few minutes.
-   The site is then at `<project>.pages.dev`.
+1. **Create the Pages project.** In the Cloudflare dashboard: **Workers & Pages > Create > Pages >
+   Upload assets** (direct upload, no Git connection), name `ki-tty`, production branch `main`.
+   If the name is taken, pick another and store it as the repository variable
+   `CLOUDFLARE_PAGES_PROJECT` (`gh variable set CLOUDFLARE_PAGES_PROJECT --repo candemirmehmet/ki-tty`).
+2. **Create an API token** under **My Profile > API Tokens > Create Token > Custom token**, with the
+   single permission **Account > Cloudflare Pages > Edit**, limited to your account. The account id
+   is on the **Workers & Pages** overview page.
+3. **Store both as repository secrets.** Each command asks for the value in the terminal, so it
+   never appears in a chat or a file:
+
+   ```bash
+   gh secret set CLOUDFLARE_API_TOKEN --repo candemirmehmet/ki-tty
+   gh secret set CLOUDFLARE_ACCOUNT_ID --repo candemirmehmet/ki-tty
+   ```
+
+   Then start the first deploy: `gh workflow run Site --repo candemirmehmet/ki-tty --ref main`.
+   The site is at `<project>.pages.dev`.
+
+Do not also connect the repo under "Connect to Git": the site would then be built twice, and
+Cloudflare's own build is limited to 500 runs a month.
+
 4. **Domains.** Register `kittylernt.com` and `ki-tty.com` under **Domain Registration > Register
    Domains**. In the Pages project, **Custom domains > Set up a custom domain**: add
    `kittylernt.com` and `www.kittylernt.com`.
@@ -40,13 +54,16 @@ The build needs no secret and no environment variable.
    family's email addresses. Free for up to 50 people. Add the `*.pages.dev` address too, or switch
    it off under the project's settings, or it stays open.
 
+
 ## After that
 
-- A push to `main` goes live by itself. Every other branch gets its own preview address
-  (`<branch>.<project>.pages.dev`), which is how an unreviewed wave can be played on a tablet.
+- A push to `main` is built, checked and deployed by itself; runs are under the repo's **Actions**
+  tab. A row of quick pushes (voice recordings) ends in one deploy of the newest state.
+- Every other push and every pull request is built and checked, not deployed.
 - A failed build (typecheck or text check) leaves the last good version live.
-- Limits of the free plan to keep in mind: 20,000 files per site, 25 MiB per file, 500 builds a
-  month, 20 minutes per build ([Pages limits](https://developers.cloudflare.com/pages/platform/limits/)). The site has
-  about 5,900 files today, nearly all recordings; every new line adds two.
+- A change to documents only (`docs/`, `tools/`, any `.md`) starts no run.
+- Limits of the free plan to keep in mind: 20,000 files per site and 25 MiB per file
+  ([Pages limits](https://developers.cloudflare.com/pages/platform/limits/)). The site has about
+  7,700 files today, nearly all recordings; every new line adds two.
 - To let search engines in: remove the `X-Robots-Tag` line from `public/_headers` and delete
   `public/robots.txt`.

@@ -1,0 +1,59 @@
+name: Site
+
+# Checks every push and pull request; a push to main is also deployed to Cloudflare Pages.
+# The deploy needs two repository secrets (docs/hosting.md). Without them it is skipped, not failed.
+
+on:
+  push:
+    branches: [main, "task/**"]
+    paths-ignore: ["docs/**", "tools/**", "prototype/**", "**/*.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces a run that is still going, so a row of voice pushes ends in one deploy.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # Rebuilds the recording index, then typecheck, text check and the Vite build.
+      - run: npm run build
+
+      - name: Is this a deploy?
+        id: deploy
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Cloudflare secrets are not set, so nothing was deployed."
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.deploy.outputs.go == 'yes'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'ki-tty' }}
+        run: |
+          npx --yes wrangler@4 pages deploy dist \
+            --project-name "$PROJECT" \
+            --branch main \
+            --commit-hash "$GITHUB_SHA" \
+            --commit-dirty=true
