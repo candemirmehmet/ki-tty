@@ -72,56 +72,11 @@ export function setSpeechEnabled(on: boolean): void {
   if (!on) stopSpeech();
 }
 
-/** The one recording playing now, and how to tell its line it is over. */
-let clip: HTMLAudioElement | null = null;
-let clipEnd: (() => void) | null = null;
-/** Lines queued behind a recording (or a recording behind a browser line), in order. */
-let after: { go: () => void; end: () => void; patient?: boolean }[] = [];
-/** Browser-voice lines not yet finished, so a recording queued behind one waits for it. */
-const talking = new Set<object>();
-
-function stopClip(): void {
-  const c = clip;
-  const e = clipEnd;
-  clip = null;
-  clipEnd = null;
-  c?.pause();
-  e?.();
-}
-
-/** Cut off: lines that never started are over too, except patient ones when KI-tty only moves on to her next line. */
-function dropQueue(keepPatient: boolean): void {
-  const q = after;
-  after = keepPatient ? q.filter((job) => job.patient) : [];
-  q.forEach((job) => {
-    if (!after.includes(job)) job.end();
-  });
-}
-
-/** Starts the next queued line once nothing is playing. */
-function drain(): void {
-  if (clip || talking.size > 0) return;
-  after.shift()?.go();
-}
-
-function cutOff(keepPatient = false): void {
-  synth()?.cancel();
-  talking.clear();
-  stopClip();
-  dropQueue(keepPatient);
-}
-
-/** True while a line is being said or is waiting its turn. */
-export function isSpeaking(): boolean {
-  return clip !== null || talking.size > 0 || after.length > 0 || held !== null || synth()?.speaking === true;
-}
-
-export function stopSpeech(): void {
-  generation += 1;
-  waiting = null;
-  held = null;
-  cutOff();
-}
+// ---------------------------------------------------------------------------------------------------
+// One voice at a time. Every line, recorded or device voice, is a job in one queue, and exactly one
+// job sounds at any moment: the next one starts only after the current one has ended and every
+// recording is paused and the device voice is quiet. Nothing else in the app starts a voice.
+// ---------------------------------------------------------------------------------------------------
 
 export interface SpeakOptions {
   /** Wait for what is being said instead of cutting it off. */
@@ -137,30 +92,219 @@ export interface SpeakOptions {
   readonly aside?: boolean;
 }
 
-/** Asides being said, and the ends of the lines they cut, kept until the last aside is over. */
-let asides = 0;
-let parked: (() => void)[] = [];
-
-/** Counts every cut-off, so a line that was waiting to start knows it is no longer wanted. */
-let generation = 0;
-/** Lines waiting out the short pause after a cut-off, in order. */
-let held: (() => void)[] | null = null;
-/** The last line asked for before her first click or key press: browsers stay silent until then. */
-let waiting: (() => void) | null = null;
-
-function activated(): boolean {
-  const a = typeof navigator !== "undefined" ? navigator.userActivation : undefined;
-  return a === undefined || a.hasBeenActive;
+interface Job {
+  readonly text: string;
+  readonly lang: Lang;
+  readonly patient: boolean;
+  readonly aside: boolean;
+  /** Tells the caller the line is over. Safe to call more than once. */
+  readonly end: () => void;
 }
 
-if (typeof window !== "undefined") {
-  const wake = () => {
-    const run = waiting;
-    waiting = null;
-    run?.();
+/** Lines waiting, in order. Patient lines (hints) stay behind the story's own lines. */
+let queue: Job[] = [];
+/** The line sounding now, or about to (waiting for silence). */
+let current: Job | null = null;
+/** Stops whatever `current` is doing; set while it sounds. */
+let stopCurrent: (() => void) | null = null;
+/** Bumped on every start and cut, so late events of an old line change nothing. */
+let token = 0;
+/** No line starts before this moment: browsers lose a line spoken right after a cut. */
+let notBefore = 0;
+let pumpTimer = 0;
+/** Ends of lines an aside cut; they are told once the aside is over. */
+let parked: (() => void)[] = [];
+/** Lines asked for before her first tap: browsers stay silent until then. The newest is kept. */
+let waiting: Job | null = null;
+
+/** Every recording made, so none can keep playing unseen. */
+const clips = new Set<HTMLAudioElement>();
+
+const DEV = import.meta.env?.DEV === true;
+const voiceLog: { t: number; what: string; text: string }[] = [];
+if (DEV && typeof window !== "undefined") (window as unknown as { __voiceLog: typeof voiceLog }).__voiceLog = voiceLog;
+/** Development only: a timeline of every start and end (window.__voiceLog). */
+function trace(what: string, text: string): void {
+  if (!DEV) return;
+  voiceLog.push({ t: Math.round(performance.now()), what, text });
+  if (voiceLog.length > 500) voiceLog.shift();
+}
+
+function estimate(text: string): number {
+  return 700 + text.length * 65;
+}
+
+/** Set on her first trusted tap or key press; older Safari has no navigator.userActivation. */
+let tapped = false;
+function activated(): boolean {
+  const a = typeof navigator !== "undefined" ? navigator.userActivation : undefined;
+  return a !== undefined ? a.hasBeenActive : tapped;
+}
+
+/** Pauses every recording and silences the device voice; true if the device voice had to be cancelled. */
+function silenceAll(): boolean {
+  clips.forEach((c) => c.pause());
+  clips.clear();
+  const s = synth();
+  const busy = s !== undefined && (s.speaking || s.pending || live.size > 0);
+  if (busy) s.cancel();
+  live.clear();
+  return busy;
+}
+
+function schedule(ms: number): void {
+  if (pumpTimer) window.clearTimeout(pumpTimer);
+  pumpTimer = window.setTimeout(() => {
+    pumpTimer = 0;
+    pump();
+  }, Math.max(0, ms));
+}
+
+/** Starts the next line if nothing sounds. */
+function pump(): void {
+  if (current || queue.length === 0) return;
+  const wait = notBefore - Date.now();
+  if (wait > 0) {
+    schedule(wait);
+    return;
+  }
+  const job = queue.shift() as Job;
+  current = job;
+  token += 1;
+  start(job, token);
+}
+
+/** The current line is over: tell its caller, then go on with the next. */
+function finish(job: Job, mine: number): void {
+  if (mine !== token || current !== job) return;
+  token += 1;
+  stopCurrent = null;
+  current = null;
+  trace("end", job.text);
+  job.end();
+  if (job.aside && !queue.some((j) => j.aside)) {
+    const ends = parked;
+    parked = [];
+    ends.forEach((fn) => fn());
+  }
+  pump();
+}
+
+/**
+ * Waits until the device voice is quiet before a line starts. Browsers do not always stop it at once
+ * after cancel() (Safari), and Chrome can leave its flag stuck, so the wait ends after 600 ms.
+ */
+function whenQuiet(mine: number, go: () => void): void {
+  const s = synth();
+  const t0 = Date.now();
+  const tick = () => {
+    if (mine !== token) return;
+    if (!s || !(s.speaking || s.pending)) go();
+    else if (Date.now() - t0 > 600) {
+      s.cancel();
+      window.setTimeout(() => {
+        if (mine === token) go();
+      }, 120);
+    } else window.setTimeout(tick, 30);
   };
-  window.addEventListener("pointerdown", wake, { capture: true });
-  window.addEventListener("keydown", wake, { capture: true });
+  tick();
+}
+
+function start(job: Job, mine: number): void {
+  const cancelled = silenceAll();
+  const limit = estimate(job.text) * 2 + 4000;
+  // A lost end event never blocks the queue: the line is over after twice its expected time.
+  const guard = window.setTimeout(() => {
+    if (mine !== token) return;
+    stopCurrent?.();
+    finish(job, mine);
+  }, limit);
+  const done = () => {
+    window.clearTimeout(guard);
+    finish(job, mine);
+  };
+  const url = enabled ? recordingFor(job.text, job.lang) : null;
+  const begin = () =>
+    whenQuiet(mine, () => {
+      if (url) playClip(url, job, mine, done);
+      else deviceVoice(job, mine, done);
+    });
+  if (cancelled) {
+    window.setTimeout(() => {
+      if (mine === token) begin();
+    }, 70);
+  } else begin();
+}
+
+function playClip(url: string, job: Job, mine: number, done: () => void): void {
+  const a = new Audio(url);
+  clips.add(a);
+  stopCurrent = () => a.pause();
+  let over = false;
+  const end = () => {
+    if (over) return;
+    over = true;
+    clips.delete(a);
+    done();
+  };
+  a.addEventListener("ended", end);
+  a.addEventListener("playing", () => {
+    if (mine !== token) {
+      a.pause();
+      return;
+    }
+    if (DEV && (clips.size > 1 || synth()?.speaking)) console.warn("[voice] overlap at", job.text);
+    trace("start clip", job.text);
+  });
+  const fallBack = () => {
+    if (over || mine !== token) return;
+    over = true;
+    clips.delete(a);
+    a.pause();
+    deviceVoice(job, mine, done);
+  };
+  a.addEventListener("error", () => {
+    broken.add(url);
+    fallBack();
+  });
+  a.play().catch(() => {
+    // Refused (not yet allowed) or interrupted: the device voice gets its chance, alone.
+    if (!a.paused) return;
+    fallBack();
+  });
+}
+
+function deviceVoice(job: Job, mine: number, done: () => void): void {
+  const s = synth();
+  const voice = enabled && s ? pickVoice(job.lang) : null;
+  if (!s || !voice) {
+    // Neither a recording nor a voice: silent for the time the line would take, so the order holds.
+    stopCurrent = null;
+    window.setTimeout(() => {
+      if (mine === token) done();
+    }, enabled ? estimate(job.text) : 0);
+    return;
+  }
+  const parts = sentences(job.text.replace(/KI-tty/g, "Kitty"));
+  stopCurrent = () => s.cancel();
+  trace("start device", job.text);
+  parts.forEach((part, i) => {
+    const u = new SpeechSynthesisUtterance(part);
+    u.voice = voice;
+    u.lang = voice.lang;
+    u.rate = 0.92;
+    u.pitch = 1.15;
+    const over = () => {
+      live.delete(u);
+      if (i === parts.length - 1 && mine === token) done();
+    };
+    u.onend = over;
+    u.onerror = over;
+    live.add(u);
+    s.speak(u);
+  });
+  // A paused or stuck engine would swallow the line.
+  s.resume();
 }
 
 /** Chrome drops the rest of a long utterance, so a line is spoken sentence by sentence. */
@@ -175,160 +319,114 @@ function sentences(text: string): string[] {
   return out.map((t) => t.trim()).filter((t) => t.length > 0);
 }
 
-/** Plays a recording; if the file fails, the line goes to `fallback` (the browser voice). */
-function play(url: string, end: () => void, fallback: () => void, limit: number): void {
-  const a = new Audio(url);
-  clip = a;
-  clipEnd = end;
-  const release = () => {
-    if (clip !== a) return false;
-    clip = null;
-    clipEnd = null;
-    return true;
+/**
+ * Stops the line sounding now. With `park`, its end waits for the aside that cut it; with `keepHint`,
+ * a hint that was sounding goes back to the end of the queue and is said again from the start.
+ */
+function cutCurrent(park: boolean, keepHint = true): (() => void)[] {
+  const job = current;
+  if (!job) return [];
+  token += 1;
+  stopCurrent?.();
+  stopCurrent = null;
+  current = null;
+  silenceAll();
+  notBefore = Date.now() + 70;
+  if (keepHint && job.patient) {
+    queue.push(job);
+    return [];
+  }
+  if (park && !job.aside) {
+    parked.push(job.end);
+    return [];
+  }
+  return [job.end];
+}
+
+/** True while a line is being said or is waiting its turn. */
+export function isSpeaking(): boolean {
+  return current !== null || queue.length > 0 || waiting !== null;
+}
+
+export function stopSpeech(): void {
+  const before = waiting;
+  waiting = null;
+  const ends = [...cutCurrent(false, false), ...queue.map((j) => j.end), ...parked, ...(before ? [before.end] : [])];
+  queue = [];
+  parked = [];
+  silenceAll();
+  ends.forEach((fn) => fn());
+}
+
+function add(job: Job, opts: SpeakOptions): void {
+  let ends: (() => void)[] = [];
+  if (job.aside) {
+    // An aside cuts what sounds; queued lines stay and follow it. Of two asides only the newer is said.
+    const older = queue.filter((j) => j.aside);
+    queue = [job, ...queue.filter((j) => !j.aside)];
+    ends = [...cutCurrent(true), ...older.map((j) => j.end)];
+  } else if (opts.queue && opts.patient) {
+    queue.push(job);
+  } else if (opts.queue) {
+    // Behind the story's own lines, ahead of patient hints; a hint sounding now steps back for it.
+    const firstPatient = queue.findIndex((j) => j.patient);
+    if (firstPatient < 0) queue.push(job);
+    else queue.splice(firstPatient, 0, job);
+    if (current?.patient) {
+      const hint = current;
+      cutCurrent(false);
+      // cutCurrent put the hint last; it belongs at the head of the hints, behind this line.
+      queue = queue.filter((j) => j !== hint);
+      const at = queue.findIndex((j) => j.patient);
+      if (at < 0) queue.push(hint);
+      else queue.splice(at, 0, hint);
+    }
+  } else {
+    // A new story line: what sounds and what waits is dropped, except patient hints.
+    const dropped = queue.filter((j) => !j.patient);
+    queue = [job, ...queue.filter((j) => j.patient)];
+    ends = [...cutCurrent(false), ...dropped.map((j) => j.end)];
+    if (!queue.some((j) => j.aside)) {
+      ends.push(...parked);
+      parked = [];
+    }
+    notBefore = Math.max(notBefore, Date.now() + 70);
+  }
+  // Tell callers after the queue is settled, so a line they ask for in return lands behind this one.
+  ends.forEach((fn) => fn());
+  pump();
+}
+
+if (typeof window !== "undefined") {
+  const wake = (e: Event) => {
+    if (e.isTrusted) tapped = true;
+    // A touch's pointerdown does not yet allow sound; wait for the event that does.
+    if (!waiting || !activated()) return;
+    const job = waiting;
+    waiting = null;
+    add(job, {});
   };
-  const finish = () => {
-    if (!release()) return;
-    end();
-    drain();
-  };
-  a.addEventListener("ended", finish);
-  a.addEventListener("error", () => {
-    if (!release()) return;
-    broken.add(url);
-    fallback();
-  });
-  a.play().catch(() => {
-    // Also refused before her first click; the browser voice gets its chance.
-    if (release()) fallback();
-  });
-  // Safety net for a stalled file, so queued lines are not stuck behind it.
-  window.setTimeout(() => {
-    if (clip !== a) return;
-    a.pause();
-    finish();
-  }, limit);
+  for (const ev of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(ev, wake, { capture: true });
 }
 
 export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
   let fired = false;
-  // True once this aside has cut in, so only then does its end give the parked lines back.
-  let cutIn = false;
   const end = () => {
     if (fired) return;
-    if (opts.aside) {
-      fired = true;
-      if (cutIn) asides -= 1;
-      if (cutIn && asides === 0) {
-        const waitingEnds = parked;
-        parked = [];
-        waitingEnds.forEach((fn) => fn());
-      }
-      opts.onEnd?.();
-      return;
-    }
-    if (asides > 0) {
-      if (!parked.includes(end)) parked.push(end);
-      return;
-    }
     fired = true;
     opts.onEnd?.();
   };
-  const estimate = 700 + text.length * 65;
-  const s = synth();
-  const voice = enabled && s ? pickVoice(lang) : null;
-  const url = enabled ? recordingFor(text, lang) : null;
-  if (!url && (!s || !voice)) {
-    if (opts.onEnd) window.setTimeout(end, estimate);
+  if (!enabled) {
+    if (opts.onEnd) window.setTimeout(end, estimate(text));
     return;
   }
-  // Safety net for a lost end event.
-  if (opts.onEnd || opts.aside) window.setTimeout(end, estimate * 2 + 4000);
-
-  const browser = () => {
-    if (!s || !voice) {
-      // A recording failed and there is no local voice: silent, as without both.
-      window.setTimeout(end, estimate);
-      drain();
-      return;
-    }
-    const parts = sentences(text.replace(/KI-tty/g, "Kitty"));
-    const me = {};
-    talking.add(me);
-    const done = () => {
-      if (talking.delete(me)) drain();
-    };
-    window.setTimeout(done, estimate * 2 + 4000);
-    parts.forEach((part, i) => {
-      const u = new SpeechSynthesisUtterance(part);
-      u.voice = voice;
-      u.lang = voice.lang;
-      u.rate = 0.92;
-      u.pitch = 1.15;
-      const over = () => {
-        live.delete(u);
-        if (i === parts.length - 1) {
-          end();
-          done();
-        }
-      };
-      u.onend = over;
-      u.onerror = over;
-      live.add(u);
-      s.speak(u);
-    });
-    // A paused or stuck engine would swallow the line.
-    s.resume();
-  };
-  const go = url ? () => play(url, end, browser, estimate * 2 + 4000) : browser;
-
+  const job: Job = { text, lang, patient: opts.patient === true, aside: opts.aside === true, end };
   if (!activated()) {
-    // Only the newest line is kept; it is said on her first click or key press.
-    waiting = go;
+    // Only the newest line is kept; it is said on her first tap or key press.
+    const older = waiting;
+    waiting = job;
+    older?.end();
     return;
   }
-  if (opts.aside) {
-    const start = () => {
-      asides += 1;
-      cutIn = true;
-      const mine = generation;
-      // The cut line's end parks itself (see `end`); queued lines stay and follow the aside.
-      synth()?.cancel();
-      talking.clear();
-      stopClip();
-      window.setTimeout(() => {
-        // A story line or a stop in this moment wins over the aside.
-        if (enabled && mine === generation) go();
-        else end();
-      }, 70);
-    };
-    if (held) held.push(start);
-    else start();
-    return;
-  }
-  if (opts.queue && opts.patient) {
-    if (held || clip || after.length > 0 || talking.size > 0) after.push({ go, end, patient: true });
-    else go();
-    return;
-  }
-  if (opts.queue) {
-    // Browser lines queue in the browser itself; anything behind or in front of a recording waits here.
-    const enqueue = () => {
-      if (clip || after.length > 0 || (url && talking.size > 0)) after.push({ go, end });
-      else go();
-    };
-    // A line queued behind one that has not started yet keeps its place behind it.
-    if (held) held.push(enqueue);
-    else enqueue();
-    return;
-  }
-  cutOff(true);
-  generation += 1;
-  const mine = generation;
-  const lines = [go];
-  held = lines;
-  // Chrome loses a line spoken in the same moment as a cut-off, so it starts a moment later.
-  window.setTimeout(() => {
-    if (held === lines) held = null;
-    if (mine === generation && enabled) lines.forEach((run) => run());
-  }, 70);
+  add(job, opts);
 }
