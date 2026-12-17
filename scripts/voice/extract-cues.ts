@@ -27,6 +27,7 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const CUES_PATH = join(ROOT, "scripts/voice/voice-cues.json");
 const INDEX_PATH = join(ROOT, "src/play/kit/voice-index.ts");
 const KIT_TEXT = join(ROOT, "src/play/kit/text.ts");
+const NUMBERS_FILE = join(ROOT, "src/play/kit/pieces.ts");
 const STORIES = join(ROOT, "src/play/stories");
 
 const WHO = "A warm, gentle cat called Kitty talking to an 8-year-old child.";
@@ -73,6 +74,8 @@ const RULES: readonly (readonly [readonly string[], Suggestion])[] = [
 function suggest(path: readonly string[], de: string): Suggestion {
   const last = path[path.length - 1] ?? "";
   if (/^why_[a-z]$/.test(last)) return S.card;
+  // A number said alone is a count or a total.
+  if (path[0] === "num") return S.counting;
   const text = de.trim();
   // A few words without a full stop are a label or a name, whatever the key says.
   if (text.split(/\s+/).length <= 3 && !/[.!?]$/.test(text)) return S.label;
@@ -169,7 +172,10 @@ async function main(): Promise<void> {
   // The kit imports the index, so it has to exist before the text files are loaded.
   if (!existsSync(INDEX_PATH)) writeIndex([]);
 
-  const sources: { source: string; file: string }[] = [{ source: "kit", file: KIT_TEXT }];
+  const sources: { source: string; file: string }[] = [
+    { source: "kit", file: KIT_TEXT },
+    { source: "num", file: NUMBERS_FILE },
+  ];
   for (const dir of readdirSync(STORIES, { withFileTypes: true })) {
     const file = join(STORIES, dir.name, "text.ts");
     if (dir.isDirectory() && existsSync(file)) sources.push({ source: segment(dir.name), file });

@@ -73,6 +73,8 @@ export type { Kitty, Reaction, SayOptions } from "./kitty.tsx";
 export { drawNumbers, randInt, shuffle, usePractice } from "./practice.ts";
 export type { Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
 export { sfx } from "./sound.ts";
+export { NUMBERS, joined, pick, variants } from "./pieces.ts";
+export type { Variants } from "./pieces.ts";
 export type { SoundName } from "./sound.ts";
 export { count, one, sein, trCase, trToo } from "./numbers.ts";
 export type { TrCase } from "./numbers.ts";

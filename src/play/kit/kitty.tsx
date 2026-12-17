@@ -218,6 +218,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         const then = opts.then;
         speak(l[langRef.current], langRef.current, {
           queue: opts.queue,
+          parts: l.parts?.[langRef.current],
           onEnd: then
             ? () => {
                 if (seq.current === mySeq && epoch.current === myEpoch) then();
@@ -229,7 +230,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         setOverride(null);
         setLine(l);
         if (m) setMood(m);
-        speak(l[langRef.current], langRef.current, { aside: true });
+        speak(l[langRef.current], langRef.current, { aside: true, parts: l.parts?.[langRef.current] });
       },
       setMood,
       react(r, opts = {}) {
