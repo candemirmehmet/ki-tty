@@ -56,7 +56,7 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
         sfx.group();
         setPhase("down");
         k.say(T.upDone, { mood: "happy" });
-      } else k.say(T.upWrong(v - START), { mood: "thinking" });
+      } else k.say(T.upWrong, { mood: "thinking" });
       return;
     }
     if (v === END) {
@@ -64,7 +64,7 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
       setPhase("who");
       k.say(T.downDone, { mood: "happy" });
       k.say(T.whoRight, { queue: true });
-    } else k.say(T.downWrong(v - TOP), { mood: "thinking" });
+    } else k.say(T.downWrong, { mood: "thinking" });
   };
 
   const who = (o: "opa" | "kitty" | "both") => {

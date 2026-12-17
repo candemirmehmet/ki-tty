@@ -1,11 +1,13 @@
 // Story: Oma wants Mama's small cake twice as big. Twice as long and twice as wide holds 4 small cakes, three
 // times holds 9. Every line is a NEW draft for the owner (ADR-0015). Turkish "kâse hamur", "kova boya",
 // "file lale soğanı" and "kare pizza" from the "fırın": [CHECK] with the family.
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { count } from "../../kit/numbers.ts";
 
-const REIHE = { de: ["Reihe", "Reihen"], tr: "sıra" } as const;
-const KUCHEN = { de: ["Kuchen", "Kuchen"], tr: "kek" } as const;
+/** A practice pair [a along, d down] as one key, 10 a + d (practice.tsx NORMAL_PAIRS and STEEP_PAIRS). */
+export const pairKey = (a: number, d: number): number => 10 * a + d;
+const pairOf = (v: number): [a: number, d: number] => [Math.floor(v / 10), v % 10];
+const PAIRS = [22, 33, 21, 12, 44, 23, 32];
 const FAC_DE: Readonly<Record<number, string>> = { 1: "gleich", 2: "zweimal so", 3: "dreimal so", 4: "viermal so" };
 const FAC_TR: Readonly<Record<number, string>> = { 1: "aynı", 2: "iki katı", 3: "üç katı", 4: "dört katı" };
 
@@ -29,7 +31,7 @@ export const T = {
   predictAsk: { de: "Was meinst du? Wie viele kleine Kuchen passen in Omas grosses Blech? Wähl eine Zahl.", tr: "Sen ne dersin? Babaannenin büyük tepsisine kaç küçük kek sığar? Bir sayı seç." }, // NEW
   hintPredict: { de: "Wähl eine Zahl.", tr: "Bir sayı seç." }, // NEW
   helpClaim: { de: "Links ist Mamas Kuchen, rechts Omas leeres Blech. Schau, wie lang und wie breit es ist. Dann klick auf eine Zahl: So viele kleine Kuchen passen hinein, meinst du.", tr: "Solda annenin keki, sağda babaannenin boş tepsisi var. Tepsinin boyuna ve enine bak. Sonra bir sayıya tıkla: Sence tepsiye bu kadar küçük kek sığar." }, // NEW
-  predicted: (x: number): Bi => ({ de: `Du sagst ${x}. Ich lege meine 2 Kuchen hinein. Schau zu!`, tr: `${x} dedin. Ben 2 kekimi koyuyorum. İzle!` }), // NEW num-ok: fixed 2, Kuchen same in both numbers
+  predicted: { de: "Dein Tipp ist gewählt. Ich lege meine 2 Kuchen hinein. Schau zu!", tr: "Tahminini seçtin. Ben 2 kekimi koyuyorum. İzle!" }, // NEW num-ok: fixed 2, Kuchen same in both numbers
   claimShown: { de: "So, 2 Schüsseln, 2 Kuchen. Oh, unten im Blech ist noch viel Platz!", tr: "İşte, 2 kâse, 2 kek. Aa, tepsinin alt kısmında hâlâ çok yer var!" }, // NEW num-ok: fixed 2
 
   // Filling Oma's tray.
@@ -41,7 +43,7 @@ export const T = {
   fillFull: { de: "Voll! Zählen wir die kleinen Kuchen.", tr: "Doldu! Küçük kekleri sayalım." }, // NEW
   fillResult: { de: "4 kleine Kuchen füllen Omas Blech. Mama braucht also 4 Schüsseln Teig. Ich hatte 2 gesagt!", tr: "Babaannenin tepsisini 4 küçük kek dolduruyor. Yani anne 4 kâse hamur hazırlamalı. Ben 2 demiştim!" }, // NEW num-ok: fixed 4 and 2
   fillYouRight: { de: "Und du hattest 4 gesagt. Genau so ist es!", tr: "Sen de 4 demiştin. Aynen öyle!" }, // NEW num-ok: fixed 4
-  fillYouOther: (x: number): Bi => ({ de: `Du hattest ${x} gesagt. Jetzt siehst du es im Blech.`, tr: `Sen ${x} demiştin. Şimdi tepside görüyorsun.` }), // NEW
+  fillYouOther: { de: "Jetzt siehst du im Blech, wie viele es sind.", tr: "Şimdi tepside kaç tane olduğunu görüyorsun." }, // NEW
   helpFillDone: { de: "Omas Blech ist voll: 4 kleine Kuchen. Klick auf Weiter, dann suchen wir den Grund.", tr: "Babaannenin tepsisi doldu: 4 küçük kek. Devam'a tıkla, sonra sebebini bulalım." }, // NEW num-ok: fixed 4
 
   // WHY.
@@ -59,7 +61,7 @@ export const T = {
   // Three times as long and wide, with Oma's strings.
   threeIntro: { de: "Für Opas grosses Fest will Oma ein Riesenblech: dreimal so lang und dreimal so breit wie Mamas Blech. Wie viele kleine Kuchen braucht es? Wähl zuerst eine Zahl.", tr: "Babaanne, dedenin büyük kutlaması için dev bir tepsi istiyor: boyu annenin tepsisinin üç katı, eni de üç katı. Kaç küçük kek gerekir? Önce bir sayı seç." }, // NEW
   helpThreePredict: { de: "Rechts ist Omas Riesenblech, 9 Stück lang und 6 Stück breit. Mamas Kuchen ist 3 Stück lang und 2 Stück breit. Denk an Omas erstes Blech. Klick dann auf eine Zahl.", tr: "Sağda babaannenin dev tepsisi var: boyu 9 dilim, eni 6 dilim. Annenin keki 3 dilim boyunda, 2 dilim eninde. Babaannenin ilk tepsisini düşün. Sonra bir sayıya tıkla." }, // NEW num-ok: fixed numbers, Stück invariable
-  stringsOffer: (x: number): Bi => ({ de: `Du sagst ${x}. Das Riesenblech ist gross, Kuchen hineinziehen dauert lange. Oma hat Küchenschnüre. Leg eine Schnur an jeden Nagel am Rand: Die Schnüre teilen das Blech in Plätze für Mamas Kuchen.`, tr: `${x} dedin. Dev tepsi çok büyük, kekleri tek tek sürüklemek uzun sürer. Babaannenin mutfak ipleri var. Kenardaki her çiviye bir ip koy: İpler tepsiyi annenin keki büyüklüğünde yerlere böler.` }), // NEW
+  stringsOffer: { de: "Dein Tipp ist gewählt. Das Riesenblech ist gross, Kuchen hineinziehen dauert lange. Oma hat Küchenschnüre. Leg eine Schnur an jeden Nagel am Rand: Die Schnüre teilen das Blech in Plätze für Mamas Kuchen.", tr: "Tahminini seçtin. Dev tepsi çok büyük, kekleri tek tek sürüklemek uzun sürer. Babaannenin mutfak ipleri var. Kenardaki her çiviye bir ip koy: İpler tepsiyi annenin keki büyüklüğünde yerlere böler." }, // NEW
   hintString: { de: "Zieh die Schnur zum leuchtenden Nagel.", tr: "İpi parlayan çiviye sürükle." }, // NEW
   helpString: { de: "Unter Mamas Blech liegt Omas Schnurrolle. Zieh eine Schnur zum leuchtenden Nagel am Rand von Omas Blech, oder klick zuerst die Rolle und dann den Nagel. Die Nägel sind dort, wo ein kleiner Kuchen zu Ende ist.", tr: "Annenin tepsisinin altında babaannenin ip makarası duruyor. Makaradan bir ipi babaannenin tepsisinin kenarındaki parlayan çiviye sürükle ya da önce makaraya, sonra çiviye tıkla. Çiviler, küçük bir kekin bittiği yerlerde." }, // NEW
   copyOnNail: { de: "Der Nagel ist für Omas Schnur. Leg den Kuchen auf einen leeren Platz im Blech.", tr: "Çivi babaannenin ipi için. Keki tepsideki boş bir yere koy." }, // NEW
@@ -67,7 +69,7 @@ export const T = {
   stringsDone: { de: "Alle Schnüre liegen. Zählen wir die Plätze!", tr: "Bütün ipler yerinde. Yerleri sayalım!" }, // NEW
   threeResult: { de: "9 Plätze: 3 Reihen mit je 3 Kuchen. Also 9 kleine Kuchen, und 9 mal 6 gibt 54 Stück. Mit 4 Schnüren ging das schnell!", tr: "9 yer: 3 sıra, her sırada 3 kek. Yani 9 küçük kek, 9 kere 6 da 54 dilim eder. 4 iple çabucak bulduk!" }, // NEW num-ok: fixed numbers
   threeYouRight: { de: "Du hattest 9 gesagt. Genau!", tr: "Sen 9 demiştin. Aynen öyle!" }, // NEW num-ok: fixed 9
-  threeYouOther: (x: number): Bi => ({ de: `Du hattest ${x} gesagt. Die Schnüre zeigen 3 mal 3.`, tr: `Sen ${x} demiştin. İpler 3 kere 3'ü gösteriyor.` }), // NEW num-ok: fixed 3
+  threeYouOther: { de: "Jetzt zeigen es die Schnüre: 3 mal 3.", tr: "Şimdi ipler gösteriyor: 3 kere 3." }, // NEW num-ok: fixed 3
   helpThreeDone: { de: "Das Riesenblech hat 9 Plätze. Klick auf Weiter.", tr: "Dev tepside 9 yer var. Devam'a tıkla." }, // NEW num-ok: fixed 9
 
   // The bakery: one big pizza against small ones. Franken in German, lira in Turkish, same amounts.
@@ -97,7 +99,11 @@ export const T = {
   exPaint: { de: "Papa streicht Mamas kleine Wand mit 1 Kessel Farbe. Opas Wand ist dreimal so lang und dreimal so hoch. Wie viele Kessel Farbe braucht Papa für Opas Wand?", tr: "Annenin küçük duvarı için baba 1 kova boya kullanıyor. Dedenin duvarının boyu üç katı, yüksekliği de üç katı. Dedenin duvarı için baba kaç kova boya almalı?" }, // NEW num-ok: fixed 1
   exBulbs: { de: "Opa setzt in ein kleines Beet 1 Säckli Tulpenzwiebeln. Sein neues Beet ist zweimal so lang und dreimal so breit. Wie viele Säckli braucht er?", tr: "Dede küçük bir tarha 1 file lale soğanı dikiyor. Yeni tarhın boyu iki katı, eni üç katı. Kaç file lale soğanı gerekir?" }, // NEW num-ok: fixed 1
   exPhoto: { de: "Mama druckt ein Foto als Poster: viermal so lang und viermal so breit. Wie viele Fotos in dieser Grösse haben auf dem Poster Platz?", tr: "Anne bir fotoğrafını poster olarak bastırıyor: boyu dört katı, eni dört katı. Postere bu büyüklükte kaç fotoğraf sığar?" }, // NEW
-  exRight: (a: number, d: number): Bi => ({ de: `Genau! ${a} mal ${d} gibt ${a * d}.`, tr: `Evet! ${a} kere ${d}, ${a * d} eder.` }), // NEW
+  // Keyed by 10 a + d of the three examples: (3, 3), (2, 3), (4, 4).
+  exRight: variants([33, 23, 44], (v) => {
+    const [a, d] = pairOf(v);
+    return { de: `Genau! ${a} mal ${d} gibt ${a * d}.`, tr: `Evet! ${a} kere ${d}, ${a * d} eder.` };
+  }), // NEW
   exPlus: { de: "Das ist lang plus breit. Denk an Omas Blech: Es gibt mehr Reihen, und jede Reihe wird länger. Rechne Reihen mal Plätze in einer Reihe.", tr: "Bu, boy artı en. Babaannenin tepsisini düşün: Sıralar çoğalıyor, her sıra da uzuyor. Sıra sayısını bir sıradaki yer sayısıyla çarp." }, // NEW
   exOne: { de: "Das ist nur die Länge. Die Breite wächst auch, also gibt es mehr Reihen. Rechne Reihen mal Plätze in einer Reihe.", tr: "Bu sadece boy. En de büyüyor, yani sıralar da çoğalıyor. Sıra sayısını bir sıradaki yer sayısıyla çarp." }, // NEW
   exOther: { de: "Schau noch einmal hin: Rechne Reihen mal Plätze in einer Reihe.", tr: "Bir daha bak: Sıra sayısını bir sıradaki yer sayısıyla çarp." }, // NEW
@@ -105,34 +111,56 @@ export const T = {
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
 
   // Practice.
-  pScene: (r: number, c: number, a: number, d: number): Bi => ({ de: `Mamas kleiner Kuchen hat ${count(r, REIHE).de} zu ${c} Stück. Oma will ihn ${FAC_DE[a]} lang und ${FAC_DE[d]} breit. Wie viele kleine Kuchen braucht das grosse Blech? Wähl eine Zahl.`, tr: `Annenin küçük kekinde ${r} sıra var, her sırada ${c} dilim. Babaanne, kekin boyu ${FAC_TR[a]}, eni ${FAC_TR[d]} olsun istiyor. Büyük tepsiye kaç küçük kek gerekir? Bir sayı seç.` }), // NEW num-ok: c is 2 or more, Stück invariable
-  pRevScene: (r: number, c: number, R: number, C: number): Bi => ({ de: `Oma hat ein neues grosses Blech: ${C} Stück lang und ${R} Stück breit. Mamas Kuchen ist ${c} Stück lang und ${r} Stück breit. Wie viele kleine Kuchen passen hinein? Wähl eine Zahl.`, tr: `Babaannenin yeni, büyük bir tepsisi var: boyu ${C} dilim, eni ${R} dilim. Annenin keki ${c} dilim boyunda, ${r} dilim eninde. Tepsiye kaç küçük kek sığar? Bir sayı seç.` }), // NEW num-ok: Stück invariable
+  // pScene and pCopies are keyed by 10 a + d of the pair [a along, d down]: normal 22, 33, 21, 12; steep 44, 23, 32.
+  pScene: variants(PAIRS, (v) => {
+    const [a, d] = pairOf(v);
+    return {
+      de: `Schau Mamas kleinen Kuchen an. Oma will ihn ${FAC_DE[a]} lang und ${FAC_DE[d]} breit. Wie viele kleine Kuchen braucht das grosse Blech? Wähl eine Zahl.`,
+      tr: `Annenin küçük kekine bak. Babaanne, kekin boyu ${FAC_TR[a]}, eni ${FAC_TR[d]} olsun istiyor. Büyük tepsiye kaç küçük kek gerekir? Bir sayı seç.`,
+    };
+  }), // NEW
+  pRevScene: {
+    de: "Oma hat ein neues grosses Blech. Schau auf die Kärtchen: wie lang und wie breit das grosse Blech ist, und wie lang und wie breit Mamas Kuchen ist. Wie viele kleine Kuchen passen hinein? Wähl eine Zahl.",
+    tr: "Babaannenin yeni, büyük bir tepsisi var. Kartlara bak: büyük tepsinin boyu ve eni ne kadar, annenin kekinin boyu ve eni ne kadar. Tepsiye kaç küçük kek sığar? Bir sayı seç.",
+  }, // NEW
   helpP: { de: "Schau, wie oft Mamas Kuchen in die Länge passt und wie oft in die Breite. Dann klick auf eine Zahl.", tr: "Annenin kekinin boyuna kaç kez, enine kaç kez sığdığına bak. Sonra bir sayıya tıkla." }, // NEW
-  pCheck: (x: number): Bi => ({ de: `Du sagst ${x}. Prüf es: Zieh Kuchen ins Blech oder leg Omas Schnüre.`, tr: `${x} dedin. Kontrol et: Tepsiye kek sürükle ya da babaannenin iplerini koy.` }), // NEW
-  pCheckStrings: (x: number): Bi => ({ de: `Du sagst ${x}. Prüf es mit Omas Schnüren: Zieh eine Schnur zum leuchtenden Nagel.`, tr: `${x} dedin. Babaannenin ipleriyle kontrol et: Bir ipi parlayan çiviye sürükle.` }), // NEW
-  pCopyRight: (x: number): Bi => ({ de: `Genau, ${x}! Zeig es mit Omas Schnüren: Zieh eine Schnur zum leuchtenden Nagel.`, tr: `Evet, ${x}! Babaannenin ipleriyle göster: Bir ipi parlayan çiviye sürükle.` }), // NEW
+  pCheck: { de: "Prüf deinen Tipp: Zieh Kuchen ins Blech oder leg Omas Schnüre.", tr: "Tahminini kontrol et: Tepsiye kek sürükle ya da babaannenin iplerini koy." }, // NEW
+  pCheckStrings: { de: "Prüf deinen Tipp mit Omas Schnüren: Zieh eine Schnur zum leuchtenden Nagel.", tr: "Tahminini babaannenin ipleriyle kontrol et: Bir ipi parlayan çiviye sürükle." }, // NEW
+  pCopyRight: { de: "Genau! Zeig es mit Omas Schnüren: Zieh eine Schnur zum leuchtenden Nagel.", tr: "Evet! Babaannenin ipleriyle göster: Bir ipi parlayan çiviye sürükle." }, // NEW
   pCopyPlus: { de: "Das ist lang plus breit. Im Blech liegen mehrere Reihen, und jede Reihe hat mehrere Kuchen. Rechne Reihen mal Kuchen in einer Reihe. Wähl noch einmal.", tr: "Bu, boy artı en. Tepside birkaç sıra var, her sırada da birkaç kek. Sıra sayısını bir sıradaki kek sayısıyla çarp. Bir daha seç." }, // NEW
   pCopyOne: { de: "Das ist eine Seite. Das Blech wächst in die Länge und in die Breite. Rechne Reihen mal Kuchen in einer Reihe. Wähl noch einmal.", tr: "Bu, tek bir kenar. Tepsi hem boyuna hem enine büyüyor. Sıra sayısını bir sıradaki kek sayısıyla çarp. Bir daha seç." }, // NEW
   pCopyOther: { de: "Schau noch einmal hin: Wie oft passt Mamas Kuchen in die Länge, wie oft in die Breite? Wähl noch einmal.", tr: "Bir daha bak: Annenin keki boyuna kaç kez, enine kaç kez sığıyor? Bir daha seç." }, // NEW
   hintCheck: { de: "Zieh Kuchen ins Blech oder eine Schnur zum Nagel.", tr: "Tepsiye kek ya da çiviye ip sürükle." }, // NEW
   helpCheck: { de: "Links liegen Mamas Kuchen und Omas Schnurrolle. Zieh Kuchen in das grosse Blech, bis es voll ist. Oder zieh Schnüre zu den leuchtenden Nägeln, dann siehst du die Plätze.", tr: "Solda annenin kekleri ve babaannenin ip makarası var. Büyük tepsi dolana kadar kek sürükle. Ya da ipleri parlayan çivilere sürükle, o zaman yerleri görürsün." }, // NEW
   helpCheckStrings: { de: "Links liegt Omas Schnurrolle. Zieh eine Schnur nach der anderen zum leuchtenden Nagel. Die Schnüre zeigen die Plätze für Mamas Kuchen.", tr: "Solda babaannenin ip makarası var. İpleri tek tek parlayan çiviye sürükle. İpler annenin kekleri için yerleri gösterir." }, // NEW
-  pCopies: (a: number, d: number): Bi => ({ de: `${count(a * d, KUCHEN).de}: ${count(d, REIHE).de} mit je ${a}.`, tr: `${a * d} kek: ${d} sıra, her sırada ${a}.` }), // NEW
+  pCopies: variants(PAIRS, (v) => {
+    const [a, d] = pairOf(v);
+    return d === 1
+      ? { de: `${a * d} Kuchen: eine Reihe mit ${a}.`, tr: `${a * d} kek: ${d} sıra, her sırada ${a}.` } // num-ok: a * d is 2 here
+      : { de: `${a * d} Kuchen: ${d} Reihen mit je ${a}.`, tr: `${a * d} kek: ${d} sıra, her sırada ${a}.` }; // num-ok: Kuchen invariable, d is 2 or more here
+  }), // NEW
   pRight: { de: "Genau wie du gesagt hast!", tr: "Tam dediğin gibi!" }, // NEW
-  pOther: (x: number): Bi => ({ de: `Du hattest ${x} gesagt. Jetzt weisst du es.`, tr: `Sen ${x} demiştin. Şimdi biliyorsun.` }), // NEW
-  pPiecesAsk: (rc: number): Bi => ({ de: `Und wie viele Stück Kuchen sind es zusammen? Jeder kleine Kuchen hat ${rc} Stück.`, tr: `Peki hepsi birlikte kaç dilim eder? Her küçük kekte ${rc} dilim var.` }), // NEW num-ok: rc is 2 or more, Stück invariable
-  helpPieces: (n: number, rc: number): Bi => ({ de: `Im Blech liegen ${count(n, KUCHEN).de}, jeder hat ${rc} Stück. Rechne Kuchen mal Stück. Dann klick auf eine Zahl.`, tr: `Tepside ${n} kek var, her birinde ${rc} dilim. Kek sayısını dilim sayısıyla çarp. Sonra bir sayıya tıkla.` }), // NEW num-ok: n is 2 or more, rc is 2 or more
-  pPiecesRight: (n: number, rc: number): Bi => ({ de: `${n} mal ${rc} gibt ${n * rc}. Genau!`, tr: `${n} kere ${rc}, ${n * rc} eder. Aynen öyle!` }), // NEW
+  pOther: { de: "Jetzt weisst du es genau.", tr: "Şimdi tam olarak biliyorsun." }, // NEW
+  pPiecesAsk: { de: "Und wie viele Stück Kuchen sind es zusammen? Schau, wie viele Stück ein kleiner Kuchen hat.", tr: "Peki hepsi birlikte kaç dilim eder? Bir küçük kekte kaç dilim olduğuna bak." }, // NEW
+  helpPieces: {
+    de: "Im Blech liegen die kleinen Kuchen, und jeder hat so viele Stück wie Mamas Kuchen. Rechne Kuchen mal Stück. Dann klick auf eine Zahl.",
+    tr: "Tepside küçük kekler var, her birinde annenin kekindeki kadar dilim var. Kek sayısını dilim sayısıyla çarp. Sonra bir sayıya tıkla.",
+  }, // NEW
+  pPiecesRight: { de: "Kuchen mal Stück, genau so viele sind es. Genau!", tr: "Kek sayısı çarpı dilim sayısı, tam bu kadar. Aynen öyle!" }, // NEW
   pPiecesPlus: { de: "Das ist die Zahl für lang plus breit. Schau ins Blech: Zähl die Kuchen und rechne mal die Stück von einem Kuchen.", tr: "Bu, boy artı en sayısı. Tepsiye bak: Kekleri say ve bir kekteki dilim sayısıyla çarp." }, // NEW
   pPiecesAlong: { de: "Das ist nur eine Reihe von Kuchen. Im Blech liegen mehr Reihen. Rechne alle Kuchen mal die Stück von einem Kuchen.", tr: "Bu sadece bir sıra kek. Tepside daha çok sıra var. Bütün kekleri bir kekteki dilim sayısıyla çarp." }, // NEW
-  pPiecesOne: (n: number): Bi => ({ de: `Das sind die Stück von einem Kuchen. Im Blech liegen ${count(n, KUCHEN).de}. Rechne alle Kuchen mal die Stück von einem Kuchen.`, tr: `Bu, tek bir kekteki dilim sayısı. Tepside ${n} kek var. Bütün kekleri bir kekteki dilim sayısıyla çarp.` }), // NEW num-ok: n is 2 or more
+  pPiecesOne: { de: "Das sind die Stück von einem Kuchen. Im Blech liegen mehr Kuchen. Rechne alle Kuchen mal die Stück von einem Kuchen.", tr: "Bu, tek bir kekteki dilim sayısı. Tepside daha çok kek var. Bütün kekleri bir kekteki dilim sayısıyla çarp." }, // NEW
   pPiecesDown: { de: "Das ist nur eine Spalte von Kuchen, von oben nach unten. Im Blech liegen mehr Spalten. Rechne alle Kuchen mal die Stück von einem Kuchen.", tr: "Bu sadece yukarıdan aşağıya bir sütun kek. Tepside daha çok sütun var. Bütün kekleri bir kekteki dilim sayısıyla çarp." }, // NEW
   pPiecesCount: { de: "Schau noch einmal hin: Zähl die Kuchen im Blech und rechne mal die Stück von einem Kuchen.", tr: "Bir daha bak: Tepsideki kekleri say ve bir kekteki dilim sayısıyla çarp." }, // NEW
   hintPieces: { de: "Wie viele Stück sind es zusammen? Wähl eine Zahl.", tr: "Hepsi birlikte kaç dilim? Bir sayı seç." }, // NEW
   hintPDone: { de: "Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
   pPiecesTwice: { de: "Das ist zweimal Mamas Kuchen. Im Blech liegen mehr Kuchen. Zähl sie und rechne mal die Stück von einem Kuchen.", tr: "Bu, annenin kekinin iki katı. Tepside daha çok kek var. Onları say ve bir kekteki dilim sayısıyla çarp." }, // NEW
   pPiecesNear: { de: "Fast! Zähl die Kuchen im Blech noch einmal und rechne mal die Stück von einem Kuchen.", tr: "Az kaldı! Tepsideki kekleri bir daha say ve bir kekteki dilim sayısıyla çarp." }, // NEW
-  pBigPieces: (n: number, rc: number): Bi => ({ de: `${count(n, KUCHEN).de} zu je ${rc} Stück: Das sind ${n * rc} Stück!`, tr: `${n} kek, her birinde ${rc} dilim: Hepsi ${n * rc} dilim!` }), // NEW num-ok: Stück invariable, n x rc is above 72
+  // Keyed by 100 n + rc: the six rounds whose total is above 72 (practice.tsx ASK_PIECES) are 9 x 9, 9 x 12, 16 x 6, 16 x 8, 16 x 9, 16 x 12.
+  pBigPieces: variants([909, 912, 1606, 1608, 1609, 1612], (v) => {
+    const [n, rc] = [Math.floor(v / 100), v % 100];
+    return { de: `${n} Kuchen zu je ${rc} Stück: Das sind ${n * rc} Stück!`, tr: `${n} kek, her birinde ${rc} dilim: Hepsi ${n * rc} dilim!` }; // num-ok: Kuchen and Stück invariable
+  }), // NEW
   pNextDo: { de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
   helpPDone: { de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.", tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene." }, // NEW
 

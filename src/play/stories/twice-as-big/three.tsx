@@ -40,7 +40,7 @@ export function ThreeBoard({ options, onNext }: { options: readonly number[]; on
   const choose = (x: number) => {
     k.cut();
     setPick(x);
-    k.say(T.stringsOffer(x), { mood: "curious" });
+    k.say(T.stringsOffer, { mood: "curious" });
   };
 
   const onPlace = (piece: string, spot: string): boolean => {
@@ -64,7 +64,7 @@ export function ThreeBoard({ options, onNext }: { options: readonly number[]; on
             speak: true,
             then: () => {
               k.say(T.threeResult, { mood: "proud" });
-              if (said !== null) k.say(said === 9 ? T.threeYouRight : T.threeYouOther(said), { queue: true });
+              if (said !== null) k.say(said === 9 ? T.threeYouRight : T.threeYouOther, { queue: true });
             },
           }),
       });

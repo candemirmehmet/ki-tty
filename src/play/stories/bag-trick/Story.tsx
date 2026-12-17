@@ -163,7 +163,7 @@ export function BagTrickStory() {
       const m = Number(piece.slice(5));
       setN(m);
       setOpenPlay(start(openCfg(m)));
-      k.say(T.picked(m));
+      k.say(T.picked);
       return true;
     }
     const { play, ev } = move(openPlay, piece, spot);
@@ -177,17 +177,17 @@ export function BagTrickStory() {
     setOpenPlay(play);
     if (ev === "doubled") {
       k.cut();
-      k.say(T.doubled(n));
+      k.say(T.doubled);
     }
     if (ev === "added") {
       k.cut();
       sfx.group();
-      k.say(T.added(2 * n + 10));
+      k.say(T.added);
     }
     if (ev === "halved") {
       k.cut();
       sfx.group();
-      k.say(T.halved(n + 5));
+      k.say(T.halved);
     }
     if (ev === "done") {
       // The bag comes onto the board at once; the lines only talk about it.
@@ -219,7 +219,7 @@ export function BagTrickStory() {
     }
     if (!bagPlay) return false;
     const { play, ev } = move(bagPlay, piece, spot);
-    const wrong = ev === "awayWrong" ? T.bagAwayWrong(bagPlay.cfg.add) : WRONG[ev];
+    const wrong = ev === "awayWrong" ? T.bagAwayWrong : WRONG[ev];
     if (wrong) {
       k.cut();
       k.say(wrong);
@@ -295,9 +295,9 @@ export function BagTrickStory() {
     }
     sfx.lookAgain();
     k.setMood("confused");
-    if (id === "b") k.say(T.whyGentleB(n), { then: () => c.run("plate", 5, { speak: true, then: () => k.say(T.whyOnce) }) });
+    if (id === "b") k.say(T.whyGentleB, { then: () => c.run("plate", 5, { speak: true, then: () => k.say(T.whyOnce) }) });
     else
-      k.say(T.whyGentleC(n + 5), {
+      k.say(T.whyGentleC, {
         then: () => c.run("plate", 5, { speak: true, then: () => c.run("papaRow", 5, { say: (i) => String(5 + i), then: () => k.say(T.whyOnce) }) }),
       });
     k.later(4000, () => k.setMood("curious"));

@@ -78,7 +78,7 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "idea", mood: "proud", help: T.helpChoose },
   { id: "ex0", line: T.exTen.intro, mood: "curious" },
   { id: "ex1", line: T.exGuetzli.intro, mood: "curious" },
-  { id: "exBig", line: T.bIntroEx(123, 14, T.parts({ h: 1, t: 2, o: 3 })), mood: "curious" },
+  { id: "exBig", line: T.bIntroEx, mood: "curious" },
   { id: "practice" },
 ];
 const stepIndex = (id: Step) => STEPS.findIndex((d) => d.id === id);

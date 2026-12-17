@@ -4,9 +4,7 @@
 // Turkish follows Turkish norms (dört buçuk, dördü çeyrek geçiyor, beşe çeyrek var, 12:30 "yarım").
 import type { Bi } from "../../kit/types.ts";
 import { trCase } from "../../kit/numbers.ts";
-
-// The Turkish question particle after a dial number 1..12, by vowel harmony with the spoken word (üç mü, altı mı, on mu).
-const TR_Q = ["", "mi", "mi", "mü", "mü", "mi", "mı", "mi", "mi", "mu", "mu", "mi", "mi"];
+import { variants } from "../../kit/pieces.ts";
 
 export const T = {
   title: { de: "Zwei Runden am Tag", tr: "Akrebin iki turu" }, // NEW
@@ -61,7 +59,7 @@ export const T = {
   predictSleep: { de: "Schlafen um 20 Uhr. Wohin zeigt dann der kleine Zeiger? Wähl zuerst eine Zahl.", tr: "Yatma vakti saat 20. O zaman akrep nereyi gösterir? Önce bir sayı seç." }, // NEW
   hintPredict: { de: "Wähl eine Zahl.", tr: "Bir sayı seç." }, // NEW
   helpPredict: { de: "Schau in den Tagesplan links: Bei 15 zeigt die Uhr die 3, bei 18 die 6. Welche Zahl zeigt sie bei 20? Klick auf eine Zahl.", tr: "Soldaki gün planına bak: 15'te saat 3'ü, 18'de 6'yı gösteriyor. 20'de hangi sayıyı gösterir? Bir sayıya tıkla." }, // NEW
-  predicted: (n: number): Bi => ({ de: `Du sagst ${n}. Dreh und schau!`, tr: `${n} dedin. Çevir ve bak!` }), // NEW
+  predicted: { de: "Gut, dein Tipp steht fest. Dreh und schau!", tr: "Tamam, tahminin hazır. Çevir ve bak!" }, // NEW
   sleepRight: { de: "Die 8, genau wie du gesagt hast!", tr: "8, tam dediğin gibi!" }, // NEW
   sleepTwo: { de: "Die 8! Auf die 2 zeigt der kleine Zeiger um 2 Uhr in der Nacht und um 14 Uhr.", tr: "8! Akrep gece saat 2'de ve saat 14'te 2'yi gösterir." }, // NEW
   sleepFour: { de: "Die 8! Bei der 4 steht der grosse Zeiger nach 20 Minuten. Der kleine Zeiger zählt die Stunden.", tr: "8! Yelkovan 20 dakika sonra 4'ün üstünde durur. Akrep ise saatleri sayar." }, // NEW num-ok: fixed 20
@@ -127,13 +125,14 @@ export const T = {
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
 
-  pRead: (part: Bi, act: Bi, h12: number): Bi => ({ de: `${part.de}: ${act.de}. Der kleine Zeiger zeigt auf die ${h12}. Welche Zahl steht auf dem Band?`, tr: `${part.tr}: ${act.tr}. Akrep ${trCase(h12, "acc")} gösteriyor. Şeritte hangi sayı yazar?` }), // NEW
-  pSet: (act: Bi, h24: number): Bi => ({ de: `Auf der Karte: ${act.de}, ${h24} Uhr. Stell die Uhr auf diese Zeit.`, tr: `Kartta: ${act.tr}, saat ${h24}. Saati bu saate ayarla.` }), // NEW
+  // The ask after PART and ACT (practice says them as recorded pieces: part, act, ask).
+  pReadAsk: { de: "Schau den kleinen Zeiger an. Welche Zahl steht auf dem Band?", tr: "Akrebe bak. Şeritte hangi sayı yazar?" }, // NEW
+  pSetAsk: { de: "Stell die Uhr auf die Zeit auf der Karte.", tr: "Saati karttaki saate ayarla." }, // NEW
   pSteepIntro: { de: "Jetzt mit Minuten. Der grosse Zeiger zeigt sie, jede Zahl ist 5 Minuten.", tr: "Şimdi dakikalarla. Yelkovan dakikaları gösterir, her sayı 5 dakikadır." }, // NEW num-ok: fixed 5
-  pReadSteep: (part: Bi, act: Bi, said: Bi): Bi => ({ de: `${part.de}: ${act.de}. Die Uhr zeigt ${said.de}. Welche Zeit zeigt das Handy?`, tr: `${part.tr}: ${act.tr}. Saat ${said.tr}. Telefon hangi saati gösterir?` }), // NEW
-  pSetSteep: (act: Bi, disp: Bi): Bi => ({ de: `Auf der Karte: ${act.de}, ${disp.de} Uhr. Stell beide Zeiger, dann klick auf Fertig.`, tr: `Kartta: ${act.tr}, saat ${disp.tr}. İki ibreyi de ayarla, sonra Tamam'a tıkla.` }), // NEW
-  pNoon: (said: Bi): Bi => ({ de: `Am Mittag: Alle essen zu Mittag. Die Uhr zeigt ${said.de}. Welche Zeit zeigt das Handy?`, tr: `Öğlen: Herkes öğle yemeği yiyor. Saat ${said.tr}. Telefon hangi saati gösterir?` }), // NEW
-  pMidnight: (said: Bi): Bi => ({ de: `In der Nacht: Papa kommt von einer Reise heim. Die Uhr zeigt ${said.de}. Welche Zeit zeigt das Handy?`, tr: `Gece: Baba yolculuktan dönüyor. Saat ${said.tr}. Telefon hangi saati gösterir?` }), // NEW
+  pReadSteepAsk: { de: "Lies die Uhr. Welche Zeit zeigt das Handy?", tr: "Saati oku. Telefon hangi saati gösterir?" }, // NEW
+  pSetSteepAsk: { de: "Stell beide Zeiger auf die Zeit auf der Karte, dann klick auf Fertig.", tr: "İki ibreyi de karttaki saate ayarla, sonra Tamam'a tıkla." }, // NEW
+  pNoon: { de: "Am Mittag: Alle essen zu Mittag. Lies die Uhr. Welche Zeit zeigt das Handy?", tr: "Öğlen: Herkes öğle yemeği yiyor. Saati oku. Telefon hangi saati gösterir?" }, // NEW
+  pMidnight: { de: "In der Nacht: Papa kommt von einer Reise heim. Lies die Uhr. Welche Zeit zeigt das Handy?", tr: "Gece: Baba yolculuktan dönüyor. Saati oku. Telefon hangi saati gösterir?" }, // NEW
   btnDone: { de: "Fertig", tr: "Tamam" }, // NEW
   chipHour: { de: "Kleiner Zeiger", tr: "Akrep" }, // NEW
   chipMinute: { de: "Grosser Zeiger", tr: "Yelkovan" }, // NEW
@@ -142,20 +141,20 @@ export const T = {
   helpPSet: { de: "Auf der Karte steht die Zeit wie auf dem Handy. Ist sie grösser als 12, such die Zahl auf der Uhr, die plus 12 diese Zeit gibt. Dreh den grossen Zeiger, bis der kleine dort steht, oder klick auf die Zahl.", tr: "Kartta saat telefondaki gibi yazıyor. 12'den büyükse, artı 12 ile bu saati veren sayıyı saatte bul. Akrep oraya gelene kadar yelkovanı çevir ya da o sayıya tıkla." }, // NEW
   helpPSteep: { de: "Der grosse Zeiger zeigt die Minuten, jede Zahl ist 5 Minuten. Der kleine Zeiger zeigt die Stunde. Dreh den grossen Zeiger, oder wähl rechts einen Zeiger und klick auf eine Zahl. Dann klick auf Fertig.", tr: "Yelkovan dakikaları gösterir, her sayı 5 dakikadır. Akrep saati gösterir. Yelkovanı çevir ya da sağdan bir ibre seçip bir sayıya tıkla. Sonra Tamam'a tıkla." }, // NEW
   helpPTwelve: { de: "Am Mittag zeigt die Uhr 12, das Handy auch 12. Nach Mitternacht beginnt das Handy bei 0. Schau zum Himmel und klick auf eine Zeit.", tr: "Öğlen saat 12'yi gösterir, telefon da 12'yi. Gece yarısından sonra telefon 0'dan başlar. Gökyüzüne bak ve bir saate tıkla." }, // NEW
-  pRightPm: (h12: number): Bi => ({ de: `Genau! ${h12} plus 12 gibt ${h12 + 12}.`, tr: `Evet! ${h12} artı 12, ${h12 + 12} eder.` }), // NEW
-  pRightAm: (h: number): Bi => ({ de: `Genau! In der ersten Runde bleibt die Zahl gleich: ${h}.`, tr: `Evet! Birinci turda sayı aynı kalır: ${h}.` }), // NEW
-  pRightSet: (h12: number): Bi => ({ de: `Genau, die ${h12}!`, tr: `Evet, ${h12}!` }), // NEW
-  pRightSteep: (said: Bi, part: Bi, disp: Bi): Bi => ({ de: `Genau! ${capital(said.de)} ${partLower(part.de)} ist ${disp.de} Uhr.`, tr: `Evet! ${part.tr} ${said.tr}, yani ${disp.tr}.` }), // NEW
-  pNoonRight: (disp: Bi): Bi => ({ de: `Genau, ${disp.de} Uhr! Bis Mittag bleibt die Zahl gleich, auch die 12.`, tr: `Evet, ${disp.tr}! Öğlene kadar sayı aynı kalır, 12 de.` }), // NEW
-  pMidRight: (disp: Bi): Bi => ({ de: `Genau, ${disp.de} Uhr! Nach Mitternacht beginnt das Handy wieder bei 0.`, tr: `Evet, ${disp.tr}! Gece yarısından sonra telefon yeniden 0'dan başlar.` }), // NEW
+  // h: the dial number of a second-round hour, 1 to 11 (13 to 23 on the Handy).
+  pRightPm: variants([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], (h) => ({ de: `Genau! ${h} plus 12 gibt ${h + 12}.`, tr: `Evet! ${h} artı 12, ${h + 12} eder.` })), // NEW
+  pRightAm: { de: "Genau! In der ersten Runde bleibt die Zahl gleich.", tr: "Evet! Birinci turda sayı aynı kalır." }, // NEW
+  pRightSet: { de: "Genau! Der kleine Zeiger steht auf der richtigen Zahl.", tr: "Evet! Akrep doğru sayıda." }, // NEW
+  pRightSteep: { de: "Genau! Die Uhr und das Handy zeigen dieselbe Zeit.", tr: "Evet! Saat de telefon da aynı zamanı gösteriyor." }, // NEW
+  pNoonRight: { de: "Genau! Bis Mittag bleibt die Zahl gleich, auch die 12.", tr: "Evet! Öğlene kadar sayı aynı kalır, 12 de." }, // NEW
+  pMidRight: { de: "Genau! Nach Mitternacht beginnt das Handy wieder bei 0.", tr: "Evet! Gece yarısından sonra telefon yeniden 0'dan başlar." }, // NEW
   pWrongForgot: { de: "Das zeigt die Uhr. Es ist die zweite Runde: Rechne plus 12. Zählen wir ab Mittag.", tr: "Bunu saat gösteriyor. Bu ikinci tur: Artı 12 ekle. Öğleden itibaren sayalım." }, // NEW
   pWrongTen: { de: "Das ist plus 10. Eine Runde hat 12 Stunden. Zählen wir ab Mittag.", tr: "Bu artı 10 oldu. Bir tur 12 saattir. Öğleden itibaren sayalım." }, // NEW num-ok: fixed 12
   pWrongOver: { de: "Zählen wir ab Mittag mit, eine Stunde nach der anderen.", tr: "Öğleden itibaren saat saat birlikte sayalım." }, // NEW
   pWrongMorningPlus: { de: "Es ist die erste Runde, von Mitternacht bis Mittag. Hier bleibt die Zahl gleich. Zählen wir ab Mitternacht.", tr: "Bu birinci tur, gece yarısından öğlene. Burada sayı aynı kalır. Gece yarısından itibaren sayalım." }, // NEW
   pWrongMorningOther: { de: "Zählen wir ab Mitternacht mit, eine Stunde nach der anderen.", tr: "Gece yarısından itibaren saat saat birlikte sayalım." }, // NEW
-  pSetWrong: (n: number, R: number): Bi => ({ de: `Die ${n}? Zählen wir ab Mittag mit, bis ${R}.`, tr: `${n} ${TR_Q[n]}? Öğleden itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
-  pSetDrop: (d: number, n: number, R: number): Bi => ({ de: `Ohne die ${d} vorne bleibt die ${n}. Zählen wir ab Mittag mit, bis ${R}.`, tr: `Baştaki ${d} silinince ${n} kalır. Öğleden itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
-  pSetWrongAm: (n: number, R: number): Bi => ({ de: `Die ${n}? Zählen wir ab Mitternacht mit, bis ${R}.`, tr: `${n} ${TR_Q[n]}? Gece yarısından itibaren ${trCase(R, "dat")} kadar birlikte sayalım.` }), // NEW
+  // A wrong set round says pWrongOver (afternoon) or pWrongMorningOther (morning), or this line when she set the last digit.
+  pSetDrop: { de: "Das ist die letzte Ziffer von der Zeit auf der Karte. Zählen wir ab Mittag mit, eine Stunde nach der anderen.", tr: "Bu, karttaki saatin son rakamı. Öğleden itibaren saat saat birlikte sayalım." }, // NEW
   pSetAgain: { de: "Jetzt du: Stell die Uhr.", tr: "Şimdi sen: Saati ayarla." }, // NEW
   pSteepHourOff: { de: "Der grosse Zeiger steht richtig. Der kleine Zeiger zählt die Stunden, zählen wir mit.", tr: "Yelkovan doğru yerde. Akrep saatleri sayar, birlikte sayalım." }, // NEW
   pSteepMinOff: { de: "Der kleine Zeiger passt. Der grosse Zeiger zeigt die Minuten: Jede Zahl ist 5 Minuten.", tr: "Akrep doğru yerde. Yelkovan dakikaları gösterir: Her sayı 5 dakikadır." }, // NEW num-ok: fixed 5
@@ -195,13 +194,6 @@ export function partOfDay(h24: number): Bi {
   return PART.evening;
 }
 
-/** German: "Am Nachmittag" becomes "am Nachmittag", "In der Nacht" becomes "in der Nacht". */
-function partLower(s: string): string {
-  return s.charAt(0).toLowerCase() + s.slice(1);
-}
-function capital(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
 
 // What happens at each hour of the day, the picture on the practice card. NEW
 export const ACT: readonly Bi[] = [
@@ -230,51 +222,6 @@ export const ACT: readonly Bi[] = [
   { de: "Opa geht schlafen", tr: "Dede yatıyor" }, // NEW
   { de: "Der Mond steht hoch am Himmel", tr: "Ay gökyüzünde yükseklerde" }, // NEW
 ];
-
-// Hour words for times in words. German: the number words a clock is read with (eins, not ein).
-// Turkish: the hour in the accusative (dördü ... geçiyor), the dative (beşe ... var) and the nominative (dört buçuk).
-const DE_HOUR = ["zwölf", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"];
-const TR_NOM = ["on iki", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on", "on bir", "on iki"];
-const TR_ACC = ["on ikiyi", "biri", "ikiyi", "üçü", "dördü", "beşi", "altıyı", "yediyi", "sekizi", "dokuzu", "onu", "on biri", "on ikiyi"];
-const TR_DAT = ["on ikiye", "bire", "ikiye", "üçe", "dörde", "beşe", "altıya", "yediye", "sekize", "dokuza", "ona", "on bire", "on ikiye"];
-const TR_MIN: Readonly<Record<number, string>> = { 5: "beş", 10: "on", 15: "çeyrek", 20: "yirmi", 25: "yirmi beş" };
-
-/** A time on the clock in words, 5 minute steps: hour 0..23, minutes 5..55. "Viertel nach vier", "halb fünf". */
-export function saidDe(hour: number, min: number): string {
-  const h = hour % 12;
-  const next = (h + 1) % 12;
-  const H = DE_HOUR[h === 0 ? 12 : h];
-  const N = DE_HOUR[next === 0 ? 12 : next];
-  switch (min) {
-    case 5: return `fünf nach ${H}`;
-    case 10: return `zehn nach ${H}`;
-    case 15: return `Viertel nach ${H}`;
-    case 20: return `zwanzig nach ${H}`;
-    case 25: return `fünf vor halb ${N}`;
-    case 30: return `halb ${N}`;
-    case 35: return `fünf nach halb ${N}`;
-    case 40: return `zwanzig vor ${N}`;
-    case 45: return `Viertel vor ${N}`;
-    case 50: return `zehn vor ${N}`;
-    case 55: return `fünf vor ${N}`;
-    default: return `${H} Uhr`;
-  }
-}
-
-/** The same in Turkish: "dördü çeyrek geçiyor", "dört buçuk", "beşe çeyrek var"; 12:30 and 0:30 are "yarım". */
-export function saidTr(hour: number, min: number): string {
-  const h = hour % 12;
-  const hi = h === 0 ? 12 : h;
-  const ni = (h + 1) % 12 === 0 ? 12 : (h + 1) % 12;
-  if (min === 30) return hi === 12 ? "yarım" : `${TR_NOM[hi]} buçuk`;
-  if (min < 30) return `${TR_ACC[hi]} ${TR_MIN[min]} geçiyor`;
-  return `${TR_DAT[ni]} ${TR_MIN[60 - min]} var`;
-}
-
-/** The time on the clock in words, both languages. */
-export function said(hour: number, min: number): Bi {
-  return { de: saidDe(hour, min), tr: saidTr(hour, min) };
-}
 
 /** The Handy's way of writing a time: "16.15", "0.15 Uhr" in German and "00.15" in Turkish. */
 export function disp(hour: number, min: number): Bi {

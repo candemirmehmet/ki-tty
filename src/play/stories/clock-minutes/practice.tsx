@@ -12,6 +12,7 @@ import {
   Scene,
   TurnButton,
   Txt,
+  pick as pickLine,
   sfx,
   shuffle,
   useHelp,
@@ -22,7 +23,7 @@ import { useMissHelp } from "./examples.tsx";
 import type { Miss } from "./examples.tsx";
 import { ALL, HintBox, LABELS, Look, PRAC, Row, WordCard, chipItems, knobCovers, useSweep } from "./parts.tsx";
 import { T } from "./text.ts";
-import { disp, parts, wordsDe, wordsTr, wrapHour } from "./time.ts";
+import { disp, parts, wordsDe, wordsTr } from "./time.ts";
 
 export type K = "h" | "m" | "v";
 /** m: normal, the number the long hand points at (minutes 5m); steep, the minutes. v: which "vor" (20, 10, 5). */
@@ -132,7 +133,7 @@ function ReadRound({ time, steep, slot, onDone, bar }: { time: number; steep: bo
       sfx.group();
       help.show(null);
       setDone(true);
-      k.say(T.exRight(time), { mood: "happy" });
+      k.say(T.pracRight, { mood: "happy" });
       onDone();
       return;
     }
@@ -182,8 +183,8 @@ function SetRound({
   useHelp(T.helpSet);
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pracSet(want, vor), { mood: "curious" });
-    if (vor) k.say(T.pracVor(wrapHour(start / 60), x), { queue: true });
+    k.say(T.pracSet, { mood: "curious" });
+    if (vor) k.say(pickLine(T.pracVor, x), { queue: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [wantH, wm] = parts(want);
@@ -216,14 +217,14 @@ function SetRound({
       sfx.group();
       setDone(true);
       setHourMiss(false);
-      k.say(T.pracSetRight(want, vor), { mood: "happy" });
+      k.say(T.pracSetRight, { mood: "happy" });
       onDone();
       return;
     }
     setTried(true);
     setHourMiss(!sameHour);
-    if (!sameHour) k.say(T.setHourOff(v, want, vor, v > want ? "back" : "forward"), { mood: "thinking" });
-    else k.say(T.setOff(v, want, vor), { mood: "thinking" });
+    if (!sameHour) k.say(v > want ? T.setHourBack : T.setHourOn, { mood: "thinking" });
+    else k.say(T.setOff, { mood: "thinking" });
   };
 
   const near = steep && sameHour && Math.abs(want - v) < 5 && v !== want;

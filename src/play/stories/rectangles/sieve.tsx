@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Grid, GridTap, Hint, Person, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Grid, GridTap, Hint, Person, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { GridCell } from "../../kit/index.ts";
-import { isPrime, smallestFactor } from "./logic.ts";
+import { isPrime } from "./logic.ts";
 import { RectLook } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -20,7 +20,6 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
   const all = Array.from({ length: max - 1 }, (_, i) => i + 2);
   const [fallen, setFallen] = useState<ReadonlySet<number>>(() => new Set(part === 0 ? [] : all.filter((v) => v <= 30 && !isPrime(v))));
   const [sieves, setSieves] = useState<readonly number[]>(part === 0 ? [] : [2, 3, 5]);
-  const [used, setUsed] = useState<readonly number[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   useHelp(done ? T.helpPDone : T.helpSieve);
@@ -42,7 +41,7 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
     }
     if (active !== null) {
       if (v === active) {
-        k.say(T.sieveChosen(v, multiples(v)));
+        k.say(pick(T.sieveChosen, v));
         return;
       }
       if (v % active === 0) {
@@ -51,28 +50,27 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
         if (multiples(active, f).length === 0) {
           sfx.group();
           setActive(null);
-          k.say(T.sieveRowDone(active), { mood: "happy" });
+          k.say(T.sieveRowDone, { mood: "happy" });
         }
         return;
       }
       sfx.lookAgain();
-      k.say(T.sieveOff(v, active), { mood: "thinking" });
+      k.say(pick(T.sieveOff, active), { mood: "thinking" });
       return;
     }
     if (!isPrime(v)) {
       sfx.lookAgain();
-      k.say(T.sieveComposite(v), { mood: "thinking" });
+      k.say(T.sieveComposite, { mood: "thinking" });
       return;
     }
     if (multiples(v).length === 0) {
       // No multiple on the board at all (17 up to 30) is a different fact from "the smaller sieves took them".
-      k.say(v * 2 > max ? T.sieveAlone(v, max) : T.sieveNothing(v), { mood: "curious" });
+      k.say(v * 2 > max ? T.sieveAlone : T.sieveNothing, { mood: "curious" });
       return;
     }
     setActive(v);
     if (!sieves.includes(v)) setSieves([...sieves, v]);
-    if (!used.includes(v)) setUsed([...used, v]);
-    k.say(T.sieveChosen(v, multiples(v)), { mood: "curious" });
+    k.say(pick(T.sieveChosen, v), { mood: "curious" });
   };
 
   const finish = () => {
@@ -80,15 +78,14 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
     const c = all.find((v) => standing(v) && !isPrime(v));
     if (c !== undefined) {
       sfx.lookAgain();
-      const a = smallestFactor(c);
-      k.say(T.sieveEarly(c, a, c / a), { mood: "thinking" });
+      k.say(T.sieveEarly, { mood: "thinking" });
       return;
     }
     setDone(true);
     setActive(null);
     sfx.done();
     k.react("cheer");
-    k.say(part === 0 ? T.sieveDone30([...used].sort((x, y) => x - y)) : T.sieveDone50, { mood: "proud" });
+    k.say(part === 0 ? T.sieveDone30 : T.sieveDone50, { mood: "proud" });
     k.say(T.pNextDo, { queue: true });
     onDone();
   };

@@ -136,7 +136,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
       k.say(T.level, { mood: "happy" });
     } else if (t === "share") {
       sfx.group();
-      k.say(T.share(platesRef.current?.length ?? 2), { mood: "curious" });
+      k.say(T.share, { mood: "curious" });
     } else finish(false);
   };
 

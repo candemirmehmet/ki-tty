@@ -39,8 +39,6 @@ export interface Sim {
 
 export const cardLabel = (c: Card): Bi => (c.step ? c.step.label : T.repeatLabel);
 
-export const join = (...lines: Bi[]): Bi => ({ de: lines.map((l) => l.de).join(" "), tr: lines.map((l) => l.tr).join(" ") });
-
 /** Runs the cards literally, in slot order. A step whose needs have not run, or that comes after a step it must precede, goes funny. */
 export function simulate(routine: Routine, cards: readonly (Card | null | undefined)[]): Sim {
   const layers: Layer[] = [];
@@ -55,7 +53,7 @@ export function simulate(routine: Routine, cards: readonly (Card | null | undefi
     let line: Bi;
     let ok = true;
     if (card.foreign && card.step) {
-      line = T.notBelong(card.step.label);
+      line = T.notBelong;
       ok = false;
       foreign = true;
     } else if (!card.step) {
@@ -68,9 +66,9 @@ export function simulate(routine: Routine, cards: readonly (Card | null | undefi
         ok = false;
       } else {
         layers[idx] = { ...target, n: target.n + 2 };
-        if (routine.repeat?.target === target.step.id) line = T.repeatOk(target.step.label);
+        if (routine.repeat?.target === target.step.id) line = T.repeatOk;
         else {
-          line = T.repeatWrong(target.step.label);
+          line = T.repeatWrong;
           ok = false;
         }
       }
@@ -97,8 +95,8 @@ export function simulate(routine: Routine, cards: readonly (Card | null | undefi
     const want = routine.repeat.target;
     const i = at.get(want);
     const n = i === undefined ? 0 : (layers[i]?.n ?? 0);
-    const step = routine.steps.find((s) => s.id === want);
-    if (n < 3 && step) endLine = T.repeatMissing(step.label);
+    const line: Bi | undefined = (T.repeatMissing as Readonly<Record<string, Bi>>)[want];
+    if (n < 3 && line) endLine = line;
   }
   return { frames, success: allOk && endLine === null, endLine, final: layers };
 }

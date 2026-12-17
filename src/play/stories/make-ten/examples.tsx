@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, Hint, PickPlace, PracticeBar, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Card, Hint, PickPlace, PracticeBar, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { EggSvg, FrankenSvg, MARBLE } from "./art.tsx";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
@@ -84,7 +84,7 @@ export function ExampleScene({
       if (s === 10) {
         sfx.group();
         k.react("hop");
-        k.say(t.ten(v[list[0]], v[list[1]]), { mood: "happy", then: () => k.say(t.doLast) });
+        k.say(pick(t.ten, v[list[0]]), { mood: "happy", then: () => k.say(t.doLast) });
       } else {
         k.setMood("thinking");
         sfx.lookAgain();
@@ -92,7 +92,7 @@ export function ExampleScene({
         const p = c === undefined ? -1 : v.findIndex((x, j) => !list.includes(j) && v[c] + x === 10);
         if (c !== undefined && p >= 0) {
           setHelp({ have: piles[c], need: v[p] });
-          k.say(T.pMissing(v[c], v[p], 10), { then: () => count.run("help", v[p], { speak: true }) });
+          k.say(T.pMissing, { then: () => count.run("help", v[p], { speak: true }) });
         } else k.say(T.pNoPartner);
       }
     }
@@ -100,13 +100,13 @@ export function ExampleScene({
       setDone(true);
       setHelp(null);
       const total = s + v[list[2]];
-      k.say(T.add(s, v[list[2]]), { queue: true });
+      k.say(joined(s, T.plus, v[list[2]], T.gives, total), { queue: true });
       if (s === 10) {
         k.later(900, () => k.react("cheer"));
-        k.say(t.done(total), { mood: "proud", queue: true });
+        k.say(t.done, { mood: "proud", queue: true });
       } else {
         sfx.done();
-        k.say(T.pDoneOther(total), { mood: "curious", queue: true });
+        k.say(T.pDoneOther, { mood: "curious", queue: true });
       }
       k.say(onMore ? T.exNextDo : T.exLastDo, { queue: true });
     }

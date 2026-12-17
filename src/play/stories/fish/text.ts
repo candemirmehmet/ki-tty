@@ -1,9 +1,7 @@
 // Story 7, KI-tty is wrong about 7 - 3 and 3 - 7. Lines without a mark come from prototype/src/text.ts
 // (reviewed module text); NEW lines are drafts without a native-speaker review (ADR-0015).
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { count, one } from "../../kit/numbers.ts";
-
-const FISH = { de: ["Fisch", "Fische"], tr: "balık" } as const;
 
 export const T = {
   title: { de: "Ist 7 minus 3 das Gleiche wie 3 minus 7?", tr: "7 eksi 3, 3 eksi 7 ile aynı mı?" }, // NEW
@@ -47,10 +45,11 @@ export const T = {
   fish: { de: "Fisch für KI-tty", tr: "KI-tty için balık" }, // NEW
 
   // Practice
-  pScene: (have: number, want: number): Bi => ({
-    de: `Neue Fische! Ich habe ${have} Fische und will ${want} essen. Was passiert?`,
-    tr: `Yeni balıklar! ${have} balığım var ve ${want} balık yemek istiyorum. Ne olur?`,
-  }), // NEW
+  // Keyed by `want` (2 to 9); `have` is on the plate.
+  pScene: variants([2, 3, 4, 5, 6, 7, 8, 9], (want) => ({
+    de: `Neue Fische! Schau auf meinen Teller. Ich will ${want} essen. Was passiert?`, // num-ok: want is 2 to 9
+    tr: `Yeni balıklar! Tabağıma bak. ${want} balık yemek istiyorum. Ne olur?`,
+  })), // NEW
   guessLeft: { de: "Es bleiben Fische übrig.", tr: "Balık artar." }, // NEW
   guessExact: { de: "Der Teller wird genau leer.", tr: "Tabak tam boşalır." }, // NEW
   guessShort: { de: "Es sind zu wenig Fische.", tr: "Balık az gelir." }, // NEW
@@ -59,25 +58,16 @@ export const T = {
     tr: "Şimdi beni besle, görelim. Bir balığı bana sürükle ya da üstüne tıkla.",
   }, // NEW
   pYes: { de: "Das hast du vorher gewusst!", tr: "Bunu önceden bildin!" }, // NEW
-  pLook: (have: number, want: number): Bi => ({
-    de: `Hmm, vergleich mal: ${have} Fische auf dem Teller, und ich will ${want} essen.`,
-    tr: `Hmm, karşılaştır: Tabakta ${have} balık var, ben ${want} balık yemek istiyorum.`,
-  }), // NEW
-  pLeft: (have: number, want: number): Bi => {
-    const r = have - want;
-    return {
-      de: r === 1 ? `Es bleibt 1 Fisch. ${have} minus ${want} gibt 1.` : `Es bleiben ${r} Fische. ${have} minus ${want} gibt ${r}.`,
-      tr: `${r} balık kaldı. ${have} eksi ${want}, ${r} eder.`,
-    };
+  pLook: {
+    de: "Hmm, vergleich mal: die Fische auf dem Teller und die Fische, die ich essen will. Wir zählen.",
+    tr: "Hmm, karşılaştır: tabaktaki balıklar ve yemek istediğim balıklar. Hadi sayalım.",
   }, // NEW
-  pExact: (have: number): Bi => ({
-    de: `Der Teller ist genau leer. ${have} minus ${have} gibt 0.`,
-    tr: `Tabak tam boş. ${have} eksi ${have}, 0 eder.`,
-  }), // NEW
-  pShort: (have: number, want: number): Bi => ({
-    de: `Oh! Mein Teller ist leer. ${want} Fische sind mehr als ${have}.`,
-    tr: `Aa! Tabağım boş. ${want} balık, ${have} balıktan fazla.`,
-  }), // NEW
+  pLeft: { de: "Es bleiben Fische übrig. Schau auf die Rechnung.", tr: "Balık arttı. İşleme bak." }, // NEW
+  pExact: { de: "Der Teller ist genau leer. Schau auf die Rechnung: Das gibt 0.", tr: "Tabak tam boş. İşleme bak: 0 eder." }, // NEW
+  pShort: {
+    de: "Oh! Mein Teller ist leer. Ich will mehr Fische, als auf dem Teller waren.",
+    tr: "Aa! Tabağım boş. Tabakta olandan daha çok balık istiyorum.",
+  }, // NEW
 
   // Two more worked examples: the same idea with stairs and with pocket money.
   more: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
@@ -117,10 +107,10 @@ export const T = {
   price: (n: number): Bi => ({ de: `${n} Franken`, tr: `${n} lira` }), // NEW
 
   // Steep practice: big numbers in boxes of 100, bundles of 10 and single fish (123 - 14 against 14 - 123).
-  bigA: (have: number, want: number): Bi => ({
-    de: `Grosse Zahlen! Ich habe ${have} Fische: ${partsDe(have)}. Ich will ${want} essen.`,
-    tr: `Büyük sayılar! ${have} balığım var: ${partsTr(have)}. ${want} balık yemek istiyorum.`,
-  }), // NEW
+  bigA: {
+    de: "Grosse Zahlen! Schau auf die Rechnung. Meine Fische liegen in Kisten mit 100, in Bündeln mit 10 und einzeln.",
+    tr: "Büyük sayılar! İşleme bak. Balıklarım 100'lük kasalarda, 10'luk destelerde ve tek tek duruyor.",
+  }, // NEW
   bigDo: { de: "Zieh Fische, Bündel oder Kisten zu KI-tty.", tr: "Balıkları, desteleri ya da kasaları KI-tty'ye sürükle." }, // NEW
   bigNeed: { de: "Ich will noch:", tr: "Daha istediğim:" }, // NEW
   openTen: {
@@ -133,33 +123,24 @@ export const T = {
   }, // NEW
   opened10: { de: "Schau: 10 einzelne Fische!", tr: "Bak: 10 tek balık!" }, // NEW
   opened100: { de: "Schau: 10 Bündel mit je 10 Fischen!", tr: "Bak: 10'ar balıklık 10 deste!" }, // NEW
-  bigLeft: (have: number, want: number): Bi => ({
-    de: `Mmh, satt! Es bleiben ${have - want} Fische. ${have} minus ${want} gibt ${have - want}.`, // num-ok: 101-199 minus 11-99 leaves at least 2
-    tr: `Mmm, doydum! ${have - want} balık kaldı. ${have} eksi ${want}, ${have - want} eder.`,
-  }), // NEW
-  bigB: (have: number, want: number): Bi => ({
-    de: `Und jetzt umgekehrt! Ich habe ${have} Fische und will ${want} essen. Was passiert?`,
-    tr: `Şimdi tersi! ${have} balığım var ve ${want} balık yemek istiyorum. Ne olur?`,
-  }), // NEW
-  bigLook: (have: number, want: number): Bi => ({
-    de: `Hmm, vergleich mal: ${have} sind ${partsDe(have)}. ${want} sind ${partsDe(want)}.`, // num-ok: the subjects are 11 to 199
-    tr: `Hmm, karşılaştır: ${have} demek ${partsTr(have)}. ${want} demek ${partsTr(want)}.`,
-  }), // NEW
-  // `rest`: how many she still wants; `left`: how many are still on the plate (fewer than `rest`).
-  bigShort: (have: number, want: number, rest: number, left: number): Bi =>
-    left === 0
-      ? {
-          de: `Oh! Mein Teller ist leer, und ich will ${count(rest, FISH).de} mehr. ${want} Fische sind mehr als ${have}.`,
-          tr: `Aa! Tabağım boş, ama daha ${rest} balık istiyorum. ${want} balık, ${have} balıktan fazla.`,
-        }
-      : {
-          de: `Oh! Ich will ${count(rest, FISH).de} mehr, und ${count(left, FISH).de} ${one(left, "liegt", "liegen")} noch auf dem Teller. ${want} Fische sind mehr als ${have}.`,
-          tr: `Aa! Daha ${rest} balık istiyorum, tabakta ${left} balık kaldı. ${want} balık, ${have} balıktan fazla.`,
-        }, // NEW (reworded: says what is really missing)
-  bigEnd: (big: number, small: number): Bi => ({
-    de: `${big} minus ${small} geht. ${small} minus ${big} geht nicht. Auch bei grossen Zahlen spielt die Reihenfolge eine Rolle.`, // neg-ok: the fact taught
-    tr: `${big} eksi ${small} olur. ${small} eksi ${big} olmaz. Büyük sayılarda da sıra önemlidir.`, // neg-ok: the fact taught
-  }), // NEW
+  bigLeft: { de: "Mmh, satt! Schau auf die Rechnung: So viele Fische bleiben übrig.", tr: "Mmm, doydum! İşleme bak: Bu kadar balık kaldı." }, // NEW
+  bigB: { de: "Und jetzt umgekehrt! Schau auf die neue Rechnung. Was passiert?", tr: "Şimdi tersi! Yeni işleme bak. Ne olur?" }, // NEW
+  bigLook: {
+    de: "Hmm, vergleich mal: Wie viele Fische habe ich, und wie viele will ich? Zähl die Kisten, Bündel und einzelnen Fische.",
+    tr: "Hmm, karşılaştır: Kaç balığım var, kaç balık istiyorum? Kasaları, desteleri ve tek balıkları say.",
+  }, // NEW
+  bigShortEmpty: {
+    de: "Oh! Mein Teller ist leer, und ich will noch mehr. Rechts steht, wie viele noch fehlen.",
+    tr: "Aa! Tabağım boş, ama daha çok balık istiyorum. Sağda daha kaç balık istediğim yazıyor.",
+  }, // NEW
+  bigShortLeft: {
+    de: "Oh! Ich will noch mehr Fische, als auf dem Teller liegen. Rechts steht, wie viele ich noch will.",
+    tr: "Aa! Tabakta kalandan daha çok balık istiyorum. Sağda daha kaç balık istediğim yazıyor.",
+  }, // NEW
+  bigEnd: {
+    de: "Die grosse Zahl minus die kleine geht auf. Andersherum fehlen Fische. Auch bei grossen Zahlen spielt die Reihenfolge eine Rolle.",
+    tr: "Büyük sayıdan küçük sayı çıkar. Tersinde balık eksik kalır. Büyük sayılarda da sıra önemlidir.",
+  }, // NEW
   crate: { de: "Kiste mit 100 Fischen", tr: "100 balıklık kasa" }, // NEW
   bundle: { de: "Bündel mit 10 Fischen", tr: "10 balıklık deste" }, // NEW
   openCrate: { de: "Kiste aufmachen", tr: "Kasayı aç" }, // NEW
@@ -277,24 +258,3 @@ export const T = {
     tr: "Burada bir şey eksik ve bu yeni. Aşağıdaki Bana göster'e bas. Sonra nasıl yaptığımı izle.",
   }, // NEW
 };
-
-const digits = (n: number) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10] as const;
-const join = (parts: string[], and: string) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}`);
-
-function partsDe(n: number): string {
-  const [h, t, o] = digits(n);
-  const p: string[] = [];
-  if (h) p.push(`${h} ${h === 1 ? "Kiste" : "Kisten"} mit 100`);
-  if (t) p.push(`${t} Bündel mit 10`);
-  if (o) p.push(o === 1 ? "1 einzelner Fisch" : `${o} einzelne Fische`);
-  return join(p, "und");
-}
-
-function partsTr(n: number): string {
-  const [h, t, o] = digits(n);
-  const p: string[] = [];
-  if (h) p.push(`100'lük ${h} kasa`);
-  if (t) p.push(`10'luk ${t} deste`);
-  if (o) p.push(`${o} tek balık`);
-  return join(p, "ve");
-}

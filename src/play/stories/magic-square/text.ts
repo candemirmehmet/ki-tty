@@ -2,10 +2,13 @@
 // column and diagonal. Count the whole first (45, so 15 a line), then the centre: only the 5 has four pairs.
 // Every line is a NEW draft for the owner (ADR-0015). Turkish torba, bölme, yığın, tepsi, beşli sıra,
 // sihirli kare, tere, pencere önü and eş: [CHECK] with the family.
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { count, one, trCase } from "../../kit/numbers.ts";
+import { count } from "../../kit/numbers.ts";
 
-const PAAR = { de: ["Paar", "Paare"], tr: "çift" } as const;
+/** Every bag of the story bed can go in the middle; each line below is recorded once per centre. */
+const CENTRES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
 const LINIE = { de: ["Linie", "Linien"], tr: "çizgi" } as const;
 const ZWIEBEL = { de: ["Zwiebel", "Zwiebeln"], tr: "soğan" } as const;
 
@@ -93,10 +96,10 @@ export const T = {
     de: "In der Mitte liegt ein Säckli. Zieh ein Säckli auf ein Feld am Rand. Hat es einen Partner, mit dem die Linie 15 hat, kommt er genau gegenüber, und die Linie leuchtet.",
     tr: "Ortada bir torba var. Bir torbayı kenardaki bir bölmeye sürükle. Çizgiyi 15 yapan bir eşi varsa, tam karşısına gelir ve çizgi parlar.",
   }, // NEW
-  pairNone: (a: number, c: number, t: number): Bi => ({
-    de: `Mit der ${c} in der Mitte braucht jedes Paar zusammen ${t}. Ich lege die ${a} zurück in die Reihe. Probier ein anderes Säckli.`,
-    tr: `Ortada ${c} varken her çiftin toplamı ${t} olmalı. ${trCase(a, "acc")} sıraya geri koyuyorum. Başka bir torba dene.`,
-  }), // NEW
+  pairNone: variants(CENTRES, (c) => ({
+    de: `Mit der ${c} in der Mitte braucht jedes Paar zusammen ${15 - c}. Ich lege das Säckli zurück in die Reihe. Probier ein anderes Säckli.`,
+    tr: `Ortada ${c} varken her çiftin toplamı ${15 - c} olmalı. Torbayı sıraya geri koyuyorum. Başka bir torba dene.`,
+  })), // NEW
   stuck9: {
     de: "Mit der 9 in der Mitte gibt es 2 Paare zu 6: 1 und 5, 2 und 4. Durch die Mitte gehen aber 4 Linien. Was meinst du?",
     tr: "Ortada 9 varken toplamı 6 olan 2 çift var: 1 ile 5, 2 ile 4. Ama ortadan 4 çizgi geçiyor. Sen ne dersin?",
@@ -123,14 +126,15 @@ export const T = {
     de: "Rechts auf der Liste steht jede Mitte, die du probiert hast, und wie viele Linien geleuchtet haben. Zieh ein anderes Säckli ins mittlere Feld. Dann zieh Säckli an den Rand.",
     tr: "Sağdaki listede denediğin her orta ve kaç çizginin parladığı yazıyor. Başka bir torbayı ortadaki bölmeye sürükle. Sonra kenara torbalar sürükle.",
   }, // NEW
-  centreNew: (c: number, t: number): Bi => ({
-    de: `Die ${c} ist in der Mitte. Jetzt braucht jedes Paar zusammen ${t}.`,
-    tr: `Ortada ${c} var. Şimdi her çiftin toplamı ${t} olmalı.`,
-  }), // NEW
-  centreStuck: (c: number, p: number, t: number): Bi => ({
-    de: `Mit der ${c} in der Mitte gibt es ${count(p, PAAR).de} zu ${t}. Für 4 Linien braucht die Mitte 4 Paare. Ich schreibe es auf die Liste. Zieh ein anderes Säckli in die Mitte.`,
-    tr: `Ortada ${c} varken toplamı ${t} olan ${p} çift var. Orta, 4 çizgi için 4 çift ister. Bunu listeye yazıyorum. Ortaya başka bir torba sürükle.`,
-  }), // NEW
+  centreNew: variants(CENTRES, (c) => ({
+    de: `Die ${c} ist in der Mitte. Jetzt braucht jedes Paar zusammen ${15 - c}.`,
+    tr: `Ortada ${c} var. Şimdi her çiftin toplamı ${15 - c} olmalı.`,
+  })), // NEW
+  // Keyed on the number of pairs (2 or 3): the centre bag is in the middle, centreNew named its pair sum.
+  centreStuck: variants([2, 3], (p) => ({
+    de: `Mit diesem Säckli in der Mitte gibt es ${p} Paare. Für 4 Linien braucht die Mitte 4 Paare. Ich schreibe es auf die Liste. Zieh ein anderes Säckli in die Mitte.`, // num-ok: p is 2 or 3
+    tr: `Bu torba ortadayken ${p} çift var. Orta, 4 çizgi için 4 çift ister. Bunu listeye yazıyorum. Ortaya başka bir torba sürükle.`,
+  })), // NEW
   centreFour: {
     de: "Alle 4 Linien durch die Mitte leuchten! Mit der 5 in der Mitte gibt es 4 Paare zu 10.",
     tr: "Ortadan geçen 4 çizginin hepsi parlıyor! Ortada 5 varken toplamı 10 olan 4 çift var.",
@@ -167,22 +171,22 @@ export const T = {
     tr: "5 ortada kalıyor. Bir torbayı kenara sürükle, toplamı 10 eden eşi tam karşısına gelir. Sonra 8 çizginin hepsine bak.",
   }, // NEW
   hintFinish: { de: "Zieh die Säckli an den Rand und tausch, bis alle Linien leuchten.", tr: "Torbaları kenara sürükle ve bütün çizgiler parlayana kadar yer değiştir." }, // NEW
-  helpFinish: (t: number): Bi => ({
-    de: `Zieh ein Säckli auf ein Feld am Rand. Sein Partner kommt genau gegenüber, zusammen geben sie ${t}. Ist das Beet voll, tausch: Zieh ein Säckli auf ein anderes, sein Partner tauscht gegenüber mit.`,
-    tr: `Bir torbayı kenardaki bir bölmeye sürükle. Eşi tam karşısına gelir, birlikte ${t} ederler. Tarh dolunca yer değiştir: Bir torbayı başka bir torbanın üstüne sürükle, eşi de karşıda yer değiştirir.`,
-  }), // NEW
-  finishFull: (lit: number): Bi => ({
-    de: `Das Beet ist voll, ${count(lit, LINIE).de} ${one(lit, "leuchtet", "leuchten")}. Tausch ein Säckli: Zieh es auf ein anderes. Sein Partner tauscht gegenüber mit.`,
-    tr: `Tarh dolu, ${lit} çizgi parlıyor. Bir torbanın yerini değiştir: Onu başka bir torbanın üstüne sürükle. Eşi de karşıda yer değiştirir.`,
-  }), // NEW
+  helpFinish: {
+    de: "Zieh ein Säckli auf ein Feld am Rand. Sein Partner kommt genau gegenüber, und ihre Linie durch die Mitte leuchtet. Ist das Beet voll, tausch: Zieh ein Säckli auf ein anderes, sein Partner tauscht gegenüber mit.",
+    tr: "Bir torbayı kenardaki bir bölmeye sürükle. Eşi tam karşısına gelir ve ortadan geçen çizgi parlar. Tarh dolunca yer değiştir: Bir torbayı başka bir torbanın üstüne sürükle, eşi de karşıda yer değiştirir.",
+  }, // NEW
+  finishFull: {
+    de: "Das Beet ist voll. Schau, welche Linien leuchten. Tausch ein Säckli: Zieh es auf ein anderes. Sein Partner tauscht gegenüber mit.",
+    tr: "Tarh dolu. Hangi çizgilerin parladığına bak. Bir torbanın yerini değiştir: Onu başka bir torbanın üstüne sürükle. Eşi de karşıda yer değiştirir.",
+  }, // NEW
   cornerTip: {
     de: "Schau die Ecken an: Eine Ecke liegt auf 3 Linien, das Feld in der Mitte einer Seite auf 2. Tausch ein Säckli aus einer Ecke an eine Seite.",
     tr: "Köşelere bak: Bir köşe 3 çizginin üstünde, bir kenarın ortasındaki bölme 2 çizginin. Bir köşedeki torbayı bir kenara taşı.",
   }, // NEW
-  edgeTip: (x: number): Bi => ({
-    de: `Probier die ${x} in der Mitte einer Seite. Dann schau, welche Säckli in die Ecken passen.`,
-    tr: `${trCase(x, "acc")} bir kenarın ortasında dene. Sonra köşelere hangi torbaların uyduğuna bak.`,
-  }), // NEW
+  edgeTip: {
+    de: "Probier ein Säckli aus einer Ecke in der Mitte einer Seite. Dann schau, welche Säckli in die Ecken passen.",
+    tr: "Köşedeki bir torbayı bir kenarın ortasında dene. Sonra köşelere hangi torbaların uyduğuna bak.",
+  }, // NEW
   finishDone: {
     de: "Alle 8 Linien leuchten! Auf jeder stehen 15 Tulpen. Und schau: In den Ecken stehen 2, 4, 6 und 8. Oma wird staunen.",
     tr: "8 çizginin hepsi parlıyor! Her birinde 15 lale var. Bak: Köşelerde 2, 4, 6 ve 8 duruyor. Babaanne çok şaşıracak.",
@@ -223,103 +227,97 @@ export const T = {
     de: "Papa sät Kresse in 9 Töpfe auf dem Fenstersims, 3 mal 3. Darin sind 2, 4, 6 bis 18 Samen, zusammen 90. Wie viele Samen braucht jede Linie?",
     tr: "Baba pencere önündeki 9 saksıya tere ekiyor, 3'e 3. İçlerinde 2, 4, 6'dan 18'e kadar tohum var, hepsi 90. Her çizgi kaç tohum ister?",
   }, // NEW
-  exRightLine: (total: number, line: number): Bi => ({
-    de: `Genau! ${total} durch 3 gibt ${line}. Derselbe Trick wie in Omas Beet.`,
-    tr: `Evet! ${total} bölü 3, ${line} eder. Babaannenin tarhındaki numaranın aynısı.`,
-  }), // NEW
-  exRightCentre: (c: number): Bi => ({
-    de: `Genau! Die ${c} liegt in der Mitte: 4 Zahlen sind kleiner, 4 sind grösser. So hat sie 4 Paare.`,
-    tr: `Evet! ${c} tam ortada: 4 sayı daha küçük, 4 sayı daha büyük. Bu yüzden 4 çifti var.`,
-  }), // NEW
+  exRightOpa: { de: "Genau! 54 durch 3 gibt 18. Derselbe Trick wie in Omas Beet.", tr: "Evet! 54 bölü 3, 18 eder. Babaannenin tarhındaki numaranın aynısı." }, // NEW
+  exRightPapa: { de: "Genau! 90 durch 3 gibt 30. Derselbe Trick wie in Omas Beet.", tr: "Evet! 90 bölü 3, 30 eder. Babaannenin tarhındaki numaranın aynısı." }, // NEW
+  exRightCentre: {
+    de: "Genau! Die 50 liegt in der Mitte: 4 Zahlen sind kleiner, 4 sind grösser. So hat sie 4 Paare.",
+    tr: "Evet! 50 tam ortada: 4 sayı daha küçük, 4 sayı daha büyük. Bu yüzden 4 çifti var.",
+  }, // NEW
   exMiss15: { de: "15 passt zu den Zahlen 1 bis 9. Hier ist das Ganze anders: Teil es durch 3.", tr: "15, 1'den 9'a kadar sayılara uyar. Burada bütün farklı: Onu 3'e böl." }, // NEW
-  missShare: (total: number, rows: number): Bi => ({
-    de: `Das Ganze ist ${total}, und ${rows} Reihen teilen es gerecht. Teil ${total} durch ${rows}.`, // num-ok: rows is 3 or 4
-    tr: `Bütün ${total}, ${rows} sıra onu eşit paylaşır. ${trCase(total, "acc")} ${trCase(rows, "dat")} böl.`,
-  }), // NEW
-  exMissCentrePick: (x: number): Bi => ({
-    de: `Zähl, wie viele Zahlen kleiner sind als ${x} und wie viele grösser. In die Mitte kommt die Zahl mit 4 kleineren und 4 grösseren.`,
-    tr: `${trCase(x, "abl")} küçük kaç sayı, büyük kaç sayı var, say. Ortaya, 4 sayının ondan küçük ve 4 sayının ondan büyük olduğu sayı gelir.`,
-  }), // NEW
+  missShare: variants([3, 4], (rows) => ({
+    de: `Teil das Ganze gerecht auf die ${rows} Reihen: Teil es durch ${rows}.`, // num-ok: rows is 3 or 4
+    tr: `Bütünü ${rows} sıraya eşit paylaştır: Onu ${rows}'e böl.`, // num-ok: rows is 3 or 4, both take -e (3'e, 4'e)
+  })), // NEW
+  exMissCentrePick: {
+    de: "Zähl, wie viele Zahlen kleiner sind als 90 und wie viele grösser. In die Mitte kommt die Zahl mit 4 kleineren und 4 grösseren.",
+    tr: "90'dan küçük kaç sayı, büyük kaç sayı var, say. Ortaya, 4 sayının ondan küçük ve 4 sayının ondan büyük olduğu sayı gelir.",
+  }, // NEW
   exMissTotal: { de: "150 braucht jede Linie zusammen. In die Mitte kommt eine der 9 Dosen.", tr: "150, her çizginin toplamı. Ortaya 9 kutudan biri gelir." }, // NEW
   exHelp: {
     de: "Oben stehen die 9 Zahlen. Denk an Omas Beet: zuerst das Ganze teilen, dann die Mitte suchen. Klick auf eine Zahl.",
     tr: "Yukarıda 9 sayı yazıyor. Babaannenin tarhını düşün: önce bütünü paylaştır, sonra ortayı ara. Bir sayıya tıkla.",
   }, // NEW
-  helpExDone: (last: boolean): Bi => ({
-    de: `Fertig, gut gemacht! ${last ? "Jetzt kannst du üben. Klick auf Jetzt üben." : "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."}`,
-    tr: `Bitti, aferin! ${last ? "Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." : "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."}`,
-  }), // NEW
+  helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
+  helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
   hintPick: { de: "Wähl eine Zahl.", tr: "Bir sayı seç." }, // NEW
 
   // Practice: a new bed of nine bags.
-  pScene: (a: number, b: number): Bi => ({
-    de: `Omas nächstes Beet: 9 Säckli mit ${a} bis ${b} Zwiebeln. Zieh den Korb auf den Haufen.`, // num-ok: a is at least 2
-    tr: `Babaannenin bir sonraki tarhı: içinde ${trCase(a, "abl")} ${trCase(b, "dat")} kadar soğan olan 9 torba. Sepeti yığına sürükle.`,
-  }), // NEW
+  pScene: { de: "Omas nächstes Beet: 9 neue Säckli. Zieh den Korb auf den Haufen.", tr: "Babaannenin bir sonraki tarhı: 9 yeni torba. Sepeti yığına sürükle." }, // NEW
   hintPPour: { de: "Zieh den Korb auf den Haufen.", tr: "Sepeti yığına sürükle." }, // NEW
   helpPPour: {
     de: "Oben steht der Korb mit allen Säckli. Zieh ihn auf den Haufen, oder klick ihn an. Die Zahl auf dem Haufen zeigt, wie viele Zwiebeln es zusammen sind.",
     tr: "Yukarıda bütün torbaların olduğu sepet var. Onu yığına sürükle ya da ona tıkla. Yığının üstündeki sayı hepsinin birlikte kaç soğan olduğunu gösterir.",
   }, // NEW
-  pPoured: (total: number): Bi => ({
-    de: `Zusammen sind es ${total} Zwiebeln. Ich fülle die Säckli wieder auf. Wie viele Zwiebeln braucht jede Linie? Wähl eine Zahl.`, // num-ok: total is at least 54
-    tr: `Hepsi birlikte ${total} soğan. Torbaları yeniden dolduruyorum. Her çizgi kaç soğan ister? Bir sayı seç.`,
-  }), // NEW
-  helpPLine: (rows: number): Bi => ({
+  pPoured: {
+    de: "Die Zahl auf dem Haufen zeigt, wie viele Zwiebeln es zusammen sind. Ich fülle die Säckli wieder auf. Wie viele Zwiebeln braucht jede Linie? Wähl eine Zahl.",
+    tr: "Yığının üstündeki sayı, hepsinin birlikte kaç soğan olduğunu gösteriyor. Torbaları yeniden dolduruyorum. Her çizgi kaç soğan ister? Bir sayı seç.",
+  }, // NEW
+  helpPLine: variants([3, 4], (rows) => ({
     de: `Auf dem Haufen steht, wie viele es zusammen sind. Die ${rows} Reihen teilen sie gerecht. Klick auf eine Zahl.`, // num-ok: rows is 3 or 4
     tr: `Yığının üstünde hepsinin birlikte kaç olduğu yazıyor. ${rows} sıra onları eşit paylaşır. Bir sayıya tıkla.`,
-  }), // NEW
-  pLineRight: (total: number, line: number): Bi => ({
-    de: `Genau: ${total} durch 3 gibt ${line}. Jede Linie braucht ${line}. Zieh jetzt das Säckli für die Mitte ins mittlere Feld.`,
-    tr: `Evet: ${total} bölü 3, ${line} eder. Her çizgi ${line} ister. Şimdi orta için olan torbayı ortadaki bölmeye sürükle.`,
-  }), // NEW
+  })), // NEW
+  pLineRight: {
+    de: "Genau: Das Ganze durch 3 gibt die Zahl für jede Linie. Zieh jetzt das Säckli für die Mitte ins mittlere Feld.",
+    tr: "Evet: Bütün bölü 3, her çizginin sayısını verir. Şimdi orta için olan torbayı ortadaki bölmeye sürükle.",
+  }, // NEW
   pOuterFirst: { de: "Zuerst die Mitte: Zieh ein Säckli ins mittlere Feld.", tr: "Önce orta: Bir torbayı ortadaki bölmeye sürükle." }, // NEW
-  pCentreWrong: (b: number, p: number, t: number): Bi => ({
-    de: `Mit der ${b} in der Mitte gibt es ${count(p, PAAR).de} zu ${t}. Die Mitte braucht 4. Probier ein anderes Säckli.`,
-    tr: `Ortada ${b} varken toplamı ${t} olan ${p} çift var. Orta 4 çift ister. Başka bir torba dene.`,
-  }), // NEW
+  pCentreWrong: variants([2, 3], (p) => ({
+    de: `Mit diesem Säckli in der Mitte gibt es ${p} Paare. Die Mitte braucht 4. Probier ein anderes Säckli.`, // num-ok: p is 2 or 3
+    tr: `Bu torba ortadayken ${p} çift var. Orta 4 çift ister. Başka bir torba dene.`,
+  })), // NEW
   helpPCentre: {
     de: "Die Mitte liegt auf 4 Linien und braucht 4 Paare. Welches Säckli hat 4 Paare? Zieh es ins mittlere Feld.",
     tr: "Orta 4 çizginin üstünde ve 4 çift ister. Hangi torbanın 4 çifti var? Onu ortadaki bölmeye sürükle.",
   }, // NEW
-  pCentreRight: (c: number, t: number): Bi => ({
-    de: `Die ${c} hat 4 Paare zu ${t}. Jetzt die Paare: Zieh ein Säckli an den Rand, sein Partner kommt genau gegenüber.`,
-    tr: `${trCase(c, "gen")} toplamı ${t} olan 4 çifti var. Şimdi çiftler: Bir torbayı kenara sürükle, eşi tam karşısına gelir.`,
-  }), // NEW
-  pDone: (line: number): Bi => ({ de: `Alle 8 Linien haben ${line}! Omas Beet ist fertig.`, tr: `8 çizginin hepsinde ${line} var! Babaannenin tarhı hazır.` }), // NEW
+  pCentreRight: {
+    de: "Genau, dieses Säckli hat 4 Paare. Jetzt die Paare: Zieh ein Säckli an den Rand, sein Partner kommt genau gegenüber.",
+    tr: "Evet, bu torbanın 4 çifti var. Şimdi çiftler: Bir torbayı kenara sürükle, eşi tam karşısına gelir.",
+  }, // NEW
+  pDone: { de: "Alle 8 Linien haben gleich viele Zwiebeln! Omas Beet ist fertig.", tr: "8 çizginin hepsinde aynı sayıda soğan var! Babaannenin tarhı hazır." }, // NEW
   pNextDo: { de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
 
   // Steiler A: Opa's triangle.
-  triScene: (s: number): Bi => ({
+  // Opa's sides are 9 or 12, so three sides are 27 or 36 and the corners 6 or 15.
+  triScene: variants([9, 12], (s) => ({
     de: `Opas Beet ist ein Dreieck mit 3 Ecken und 3 Seiten, auf jeder Seite liegen 3 Felder. Er hat 6 Säckli mit 1 bis 6 Zwiebeln. Jede Seite soll ${s} haben. Zieh den Korb auf den Haufen.`,
     tr: `Dedenin tarhı bir üçgen: 3 köşesi ve 3 kenarı var, her kenarda 3 bölme. 1'den 6'ya kadar soğanlı 6 torbası var. Her kenarda ${s} soğan olmalı. Sepeti yığına sürükle.`,
-  }), // NEW
-  triPoured: (s: number, three: number): Bi => ({
-    de: `Zusammen 21. Ich fülle die Säckli wieder auf. Drei Seiten mit ${s} sind ${three}, das ist mehr als 21. Wie viele Zwiebeln liegen in den 3 Ecken zusammen? Wähl eine Zahl.`, // num-ok: three sides of a sum are never 1
-    tr: `Hepsi birlikte 21. Torbaları yeniden dolduruyorum. ${s} soğanlı üç kenar ${three} eder, bu 21'den fazla. 3 köşede birlikte kaç soğan var? Bir sayı seç.`,
-  }), // NEW
-  triMiss: (three: number): Bi => ({
+  })), // NEW
+  triPoured: variants([9, 12], (s) => ({
+    de: `Zusammen 21. Ich fülle die Säckli wieder auf. Drei Seiten mit ${s} sind ${3 * s}, das ist mehr als 21. Wie viele Zwiebeln liegen in den 3 Ecken zusammen? Wähl eine Zahl.`, // num-ok: three sides of a sum are never 1
+    tr: `Hepsi birlikte 21. Torbaları yeniden dolduruyorum. ${s} soğanlı üç kenar ${3 * s} eder, bu 21'den fazla. 3 köşede birlikte kaç soğan var? Bir sayı seç.`,
+  })), // NEW
+  triMiss: variants([27, 36], (three) => ({
     de: `Jede Ecke liegt auf 2 Seiten und zählt doppelt. Die Seiten zusammen haben ${three}, der Haufen 21. Der Unterschied sind die Ecken.`,
     tr: `Her köşe 2 kenarın üstünde, iki kez sayılır. Kenarların hepsi ${three}, yığın 21. Aradaki fark köşelerdir.`,
-  }), // NEW
-  triCornersRight: (three: number, c: number): Bi => ({
-    de: `Genau: ${three} minus 21 gibt ${c}. Zieh 3 Säckli in die Ecken, die zusammen ${c} geben.`,
-    tr: `Evet: ${three} eksi 21, ${c} eder. Toplamı ${c} olan 3 torbayı köşelere sürükle.`,
-  }), // NEW
-  triCornersOff: (sum: number, c: number): Bi => ({
-    de: `Diese Ecken geben ${sum}, sie brauchen zusammen ${c}. Ich lege sie zurück. Probier 3 andere.`,
-    tr: `Bu köşeler ${sum} ediyor, birlikte ${c} etmeleri lazım. Onları geri koyuyorum. Başka 3 torba dene.`,
-  }), // NEW
-  triSideOff: (sum: number, s: number): Bi => ({ de: `Mit diesem Säckli hätte die Seite ${sum}. Sie braucht ${s}.`, tr: `Bu torbayla kenarda ${sum} olurdu. Kenar ${s} ister.` }), // NEW
-  helpTriCorners: (three: number): Bi => ({
+  })), // NEW
+  triCornersRight: variants([27, 36], (three) => ({
+    de: `Genau: ${three} minus 21 gibt ${three - 21}. Zieh 3 Säckli in die Ecken, die zusammen ${three - 21} geben.`,
+    tr: `Evet: ${three} eksi 21, ${three - 21} eder. Toplamı ${three - 21} olan 3 torbayı köşelere sürükle.`,
+  })), // NEW
+  triCornersOff: variants([6, 15], (c) => ({
+    de: `Die 3 Ecken brauchen zusammen ${c}. Ich lege diese zurück. Probier 3 andere.`,
+    tr: `3 köşenin toplamı ${c} olmalı. Bunları geri koyuyorum. Başka 3 torba dene.`,
+  })), // NEW
+  triSideOff: variants([9, 12], (s) => ({ de: `Diese Seite braucht ${s}. Probier ein anderes Säckli.`, tr: `Bu kenar ${s} ister. Başka bir torba dene.` })), // NEW
+  helpTriCorners: variants([27, 36], (three) => ({
     de: `Die 3 Seiten zusammen haben ${three}, der Haufen hat 21. Jede Ecke liegt auf 2 Seiten. Klick auf eine Zahl.`,
     tr: `3 kenarın hepsi birlikte ${three}, yığında 21 var. Her köşe 2 kenarın üstünde. Bir sayıya tıkla.`,
-  }), // NEW
+  })), // NEW
   helpTriPlace: {
     de: "Zieh zuerst 3 Säckli in die runden Ecken, dann die übrigen an die Seiten. Die Zahl an jeder Seite zeigt, was sie hat.",
     tr: "Önce 3 torbayı yuvarlak köşelere, sonra kalanları kenarlara sürükle. Her kenardaki sayı o kenarda kaç olduğunu gösterir.",
   }, // NEW
-  triDone: (s: number): Bi => ({ de: `Alle 3 Seiten haben ${s}!`, tr: `3 kenarın hepsinde ${s} var!` }), // NEW
+  triDone: variants([9, 12], (s) => ({ de: `Alle 3 Seiten haben ${s}!`, tr: `3 kenarın hepsinde ${s} var!` })), // NEW
 
   // Steiler B: Dürer's square.
   duererScene: {
@@ -336,9 +334,14 @@ export const T = {
     tr: "Şimdi sen: 1, 4, 13 ve 16 torbaları 4 köşeye gelir. Her sıra, sütun ve çapraz 34 ister. Kenardaki sayılar, üstünde ne olduğunu gösterir.",
   }, // NEW
   hintCorners: { de: "Zieh die Säckli in die Ecken.", tr: "Torbaları köşelere sürükle." }, // NEW
-  duererCornerOff: (r: 0 | 1, s: 0 | 1): Bi => ({
-    de: `Die ${["obere", "untere"][r]} Reihe braucht in ihren 2 Ecken zusammen ${[29, 5][r]}, die ${["linke", "rechte"][s]} Spalte ${[20, 14][s]}. Welches Säckli passt zu beiden?`,
-    tr: `${["Üst", "Alt"][r]} sıra iki köşesinde birlikte ${[29, 5][r]} ister, ${["sol", "sağ"][s]} sütun ${[20, 14][s]}. Hangi torba ikisine de uyar?`,
+  // One line per corner, keyed 2 * row + column: 0 top left, 1 top right, 2 bottom left, 3 bottom right.
+  duererCornerOff: variants([0, 1, 2, 3], (v) => {
+    const r = Math.floor(v / 2);
+    const s = v % 2;
+    return {
+      de: `Die ${["obere", "untere"][r]} Reihe braucht in ihren 2 Ecken zusammen ${[29, 5][r]}, die ${["linke", "rechte"][s]} Spalte ${[20, 14][s]}. Welches Säckli passt zu beiden?`,
+      tr: `${["Üst", "Alt"][r]} sıra iki köşesinde birlikte ${[29, 5][r]} ister, ${["sol", "sağ"][s]} sütun ${[20, 14][s]}. Hangi torba ikisine de uyar?`,
+    };
   }), // NEW
   duererDone: {
     de: "Alle Reihen, Spalten und Schrägen haben 34, sogar die 4 Ecken und die 4 Felder in der Mitte. Unten in der Mitte steht das Jahr, in dem Dürer es malte: 1514.",

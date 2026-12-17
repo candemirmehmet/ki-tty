@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Person, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { FenceSvg, KeySvg, LOOK, ShedSvg, Strip, Tap, halving, last, size } from "./parts.tsx";
 import type { ShedState, Span } from "./parts.tsx";
@@ -189,12 +189,12 @@ export function ShedGame({
       kept === 1
         ? T.oneLeft
         : kept === other
-          ? T.half(kept)
+          ? T.half
           : Math.abs(kept - other) === 1
-            ? T.nearHalf(kept)
+            ? T.nearHalf
             : kept > other
-              ? T.more(kept)
-              : T.lucky(kept);
+              ? T.more
+              : T.lucky;
     const andThen = end ? () => k.say(end, { mood: "happy" }) : undefined;
     k.say(isLeft ? T.left : T.right, {
       mood: "happy",
@@ -213,9 +213,9 @@ export function ShedGame({
     setPhase("found");
     k.react("cheer");
     const sayAfter = afterLine ? () => k.say(afterLine, { mood: "happy" }) : undefined;
-    k.say(T.found(cuts), {
+    k.say(T.found, {
       mood: "proud",
-      then: cuts > best ? () => k.say(T.middleTip(n, best), { mood: "curious", then: sayAfter }) : sayAfter,
+      then: cuts > best ? () => k.say(pick(T.middleTip, n), { mood: "curious", then: sayAfter }) : sayAfter,
     });
   };
 

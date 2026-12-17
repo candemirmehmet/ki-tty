@@ -152,7 +152,7 @@ export function BagScene({ onDone }: { onDone: () => void }) {
       sfx.done();
       k.react("cheer");
       k.say(T.num(inBag), {
-        then: () => k.say(T.bagsDone(guess === 3), { mood: "proud", then: () => k.say(T.bothWays, { mood: "happy", then: onDone }) }),
+        then: () => k.say(guess === 3 ? T.bagsHit : T.bagsShow, { mood: "proud", then: () => k.say(T.bothWays, { mood: "happy", then: onDone }) }),
       });
     } else if (inBag === 4) {
       sfx.group();

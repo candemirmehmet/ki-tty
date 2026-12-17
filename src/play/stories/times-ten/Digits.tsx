@@ -124,7 +124,7 @@ export function DigitShift({
       if (phase !== "digits" || used(piece)) return false;
       if (t !== src + shift) {
         setGlow(src + shift);
-        k.say(T.notThere(Math.abs(shift), shift > 0), { mood: "thinking" });
+        k.say(shift === 2 ? T.notThere.left2 : shift > 0 ? T.notThere.left1 : T.notThere.right1, { mood: "thinking" });
         return false;
       }
       const next = { ...placed, [t]: piece };
@@ -134,7 +134,7 @@ export function DigitShift({
         sfx.group();
         if (shift > 0) {
           setPhase("zeros");
-          k.say(T.zeroNow(shift), { mood: "curious" });
+          k.say(shift === 1 ? T.zeroNow1 : T.zeroNow2, { mood: "curious" });
         } else {
           setPhase("done");
           k.say(T.zeroGone, { mood: "curious", then: () => onDone(result) });

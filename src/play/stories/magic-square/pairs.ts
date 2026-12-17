@@ -40,11 +40,11 @@ export function usePairs(o: PairsOpts) {
     }
     fails.current += 1;
     sfx.lookAgain();
-    k.say(T.finishFull(lit), { mood: "thinking" });
+    k.say(T.finishFull, { mood: "thinking" });
     if (fails.current === 2) k.say(T.cornerTip, { queue: true });
     if (fails.current === 4) {
-      const odd = [1, 3, 7, 9].map((x) => x + o.offset).filter((x) => CORNERS.some((i) => next[i] === x));
-      if (odd.length > 0) k.say(T.edgeTip(Math.min(...odd)), { queue: true });
+      const oddInCorner = [1, 3, 7, 9].some((x) => CORNERS.some((i) => next[i] === x + o.offset));
+      if (oddInCorner) k.say(T.edgeTip, { queue: true });
     }
     return undefined;
   };

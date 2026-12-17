@@ -2,7 +2,7 @@
 // every other line uses the computer's own voices (ADR-0003), as in prototype/src/speech.ts. Only local
 // voices are used, so nothing goes over the network: Chrome's online "Google" voices are skipped. With
 // neither a recording nor a local voice KI-tty stays silent; the bubble still shows the line.
-import type { Lang } from "./types.ts";
+import type { Bi, Lang } from "./types.ts";
 import { VOICE_INDEX } from "./voice-index.ts";
 
 let voices: SpeechSynthesisVoice[] = [];
@@ -452,4 +452,9 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
     return;
   }
   add(job, opts);
+}
+
+/** Speaks a line in the chosen language, with its recorded pieces if it has any (`joined`). */
+export function speakLine(line: Bi, lang: Lang, opts: SpeakOptions = {}): void {
+  speak(line[lang], lang, { ...opts, parts: line.parts?.[lang] });
 }

@@ -9,6 +9,7 @@ import {
   Scene,
   TitleCard,
   Txt,
+  pick as pickLine,
   sfx,
   useHelp,
   useKitty,
@@ -149,13 +150,13 @@ export function StairsStory() {
         k.react("hop");
         setStair(3);
         s.to("three");
-        k.say(T.doneWall(2, 2), { mood: "happy" });
+        k.say(pickLine(T.doneWall, 2), { mood: "happy" });
         k.say(T.s3, { queue: true });
       } else if (stair === 3 && full) {
         k.react("hop");
         startClaim();
         s.to("claim");
-        k.say(T.doneWall(3, 3), { mood: "happy" });
+        k.say(pickLine(T.doneWall, 3), { mood: "happy" });
         k.say(T.claim, { mood: "proud", queue: true });
         k.say(T.claimBuild, { queue: true });
       } else if (stair === 4 && next.length === 4) {
@@ -211,8 +212,8 @@ export function StairsStory() {
   const endFive = (pick: number) => {
     sfx.done();
     k.react("cheer");
-    k.say(pick === FIB[5] ? T.doneRight(5, 3) : T.doneOther(5, 5, 3), { mood: "happy" });
-    k.say(T.saved(3, 5), { queue: true });
+    k.say(pickLine(pick === FIB[5] ? T.doneRight : T.doneOther, 5), { mood: "happy" });
+    k.say(T.saved, { queue: true });
   };
   const fiveToIdea = () => {
     k.cut();

@@ -2,12 +2,12 @@
 // merged up (pairs, fours, all), with every comparison she made left as a little picture.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { randInt, sfx, shuffle, useKitty } from "../../kit/index.ts";
+import { pick as pickLine, randInt, sfx, shuffle, useKitty } from "../../kit/index.ts";
 import { BubbleBoard } from "./Bubble.tsx";
 import { MergeTree } from "./Merge.tsx";
 import { isSorted, toItems } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, kindKey } from "./text.ts";
 import type { Kind } from "./text.ts";
 
 export const KINDS: readonly Kind[] = ["pot", "card", "book"];
@@ -39,7 +39,7 @@ export function SortRound({ n, kind, steep, children }: { n: number; kind: Kind;
 
   useEffect(() => {
     k.setHat(null);
-    k.say(steep ? T.pSteep(kind) : T.pScene(n, kind), { mood: "curious" });
+    k.say(pickLine(steep ? T.pSteep : T.pScene, kindKey(kind)), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = () => {

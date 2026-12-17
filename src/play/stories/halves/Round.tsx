@@ -1,7 +1,7 @@
 // Practice: normal hides KI-tty in 16 or 32 sheds; steep turns the roles on a number line to 64 or 100.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { drawNumbers } from "../../kit/index.ts";
+import { drawNumbers, pick } from "../../kit/index.ts";
 import type { Band, Draw, Practice, PracticeSpec } from "../../kit/index.ts";
 import { KittyGuess } from "./KittyGuess.tsx";
 import { ShedGame } from "./ShedGame.tsx";
@@ -50,7 +50,7 @@ export function HalvesRound({ band, nums, back, bar }: { band: Band; nums: Draw<
   const n = sizeOf(band, nums.size);
   if (band === "steep") return <KittyGuess total={n} back={back} bar={bar} />;
   return (
-    <ShedGame n={n} at={nums.at} intro={T.pScene(n)} doneHint={T.practiceDoneHint} doneHelp={T.helpPracticeDone}>
+    <ShedGame n={n} at={nums.at} intro={pick(T.pScene, n)} doneHint={T.practiceDoneHint} doneHelp={T.helpPracticeDone}>
       {back}
       {bar}
     </ShedGame>

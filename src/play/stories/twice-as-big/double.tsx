@@ -119,7 +119,7 @@ export function DoubleBoard({
     k.cut();
     setPick(x);
     setDemo(0);
-    k.say(T.predicted(x), { mood: "proud" });
+    k.say(T.predicted, { mood: "proud" });
   };
 
   const onPlace = (piece: string, spot: string): boolean => {
@@ -145,7 +145,7 @@ export function DoubleBoard({
             speak: true,
             then: () => {
               k.say(T.fillResult, { mood: "proud" });
-              if (said !== null) k.say(said === 4 ? T.fillYouRight : T.fillYouOther(said), { queue: true });
+              if (said !== null) k.say(said === 4 ? T.fillYouRight : T.fillYouOther, { queue: true });
             },
           }),
       });

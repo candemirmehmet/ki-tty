@@ -7,6 +7,7 @@
 import { clockDigits } from "../../kit/clock-math.ts";
 import { count, trCase } from "../../kit/numbers.ts";
 import type { TrCase } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
 import type { Bi } from "../../kit/types.ts";
 
 const MINUTE = { de: ["Minute", "Minuten"], tr: "dakika" } as const;
@@ -100,10 +101,10 @@ export const T = {
     de: "Um 11.15 Uhr zeigt der grosse Zeiger auf die 3, dort steht die Fahne mit dem Kuchen. Zieh den runden Knopf im Kreis bis zur 3, oder klick auf die 3.",
     tr: "Saat 11.15'te yelkovan 3'ü gösterir, kekli bayrak orada. Yuvarlak düğmeyi daire çizerek 3'e kadar sürükle ya da 3'e tıkla.",
   }, // NEW
-  bakePast: (t: number): Bi => ({
-    de: `Die Uhr zeigt ${deDigitalSaid(t)}. Der Kuchen kommt um 11.15 Uhr heraus. Dreh den grossen Zeiger zurück bis zur Fahne.`,
-    tr: `Saat ${trDigitalSaid(t, "acc")} gösteriyor. Kek saat 11.15'te çıkıyor. Yelkovanı bayrağa kadar geri çevir.`,
-  }), // NEW
+  bakePast: {
+    de: "Jetzt ist es schon nach 11.15 Uhr. Der Kuchen kommt um 11.15 Uhr heraus. Dreh den grossen Zeiger zurück bis zur Fahne.",
+    tr: "Saat 11.15'i geçti. Kek saat 11.15'te çıkıyor. Yelkovanı bayrağa kadar geri çevir.",
+  }, // NEW
   bakeDone: { de: "Viertel nach elf: Der Kuchen ist fertig! 35 Minuten, in Fünfern gezählt.", tr: "On biri çeyrek geçiyor: Kek hazır! Beşer beşer saydık: 35 dakika." }, // NEW num-ok: fixed 35
   bakeSlow: {
     de: "Fünfer zählen klappt. Für die lange Zugfahrt brauchen wir aber ganz viele Fünfer. Klick auf Weiter.",
@@ -153,10 +154,10 @@ export const T = {
     tr: "Her tur tam saatte başlamalı. Saat 15'te böyle bir tur başlar. Saat 15'te yelkovan nerede durur? O sayıya dokun.",
   }, // NEW
   findStart: { de: "Da steht der grosse Zeiger jetzt, bei 14.40 Uhr. Wohin drehen wir ihn zuerst?", tr: "Yelkovan şimdi orada, 14.40'ta. Önce onu nereye çevirelim?" }, // NEW
-  findOther: (n: number, t: number): Bi => ({
-    de: `Bei der ${n} wäre es ${deDigitalSaid(t)}. Wir suchen 15 Uhr: Wo steht der grosse Zeiger dann?`,
-    tr: `${trCase(n, "loc")} saat ${trDigitalSaid(t)} olurdu. Saat 15'i arıyoruz: Yelkovan o zaman nerede durur?`,
-  }), // NEW
+  findOther: {
+    de: "Schau auf den gestrichelten Zeiger: Sein Kärtchen zeigt, welche Uhrzeit es dort wäre. Wir suchen 15 Uhr: Wo steht der grosse Zeiger dann?",
+    tr: "Kesik çizgili ibreye bak: Kartı orada saatin kaç olacağını gösteriyor. Saat 15'i arıyoruz: Yelkovan o zaman nerede durur?",
+  }, // NEW
   findRight: { de: "Ja, die 12! Dort ist es 15 Uhr, die volle Stunde. Ab da passt jede Runde genau.", tr: "Evet, 12! Orada saat 15, tam saat. Oradan sonra her tur tam oturur." }, // NEW
   planName: {
     de: "Unser Plan: erst bis zur vollen Stunde, dann ganze Runden, dann der Rest. Dreh den grossen Zeiger bis zur 12.",
@@ -262,30 +263,31 @@ export const T = {
     de: "Unter dem Zeitstrahl stehen die Stücke. Zähl zuerst die Minuten zusammen, dann die Stunden. Klick auf die Dauer.",
     tr: "Zaman çizgisinin altında parçalar yazıyor. Önce dakikaları, sonra saatleri topla. Süreye tıkla.",
   }, // NEW
-  exRight: (d: number): Bi => ({ de: `Genau, ${durDe(d)}!`, tr: `Evet, ${durTr(d)}!` }), // NEW
+  // The totals of the three examples (Papa, Mama, Opa).
+  exRight: variants([105, 140, 40], (d) => ({ de: `Genau, ${durDe(d)}!`, tr: `Evet, ${durTr(d)}!` })), // NEW
   exNextHint: { de: "Klick auf Noch ein Beispiel oder auf Jetzt üben.", tr: "Bir örnek daha'ya ya da Şimdi dene'ye tıkla." }, // NEW
   exLast: { de: "Jetzt kannst du es allein. Klick auf Jetzt üben.", tr: "Artık tek başına yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
   exMore: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   helpExDone: { de: "Das Beispiel ist fertig. Klick auf Noch ein Beispiel, oder auf Jetzt üben.", tr: "Örnek bitti. Bir örnek daha'ya ya da Şimdi dene'ye tıkla." }, // NEW
 
   // Misses, for the examples and the practice.
-  missFirst: (f: number): Bi => ({ de: `Zähl auch das leuchtende Stück dazu: ${count(f, MINUTE).de} bis zur vollen Stunde.`, tr: `Parlayan parçayı da ekle: tam saate kadar ${f} dakika.` }), // NEW
-  missRest: (r: number): Bi => ({ de: `Zähl auch das leuchtende Stück dazu: ${count(r, MINUTE).de} nach der vollen Stunde.`, tr: `Parlayan parçayı da ekle: tam saatten sonra ${r} dakika.` }), // NEW
-  missSubtract: (a: number, b: number): Bi => ({
-    de: `${a} minus ${b} zählt ab ${b} Uhr. Der Start ist später: Zähl die Stücke auf dem Zeitstrahl zusammen.`,
-    tr: `${a} eksi ${b}, saat ${trCase(b, "abl")} sayar. Başlangıç daha geç: Zaman çizgisindeki parçaları topla.`,
-  }), // NEW
-  missSubtractShort: (a: number, b: number): Bi => ({
-    de: `${a} minus ${b} zählt nur von ${b} Uhr bis ${a} Uhr. Das leuchtende Stück nach ${a} Uhr gehört auch dazu: Zähl die Stücke auf dem Zeitstrahl zusammen.`,
-    tr: `${a} eksi ${b}, sadece saat ${trCase(b, "abl")} saat ${trCase(a, "dat")} kadar sayar. Saat ${trCase(a, "abl")} sonraki parlayan parça da ekleniyor: Zaman çizgisindeki parçaları topla.`,
-  }), // NEW
-  missStartMin: (sm: number, f: number): Bi => ({
-    de: `Beim Start zeigt die Uhr ${sm} Minuten. Bis zur vollen Stunde sind es ${count(f, MINUTE).de}.`, // num-ok: sm is a multiple of 5
-    tr: `Başlangıçta saat ${sm} dakikayı gösteriyor. Tam saate kadar ${f} dakika var.`,
-  }), // NEW
-  missHour: (h: number): Bi => ({ de: `Zähl die Stunden-Stücke noch einmal: ${count(h, STUNDE).de}, eine Runde für jede Stunde.`, tr: `Saat parçalarını bir daha say: ${h} saat, her saat için bir tur.` }), // NEW
+  missFirst: { de: "Zähl auch das leuchtende Stück dazu: das Stück bis zur vollen Stunde.", tr: "Parlayan parçayı da ekle: tam saate kadarki parça." }, // NEW
+  missRest: { de: "Zähl auch das leuchtende Stück dazu: den Rest nach der vollen Stunde.", tr: "Parlayan parçayı da ekle: tam saatten sonraki kalan." }, // NEW
+  missSubtract: {
+    de: "Wenn du nur die Stunden abziehst, zählst du ab der vollen Stunde. Der Start ist später: Zähl die Stücke auf dem Zeitstrahl zusammen.",
+    tr: "Sadece saatleri çıkarırsan tam saatten saymış olursun. Başlangıç daha geç: Zaman çizgisindeki parçaları topla.",
+  }, // NEW
+  missSubtractShort: {
+    de: "Wenn du nur die Stunden abziehst, zählst du bis zur letzten vollen Stunde. Das leuchtende Stück danach gehört auch dazu: Zähl die Stücke auf dem Zeitstrahl zusammen.",
+    tr: "Sadece saatleri çıkarırsan son tam saate kadar saymış olursun. Ondan sonraki parlayan parça da ekleniyor: Zaman çizgisindeki parçaları topla.",
+  }, // NEW
+  missStartMin: {
+    de: "Beim Start zeigt die Uhr schon ein paar Minuten nach der vollen Stunde. Das leuchtende Stück zeigt, wie viele Minuten es bis zur nächsten vollen Stunde sind.",
+    tr: "Başlangıçta saat tam saati birkaç dakika geçiyor. Parlayan parça bir sonraki tam saate kaç dakika olduğunu gösteriyor.",
+  }, // NEW
+  missHour: { de: "Zähl die Stunden-Stücke noch einmal: eine Runde für jede Stunde.", tr: "Saat parçalarını bir daha say: her saat için bir tur." }, // NEW
   missHour0: { de: "Hier kommt nach der vollen Stunde gleich der Rest. Zähl die zwei Stücke zusammen.", tr: "Burada tam saatten sonra hemen kalan geliyor. İki parçayı topla." }, // NEW
-  missRestSide: (r: number): Bi => ({ de: `Das letzte Stück geht von der vollen Stunde bis zum Ende: ${count(r, MINUTE).de}.`, tr: `Son parça tam saatten bitişe kadar gider: ${r} dakika.` }), // NEW
+  missRestSide: { de: "Das letzte Stück geht von der vollen Stunde bis zum Ende. Schau, wie lang es ist.", tr: "Son parça tam saatten bitişe kadar gider. Ne kadar uzun olduğuna bak." }, // NEW
   missRecount: { de: "Zähl die Stücke auf dem Zeitstrahl noch einmal zusammen: zuerst die Minuten, dann die Stunden.", tr: "Zaman çizgisindeki parçaları bir daha topla: önce dakikaları, sonra saatleri." }, // NEW
 
   // Practice.
@@ -293,14 +295,15 @@ export const T = {
   setBike: { de: "Papas Velotour", tr: "Babanın bisiklet turu" }, // NEW
   setSwim: { de: "Mamas Schwimmstunde", tr: "Annenin yüzme dersi" }, // NEW
   setHike: { de: "Omas Wanderung", tr: "Babaannenin yürüyüşü" }, // NEW
-  pAsk: (set: Bi, s: number, e: number): Bi => ({
-    de: `${set.de}: von ${deDigitalSaid(s)} bis ${deDigitalSaid(e)}. Wie lange dauert es? Dreh den grossen Zeiger Stück für Stück, oder klick gleich auf die Dauer.`,
-    tr: `${set.tr}: saat ${trDigitalSaid(s, "abl")} ${trDigitalSaid(e, "dat")} kadar. Ne kadar sürer? Yelkovanı parça parça çevir ya da hemen süreye tıkla.`,
-  }), // NEW
-  pAskEnd: (set: Bi, s: number, d: number): Bi => ({
-    de: `${set.de} beginnt um ${deDigitalSaid(s)} und dauert ${durDe(d)}. Um wie viel Uhr ist sie zu Ende? Dreh den grossen Zeiger, bis auf dem Kärtchen fertig steht.`,
-    tr: `${set.tr} saat ${trDigitalSaid(s, "loc")} başlıyor ve ${durTr(d)} sürüyor. Saat kaçta bitiyor? Kart bitti diyene kadar yelkovanı çevir.`,
-  }), // NEW
+  // Said after the setting line (setTrain and the others), queued.
+  pAsk: {
+    de: "Start und Ende stehen auf den Kärtchen. Wie lange dauert es? Dreh den grossen Zeiger Stück für Stück, oder klick gleich auf die Dauer.",
+    tr: "Başlangıç ve bitiş kartlarda yazıyor. Ne kadar sürer? Yelkovanı parça parça çevir ya da hemen süreye tıkla.",
+  }, // NEW
+  pAskEnd: {
+    de: "Start und Dauer stehen auf den Kärtchen. Um wie viel Uhr ist es zu Ende? Dreh den grossen Zeiger, bis auf dem Kärtchen fertig steht.",
+    tr: "Başlangıç ve süre kartlarda yazıyor. Saat kaçta bitiyor? Kart bitti diyene kadar yelkovanı çevir.",
+  }, // NEW
   hintPractice: { de: "Dreh den grossen Zeiger oder klick auf die Dauer.", tr: "Yelkovanı çevir ya da süreye tıkla." }, // NEW
   hintPracticeEnd: { de: "Dreh bis fertig, dann klick auf die Uhrzeit.", tr: "Bitti diyene kadar çevir, sonra saate tıkla." }, // NEW
   helpPractice: {
@@ -311,21 +314,21 @@ export const T = {
     de: "Das Kärtchen rechts zeigt, wie viel Zeit noch fehlt. Dreh den grossen Zeiger: zuerst bis zur vollen Stunde, dann ganze Runden, dann den Rest, bis auf dem Kärtchen fertig steht. Dann lies die Uhr und klick auf die Uhrzeit.",
     tr: "Sağdaki kart ne kadar zaman kaldığını gösteriyor. Yelkovanı çevir: önce tam saate, sonra tam turlar, sonra kalan, ta ki kart bitti diyene kadar. Sonra saati oku ve saate tıkla.",
   }, // NEW
-  pPart1: (f: number, h: number): Bi => ({ de: `${count(f, MINUTE).de} bis ${h} Uhr.`, tr: `Saat ${trCase(h, "dat")} kadar ${f} dakika.` }), // NEW
+  pPart1: { de: "Das erste Stück: bis zur vollen Stunde.", tr: "İlk parça: tam saate kadar." }, // NEW
   pHour: { de: "Eine Runde, eine Stunde.", tr: "Bir tur, bir saat." }, // NEW
   pNoHour: { de: "Volle Stunde! Jetzt kommt gleich der Rest.", tr: "Tam saat! Şimdi hemen kalan geliyor." }, // NEW
-  pRest: (r: number): Bi => ({ de: `Noch ${count(r, MINUTE).de}, fertig.`, tr: `${r} dakika daha, bitti.` }), // NEW num-ok: count() picks the form
+  pRest: { de: "Dazu der Rest. Fertig!", tr: "Sonra kalan. Bitti!" }, // NEW
   pAll: { de: "Alle Stücke sind da. Zähl sie zusammen und klick auf die Dauer.", tr: "Bütün parçalar hazır. Onları topla ve süreye tıkla." }, // NEW
   pAllEnd: { de: "Fertig! Lies die Uhr und klick auf die Uhrzeit.", tr: "Bitti! Saati oku ve saate tıkla." }, // NEW
-  pRight: (d: number): Bi => ({ de: `Genau: ${durDe(d)}! Klick auf Nochmal.`, tr: `Evet: ${durTr(d)}! Bir daha'ya tıkla.` }), // NEW
-  pRightEnd: (e: number): Bi => ({ de: `Genau, um ${deDigitalSaid(e)}! Klick auf Nochmal.`, tr: `Evet, saat ${trDigitalSaid(e, "loc")}! Bir daha'ya tıkla.` }), // NEW
-  pEndMissRest: (h: number, r: number): Bi => ({ de: `${h} Uhr ist die volle Stunde. Dazu kommen noch ${count(r, MINUTE).de}.`, tr: `Saat ${h} tam saat. Üstüne ${r} dakika daha geliyor.` }), // NEW num-ok: r is 5 to 55
+  pRight: { de: "Genau, das ist die ganze Dauer! Klick auf Nochmal.", tr: "Evet, bütün süre bu! Bir daha'ya tıkla." }, // NEW
+  pRightEnd: { de: "Genau, um diese Uhrzeit ist es zu Ende! Klick auf Nochmal.", tr: "Evet, tam bu saatte bitiyor! Bir daha'ya tıkla." }, // NEW
+  pEndMissRest: { de: "Das ist erst die volle Stunde. Dazu kommt noch der Rest.", tr: "Bu, tam saat. Üstüne kalan da geliyor." }, // NEW
   pEndMissHour: { de: "Zähl die ganzen Runden noch einmal, eine Runde für jede Stunde.", tr: "Tam turları bir daha say, her saat için bir tur." }, // NEW
-  pEndMissFirst: (f: number): Bi => ({
-    de: `Bis zur vollen Stunde gehen schon ${count(f, MINUTE).de} weg. Danach kommt nur noch der Rest.`,
-    tr: `Tam saate kadar ${f} dakika harcanıyor. Ondan sonra sadece kalan eklenir.`,
-  }), // NEW
-  pPast: (n: number): Bi => ({ de: `${count(n, MINUTE).de} zu weit. Dreh den grossen Zeiger zurück, bis auf dem Kärtchen fertig steht.`, tr: `${n} dakika fazla ileri gittin. Kart bitti diyene kadar yelkovanı geri çevir.` }), // NEW
+  pEndMissFirst: {
+    de: "Bis zur vollen Stunde geht schon ein Stück der Zeit weg. Danach kommt nur noch der Rest.",
+    tr: "Tam saate kadar sürenin bir parçası geçiyor. Ondan sonra sadece kalan eklenir.",
+  }, // NEW
+  pPast: { de: "Zu weit! Dreh den grossen Zeiger zurück, bis auf dem Kärtchen fertig steht.", tr: "Fazla ileri gittin! Kart bitti diyene kadar yelkovanı geri çevir." }, // NEW
 
   // Chips, signs, buttons and labels on the board.
   chipOven: { de: "In den Ofen", tr: "Fırına" }, // NEW

@@ -2,12 +2,11 @@
 // then reading and setting to the minute. Every line is a NEW draft for the owner (ADR-0015); the Turkish
 // time forms and the Swiss "5 vor halb" forms wait for the native check (script, open 1 and 2).
 import type { Bi } from "../../kit/index.ts";
-import { count, one, trCase } from "../../kit/numbers.ts";
-import { alsoDe, alsoTr, disp, parts, wordsDe, wordsTr } from "./time.ts";
+import { trCase } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
+import { alsoDe, alsoTr, disp, wordsDe, wordsTr } from "./time.ts";
 
-const MINUTE = { de: ["Minute", "Minuten"], tr: "dakika" } as const;
-const STRICH = { de: ["Strich", "Striche"], tr: "çizgi" } as const;
-const AT12: Bi = { de: "Der grosse Zeiger steht oben auf der 12.", tr: "Yelkovan en tepede, 12'de." };
+const QUARTERS = [3, 6, 9, 12] as const;
 
 export const T = {
   title: { de: "Der grosse Zeiger auf Reisen", tr: "Yelkovanın yolculuğu" }, // NEW
@@ -28,7 +27,8 @@ export const T = {
     de: "Jeder kleine Strich ist eine Minute. Zieh den grossen Zeiger am Knopf bis zur 1.",
     tr: "Her küçük çizgi bir dakika. Yelkovanı düğmesinden tutup 1'e kadar sürükle.",
   }, // NEW
-  hintTo: (n: number): Bi => ({ de: `Dreh den grossen Zeiger bis zur ${n}.`, tr: `Yelkovanı ${trCase(n, "dat")} kadar çevir.` }), // NEW
+  // Every target number of walk (1, 2), fives (4 to 12) and quarter (3, 6, 9, 12).
+  hintTo: variants([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], (n) => ({ de: `Dreh den grossen Zeiger bis zur ${n}.`, tr: `Yelkovanı ${trCase(n, "dat")} kadar çevir.` })), // NEW
   helpWalk: {
     de: "Der grosse Zeiger ist der lange. Vorne hat er einen runden Knopf. Zieh den Knopf im Kreis bis zur Zahl, oder tipp auf Ein Strich weiter.",
     tr: "Yelkovan uzun olan ibre. Ucunda yuvarlak bir düğme var. Düğmeyi daire boyunca sayıya kadar sürükle ya da Bir çizgi ileri'ye dokun.",
@@ -74,12 +74,13 @@ export const T = {
     tr: "Bir sayıdan ötekine hep 5 çizgi var. Yelkovanı sayı sayı çevir, tam bir tur, 12'ye kadar.",
   }, // NEW
   ovenOn: { de: "Schau, Omas Ofen zeigt die Zeit jetzt auch mit Ziffern.", tr: "Bak, babaannenin fırını saati artık rakamlarla da gösteriyor." }, // NEW
-  fivesAt: (n: number): Bi => ({ de: `${5 * n} Minuten.`, tr: `${5 * n} dakika.` }), // NEW num-ok: 20 to 55, never 1
-  helpFives: (n: number): Bi => ({
-    de: `Der grosse Zeiger steht auf der ${n}. Zieh ihn zur nächsten Zahl oder tipp auf sie.`,
-    tr: `Yelkovan ${trCase(n, "loc")}. Onu sıradaki sayıya sürükle ya da o sayıya dokun.`,
-  }), // NEW
-  fivesInOrder: (next: number): Bi => ({ de: `Wir gehen Zahl für Zahl. Die nächste ist die ${next}.`, tr: `Sayı sayı gidiyoruz. Sıradaki sayı ${next}.` }), // NEW
+  // The minutes at the numbers 4 to 11 (the 12 says fivesFull).
+  fivesAt: variants([20, 25, 30, 35, 40, 45, 50, 55], (m) => ({ de: `${m} Minuten.`, tr: `${m} dakika.` })), // NEW num-ok: 20 to 55, never 1
+  helpFives: {
+    de: "Der grosse Zeiger steht auf einer Zahl. Zieh ihn zur nächsten Zahl, oder tipp auf sie.",
+    tr: "Yelkovan bir sayının üstünde. Onu sıradaki sayıya sürükle ya da o sayıya dokun.",
+  }, // NEW
+  fivesInOrder: { de: "Wir gehen Zahl für Zahl. Tipp auf die nächste Zahl.", tr: "Sayı sayı gidiyoruz. Sıradaki sayıya dokun." }, // NEW
   fivesFull: {
     de: "60 Minuten, einmal ganz herum: eine Stunde! Der kleine Zeiger ist von der 3 zur 4 gewandert. Jetzt ist es 4 Uhr.",
     tr: "60 dakika, tam bir tur: bir saat! Akrep 3'ten 4'e yürüdü. Şimdi saat tam 4.",
@@ -113,10 +114,10 @@ export const T = {
     de: "Oma schneidet den Kuchen in 4 gleiche Stücke. Die Uhr hat auch 4 Stücke. Dreh den grossen Zeiger bis zur 3.",
     tr: "Babaanne keki 4 eşit dilime kesiyor. Saatin de 4 dilimi var. Yelkovanı 3'e kadar çevir.",
   }, // NEW
-  helpQuarter: (t: number): Bi => ({
+  helpQuarter: variants(QUARTERS, (t) => ({
     de: `Der Kuchen und die Uhr haben 4 Stücke. Zieh den grossen Zeiger am runden Knopf bis zur ${t}, oder tipp auf die ${t}.`,
     tr: `Kekin de saatin de 4 dilimi var. Yelkovanı yuvarlak düğmesinden ${trCase(t, "dat")} kadar sürükle ya da ${trCase(t, "dat")} dokun.`,
-  }), // NEW
+  })), // NEW
   labelQ1: { de: "Viertel nach 3", tr: "3'ü çeyrek geçiyor" }, // NEW
   labelQ2: { de: "halb 4", tr: "3 buçuk" }, // NEW
   labelQ3: { de: "Viertel vor 4", tr: "4'e çeyrek var" }, // NEW
@@ -134,10 +135,10 @@ export const T = {
     tr: "Dörtte üçü mavi: 45 dakika. Saat 4'e sadece altın renkli dilim kaldı. Buna 4'e çeyrek var deriz. 12'ye kadar çevir.",
   }, // NEW
   q4Done: { de: "Die ganze Uhr ist blau: 4 Uhr. Jetzt kennst du die Viertel der Uhr.", tr: "Bütün saat mavi: Saat tam 4. Artık saatin çeyreklerini biliyorsun." }, // NEW
-  quarterOff: (n: number, t: number): Bi => ({
-    de: `Der grosse Zeiger steht auf der ${n}, das sind ${5 * n} Minuten. Dreh ihn zur ${t}.`, // num-ok: 5n is 5 or more
-    tr: `Yelkovan ${trCase(n, "loc")}, bu ${5 * n} dakika. Onu ${trCase(t, "dat")} çevir.`,
-  }), // NEW
+  quarterOff: variants(QUARTERS, (t) => ({
+    de: `Schau auf die Anzeige: Dort stehen die Minuten. Dreh den grossen Zeiger genau bis zur ${t}.`,
+    tr: `Ekrana bak: Dakikalar orada yazıyor. Yelkovanı tam ${trCase(t, "dat")} kadar çevir.`,
+  })), // NEW
 
   // minute: to the minute with Opa
   minute: {
@@ -150,12 +151,9 @@ export const T = {
     tr: "3'e dokun, yelkovan 15. dakikaya gelir. Sonra iki kere Bir çizgi ileri'ye dokun. En sonunda Tamam'a tıkla.",
   }, // NEW
   btnDone: { de: "Fertig", tr: "Tamam" }, // NEW
-  minOff: (got: number): Bi => {
-    const first: Bi = got === 0 ? AT12 : { de: `Der grosse Zeiger steht bei ${count(got, MINUTE).de}.`, tr: `Yelkovan şimdi ${got}. dakikada.` };
-    return {
-      de: `${first.de} Für 17 Minuten: in Fünfern bis zur 3, das sind 15, dann 2 Striche weiter.`,
-      tr: `${first.tr} 17 dakika için: Beşer beşer 3'e kadar, bu 15 eder, sonra 2 çizgi daha.`,
-    };
+  minOff: {
+    de: "Für 17 Minuten: in Fünfern bis zur 3, das sind 15, dann 2 Striche weiter.",
+    tr: "17 dakika için: Beşer beşer 3'e kadar, bu 15 eder, sonra 2 çizgi daha.",
   }, // NEW
   min1Done: { de: "3 Uhr 17! Es klingelt: Opa ist da!", tr: "Saat 3'ü 17 geçiyor! Kapı çalıyor: Dede geldi!" }, // NEW
   minReadShow: { de: "Später nimmt Opa den Bus. Ich stelle die Uhr auf die Abfahrt.", tr: "Dede sonra otobüse binecek. Saati otobüsün kalkış saatine getiriyorum." }, // NEW
@@ -195,31 +193,33 @@ export const T = {
     de: "Der kleine Zeiger zeigt die Stunde: Nimm die Zahl, an der er zuletzt vorbei ist. Dann zähl beim grossen Zeiger in Fünfern. Klick auf die Uhrzeit, die passt.",
     tr: "Akrep saati gösterir: En son geçtiği sayıyı al. Sonra yelkovanda beşer beşer say. Uyan saate tıkla.",
   }, // NEW
-  missNumber: (n: number, r: number): Bi => ({
-    de: `Die ${n} ist die Zahl, auf die der grosse Zeiger zeigt. Jede Zahl ist 5 Minuten: ${n} mal 5 sind ${5 * n}.${r > 0 ? ` Dazu ${one(r, "kommt", "kommen")} ${count(r, STRICH).de}.` : ""} Zählen wir zusammen.`, // num-ok: 5n is 5 or more; count() gives the form
-    tr: `${n}, yelkovanın gösterdiği sayı. Her sayı 5 dakika: ${n} kere 5, ${5 * n} eder.${r > 0 ? ` Üstüne ${r} çizgi daha.` : ""} Birlikte sayalım.`,
-  }), // NEW
-  missHour: (h: number): Bi => ({
-    de: `Der kleine Zeiger ist noch auf dem Weg von der ${h} zur ${(h % 12) + 1}. Die Stunde ist also ${h}.`,
-    tr: `Akrep hâlâ ${trCase(h, "abl")} ${trCase((h % 12) + 1, "dat")} doğru yolda. Yani saat ${trCase(h, "acc")} geçiyor.`,
-  }), // NEW
+  missNumber: {
+    de: "Diese Zahl ist die Zahl auf der Uhr. Für den grossen Zeiger ist jede Zahl 5 Minuten. Zählen wir zusammen: zuerst in Fünfern, dann die Striche.",
+    tr: "Bu, saatin üstündeki sayı. Yelkovan için her sayı 5 dakika. Birlikte sayalım: önce beşer beşer, sonra çizgileri.",
+  }, // NEW
+  missHour: {
+    de: "Schau die zwei goldenen Zahlen an. Der kleine Zeiger ist auf dem Weg von der einen zur anderen. Die Stunde ist die Zahl, an der er zuletzt vorbei ist.",
+    tr: "İki altın renkli sayıya bak. Akrep birinden ötekine doğru yolda. Saat, akrebin en son geçtiği sayıdır.",
+  }, // NEW
   missSwap: {
     de: "Da haben die Zeiger die Plätze getauscht. Der kleine Zeiger zeigt die Stunde, der grosse Zeiger die Minuten.",
     tr: "Burada akrep ile yelkovan yer değiştirmiş. Akrep saati, yelkovan dakikayı gösterir.",
   }, // NEW
   missFive: { de: "Fast! Zählen wir die Fünfer zusammen bis zum grossen Zeiger.", tr: "Çok yaklaştın! Yelkovana kadar beşleri birlikte sayalım." }, // NEW
-  missMarks: (n: number, r: number): Bi => ({
-    de: `Bis zur ${n} sind es ${5 * n} Minuten. Dazu ${one(r, "kommt", "kommen")} noch ${count(r, STRICH).de}.`, // num-ok: 5n is 5 or more; count() gives the form
-    tr: `${trCase(n, "dat")} kadar ${5 * n} dakika. Üstüne ${r} çizgi daha gelir.`,
-  }), // NEW
-  exRight: (min: number): Bi => {
+  missMarks: {
+    de: "Zähl in Fünfern bis zur letzten Zahl vor dem grossen Zeiger. Dann zähl die kleinen Striche dazu.",
+    tr: "Yelkovandan önceki son sayıya kadar beşer beşer say. Sonra küçük çizgileri ekle.",
+  }, // NEW
+  // The three family clocks only (5:45, 7:20, 3:35): the spoken form is the lesson there.
+  exRight: variants([345, 440, 215], (min) => {
     const de2 = alsoDe(min);
     const tr2 = alsoTr(min);
     return {
       de: `Genau, ${disp(min)}! Man sagt ${wordsDe(min)}${de2 ? ` oder ${de2}` : ""}.`,
       tr: `Aynen, ${disp(min)}! Buna ${wordsTr(min)} denir.${tr2 ? ` ${tr2} da denir.` : ""}`, // num-ok: alsoTr always ends in "var", so "da"
     };
-  }, // NEW
+  }), // NEW
+  pracRight: { de: "Genau! Die Anzeige zeigt jetzt die Uhrzeit.", tr: "Aynen! Ekranda saat yazıyor." }, // NEW
   btnMore: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   toIdea: { de: "Zum Trick", tr: "Püf noktasına" }, // NEW
   exPrev: { de: "Voriges Beispiel", tr: "Önceki örnek" }, // NEW
@@ -230,14 +230,14 @@ export const T = {
     de: "Wie spät ist es auf dieser Uhr? Schau zuerst den kleinen Zeiger an, dann den grossen. Klick auf eine Uhrzeit.",
     tr: "Bu saat kaçı gösteriyor? Önce akrebe, sonra yelkovana bak. Bir saate tıkla.",
   }, // NEW
-  pracSet: (min: number, vor: boolean): Bi => ({
-    de: `Stell die Uhr auf ${wordsDe(min, vor)}. Dreh den grossen Zeiger, dann klick auf Fertig.`,
-    tr: `Saati karttaki saate ayarla: ${wordsTr(min, vor)}. Yelkovanı çevir, sonra Tamam'a tıkla.`,
-  }), // NEW
-  pracVor: (h1: number, x: number): Bi => ({
-    de: `Die Uhr steht auf ${h1} Uhr. ${x} vor ${h1} ist etwas früher: Dreh den grossen Zeiger zurück.`,
-    tr: `Saat şimdi tam ${h1}. ${trCase(h1, "dat")} ${x} var, yani biraz daha erken: Yelkovanı geri çevir.`,
-  }), // NEW
+  pracSet: {
+    de: "Stell die Uhr auf die Zeit auf der Karte. Dreh den grossen Zeiger, dann klick auf Fertig.",
+    tr: "Saati karttaki saate ayarla. Yelkovanı çevir, sonra Tamam'a tıkla.",
+  }, // NEW
+  pracVor: variants([20, 10, 5], (x) => ({
+    de: `${x} vor heisst: ${x} Minuten vor der vollen Stunde. Das ist etwas früher: Dreh den grossen Zeiger zurück.`, // num-ok: 20, 10 or 5
+    tr: `Saate ${x} var demek: Tam saatten ${x} dakika önce. Bu biraz daha erken: Yelkovanı geri çevir.`,
+  })), // NEW
   hintSet: { de: "Dreh den grossen Zeiger, dann klick auf Fertig.", tr: "Yelkovanı çevir, sonra Tamam'a tıkla." }, // NEW
   helpRead: {
     de: "Der kleine Zeiger zeigt die Stunde: Nimm die Zahl, an der er zuletzt vorbei ist. Der grosse Zeiger zeigt die Minuten: Zähl in Fünfern, dann die Striche. Klick auf die Uhrzeit, die passt.",
@@ -247,31 +247,19 @@ export const T = {
     de: "Auf der Karte steht die Uhrzeit. Dreh den grossen Zeiger: Jede Zahl ist 5 Minuten, jeder kleine Strich 1 Minute. Der kleine Zeiger wandert von selbst mit. Dann klick auf Fertig.",
     tr: "Kartta saat yazıyor. Yelkovanı çevir: Her sayı 5 dakika, her küçük çizgi 1 dakika. Akrep kendiliğinden birlikte yürür. Sonra Tamam'a tıkla.",
   }, // NEW
-  pracSetRight: (min: number, vor: boolean): Bi => ({
-    de: `Genau, ${wordsDe(min, vor)}! Die Anzeige zeigt ${disp(min)}.`,
-    tr: `Aynen, ${wordsTr(min, vor)}! Ekranda ${disp(min)} yazıyor.`,
-  }), // NEW
-  setOff: (got: number, want: number, vor: boolean): Bi => {
-    const gm = parts(got)[1];
-    const wm = parts(want)[1];
-    const f = Math.floor(wm / 5);
-    const r = wm % 5;
-    const first: Bi = gm === 0 ? AT12 : { de: `Der grosse Zeiger steht jetzt bei ${count(gm, MINUTE).de}.`, tr: `Yelkovan şimdi ${gm}. dakikada.` };
-    const way: Bi =
-      r === 0
-        ? { de: `Dreh ihn zur ${f}.`, tr: `Onu ${trCase(f, "dat")} çevir.` }
-        : f === 0
-          ? { de: `Von der 12 aus ${count(r, STRICH).de}.`, tr: `12'den başlayarak ${r} çizgi.` }
-          : { de: `In Fünfern bis zur ${f}, dann ${count(r, STRICH).de}.`, tr: `Beşer beşer ${trCase(f, "dat")} kadar, sonra ${r} çizgi daha.` };
-    return {
-      de: `${first.de} Für ${wordsDe(want, vor)} braucht er ${count(wm, MINUTE).de}. ${way.de}`,
-      tr: `${first.tr} Kartta ${wordsTr(want, vor)} yazıyor: yelkovan ${wm}. dakikaya gelmeli. ${way.tr}`,
-    };
+  pracSetRight: { de: "Genau! Die Anzeige zeigt jetzt die Zeit von der Karte.", tr: "Aynen! Ekranda karttaki saat yazıyor." }, // NEW
+  setOff: {
+    de: "Schau auf die Karte. Zähl beim grossen Zeiger in Fünfern bis zur letzten Zahl, dann die kleinen Striche.",
+    tr: "Karta bak. Yelkovanda son sayıya kadar beşer beşer say, sonra küçük çizgileri say.",
   }, // NEW
-  setHourOff: (got: number, want: number, vor: boolean, dir: "back" | "forward"): Bi => ({
-    de: `Jetzt ist es ${disp(got)}. Auf der Karte steht ${wordsDe(want, vor)}. Schau den kleinen Zeiger an und dreh den grossen Zeiger ${dir === "back" ? "zurück" : "weiter"}.`,
-    tr: `Şimdi saat ${disp(got)}. Kartta ${wordsTr(want, vor)} yazıyor. Akrebe bak ve yelkovanı ${dir === "back" ? "geri" : "ileri"} çevir.`,
-  }), // NEW
+  setHourBack: {
+    de: "Schau den kleinen Zeiger an und die Stunde auf der Karte. Dreh den grossen Zeiger zurück.",
+    tr: "Akrebe ve karttaki saate bak. Yelkovanı geri çevir.",
+  }, // NEW
+  setHourOn: {
+    de: "Schau den kleinen Zeiger an und die Stunde auf der Karte. Dreh den grossen Zeiger weiter.",
+    tr: "Akrebe ve karttaki saate bak. Yelkovanı ileri çevir.",
+  }, // NEW
 
   // labels, read by a screen reader only
   knobLabel: { de: "Der grosse Zeiger, der Minutenzeiger", tr: "Yelkovan" }, // NEW

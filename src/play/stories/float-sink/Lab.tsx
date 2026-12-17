@@ -117,7 +117,7 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
     k.cut();
     const next = { ...guesses, [t.id]: g };
     setGuesses(next);
-    if (mode === "each") k.say(T.tipNow(g), { mood: "curious" });
+    if (mode === "each") k.say(g === "float" ? T.tipFloat : T.tipSink, { mood: "curious" });
     else if (things.every((x) => next[x.id])) k.say(T.pTest, { mood: "curious" });
   };
 
@@ -141,7 +141,7 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
       if (!left) onDone?.(gRef.current);
     };
     const extra = after?.(t);
-    k.say(floats(t) ? T.floats(t.id) : T.sinks(t.id), {
+    k.say(floats(t) ? T.floats : T.sinks, {
       mood: floats(t) ? "happy" : "curious",
       then: () => (extra ? k.say(extra, { mood: "confused", then: finish }) : finish()),
     });

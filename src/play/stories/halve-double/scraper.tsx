@@ -20,7 +20,7 @@ import type { Bi, GridFly } from "../../kit/index.ts";
 import { ScraperSvg } from "./art.tsx";
 import { HdLook, ROW_PY, RowMark, SCRAPER_RESERVE, Top, TrayGrid, barsAt, scraperPitch } from "./parts.tsx";
 import type { Deco, Placed } from "./parts.tsx";
-import { NOUN, T } from "./text.ts";
+import { T } from "./text.ts";
 import { WHOLE, chainText, cutTray, freshTray, mergeTray, staggerFor } from "./tray.ts";
 
 /** Party: the right answer is the smallest; 96, the guest number, is no option. */
@@ -99,7 +99,7 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
       const g = Number(spot.slice(4));
       if (g * 2 !== tray.r) {
         setTray({ ...tray, phase: { kind: "ragged", g } });
-        k.say(T.ragged(g, tray.r - g), { mood: "thinking" });
+        k.say(T.ragged, { mood: "thinking" });
         return false;
       }
       sfx.snip();
@@ -107,7 +107,7 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
       setTray(next);
       if (barsAt(scraperPitch(next)) && !barsSaid.current) {
         barsSaid.current = true;
-        k.say(T.bars(NOUN.bread), { mood: "curious" });
+        k.say(T.bars.bread, { mood: "curious" });
         k.say(T.halves, { queue: true });
       } else k.say(T.halves, { mood: "happy" });
       return true;
@@ -120,19 +120,19 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
       setFly({ key: flights.current, order: moved, stagger: staggerFor(moved.length) });
       setChain([...chain, [m.r, m.L]]);
       if (mode === "party") {
-        k.say(T.afterSlide(m.r, m.L, "bread", m.r % 2 === 0 && m.r >= 4 ? "more" : "last"), { mood: "curious" });
+        k.say(m.r % 2 === 0 && m.r >= 4 ? T.afterSlide.more : T.afterSlide.last, { mood: "curious" });
       } else if (m.r === 1) {
-        k.say(T.oneRow(m.L), { mood: "proud" });
+        k.say(T.oneRow, { mood: "proud" });
       } else {
         // The count starts when the line is over: a line said by the count's `then` would cut it.
-        k.say(T.slid(m.r, m.L), {
+        k.say(T.slid, {
           mood: "curious",
           then: () =>
             c.run("rows", m.r, {
               step: 700,
               say: (i) => String(i * m.L),
               then: () => {
-                k.say(T.slidSaved(total, m.r, tray.r), { mood: "proud" });
+                k.say(T.slidSaved, { mood: "proud" });
                 k.say(T.cutMore, { queue: true });
               },
             }),
@@ -160,7 +160,7 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
     }
     sfx.lookAgain();
     const L = tray.L;
-    k.say(n === 2 * total ? T.missDouble(n, "bread") : T.missNear, {
+    k.say(n === 2 * total ? T.missDouble : T.missNear, {
       mood: "thinking",
       then: () =>
         k.say(T.countIn, { then: () => c.run("help", Math.min(2, tray.r - 1), { say: (i) => String(i * L), then: () => k.say(T.missCountOn) }) }),

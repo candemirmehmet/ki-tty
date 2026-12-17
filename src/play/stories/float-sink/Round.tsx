@@ -60,7 +60,7 @@ function NormalRound({ things, children }: { things: readonly Thing[]; children:
             sfx.done();
             k.react("cheer");
             const surprise = things.find((t) => g[t.id] && (g[t.id] === "float") !== floats(t));
-            k.say(surprise ? T.pSurprise(surprise.id) : T.pSame, { mood: "proud", then: () => k.say(T.pMore, { mood: "curious" }) });
+            k.say(surprise ? T.pSurprise : T.pSame, { mood: "proud", then: () => k.say(T.pMore, { mood: "curious" }) });
           }}
         />
       </Scene>
@@ -145,7 +145,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
     const t = things.find(other === "big" ? bigFail : heavyFail) ?? things[0]!;
     setHi(t.id);
     const line: Bi =
-      other === "big" ? (t.big ? T.bigFloats(t.id) : T.smallSinks(t.id)) : t.heavy ? T.heavyFloats(t.id) : T.lightSinks(t.id);
+      other === "big" ? (t.big ? T.bigFloats : T.smallSinks) : t.heavy ? T.heavyFloats : T.lightSinks;
     k.say(line, { then: () => k.say(T.ruleNotAll, { mood: "curious" }) });
   };
 

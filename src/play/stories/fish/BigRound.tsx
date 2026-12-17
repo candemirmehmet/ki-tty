@@ -73,7 +73,7 @@ export function BigRound({
   /** Part a's first lines; when an opening is needed at once and is still new, she is asked to watch first. */
   const sayStart = (p: Pv) => {
     const ask = !taught.current && (needTen(p) || needHundred(p));
-    k.say(T.bigA(have, want), { mood: "thinking", then: () => k.say(ask ? T.showAsk : T.bigDo) });
+    k.say(T.bigA, { mood: "thinking", then: () => k.say(ask ? T.showAsk : T.bigDo) });
   };
   useEffect(() => {
     k.setHat(null);
@@ -92,7 +92,7 @@ export function BigRound({
       sfx.done();
       k.react("cheer");
       setADone(true);
-      k.say(T.bigLeft(have, want), { mood: "happy", then: () => k.say(T.toNext) });
+      k.say(T.bigLeft, { mood: "happy", then: () => k.say(T.toNext) });
       return;
     }
     const p = pvRef.current;
@@ -103,16 +103,16 @@ export function BigRound({
       k.react("squash");
     }
     const end = () =>
-      k.say(T.bigShort(want, have, p.nh * 100 + p.nt * 10 + p.no, left), {
+      k.say(left === 0 ? T.bigShortEmpty : T.bigShortLeft, {
         mood: "confused",
-        then: () => k.say(T.bigEnd(have, want), { mood: "proud", then: () => k.say(T.pNextBig, { mood: "curious" }) }),
+        then: () => k.say(T.bigEnd, { mood: "proud", then: () => k.say(T.pNextBig, { mood: "curious" }) }),
       });
     if (guessRef.current === "short") {
       k.later(900, () => k.react("cheer"));
       k.say(T.pYes, { mood: "happy", then: end });
     } else {
       sfx.lookAgain();
-      k.say(T.bigLook(want, have), { mood: "thinking", then: end });
+      k.say(T.bigLook, { mood: "thinking", then: end });
     }
   };
 
@@ -204,7 +204,7 @@ export function BigRound({
       setADone(true);
       setPv(split(want, have, `b${gen.current}`));
       setPhase("guess");
-      k.say(T.bigB(want, have), { mood: "curious" });
+      k.say(T.bigB, { mood: "curious" });
     }
   };
 

@@ -1,7 +1,7 @@
 // Story 1, apples from Papa and Mama. Lines without a mark come from prototype/src/text.ts (reviewed
 // module text); NEW lines are drafts without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
-import { one, trToo } from "../../kit/numbers.ts";
+import { one } from "../../kit/numbers.ts";
 
 export const T = {
   title: { de: "Spielt die Reihenfolge eine Rolle?", tr: "Sıra önemli mi?" },
@@ -59,10 +59,11 @@ export const T = {
   emptyBasket: { de: "Leerer Korb", tr: "Boş sepet" }, // NEW
 
   // Practice
-  pScene: (a: number, b: number): Bi => ({
-    de: `Jetzt du! Papa gibt dir ${a} Äpfel, Mama gibt dir ${b}. Links gibt Papa zuerst, rechts Mama.`,
-    tr: `Şimdi sen! Baba sana ${a} elma veriyor, anne ${b} elma. Solda önce baba veriyor, sağda önce anne.`,
-  }), // NEW
+  // The sacks show their apples, and the two sums are on cards when she hears pRight.
+  pScene: {
+    de: "Jetzt du! Papa und Mama geben dir Äpfel. Links gibt Papa zuerst, rechts Mama.",
+    tr: "Şimdi sen! Baba ve anne sana elma veriyor. Solda önce baba veriyor, sağda önce anne.",
+  }, // NEW
   pQuestion: {
     de: "Was meinst du: Sind in beiden Körben gleich viele Äpfel?",
     tr: "Ne dersin: İki sepette de aynı sayıda elma var mı?",
@@ -71,18 +72,15 @@ export const T = {
     de: "Hmm, mit so grossen Zahlen ist es bestimmt anders. Oder?",
     tr: "Hmm, bu kadar büyük sayılarda kesin farklıdır. Değil mi?", // neg-ok: KI-tty's doubt she must judge
   }, // NEW
-  pRight: (a: number, b: number): Bi => ({
-    de: `Genau! ${a} plus ${b} gibt ${a + b}. ${b} plus ${a} gibt auch ${a + b}.`,
-    tr: `Bildin! ${a} artı ${b}, ${a + b} eder. ${b} artı ${a} ${trToo(a)} ${a + b} eder.`,
-  }), // NEW
+  pRight: { de: "Genau! Schau auf die zwei Rechnungen: Beide geben gleich viel.", tr: "Bildin! İki işleme bak: İkisinin sonucu da aynı." }, // NEW
   pDoubtFixed: {
     de: "Du hast recht, ich habe mich vertan! Auch bei grossen Zahlen darfst du die Reihenfolge ändern: Es kommt gleich viel heraus.",
     tr: "Haklısın, yanılmışım! Büyük sayılarda da sırayı değiştirebilirsin: Sonuç aynı kalır.",
   }, // NEW
-  pGentle: (a: number, b: number): Bi => ({
-    de: `Hmm, schau in die Körbe. In beiden liegt ein Sack mit ${a} Äpfeln von Papa und einer mit ${b} von Mama.`,
-    tr: `Hmm, sepetlere bak. İkisinde de babanın ${a} elmalık torbası ve annenin ${b} elmalık torbası var.`,
-  }), // NEW
+  pGentle: {
+    de: "Hmm, schau in die Körbe. In beiden liegt ein Sack von Papa und ein Sack von Mama.",
+    tr: "Hmm, sepetlere bak. İkisinde de babanın bir torbası ve annenin bir torbası var.",
+  }, // NEW
   papaBag: (n: number): Bi => ({ de: `Papas Sack mit ${n} Äpfeln`, tr: `Babanın ${n} elmalık torbası` }), // NEW
   mamaBag: (n: number): Bi => ({ de: `Mamas Sack mit ${n} Äpfeln`, tr: `Annenin ${n} elmalık torbası` }), // NEW
 

@@ -18,7 +18,6 @@ import {
   Scene,
   Spot,
   Txt,
-  WHO_NAME,
   sfx,
   shuffle,
   useCounting,
@@ -95,7 +94,7 @@ interface ExampleSpec {
   readonly who: Who;
   readonly seq: readonly [number, number, number, number];
   readonly wrong: readonly { readonly n: number; readonly line: Bi }[];
-  readonly intro: (who: Bi) => Bi;
+  readonly intro: Bi;
   readonly predict: Bi;
   readonly right: Bi;
   readonly rule: Bi;
@@ -166,7 +165,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
   const [choices] = useState(() => shuffle([d, ...spec.wrong.map((w) => w.n)]));
 
   useEffect(() => {
-    k.say(spec.intro(WHO_NAME[spec.who]), { mood: "curious" });
+    k.say(spec.intro, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const building = phase === "b3" ? 3 : phase === "b4" ? 4 : 0;
@@ -220,7 +219,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
     setGuess(n);
     setPhase("b4");
     k.react("search");
-    k.say(T.predicted(n), { mood: "curious" });
+    k.say(T.predicted, { mood: "curious" });
   };
 
   const toRule = () => {

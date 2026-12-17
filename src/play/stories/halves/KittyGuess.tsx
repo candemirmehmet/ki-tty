@@ -1,8 +1,8 @@
 // Steep practice: the roles turn. She thinks of a number, KI-tty guesses in the middle every time.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
-import { LOOK, NumberLine, Strip, Tap, last, size } from "./parts.tsx";
+import { Actions, BigButton, Hint, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { LOOK, NumberLine, Strip, Tap, last } from "./parts.tsx";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -20,14 +20,14 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.gThink(total), { mood: "curious" });
+    k.say(pick(T.gThink, total), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = () => {
     k.cut();
     sfx.pop();
     setPhase("guess");
-    k.say(T.gFirst(g), { mood: "thinking" });
+    k.say(pick(T.gFirst, g), { mood: "thinking" });
   };
 
   const answer = (a: Mark["dir"]) => {
@@ -38,7 +38,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
       setMarks([...marks, { v: g, dir: "hit" }]);
       setSteps([...steps, { lo: g, hi: g }]);
       k.react("cheer");
-      k.say(T.gFound(g, marks.length + 1), { mood: "proud" });
+      k.say(T.gFound, { mood: "proud" });
       return;
     }
     const next = a === "up" ? { lo: g + 1, hi: span.hi } : { lo: span.lo, hi: g - 1 };
@@ -52,8 +52,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
     }
     sfx.pop();
     setSteps([...steps, next]);
-    const g2 = Math.floor((next.lo + next.hi) / 2);
-    k.say(next.lo === next.hi ? T.gOnly(g2) : T.gIsIt(g2, size(next)), {
+    k.say(next.lo === next.hi ? T.gOnly : T.gIsIt, {
       mood: "thinking",
     });
   };
@@ -64,7 +63,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
     setSteps([{ lo: 1, hi: total }]);
     setMarks([]);
     setPhase("ready");
-    k.say(T.gThink(total), { mood: "curious" });
+    k.say(pick(T.gThink, total), { mood: "curious" });
   };
 
   return (

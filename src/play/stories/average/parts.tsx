@@ -86,7 +86,7 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
       if (above === below) {
         sfx.group();
         setPhase("fill");
-        line = () => k.say(T.match(above, o.item), { mood: "happy", then: () => k.say(o.after, { mood: "curious" }) });
+        line = () => k.say(T.match, { mood: "happy", then: () => k.say(o.after, { mood: "curious" }) });
       } else {
         const m = misses + 1;
         setMisses(m);
@@ -97,7 +97,7 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
           return true;
         }
         line = () =>
-          k.say(T.aboveBelow(above, below, o.item), {
+          k.say(T.aboveBelow, {
             then: () => k.say(m === 1 ? T.missAsk : above > below ? T.moveUp : T.moveDown),
           });
       }

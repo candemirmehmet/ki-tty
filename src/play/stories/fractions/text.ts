@@ -1,5 +1,6 @@
 // Story "fractions": one whole, cut fairly. Every line here is NEW: a draft without a native-speaker
 // review (ADR-0015). KIT lines (start, back, again, steeper) come from the kit.
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { one } from "../../kit/numbers.ts";
 
@@ -9,11 +10,21 @@ const TR_NUM = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi
 const TR_LOC: Readonly<Record<number, string>> = { 2: "ikide", 3: "üçte", 4: "dörtte", 6: "altıda", 8: "sekizde", 12: "on ikide" }; // NEW
 
 /** A fraction as it is said: "zwei Drittel", "üçte iki". */
-export function frac(n: number, d: number): Bi {
+function frac(n: number, d: number): Bi {
   const de = d === 2 ? (n === 1 ? "ein Halb" : `${DE_NUM[n] ?? n} Halbe`) : `${DE_NUM[n] ?? n} ${DE_DEN[d] ?? `${d}tel`}`;
   return { de, tr: `${TR_LOC[d] ?? `${d} parçada`} ${TR_NUM[n] ?? n}` }; // NEW
 }
 const cap = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+
+/** The variants key of a coloured fraction n/d: d is 2, 3, 4, 6 or 8 and n is 1 to d. */
+export const fracKey = (n: number, d: number): number => 10 * d + n;
+const FRAC_KEYS = [2, 3, 4, 6, 8].flatMap((d) => Array.from({ length: d }, (_, i) => fracKey(i + 1, d)));
+/** The variants key of an equal-partner task a/b found in d parts (the 7 steep tasks). */
+export const equalKey = (a: number, b: number, d: number): number => 100 * d + 10 * b + a;
+const EQUAL_TASKS = [[1, 2, 6], [1, 2, 8], [1, 3, 6], [2, 3, 6], [1, 4, 8], [2, 4, 8], [3, 4, 8]] as const;
+const REL = ["top", "bottom", "same"] as const;
+/** The variants key of the right comparison. */
+export const relKey = (rel: (typeof REL)[number]): number => REL.indexOf(rel);
 
 export const T = {
   title: { de: "Pizza für alle: Halbe und Viertel", tr: "Herkese pizza: yarımlar ve çeyrekler" }, // NEW
@@ -194,7 +205,12 @@ export const T = {
   waiting: { de: "Papa und du", tr: "Baba ve sen" }, // NEW
   four: { de: "Papa, Mama, Oma und du", tr: "Baba, anne, babaanne ve sen" }, // NEW
   segment: (i: number, d: number): Bi => ({ de: `Teil ${i} von ${d}`, tr: `${d} parçadan ${i}. parça` }), // NEW
-  cap: (b: Bi): Bi => ({ de: cap(b.de), tr: cap(b.tr) }), // NEW
+  /** The fraction she just coloured, said whole: fraction words cannot be stitched from number pieces. */
+  fracSaid: variants(FRAC_KEYS, (v) => {
+    const f = frac(v % 10, Math.floor(v / 10));
+    return { de: cap(f.de), tr: cap(f.tr) };
+  }), // NEW
+  fracZero: { de: "Null.", tr: "Sıfır." }, // NEW
 
   ex: {
     choco: {
@@ -257,26 +273,26 @@ export const T = {
   },
 
   // Practice
-  pCompare: (fa: Bi, fc: Bi): Bi => ({
-    de: `Zwei gleich lange Streifen Kuchen. Färbe oben ${fa.de} und unten ${fc.de}. Klick zuerst oben auf die Teile, dann unten.`,
-    tr: `Aynı uzunlukta iki şerit kek. Üstte ${fa.tr}, altta ${fc.tr} boya. Önce üstteki parçalara, sonra alttakilere tıkla.`,
-  }), // NEW
+  pCompare: {
+    de: "Zwei gleich lange Streifen Kuchen. Färbe oben und unten so viel, wie der Bruch daneben sagt. Klick zuerst oben auf die Teile, dann unten.",
+    tr: "Aynı uzunlukta iki şerit kek. Üstte ve altta, yanındaki kesrin söylediği kadar boya. Önce üstteki parçalara, sonra alttakilere tıkla.",
+  }, // NEW
   pAsk: { de: "Wo ist mehr Kuchen: oben, unten oder ist es gleich viel?", tr: "Nerede daha çok kek var: üstte mi, altta mı, yoksa ikisi aynı mı?" }, // NEW
   pTop: { de: "Oben mehr", tr: "Üstte daha çok" }, // NEW
   pBottom: { de: "Unten mehr", tr: "Altta daha çok" }, // NEW
   pSame: { de: "Gleich viel", tr: "İkisi aynı" }, // NEW
-  pRight: (fa: Bi, fc: Bi, rel: "top" | "bottom" | "same"): Bi => ({
-    de: `Genau! Oben ${fa.de}, unten ${fc.de}. ${rel === "top" ? "Oben ist mehr." : rel === "bottom" ? "Unten ist mehr." : "Es ist gleich viel."}`,
-    tr: `Bildin! Üstte ${fa.tr}, altta ${fc.tr}. ${rel === "top" ? "Üstte daha çok." : rel === "bottom" ? "Altta daha çok." : "İkisi aynı miktar."}`,
-  }), // NEW
+  pRight: variants([0, 1, 2], (v) => ({
+    de: ["Genau! Oben ist mehr.", "Genau! Unten ist mehr.", "Genau! Es ist gleich viel."][v],
+    tr: ["Bildin! Üstte daha çok.", "Bildin! Altta daha çok.", "Bildin! İkisi aynı miktar."][v],
+  })), // NEW
   pGentle: {
     de: "Hmm, schau, wo die Farbe aufhört. Ich zeichne eine Linie. Beide Streifen sind gleich lang.",
     tr: "Hmm, rengin nerede bittiğine bak. Bir çizgi çiziyorum. İki şerit de aynı uzunlukta.",
   }, // NEW
-  pEqual: (fa: Bi, d: number): Bi => ({
-    de: `Oben siehst du ${fa.de}. Der untere Streifen ist in ${d} Teile geschnitten. Färbe unten gleich viel wie oben. Klick dafür unten auf die Teile.`,
-    tr: `Üstte ${fa.tr} var. Alttaki şerit ${d} parçaya kesilmiş. Altta da üstteki kadar boya. Bunun için alttaki parçalara tıkla.`,
-  }), // NEW
+  pEqual: {
+    de: "Oben ist schon gefärbt. Der untere Streifen ist in kleinere Teile geschnitten. Färbe unten gleich viel wie oben. Klick dafür unten auf die Teile.",
+    tr: "Üstteki zaten boyalı. Alttaki şerit daha küçük parçalara kesilmiş. Altta da üstteki kadar boya. Bunun için alttaki parçalara tıkla.",
+  }, // NEW
   pDoTop: { de: "Klick oben auf die Teile. Färbe so viele, wie die obere Zahl im Bruch sagt.", tr: "Üstteki şeritte parçalara tıkla. Kesrin üstündeki sayı kadar parça boya." }, // NEW
   pDoBottom: { de: "Jetzt klick unten auf die Teile. Färbe so viele, wie die obere Zahl im Bruch sagt.", tr: "Şimdi alttaki şeritte parçalara tıkla. Kesrin üstündeki sayı kadar parça boya." }, // NEW
   pDoDecide: { de: "Wähle: oben mehr, unten mehr oder gleich viel.", tr: "Seç: üstte daha çok, altta daha çok, ya da ikisi aynı." }, // NEW
@@ -306,10 +322,18 @@ export const T = {
     de: "Oben ist schon gefärbt. Die gestrichelte Linie zeigt, wo die Farbe aufhört. Klick unten auf die Teile, bis die Farbe genau bis zur Linie geht.",
     tr: "Üstteki zaten boyalı. Kesikli çizgi, rengin nerede bittiğini gösteriyor. Alttaki parçalara tıkla, renk tam çizgiye kadar gelsin.",
   }, // NEW
-  pEqualRight: (fa: Bi, fc: Bi): Bi => ({
-    de: `Genau gleich viel! ${cap(fc.de)} ist gleich viel wie ${fa.de}. Verschiedene Schnitte, gleich viel Kuchen.`,
-    tr: `Tam aynı! ${cap(fc.tr)}, ${fa.tr} ile aynı miktar. Farklı kesimler, aynı miktarda kek.`,
-  }), // NEW
+  pEqualRight: variants(
+    EQUAL_TASKS.map(([a, b, d]) => equalKey(a, b, d)),
+    (v) => {
+      const [a, b, d] = [v % 10, Math.floor(v / 10) % 10, Math.floor(v / 100)];
+      const fa = frac(a, b);
+      const fc = frac((a * d) / b, d);
+      return {
+        de: `Genau gleich viel! ${cap(fc.de)} ist gleich viel wie ${fa.de}. Verschiedene Schnitte, gleich viel Kuchen.`,
+        tr: `Tam aynı! ${cap(fc.tr)}, ${fa.tr} ile aynı miktar. Farklı kesimler, aynı miktarda kek.`,
+      };
+    },
+  ), // NEW
   pEqualHint: { de: "Die Linie zeigt, wo oben die Farbe aufhört.", tr: "Çizgi, üstte rengin nerede bittiğini gösteriyor." }, // NEW
   pMore: { de: "Noch eine Runde? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.", tr: "Bir tur daha ister misin? «Bir daha» düğmesine tıkla. Ya da «Daha zor» düğmesine tıkla, o zaman zorlaşır." }, // NEW
   top: { de: "Oben", tr: "Üstte" }, // NEW

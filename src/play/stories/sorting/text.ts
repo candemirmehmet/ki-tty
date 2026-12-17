@@ -1,9 +1,18 @@
 // Story "sorting": compare two neighbours, swap, repeat until nothing swaps; then the clever way,
 // merging two sorted rows. Every line here is NEW: a draft without a native-speaker review (ADR-0015).
 // KIT lines (start, back, again, steeper, family names) come from the kit.
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 
 export type Kind = "pot" | "card" | "book";
+const KINDS: readonly Kind[] = ["pot", "card", "book"];
+/** The variants key of a kind, for lines recorded once per kind. */
+export const kindKey = (kind: Kind): number => KINDS.indexOf(kind);
+const byKind = (make: (kind: Kind) => Bi) => variants([0, 1, 2], (i) => make(KINDS[i]));
+/** The variants key of a compare question: the kind, and which side holds the bigger one. */
+export const cmpKey = (kind: Kind, leftBigger: boolean): number => 2 * kindKey(kind) + (leftBigger ? 0 : 1);
+/** The variants key of a checked pair: pair i (1 to 4) and whether it fits. */
+export const pairKey = (i: number, ok: boolean): number => 2 * i + (ok ? 1 : 0);
 
 interface KindWords {
   readonly noun: Bi;
@@ -41,21 +50,17 @@ export const KIND: Readonly<Record<Kind, KindWords>> = {
   },
 };
 
-function cmpLine(kind: Kind, a: number, b: number): Bi {
-  if (kind === "card") {
-    return a > b
-      ? { de: `${a} ist grösser als ${b}.`, tr: `${a} sayısı ${b} sayısından büyük.` } // NEW
-      : { de: `${a} ist kleiner als ${b}.`, tr: `${a} sayısı ${b} sayısından küçük.` }; // NEW
-  }
-  if (kind === "book") {
-    return a > b
-      ? { de: "Das linke Buch ist dicker.", tr: "Soldaki kitap daha kalın." } // NEW
-      : { de: "Das rechte Buch ist dicker.", tr: "Sağdaki kitap daha kalın." }; // NEW
-  }
-  return a > b
-    ? { de: "Der linke Topf ist grösser.", tr: "Soldaki saksı daha büyük." } // NEW
-    : { de: "Der rechte Topf ist grösser.", tr: "Sağdaki saksı daha büyük." }; // NEW
-}
+/** Which side is bigger, in cmpKey order: pot left, pot right, card left, card right, book left, book right. */
+const CMP: readonly Bi[] = [
+  { de: "Der linke Topf ist grösser.", tr: "Soldaki saksı daha büyük." }, // NEW
+  { de: "Der rechte Topf ist grösser.", tr: "Sağdaki saksı daha büyük." }, // NEW
+  { de: "Die linke Zahl ist grösser.", tr: "Soldaki sayı daha büyük." }, // NEW
+  { de: "Die rechte Zahl ist grösser.", tr: "Sağdaki sayı daha büyük." }, // NEW
+  { de: "Das linke Buch ist dicker.", tr: "Soldaki kitap daha kalın." }, // NEW
+  { de: "Das rechte Buch ist dicker.", tr: "Sağdaki kitap daha kalın." }, // NEW
+];
+/** Turkish plural without a number in front: Saksılar, Kartlar, Kitaplar. */
+const TR_PLURAL: Readonly<Record<Kind, string>> = { pot: "Saksılar", card: "Kartlar", book: "Kitaplar" };
 
 export const T = {
   title: { de: "Ordnung auf Opas Regal", tr: "Dedenin rafında düzen" }, // NEW
@@ -111,18 +116,15 @@ export const T = {
   }, // NEW
   swapBtn: { de: "Tauschen", tr: "Yer değiştir" }, // NEW
   leaveBtn: { de: "So lassen", tr: "Böyle kalsın" }, // NEW
-  cmpAsk: (kind: Kind, a: number, b: number): Bi => {
-    const c = cmpLine(kind, a, b);
-    return { de: `${c.de} Tauschen oder so lassen?`, tr: `${c.tr} Yer değiştirelim mi, böyle mi kalsın?` }; // NEW
-  },
-  noNeed: (kind: Kind): Bi => ({
+  cmpAsk: variants([0, 1, 2, 3, 4, 5], (v) => ({ de: `${CMP[v].de} Tauschen oder so lassen?`, tr: `${CMP[v].tr} Yer değiştirelim mi, böyle mi kalsın?` })), // NEW
+  noNeed: byKind((kind) => ({
     de: `Hmm, schau nochmal: Links steht schon ${KIND[kind].small.de}. So darf es bleiben. Drück So lassen.`,
     tr: `Hmm, bir daha bak: ${KIND[kind].small.tr} zaten solda. Böyle kalabilir. Böyle kalsın'a bas.`,
-  }), // NEW
-  mustSwap: (kind: Kind): Bi => ({
+  })), // NEW
+  mustSwap: byKind((kind) => ({
     de: `Hmm, schau nochmal: Links steht ${KIND[kind].big.de}. Rechts soll ${KIND[kind].bigOne.de} stehen. Drück Tauschen.`,
     tr: `Hmm, bir daha bak: Solda ${KIND[kind].big.tr} duruyor. Sağda ${KIND[kind].bigOne.tr} olmalı. Yer değiştir'e bas.`,
-  }), // NEW
+  })), // NEW
   newWalk: { de: "Neue Runde! Wieder von links.", tr: "Yeni tur! Yine soldan." }, // NEW
   walkEnd: {
     de: "Ende vom Regal! Schau, der grösste Topf ist ganz nach hinten gewandert, wie eine Blase im Wasser.",
@@ -161,10 +163,11 @@ export const T = {
     de: "Hmm, schauen wir zusammen Paar für Paar. Steht immer das Kleinere links?",
     tr: "Hmm, birlikte çift çift bakalım. Küçük olan hep solda mı?",
   }, // NEW
-  pairCheck: (n: number, ok: boolean): Bi =>
-    ok
-      ? { de: `${n}, passt.`, tr: `${n}, uygun.` } // NEW
-      : { de: `${n}, verkehrt herum.`, tr: `${n}, ters.` }, // NEW
+  // The checked row is fixed (3 1 4 2 5): pairs 1 and 3 are turned, 2 and 4 fit, so only these 4 keys occur.
+  pairCheck: variants([pairKey(1, false), pairKey(2, true), pairKey(3, false), pairKey(4, true)], (v) => {
+    const n = Math.floor(v / 2);
+    return v % 2 === 1 ? { de: `${n}, passt.`, tr: `${n}, uygun.` } : { de: `${n}, verkehrt herum.`, tr: `${n}, ters.` };
+  }), // NEW
   markOk: { de: "passt", tr: "uygun" }, // NEW
   markTurned: { de: "verkehrt", tr: "ters" }, // NEW
   checked: {
@@ -235,10 +238,10 @@ export const T = {
     de: "Jetzt du! Vergleich wieder die zwei vordersten. Zieh das Kleinere auf den freien Platz.",
     tr: "Şimdi sen! Yine öndeki ikisini karşılaştır. Küçük olanı boş yere sürükle.",
   }, // NEW
-  takeSmaller: (kind: Kind): Bi => ({
+  takeSmaller: byKind((kind) => ({
     de: `Hmm, vergleich die zwei vordersten. ${KIND[kind].smallOne.de} kommt zuerst auf den freien Platz.`,
     tr: `Hmm, öndeki ikisini karşılaştır. Boş yere önce ${KIND[kind].smallOne.tr} gelir.`,
-  }), // NEW
+  })), // NEW
   oneLeft: { de: "Eine Reihe ist leer. Der Rest kommt einfach hinten dazu.", tr: "Bir sıra boşaldı. Kalanlar sadece arkaya eklenir." }, // NEW
   nextMerge: { de: "Gut! Jetzt fügen wir die nächsten zwei Reihen zusammen.", tr: "Güzel! Şimdi sonraki iki sırayı birleştirelim." }, // NEW
   mergeDone: {
@@ -297,14 +300,14 @@ export const T = {
   },
 
   // Practice. NEW (drafts)
-  pScene: (n: number, kind: Kind): Bi => ({
-    de: `Neue Runde! ${n} ${KIND[kind].plural.de} durcheinander. Sortier sie, Paar für Paar: Drück Tauschen oder So lassen.`,
-    tr: `Yeni tur! ${n} ${KIND[kind].plural.tr} karışık. Onları çift çift sırala: Yer değiştir'e ya da Böyle kalsın'a bas.`,
-  }), // NEW
-  pSteep: (kind: Kind): Bi => ({
+  pScene: byKind((kind) => ({
+    de: `Neue Runde! Die ${KIND[kind].plural.de} sind durcheinander. Sortier sie, Paar für Paar: Drück Tauschen oder So lassen.`,
+    tr: `Yeni tur! ${TR_PLURAL[kind]} karışık. Onları çift çift sırala: Yer değiştir'e ya da Böyle kalsın'a bas.`,
+  })), // NEW
+  pSteep: byKind((kind) => ({
     de: `Steiler! 8 ${KIND[kind].plural.de}. Wir fügen sie zusammen: erst je zwei, dann je vier, dann alle. Zieh immer das Kleinere der zwei vordersten auf den freien Platz. Oder drück Zeig es mir.`,
     tr: `Daha zor! 8 ${KIND[kind].plural.tr}. Onları birleştiriyoruz: önce ikişer, sonra dörder, sonra hepsi. Öndeki ikisinden hep küçük olanı boş yere sürükle. Ya da Bana göster'e bas.`,
-  }), // NEW
+  })), // NEW
   pDone: { de: "Sortiert! Schnurr.", tr: "Sıralandı! Mır mır." }, // NEW
   pDoneSteep: {
     de: "Sortiert! Unten siehst du jedes Paar, das du verglichen hast.",

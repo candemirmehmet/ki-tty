@@ -2,7 +2,7 @@
 // the pairs. Steiler: Opa's triangle (sides of 9, then 12) or Dürer's 4 x 4 square, where she lays the corners.
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, nudgeWatch, sfx, showMe, shuffle, useHelp, useKitty, useWatching } from "../../kit/index.ts";
+import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, nudgeWatch, pick as pickLine, sfx, showMe, shuffle, useHelp, useKitty, useWatching } from "../../kit/index.ts";
 import type { Bi, GridFly, GridOutline, PracticeSpec } from "../../kit/index.ts";
 import { PatchSvg, TulipBagSvg } from "./art.tsx";
 import { CENTRE, DUERER, DUERER_CORNERS, EMPTY, LINES4, pairsFor, range, withCentre } from "./logic.ts";
@@ -60,19 +60,19 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
       sfx.done();
       k.react("cheer");
       setPhase("done");
-      k.say(T.pDone(L), { mood: "happy" });
+      k.say(T.pDone, { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       kit.onDone();
     },
   });
 
   const help = useMemo<Bi>(
-    () => (phase === "pour" ? T.helpPPour : phase === "line" ? T.helpPLine(3) : phase === "centre" ? T.helpPCentre : phase === "pairs" ? T.helpFinish(t) : T.pNextDo),
-    [phase, t],
+    () => (phase === "pour" ? T.helpPPour : phase === "line" ? pickLine(T.helpPLine, 3) : phase === "centre" ? T.helpPCentre : phase === "pairs" ? T.helpFinish : T.pNextDo),
+    [phase],
   );
   useHelp(help);
 
-  useMountSay(T.pScene(off + 1, off + 9));
+  useMountSay(T.pScene);
 
   const onPlace = (piece: string, spot: string): boolean | void => {
     if (piece === "basket" && spot === "heap") {
@@ -90,12 +90,12 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
       }
       if (n !== c) {
         setRefused(refused + 1);
-        k.say(T.pCentreWrong(n, pairsFor(n, set, L).length, L - n), { mood: "thinking" });
+        k.say(pickLine(T.pCentreWrong, pairsFor(n, set, L).length), { mood: "thinking" });
         return false;
       }
       setBed(withCentre(c));
       setPhase("pairs");
-      k.say(T.pCentreRight(c, t), { mood: "happy" });
+      k.say(T.pCentreRight, { mood: "happy" });
       return true;
     }
     if (phase === "pairs") return pairs.drop(n, spot === "row" ? "row" : Number(spot.slice(1)));
@@ -107,11 +107,11 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
     setPicked(x);
     if (x === L) {
       setPhase("centre");
-      k.say(T.pLineRight(total, L), { mood: "happy" });
+      k.say(T.pLineRight, { mood: "happy" });
       return;
     }
     sfx.lookAgain();
-    k.say(x === 15 ? T.exMiss15 : T.missShare(total, 3), { mood: "thinking" });
+    k.say(x === 15 ? T.exMiss15 : pickLine(T.missShare, 3), { mood: "thinking" });
   };
 
   const bagsOut = phase !== "pour" && phase !== "line";
@@ -144,7 +144,7 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
               onPoured={() => {
                 setPour("done");
                 setPhase("line");
-                k.say(T.pPoured(total));
+                k.say(T.pPoured);
               }}
             />
           }
@@ -203,11 +203,11 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
   const cornersIn = placed.slice(0, 3).every((v) => v !== null);
 
   const help = useMemo<Bi>(
-    () => (phase === "pour" ? T.helpPPour : phase === "pick" ? T.helpTriCorners(three) : phase === "place" ? T.helpTriPlace : T.pNextDo),
+    () => (phase === "pour" ? T.helpPPour : phase === "pick" ? pickLine(T.helpTriCorners, three) : phase === "place" ? T.helpTriPlace : T.pNextDo),
     [phase, three],
   );
   useHelp(help);
-  useMountSay(T.triScene(S));
+  useMountSay(pickLine(T.triScene, S));
 
   const onPlace = (piece: string, spot: string): boolean | void => {
     if (piece === "basket" && spot === "heap") {
@@ -227,7 +227,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
           // The three bags go back at once; the line explains.
           setPlaced(placed.map((v, j) => (j < 3 ? null : v)));
           sfx.lookAgain();
-          k.say(T.triCornersOff(sum, cTotal), { mood: "thinking" });
+          k.say(pickLine(T.triCornersOff, cTotal), { mood: "thinking" });
           return undefined;
         }
         sfx.group();
@@ -242,7 +242,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
     const [a, b] = SIDES[i - 3];
     const sum = (placed[a] ?? 0) + (placed[b] ?? 0) + n;
     if (sum !== S) {
-      k.say(T.triSideOff(sum, S), { mood: "thinking" });
+      k.say(pickLine(T.triSideOff, S), { mood: "thinking" });
       return false;
     }
     setPlaced(next);
@@ -251,7 +251,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
       sfx.done();
       k.react("cheer");
       setPhase("done");
-      k.say(T.triDone(S), { mood: "happy" });
+      k.say(pickLine(T.triDone, S), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       kit.onDone();
     }
@@ -263,11 +263,11 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
     setPicked(x);
     if (x === cTotal) {
       setPhase("place");
-      k.say(T.triCornersRight(three, cTotal), { mood: "happy" });
+      k.say(pickLine(T.triCornersRight, three), { mood: "happy" });
       return;
     }
     sfx.lookAgain();
-    k.say(T.triMiss(three), { mood: "thinking" });
+    k.say(pickLine(T.triMiss, three), { mood: "thinking" });
   };
 
   // The hand: corners first (the smallest bag of the right set onto the first empty corner), then the bag
@@ -350,7 +350,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
                 onPoured={() => {
                   setPour("done");
                   setPhase("pick");
-                  k.say(T.triPoured(S, three));
+                  k.say(pickLine(T.triPoured, S));
                 }}
               />
             </div>
@@ -395,7 +395,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
   const [fly, setFly] = useState<GridFly | null>(null);
 
   const help = useMemo<Bi | null>(
-    () => (phase === "pour" ? T.helpPPour : phase === "pick" ? T.helpPLine(4) : phase === "corners" ? T.duererCorners : phase === "done" ? T.pNextDo : null),
+    () => (phase === "pour" ? T.helpPPour : phase === "pick" ? pickLine(T.helpPLine, 4) : phase === "corners" ? T.duererCorners : phase === "done" ? T.pNextDo : null),
     [phase],
   );
   useHelp(help);
@@ -432,7 +432,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
     const i = Number(spot.slice(1));
     if (DUERER[i] !== n) {
       setRefused(refused + 1);
-      k.say(T.duererCornerOff(i < 4 ? 0 : 1, i % 4 === 0 ? 0 : 1), { mood: "thinking" });
+      k.say(pickLine(T.duererCornerOff, (i < 4 ? 0 : 2) + (i % 4 === 0 ? 0 : 1)), { mood: "thinking" });
       return false;
     }
     const next = { ...corners, [i]: n };
@@ -467,7 +467,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
       return;
     }
     sfx.lookAgain();
-    k.say(T.missShare(136, 4), { mood: "thinking" });
+    k.say(pickLine(T.missShare, 4), { mood: "thinking" });
   };
 
   const firstEmpty = DUERER_CORNERS.find((i) => corners[i] === undefined);

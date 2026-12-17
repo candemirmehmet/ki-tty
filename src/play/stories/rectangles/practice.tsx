@@ -81,7 +81,7 @@ function NormalRound({ n, onDone, actions }: { n: number; onDone: () => void; ac
   const E = Math.min(12, n);
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(n), { mood: "curious" });
+    k.say(T.pScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -99,7 +99,7 @@ function NormalRound({ n, onDone, actions }: { n: number; onDone: () => void; ac
         setDone(true);
         sfx.done();
         k.react("hop");
-        k.say(T.pDone(n, cards.length), { mood: "proud", queue: true });
+        k.say(cards.length === 1 ? T.pDoneSingle : T.pDone, { mood: "proud", queue: true });
         k.say(T.pNextDo, { queue: true });
         onDone();
       }}

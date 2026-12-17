@@ -13,6 +13,7 @@ import {
   Person,
   PractiseButton,
   Scene,
+  pick as pickLine,
   Txt,
   sfx,
   useCounting,
@@ -32,6 +33,8 @@ interface Example {
   readonly line: Bi;
   readonly art: ReactNode;
   readonly time: number;
+  /** What KI-tty says when she picks the time. */
+  readonly right: Bi;
   /** The three options; the right one sits in the middle, at the top, at the bottom (largest) in turn. */
   readonly misses: ReadonlyMap<number, Miss>;
 }
@@ -42,6 +45,7 @@ export const EXAMPLES: readonly Example[] = [
     line: T.exOpa,
     art: <TrainSvg width={120} />,
     time: 345,
+    right: pickLine(T.exRight, 345),
     misses: new Map<number, Miss>([
       [309, { kind: "number", n: 9, r: 0 }],
       [405, { kind: "hour" }],
@@ -52,6 +56,7 @@ export const EXAMPLES: readonly Example[] = [
     line: T.exMama,
     art: <BusSvg width={120} />,
     time: 440,
+    right: pickLine(T.exRight, 440),
     misses: new Map<number, Miss>([
       [275, { kind: "swap" }],
       [424, { kind: "number", n: 4, r: 0 }],
@@ -62,6 +67,7 @@ export const EXAMPLES: readonly Example[] = [
     line: T.exPapa,
     art: <CarSvg width={120} />,
     time: 215,
+    right: pickLine(T.exRight, 215),
     misses: new Map<number, Miss>([
       [275, { kind: "hour" }],
       [435, { kind: "swap" }],
@@ -135,7 +141,7 @@ export function useMissHelp(time: number) {
     setMiss(x);
     if (x === null) return;
     const line: Bi =
-      x.kind === "number" ? T.missNumber(x.n, x.r) : x.kind === "marks" ? T.missMarks(x.n, x.r) : x.kind === "hour" ? T.missHour(h) : x.kind === "swap" ? T.missSwap : T.missFive;
+      x.kind === "number" ? T.missNumber : x.kind === "marks" ? T.missMarks : x.kind === "hour" ? T.missHour : x.kind === "swap" ? T.missSwap : T.missFive;
     k.say(line, { mood: "thinking" });
     if (x.kind === "hour" || x.kind === "swap") {
       k.say(T.pickAgain, { queue: true });
@@ -189,7 +195,7 @@ export function ExampleScreen({
       sfx.group();
       help.show(null);
       setDone(true);
-      k.say(T.exRight(x), { mood: "happy" });
+      k.say(ex.right, { mood: "happy" });
       if (!onMore) k.say(T.exDone, { queue: true });
       return;
     }

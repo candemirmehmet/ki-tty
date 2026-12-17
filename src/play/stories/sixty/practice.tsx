@@ -5,7 +5,7 @@
 // largest in turn (slot).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, DigitalClock, NumberChoices, PASSED_COLOR, Scene, Txt, clockDigits, crossings, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, DigitalClock, NumberChoices, PASSED_COLOR, Scene, Txt, clockDigits, crossings, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Draw, PracticeSpec } from "../../kit/index.ts";
 import { BookSvg, HammockSvg, LakeSvg, NotesSvg, PanSvg, RicePotSvg, ShoeSvg, TeapotSvg, ToothbrushSvg } from "./art.tsx";
 import {
@@ -123,7 +123,7 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    k.say(T.pShare(n));
+    k.say(pickLine(T.pShare, n));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(done ? T.helpPDone : T.helpPTurn);
 
@@ -154,10 +154,10 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
       sfx.group();
       setDone(true);
       onDone();
-      k.say(T.pShareRight(n, m), { mood: "happy" });
+      k.say(pickLine(T.pShareRight, n), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
-    } else if (n * m < 60) k.say(T.pShareLess(m, 60 - n * m), { mood: "thinking" });
-    else k.say(T.pShareMore(m), { mood: "thinking" });
+    } else if (n * m < 60) k.say(T.pShareLess, { mood: "thinking" });
+    else k.say(T.pShareMore, { mood: "thinking" });
   };
 
   const shown = dealt === null ? 0 : k.calm ? n : c.shown("deal");
@@ -235,7 +235,7 @@ function WordRound({ a, onDone, bar }: RoundProps & { a: number }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    k.say(T.pWord(a));
+    k.say(pickLine(T.pWord, a));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(done ? T.helpPDone : T.helpPTurn);
 
@@ -251,9 +251,9 @@ function WordRound({ a, onDone, bar }: RoundProps & { a: number }) {
       sfx.group();
       setDone(true);
       onDone();
-      k.say(T.pWordRight(a), { mood: "happy" });
+      k.say(pickLine(T.pWordRight, a), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
-    } else k.say(m < 15 * a ? T.pWordLess(m, a) : T.pWordMore(m, a), { mood: "thinking" });
+    } else k.say(pickLine(m < 15 * a ? T.pWordLess : T.pWordMore, a), { mood: "thinking" });
   };
 
   return (
@@ -318,7 +318,7 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
   const max = start + 239;
 
   useEffect(() => {
-    k.say(T.pHours(a));
+    k.say(pickLine(T.pHours, a));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(phase === "turn" ? T.helpPTurn : phase === "pick" ? T.helpPPick : T.helpPDone);
 
@@ -339,7 +339,7 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
       setOpts(hoursOptions(a, slot));
       setPhase("pick");
       k.say(T.pHoursPick);
-    } else k.say(a % 4 > 0 ? T.pHoursAim(a) : T.pHoursAimFull(a), { mood: "thinking" });
+    } else k.say(pickLine(a % 4 > 0 ? T.pHoursAim : T.pHoursAimFull, a), { mood: "thinking" });
   };
   const choose = (x: number) => {
     k.cut();
@@ -348,7 +348,7 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
       sfx.group();
       setPhase("done");
       onDone();
-      k.say(T.pHoursRight(a), { mood: "happy" });
+      k.say(pickLine(T.pHoursRight, a), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       return;
     }
@@ -428,7 +428,7 @@ function SecondsRound({ m, slot, onDone, bar }: RoundProps & { m: number; slot: 
   const tokens: Tok[] = Array.from({ length: m }, (_, i) => ({ id: `s${i}`, parts: [{ v: 60, color: SEC_COLOR }] }));
 
   useEffect(() => {
-    k.say(T.pSec(m));
+    k.say(pickLine(T.pSec, m));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(done ? T.helpPDone : T.helpPPick);
 
@@ -439,7 +439,7 @@ function SecondsRound({ m, slot, onDone, bar }: RoundProps & { m: number; slot: 
       sfx.group();
       setDone(true);
       onDone();
-      k.say(T.pSecRight(m), { mood: "happy" });
+      k.say(pickLine(T.pSecRight, m), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       return;
     }

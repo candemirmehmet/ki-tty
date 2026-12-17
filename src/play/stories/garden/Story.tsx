@@ -46,7 +46,7 @@ import {
 import type { Ask, Axis } from "./parts.tsx";
 import { EXAMPLES, GardenExample } from "./Example.tsx";
 import { GardenRound } from "./Round.tsx";
-import { T } from "./text.ts";
+import { T, gentleProduct } from "./text.ts";
 
 /** The steps of the step bar: the title, the parts of the scene, the decision, the why, the idea, the extra examples, practice. */
 type Step = "intro" | "count" | "cut1" | "cut2" | "total" | "decide" | "why" | "idea" | "example" | "practice";
@@ -69,7 +69,7 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "count", line: T.scene, help: T.helpCount },
   { id: "cut1", line: T.stringIdea, help: T.helpCut1 },
   { id: "cut2", line: T.stripHard, help: T.helpCut2 },
-  { id: "total", line: T.askTotal(FULL_VALUES), help: T.helpTotal },
+  { id: "total", line: T.askTotal, help: T.helpTotal },
   { id: "decide", mood: "proud", help: T.helpDecide }, // onEnter says the claim and the question
   { id: "why", help: T.helpWhy }, // WhyChooser asks "Warum?"
   { id: "idea", mood: "proud", help: T.helpNext }, // onEnter says the idea and the use
@@ -249,7 +249,7 @@ export function GardenStory() {
     k.cut();
     setDemoRun(false);
     if (phase === "cut1" && axis === "row") {
-      if (!goodCut(R, gap)) return refuse(T.cutHint(gap, R - gap, C), "rails", 10);
+      if (!goodCut(R, gap)) return refuse(T.cutHint, "rails", 10);
       sfx.snip();
       count.clear();
       setRowCut(gap);
@@ -259,12 +259,11 @@ export function GardenStory() {
       const a = askFor(big);
       setAsk(a);
       setPhase("p1");
-      k.say(T.cut1Done, { mood: "happy", then: () => k.say(T.askProduct(a.p, a.q), { mood: "curious" }) });
+      k.say(T.cut1Done, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
       return;
     }
     if (phase === "cut2" && axis === "col" && rowCut !== null) {
-      const [s0, s1] = colSpanOf(R, rowCut, false);
-      if (!goodCut(C, gap)) return refuse(T.cutHintCol(s1 - s0, gap, C - gap), "railc", 10);
+      if (!goodCut(C, gap)) return refuse(T.cutHintCol, "railc", 10);
       sfx.snip();
       count.clear();
       setColCut(gap);
@@ -274,7 +273,7 @@ export function GardenStory() {
       const a = askFor(first);
       setAsk(a);
       setPhase("p2");
-      k.say(T.cut2Done, { mood: "happy", then: () => k.say(T.askProduct(a.p, a.q), { mood: "curious" }) });
+      k.say(T.cut2Done, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
     }
   };
 
@@ -291,7 +290,7 @@ export function GardenStory() {
     setTotal(sum);
     setAsk(null);
     flowTo("decide", "claim");
-    k.say(T.rightTotal(sum), {
+    k.say(T.rightTotal, {
       mood: "happy",
       then: () => k.say(T.claim, { mood: "proud", then: () => k.say(T.question, { mood: "thinking" }) }),
     });
@@ -307,7 +306,7 @@ export function GardenStory() {
       sfx.lookAgain();
       k.setMood("thinking");
       setGlowKey(a.key);
-      k.say(T.gentleProduct(a.p, a.q));
+      k.say(gentleProduct(a.p, a.q));
       count.run("g", runSums(a.q, a.p), 850, { delay: 1600 });
       return;
     }
@@ -315,7 +314,7 @@ export function GardenStory() {
     setGlowKey(null);
     const nextKnown = new Set(known).add(a.key);
     setKnownList([...nextKnown]);
-    const right = T.rightProduct(a.p, a.q, v);
+    const right = T.rightProduct;
     if (phase === "p1") {
       setAsk(null);
       flowTo("cut2", "cut2");
@@ -328,14 +327,14 @@ export function GardenStory() {
       const b = askFor(next);
       setAsk(b);
       setPhase("p3");
-      k.say(right, { mood: "happy", then: () => k.say(T.askProduct(b.p, b.q), { mood: "curious" }) });
+      k.say(right, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
       return;
     }
     setAsk(askTotalFor(values));
     flowTo("total", "total");
     k.say(right, {
       mood: "happy",
-      then: () => k.say(T.stripSum, { then: () => k.say(T.askTotal(values), { mood: "curious" }) }),
+      then: () => k.say(T.stripSum, { then: () => k.say(T.askTotal, { mood: "curious" }) }),
     });
   };
 
@@ -347,15 +346,13 @@ export function GardenStory() {
       k.say(T.fixedMe, { mood: "happy", then: () => flowTo("why", "why") });
       return;
     }
-    const top = rowCut ?? CUT;
-    const left = colCut ?? CUT;
     sfx.lookAgain();
     k.setMood("thinking");
-    k.say(T.gentleDiff(top, R - top, left, C - left));
+    k.say(T.gentleDiff);
     count.run("rails", upTo(R), 600, {
       delay: 1800,
       then: () =>
-        count.run("railc", upTo(C), 600, { then: () => k.say(T.counted(R, C), { mood: "curious", queue: true }) }),
+        count.run("railc", upTo(C), 600, { then: () => k.say(T.counted, { mood: "curious", queue: true }) }),
     });
   };
 

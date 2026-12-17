@@ -1,7 +1,6 @@
 // Story 3, 3 x 2 and 2 x 3: rows of chairs turned a quarter turn. Every line here is NEW: a draft
 // without a native-speaker review (ADR-0015). KIT lines (start, same, different) come from the kit.
 import type { Bi } from "../../kit/index.ts";
-import { trToo } from "../../kit/numbers.ts";
 
 export const T = {
   title: { de: "3 mal 2 oder 2 mal 3?", tr: "3 kere 2 mi, 2 kere 3 mü?" }, // NEW
@@ -76,10 +75,10 @@ export const T = {
     de: "Hmm, zählen wir zusammen. Zuerst das Bild von vorher, dann das gedrehte.",
     tr: "Hmm, birlikte sayalım. Önce önceki resmi, sonra çevrilmiş olanı.",
   }, // NEW
-  counted: (n: number): Bi => ({
-    de: `Beide Male ${n} Stühle. Was meinst du jetzt?`,
-    tr: `İkisinde de ${n} sandalye. Şimdi ne dersin?`,
-  }), // NEW
+  counted: {
+    de: "Beide Male gleich viele Stühle. Was meinst du jetzt?",
+    tr: "İkisinde de aynı sayıda sandalye. Şimdi ne dersin?",
+  }, // NEW
   fixedMe: {
     de: "Du hast recht, ich habe mich vertan! Es sind gleich viele Stühle.",
     tr: "Haklısın, yanılmışım! Sandalyeler aynı sayıda.",
@@ -157,10 +156,10 @@ export const T = {
     de: `${r} Reihen mit je ${c} Stühlen`,
     tr: `${r} sıra, her sırada ${c} sandalye`,
   }), // NEW
-  pScene: (r: number, c: number): Bi => ({
-    de: `Neue Stühle! Hier stehen ${r} Reihen mit je ${c} Stühlen. Was passiert, wenn du das Bild drehst?`, // num-ok: r and c are at least 2
-    tr: `Yeni sandalyeler! Burada ${r} sıra var, her sırada ${c} sandalye. Resmi çevirirsen ne olur?`,
-  }), // NEW
+  pScene: {
+    de: "Neue Stühle! Schau, wie die Reihen stehen. Was passiert, wenn du das Bild drehst?",
+    tr: "Yeni sandalyeler! Sıraların nasıl durduğuna bak. Resmi çevirirsen ne olur?",
+  }, // NEW
   pAsk: { de: "Was glaubst du? Nach dem Drehen sind es ...", tr: "Ne dersin? Çevirince ..." }, // NEW
   pDoPredict: { de: "Klick auf die Antwort, die du richtig findest.", tr: "Doğru olduğunu düşündüğün cevaba tıkla." }, // NEW
   pHelpPredict: {
@@ -185,14 +184,14 @@ export const T = {
     de: "Hmm, klick auf «Bild drehen» und schau genau hin. Wohin gehen die Reihen?",
     tr: "Hmm, «Resmi çevir» düğmesine tıkla ve dikkatlice bak. Sıralar nereye gidiyor?",
   }, // NEW
-  pTurned: (r: number, c: number): Bi => ({
-    de: `Jetzt sind es ${c} Reihen mit je ${r} Stühlen. Sind es gleich viele Stühle wie vorher?`,
-    tr: `Şimdi ${c} sıra var, her sırada ${r} sandalye. Sandalyeler öncekiyle aynı sayıda mı?`,
-  }), // NEW
-  pRight: (r: number, c: number): Bi => ({
-    de: `Genau! ${r} mal ${c} gibt ${r * c}. ${c} mal ${r} gibt auch ${r * c}.`,
-    tr: `Bildin! ${r} kere ${c}, ${r * c} eder. ${c} kere ${r} ${trToo(r)} ${r * c} eder.`,
-  }), // NEW
+  pTurned: {
+    de: "Das Bild ist gedreht. Jede Reihe ist jetzt eine Spalte. Sind es gleich viele Stühle wie vorher?",
+    tr: "Resim çevrildi. Her sıra şimdi bir sütun oldu. Sandalyeler öncekiyle aynı sayıda mı?",
+  }, // NEW
+  pRight: {
+    de: "Genau! Schau auf die Karten: Beide Rechnungen geben gleich viel. Die Stühle sind nur gedreht.",
+    tr: "Bildin! Kartlara bak: İki işlem de aynı sonucu veriyor. Sandalyeler sadece çevrildi.",
+  }, // NEW
   pMore: {
     de: "Noch eine Runde? Dann klick auf «Nochmal». Oder klick auf «Steiler».",
     tr: "Bir tur daha mı? O zaman «Bir daha» düğmesine tıkla. Ya da «Daha zor» düğmesine tıkla.",

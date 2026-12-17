@@ -74,9 +74,9 @@ export function layout(d: Draw<K>, band: Band): Layout | null {
 }
 
 function sceneLine(g: Layout): Bi {
-  if (g.kind === "tens") return T.pSceneTens(g.piles);
-  if (g.kind === "read") return T.pSceneRead(g.piles.map((p) => 5 * p));
-  return g.item === "guetzli" ? T.pSceneJars(g.piles) : T.pSceneNuts(g.piles);
+  if (g.kind === "tens") return T.pSceneTens;
+  if (g.kind === "read") return T.pSceneRead;
+  return g.item === "guetzli" ? T.pSceneJars : T.pSceneNuts;
 }
 
 /**
@@ -97,10 +97,8 @@ export function Round({ draw, band, onDone, bar }: { draw: Draw<K>; band: Band; 
     sfx.done();
     k.react("hop");
     onDone();
-    const done =
-      g.kind === "read" ? T.pDoneRead(L) : g.kind === "tens" ? T.pDoneTens(L) : g.kind === "outlier" ? T.pDoneOutlier(L) : T.pDone(L, NOUN[g.item]);
-    const check = read ? T.pCheck(5 * total, n, 5 * L) : T.pCheck(total, n, L);
-    k.say(done, { mood: "proud", then: () => k.say(check, { then: () => k.say(T.pNextDo, { mood: "curious" }) }) });
+    const done = g.kind === "read" ? T.pDoneRead : g.kind === "tens" ? T.pDoneTens : g.kind === "outlier" ? T.pDoneOutlier : T.pDone;
+    k.say(done, { mood: "proud", then: () => k.say(T.pCheck, { then: () => k.say(T.pNextDo, { mood: "curious" }) }) });
   }
 
   const tens = g.unit === 10;

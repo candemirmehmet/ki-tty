@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BasketSvg, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BasketSvg, Hint, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { isPrime } from "./logic.ts";
 import { RectLook, Ruler, StoneField, TopStrip } from "./parts.tsx";
@@ -45,12 +45,12 @@ export function HuntRound({ cards, onDone, actions }: { cards: readonly number[]
     }
     if (cur % t === 0) {
       sfx.place();
-      k.say(T.huntDecide(cur), { mood: "happy" });
+      k.say(T.huntDecide, { mood: "happy" });
       return;
     }
     sfx.lookAgain();
-    k.say(T.left(cur % t), { mood: "thinking" });
-    if (ONLY.every((x) => next[x] !== undefined)) k.say(T.huntDecide(cur), { queue: true });
+    k.say(T.left, { mood: "thinking" });
+    if (ONLY.every((x) => next[x] !== undefined)) k.say(T.huntDecide, { queue: true });
   };
 
   const basket = (v: number, which: Basket): boolean | void => {
@@ -60,7 +60,7 @@ export function HuntRound({ cards, onDone, actions }: { cards: readonly number[]
       return false;
     }
     if (which !== (fit ? "rect" : "single")) {
-      k.say(T.huntLook(v), { mood: "thinking" });
+      k.say(T.huntLook, { mood: "thinking" });
       return false;
     }
     const next = { ...sorted, [v]: which };
@@ -72,7 +72,7 @@ export function HuntRound({ cards, onDone, actions }: { cards: readonly number[]
     if (cards.every((x) => next[x] !== undefined)) {
       sfx.done();
       k.react("cheer");
-      k.say(T.huntDone(cards.filter(isPrime)), { mood: "proud" });
+      k.say(pick(T.huntDone, cards.find(isPrime) ?? 0), { mood: "proud" });
       k.say(T.pNextDo, { queue: true });
       onDone();
     }
@@ -89,7 +89,7 @@ export function HuntRound({ cards, onDone, actions }: { cards: readonly number[]
     if (spot === "path") {
       k.cut();
       if (cur !== null) {
-        k.say(ready ? T.huntDecide(cur) : T.huntTestFirst, { mood: "thinking" });
+        k.say(ready ? T.huntDecide : T.huntTestFirst, { mood: "thinking" });
         return false;
       }
       setCur(v);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions, BigButton, Hint, KIT, NumberChoices, PickPlace, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, KIT, NumberChoices, PickPlace, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { BackwardsLook, TimeStrip, clockTime } from "./parts.tsx";
 import type { K } from "./practice.tsx";
@@ -24,7 +24,7 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
   const choose = (t: number) => {
     k.cut();
     setPick(t);
-    k.say(T.getupPicked(t));
+    k.say(pickLine(T.getupPicked, t));
   };
 
   const place = (piece: string, spot: string): boolean => {
@@ -42,7 +42,7 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
     } else if (j === 0) {
       sfx.group();
       k.say(T.getupDone, { mood: "proud" });
-    } else k.say(T.getupTile(clockTime(j)));
+    } else k.say(pickLine(T.getupTile, clockTime(j)));
     return true;
   };
 

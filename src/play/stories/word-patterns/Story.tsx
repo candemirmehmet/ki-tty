@@ -20,10 +20,10 @@ import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
 import { BackButton, Compose, LOOK, Pic } from "./art.tsx";
 import { FIRSTS, JoinBoard, compoundLine } from "./Compound.tsx";
 import { EXAMPLES, WpExample } from "./Examples.tsx";
-import { LetterTiles, PLURAL, SortBoard, lastVowel, sideOf } from "./Plural.tsx";
+import { LetterTiles, PLURAL, SortBoard, sideOf } from "./Plural.tsx";
 import type { Mark, Side } from "./Plural.tsx";
 import { DeRound, TrRound } from "./Round.tsx";
-import { DE_PAIRS, DE_STEEP, T, TR_PRACTICE, TR_SCENE, TR_STEEP } from "./text.ts";
+import { DE_PAIRS, DE_STEEP, T, TR_PRACTICE, TR_SCENE, TR_STEEP, lineOf } from "./text.ts";
 
 type Step = "intro" | "sort" | "claim" | "why" | "compound" | "idea" | "examples" | "practice";
 
@@ -147,18 +147,18 @@ export function WordPatternsStory() {
     k.cut();
     const side = sideOf(piece);
     if (spot !== side) {
-      if (s.step === "sort") k.say(T.tryOther(piece, PLURAL[spot], PLURAL[side]), { mood: "thinking" });
+      if (s.step === "sort") k.say(lineOf(T.tryOther, piece), { mood: "thinking" });
       else {
         setStepwise(false);
         setMark("last");
-        k.say(T.lookVowel(piece, lastVowel(piece)), { mood: "thinking" });
+        k.say(lineOf(T.lookVowel, piece), { mood: "thinking" });
       }
       return false;
     }
     const next = { ...placed, [piece]: side };
     setPlaced(next);
     const n = Object.keys(next).length;
-    const said = T.placed(piece + PLURAL[side]);
+    const said = lineOf(T.placed, piece + PLURAL[side]);
     if (s.step === "sort" && n === SIX.length) {
       sfx.group();
       k.react("dance");

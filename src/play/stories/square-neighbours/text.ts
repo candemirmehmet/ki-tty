@@ -3,13 +3,11 @@
 // square minus 1. Every line is a NEW draft for the owner and a native speaker (ADR-0015). Turkish
 // "dilim" (a square piece), "kere" with variable numbers, "mahalle şenliği", "tahmin dilimi": [CHECK].
 import type { Bi } from "../../kit/index.ts";
-import { count, one } from "../../kit/numbers.ts";
+import { count } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
 
-const STUECK = { de: ["Stück", "Stücke"], tr: "dilim" } as const;
 /** Dative, after "mit". */
 const STUECK_DAT = { de: ["Stück", "Stücken"], tr: "dilim" } as const;
-const PLATZ = { de: ["Platz", "Plätze"], tr: "yer" } as const;
-const STREIFEN = { de: ["Streifen", "Streifen"], tr: "şerit" } as const;
 
 export const T = {
   title: { de: "Omas neues Kuchenblech", tr: "Babaannenin yeni tepsisi" }, // NEW
@@ -76,9 +74,9 @@ export const T = {
   tipRow: { de: "Dein Tipp", tr: "Tahminin" }, // NEW: the chip under the pile once the tip is set
   spareAria: { de: "Tipp-Stück", tr: "Tahmin dilimi" }, // NEW
   pileAria: { de: "Tipp-Stücke", tr: "Tahmin dilimleri" }, // NEW
-  guessSet: (g: number): Bi => ({ de: `Dein Tipp: ${count(g, STUECK).de}. Jetzt zieh den Streifen in die leere Reihe.`, tr: `Tahminin: ${g} dilim. Şimdi şeridi boş sıraya sürükle.` }), // NEW
-  resultHit: (left: number, n: number, row: number): Bi => ({ de: `Übrig ${one(left, "bleibt", "bleiben")} ${count(left, STUECK).de}, genau wie dein Tipp. Der Streifen hat ${count(n, STUECK).de}, die neue Reihe ${count(row, PLATZ).de}.`, tr: `Tahmin ettiğin gibi ${left} dilim arta kaldı. Şeritte ${n} dilim var, yeni sırada ${row} yer.` }), // NEW
-  resultMiss: (g: number, left: number, n: number, row: number): Bi => ({ de: `Dein Tipp war ${g}. Übrig ${one(left, "bleibt", "bleiben")} ${count(left, STUECK).de}: Der Streifen hat ${count(n, STUECK).de}, die neue Reihe ${count(row, PLATZ).de}.`, tr: `Tahminin ${g} idi. ${left} dilim arta kaldı: Şeritte ${n} dilim var, yeni sırada ${row} yer.` }), // NEW num-ok: g is a bare tip number
+  guessSet: { de: "Dein Tipp liegt auf dem Teller. Jetzt zieh den Streifen in die leere Reihe.", tr: "Tahminin tabakta. Şimdi şeridi boş sıraya sürükle." }, // NEW
+  resultHit: { de: "Übrig bleibt ein Stück, genau wie dein Tipp. Der Streifen ist ein Stück länger als die neue Reihe.", tr: "Tam tahmin ettiğin gibi bir dilim arta kaldı. Şerit, yeni sıradan bir dilim daha uzun." }, // NEW
+  resultMiss: { de: "Übrig bleibt ein Stück. Der Streifen ist ein Stück länger als die neue Reihe.", tr: "Bir dilim arta kaldı. Şerit, yeni sıradan bir dilim daha uzun." }, // NEW
   feedAgain: { de: "Und das Stück auf dem Teller? Zieh es zu mir!", tr: "Ya tabaktaki dilim? Onu bana sürükle!" }, // NEW
   predictBig: { de: "Jetzt ein grosser Kuchen: 10 mal 10, für ein Blech 9 mal 11. Leg zuerst deinen Tipp auf den Teller.", tr: "Şimdi büyük bir kek: 10 kere 10, 9 kere 11 dilimlik bir tepsi için. Önce tahminini tabağa koy." }, // NEW
   predictDone: { de: "5 mal 5 und 10 mal 10: Jedes Mal bleibt genau 1 Stück übrig. Klick auf Weiter.", tr: "5 kere 5 ve 10 kere 10: Her seferinde tam 1 dilim arta kalıyor. Devam'a tıkla." }, // NEW num-ok: fixed 1
@@ -90,18 +88,18 @@ export const T = {
   bigWatched: { de: "20 mal 20 sind 400 Stücke. Im Streifen 20, in der neuen Reihe 19 Plätze. Jetzt du: Wie viel ist 19 mal 21?", tr: "20 kere 20, 400 dilim eder. Şeritte 20 dilim, yeni sırada 19 yer. Şimdi sen: 19 kere 21 kaç eder?" }, // NEW num-ok: fixed 19, 20, 400
   lblProduct: { de: "Ergebnis", tr: "Sonuç" }, // NEW
   hintProduct: { de: "Wähle das Ergebnis.", tr: "Sonucu seç." }, // NEW
-  helpProduct: (sq: number, side: number, left: number): Bi => ({ de: `Der Quadratkuchen hat ${side} mal ${side} Stücke, das sind ${sq}. Auf dem Teller ${one(left, "liegt", "liegen")} ${count(left, STUECK).de}. Wähle, wie viele im Blech liegen.`, tr: `Kare kekte ${side} kere ${side} dilim var, yani ${sq}. Tabakta ${left} dilim duruyor. Tepside kaç dilim olduğunu seç.` }), // NEW num-ok: sq is a square of 8 or more
+  helpProduct: { de: "Nimm den ganzen Quadratkuchen und zieh die Stücke auf dem Teller ab. Wähle, wie viele Stücke im Blech liegen.", tr: "Bütün kare keki al ve tabaktaki dilimleri çıkar. Tepside kaç dilim olduğunu seç." }, // NEW
   bigProdRight: { de: "Genau: 400 minus 1, also 399. Das geht ganz im Kopf.", tr: "Aynen öyle: 400 eksi 1, yani 399. Bu tamamen kafadan olur." }, // NEW
   big2Intro: { de: "Jetzt eine Karte für dich: 29 mal 31. Welcher Quadratkuchen gehört dazu? Wähle ihn.", tr: "Şimdi senin için bir kart: 29 kere 31. Hangi kare kek buna uyar? Onu seç." }, // NEW
   lblSquare: { de: "Quadrat", tr: "Kare" }, // NEW
   sqText: (s: number): string => `${s} × ${s} = ${s * s}`, // NEW: digits only, the same in both languages
   hintSquare: { de: "Wähle den passenden Quadratkuchen.", tr: "Uyan kare keki seç." }, // NEW
-  helpSquare: (a: number, b: number): Bi => ({ de: `Auf der Karte steht ${a} mal ${b}. Der Quadratkuchen hat als Seite die Zahl genau dazwischen. Klick unten das Quadrat mit dieser Seite an.`, tr: `Kartta ${a} kere ${b} yazıyor. Kare kekin kenarı, tam aradaki sayı. Aşağıda bu kenarı olan kareye dokun.` }), // NEW
-  squareMid: (a: number, b: number): Bi => ({ de: `Die Seite liegt genau in der Mitte zwischen ${a} und ${b}. Wähle noch einmal.`, tr: `Kenar, ${a} ile ${b} sayılarının tam ortasında. Bir daha seç.` }), // NEW
+  helpSquare: { de: "Schau die Karte an. Die Seite vom Quadratkuchen ist die Zahl genau in der Mitte zwischen den zwei Zahlen. Klick unten das Quadrat mit dieser Seite an.", tr: "Karta bak. Kare kekin kenarı, iki sayının tam ortasındaki sayı. Aşağıda bu kenarı olan kareye dokun." }, // NEW
+  squareMid: { de: "Die Seite liegt genau in der Mitte zwischen den zwei Zahlen auf der Karte. Wähle noch einmal.", tr: "Kenar, karttaki iki sayının tam ortasında. Bir daha seç." }, // NEW
   big2Guess: { de: "30 mal 30, also 900 Stücke. Wie viele bleiben übrig, wenn der Streifen in die neue Reihe rutscht? Leg deinen Tipp auf den Teller.", tr: "30 kere 30, yani 900 dilim. Şerit yeni sıraya kayınca kaç dilim arta kalır? Tahminini tabağa koy." }, // NEW num-ok: fixed 900
   big2Show: { de: "Hier ist der Kuchen 30 mal 30. Klick auf Los geht's und schau zu, wie ich den Streifen schiebe.", tr: "İşte 30 kere 30 dilimlik kek. Hadi başlayalım'a tıkla ve şeridi nasıl kaydırdığımı izle." }, // NEW
   big2Hit: { de: "1 Stück übrig, wie dein Tipp. 29 mal 31 ist 900 minus 1: 899. Klick auf Weiter.", tr: "Tahmin ettiğin gibi 1 dilim arta kaldı. 29 kere 31, 900 eksi 1: 899. Devam'a tıkla." }, // NEW num-ok: fixed 1
-  big2Miss: (g: number): Bi => ({ de: `Dein Tipp war ${g}. Übrig bleibt 1 Stück, wie bei allen Nachbarn. 29 mal 31 ist 900 minus 1: 899. Klick auf Weiter.`, tr: `Tahminin ${g} idi. Bütün komşularda olduğu gibi 1 dilim arta kaldı. 29 kere 31, 900 eksi 1: 899. Devam'a tıkla.` }), // NEW num-ok: fixed 1, g bare
+  big2Miss: { de: "Übrig bleibt ein Stück, wie bei allen Nachbarn. 29 mal 31 ist 900 minus 1: 899. Klick auf Weiter.", tr: "Bütün komşularda olduğu gibi bir dilim arta kaldı. 29 kere 31, 900 eksi 1: 899. Devam'a tıkla." }, // NEW
 
   // The idea and what it is good for.
   idea: { de: "Das ist der Trick: Nimm die zwei Nachbarn einer Zahl mal, und du bekommst ihr Quadrat minus 1. 7 mal 9 ist 8 mal 8 minus 1, also 63. Der Streifen ist immer 1 Stück länger als die neue Reihe.", tr: "İşte numara: Bir sayının iki komşusunu çarparsan, o sayının karesinin 1 eksiğini bulursun. 7 kere 9, 8 kere 8'in 1 eksiği, yani 63. Şerit her zaman yeni sıradan 1 dilim daha uzun." }, // NEW num-ok: fixed 1
@@ -116,26 +114,39 @@ export const T = {
   exGuetzli: { de: "Mama legt Guetzli aufs Blech: 6 Reihen mit je 10. 6 und 10 sind je 2 Schritte von 8 weg. Dann bleibt eine Ecke von 2 mal 2: 64 minus 4, also 60 Guetzli.", tr: "Anne tepsiye kurabiye diziyor: 6 sıra, her sırada 10 kurabiye. 6 ve 10, 8'den ikişer adım uzakta. O zaman 2'ye 2 kurabiyelik bir köşe arta kalır: 64 eksi 4, yani 60 kurabiye." }, // NEW num-ok: fixed 2, 6, 60
 
   // Practice.
-  pScene: (a: number, b: number): Bi => ({ de: `Neue Karte: ${a} mal ${b}. Welcher Quadratkuchen gehört dazu? Wähle ihn.`, tr: `Yeni kart: ${a} kere ${b}. Hangi kare kek buna uyar? Onu seç.` }), // NEW
-  pSideRight: (n: number, a: number, b: number): Bi => ({ de: `${n} mal ${n} ist ${n * n}. Dieser Kuchen kommt ins Blech ${a} mal ${b}. Wie viele Stücke bleiben übrig? Leg deinen Tipp auf den Teller.`, tr: `${n} kere ${n}, ${n * n} eder. Bu kek, ${a} kere ${b} dilimlik tepsiye giriyor. Kaç dilim arta kalır? Tahminini tabağa koy.` }), // NEW
-  guessSetCols: (g: number): Bi => ({ de: `Dein Tipp: ${count(g, STUECK).de}. Jetzt zieh die Streifen, einen nach dem anderen, in die leeren Reihen.`, tr: `Tahminin: ${g} dilim. Şimdi şeritleri birer birer boş sıralara sürükle.` }), // NEW
+  pScene: { de: "Neue Karte! Welcher Quadratkuchen gehört dazu? Wähle ihn.", tr: "Yeni kart! Hangi kare kek buna uyar? Onu seç." }, // NEW
+  pSideRight: { de: "Genau, das ist unser Quadratkuchen. Er kommt ins Blech von der Karte. Wie viele Stücke bleiben übrig? Leg deinen Tipp auf den Teller.", tr: "Aynen, kare kekimiz bu. Kartın tepsisine giriyor. Kaç dilim arta kalır? Tahminini tabağa koy." }, // NEW
+  guessSetCols: { de: "Dein Tipp liegt auf dem Teller. Jetzt zieh die Streifen, einen nach dem anderen, in die leeren Reihen.", tr: "Tahminin tabakta. Şimdi şeritleri birer birer boş sıralara sürükle." }, // NEW
   hintCols: { de: "Zieh den leuchtenden Streifen in die nächste leere Reihe.", tr: "Parlayan şeridi sıradaki boş sıraya sürükle." }, // NEW
-  helpCols: (d: number): Bi => ({ de: `Rechts ragen ${count(d, STREIFEN).de} aus dem Blech, unten warten ${d} leere Reihen. Zieh den leuchtenden Streifen in die nächste leere Reihe, dann den nächsten.`, tr: `Sağda tepsinin dışına ${d} şerit taşıyor, altta ${d} boş sıra bekliyor. Parlayan şeridi sıradaki boş sıraya sürükle, sonra bir sonrakini.` }), // NEW num-ok: d is 2 or 3
-  pAHit: (left: number, d: number): Bi => ({ de: `${count(left, STUECK).de} übrig, wie dein Tipp: eine Ecke von ${d} mal ${d}.`, tr: `Tahmin ettiğin gibi ${left} dilim arta kaldı: ${d} kere ${d} dilimlik bir köşe.` }), // NEW
-  pAMiss: (g: number, left: number, d: number): Bi => ({ de: `Dein Tipp war ${g}. Übrig bleibt eine Ecke von ${d} mal ${d}: ${count(left, STUECK).de}.`, tr: `Tahminin ${g} idi. ${d} kere ${d} dilimlik bir köşe arta kaldı: ${left} dilim.` }), // NEW
-  pProductAsk: (a: number, b: number): Bi => ({ de: `Also: Wie viel ist ${a} mal ${b}?`, tr: `Peki: ${a} kere ${b} kaç eder?` }), // NEW
-  pRight: (a: number, b: number, sq: number, left: number): Bi => ({ de: `${a} mal ${b} ist ${sq} minus ${left}: ${sq - left}.`, tr: `${a} kere ${b}, ${sq} eksi ${left}: ${sq - left}.` }), // NEW
-  pIsSquare: (sq: number): Bi => ({ de: `${sq} ist der ganze Quadratkuchen, auch das, was auf dem Teller liegt. Was bleibt im Blech? Wähle noch einmal.`, tr: `${sq}, tabaktakiler de dahil bütün kare kek. Tepside ne kalıyor? Bir daha seç.` }), // NEW
-  pOtherSquare: (x: number, t: number, sq: number): Bi => ({ de: `${x} gehört zu einem anderen Quadratkuchen. Unserer ist ${t} mal ${t}, also ${sq}. Wähle noch einmal.`, tr: `${x}, başka bir kare kekin sonucu. Bizimki ${t} kere ${t}, yani ${sq}. Bir daha seç.` }), // NEW
+  helpCols: { de: "Rechts ragen Streifen aus dem Blech, unten warten gleich viele leere Reihen. Zieh den leuchtenden Streifen in die nächste leere Reihe, dann den nächsten.", tr: "Sağda tepsinin dışına şeritler taşıyor, altta aynı sayıda boş sıra bekliyor. Parlayan şeridi sıradaki boş sıraya sürükle, sonra bir sonrakini." }, // NEW
+  // d is 2 or 3 (steep practice), the corner d by d.
+  pAHit: variants([2, 3], (d) => ({
+    de: `${d * d} Stücke übrig, wie dein Tipp: eine Ecke von ${d} mal ${d}.`,
+    tr: `Tahmin ettiğin gibi ${d * d} dilim arta kaldı: ${d} kere ${d} dilimlik bir köşe.`,
+  })), // NEW
+  pAMiss: variants([2, 3], (d) => ({
+    de: `Übrig bleibt eine Ecke von ${d} mal ${d}: ${d * d} Stücke.`,
+    tr: `${d} kere ${d} dilimlik bir köşe arta kaldı: ${d * d} dilim.`,
+  })), // NEW
+  pProductAsk: { de: "Und jetzt: Wie viel gibt die Rechnung auf der Karte?", tr: "Peki: Karttaki işlem kaç eder?" }, // NEW
+  pRight: { de: "Genau! Das ganze Quadrat minus die Stücke auf dem Teller: Das ist das Ergebnis der Karte.", tr: "Aynen öyle! Bütün kare eksi tabaktaki dilimler: Kartın sonucu bu." }, // NEW
+  pIsSquare: { de: "Das ist der ganze Quadratkuchen, auch das, was auf dem Teller liegt. Was bleibt im Blech? Wähle noch einmal.", tr: "Bu, tabaktakiler de dahil bütün kare kek. Tepside ne kalıyor? Bir daha seç." }, // NEW
+  pOtherSquare: { de: "Diese Zahl gehört zu einem anderen Quadratkuchen. Schau auf unser Quadrat und wähle noch einmal.", tr: "Bu sayı başka bir kare kekin sonucu. Bizim kareye bak ve bir daha seç." }, // NEW
   pPlus: { de: "Was auf dem Teller liegt, kommt aus dem Blech weg. Also rechnen wir minus. Wähle noch einmal.", tr: "Tabaktakiler tepsiden çıkıyor. Yani çıkarma yapıyoruz. Bir daha seç." }, // NEW
-  pMinusOne: (left: number): Bi => ({ de: `Zähl den Teller: Diesmal ${one(left, "liegt", "liegen")} dort ${count(left, STUECK).de}. Wähle noch einmal.`, tr: `Tabağı say: Bu sefer orada ${left} dilim var. Bir daha seç.` }), // NEW
-  pOtherMinus: (left: number): Bi => ({ de: `Auf dem Teller ${one(left, "liegt", "liegen")} ${count(left, STUECK).de}. Zieh genau so viele vom Quadrat ab. Wähle noch einmal.`, tr: `Tabakta ${left} dilim var. Kareden tam o kadar çıkar. Bir daha seç.` }), // NEW
+  pMinusOne: { de: "Zähl die Stücke auf dem Teller: Diesmal sind es mehr als eins. Wähle noch einmal.", tr: "Tabaktaki dilimleri say: Bu sefer birden fazla. Bir daha seç." }, // NEW
+  pOtherMinus: { de: "Zähl die Stücke auf dem Teller und zieh genau so viele vom Quadrat ab. Wähle noch einmal.", tr: "Tabaktaki dilimleri say ve kareden tam o kadar çıkar. Bir daha seç." }, // NEW
   pNext: { de: "Klick auf Nochmal für eine neue Karte, oder auf Steiler.", tr: "Yeni bir kart için Bir daha'ya ya da Daha zor'a tıkla." }, // NEW
   helpPDone: { de: "Diese Karte ist fertig. Klick auf Nochmal für eine neue Karte. Mit Steiler werden die Karten kniffliger.", tr: "Bu kart tamam. Yeni bir kart için Bir daha'ya tıkla. Daha zor ile kartlar biraz daha çetin olur." }, // NEW
-  pBScene: (a: number, b: number): Bi => ({ de: `Neue Karte: ${a} mal ${b}. Diesmal nur im Kopf. Welches Quadrat gehört dazu?`, tr: `Yeni kart: ${a} kere ${b}. Bu sefer sadece kafadan. Hangi kare buna uyar?` }), // NEW
-  pBSquareRight: (t: number): Bi => ({ de: `${t} mal ${t} ist ${t * t}. Wie viele Stücke bleiben übrig? Leg deinen Tipp auf den Teller.`, tr: `${t} kere ${t}, ${t * t} eder. Kaç dilim arta kalır? Tahminini tabağa koy.` }), // NEW
-  pB1Hit: (t: number): Bi => ({ de: `1 Stück übrig, wie dein Tipp. ${t - 1} und ${t + 1} sind die Nachbarn von ${t}.`, tr: `Tahmin ettiğin gibi 1 dilim arta kaldı. ${t - 1} ve ${t + 1}, ${t} sayısının komşuları.` }), // NEW num-ok: fixed 1
-  pB1Miss: (g: number, t: number): Bi => ({ de: `Dein Tipp war ${g}. ${t - 1} und ${t + 1} sind die Nachbarn von ${t}: Übrig bleibt 1 Stück.`, tr: `Tahminin ${g} idi. ${t - 1} ve ${t + 1}, ${t} sayısının komşuları: 1 dilim arta kaldı.` }), // NEW num-ok: fixed 1, g bare
-  pBHit: (left: number, d: number, t: number): Bi => ({ de: `Übrig bleiben ${count(left, STUECK).de}, wie dein Tipp. ${t - d} und ${t + d} sind je ${d} Schritte von ${t} weg: Das gibt eine Ecke von ${d} mal ${d}.`, tr: `Tahmin ettiğin gibi ${left} dilim arta kaldı. ${t - d} ve ${t + d}, ${t} sayısından ${d} adım uzakta: Bu da ${d} kere ${d} dilimlik bir köşe yapar.` }), // NEW num-ok: left is 4 or 9, d is 2 or 3
-  pBMiss: (g: number, left: number, d: number, t: number): Bi => ({ de: `Dein Tipp war ${g}. ${t - d} und ${t + d} sind je ${d} Schritte von ${t} weg. Das gibt eine Ecke von ${d} mal ${d}: ${count(left, STUECK).de}.`, tr: `Tahminin ${g} idi. ${t - d} ve ${t + d}, ${t} sayısından ${d} adım uzakta. Bu da ${d} kere ${d} dilimlik bir köşe yapar: ${left} dilim.` }), // NEW num-ok: d is 2 or 3, g bare
+  pBScene: { de: "Neue Karte! Diesmal nur im Kopf. Welches Quadrat gehört dazu?", tr: "Yeni kart! Bu sefer sadece kafadan. Hangi kare buna uyar?" }, // NEW
+  pBSquareRight: { de: "Genau, das ist das Quadrat. Wie viele Stücke bleiben übrig? Leg deinen Tipp auf den Teller.", tr: "Aynen, kare bu. Kaç dilim arta kalır? Tahminini tabağa koy." }, // NEW
+  pB1Hit: { de: "Ein Stück übrig, wie dein Tipp. Die zwei Zahlen auf der Karte sind die Nachbarn der Seite vom Quadrat.", tr: "Tahmin ettiğin gibi bir dilim arta kaldı. Karttaki iki sayı, karenin kenarının komşuları." }, // NEW
+  pB1Miss: { de: "Die zwei Zahlen auf der Karte sind die Nachbarn der Seite vom Quadrat. Übrig bleibt ein Stück.", tr: "Karttaki iki sayı, karenin kenarının komşuları. Bir dilim arta kaldı." }, // NEW
+  pBHit: variants([2, 3], (d) => ({
+    de: `Übrig bleiben ${d * d} Stücke, wie dein Tipp. Beide Zahlen auf der Karte sind ${d} Schritte von der Seite weg: Das gibt eine Ecke von ${d} mal ${d}.`, // num-ok: d is 2 or 3
+    tr: `Tahmin ettiğin gibi ${d * d} dilim arta kaldı. Karttaki iki sayı da kenardan ${d} adım uzakta: Bu da ${d} kere ${d} dilimlik bir köşe yapar.`,
+  })), // NEW
+  pBMiss: variants([2, 3], (d) => ({
+    de: `Beide Zahlen auf der Karte sind ${d} Schritte von der Seite weg. Das gibt eine Ecke von ${d} mal ${d}: ${d * d} Stücke.`, // num-ok: d is 2 or 3
+    tr: `Karttaki iki sayı da kenardan ${d} adım uzakta. Bu da ${d} kere ${d} dilimlik bir köşe yapar: ${d * d} dilim.`,
+  })), // NEW
 } as const;

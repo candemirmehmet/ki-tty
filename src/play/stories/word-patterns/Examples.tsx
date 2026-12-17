@@ -6,7 +6,7 @@ import { LOOK } from "./art.tsx";
 import { InventExample } from "./Compound.tsx";
 import { LOC, SortBoard, sideOf } from "./Plural.tsx";
 import type { Mark, Side } from "./Plural.tsx";
-import { T, TR_LOC } from "./text.ts";
+import { T, TR_LOC, lineOf } from "./text.ts";
 
 export const EXAMPLES = ["loc", "invent"] as const;
 export type ExampleId = (typeof EXAMPLES)[number];
@@ -56,7 +56,7 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
     const side = sideOf(piece);
     if (spot !== side) {
       setMark("last");
-      k.say(T.tryOther(piece, LOC[spot], LOC[side]), { mood: "thinking" });
+      k.say(lineOf(T.tryOtherLoc, piece), { mood: "thinking" });
       return false;
     }
     const next = { ...placed, [piece]: side };
@@ -66,7 +66,7 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
       sfx.done();
       k.react("cheer");
       k.say(T.locDone, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
-    } else k.say(T.placed(piece + LOC[side]), { mood: "happy" });
+    } else k.say(lineOf(T.placed, piece + LOC[side]), { mood: "happy" });
     return true;
   };
 

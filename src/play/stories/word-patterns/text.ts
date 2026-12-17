@@ -1,6 +1,7 @@
 // Story "word-patterns": words follow patterns like numbers do. Turkish plural -ler or -lar (the last
 // vowel decides), German compounds (the last word says what it is). Every line here is NEW: a draft
 // without a native-speaker review (ADR-0015). KIT lines come from the kit.
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 
 /** A Turkish word with its German meaning (shown in both languages, so she learns both). */
@@ -77,6 +78,34 @@ export const GLOSS: Readonly<Record<string, string>> = {
   Mama: "anne", Fisch: "balık", Stern: "yıldız", Hut: "şapka", // NEW
 };
 
+/** The Turkish vowels; a vowel line is said with pick(T.line, TR_VOWELS.indexOf(v)). */
+export const TR_VOWELS = "aeıioöuü";
+// Plural.tsx has the same rule, but it imports this file, so it cannot be imported here.
+const lastVowelOf = (w: string): string => [...w].reverse().find((c) => TR_VOWELS.includes(c)) ?? "";
+/** [right, wrong] ending of w from a front/back pair: e, i, ö, ü take the front one. */
+const endings = (w: string, front: string, back: string): [string, string] =>
+  "eiöü".includes(lastVowelOf(w)) ? [front, back] : [back, front];
+
+/** A table of fixed lines keyed by a word, one per word that can occur, so each is recorded. */
+type Keyed = Readonly<Record<string, Bi>> & { readonly make: (key: string) => Bi };
+function keyed(keys: readonly string[], make: (key: string) => Bi): Keyed {
+  const table: Record<string, Bi> = {};
+  for (const key of keys) table[key] = make(key);
+  // Hidden from the voice list: it only builds a line the table lacks.
+  Object.defineProperty(table, "make", { value: make, enumerable: false });
+  return table as Keyed;
+}
+/** The line for key; a key the table lacks is built on the spot and read by the device voice. */
+export const lineOf = (table: Keyed, key: string): Bi => table[key] ?? table.make(key);
+
+const tryLine = (w: string, tried: string, other: string): Bi => ({
+  de: `Hmm, ${w}${tried}? Sag es laut. Und jetzt ${w}${other}. Probier den anderen Stapel.`,
+  tr: `Hmm, ${w}${tried} mi? Yüksek sesle söyle. Bir de ${w}${other} diye söyle. Öbür yığını dene.`,
+});
+// She sorts the first six scene cards; el and çocuk get lookVowel. In the loc example KI-tty places ev herself.
+const SORTED = TR_SCENE.slice(0, 6).map((x) => x.w);
+const LOC_HERS = TR_LOC.filter((x) => x.w !== "ev").map((x) => x.w);
+
 export const T = {
   title: { de: "Wörter mit Muster", tr: "Kalıbı olan kelimeler" }, // NEW
   intro: {
@@ -96,11 +125,23 @@ export const T = {
     de: "Zieh eine Karte auf -ler oder -lar. Oder klick zuerst die Karte, dann den Stapel.",
     tr: "Bir kartı -ler ya da -lar yığınına sürükle. Ya da önce karta, sonra yığına tıkla.",
   }, // NEW
-  tryOther: (w: string, tried: string, other: string): Bi => ({
-    de: `Hmm, ${w}${tried}? Sag es laut. Und jetzt ${w}${other}. Probier den anderen Stapel.`,
-    tr: `Hmm, ${w}${tried} mi? Yüksek sesle söyle. Bir de ${w}${other} diye söyle. Öbür yığını dene.`,
+  // Keyed by the word on the card: lineOf(T.tryOther, word).
+  tryOther: keyed(SORTED, (w) => {
+    const [right, wrong] = endings(w, "ler", "lar");
+    return tryLine(w, wrong, right);
   }), // NEW
-  placed: (word: string): Bi => ({ de: `${word}!`, tr: `${word}!` }), // NEW
+  tryOtherLoc: keyed(LOC_HERS, (w) => {
+    const [right, wrong] = endings(w, "de", "da");
+    return tryLine(w, wrong, right);
+  }), // NEW
+  // Keyed by the word with its ending: lineOf(T.placed, "kediler").
+  placed: keyed(
+    [
+      ...TR_SCENE.map((x) => x.w + endings(x.w, "ler", "lar")[0]),
+      ...LOC_HERS.map((w) => w + endings(w, "de", "da")[0]),
+    ],
+    (word) => ({ de: `${word}!`, tr: `${word}!` }),
+  ), // NEW
   claim: {
     de: "Jetzt kommen el und çocuk. Das kann doch niemand wissen! Bei jedem Wort musst du einfach auswendig lernen, ob -ler oder -lar kommt.", // neg-ok: KI-tty's wrong claim she must judge
     tr: "Şimdi el ve çocuk geldi. Bunu kimse bilemez! Her kelimenin -ler mi -lar mı aldığını ezberlemen lazım, o kadar.", // neg-ok: KI-tty's wrong claim she must judge
@@ -137,10 +178,17 @@ export const T = {
     de: "Unten stehen drei Gründe. Welcher erklärt, warum -ler oder -lar kommt? Du wählst: Klick auf die Karte, die für dich stimmt.",
     tr: "Aşağıda üç sebep var. Hangisi -ler ya da -lar gelmesini açıklıyor? Sen seç: Sana göre doğru olan karta tıkla.",
   }, // NEW
-  lookVowel: (w: string, v: string): Bi => ({
-    de: `Hmm, schau auf den letzten Selbstlaut von ${w}: ${v}. Wo stehen die anderen mit ${v}?`,
-    tr: `Hmm, ${w} kelimesinin son ünlüsüne bak: ${v}. ${v} olan öbür kelimeler nerede?`,
-  }), // NEW
+  // The two claim cards, el and çocuk: lineOf(T.lookVowel, word).
+  lookVowel: keyed(
+    TR_SCENE.slice(6).map((x) => x.w),
+    (w) => {
+      const v = lastVowelOf(w);
+      return {
+        de: `Hmm, schau auf den letzten Selbstlaut von ${w}: ${v}. Wo stehen die anderen mit ${v}?`,
+        tr: `Hmm, ${w} kelimesinin son ünlüsüne bak: ${v}. ${v} olan öbür kelimeler nerede?`,
+      };
+    },
+  ), // NEW
   bothNew: {
     de: "Eller und çocuklar. Du hast es gewusst, ohne es auswendig zu lernen!",
     tr: "Eller ve çocuklar. Ezberlemeden bildin!",
@@ -187,10 +235,11 @@ export const T = {
     tr: "Üstteki bir kelimeyi alttaki bir kelimenin üstüne sürükle. Ya da önce üste, sonra alta tıkla.",
   }, // NEW
   joinOnto: (b: string): Bi => ({ de: `Wort ${b}, hier etwas davorstecken`, tr: `${b} kelimesi, önüne bir kelime tak` }), // NEW
-  joinUnknown: (ab: string, b: string, btr: string): Bi => ({
-    de: `${ab}! Dieses Wort ist neu für mich, du hast es wohl erfunden. Und du verstehst es sofort. Das letzte Wort sagt, was es ist: eine Art ${b}. Schau, wie lustig das aussieht!`,
-    tr: `${ab}! Bu kelime benim için yeni, galiba sen uydurdun. Ve hemen anlarsın. Son kelime ne olduğunu söyler: bir çeşit ${b}, yani ${btr}. Bak ne komik görünüyor!`,
-  }), // NEW
+  // Keyed by the last word b (main board Baum, Tür, Schuh; invent cards Schnee .. Hut). The made-up word is drawn.
+  joinUnknown: keyed(["Baum", "Tür", "Schuh", "Schnee", "Ball", "Mann", "Fisch", "Stern", "Hut"], (b) => ({
+    de: `Dieses Wort ist neu für mich, du hast es wohl erfunden! Und du verstehst es sofort. Das letzte Wort sagt, was es ist: eine Art ${b}. Schau, wie lustig das aussieht!`,
+    tr: `Bu kelime benim için yeni, galiba sen uydurdun! Ve hemen anlarsın. Son kelime ne olduğunu söyler: bir çeşit ${b}, yani ${GLOSS[b] ?? b}. Bak ne komik görünüyor!`,
+  })), // NEW
   real: {
     Apfelbaum: {
       de: "Apfelbaum! Das letzte Wort sagt, was es ist: ein Baum. Das erste sagt, was für einer: einer mit Äpfeln.",
@@ -288,10 +337,11 @@ export const T = {
   inventAgain: { de: "Welches Wort baust du jetzt?", tr: "Şimdi hangi kelimeyi kuruyorsun?" }, // NEW
 
   // Practice
-  pTrScene: (w: string, de: string): Bi => ({
-    de: `Ein neues Wort: ${w}. Das heisst ${de}. Kommt -ler oder -lar? Zieh die Karte auf den Stapel, der passt.`,
-    tr: `Yeni bir kelime: ${w}. Almancası ${de}. -ler mi gelir, -lar mı? Kartı uyan yığına sürükle.`,
-  }), // NEW
+  // The card shows the word and its German meaning.
+  pTrScene: {
+    de: "Ein neues Wort! Lies es laut. Kommt -ler oder -lar? Zieh die Karte auf den Stapel, der passt.",
+    tr: "Yeni bir kelime! Yüksek sesle oku. -ler mi gelir, -lar mı? Kartı uyan yığına sürükle.",
+  }, // NEW
   doTr: { de: "Zieh die Karte auf -ler oder -lar.", tr: "Kartı -ler ya da -lar yığınına sürükle." }, // NEW
   helpTr: {
     de: "Sag das Wort laut, einmal mit -ler und einmal mit -lar. Oder drück auf Letzten Selbstlaut zeigen. Dann zieh die Karte auf den Stapel, der passt.",
@@ -301,20 +351,24 @@ export const T = {
     de: "Diese Runde ist fertig. Unten wählst du. Der grüne Knopf startet eine neue Runde. Oder du nimmst Steiler oder Noch ein Beispiel.",
     tr: "Bu tur bitti. Aşağıdan seç. Yeşil düğme yeni bir tur başlatır. Ya da Daha zor veya Bir örnek daha düğmesine bas.",
   }, // NEW
-  pTrTry: (w: string): Bi => ({
-    de: `Hmm, sag beides laut: ${w}ler, ${w}lar. Ich zeige dir den letzten Selbstlaut.`,
-    tr: `Hmm, ikisini de yüksek sesle söyle: ${w}ler, ${w}lar. Sana son ünlüyü göstereyim.`,
-  }), // NEW
-  pShow: (w: string, v: string): Bi => ({
-    de: `Der letzte Selbstlaut von ${w} ist ${v}. Bei e, i, ö, ü kommt -ler, bei a, ı, o, u kommt -lar.`,
-    tr: `${w} kelimesinin son ünlüsü ${v}. e, i, ö, ü ise -ler, a, ı, o, u ise -lar gelir.`,
-  }), // NEW
+  pTrTry: {
+    de: "Hmm, sag beides laut, einmal mit -ler und einmal mit -lar. Ich zeige dir den letzten Selbstlaut.",
+    tr: "Hmm, ikisini de yüksek sesle söyle, bir -ler ile, bir de -lar ile. Sana son ünlüyü göstereyim.",
+  }, // NEW
+  // One per vowel (index into TR_VOWELS); the vowel lights up on the card.
+  pShow: variants([0, 1, 2, 3, 4, 5, 6, 7], (i) => ({
+    de: `Der letzte Selbstlaut ist ${TR_VOWELS.charAt(i)}. Bei e, i, ö, ü kommt -ler, bei a, ı, o, u kommt -lar.`,
+    tr: `Son ünlü ${TR_VOWELS.charAt(i)}. e, i, ö, ü ise -ler, a, ı, o, u ise -lar gelir.`,
+  })), // NEW
   showVowel: { de: "Letzten Selbstlaut zeigen", tr: "Son ünlüyü göster" }, // NEW
-  pTrRight: (word: string, v: string): Bi => ({ de: `${word}! Der letzte Selbstlaut ist ${v}.`, tr: `${word}! Son ünlü ${v}.` }), // NEW
-  pDeScene: (word: string, first: string): Bi => ({
-    de: `Bau das Wort ${word}. Es steht oben. Zieh zuerst ${first} auf Platz 1. Dann kommt das nächste Stück auf den nächsten Platz.`,
-    tr: `${word} kelimesini kur. Kelime yukarıda yazıyor. Önce ${first} parçasını 1. yere sürükle. Sonra sıradaki parça sıradaki yere gelir.`,
-  }), // NEW
+  pTrRight: variants([0, 1, 2, 3, 4, 5, 6, 7], (i) => ({
+    de: `Genau! Der letzte Selbstlaut ist ${TR_VOWELS.charAt(i)}.`,
+    tr: `Bildin! Son ünlü ${TR_VOWELS.charAt(i)}.`,
+  })), // NEW
+  pDeScene: {
+    de: "Bau das Wort, das oben steht. Zieh das erste Stück auf Platz 1. Dann kommt das nächste Stück auf den nächsten Platz.",
+    tr: "Yukarıda yazan kelimeyi kur. İlk parçayı 1. yere sürükle. Sonra sıradaki parça sıradaki yere gelir.",
+  }, // NEW
   doDeBuild: { de: "Zieh das nächste Stück auf den nächsten freien Platz.", tr: "Sıradaki parçayı sıradaki boş yere sürükle." }, // NEW
   helpDeBuild: {
     de: "Oben steht das ganze Wort. Lies es langsam von vorne. Das Stück, das jetzt kommt, ziehst du auf den nächsten freien Platz.",
@@ -324,20 +378,17 @@ export const T = {
     de: "Hmm, dieses Stück kommt erst später. Lies das Wort oben langsam von vorne. Welches Stück kommt jetzt?",
     tr: "Hmm, bu parça daha sonra geliyor. Yukarıdaki kelimeyi baştan yavaşça oku. Şimdi hangi parça geliyor?",
   }, // NEW
-  pDeAsk: (word: string): Bi => ({
-    de: `Was ist das, ${word}? Eine Art ... Drück auf den Knopf mit dem Stück, das es sagt.`,
-    tr: `${word} nedir? Bir çeşit ... Bunu söyleyen parçanın düğmesine bas.`,
-  }), // NEW
+  pDeAsk: {
+    de: "Was ist dieses Wort? Eine Art ... Drück auf den Knopf mit dem Stück, das es sagt.",
+    tr: "Bu kelime nedir? Bir çeşit ... Bunu söyleyen parçanın düğmesine bas.",
+  }, // NEW
   doDeAsk: { de: "Drück auf das Stück, das sagt, was es ist.", tr: "Ne olduğunu söyleyen parçaya bas." }, // NEW
   helpDeAsk: {
     de: "Das Wort ist fertig. Was ist es? Lies von hinten: Das letzte Stück sagt es dir. Du wählst einen Knopf.",
     tr: "Kelime hazır. Bu ne? Sondan oku: Son parça sana söyler. Bir düğme seç.",
   }, // NEW
-  pDeRight: (word: string, last: string, gloss: string): Bi => ({
-    de: `Genau! ${word} ist eine Art ${last}. Das letzte Stück sagt es.`,
-    tr: `Bildin! ${word} bir çeşit ${last}, yani ${gloss}. Son parça söylüyor.`,
-  }), // NEW
-  pDeTry: (last: string): Bi => ({ de: `Hmm, lies von hinten. Das letzte Stück ist ${last}.`, tr: `Hmm, sondan oku. Son parça ${last}.` }), // NEW
+  pDeRight: { de: "Genau! Das letzte Stück sagt, was es ist.", tr: "Bildin! Son parça ne olduğunu söylüyor." }, // NEW
+  pDeTry: { de: "Hmm, lies von hinten. Das letzte Stück sagt, was es ist.", tr: "Hmm, sondan oku. Son parça ne olduğunu söyler." }, // NEW
   slot: (n: number): Bi => ({ de: `Platz ${n}`, tr: `${n}. yer` }), // NEW
   pMore: {
     de: "Willst du nochmal mit neuen Wörtern? Oder steiler?",

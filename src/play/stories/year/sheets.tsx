@@ -2,7 +2,7 @@
 // Februar to Juni and guesses the rest with a pattern; she checks Juli and August and judges the pattern.
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { Actions, BigButton, GridPiece, Hint, KIT, MONTHS, MonthSheet, PickPlace, Scene, Txt, dayAt, monthLayout, polar, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, GridPiece, Hint, KIT, MONTHS, MonthSheet, PickPlace, Scene, Txt, dayAt, monthLayout, pick, polar, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { Abs, CenterDisc, DayChip, SlotFace, YEAR, YearRing, len } from "./parts.tsx";
 import { BdStickers, allBirthdays } from "./rings.tsx";
 import { T } from "./text.ts";
@@ -43,7 +43,7 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
     setSheetKey((x) => x + 1);
     setMinis(false);
     setPhase("drag");
-    k.say(T.sheetOpen(target));
+    k.say(T.sheetOpen);
   };
 
   const onPlace = (piece: string, spot: string) => {
@@ -60,7 +60,7 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
         setPhase("open");
         setTarget(7);
       } else setPhase("show");
-      k.say(T.days(1, 31));
+      k.say(pick(T.days, 1));
       k.say(T.sheetsShow, { queue: true });
       k.say(T.claim, { queue: true, mood: "proud" });
       k.say(T.checkDo, { queue: true });
@@ -204,7 +204,7 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
           </span>
         ) : (
           // At "done" restLine has just said "Klick auf Weiter": the hint shows it without reading it twice.
-          <Hint line={phase === "drag" ? T.hintSheetDrag : phase === "done" ? T.hintNext : T.hintSheetTap(phase === "show" ? 7 : target)} silent={phase === "done"} />
+          <Hint line={phase === "drag" ? T.hintSheetDrag : phase === "done" ? T.hintNext : T.hintSheetTap} silent={phase === "done"} />
         )}
         {phase === "done" && (
           <BigButton tone="go" guide onClick={onNext}>

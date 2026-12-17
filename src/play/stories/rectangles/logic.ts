@@ -21,8 +21,6 @@ export const cardsOf = (n: number): [number, number][] => lengthsOf(n).filter((d
 
 export const isPrime = (n: number): boolean => n > 1 && cardsOf(n).length === 1;
 
-/** The smallest factor above 1 (n itself for a prime). */
-export const smallestFactor = (n: number): number => lengthsOf(n).find((d) => d > 1) ?? n;
 
 /** The ruler always shows 1 to 12: the long path is the first card, so 12 ticks suffice up to 50. */
 export const TICKS: readonly number[] = Array.from({ length: 12 }, (_, i) => i + 1);

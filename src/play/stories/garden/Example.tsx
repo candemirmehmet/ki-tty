@@ -26,7 +26,7 @@ import {
   useTalkCount,
 } from "./parts.tsx";
 import type { Ask, Axis, Look } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, gentleProduct } from "./text.ts";
 
 export interface Example {
   readonly rows: number;
@@ -91,7 +91,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
     const q = askFor(first);
     setAsk(q);
     setPhase("pick");
-    k.say(T.exCut, { mood: "happy", then: () => k.say(T.askProduct(q.p, q.q), { mood: "curious" }) });
+    k.say(T.exCut, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
   };
 
   const pick = (n: number) => {
@@ -120,7 +120,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
       sfx.lookAgain();
       k.setMood("thinking");
       setGlowKey(q.key);
-      k.say(T.gentleProduct(q.p, q.q, text.thing));
+      k.say(gentleProduct(q.p, q.q));
       talk.run("g", runSums(q.q, q.p), q.p > 12 ? 650 : 850, { delay: 1600 });
       return;
     }
@@ -128,17 +128,17 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
     setGlowKey(null);
     const nextKnown = new Set(known).add(q.key);
     setKnownList([...nextKnown]);
-    const right = T.rightProduct(q.p, q.q, v);
+    const right = T.rightProduct;
     const next = patches.find((p) => !nextKnown.has(p.key));
     if (next) {
       const nq = askFor(next);
       setAsk(nq);
-      k.say(right, { mood: "happy", then: () => k.say(T.askProduct(nq.p, nq.q), { mood: "curious" }) });
+      k.say(right, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
       return;
     }
     setAsk(askTotalFor(values));
     setPhase("total");
-    k.say(right, { mood: "happy", then: () => k.say(T.exAskTotal(values, text.thing), { mood: "curious" }) });
+    k.say(right, { mood: "happy", then: () => k.say(T.exAskTotal, { mood: "curious" }) });
   };
 
   const glow = glowKey ? { key: glowKey, rows: talk.shown("g") } : null;

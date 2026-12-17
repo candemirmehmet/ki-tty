@@ -2,6 +2,7 @@
 // over. Every line here is NEW: a draft without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
 import { one } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
 
 const num = (n: number): Bi => ({ de: String(n), tr: String(n) });
 
@@ -40,10 +41,8 @@ export const T = {
     tr: "Bir kurabiyeye tıkla ya da açık poşete sürükle.",
   }, // NEW
   bagFull: { de: "Ein Säckli ist voll!", tr: "Bir poşet doldu!" }, // NEW
-  bagsDone: (hit: boolean): Bi =>
-    hit
-      ? { de: "3 Säckli, genau wie du gedacht hast!", tr: "3 poşet, tam düşündüğün gibi!" }
-      : { de: "Schau: Es sind 3 Säckli.", tr: "Bak: 3 poşet oldu." }, // NEW
+  bagsHit: { de: "3 Säckli, genau wie du gedacht hast!", tr: "3 poşet, tam düşündüğün gibi!" }, // NEW
+  bagsShow: { de: "Schau: Es sind 3 Säckli.", tr: "Bak: 3 poşet oldu." }, // NEW
   bothWays: {
     de: "Lustig! Beim Austeilen auf 3 Teller bekommt jeder 4. Beim Packen zu je 4 gibt es 3 Säckli. Es ist die gleiche Rechnung, nur von der anderen Seite.",
     tr: "Ne ilginç! 3 tabağa dağıtınca herkese 4 düşüyor. Poşetlere dörder dörder koyunca 3 poşet oluyor. Aynı işlem, sadece öbür taraftan bakıyoruz.",
@@ -233,10 +232,10 @@ export const T = {
   },
 
   // Practice
-  pScene: (total: number, g: number, steep: boolean): Bi => ({
-    de: `Neue Guetzli! ${total} Guetzli für ${g} Teller.${steep ? " Viele davon sind in Zehnerpacks." : ""}`,
-    tr: `Yeni kurabiyeler! ${g} tabak için ${total} kurabiye.${steep ? " Çoğu onluk paketlerde." : ""}`,
-  }), // NEW
+  // Pieces: pSceneLead + total + pSceneUnit, then pSceneTens in steep rounds. The plates are on screen to count.
+  pSceneLead: { de: "Neue Guetzli! Zusammen sind es:", tr: "Yeni kurabiyeler! Hepsi:" }, // NEW
+  pSceneUnit: { de: "Guetzli.", tr: "kurabiye." }, // NEW
+  pSceneTens: { de: "Viele davon sind in Zehnerpacks.", tr: "Çoğu onluk paketlerde." }, // NEW
   pAsk: { de: "Was glaubst du: Wie viele bekommt jeder Teller?", tr: "Sence her tabağa kaç tane düşer?" }, // NEW
   pCheck: { de: "Teilen wir aus und schauen!", tr: "Dağıtalım ve bakalım!" }, // NEW
   pTensFirst: {
@@ -244,36 +243,23 @@ export const T = {
     tr: "Dağıtalım ve bakalım! Önce onluk paketler, böylesi daha hızlı.",
   }, // NEW
   tensBtn: { de: "Zehnerpacks austeilen", tr: "Onluk paketleri dağıt" }, // NEW
-  tensDealt: (per: number): Bi => ({
-    de: `Jeder Teller bekommt ${per * 10} Guetzli in Zehnerpacks.`,
-    tr: `Her tabağa onluk paketlerle ${per * 10} kurabiye düştü.`,
-  }), // NEW
-  tensLeft: (left: number): Bi => ({
-    de: `${left * 10} Guetzli in Packs: Das sind weniger Packs als Teller. Die öffnen wir.`,
-    tr: `Paketlerde ${left * 10} kurabiye kaldı: Paket sayısı tabak sayısından az. Onları açalım.`,
-  }), // NEW
-  tensFew: (tens: number, g: number): Bi => ({
-    de: `Nur ${tens} ${one(tens, "Zehnerpack", "Zehnerpacks")} für ${g} Teller: weniger Packs als Teller. Die öffnen wir.`,
-    tr: `${g} tabak için sadece ${tens} onluk paket var: Paket sayısı tabak sayısından az. Onları açalım.`,
-  }), // NEW
+  // At most 10 packs over at least 2 plates, so each plate gets 10 to 50.
+  tensDealt: variants([10, 20, 30, 40, 50], (m) => ({
+    de: `Jeder Teller bekommt ${m} Guetzli in Zehnerpacks.`,
+    tr: `Her tabağa onluk paketlerle ${m} kurabiye düştü.`,
+  })), // NEW
+  tensLeft: { de: "Jetzt sind weniger Packs als Teller da. Die öffnen wir.", tr: "Şimdi paket sayısı tabak sayısından az. Onları açalım." }, // NEW
+  tensFew: { de: "Hier sind weniger Zehnerpacks als Teller. Die öffnen wir.", tr: "Burada onluk paket sayısı tabak sayısından az. Onları açalım." }, // NEW
   openBtn: { de: "Packs öffnen", tr: "Paketleri aç" }, // NEW
-  opened: (ones: number): Bi => ({
-    de: `Jetzt ${one(ones, "liegt", "liegen")} ${ones} ${one(ones, "einzelnes", "einzelne")} Guetzli da. Wir machen Runde für Runde weiter.`,
-    tr: `Şimdi ${ones} tane tek kurabiye var. Tur tur devam edelim.`,
-  }), // NEW
+  opened: { de: "Jetzt liegen die Guetzli einzeln da. Wir machen Runde für Runde weiter.", tr: "Şimdi kurabiyeler tek tek duruyor. Tur tur devam edelim." }, // NEW
   roundBtn: { de: "Eine Runde austeilen", tr: "Bir tur dağıt" }, // NEW
   roundHint: { de: "Bei jeder Runde bekommt jeder Teller eins.", tr: "Her turda her tabağa bir tane gider." }, // NEW
-  pDone: (q: number, r: number, hit: boolean): Bi => ({
-    de: `${hit ? "Genau wie du gedacht hast! " : ""}Jeder Teller hat ${q}.${r > 0 ? ` ${r} ${one(r, "bleibt", "bleiben")} übrig: Das ist der Rest.` : " Der Rest ist 0."}`,
-    tr: `${hit ? "Tam düşündüğün gibi! " : ""}Her tabakta ${q} tane var.${r > 0 ? ` ${r} tane arttı: İşte bu kalan.` : " Kalan 0."}`,
-  }), // NEW
-  pMul: (g: number, q: number, r: number): Bi =>
-    r === 0
-      ? { de: `${g} mal ${q} ist ${g * q}.`, tr: `${g} kere ${q}, ${g * q} eder.` }
-      : {
-          de: `${g} mal ${q} ist ${g * q}, und ${r} dazu gibt ${g * q + r}.`,
-          tr: `${g} kere ${q}, ${g * q} eder. Üstüne ${r} eklenince ${g * q + r} olur.`,
-        }, // NEW
+  // Pieces of the result, one line each with its number last: [pHit] + pEach + q, pRest + r (r 0 too), pMulLead + g*q [, pMulRest + total].
+  pHit: { de: "Genau wie du gedacht hast!", tr: "Tam düşündüğün gibi!" }, // NEW
+  pEach: { de: "Jeder Teller hat:", tr: "Her tabaktaki kurabiye:" }, // NEW
+  pRest: { de: "Der Rest ist:", tr: "Kalan:" }, // NEW
+  pMulLead: { de: "Zur Probe: Teller mal Guetzli auf jedem Teller gibt:", tr: "Sağlama: Tabak sayısı çarpı her tabaktaki kurabiye:" }, // NEW
+  pMulRest: { de: "Mit dem Rest sind es:", tr: "Kalanla birlikte:" }, // NEW
   pMore: {
     de: "Noch eine Runde? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.",
     tr: "Bir tur daha ister misin? «Bir daha» düğmesine tıkla. Ya da «Daha zor» düğmesine tıkla, o zaman zorlaşır.",

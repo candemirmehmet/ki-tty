@@ -8,7 +8,6 @@ interface Name {
   readonly de: string;
   readonly tr: string;
 }
-const low = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 
 export const NAMES: Readonly<Record<ThingId, Name>> = {
   cork: { de: "Der Korken", tr: "Mantar" }, // NEW
@@ -55,12 +54,10 @@ export const T = {
   float: { de: "schwimmt", tr: "yüzer" }, // NEW
   sink: { de: "sinkt", tr: "batar" }, // NEW
   guessFirst: { de: "Rate zuerst, dann testen wir.", tr: "Önce tahmin et, sonra deneriz." }, // NEW
-  tipNow: (g: "float" | "sink"): Bi =>
-    g === "float"
-      ? { de: "Dein Tipp: schwimmt. Jetzt zieh das Ding nach links in die Wanne. Oder klick einfach darauf.", tr: "Tahminin: yüzer. Şimdi nesneyi sola, küvete sürükle. Ya da üstüne tıkla." }
-      : { de: "Dein Tipp: sinkt. Jetzt zieh das Ding nach links in die Wanne. Oder klick einfach darauf.", tr: "Tahminin: batar. Şimdi nesneyi sola, küvete sürükle. Ya da üstüne tıkla." }, // NEW
-  floats: (id: ThingId): Bi => ({ de: `${NAMES[id].de} schwimmt.`, tr: `${NAMES[id].tr} yüzüyor.` }), // NEW
-  sinks: (id: ThingId): Bi => ({ de: `${NAMES[id].de} sinkt.`, tr: `${NAMES[id].tr} batıyor.` }), // NEW
+  tipFloat: { de: "Dein Tipp: schwimmt. Jetzt zieh das Ding nach links in die Wanne. Oder klick einfach darauf.", tr: "Tahminin: yüzer. Şimdi nesneyi sola, küvete sürükle. Ya da üstüne tıkla." }, // NEW
+  tipSink: { de: "Dein Tipp: sinkt. Jetzt zieh das Ding nach links in die Wanne. Oder klick einfach darauf.", tr: "Tahminin: batar. Şimdi nesneyi sola, küvete sürükle. Ya da üstüne tıkla." }, // NEW
+  floats: { de: "Es schwimmt.", tr: "Yüzüyor." }, // NEW
+  sinks: { de: "Es sinkt.", tr: "Batıyor." }, // NEW
   logHuh: { de: "Oh! So gross, und er schwimmt?", tr: "Aa! Bu kadar büyük, ama yüzüyor mu?" }, // NEW
   stoneHuh: { de: "Hmm, so klein, und er sinkt?", tr: "Hmm, bu kadar küçük, ama batıyor mu?" }, // NEW
   thing: { de: "Ding", tr: "Nesne" }, // NEW
@@ -197,10 +194,10 @@ export const T = {
     de: "Alles getestet. Das Wasser zeigt das Gleiche wie deine Tipps.",
     tr: "Hepsini denedik. Su, tahminlerinle aynı şeyi gösteriyor.",
   }, // NEW
-  pSurprise: (id: ThingId): Bi => ({
-    de: `Alles getestet. Bei ${low(NAMES[id].de).replace(/^der /, "dem ").replace(/^die /, "der ").replace(/^das /, "dem ")} zeigt das Wasser etwas anderes als dein Tipp. Genau aus solchen Überraschungen lernen Forscher.`,
-    tr: `Hepsini denedik. ${NAMES[id].tr} için su, tahmininden farklı bir şey gösterdi. Araştırmacılar tam da böyle sürprizlerden öğrenir.`,
-  }), // NEW
+  pSurprise: {
+    de: "Alles getestet. Schau die Tabelle an: Das Wasser zeigt etwas anderes als dein Tipp. Genau aus solchen Überraschungen lernen Forscher.",
+    tr: "Hepsini denedik. Tabloya bak: Su, tahmininden farklı bir şey gösterdi. Araştırmacılar tam da böyle sürprizlerden öğrenir.",
+  }, // NEW
   pMore: { de: "Noch eine Runde mit neuen Sachen? Oder steiler?", tr: "Yeni şeylerle bir tur daha mı? Yoksa daha zor mu?" }, // NEW
 
   // Steep practice: order three things, then pick the rule that fits all
@@ -223,10 +220,10 @@ export const T = {
   ruleBig: { de: "Grosse Dinge sinken, kleine schwimmen.", tr: "Büyük şeyler batar, küçükler yüzer." }, // NEW
   ruleHeavy: { de: "Schwere Dinge sinken, leichte schwimmen.", tr: "Ağır şeyler batar, hafifler yüzer." }, // NEW
   sRuleRight: { de: "Genau! Diese Regel passt zu allen drei.", tr: "Bildin! Bu kural üçüne de uyuyor." }, // NEW
-  bigFloats: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist gross und schwimmt trotzdem.`, tr: `Bak: ${NAMES[id].tr} büyük, ama yine de yüzüyor.` }), // NEW
-  smallSinks: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist klein und sinkt trotzdem.`, tr: `Bak: ${NAMES[id].tr} küçük, ama yine de batıyor.` }), // NEW
-  heavyFloats: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist schwer und schwimmt trotzdem.`, tr: `Bak: ${NAMES[id].tr} ağır, ama yine de yüzüyor.` }), // NEW
-  lightSinks: (id: ThingId): Bi => ({ de: `Schau: ${NAMES[id].de} ist leicht und sinkt trotzdem.`, tr: `Bak: ${NAMES[id].tr} hafif, ama yine de batıyor.` }), // NEW
+  bigFloats: { de: "Schau auf die markierte Zeile: Dieses Ding ist gross und schwimmt trotzdem.", tr: "İşaretli satıra bak: Bu nesne büyük, ama yine de yüzüyor." }, // NEW
+  smallSinks: { de: "Schau auf die markierte Zeile: Dieses Ding ist klein und sinkt trotzdem.", tr: "İşaretli satıra bak: Bu nesne küçük, ama yine de batıyor." }, // NEW
+  heavyFloats: { de: "Schau auf die markierte Zeile: Dieses Ding ist schwer und schwimmt trotzdem.", tr: "İşaretli satıra bak: Bu nesne ağır, ama yine de yüzüyor." }, // NEW
+  lightSinks: { de: "Schau auf die markierte Zeile: Dieses Ding ist leicht und sinkt trotzdem.", tr: "İşaretli satıra bak: Bu nesne hafif, ama yine de batıyor." }, // NEW
   ruleNotAll: { de: "Diese Regel passt hier nicht zu allen. Probier die andere.", tr: "Bu kural burada hepsine uymuyor. Ötekini dene." }, // neg-ok: the fact she has just checked
   // What to do now: hints under the scene and KI-tty's help button
   hintGuess: { de: "Klick in der gelben Zeile auf schwimmt oder sinkt.", tr: "Sarı satırda yüzer ya da batar düğmesine tıkla." }, // NEW

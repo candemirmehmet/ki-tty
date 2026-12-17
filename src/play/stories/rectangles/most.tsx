@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Grid, GridAt, GridTap, Hint, NumberChoices, PickPlace, Scene, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Grid, GridAt, GridTap, Hint, NumberChoices, PickPlace, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { FlagSvg, SackSvg } from "./art.tsx";
 import { TerraceBoard } from "./board.tsx";
 import { cardsOf, lengthsOf, stopOf } from "./logic.ts";
@@ -25,7 +25,7 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
   useHelp(done ? T.helpPDone : T.helpMost);
   useEffect(() => {
     k.setHat(null);
-    k.say(T.mostIntro(sacks[0], sacks[1], sacks[2], ready), { mood: "curious" });
+    k.say(T.mostIntro, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (x: number) => {
@@ -41,14 +41,14 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
       setDone(true);
       sfx.done();
       k.react("cheer");
-      k.say(T.mostRight(x, lens(x)), { mood: "proud" });
+      k.say(pickLine(T.mostRight, x), { mood: "proud" });
       k.say(T.pNextDo, { queue: true });
       onDone();
       return;
     }
     sfx.lookAgain();
     const r = Math.sqrt(x);
-    k.say(Number.isInteger(r) ? T.mostLonely(r) : T.mostWrong(x, lens(x)), { mood: "thinking" });
+    k.say(Number.isInteger(r) ? pickLine(T.mostLonely, r) : T.mostWrong, { mood: "thinking" });
   };
 
   const next = sacks.find((x) => !flagged.includes(x));

@@ -13,6 +13,7 @@ import {
   Scene,
   Txt,
   WhyChooser,
+  pick,
   sfx,
   useCounting,
   useHelp,
@@ -33,14 +34,14 @@ export function Fives({ onNext }: { onNext: () => void }) {
   const full = at === H0 + 60;
   const atN = (at - H0) / 5;
   const next = at + 5;
-  useHelp(full ? null : T.helpFives(atN));
+  useHelp(full ? null : T.helpFives);
 
   const arrive = (x: number) => {
     setAt(x);
     k.cut();
     const n = (x - H0) / 5;
     if (n < 12) {
-      k.say(T.fivesAt(n));
+      k.say(pick(T.fivesAt, 5 * n));
       return;
     }
     sfx.group();
@@ -58,7 +59,7 @@ export function Fives({ onNext }: { onNext: () => void }) {
       setV(val);
       return;
     }
-    k.say(T.fivesInOrder(atN + 1), { mood: "thinking" });
+    k.say(T.fivesInOrder, { mood: "thinking" });
   };
 
   return (
@@ -111,7 +112,7 @@ export function Fives({ onNext }: { onNext: () => void }) {
             <Txt line={KIT.next} /> ▶
           </BigButton>
         ) : (
-          <HintBox line={T.hintTo(atN + 1)} />
+          <HintBox line={pick(T.hintTo, atN + 1)} />
         )}
       </Actions>
       <Look />

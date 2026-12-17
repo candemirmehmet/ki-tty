@@ -43,7 +43,7 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(a, b), { mood: "curious", then: () => k.say(T.pHow) });
+    k.say(T.pScene, { mood: "curious", then: () => k.say(T.pHow) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const place = (piece: string, spot: string): boolean => {
@@ -78,12 +78,12 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
       setGroups(true);
       k.react("cheer");
       const next = () => k.say(T.pNext);
-      if (steep) k.say(T.pDoubtFixed, { mood: "happy", then: () => k.say(T.pRight(a, b), { then: next }) });
-      else k.say(T.pRight(a, b), { mood: "happy", then: next });
+      if (steep) k.say(T.pDoubtFixed, { mood: "happy", then: () => k.say(T.pRight, { then: next }) });
+      else k.say(T.pRight, { mood: "happy", then: next });
     } else {
       sfx.lookAgain();
       setGroups(true);
-      k.say(T.pGentle(a, b), { mood: "thinking", then: () => k.say(T.askAgain) });
+      k.say(T.pGentle, { mood: "thinking", then: () => k.say(T.askAgain) });
     }
   };
 

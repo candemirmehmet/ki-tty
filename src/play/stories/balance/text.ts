@@ -1,7 +1,6 @@
 // Story "balance": the equals sign is a kitchen scale. What you do to one side you do to the other, and
 // so you find the hidden number. Every line here is NEW: a draft without a native-speaker review (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
-import { sein } from "../../kit/numbers.ts";
 
 export type FruitKind = "apple" | "pear";
 
@@ -9,25 +8,6 @@ const FRUIT: Readonly<Record<FruitKind, { one: Bi; many: Bi }>> = {
   apple: { one: { de: "Apfel", tr: "elma" }, many: { de: "Äpfel", tr: "elma" } }, // NEW
   pear: { one: { de: "Birne", tr: "armut" }, many: { de: "Birnen", tr: "armut" } }, // NEW
 };
-
-/** "eine Schachtel und 3 Äpfel" / "bir kutu ve 3 elma". */
-function sideDesc(boxes: number, items: number, fruit: FruitKind): Bi {
-  const de: string[] = [];
-  const tr: string[] = [];
-  if (boxes === 1) {
-    de.push("eine Schachtel"); // NEW
-    tr.push("bir kutu"); // NEW
-  } else if (boxes > 1) {
-    de.push(`${boxes} Schachteln`); // NEW
-    tr.push(`${boxes} kutu`); // NEW
-  }
-  if (items > 0) {
-    const f = FRUIT[fruit];
-    de.push(`${items} ${items === 1 ? f.one.de : f.many.de}`); // NEW
-    tr.push(`${items} ${f.one.tr}`); // NEW
-  }
-  return { de: de.join(" und "), tr: tr.join(" ve ") }; // NEW
-}
 
 export const T = {
   title: { de: "Was ist in der Schachtel?", tr: "Kutuda ne var?" }, // NEW
@@ -129,10 +109,10 @@ export const T = {
     de: "Hmm, das bleibt liegen. Nimm etwas, das links und rechts liegt.",
     tr: "Hmm, bu kalsın. Hem solda hem sağda olan bir şeyi al.",
   }, // NEW
-  share: (n: number): Bi => ({
-    de: `Jetzt liegen links ${n} gleiche Schachteln. Teile die Früchte von rechts gerecht auf ${n} Teller auf. Ein Teller für jede Schachtel. Klick auf eine Frucht, dann auf einen Teller.`,
-    tr: `Şimdi solda ${n} aynı kutu var. Sağdaki meyveleri ${n} tabağa eşit paylaştır. Her kutuya bir tabak. Önce bir meyveye, sonra bir tabağa tıkla.`,
-  }), // NEW
+  share: {
+    de: "Jetzt liegen links gleiche Schachteln. Teile die Früchte von rechts gerecht auf die Teller auf. Ein Teller für jede Schachtel. Klick auf eine Frucht, dann auf einen Teller.",
+    tr: "Şimdi solda aynı kutular var. Sağdaki meyveleri tabaklara eşit paylaştır. Her kutuya bir tabak. Önce bir meyveye, sonra bir tabağa tıkla.",
+  }, // NEW
   fair: {
     de: "Hmm, dieser Teller hat schon mehr. Leg die Frucht zuerst auf einen Teller mit weniger.",
     tr: "Hmm, bu tabakta zaten daha fazla var. Meyveyi önce daha az olan bir tabağa koy.",
@@ -189,10 +169,7 @@ export const T = {
     de: "Hmm, 7 und 3 sind 10. Aber die 3 Äpfel haben wir weggenommen, auf beiden Seiten. Zählen wir, was jetzt rechts liegt.",
     tr: "Hmm, 7 ile 3, 10 eder. Ama o 3 elmayı iki taraftan da aldık. Şimdi sağda ne var, sayalım.",
   }, // NEW
-  counted: (n: number): Bi => ({
-    de: `Die Schachtel allein wiegt so viel wie ${n}. Was meinst du jetzt?`,
-    tr: `Kutu tek başına ${n} tane kadar ağır. Şimdi ne dersin?`,
-  }), // NEW
+  counted: { de: "Die Schachtel allein wiegt so viel wie 4 Äpfel. Was meinst du jetzt?", tr: "Kutu tek başına 4 elma kadar ağır. Şimdi ne dersin?" }, // NEW num-ok: the main scale's fixed answer
   fixedMe: {
     de: "Du hast recht, ich habe mich vertan! In der Schachtel sind 4 Äpfel.",
     tr: "Haklısın, yanılmışım! Kutuda 4 elma var.",
@@ -277,18 +254,15 @@ export const T = {
   },
 
   // Practice
-  pIntro: (lb: number, li: number, rb: number, ri: number, fruit: FruitKind): Bi => {
-    const l = sideDesc(lb, li, fruit);
-    const r = sideDesc(rb, ri, fruit);
-    return {
-      de: `Neue Waage! Links: ${l.de}. Rechts: ${r.de}. Sie ist gerade. Was ist in einer Schachtel?`,
-      tr: `Yeni terazi! Solda ${l.tr}, sağda ${r.tr} var. Terazi dümdüz. Bir kutuda ne var?`,
-    };
+  // The scale and the equation trail show every box and fruit; the box shows its number at pRight.
+  pIntro: {
+    de: "Neue Waage! Schau, was links und rechts liegt. Sie ist gerade. Was ist in einer Schachtel?",
+    tr: "Yeni terazi! Solda ve sağda ne olduğuna bak. Terazi dümdüz. Bir kutuda ne var?",
   }, // NEW
-  pRight: (h: number): Bi => ({
-    de: `Schnurr! In einer Schachtel ${sein(h)} ${h}. Du hast es Schritt für Schritt gefunden.`,
-    tr: `Mır mır! Bir kutuda ${h} tane var. Adım adım buldun.`,
-  }), // NEW
+  pRight: {
+    de: "Schnurr! Schau in die Schachtel: Jetzt weisst du, was drin ist. Du hast es Schritt für Schritt gefunden.",
+    tr: "Mır mır! Kutuya bak: Artık içinde ne olduğunu biliyorsun. Adım adım buldun.",
+  }, // NEW
   pMore: {
     de: "Willst du nochmal? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.",
     tr: "Bir daha ister misin? «Bir daha» düğmesine tıkla. Daha zorunu istersen «Daha zor» düğmesine tıkla.",

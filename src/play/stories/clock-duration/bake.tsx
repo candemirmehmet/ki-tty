@@ -58,7 +58,7 @@ export function BakeStep({ onNext }: { onNext: () => void }) {
     else if (x > OUT) {
       k.cut();
       sfx.lookAgain();
-      k.say(T.bakePast(x), { mood: "thinking" });
+      k.say(T.bakePast, { mood: "thinking" });
     }
   };
 

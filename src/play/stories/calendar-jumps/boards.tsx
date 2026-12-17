@@ -281,7 +281,7 @@ export function useFill(total: number, wheel: Wheel | null, onFull: (segs: reado
       k.cut();
       if (b.left < 7) {
         sfx.lookAgain();
-        if (b.left > 0) k.say(T.noWeek(b.left), { mood: "thinking" });
+        if (b.left > 0) k.say(T.noWeek, { mood: "thinking" });
         return;
       }
       const segs = add("week");

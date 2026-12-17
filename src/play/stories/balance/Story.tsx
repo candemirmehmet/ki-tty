@@ -140,7 +140,7 @@ export function BalanceStory() {
     sfx.lookAgain();
     k.setMood("thinking");
     k.say(n === MAIN.ri ? T.gentle7 : T.gentle10, {
-      then: () => count.run("ans", ANSWER, { speak: true, then: () => k.say(T.counted(ANSWER), { mood: "curious", queue: true }) }),
+      then: () => count.run("ans", ANSWER, { speak: true, then: () => k.say(T.counted, { mood: "curious", queue: true }) }),
     });
   };
 
@@ -212,8 +212,8 @@ export function BalanceStory() {
       <BalanceRun
         key={`${s.visit}-${practice.round}`}
         cfg={cfg}
-        intro={T.pIntro(cfg.lb, cfg.li, cfg.rb, cfg.ri, cfg.fruit)}
-        done={T.pRight(cfg.h)}
+        intro={T.pIntro}
+        done={T.pRight}
         after={T.pMore}
       >
         <PracticeBar practice={practice} />

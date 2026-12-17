@@ -4,7 +4,7 @@
 // Turkish month names: lower case inside a sentence ("mart ayında"), capitalised at a sentence start and in a
 // date ("14 Mart"). The knuckle words tümsek and çukur, and "31 gün çeker": [CHECK] with the family.
 import type { Bi } from "../../kit/index.ts";
-import { count, trToo } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
 
 const MDE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"] as const;
 const MTR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"] as const;
@@ -13,10 +13,17 @@ const idx = (m: number) => (((m - 1) % 12) + 12) % 12;
 export const de = (m: number): string => MDE[idx(m)];
 /** Turkish month name at a sentence start or in a date. */
 export const trCap = (m: number): string => MTR[idx(m)];
-/** Turkish month name inside a sentence. */
-export const tr = (m: number): string => MTR[idx(m)].toLocaleLowerCase("tr-TR");
 
-const MONAT = { de: ["Monat", "Monate"], tr: "ay" } as const;
+const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+// 2026 is the story's year, so Februar has 28 days in every line that names a month's length.
+const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+// The family word starts the sentence, so Turkish is capitalised here.
+const ASKER: readonly Bi[] = [
+  { de: "Papa", tr: "Baba" },
+  { de: "Mama", tr: "Anne" },
+  { de: "Opa", tr: "Dede" },
+  { de: "Oma", tr: "Babaanne" },
+];
 
 export const T = {
   title: { de: "Der Jahresring", tr: "Yıl halkası" }, // NEW
@@ -60,7 +67,7 @@ export const T = {
     de: "Der kurze Zeiger zeigt auf einen Monat. Fass den runden Knopf an seiner Spitze und zieh ihn zum nächsten Monat. Du kannst auch auf den Monat klicken, der leuchtet.",
     tr: "Kısa ibre bir ayı gösteriyor. Ucundaki yuvarlak düğmeyi tut ve bir sonraki aya sürükle. Parlayan aya tıklayabilirsin de.",
   }, // NEW
-  monthOnly: (m: number): Bi => ({ de: `${de(m)}.`, tr: `${trCap(m)}.` }), // NEW
+  monthOnly: variants(MONTHS, (m) => ({ de: `${de(m)}.`, tr: `${trCap(m)}.` })), // NEW
   seasonSpring: { de: "März. Der Frühling beginnt, die Blumen blühen.", tr: "Mart. İlkbahar başlıyor, çiçekler açıyor." }, // NEW
   seasonSummer: { de: "Juni. Jetzt ist Sommer, die Sonne scheint lange.", tr: "Haziran. Artık yaz, güneş uzun uzun parlıyor." }, // NEW
   seasonAutumn: { de: "September. Der Herbst kommt, die Blätter werden bunt.", tr: "Eylül. Sonbahar geliyor, yapraklar renk renk oluyor." }, // NEW
@@ -98,7 +105,7 @@ export const T = {
   bdWrongOma: { de: "Oma hat im Februar Geburtstag. Der Februar steht bei der 2, wie auf der Uhr.", tr: "Babaannenin doğum günü şubat ayında. Şubat, saatteki gibi 2'nin yerinde." }, // NEW, num-ok: fixed
   youAsk: { de: "Und du? In welchem Monat hast du Geburtstag? Zieh deinen Kuchen dorthin.", tr: "Ya sen? Doğum günün hangi ayda? Pastanı oraya sürükle." }, // NEW
   helpYou: { de: "Unten rechts liegt dein Kuchen. Zieh ihn auf den Monat, in dem du Geburtstag hast.", tr: "Sağ altta senin pastan var. Onu doğum gününün olduğu aya sürükle." }, // NEW
-  bdYou: (m: number): Bi => ({ de: `Dein Geburtstag ist im ${de(m)}. Schön!`, tr: `Senin doğum günün ${tr(m)} ayında. Ne güzel!` }), // NEW
+  bdYou: { de: "Dein Kuchen steht jetzt bei deinem Monat. Schön!", tr: "Pastan artık senin ayında duruyor. Ne güzel!" }, // NEW
   bdDone: { de: "Jetzt hat jede Jahreszeit ein Fest. Und dein Kuchen steht auch am Ring.", tr: "Artık her mevsimde bir kutlama var. Senin pastan da halkada duruyor." }, // NEW
 
   // Step 4: month sheets and KI-tty's pattern.
@@ -106,18 +113,18 @@ export const T = {
     de: "Wie lang ist jeder Monat? Klick am Ring auf den Januar. Dann siehst du sein Kalenderblatt.",
     tr: "Her ay ne kadar uzun? Halkada ocak ayına tıkla. Sonra onun takvim yaprağını görürsün.",
   }, // NEW
-  sheetOpen: (m: number): Bi => ({
-    de: `Das ist der ${de(m)}. Der letzte Tag hat einen Kreis. Zieh ihn an den Ring.`,
-    tr: `Bu ${tr(m)} ayı. Son gün bir yuvarlağın içinde. Onu halkaya sürükle.`,
-  }), // NEW
-  hintSheetTap: (m: number): Bi => ({ de: `Klick am Ring auf den ${de(m)}.`, tr: `Halkada ${tr(m)} ayına tıkla.` }), // NEW
+  sheetOpen: {
+    de: "Hier ist das Kalenderblatt. Der letzte Tag hat einen Kreis. Zieh ihn an den Ring.",
+    tr: "İşte takvim yaprağı. Son gün bir yuvarlağın içinde. Onu halkaya sürükle.",
+  }, // NEW
+  hintSheetTap: { de: "Klick am Ring auf den Monat, der leuchtet.", tr: "Halkada parlayan aya tıkla." }, // NEW
   hintSheetDrag: { de: "Zieh den letzten Tag an den Ring.", tr: "Son günü halkaya sürükle." }, // NEW
   helpSheetTap: { de: "Am Ring leuchtet ein Monat. Klick darauf, dann geht rechts sein Kalenderblatt auf.", tr: "Halkada bir ay parlıyor. Ona tıkla, sağda onun takvim yaprağı açılır." }, // NEW
   helpSheetDrag: {
     de: "Rechts ist das Kalenderblatt. Die Zahl mit dem Kreis ist der letzte Tag. Zieh sie auf den Monat am Ring, oder klick sie an.",
     tr: "Sağda takvim yaprağı var. Yuvarlak içindeki sayı son gün. Onu halkadaki aya sürükle ya da ona tıkla.",
   }, // NEW
-  days: (m: number, n: number): Bi => ({ de: `${de(m)}: ${n} Tage.`, tr: `${trCap(m)}: ${n} gün.` }), // NEW, num-ok: n is 28 to 31
+  days: variants(MONTHS, (m) => ({ de: `${de(m)}: ${DAYS[m - 1]} Tage.`, tr: `${trCap(m)}: ${DAYS[m - 1]} gün.` })), // NEW, num-ok: 28 to 31
   sheetsShow: { de: "Die nächsten Monate bis Juni hole ich dir.", tr: "Hazirana kadar sonraki ayları ben getiriyorum." }, // NEW
   claim: { de: "Ich sehe ein Muster: lang, kurz, lang, kurz! Den Rest weiss ich schon. Schau!", tr: "Bir örüntü görüyorum: uzun, kısa, uzun, kısa! Gerisini zaten biliyorum. Bak!" }, // NEW
   checkDo: { de: "Prüf mich! Klick auf den Juli und dann auf den August.", tr: "Beni kontrol et! Önce temmuz ayına, sonra ağustos ayına tıkla." }, // NEW
@@ -154,15 +161,12 @@ export const T = {
     de: "Unten liegt die nächste Monatskarte. Leg sie auf den nächsten Berg oder ins nächste Tal, gleich rechts neben den letzten Monat.",
     tr: "Aşağıda sıradaki ay kartı duruyor. Onu bir sonraki tümseğe ya da çukura koy, son ayın hemen sağına.",
   }, // NEW
-  hillSay: (m: number): Bi => ({ de: `${de(m)}: Berg, 31 Tage.`, tr: `${trCap(m)}: tümsek, 31 gün çeker.` }), // NEW, num-ok: fixed 31
-  valleySay: (m: number): Bi => ({ de: `${de(m)}: Tal, 30 Tage.`, tr: `${trCap(m)}: çukur, 30 gün çeker.` }), // NEW, num-ok: fixed 30
+  hillSay: { de: "Ein Berg: 31 Tage.", tr: "Bir tümsek: 31 gün çeker." }, // NEW, num-ok: fixed 31
+  valleySay: { de: "Ein Tal: 30 Tage.", tr: "Bir çukur: 30 gün çeker." }, // NEW, num-ok: fixed 30
   febSay: { de: "Februar: Tal, nur 28 Tage. Im Schaltjahr 29.", tr: "Şubat: çukur, sadece 28 gün çeker. Artık yılda 29." }, // NEW, num-ok: fixed
   julyEdge: { de: "Juli sitzt auf dem letzten Berg der linken Faust. Wo kommt der August hin?", tr: "Temmuz sol yumruğun son tümseğinde. Ağustos nereye gelir?" }, // NEW
   gapLine: { de: "Hier stossen die zwei Fäuste eng aneinander. Der August kommt auf den nächsten Berg.", tr: "Burada iki yumruk sıkıca birbirine değiyor. Ağustos bir sonraki tümseğe gelir." }, // NEW
-  wrongPlace: (m: number, prev: number): Bi => ({
-    de: `Der ${de(m)} kommt gleich rechts neben den ${de(prev)}.`,
-    tr: `${trCap(m)} ayı, ${tr(prev)} ayının hemen sağına gelir.`,
-  }), // NEW
+  wrongPlace: { de: "Diese Karte kommt gleich rechts neben den letzten Monat.", tr: "Bu kart, son ayın hemen sağına gelir." }, // NEW
   augustPlace: { de: "Der August kommt auf den ersten Berg der rechten Faust.", tr: "Ağustos sağ yumruğun ilk tümseğine gelir." }, // NEW, not scripted: August on a wrong place other than the gap
   firstPlace: { de: "Der Januar kommt auf den ersten Berg, ganz links.", tr: "Ocak en soldaki ilk tümseğe gelir." }, // NEW, not scripted: a wrong first drop
   fistsDone: {
@@ -220,8 +224,8 @@ export const T = {
     de: "Rechts liegen goldene Perlen, jede ist ein Extratag. Zieh eine auf einen Monat mit 31 Tagen. Die kleinen Fäuste oben zeigen dir die Berge.",
     tr: "Sağda altın boncuklar var, her biri fazladan bir gün. Birini 31 günlük bir aya sürükle. Yukarıdaki küçük yumruklar sana tümsekleri gösteriyor.",
   }, // NEW, num-ok: fixed
-  pearlWrong: (m: number): Bi => ({ de: `Der ${de(m)} ist ein Talmonat. Die Perle gehört zu einem Bergmonat.`, tr: `${trCap(m)} bir çukur ayı. Boncuk bir tümsek ayına gider.` }), // NEW
-  pearlFull: (m: number): Bi => ({ de: `Der ${de(m)} hat schon seine Perle. Nimm einen anderen Bergmonat.`, tr: `${trCap(m)} ayının boncuğu zaten var. Başka bir tümsek ayı seç.` }), // NEW
+  pearlWrong: { de: "Das ist ein Talmonat. Die Perle gehört zu einem Bergmonat.", tr: "Bu bir çukur ayı. Boncuk bir tümsek ayına gider." }, // NEW
+  pearlFull: { de: "Dieser Monat hat schon seine Perle. Nimm einen anderen Bergmonat.", tr: "Bu ayın boncuğu zaten var. Başka bir tümsek ayı seç." }, // NEW
   pearlsRest: {
     de: "Zwei Perlen sitzen. Die anderen 5 schicke ich auf die anderen Bergmonate. Klick auf die Perlen.",
     tr: "İki boncuk yerinde. Kalan 5 boncuğu öbür tümsek aylarına ben gönderiyorum. Boncuklara tıkla.",
@@ -283,7 +287,8 @@ export const T = {
   toIdea: { de: "Zurück zur Idee", tr: "Fikre dön" }, // NEW
   hintEx: { de: "Klick auf eine Zahl.", tr: "Bir sayıya tıkla." }, // NEW
   helpEx: { de: "Schau das Bild an und klick auf eine Zahl.", tr: "Resme bak ve bir sayıya tıkla." }, // NEW
-  helpExDone: (last: boolean): Bi => (last ? { de: "Klick auf Jetzt üben.", tr: "Şimdi dene'ye tıkla." } : { de: "Klick auf Noch ein Beispiel.", tr: "Bir örnek daha'ya tıkla." }), // NEW
+  helpExDoneMore: { de: "Klick auf Noch ein Beispiel.", tr: "Bir örnek daha'ya tıkla." }, // NEW
+  helpExDoneLast: { de: "Klick auf Jetzt üben.", tr: "Şimdi dene'ye tıkla." }, // NEW
   exOpa: {
     de: "Opa wandert vom 1. Juli bis zum 31. August in den Bergen. Wie viele Tage sind das?",
     tr: "Dede 1 Temmuz'dan 31 Ağustos'a kadar dağlarda yürüyüş yapıyor. Kaç gün eder?",
@@ -317,9 +322,13 @@ export const T = {
   pNextDo: { de: "Klick auf Nochmal für eine neue Frage, oder auf Steiler.", tr: "Yeni bir soru için Bir daha'ya ya da Daha zor'a tıkla." }, // NEW
   hintPPick: { de: "Klick auf deine Zahl.", tr: "Sayına tıkla." }, // NEW
   helpPPick: { de: "Klick auf die Zahl, die du gefunden hast.", tr: "Bulduğun sayıya tıkla." }, // NEW
-  pFistsAsk: (who: Bi, m: number): Bi => ({
-    de: `${who.de} fragt: Wie viele Tage hat der ${de(m)}? Zieh die Karte auf ihren Platz an den Fäusten.`,
-    tr: `${who.tr} soruyor: ${trCap(m)} ayı kaç gün çeker? Kartı yumruklardaki yerine sürükle.`,
+  // Keyed by the asker's place in FAMILY (parts.tsx), 1 to 4: Papa, Mama, Opa, Oma.
+  pFistsAsk: variants([1, 2, 3, 4], (d) => {
+    const who = ASKER[d - 1];
+    return {
+      de: `${who.de} fragt: Wie viele Tage hat der Monat auf der Karte? Zieh die Karte auf ihren Platz an den Fäusten.`,
+      tr: `${who.tr} soruyor: Kartın üstündeki ay kaç gün çeker? Kartı yumruklardaki yerine sürükle.`,
+    };
   }), // NEW
   hintPFists: { de: "Zieh die Karte auf ihren Platz.", tr: "Kartı yerine sürükle." }, // NEW
   helpPFists: {
@@ -327,34 +336,31 @@ export const T = {
     tr: "Ocak soldaki ilk tümsekte. Ayları yer yer sağa doğru say: tümsek, çukur, tümsek. Kartı ayının olduğu yere sürükle.",
   }, // NEW
   pFistsCount: { de: "Zählen wir zusammen, ab Januar.", tr: "Ocaktan başlayarak birlikte sayalım." }, // NEW
-  pRingAsk: (a: number, b: number): Bi => ({
-    de: `Heute ist ${de(a)}. Im ${de(b)} fahre ich ans Meer. Wie viele Monate dauert es noch? Dreh den Jahreszeiger bis zum ${de(b)}.`,
-    tr: `Bugün ${tr(a)} ayındayız. ${trCap(b)} ayında denize gidiyorum. Daha kaç ay var? Yıl ibresini ${tr(b)} ayına kadar çevir.`,
-  }), // NEW
+  pRingAsk: {
+    de: "Der Zeiger steht auf heute. Beim Sonnenschirm fahre ich ans Meer. Wie viele Monate dauert es noch? Dreh den Jahreszeiger bis zum Sonnenschirm.",
+    tr: "İbre bugünü gösteriyor. Şemsiyeli ayda denize gidiyorum. Daha kaç ay var? Yıl ibresini şemsiyeye kadar çevir.",
+  }, // NEW
   hintPRing: { de: "Dreh den Zeiger bis zum Sonnenschirm.", tr: "İbreyi şemsiyeye kadar çevir." }, // NEW
   helpPRing: {
     de: "Der Zeiger steht auf heute. Der Sonnenschirm zeigt den Monat, in dem ich ans Meer fahre. Dreh den Zeiger vorwärts bis zum Sonnenschirm, oder klick auf den Monat mit dem Sonnenschirm. Zähl dann die bunten Stücke.",
     tr: "İbre bugünü gösteriyor. Şemsiye denize gideceğim ayı gösteriyor. İbreyi şemsiyeye kadar ileri çevir ya da şemsiyeli aya tıkla. Sonra renkli dilimleri say.",
   }, // NEW
   pRingPick: { de: "Wie viele Monate sind es? Klick auf die Zahl.", tr: "Kaç ay? Sayıya tıkla." }, // NEW
-  pMissBoth: (a: number): Bi => ({
-    de: `Zähl die Schritte des Zeigers: Der erste Schritt geht vom ${de(a)} in den nächsten Monat.`,
-    tr: `İbrenin adımlarını say: ilk adım ${tr(a)} ayından bir sonraki aya gider.`,
-  }), // NEW
-  pMissShort: { de: "Zähl die bunten Stücke am Ring noch einmal.", tr: "Halkadaki renkli dilimleri bir daha say." }, // NEW
-  pMissNumber: (n: number, b: number, a: number): Bi => ({
-    de: `${n} ist die Nummer vom ${de(b)}. Gesucht sind die Schritte vom ${de(a)} bis zum ${de(b)}.`,
-    tr: `${n}, ${tr(b)} ayının numarası. Bize ${tr(a)} ayından ${tr(b)} ayına kadarki adımlar lazım.`,
-  }), // NEW, num-ok: n is a month number in a fixed phrase
-  pMissOther: { de: "Das ist der Weg rückwärts. Der Zeiger dreht vorwärts, wie auf der Uhr.", tr: "Bu geriye giden yol. İbre saatteki gibi ileri döner." }, // NEW
-  pRingRight: (m: number): Bi => {
-    const c = count(m, MONAT);
-    return { de: `${c.de}! Dann packe ich meinen Koffer.`, tr: `${c.tr}! O zaman bavulumu hazırlarım.` };
+  pMissBoth: {
+    de: "Zähl die Schritte des Zeigers: Der erste Schritt geht von heute in den nächsten Monat.",
+    tr: "İbrenin adımlarını say: ilk adım bugünkü aydan bir sonraki aya gider.",
   }, // NEW
-  pRunAsk: (a: number, last: number): Bi => ({
-    de: `Die Ferien dauern vom ersten Tag im ${de(a)} bis zum letzten Tag im ${de(last)}. Wie viele Tage sind das?`,
-    tr: `Tatil ${tr(a)} ayının ilk gününden ${tr(last)} ayının son gününe kadar sürüyor. Kaç gün eder?`,
-  }), // NEW
+  pMissShort: { de: "Zähl die bunten Stücke am Ring noch einmal.", tr: "Halkadaki renkli dilimleri bir daha say." }, // NEW
+  pMissNumber: {
+    de: "Das ist die Nummer vom Monat mit dem Sonnenschirm. Gesucht sind die Schritte von heute bis zum Sonnenschirm.",
+    tr: "Bu, şemsiyeli ayın numarası. Bize bugünden şemsiyeye kadarki adımlar lazım.",
+  }, // NEW
+  pMissOther: { de: "Das ist der Weg rückwärts. Der Zeiger dreht vorwärts, wie auf der Uhr.", tr: "Bu geriye giden yol. İbre saatteki gibi ileri döner." }, // NEW
+  pRingRight: { de: "Ja, genau so viele Monate! Dann packe ich meinen Koffer.", tr: "Evet, tam o kadar ay! O zaman bavulumu hazırlarım." }, // NEW
+  pRunAsk: {
+    de: "Die Ferien dauern alle Monate mit dem dicken Rand, vom ersten bis zum letzten Tag. Wie viele Tage sind das?",
+    tr: "Tatil, kalın çerçeveli bütün aylar boyunca sürüyor, ilk günden son güne kadar. Kaç gün eder?",
+  }, // NEW
   pRunTap: { de: "Klick auf jeden Ferienmonat am Ring. Dann siehst du seine Tage.", tr: "Halkadaki her tatil ayına tıkla. Sonra kaç gün çektiğini görürsün." }, // NEW
   hintPRun: { de: "Klick auf jeden Ferienmonat.", tr: "Her tatil ayına tıkla." }, // NEW
   helpPRun: {
@@ -366,25 +372,25 @@ export const T = {
   pMissAll30Feb: { de: "Die Bergmonate haben 31 Tage, der Februar nur 28. Zähl die Tage der Monate zusammen.", tr: "Tümsek ayları 31 gün çeker, şubat sadece 28. Ayların günlerini topla." }, // NEW, pick 30n with Februar in the run
   pMissAll31: { de: "Die Talmonate haben 30 Tage, der Februar 28. Zähl die Täler in den Ferien.", tr: "Çukur aylar 30 gün çeker, şubat 28. Tatildeki çukurları say." }, // NEW
   pMissOne: { de: "Fast! Zähl die Tage der Monate noch einmal zusammen.", tr: "Az kaldı! Ayların günlerini bir daha topla." }, // NEW
-  pRunRight: (total: number, parts: string): Bi => ({ de: `${total} Tage: ${parts}. Schöne Ferien!`, tr: `${total} gün: ${parts}. İyi tatiller!` }), // NEW, num-ok: total is at least 59
-  pLeapAsk: (y: number): Bi => ({
-    de: `Wir sind im Jahr ${y}. Wann kommt das nächste Schaltjahr? Hüpf ab 2024 in Vierersprüngen.`,
-    tr: `${y} yılındayız. Bir sonraki artık yıl ne zaman? 2024'ten başlayarak dörder dörder zıpla.`,
-  }), // NEW
+  pRunRight: { de: "Ja! Das sind alle Tage zusammen. Schöne Ferien!", tr: "Evet! Bütün günlerin toplamı bu. İyi tatiller!" }, // NEW
+  pLeapAsk: {
+    de: "Das Fähnchen zeigt unser Jahr. Wann kommt das nächste Schaltjahr? Hüpf ab 2024 in Vierersprüngen.",
+    tr: "Bayrak bizim yılımızı gösteriyor. Bir sonraki artık yıl ne zaman? 2024'ten başlayarak dörder dörder zıpla.",
+  }, // NEW
   btnHop: { de: "4 Jahre weiter", tr: "4 yıl ileri" }, // NEW, num-ok: fixed
   hintPLeap: { de: "Hüpf, bis du hinter dem Fähnchen bist.", tr: "Bayrağı geçene kadar zıpla." }, // NEW
   helpPLeap: {
     de: "Auf den Steinen liegen die Schaltjahre, alle 4 Jahre eines. Klick auf 4 Jahre weiter, bis meine Pfote hinter dem Fähnchen steht.",
     tr: "Taşların üstünde artık yıllar var, 4 yılda bir tane. Patim bayrağı geçene kadar 4 yıl ileri'ye tıkla.",
   }, // NEW, num-ok: fixed
-  pLeapPick: (y: number): Bi => ({ de: `Welches ist das nächste Schaltjahr nach ${y}?`, tr: `${y} yılından sonraki ilk artık yıl hangisi?` }), // NEW
-  pMissBefore: (x: number, y: number): Bi => ({ de: `${x} kommt vor ${y}. Gesucht ist das nächste danach.`, tr: `${x}, ${y} yılından önce geliyor. Ondan sonrakini arıyoruz.` }), // NEW
-  pMissSkipped: (x: number): Bi => ({ de: `${x} ist auch ein Schaltjahr. Eines kommt vorher.`, tr: `${x} ${trToo(x)} artık yıl. Ondan önce bir tane var.` }), // NEW
+  pLeapPick: { de: "Welches ist das nächste Schaltjahr nach dem Fähnchen?", tr: "Bayraktan sonraki ilk artık yıl hangisi?" }, // NEW
+  pMissBefore: { de: "Dieses Jahr kommt vor dem Fähnchen. Gesucht ist das nächste danach.", tr: "Bu yıl bayraktan önce geliyor. Ondan sonrakini arıyoruz." }, // NEW
+  pMissSkipped: { de: "Das ist auch ein Schaltjahr. Eines kommt vorher.", tr: "Bu da bir artık yıl. Ondan önce bir tane var." }, // NEW
   pMissHop: {
     de: "Die Schaltjahre liegen auf den Steinen, ab 2024. Schau, auf welchem Stein meine Pfote steht.",
     tr: "Artık yıllar taşların üstünde, 2024'ten başlayarak. Patimin hangi taşta durduğuna bak.",
   }, // NEW
-  pLeapRight: (l: number): Bi => ({ de: `${l}! Dann hat der Februar 29 Tage.`, tr: `${l}! O yıl şubat 29 gün çeker.` }), // NEW
+  pLeapRight: { de: "Ja! Dann hat der Februar 29 Tage.", tr: "Evet! O yıl şubat 29 gün çeker." }, // NEW, num-ok: fixed 29
 
   // Labels for screen readers and small words on the pictures.
   lblSun: { de: "Sonne, heute", tr: "Güneş, bugün" }, // NEW

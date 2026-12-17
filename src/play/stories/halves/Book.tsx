@@ -1,7 +1,7 @@
 // Worked example (a): find page 37 of 64 by opening in the middle and keeping the front or the back half.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, KIT, Person, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, KIT, Person, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { LOOK, NumberLine, OpenBookSvg, Strip, Tap, last, size } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
@@ -38,13 +38,13 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
       setMarks([...marks, { v: p, dir: "hit" }]);
       setSteps([...steps, { lo: p, hi: p }]);
       k.react("cheer");
-      k.say(T.bFound(marks.length + 1), {
+      k.say(T.bFound, {
         mood: "proud",
         then: () => k.say(after, { mood: "happy" }),
       });
     } else {
       setPhase("choose");
-      k.say(T.bOpened(p), { mood: "thinking" });
+      k.say(pick(T.bOpened, p), { mood: "thinking" });
     }
   };
 
@@ -53,7 +53,7 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
     k.cut();
     if (back !== PAGE > page) {
       sfx.lookAgain();
-      k.say(back ? T.bGentleBack(page) : T.bGentleFront(page), {
+      k.say(back ? pick(T.bGentleBack, page) : T.bGentleFront, {
         mood: "thinking",
       });
       return;
@@ -63,7 +63,7 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
     setSteps([...steps, next]);
     setMarks([...marks, { v: page, dir: back ? "up" : "down" }]);
     setPhase("open");
-    k.say(T.bKept(size(next)), { mood: "happy" });
+    k.say(pick(T.bKept, size(next)), { mood: "happy" });
   };
 
   return (

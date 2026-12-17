@@ -2,11 +2,11 @@
 // Steep: 5 minute steps, read or set with both hands, and now and then the twelve twist (noon or midnight).
 import { useEffect, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, Txt, clockDigits, forwardTo, mod, randInt, sfx, useCounting, useHelp, useKitty, useWatching, nudgeWatch } from "../../kit/index.ts";
+import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, Txt, clockDigits, forwardTo, mod, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty, useWatching, nudgeWatch } from "../../kit/index.ts";
 import type { Band, Bi, Draw, PracticeSpec } from "../../kit/index.ts";
 import { ActPic, HandyPic, SkyStrip } from "./art.tsx";
 import { DayBand, GuideHint, Look, bigLabels, handsApart, timeLabel, useDayClock } from "./parts.tsx";
-import { ACT, PART, T, disp, partOfDay, said } from "./text.ts";
+import { ACT, PART, T, partOfDay } from "./text.ts";
 
 // h: the number on the dial (1..11). pm (normal): 0 first round, 1 and 2 second round, so h24 is 1..11 or 13..23
 // and 12 and 0 never come. part (steep): 0 first round, 1 and 2 second round, 3 noon twist, 4 midnight twist
@@ -74,20 +74,21 @@ function actOf(p: Plan): Bi {
   return p.kind === "mid" ? PART.night : ACT[p.h24];
 }
 
-function roundLine(p: Plan): Bi {
+/** Whole recorded lines said one after the other: the part of the day and the act (exported, so recorded), then the ask. */
+function roundLines(p: Plan): readonly Bi[] {
   const act = ACT[p.h24];
-  if (p.kind === "noon") return T.pNoon(said(12, p.mm));
-  if (p.kind === "mid") return T.pMidnight(said(0, p.mm));
-  if (!p.steep) return p.kind === "read" ? T.pRead(partOfDay(p.h24), act, p.h) : T.pSet(act, p.h24);
-  return p.kind === "read" ? T.pReadSteep(partOfDay(p.h24), act, said(p.h24, p.mm)) : T.pSetSteep(act, disp(p.h24, p.mm));
+  if (p.kind === "noon") return [T.pNoon];
+  if (p.kind === "mid") return [T.pMidnight];
+  if (!p.steep) return p.kind === "read" ? [partOfDay(p.h24), act, T.pReadAsk] : [act, T.pSetAsk];
+  return p.kind === "read" ? [partOfDay(p.h24), act, T.pReadSteepAsk] : [act, T.pSetSteepAsk];
 }
 
 function rightLine(p: Plan): Bi {
-  if (p.kind === "noon") return T.pNoonRight(disp(12, p.mm));
-  if (p.kind === "mid") return T.pMidRight(disp(0, p.mm));
-  if (p.steep) return T.pRightSteep(said(p.h24, p.mm), partOfDay(p.h24), disp(p.h24, p.mm));
-  if (p.kind === "set") return T.pRightSet(p.h);
-  return p.pm ? T.pRightPm(p.h) : T.pRightAm(p.h24);
+  if (p.kind === "noon") return T.pNoonRight;
+  if (p.kind === "mid") return T.pMidRight;
+  if (p.steep) return T.pRightSteep;
+  if (p.kind === "set") return T.pRightSet;
+  return p.pm ? pickLine(T.pRightPm, p.h) : T.pRightAm;
 }
 
 /** The practice board: sky of the round's time, the card, the clock, what she answers with, the band. */
@@ -115,10 +116,12 @@ function Frame({ p, done, clock, right, below, hint, lit }: { p: Plan; done: boo
 function useRoundLine(p: Plan, intro: boolean) {
   const k = useKitty();
   useEffect(() => {
+    const [first, ...rest] = roundLines(p);
     if (intro) {
       k.say(T.pSteepIntro, { mood: "curious" });
-      k.say(roundLine(p), { queue: true });
-    } else k.say(roundLine(p), { mood: "curious" });
+      k.say(first, { queue: true });
+    } else k.say(first, { mood: "curious" });
+    for (const l of rest) k.say(l, { queue: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
@@ -248,7 +251,7 @@ function SetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () =>
     c.jump(start);
     setCounting(true);
     const R = p.h24;
-    const line = !p.pm ? T.pSetWrongAm(n, R) : n === R % 10 ? T.pSetDrop(Math.floor(R / 10), n, R) : T.pSetWrong(n, R);
+    const line = !p.pm ? T.pWrongMorningOther : n === R % 10 ? T.pSetDrop : T.pWrongOver;
     k.say(line, { mood: "thinking", then: () => cnt.run("p", p.h, { say: (i) => String(startH + i), then: () => k.say(T.pSetAgain) }) });
   };
   return (

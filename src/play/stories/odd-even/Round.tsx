@@ -27,14 +27,14 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
 
   useEffect(() => {
     k.setHat(null);
-    k.say(times ? T.pAskTimes(a, g) : steep ? T.pAskBig(a, b) : T.pAsk(a, b), { mood: "curious" });
+    k.say(times ? T.pAskTimes : steep ? T.pAskBig : T.pAsk, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const predict = (c: "even" | "odd") => {
     k.cut();
     setPick(c);
     setPhase("check");
-    k.say(times ? T.pCheckTimes(g) : steep ? T.pCheckBig(da, db) : T.pCheck, { mood: "thinking" });
+    k.say(times ? T.pCheckTimes : steep ? T.pCheckBig : T.pCheck, { mood: "thinking" });
   };
 
   const join = () => {
@@ -43,8 +43,7 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
     setPhase("done");
     if (pairs > (times ? 0 : Math.floor(da / 2) + Math.floor(db / 2))) sfx.group();
     const res = even ? T.resEven : T.resOdd;
-    const sum = times ? T.pTimes(a, g, result) : T.pSum(a, b, result);
-    const end = () => k.say(sum, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
+    const end = () => k.say(T.pResult, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     if ((pick === "even") === even) {
       k.react("cheer");
       sfx.done();

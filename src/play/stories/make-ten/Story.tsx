@@ -13,6 +13,8 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  joined,
+  pick,
   sfx,
   useCounting,
   useHelp,
@@ -171,7 +173,7 @@ export function MakeTenStory() {
     if (who !== expected || left.length > 0) k.cut();
     if (who !== expected) {
       k.react("hop");
-      k.say(T.kittyOrder(expected), { mood: "proud" });
+      k.say(pick(T.kittyOrder, WRITTEN.indexOf(expected) + 1), { mood: "proud" });
       return false;
     }
     const next = [...left, who];
@@ -197,7 +199,7 @@ export function MakeTenStory() {
       if (sum === 10) {
         sfx.group();
         k.say(T.ownTen, { mood: "happy" });
-      } else k.say(T.ownPair(sum), { mood: "curious" });
+      } else k.say(pick(T.ownPair, sum), { mood: "curious" });
     }
     if (next.length === 3) {
       const z = MAIN_N[next[2]];
@@ -205,10 +207,10 @@ export function MakeTenStory() {
         k.react("cheer");
         sfx.page();
         s.to("easier");
-        k.say(T.add(sum, z), { mood: "happy", then: () => k.say(T.easierQ, { mood: "curious" }) });
+        k.say(joined(sum, T.plus, z, T.gives, sum + z), { mood: "happy", then: () => k.say(T.easierQ, { mood: "curious" }) });
       } else {
         setRetry(true);
-        k.say(T.add(sum, z), {
+        k.say(joined(sum, T.plus, z, T.gives, sum + z), {
           then: () => {
             sfx.lookAgain();
             k.say(T.ownNotTen, { mood: "thinking", then: () => count.run("help", 4, { speak: true }) });

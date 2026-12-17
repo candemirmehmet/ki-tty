@@ -40,7 +40,7 @@ export function SecondsBoard({ onNext }: { onNext: () => void }) {
     if (tok.list.length + (tok.flying ? 1 : 0) < 3) tok.add([{ v: 60, color: SEC_COLOR }]);
     setPhase("done");
     setPaused(false);
-    k.say(rounds.current === 1 ? T.secDone : T.secAgain(rounds.current), { mood: "happy" });
+    k.say(rounds.current === 1 ? T.secDone : T.secAgain, { mood: "happy" });
   };
 
   useEffect(() => {

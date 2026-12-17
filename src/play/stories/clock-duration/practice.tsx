@@ -165,7 +165,8 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
   const stops = r.ask === 0 ? [...new Set([r.firstHour, r.lastHour, r.e])] : [r.firstHour];
 
   useEffect(() => {
-    k.say(r.ask === 0 ? T.pAsk(set, r.s, r.e) : T.pAskEnd(set, r.s, r.d), { mood: "curious" });
+    k.say(set, { mood: "curious" });
+    k.say(r.ask === 0 ? T.pAsk : T.pAskEnd, { mood: "curious", queue: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useHelp(r.ask === 0 ? T.helpPractice : T.helpPracticeEnd);
@@ -180,7 +181,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
     if (r.ask === 1 && x > r.e) {
       k.cut();
       sfx.lookAgain();
-      k.say(T.pPast(x - r.e), { mood: "thinking" });
+      k.say(T.pPast, { mood: "thinking" });
     }
     const limit = r.ask === 1 && x !== r.e ? Math.min(x, r.lastHour) : x;
     const now = r.pieces.filter((p) => p.to > before && p.to <= limit);
@@ -195,13 +196,13 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
     let countFirst = 0;
     for (const p of now) {
       if (p.kind === "first") {
-        lines.push(T.pPart1(r.first, r.firstHour / 60));
+        lines.push(T.pPart1);
         if (r.hours === 0) lines.push(T.pNoHour);
         if (normal) countFirst = r.first / 5;
       } else if (p.kind === "hour") {
         if (!lines.includes(T.pHour)) lines.push(T.pHour);
       } else {
-        lines.push(T.pRest(r.rest), r.ask === 0 ? T.pAll : T.pAllEnd);
+        lines.push(T.pRest, r.ask === 0 ? T.pAll : T.pAllEnd);
       }
     }
     const sayAll = () => lines.forEach((l, i) => k.say(l, { mood: "happy", queue: i > 0 }));
@@ -237,34 +238,34 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
       setGlow(null);
       setDone(true);
       onDone();
-      k.say(r.ask === 0 ? T.pRight(r.d) : T.pRightEnd(r.e), { mood: "happy" });
+      k.say(r.ask === 0 ? T.pRight : T.pRightEnd, { mood: "happy" });
       return;
     }
     const kind = r.kinds[x];
     setGlow(kind ?? null);
     const line: Bi =
       kind === "first"
-        ? T.missFirst(r.first)
+        ? T.missFirst
         : kind === "rest"
-          ? T.missRest(r.rest)
+          ? T.missRest
           : kind === "subtract"
-            ? T.missSubtract(Math.floor(r.e / 60), Math.floor(r.s / 60))
+            ? T.missSubtract
             : kind === "subtractShort"
-              ? T.missSubtractShort(Math.floor(r.e / 60), Math.floor(r.s / 60))
+              ? T.missSubtractShort
             : kind === "hour"
-              ? T.missHour(r.hours)
+              ? T.missHour
               : kind === "hour0"
                 ? T.missHour0
                 : kind === "startMin"
-                  ? T.missStartMin(60 - r.first, r.first)
+                  ? T.missStartMin
                   : kind === "restSide"
-                    ? T.missRestSide(r.rest)
+                    ? T.missRestSide
                     : kind === "endRest"
-                      ? T.pEndMissRest(Math.floor(r.e / 60), r.rest)
+                      ? T.pEndMissRest
                       : kind === "endHour"
                         ? T.pEndMissHour
                         : kind === "endFirst"
-                          ? T.pEndMissFirst(r.first)
+                          ? T.pEndMissFirst
                           : T.missRecount;
     k.say(line, { mood: "thinking" });
   };

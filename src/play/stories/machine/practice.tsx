@@ -216,12 +216,12 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
 
   useEffect(() => {
     k.setHat(null);
-    if (s.kind === "bakery") k.say(T.pSceneSteep(s.first.x, s.first.y), { mood: "curious", then: () => k.say(T.pHowSteep) });
-    else k.say(T.pScene(s.first.x, s.first.y), { mood: "curious", then: () => k.say(three ? T.pThree : T.pHow) });
+    if (s.kind === "bakery") k.say(T.pSceneSteep, { mood: "curious", then: () => k.say(T.pHowSteep) });
+    else k.say(T.pScene, { mood: "curious", then: () => k.say(three ? T.pThree : T.pHow) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const forwardAsk = (a: Aim) => (s.kind === "bakery" ? T.pForwardAskSteep(a.fx) : T.pForwardAsk(a.fx));
-  const backAsk = (a: Aim) => (s.kind === "bakery" ? T.pBackAskSteep(a.t) : T.pBackAsk(a.t));
+  const forwardAsk = s.kind === "bakery" ? T.pForwardAskSteep : T.pForwardAsk;
+  const backAsk = s.kind === "bakery" ? T.pBackAskSteep : T.pBackAsk;
 
   /** The rule is found: the forward round opens at once, the lines only talk about it. */
   const found = (card: Rule, list: readonly Row[], queue = false) => {
@@ -234,8 +234,8 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
     setPick(null);
     setOut(null);
     setFlash(null);
-    const line = card.kind === "malplus" ? T.pFoundSteep(card.k, card.b) : T.pFound(card);
-    k.say(line, { mood: "happy", queue, then: () => k.say(forwardAsk(a), { mood: "curious" }) });
+    const line = card.kind === "malplus" ? T.pFoundSteep : T.pFound;
+    k.say(line, { mood: "happy", queue, then: () => k.say(forwardAsk, { mood: "curious" }) });
   };
 
   /** The plate checks the card against every row; the line says what it found. */
@@ -245,10 +245,10 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
     setFlash(v.kind === "miss" ? v.row.x : null);
     const line =
       v.kind === "miss"
-        ? T.cardCross(card, v.row.x, apply(card, v.row.x), v.row.y)
+        ? T.cardCross
         : v.kind === "three"
           ? T.pThree
-          : T.pAlsoFits(card, v.other);
+          : T.pAlsoFits;
     k.say(line, { mood: v.kind === "miss" ? "thinking" : "curious", queue });
   };
 
@@ -258,7 +258,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
       return false;
     }
     if (rows.some((r) => r.x === n)) {
-      k.say(T.already(n));
+      k.say(T.already);
       return false;
     }
     setFlash(null);
@@ -306,7 +306,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
       setOut(row.y);
       sfx.clack();
       sfx.pop();
-      k.say(T.outRow(row.x, row.y));
+      k.say(T.outRow);
       if (plate) {
         const v = judge(plate, next, s.cards, three);
         if (v.kind === "found") return found(plate, next, true);
@@ -328,7 +328,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
       setPick(null);
       setOut(null);
       if (pick === y) sfx.group();
-      k.say(pick === y ? T.forwardRight(y) : T.pForwardMiss(pick, y), { mood: pick === y ? "happy" : "thinking", then: () => k.say(backAsk(goal), { mood: "curious" }) });
+      k.say(pick === y ? T.forwardRight : T.pForwardMiss, { mood: pick === y ? "happy" : "thinking", then: () => k.say(backAsk, { mood: "curious" }) });
       return;
     }
     if (phase === "backward" && funnel !== null) {
@@ -344,10 +344,10 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
         sfx.done();
         setPhase("done");
         onDone();
-        k.say(T.backRight(z, goal.t), { mood: "proud", then: () => k.say(T.pNextDo) });
+        k.say(T.backRight, { mood: "proud", then: () => k.say(T.pNextDo) });
       } else {
         sfx.lookAgain();
-        k.say(T.backWrong(z, y, goal.t), { mood: "thinking" });
+        k.say(T.backWrong, { mood: "thinking" });
       }
     }
   };
@@ -384,7 +384,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
       <OutBall key={spin} n={out} />
     ) : null;
 
-  const hint = finding ? (tests === 0 ? T.hintVerdict : T.hintWarmCard) : phase === "forward" ? T.hintForward : phase === "backward" ? T.hintBackAt(goal.t) : null;
+  const hint = finding ? (tests === 0 ? T.hintVerdict : T.hintWarmCard) : phase === "forward" ? T.hintForward : phase === "backward" ? T.hintBackDown : null;
   const options = phase === "forward" ? goal.fOptions : goal.bOptions;
   const plateSlot = three && plate ? s.cards.findIndex((c) => sameRule(c, plate)) : null;
   return (

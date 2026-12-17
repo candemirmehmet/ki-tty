@@ -15,6 +15,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  pick,
   sfx,
   useCounting,
   useHelp,
@@ -65,12 +66,8 @@ const DEFAULT_TRAIL: readonly Rec[] = [
   { g: 20, end: 22, kitty: false },
   { g: 9, end: 11, kitty: true },
 ];
-const HINT_TO: Readonly<Record<Who, Bi>> = {
-  papa: T.hintWalkTo("papa"),
-  mama: T.hintWalkTo("mama"),
-  dede: T.hintWalkTo("dede"),
-  babaanne: T.hintWalkTo("babaanne"),
-};
+/** The main day has Papa, Oma and Mama only, so Opa needs no line. */
+const HINT_TO: Readonly<Partial<Record<Who, Bi>>> = T.hintWalkTo;
 
 const minis = (n: number, size: number) => Array.from({ length: n }, (_, i) => <GuetzliSvg key={i} size={size} />);
 
@@ -219,8 +216,8 @@ export function BackwardsStory() {
     const v = fwdOf(g);
     setMine(g);
     setTrail([{ g, end: v[3], kitty: false }]);
-    k.say(T.replay(v[0], v[1], v[2], v[3]), {
-      then: () => k.say(v[3] > END ? T.tooMany(v[3]) : T.tooFew(v[3]), { mood: "thinking" }),
+    k.say(pick(T.replay, v[0]), {
+      then: () => k.say(v[3] > END ? pick(T.tooMany, v[3]) : pick(T.tooFew, v[3]), { mood: "thinking" }),
     });
   };
 
@@ -236,12 +233,12 @@ export function BackwardsStory() {
     setKitty(n);
     setTrail((t) => [...t.filter((r) => !r.kitty), { g: n, end: v[3], kitty: true }]);
     setShowing(true);
-    k.say(T.kittyTry(n), {
+    k.say(pick(T.kittyTry, n), {
       mood: "proud",
       then: () =>
-        k.say(T.replay(v[0], v[1], v[2], v[3]), {
+        k.say(pick(T.replay, v[0]), {
           then: () =>
-            k.say(v[3] > END ? T.tooMany(v[3]) : T.tooFew(v[3]), {
+            k.say(v[3] > END ? pick(T.tooMany, v[3]) : pick(T.tooFew, v[3]), {
               mood: "thinking",
               then: () => {
                 setShowing(false);
@@ -261,7 +258,7 @@ export function BackwardsStory() {
       k.cut();
       const j = spot === "morning" ? -1 : Number(spot.slice(1));
       if (j !== pos - 1) {
-        k.say(T.walkOrder(MAIN.events[pos - 1].who));
+        k.say(T.walkOrder);
         return false;
       }
       setOpen(j);
@@ -311,7 +308,7 @@ export function BackwardsStory() {
     setChecked(true);
     sfx.done();
     k.react("cheer");
-    k.say(T.replay(12, 7, 17, 14), { mood: "proud", then: () => k.say(T.saved, { then: () => k.say(T.hintNext) }) });
+    k.say(pick(T.replay, 12), { mood: "proud", then: () => k.say(T.saved, { then: () => k.say(T.hintNext) }) });
   };
 
   const recount = (then: () => void) => count.run("cup", 3, { say: (i) => String(END + i), then });
@@ -422,7 +419,7 @@ export function BackwardsStory() {
             ? checked
               ? T.hintNext
               : T.hintCheck
-            : HINT_TO[MAIN.events[pos - 1].who]
+            : (HINT_TO[MAIN.events[pos - 1].who] ?? null)
         : step === "claim"
           ? T.hintClaim
           : step === "why"

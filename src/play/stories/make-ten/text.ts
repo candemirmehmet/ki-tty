@@ -2,7 +2,8 @@
 // so pick the order that is easy. No line here comes from reviewed module text; every line is a NEW
 // draft for the owner (ADR-0015). Turkish "bilye" or "misket" for marble: [CHECK] with the family.
 import { WHO_NAME } from "../../kit/index.ts";
-import type { Bi, Who } from "../../kit/index.ts";
+import type { Bi, Variants, Who } from "../../kit/index.ts";
+import { variants } from "../../kit/pieces.ts";
 
 /** The lines of one extra worked example (coins, eggs). */
 export interface ExampleText {
@@ -19,8 +20,9 @@ export interface ExampleText {
   readonly full: (n: number) => Bi;
   readonly empty: Bi;
   readonly clear: Bi;
-  readonly ten: (a: number, b: number) => Bi;
-  readonly done: (t: number) => Bi;
+  /** Keyed by the first pile in the box; the second makes it 10. */
+  readonly ten: Variants;
+  readonly done: Bi;
 }
 
 export interface Named {
@@ -28,9 +30,12 @@ export interface Named {
   readonly n: number;
 }
 
-/** Turkish family words are common nouns: lower case inside a sentence. */
-const name = (who: Who, lang: "de" | "tr") => (lang === "tr" ? WHO_NAME[who].tr.toLocaleLowerCase("tr") : WHO_NAME[who].de);
-const list = (piles: readonly Named[], lang: "de" | "tr") => piles.map((p) => `${name(p.who, lang)} ${p.n}`).join(", ");
+// KI-tty's order as written on the board, 1 to 3. Turkish family words stay lower case inside a sentence.
+const ORDER: readonly Bi[] = [
+  { de: "Opa", tr: "dede" },
+  { de: "Oma", tr: "babaanne" },
+  { de: "Mama", tr: "anne" },
+];
 
 export const T = {
   title: { de: "Welche zwei zuerst?", tr: "Önce hangi ikisi?" }, // NEW
@@ -60,10 +65,10 @@ export const T = {
     de: "Ich will alles der Reihe nach, so wie es an der Tafel steht: zuerst Opa, dann Oma, dann Mama. Zieh den nächsten Haufen in meine Schale. Du kannst ihn auch einfach anklicken.",
     tr: "Her şeyi tahtada yazılı sırayla istiyorum: önce dede, sonra babaanne, sonra anne. Sıradaki yığını benim kâseme sürükle. İstersen sadece üstüne tıkla.",
   }, // NEW
-  kittyOrder: (who: Who): Bi => ({
-    de: `So wie es dasteht, bitte: jetzt ${WHO_NAME[who].de}.`,
-    tr: `Yazıldığı gibi lütfen: şimdi ${name(who, "tr")}.`,
-  }), // NEW
+  kittyOrder: variants([1, 2, 3], (i) => ({
+    de: `So wie es dasteht, bitte: jetzt ${ORDER[i - 1].de}.`,
+    tr: `Yazıldığı gibi lütfen: şimdi ${ORDER[i - 1].tr}.`,
+  })), // NEW
   kitty9: { de: "6 plus 3 gibt 9.", tr: "6 artı 3, 9 eder." }, // NEW
   kittyHard: {
     de: "9 plus 4... 10, 11, 12, 13. Puh, das war Arbeit!",
@@ -87,8 +92,10 @@ export const T = {
     de: "Oh! 6 und 4 machen genau 10. Ein volles Zehnerfeld! Jetzt noch der letzte Haufen.",
     tr: "Aa! 6 ile 4 tam 10 ediyor. Onluk çerçeve doldu! Şimdi son yığın.",
   }, // NEW
-  ownPair: (s: number): Bi => ({ de: `Das sind ${s}. Und jetzt der letzte Haufen.`, tr: `Bu ${s} eder. Şimdi son yığın.` }), // NEW num-ok: 7 or 9
-  add: (s: number, z: number): Bi => ({ de: `${s} plus ${z} gibt ${s + z}.`, tr: `${s} artı ${z}, ${s + z} eder.` }), // NEW
+  ownPair: variants([7, 9], (s) => ({ de: `Das sind ${s}. Und jetzt der letzte Haufen.`, tr: `Bu ${s} eder. Şimdi son yığın.` })), // NEW num-ok: 7 or 9
+  // Pieces of "10 plus 3 gibt 13": joined(s, T.plus, z, T.gives, s + z).
+  plus: { de: "plus", tr: "artı" }, // NEW
+  gives: { de: "gibt", tr: "eşittir" }, // NEW
   ownNotTen: {
     de: "Auch 13! Gibt es zwei Haufen, die zusammen genau 10 machen? Schau ins Zehnerfeld: Opa hat 6. Wie viele fehlen bis 10?",
     tr: "Yine 13! Birlikte tam 10 eden iki yığın var mı? Onluk çerçeveye bak: Dedenin 6 bilyesi var. 10 olması için kaç tane eksik?",
@@ -253,14 +260,14 @@ export const T = {
     full: (n: number): Bi => ({ de: `Geldbeutel mit ${n} Franken`, tr: `İçinde ${n} lira olan cüzdan` }), // NEW
     empty: { de: "Leerer Geldbeutel", tr: "Boş cüzdan" }, // NEW
     clear: { de: "Geldbeutel leeren", tr: "Cüzdanı boşalt" }, // NEW
-    ten: (a: number, b: number): Bi => ({
-      de: `${a} und ${b} Franken machen genau 10 Franken!`,
-      tr: `${a} ile ${b} lira tam 10 lira ediyor!`,
-    }), // NEW
-    done: (t: number): Bi => ({
-      de: `Zusammen ${t} Franken. Zuerst die 10, dann der Rest: ganz leicht!`,
-      tr: `Hepsi ${t} lira. Önce 10, sonra kalanı: çok kolay!`,
-    }), // NEW
+    ten: variants([7, 3], (a) => ({
+      de: `${a} und ${10 - a} Franken machen genau 10 Franken!`,
+      tr: `${a} ile ${10 - a} lira tam 10 lira ediyor!`,
+    })), // NEW
+    done: {
+      de: "Zusammen 15 Franken. Zuerst die 10, dann der Rest: ganz leicht!",
+      tr: "Hepsi 15 lira. Önce 10, sonra kalanı: çok kolay!",
+    }, // NEW num-ok: fixed 15
   } satisfies ExampleText,
   eggs: {
     scene: {
@@ -297,29 +304,29 @@ export const T = {
     full: (n: number): Bi => ({ de: `Schachtel mit ${n} Eiern`, tr: `İçinde ${n} yumurta olan kutu` }), // NEW
     empty: { de: "Leere Schachtel", tr: "Boş kutu" }, // NEW
     clear: { de: "Schachtel leeren", tr: "Kutuyu boşalt" }, // NEW
-    ten: (a: number, b: number): Bi => ({
-      de: `${a} und ${b} machen genau 10. Die Schachtel ist voll!`,
-      tr: `${a} ile ${b} tam 10 ediyor. Kutu doldu!`,
-    }), // NEW
-    done: (t: number): Bi => ({
-      de: `Zusammen ${t} Eier: eine volle Schachtel und noch ${t - 10}.`, // num-ok: t is 16
-      tr: `Hepsi ${t} yumurta: dolu bir kutu ve ${t - 10} tane daha.`,
-    }), // NEW
+    ten: variants([8, 2], (a) => ({
+      de: `${a} und ${10 - a} machen genau 10. Die Schachtel ist voll!`,
+      tr: `${a} ile ${10 - a} tam 10 ediyor. Kutu doldu!`,
+    })), // NEW
+    done: {
+      de: "Zusammen 16 Eier: eine volle Schachtel und noch 6.",
+      tr: "Hepsi 16 yumurta: dolu bir kutu ve 6 tane daha.",
+    }, // NEW num-ok: fixed 16
   } satisfies ExampleText,
 
   // Practice
-  pScene: (piles: readonly Named[]): Bi => ({
-    de: `Neue Murmeln: ${list(piles, "de")}. Welche zwei nimmst du zuerst?`,
-    tr: `Yeni bilyeler: ${list(piles, "tr")}. Önce hangi ikisini alırsın?`,
-  }), // NEW
+  pScene: {
+    de: "Neue Murmeln! An der Tafel steht, wer wie viele hat. Welche zwei nimmst du zuerst?",
+    tr: "Yeni bilyeler! Kimde kaç tane olduğu tahtada yazıyor. Önce hangi ikisini alırsın?",
+  }, // NEW
   pHow: {
     de: "Zieh zwei Haufen in die Schale, oder klick sie an. Dann den dritten.",
     tr: "İki yığını kâseye sürükle ya da üstlerine tıkla. Sonra üçüncüsünü.",
   }, // NEW
-  pSceneSteep: (piles: readonly Named[]): Bi => ({
-    de: `Vier Haufen: ${list(piles, "de")}. Mach zwei Paare, eins in jede Schale.`,
-    tr: `Dört yığın: ${list(piles, "tr")}. İki çift yap, her kâseye bir tane.`,
-  }), // NEW
+  pSceneSteep: {
+    de: "Vier Haufen! An der Tafel steht, wer wie viele hat. Mach zwei Paare, eins in jede Schale.",
+    tr: "Dört yığın! Kimde kaç tane olduğu tahtada yazıyor. İki çift yap, her kâseye bir tane.",
+  }, // NEW
   pHowSteep: {
     de: "Zuerst ein Paar in die erste Schale, dann das andere Paar in die zweite. Zieh die Haufen hinein, oder klick sie an.",
     tr: "Önce bir çifti birinci kâseye, sonra diğer çifti ikinci kâseye koy. Yığınları sürükle ya da üstlerine tıkla.",
@@ -361,18 +368,27 @@ export const T = {
     de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.",
     tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene.",
   }, // NEW
-  pRound: (s: number): Bi =>
+  // Keyed by the pair's sum: 10, 20, or 100 for bags of ten (no pair reaches 30).
+  pRound: variants([10, 20, 100], (s) =>
     s === 10
       ? { de: "Genau 10! Ein volles Zehnerfeld.", tr: "Tam 10! Onluk çerçeve doldu." }
       : s === 20
         ? { de: "Genau 20! Zwei volle Zehnerfelder.", tr: "Tam 20! İki onluk çerçeve doldu." }
-        : s === 100
-          ? { de: "Genau 100! Zehn Zehner, ein volles Feld.", tr: "Tam 100! On tane onluk, çerçeve doldu." }
-          : { de: `Genau ${s}! Lauter volle Zehnerfelder.`, tr: `Tam ${s}! Bütün onluk çerçeveler dolu.` }, // NEW
-  pMissing: (have: number, need: number, target: number): Bi => ({
-    de: `Das geht auch! Schau: Von ${have} bis ${target} fehlen noch ${need}. Wer hat ${need}?`, // num-ok: every pile holds at least 2
-    tr: `Bu da olur! Bak: ${have} ile ${target} arasında ${need} fark var. Kimde ${need} var?`,
-  }), // NEW
+        : { de: "Genau 100! Zehn Zehner, ein volles Feld.", tr: "Tam 100! On tane onluk, çerçeve doldu." },
+  ), // NEW
+  // The count that follows says the missing number. The target is 10, 20 (steep) or 100 (bags of ten).
+  pMissing: {
+    de: "Das geht auch! Schau: Wie viele fehlen noch bis zum nächsten vollen Zehner? Wer hat so viele?",
+    tr: "Bu da olur! Bak: Bir sonraki tam onluğa kaç tane eksik? Kimde o kadar var?",
+  }, // NEW
+  pMissing20: {
+    de: "Das geht auch! Schau: Wie viele fehlen noch bis 20? Wer hat so viele?",
+    tr: "Bu da olur! Bak: Yirmiye kaç tane eksik? Kimde o kadar var?",
+  }, // NEW num-ok: fixed 20. Steep pair y + (20 - y): from 7 the next full ten is 10, so this round names 20. Outside the approved table: owner reviews it before recording.
+  pMissing100: {
+    de: "Das geht auch! Schau: Wie viele fehlen noch bis 100? Wer hat so viele?",
+    tr: "Bu da olur! Bak: Yüze kaç tane eksik? Kimde o kadar var?",
+  }, // NEW num-ok: fixed 100
   pNoPartner: {
     de: "Das geht auch! Willst du volle Zehner? Dann leer die Schale und probier ein anderes Paar.",
     tr: "Bu da olur! Tam onluk için istersen kâseyi boşalt ve başka bir çift dene.",
@@ -382,24 +398,13 @@ export const T = {
     tr: "Bu da olur! İstersen kâseyi boşalt ve tam yüz eden çifti bul.",
   }, // NEW
   empty: { de: "Schale leeren", tr: "Kâseyi boşalt" }, // NEW
-  pDone: (t: number): Bi => ({
-    de: `Zusammen ${t}! Mit dem vollen Zehner ging es leicht.`,
-    tr: `Hepsi ${t}! Tam onlukla kolay oldu.`,
-  }), // NEW
-  pDoneOther: (t: number): Bi => ({
-    de: `Zusammen ${t}. Mit vollen Zehnern geht es noch leichter.`,
-    tr: `Hepsi ${t}. Tam onluklarla daha da kolay olur.`,
-  }), // NEW
-  pBoth: (s1: number, s2: number): Bi => ({
-    de: `${s1} plus ${s2} gibt ${s1 + s2}. Volle Zehner sind leicht zu zählen!`,
-    tr: `${s1} artı ${s2}, ${s1 + s2} eder. Tam onlukları saymak kolay!`,
-  }), // NEW
-  pDoneOther100: (t: number): Bi => ({
-    de: `Zusammen ${t}. Mit vollen Hundertern geht es noch leichter.`,
-    tr: `Hepsi ${t}. Tam yüzlerle daha da kolay olur.`,
-  }), // NEW
-  pBoth100: (s1: number, s2: number): Bi => ({
-    de: `${s1} plus ${s2} gibt ${s1 + s2}. Volle Hunderter sind leicht zu zählen!`,
-    tr: `${s1} artı ${s2}, ${s1 + s2} eder. Tam yüzleri saymak kolay!`,
-  }), // NEW
+  pDone: { de: "Genau! Mit dem vollen Zehner ging es leicht.", tr: "Aynen! Tam onlukla kolay oldu." }, // NEW
+  pDoneOther: { de: "Geschafft. Mit vollen Zehnern geht es noch leichter.", tr: "Oldu. Tam onluklarla daha da kolay olur." }, // NEW
+  // Keyed by the first bowl's sum: the steep pairs are always 10 and 20, in either order.
+  pBoth: variants([10, 20], (s1) => ({
+    de: `${s1} plus ${30 - s1} gibt 30. Volle Zehner sind leicht zu zählen!`,
+    tr: `${s1} artı ${30 - s1}, 30 eder. Tam onlukları saymak kolay!`,
+  })), // NEW
+  pDoneOther100: { de: "Geschafft. Mit vollen Hundertern geht es noch leichter.", tr: "Oldu. Tam yüzlerle daha da kolay olur." }, // NEW
+  pBoth100: { de: "100 plus 100 gibt 200. Volle Hunderter sind leicht zu zählen!", tr: "100 artı 100, 200 eder. Tam yüzleri saymak kolay!" }, // NEW
 };

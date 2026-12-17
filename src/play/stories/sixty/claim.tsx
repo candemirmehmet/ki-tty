@@ -33,9 +33,8 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
   const finish = (all: readonly number[]) => {
     setCuts(all);
     setPhase("judge");
-    const [a, b, c] = all.slice(1).map((x, i) => x - all[i]);
     sfx.lookAgain();
-    k.say(T.claimUneven(a, b, c), { mood: "thinking" });
+    k.say(T.claimUneven, { mood: "thinking" });
     k.say(T.claimJudge, { queue: true });
   };
 

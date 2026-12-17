@@ -17,11 +17,11 @@ export function parPool(b: number, h: number, o: number): Pool {
   return {
     right: b * h,
     pool: [
-      { n: w, why: T.wWholeBefore(w) },
+      { n: w, why: T.wWholeBefore },
       { n: (b - 1) * h, why: T.wColLess },
       { n: b * (h - 1), why: T.wRowFew },
       // With offset 1 this equals (b + 1) x h; the box line stays, the duplicate is dropped.
-      { n: (b + o) * h, why: T.wBox((b + o) * h) },
+      { n: (b + o) * h, why: T.wBox },
       { n: (b + 1) * h, why: T.wColMore },
       { n: b * (h + 1), why: T.wRowMany },
     ],
@@ -33,9 +33,9 @@ export function triPool(a: number, d: number): Pool {
   const right = (a * d) / 2;
   const w = wTri(a, d);
   const pool: Tempting<Bi>[] = [
-    { n: w, why: T.wWhole(w) },
-    { n: a + d, why: T.wSides(a, d) },
-    { n: a * d, why: T.wFull(a * d) },
+    { n: w, why: T.wWhole },
+    { n: a + d, why: T.wSides },
+    { n: a * d, why: T.wFull },
   ];
   if (a * (d - 1) > right) pool.push({ n: a * (d - 1), why: T.wRowLess });
   // Half of the rectangle one row or one column short: smaller values for the small triangles.
@@ -53,11 +53,11 @@ export function apexPool(base: number, h: number, p: number): Pool {
   return {
     right,
     pool: [
-      { n: w, why: T.wWhole(w) },
-      { n: base + h, why: T.wSides(base, h) },
-      { n: right - h, why: T.wPartsLess(h) },
-      { n: base * h, why: T.wBox(base * h) },
-      { n: right + h, why: T.wPartsMore(h) },
+      { n: w, why: T.wWhole },
+      { n: base + h, why: T.wSides },
+      { n: right - h, why: T.wPartsLess },
+      { n: base * h, why: T.wBox },
+      { n: right + h, why: T.wPartsMore },
     ],
   };
 }
@@ -70,10 +70,10 @@ export function trapPool(t: number, w: number, h: number): Pool {
     right,
     pool: [
       { n: t * h, why: T.wRectOnly },
-      { n: whole, why: T.wWhole(whole) },
-      { n: right - h, why: T.wPartsLess(h) },
-      { n: (t + w) * h, why: T.wBox((t + w) * h) },
-      { n: right + h, why: T.wPartsMore(h) },
+      { n: whole, why: T.wWhole },
+      { n: right - h, why: T.wPartsLess },
+      { n: (t + w) * h, why: T.wBox },
+      { n: right + h, why: T.wPartsMore },
       { n: t * h + cellParts(rightTri(w, h, "bl"), w, h).length, why: T.wEveryPiece },
     ],
   };

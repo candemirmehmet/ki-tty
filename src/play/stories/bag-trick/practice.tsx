@@ -1,10 +1,10 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { BigButton, Hint, MathCard, NumberChoices, Person, PickPlace, Scene, Txt, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { BigButton, Hint, MathCard, NumberChoices, Person, PickPlace, Scene, Txt, joined, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Draw, PracticeSpec, Who } from "../../kit/index.ts";
 import { ClothBagSvg } from "./art.tsx";
 import { BagTrickLook, NutRow, Table, TrickCards, Trails } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, whoKey } from "./text.ts";
 import { groups, move, numberTrail, pictureTrail, progress, start, unitsFor } from "./trick.ts";
 import type { Cfg, Play } from "./trick.ts";
 
@@ -49,9 +49,9 @@ function cfgOf(kind: Kind, s: number, add: number): Cfg {
 const addOf = (spec: RoundSpec) => (spec.kind === "triple" ? 3 : 2) * spec.k;
 
 function opening(spec: RoundSpec): Bi {
-  const add = addOf(spec);
   if (spec.choose) return T.exAScene;
-  return spec.kind === "triple" ? T.pTriple(spec.who, add) : spec.kind === "read" ? T.pRead(spec.who, add) : spec.kind === "contrast" ? T.pContrast(spec.who, add) : T.pScene(spec.who, add);
+  const w = whoKey(spec.who);
+  return pickLine(spec.kind === "triple" ? T.pTriple : spec.kind === "read" ? T.pRead : spec.kind === "contrast" ? T.pContrast : T.pScene, w);
 }
 
 /**
@@ -66,6 +66,9 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
   const cfg = add === null ? null : cfgOf(kind, s, add);
   const share = cfg ? add! / groups(cfg) : spec.k;
   const r = s + share;
+  // joined() adds no full stop, so r ends each bubble: said, readSays then readSaysTail; as help, the tail first.
+  const readSays = joined(pickLine(T.readSaysLead, whoKey(who)), r);
+  const readSaysHelp = joined(T.readSaysTail, pickLine(T.readSaysLead, whoKey(who)), r);
   const [play, setPlay] = useState<Play | null>(() => (spec.choose ? null : start(cfgOf(kind, s, addOf(spec)))));
   const [tip, setTip] = useState<number | null>(null);
   const [choice, setChoice] = useState<"always" | "depends" | null>(null);
@@ -91,15 +94,15 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
   const choose = (a: number) => {
     k.cut();
     setAdd(a);
-    k.say(T.predict(a, who));
+    k.say(T.predict);
   };
 
   const pickTip = (t: number) => {
     k.cut();
     setTip(t);
     if (!play && cfg) setPlay(start(cfg));
-    if (kind === "triple") k.say(T.tipSetPlay(t, who), { then: () => k.say(T.cardTriple) });
-    else k.say(T.tipSet(t, who));
+    if (kind === "triple") k.say(pickLine(T.tipSetPlay, whoKey(who)), { then: () => k.say(T.cardTriple) });
+    else k.say(pickLine(T.tipSet, whoKey(who)));
   };
 
   const answer = (a: "always" | "depends") => {
@@ -110,15 +113,15 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
 
   const verdict = () => {
     const t = tip ?? 0;
-    const after = kind === "normal" ? () => k.say(T.reveal(who, s, add!), { then: last }) : last;
+    const after = kind === "normal" ? () => k.say(pickLine(T.reveal, whoKey(who)), { then: last }) : last;
     if (t === share) {
       sfx.done();
       k.react("cheer");
-      k.say(T.tipRight(share), { mood: "proud", then: after });
+      k.say(T.tipRight, { mood: "proud", then: after });
       return;
     }
     k.setMood("thinking");
-    const line = kind === "triple" ? T.tipThird(share, add!) : t === add ? T.tipAll(share, add) : t === 5 ? T.tipFive(share, add!) : T.tipOther(share, t);
+    const line = kind === "triple" ? T.tipThird : t === add ? T.tipAll : t === 5 ? T.tipFive : T.tipOther;
     k.say(line, { then: () => c.run("plate", share, { speak: true, then: after }) });
   };
 
@@ -139,7 +142,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
               ? T.cardThirds
               : T.halfWrong
             : ev === "awayWrong"
-              ? T.bagAwayWrong(add!)
+              ? T.bagAwayWrong
               : T.readBagStays,
       );
       return false;
@@ -147,7 +150,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
     setPlay(next);
     if (ev === "doubled") {
       k.cut();
-      k.say(T.cardAdd(add!));
+      k.say(T.cardAdd);
     } else if (ev === "added") {
       k.cut();
       sfx.group();
@@ -155,7 +158,8 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
     } else if (ev === "halved") {
       k.cut();
       sfx.group();
-      k.say(kind === "read" ? T.readSays(who, r) : kind === "contrast" ? T.cardAddOwn : T.cardAway);
+      if (kind === "read") k.say(readSays, { then: () => k.say(T.readSaysTail) });
+      else k.say(kind === "contrast" ? T.cardAddOwn : T.cardAway);
     } else if (ev === "done") {
       k.cut();
       if (kind === "read") {
@@ -166,8 +170,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
       end();
       if (kind === "contrast") {
         setOpen("pile");
-        const total = 2 * s + share;
-        k.say(T.cEnd(who, s, share, total), {
+        k.say(pickLine(T.cEnd, whoKey(who)), {
           then: () => {
             if (choice === "depends") {
               k.react("cheer");
@@ -190,12 +193,12 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
       sfx.done();
       setOpen("bag");
       end();
-      k.say(T.readRight(who, s, r), { mood: "proud", then: last });
+      k.say(pickLine(T.readRight, whoKey(who)), { mood: "proud", then: last });
       return;
     }
     sfx.lookAgain();
     k.setMood("thinking");
-    k.say(T.readOther(r, share), { then: () => c.run("korbRow", share, { speak: true }) });
+    k.say(T.readOther, { then: () => c.run("korbRow", share, { speak: true }) });
   };
 
   // What to do now, in one sentence (hint) and in KI-tty's patient words (help).
@@ -211,7 +214,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
           : stage === "done"
             ? [null, doneHelp]
             : stage === "read"
-              ? [T.hintReadPick, T.helpReadPick(who, r)]
+              ? [T.hintReadPick, joined(T.helpReadPickTail, pickLine(T.helpReadPickLead, whoKey(who)), r)]
               : phase === "double"
                 ? kind === "triple"
                   ? [T.cardTriple, T.cardTriple]
@@ -223,7 +226,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
                       ? [T.cardThirds, T.cardThirds]
                       : [T.hintBagHalve, T.helpBagHalve]
                     : kind === "read"
-                      ? [T.hintRead, T.readSays(who, r)]
+                      ? [T.hintRead, readSaysHelp]
                       : kind === "contrast"
                         ? [T.cardAddOwn, T.cardAddOwn]
                         : [T.hintBagAway, T.cardAway];

@@ -2,10 +2,10 @@
 // Each walk stops one place earlier: the biggest of that walk has arrived at the end and stays.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LookIcon, Shelf } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, cmpKey, kindKey } from "./text.ts";
 import type { Kind } from "./text.ts";
 
 type Phase = "pick" | "compare" | "done";
@@ -58,7 +58,7 @@ export function BubbleBoard({
   const ask = (r: readonly Item[], p: number, queue = false) => {
     const a = r[p];
     const b = r[p + 1];
-    if (a && b) k.say(T.cmpAsk(kind, a.v, b.v), { mood: "thinking", queue });
+    if (a && b) k.say(pickLine(T.cmpAsk, cmpKey(kind, a.v > b.v)), { mood: "thinking", queue });
   };
 
   useEffect(() => {
@@ -126,7 +126,7 @@ export function BubbleBoard({
     if (!byKitty) k.cut();
     if (action === "swap") {
       if (a.v < b.v) {
-        k.say(T.noNeed(kind), { mood: "thinking" });
+        k.say(pickLine(T.noNeed, kindKey(kind)), { mood: "thinking" });
         return false;
       }
       const next = [...row];
@@ -138,7 +138,7 @@ export function BubbleBoard({
       return true;
     }
     if (a.v > b.v) {
-      k.say(T.mustSwap(kind), { mood: "thinking" });
+      k.say(pickLine(T.mustSwap, kindKey(kind)), { mood: "thinking" });
       return false;
     }
     advance(row, swaps);

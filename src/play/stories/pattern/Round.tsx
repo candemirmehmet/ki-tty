@@ -14,7 +14,7 @@ import {
   Scene,
   Spot,
   Txt,
-  WHO_NAME,
+  pick as pickLine,
   sfx,
   shuffle,
   useCounting,
@@ -91,7 +91,7 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
 
   useEffect(() => {
     k.setHat(null);
-    k.say(steep ? T.pSteepScene(WHO_NAME[who]) : T.pScene(WHO_NAME[who]), { mood: "curious" });
+    k.say(steep ? T.pSteepScene[who] : T.pScene[who], { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const judge = () => {
@@ -99,11 +99,11 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
     setPhase("done");
     if (guess === "ok") {
       k.react("cheer");
-      k.say(T.pRight(size(4), d), { mood: "happy" });
+      k.say(pickLine(T.pRight, d), { mood: "happy" });
     } else {
       sfx.lookAgain();
       k.setMood("confused");
-      k.say(guess === "double" ? T.pGentleDouble(2 * size(3), d) : T.pGentlePlusOne(d));
+      k.say(pickLine(guess === "double" ? T.pGentleDouble : T.pGentlePlusOne, d));
       count.run("new4", d, { speak: true });
     }
   };
@@ -122,11 +122,11 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
       else if (steep) {
         sfx.page();
         setPhase("ten");
-        k.say(T.pTen(size(1), size(2), size(3)), { mood: "thinking" });
+        k.say(T.pTen, { mood: "thinking" });
       } else {
         sfx.page();
         setPhase("predict");
-        k.say(T.pPredict(size(1), size(2), size(3)), { mood: "thinking" });
+        k.say(T.pPredict, { mood: "thinking" });
       }
     });
     return true;
@@ -144,7 +144,7 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
     if (id === "ok") {
       setPhase("done");
       k.react("cheer");
-      k.say(T.pTenRight(s, d, s + 9 * d), { mood: "proud" });
+      k.say(T.pTenRight, { mood: "proud" });
       count.run("jumps", 9, { speak: true, step: 400 });
     } else if (id === "off") {
       sfx.lookAgain();
@@ -154,7 +154,7 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
     } else {
       sfx.lookAgain();
       k.setMood("confused");
-      k.say(T.pTenNoStart(s));
+      k.say(T.pTenNoStart);
       count.run("base", s, { speak: true, step: 400, then: () => count.run("jumps", 9, { speak: true, step: 400 }) });
     }
   };

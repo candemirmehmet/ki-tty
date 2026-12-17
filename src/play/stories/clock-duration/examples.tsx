@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, ClockFace, NumberChoices, PractiseButton, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, BigButton, ClockFace, NumberChoices, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSweep } from "../../kit/index.ts";
 import { BikeScene, CORAL, LakeScene, SwimScene, TEAL, VIOLET } from "./art.tsx";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, Readout, SumStrip, TimeChip, TimeLine, useLiveStore } from "./parts.tsx";
@@ -31,7 +31,7 @@ export const EXAMPLES: readonly Example[] = [
     e: 680,
     cuts: [600, 660, 680],
     options: [80, 85, 105],
-    misses: { 80: { line: T.missFirst(25), glow: "first" }, 85: { line: T.missRest(20), glow: "last" } },
+    misses: { 80: { line: T.missFirst, glow: "first" }, 85: { line: T.missRest, glow: "last" } },
     lastLine: "next",
   },
   {
@@ -41,7 +41,7 @@ export const EXAMPLES: readonly Example[] = [
     e: 965,
     cuts: [840, 960, 965],
     options: [140, 170, 180],
-    misses: { 170: { line: T.missStartMin(45, 15), glow: "first" }, 180: { line: T.missSubtract(16, 13), glow: "all" } },
+    misses: { 170: { line: T.missStartMin, glow: "first" }, 180: { line: T.missSubtract, glow: "all" } },
     lastLine: "next",
   },
   {
@@ -51,7 +51,7 @@ export const EXAMPLES: readonly Example[] = [
     e: 690,
     cuts: [660, 690],
     options: [30, 40, 60],
-    misses: { 30: { line: T.missFirst(10), glow: "first" }, 60: { line: T.missSubtract(11, 10), glow: "all" } },
+    misses: { 30: { line: T.missFirst, glow: "first" }, 60: { line: T.missSubtract, glow: "all" } },
     lastLine: "last",
   },
 ];
@@ -127,7 +127,7 @@ export function ExampleScene({
       sfx.group();
       setGlow(null);
       setRight(true);
-      k.say(T.exRight(total), { mood: "happy" });
+      k.say(pickLine(T.exRight, total), { mood: "happy" });
       k.say(ex.lastLine === "last" ? T.exLast : T.exNextHint, { queue: true });
       return;
     }
