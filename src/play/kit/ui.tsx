@@ -359,11 +359,14 @@ export function useCounting(): Counting {
   const { lang } = useKitty();
   const [shown, setShown] = useState<Readonly<Record<string, number>>>({});
   const timers = useRef<number[]>([]);
+  /** Bumped when counting stops, so a run's late `then` knows it is no longer wanted. */
+  const runs = useRef(0);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   // A step change or the home button stops the counting too.
   useEffect(
     () =>
       onKittyInterrupt(() => {
+        runs.current += 1;
         timers.current.forEach((t) => window.clearTimeout(t));
         timers.current = [];
         setShown({});
@@ -373,22 +376,32 @@ export function useCounting(): Counting {
   return {
     run(key, n, opts = {}) {
       const step = opts.step ?? (n > 12 ? 350 : 650);
+      const run = runs.current;
       setShown((s) => ({ ...s, [key]: 0 }));
+      // The count's `then` waits for both its beat and the last spoken number: a recorded number can
+      // take longer than a beat, and the next line would otherwise drop the numbers still waiting.
+      let waits = 2;
+      const then = opts.then;
+      const ready = () => {
+        waits -= 1;
+        if (waits === 0 && then && runs.current === run) then();
+      };
       for (let i = 1; i <= n; i++) {
         timers.current.push(
           window.setTimeout(() => {
             setShown((s) => ({ ...s, [key]: i }));
             sfx.ding(i);
             const word = opts.say ? opts.say(i) : opts.speak ? String(i) : null;
-            if (word) speak(word, lang, { queue: true });
+            if (word) speak(word, lang, { queue: true, onEnd: i === n ? ready : undefined });
+            else if (i === n) ready();
           }, i * step),
         );
       }
-      const then = opts.then;
-      if (then) timers.current.push(window.setTimeout(then, (n + 1) * step));
+      timers.current.push(window.setTimeout(ready, (n + 1) * step));
     },
     shown: (key) => shown[key] ?? 0,
     clear() {
+      runs.current += 1;
       timers.current.forEach((t) => window.clearTimeout(t));
       timers.current = [];
       setShown({});
