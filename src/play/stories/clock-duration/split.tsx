@@ -85,7 +85,7 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
     sfx.lookAgain();
     const t = 5 * n > 40 ? 840 + 5 * n : 900 + 5 * n;
     setGhost({ n, t });
-    k.say(T.findOther(n, t), { mood: "thinking" });
+    k.say(T.findOther, { mood: "thinking" });
   };
 
   const arrive = (x: number) => {

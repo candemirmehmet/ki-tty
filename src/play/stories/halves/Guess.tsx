@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, Scene, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
-import { LOOK, NumberLine, Strip, Tap, last, size } from "./parts.tsx";
+import { LOOK, NumberLine, Strip, Tap, last } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -40,7 +40,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
       setMarks([...marks, { v: g, dir: "hit" }]);
       setSteps([...steps, { lo: g, hi: g }]);
       k.react("cheer");
-      k.say(T.xFound(g, marks.length + 1), {
+      k.say(T.xFound, {
         mood: "proud",
         then: () => k.say(after, { mood: "happy" }),
       });
@@ -52,7 +52,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
     setSteps([...steps, next]);
     setMarks([...marks, { v: g, dir: up ? "up" : "down" }]);
     setPick(mid(next));
-    k.say(up ? T.xBigger(g, size(next)) : T.xSmaller(g, size(next)), {
+    k.say(up ? T.xBigger : T.xSmaller, {
       mood: "curious",
     });
   };

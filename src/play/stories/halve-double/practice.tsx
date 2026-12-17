@@ -123,7 +123,7 @@ export function PracticeRound({
   const hasHandle = rowsShown({ r }) || lenShown({ r, L });
 
   useEffect(() => {
-    k.say(T.pScene(r, L, kind, hasHandle), { mood: "curious" });
+    k.say(hasHandle ? T.pScene[kind] : T.pSceneNoHandle, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const slideAxis = (m: Moment) => (m.tray.phase.kind === "slide" ? m.tray.phase.axis : null);
@@ -139,18 +139,15 @@ export function PracticeRound({
     choicesAtOnce: !hasHandle,
     roomAbove: true,
     practice: true,
-    oddLine: (axis, t) => (axis === "rows" ? T.pOddRows(t.r, kind) : T.pOddLen(t.L, kind)),
+    oddLine: (axis) => (axis === "rows" ? T.pOddRows[kind] : T.pOddLen[kind]),
     cutLine: (axis) => (axis === "rows" ? T.pRowCut : T.pLenCut),
-    slidLine: (m) => T.afterSlide(m.r, m.L, kind, variant(m)),
-    onRight: (m) => {
-      // Picked before any slide (2 x 15): name the one halving that shows it, 1 x 30.
-      const same = m.r === r && m.L === L;
-      const [r2, L2] = !same ? [m.r, m.L] : r % 2 === 0 ? [r / 2, 2 * L] : [2 * r, L / 2];
-      k.say(T.pRight(ab, r, L, r2, L2, kind), { mood: "proud" });
+    slidLine: (m) => T.afterSlide[variant(m)],
+    onRight: () => {
+      k.say(T.pRight, { mood: "proud" });
       k.say(T.pNext, { queue: true });
     },
     missLine: (x) =>
-      x * 4 === ab ? T.missQuarter(x, kind) : x * 2 === ab ? T.missHalf(x, kind) : x === 2 * ab ? T.missDouble(x, kind) : T.missNear,
+      x * 4 === ab ? T.missQuarter : x * 2 === ab ? T.missHalf : x === 2 * ab ? T.missDouble : T.missNear,
     hint: (m) => {
       const ax = slideAxis(m);
       if (m.done) return null;

@@ -12,8 +12,8 @@ import {
   Piece,
   Scene,
   Txt,
-  WHO_NAME,
   mod,
+  pick,
   sfx,
   useCounting,
   useHelp,
@@ -23,7 +23,7 @@ import type { Bi, DialTurn, Draw, PracticeSpec } from "../../kit/index.ts";
 import { FlagSvg, PawSvg, StoneSvg, SuitcaseSvg, UmbrellaSvg } from "./art.tsx";
 import { MonthCard, placeLine } from "./fists.tsx";
 import { Abs, CenterDisc, DayChip, FAMILY, FistsBoard, MiniFists, PLACE_X, SlotFace, StoneStrip, YearRing, len, mon, stepSlices } from "./parts.tsx";
-import { T, de, tr } from "./text.ts";
+import { T } from "./text.ts";
 
 export type K = "kind" | "a" | "d";
 
@@ -135,7 +135,7 @@ function FistsRound({ n, onDone, bar }: RoundProps) {
   const who = FAMILY[n.d - 1];
   const [solved, setSolved] = useState(false);
   const [counted, setCounted] = useState(false);
-  useAsk([T.pFistsAsk(WHO_NAME[who], m)]);
+  useAsk([pick(T.pFistsAsk, n.d)]);
   useHelp(solved ? T.pNextDo : T.helpPFists);
 
   const onPlace = (piece: string, spot: string) => {
@@ -151,7 +151,7 @@ function FistsRound({ n, onDone, bar }: RoundProps) {
     }
     setCounted(true);
     k.say(T.pFistsCount, { mood: "curious" });
-    c.run("count", m, { say: (i) => (k.lang === "de" ? de(i) : tr(i)) });
+    c.run("count", m, { say: (i) => pick(T.monthOnly, i)[k.lang] });
     return false;
   };
   const shown = c.shown("count");
@@ -192,11 +192,11 @@ function RingRound({ n, slot, onDone, bar }: RoundProps) {
   const p = usePickRound(
     m,
     // b before 12 - m: where both are the same number, "the month number" is the likelier habit.
-    (x) => (x === m + 1 ? T.pMissBoth(a) : x === m - 1 ? T.pMissShort : x === b ? T.pMissNumber(b, b, a) : x === 12 - m ? T.pMissOther : T.pMissShort),
-    T.pRingRight(m),
+    (x) => (x === m + 1 ? T.pMissBoth : x === m - 1 ? T.pMissShort : x === b ? T.pMissNumber : x === 12 - m ? T.pMissOther : T.pMissShort),
+    T.pRingRight,
     onDone,
   );
-  useAsk([T.pRingAsk(a, b)]);
+  useAsk([T.pRingAsk]);
   useHelp(p.solved ? T.pNextDo : reached ? T.helpPPick : T.helpPRing);
 
   const check = (v: number) => {
@@ -231,7 +231,7 @@ function RingRound({ n, slot, onDone, bar }: RoundProps) {
             look: "short",
             at,
             length: 80 / (RING_R * 0.955),
-            drag: { label: T.lblHand, valueText: (v) => T.monthOnly(Math.round(v)), min: a, max: a + 11, onChange: (v) => setAt(v), onSettle: check },
+            drag: { label: T.lblHand, valueText: (v) => pick(T.monthOnly, mon(Math.round(v))), min: a, max: a + 11, onChange: (v) => setAt(v), onSettle: check },
           }}
           slot={(j) => ({
             kind: "tap",
@@ -261,8 +261,8 @@ function RunRound({ n, slot, onDone, bar }: RoundProps) {
   const all = flipped.length === count;
   const [options] = useState(() => buildOptions(total, [30 * count, 31 * count, total - 1, total + 1, total - 2, total + 2], slot));
   const all30 = months.includes(2) ? T.pMissAll30Feb : T.pMissAll30;
-  const p = usePickRound(total, (x) => (x === 30 * count ? all30 : x === 31 * count ? T.pMissAll31 : T.pMissOne), T.pRunRight(total, days.join(" + ")), onDone);
-  useAsk([T.pRunAsk(months[0], months[count - 1]), T.pRunTap]);
+  const p = usePickRound(total, (x) => (x === 30 * count ? all30 : x === 31 * count ? T.pMissAll31 : T.pMissOne), T.pRunRight, onDone);
+  useAsk([T.pRunAsk, T.pRunTap]);
   useHelp(p.solved ? T.pNextDo : all ? T.helpPPick : T.helpPRun);
   const firstOpen = months.find((x) => !flipped.includes(x));
 
@@ -272,7 +272,7 @@ function RunRound({ n, slot, onDone, bar }: RoundProps) {
     const next = [...flipped, j];
     setFlipped(next);
     if (next.length === count) k.say(T.pRunPick);
-    else k.say(T.days(j, len(j)));
+    else k.say(pick(T.days, j));
   };
 
   return (
@@ -325,8 +325,8 @@ function LeapRound({ n, slot, onDone, bar }: RoundProps) {
   const passed = years[paw] > y;
   const cands = [L - 4, L + 4, ...(y + 4 > L && y + 4 < L + 4 ? [y + 4] : []), ...(y + 1 < L ? [y + 1] : []), L + 1, ...(L - 1 > y ? [L - 1] : [])];
   const [options] = useState(() => buildOptions(L, cands, slot));
-  const p = usePickRound(L, (x) => (x === L - 4 ? T.pMissBefore(x, y) : x === L + 4 ? T.pMissSkipped(x) : T.pMissHop), T.pLeapRight(L), onDone);
-  useAsk([T.pLeapAsk(y)]);
+  const p = usePickRound(L, (x) => (x === L - 4 ? T.pMissBefore : x === L + 4 ? T.pMissSkipped : T.pMissHop), T.pLeapRight, onDone);
+  useAsk([T.pLeapAsk]);
   useHelp(p.solved ? T.pNextDo : passed ? T.helpPPick : T.helpPLeap);
 
   const hop = () => {
@@ -335,7 +335,7 @@ function LeapRound({ n, slot, onDone, bar }: RoundProps) {
     const np = paw + 1;
     setPaw(np);
     const year = years[np];
-    c.run("hop", 1, { say: () => String(year), then: year > y ? () => k.say(T.pLeapPick(y)) : undefined });
+    c.run("hop", 1, { say: () => String(year), then: year > y ? () => k.say(T.pLeapPick) : undefined });
   };
 
   const stone = 48;

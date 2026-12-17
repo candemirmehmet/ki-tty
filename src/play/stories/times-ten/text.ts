@@ -1,6 +1,7 @@
 // Story "times-ten": times ten is a move, every digit one house to the left. Every line here is NEW:
 // a draft without a native-speaker review (ADR-0015). KIT lines (start, back, why prompt) come from the kit.
 import type { Bi } from "../../kit/index.ts";
+import { variants } from "../../kit/pieces.ts";
 
 // The short labels on the houses.
 const HOUSE: readonly Bi[] = [
@@ -238,15 +239,15 @@ export const T = {
     de: "Drück auf den gelben Knopf «Zeig es mir». Ich ziehe die erste Ziffer vor. Danach bist du dran.",
     tr: "Sarı «Bana göster» düğmesine bas. İlk rakamı ben taşıyayım. Sonra sıra sende.",
   }, // NEW
-  notThere: (n: number, left: boolean): Bi => ({
-    de: `Hmm, ${houses(n).de} nach ${left ? "links" : "rechts"}. Schau, welches Haus jetzt leuchtet.`,
-    tr: `Hmm, ${houses(n).tr} ${left ? "sola" : "sağa"}. Bak, şimdi hangi ev parlıyor.`,
-  }), // NEW
+  // One line per move the story has: mal 10, mal 100, durch 10.
+  notThere: {
+    left1: { de: "Hmm, ein Haus nach links. Schau, welches Haus jetzt leuchtet.", tr: "Hmm, bir ev sola. Bak, şimdi hangi ev parlıyor." }, // NEW
+    left2: { de: "Hmm, zwei Häuser nach links. Schau, welches Haus jetzt leuchtet.", tr: "Hmm, iki ev sola. Bak, şimdi hangi ev parlıyor." }, // NEW
+    right1: { de: "Hmm, ein Haus nach rechts. Schau, welches Haus jetzt leuchtet.", tr: "Hmm, bir ev sağa. Bak, şimdi hangi ev parlıyor." }, // NEW
+  },
   taken: { de: "Da wohnt schon eine Ziffer. Nimm ein freies Haus.", tr: "Orada zaten bir rakam oturuyor. Boş bir ev seç." }, // NEW
-  zeroNow: (n: number): Bi =>
-    n === 1
-      ? { de: "Alle Ziffern sind umgezogen. Unten ist das Einerhaus leer. Zieh die Null von rechts dorthin, sie hält den Platz frei.", tr: "Bütün rakamlar taşındı. Aşağıda birler evi boş. Sağdaki sıfırı oraya sürükle, yeri tutsun." }
-      : { de: "Alle Ziffern sind umgezogen. Unten sind das Zehnerhaus und das Einerhaus leer. Zieh die Nullen von rechts dorthin, sie halten die Plätze frei.", tr: "Bütün rakamlar taşındı. Aşağıda onlar evi ve birler evi boş. Sağdaki sıfırları oraya sürükle, yerleri tutsunlar." }, // NEW
+  zeroNow1: { de: "Alle Ziffern sind umgezogen. Unten ist das Einerhaus leer. Zieh die Null von rechts dorthin, sie hält den Platz frei.", tr: "Bütün rakamlar taşındı. Aşağıda birler evi boş. Sağdaki sıfırı oraya sürükle, yeri tutsun." }, // NEW
+  zeroNow2: { de: "Alle Ziffern sind umgezogen. Unten sind das Zehnerhaus und das Einerhaus leer. Zieh die Nullen von rechts dorthin, sie halten die Plätze frei.", tr: "Bütün rakamlar taşındı. Aşağıda onlar evi ve birler evi boş. Sağdaki sıfırları oraya sürükle, yerleri tutsunlar." }, // NEW
   zeroWhere: { de: "Hmm, die Null kommt unten in ein leeres Haus ganz rechts.", tr: "Hmm, sıfır aşağıda en sağdaki boş eve gelir." }, // NEW
   zeroGone: {
     de: "Die Null im Einerhaus zieht nach rechts aus der Strasse hinaus. Sie geht weg.",
@@ -285,41 +286,39 @@ export const T = {
   },
 
   // Practice
-  pTimes: (n: number, f: number): Bi => ({
-    de: `Neue Zahl! ${n} mal ${f}. Zieh die Ziffern nach unten, ${houses(f === 100 ? 2 : 1).de} nach links.`,
-    tr: `Yeni sayı! ${n} kere ${f}. Rakamları aşağıya, ${houses(f === 100 ? 2 : 1).tr} sola sürükle.`,
-  }), // NEW
-  pDiv: (n: number): Bi => ({
-    de: `Neue Zahl! ${n} durch 10. Zieh die Ziffern nach unten, ein Haus nach rechts.`,
-    tr: `Yeni sayı! ${n} bölü 10. Rakamları aşağıya, bir ev sağa sürükle.`,
-  }), // NEW
+  // The MathCard shows the task, so the intro names only the move.
+  pTimes10: { de: "Neue Aufgabe! Mal 10: Zieh die Ziffern nach unten, ein Haus nach links.", tr: "Yeni işlem! 10 kere: Rakamları aşağıya, bir ev sola sürükle." }, // NEW
+  pTimes100: { de: "Neue Aufgabe! Mal 100: Zieh die Ziffern nach unten, zwei Häuser nach links.", tr: "Yeni işlem! 100 kere: Rakamları aşağıya, iki ev sola sürükle." }, // NEW
+  pDiv: { de: "Neue Aufgabe! Durch 10: Zieh die Ziffern nach unten, ein Haus nach rechts.", tr: "Yeni işlem! Bölü 10: Rakamları aşağıya, bir ev sağa sürükle." }, // NEW
   hintPick: { de: "Drück auf die richtige Zahl.", tr: "Doğru sayıya bas." }, // NEW
   helpPick: {
     de: "Zuerst rechnen wir die kleine Aufgabe. Schau die drei Zahlen an und drück auf die richtige. Danach ziehen wir die Ziffern.",
     tr: "Önce küçük işlemi yapıyoruz. Üç sayıya bak ve doğru olana bas. Sonra rakamları taşıyoruz.",
   }, // NEW
-  pDone: (r: number): Bi => ({ de: `Genau! Das gibt ${r}.`, tr: `Bildin! Sonuç ${r}.` }), // NEW
+  pDone: { de: "Genau! Das Ergebnis steht jetzt auf der Karte.", tr: "Bildin! Sonuç artık kartta yazıyor." }, // NEW
   pMore: { de: "Willst du nochmal mit neuen Zahlen? Oder steiler?", tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?" }, // NEW
-  s20: (n: number): Bi => ({
-    de: `${n} mal 20. Das ist zuerst mal 2 und dann mal 10. Zuerst: Was gibt ${n} mal 2? Drück auf die richtige Zahl.`,
-    tr: `${n} kere 20. Bu önce 2 kere, sonra 10 kere demek. Önce: ${n} kere 2 kaç eder? Doğru sayıya bas.`,
-  }), // NEW
-  s30: (a: number, b: number): Bi => ({
-    de: `${a} mal ${b}0. ${b}0 sind ${b} Zehner. Zuerst: Was gibt ${a} mal ${b}? Drück auf die richtige Zahl.`, // num-ok: the subject is b0, 20 to 90
-    tr: `${a} kere ${b}0. ${b}0, ${b} onluk demek. Önce: ${a} kere ${b} kaç eder? Doğru sayıya bas.`,
-  }), // NEW
-  sFirst: (x: number): Bi => ({
-    de: `Ja, ${x}. Und jetzt mal 10: Zieh die Ziffern nach unten, ein Haus nach links.`,
-    tr: `Evet, ${x}. Şimdi 10 kere: Rakamları aşağıya, bir ev sola sürükle.`,
-  }), // NEW
-  sGentle2: (n: number): Bi => ({
-    de: `Hmm, mal 2 heisst: die Zahl zweimal. ${n} und nochmal ${n}. Schau nochmal.`,
-    tr: `Hmm, 2 kere demek: sayıyı iki kez almak. ${n} ve bir ${n} daha. Bir daha bak.`,
-  }), // NEW
-  sGentle3: (a: number, b: number): Bi => ({
-    de: `Hmm, ${a} mal ${b} heisst: ${a} Mal die ${b}. Zählen wir in ${b}er-Schritten.`,
-    tr: `Hmm, ${a} kere ${b} demek: ${a} tane ${b}. ${TR_EACH[b] ?? ""} ${TR_EACH[b] ?? ""} sayalım.`,
-  }), // NEW
+  // The cards show "n × 20" and "n × 2 = ?".
+  s20: {
+    de: "Mal 20 ist zuerst mal 2 und dann mal 10. Zuerst: Was gibt die Zahl mal 2? Drück auf die richtige Zahl.",
+    tr: "20 kere, önce 2 kere, sonra 10 kere demek. Önce: Sayının 2 katı kaç eder? Doğru sayıya bas.",
+  }, // NEW
+  // b: the tens of the steep "mal b0" rounds, 2 to 9; the first factor is on the card.
+  s30: variants([2, 3, 4, 5, 6, 7, 8, 9], (b) => ({
+    de: `Mal ${b}0: ${b}0 sind ${b} Zehner. Zuerst rechnen wir mal ${b}. Drück auf die richtige Zahl.`, // num-ok: the subject is b0, 20 to 90
+    tr: `${b}0 kere: ${b}0, ${b} onluk demek. Önce ${b} kere hesaplayalım. Doğru sayıya bas.`,
+  })), // NEW
+  sFirst: {
+    de: "Ja, genau. Und jetzt mal 10: Zieh die Ziffern nach unten, ein Haus nach links.",
+    tr: "Evet, doğru. Şimdi 10 kere: Rakamları aşağıya, bir ev sola sürükle.",
+  }, // NEW
+  sGentle2: {
+    de: "Hmm, mal 2 heisst: die Zahl zweimal. Die Zahl und nochmal die gleiche Zahl. Schau nochmal.",
+    tr: "Hmm, 2 kere demek: sayıyı iki kez almak. Sayı ve bir tane daha aynı sayı. Bir daha bak.",
+  }, // NEW
+  sGentle3: variants([2, 3, 4, 5, 6, 7, 8, 9], (b) => ({
+    de: `Hmm, zählen wir in ${b}er-Schritten.`,
+    tr: `Hmm, ${TR_EACH[b] ?? ""} ${TR_EACH[b] ?? ""} sayalım.`,
+  })), // NEW
   sCounted: { de: "Was meinst du jetzt? Drück auf die richtige Zahl.", tr: "Şimdi ne dersin? Doğru sayıya bas." }, // NEW
   group: (b: number): Bi => ({ de: `Eine Gruppe mit ${b}`, tr: `${b} tanelik bir grup` }), // NEW
 };

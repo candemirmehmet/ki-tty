@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, KIT, Person, PracticeBar, Scene, TitleCard, Txt, WhyChooser, sfx, useHelp, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, KIT, Person, PracticeBar, Scene, TitleCard, Txt, WhyChooser, pick, sfx, useHelp, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Bi, GridFly, StepDef } from "../../kit/index.ts";
 import { TulipBedIcon } from "./art.tsx";
 import { ExampleScreen, EXAMPLES, IdeaScreen } from "./examples.tsx";
@@ -27,7 +27,7 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "claim", mood: "proud", help: T.helpPairs }, // onEnter: the claim, then what to do
   { id: "centre", line: T.centreIntro, help: T.helpCentre },
   { id: "why", line: KIT.whyPrompt, help: T.helpWhy },
-  { id: "finish", line: T.finishDo, help: T.helpFinish(10) },
+  { id: "finish", line: T.finishDo, help: T.helpFinish },
   { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
   { id: "practice" }, // every round says its own line and help
 ];
@@ -328,7 +328,7 @@ export function MagicSquareStory() {
         k.cut();
         const moved = pairMove(bed, n, to, 6, STORY_SET);
         if (!moved) {
-          k.say(T.pairNone(n, 9, 6), { mood: "thinking" });
+          k.say(pick(T.pairNone, 9), { mood: "thinking" });
           return false;
         }
         setBed(moved);
@@ -413,7 +413,7 @@ export function MagicSquareStory() {
         if (to === CENTRE) {
           if (n === c) return undefined;
           setBed(withCentre(n));
-          k.say(T.centreNew(n, 15 - n));
+          k.say(pick(T.centreNew, n));
           return true;
         }
         if (c === null) {
@@ -422,7 +422,7 @@ export function MagicSquareStory() {
         }
         const moved = pairMove(bed, n, to, 15 - c, STORY_SET);
         if (!moved) {
-          k.say(T.pairNone(n, c, 15 - c), { mood: "thinking" });
+          k.say(pick(T.pairNone, c), { mood: "thinking" });
           return false;
         }
         setBed(moved);
@@ -437,7 +437,7 @@ export function MagicSquareStory() {
           s.to("why");
           k.say(T.centreFour, { mood: "happy" });
           k.say(KIT.whyPrompt, { queue: true });
-        } else k.say(T.centreStuck(c, p, 15 - c), { mood: "thinking" });
+        } else k.say(pick(T.centreStuck, p), { mood: "thinking" });
         return undefined;
       },
     };

@@ -64,9 +64,9 @@ export function CarryRound({
     if (phase === "done") return mode === "five" ? T.helpFiveDone : T.helpPDone;
     if (phase === "predict") return mode === "five" ? T.helpPredict : mode === "opa" ? T.helpPOpaPredict : T.helpP;
     if (mode === "opa") return T.helpPOpa;
-    if (phase === "carry") return T.helpCarry(n - 1);
-    return T.helpJumpBuild(n - 2);
-  }, [phase, mode, n]);
+    if (phase === "carry") return T.helpCarry;
+    return T.helpJumpBuild;
+  }, [phase, mode]);
   useHelp(help);
 
   const refuse = () => setRefusals((r) => r + 1);
@@ -93,7 +93,7 @@ export function CarryRound({
       if (last(route) === 1) {
         sfx.lookAgain();
         refuse();
-        k.say(T.endsHop(n - 1), { mood: "thinking" });
+        k.say(T.endsHop, { mood: "thinking" });
         return { pin: false, twin: key };
       }
       if (lower.some((p) => keyOf(p.r) === key)) {
@@ -122,8 +122,8 @@ export function CarryRound({
     k.cut();
     setPick(x);
     setPhase("carry");
-    k.say(T.predicted(x), { mood: "curious" });
-    k.say(T.carry(n - 1), { queue: true });
+    k.say(T.predicted, { mood: "curious" });
+    k.say(T.carry, { queue: true });
   };
 
   const place = (piece: string, spot: string): boolean | void => {
@@ -132,7 +132,7 @@ export function CarryRound({
     setUpper(routes(n - 1, rule).map((r) => [...r, 1] as Route));
     setPhase("build");
     sfx.group();
-    k.say(T.carried(ways(n - 1, rule)), { mood: "happy" });
+    k.say(T.carried, { mood: "happy" });
   };
 
   const targets = srcRoutes.map((r) => [...r, ...tail] as Route);
@@ -147,7 +147,7 @@ export function CarryRound({
     demoRef.current = true;
     b.show([]);
     setDemo({ cards, at: 0 });
-    k.say(rule === "opa" ? T.watchOpa(srcN) : T.watch(srcN), { mood: "proud" });
+    k.say(rule === "opa" ? T.watchOpa : T.watch, { mood: "proud" });
   };
 
   useEffect(() => {
@@ -176,7 +176,7 @@ export function CarryRound({
     phase === "predict"
       ? T.hintPredict
       : phase === "carry"
-        ? T.hintCarry(n - 1)
+        ? T.hintCarry
         : phase === "build"
           ? showBtn
             ? T.hintShow

@@ -8,7 +8,7 @@ import { onKittyInterrupt, useKitty } from "./kitty.tsx";
 import { shuffle } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
-import { speak } from "./speech.ts";
+import { speak, speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
 import type { Bi } from "./types.ts";
@@ -46,12 +46,12 @@ export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
     // After this render's own lines (a parent's effect may still speak), so the hint queues behind them.
     const t = window.setTimeout(() => {
       said.current = key;
-      speak(line[lang], lang, { queue: true, patient: true });
+      speakLine(line, lang, { queue: true, patient: true });
     }, 0);
     return () => window.clearTimeout(t);
   }, [line, lang, silent]);
   return (
-    <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => speak(line[lang], lang, { aside: true })}>
+    <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => speakLine(line, lang, { aside: true })}>
       <span aria-hidden="true">👆 </span>
       {line[lang]}
     </button>
@@ -290,7 +290,7 @@ export function NumberChoices({ options, onPick, picked = null, tried, text, say
                 sfx.lookAgain();
                 const { help, hint } = helpNow();
                 const line = help ?? hint;
-                if (line) speak(line[lang], lang, { aside: true });
+                if (line) speakLine(line, lang, { aside: true });
                 showMe();
                 return;
               }

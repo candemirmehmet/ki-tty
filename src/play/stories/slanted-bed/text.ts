@@ -2,10 +2,9 @@
 // rectangle: only the length along the bottom and the height count. A triangle is half of its rectangle.
 // Every line is a NEW draft for the owner (ADR-0015).
 import type { Bi } from "../../kit/index.ts";
-import { count, one, sein } from "../../kit/numbers.ts";
+import { count, sein } from "../../kit/numbers.ts";
 
 const QUADRAT = { de: ["Quadrat", "Quadrate"], tr: "kare" } as const;
-const GANZ = { de: ["ganzes Quadrat", "ganze Quadrate"], tr: "tam kare" } as const;
 const REIHE = { de: ["Reihe", "Reihen"], tr: "sıra" } as const;
 
 export const T = {
@@ -69,9 +68,9 @@ export const T = {
   }, // NEW
   hintPick: { de: "Wähl eine Zahl.", tr: "Bir sayı seç." }, // NEW
   helpLean: { de: "Denk an das erste schiefe Beet: Was hat die Schere daraus gemacht? Dann klick auf eine Zahl.", tr: "İlk eğik tarhı düşün: Makas onu neye çevirdi? Sonra bir sayıya tıkla." }, // NEW
-  predicted: (x: number): Bi => ({ de: `Du sagst ${x}. Prüfen wir es: Zieh die Schere auf den Knopf einer Linie.`, tr: `${x} dedin. Kontrol edelim: Makası bir çizginin düğmesine sürükle.` }), // NEW num-ok: the number stands alone
+  predicted: { de: "Gut, dein Tipp steht fest. Prüfen wir es: Zieh die Schere auf den Knopf einer Linie.", tr: "Tamam, tahminin hazır. Kontrol edelim: Makası bir çizginin düğmesine sürükle." }, // NEW
   leanRight: { de: "15 Säckli, genau wie du gesagt hast! Das Beet ist viel schiefer und braucht gleich viele Säckli.", tr: "15 paket tohum, tam dediğin gibi! Tarh çok daha eğik ama aynı sayıda paket lazım." }, // NEW num-ok: fixed
-  leanOther: (x: number): Bi => ({ de: `Du hast ${x} gesagt. Es sind 15 Säckli. Das Beet ist viel schiefer und braucht gleich viele Säckli wie vorher.`, tr: `${x} demiştin. 15 paket tohum çıktı. Tarh çok daha eğik ama önceki kadar paket lazım.` }), // NEW num-ok: fixed 15
+  leanOther: { de: "Zähl nach: Es sind 15 Säckli. Das Beet ist viel schiefer und braucht gleich viele Säckli wie vorher.", tr: "Say bakalım: 15 paket tohum çıktı. Tarh çok daha eğik ama önceki kadar paket lazım." }, // NEW num-ok: fixed 15
 
   // Judge the claim, then WHY.
   judgeAsk: { de: "Ich habe gesagt: Das schiefe Beet hat viel längere Seiten, also braucht es mehr Säckli. Schau die drei Beete an. Hatte ich recht?", tr: "Demiştim ki: Eğik tarhın kenarları çok daha uzun, demek ki daha çok paket lazım. Üç tarha bak. Haklı mıydım?" }, // NEW
@@ -105,26 +104,27 @@ export const T = {
   halfRight: { de: "Genau, 12! Die Hälfte von 24. Ein Dreieck braucht die Hälfte von seinem Rechteck.", tr: "Evet, 12! 24'ün yarısı. Bir üçgen, kendi dikdörtgeninin yarısı kadardır." }, // NEW num-ok: fixed
 
   // Lines for a tempting wrong number.
-  wFull: (n: number): Bi => ({ de: `${count(n, QUADRAT).de} hat das ganze Rechteck mit der Kopie. Das Beet ist eine von zwei gleichen Hälften.`, tr: `Kopyayla birlikte bütün dikdörtgende ${count(n, QUADRAT).tr} var. Tarh, iki eşit yarıdan biri.` }), // NEW
-  wWhole: (n: number): Bi => ({ de: `Ganze Quadrate gibt es ${n}. Die Stückli am schrägen Rand gehören auch dazu.`, tr: `Tam kare sayısı ${n}. Eğik kenardaki küçük parçalar da sayılır.` }), // NEW num-ok: n stands alone
-  wWholeBefore: (n: number): Bi => ({
-    de: `Vor dem Schnitt ${one(n, "war", "waren")} es ${count(n, GANZ).de}. Beim Schieben sind die Stückli zu ganzen Quadraten geworden.`,
-    tr: `Kesmeden önce ${count(n, GANZ).tr} vardı. Kaydırınca küçük parçalar da tam kare oldu.`,
-  }), // NEW
-  wSides: (a: number, b: number): Bi => ({ de: `${a} und ${b} zusammen gibt ${a + b}. Das sind die zwei Seiten. Die Säckli kommen auf die Erde im Beet.`, tr: `${a} ile ${b}, ${a + b} eder. Bunlar iki kenar. Paketler içerideki toprağa gider.` }), // NEW num-ok: numbers stand alone
-  wBox: (n: number): Bi => ({ de: `${n}: So gross ist das ganze Feld um das Beet herum, mit den leeren Ecken. Das Beet ist kleiner.`, tr: `${n}: Tarhın çevresindeki bütün alan bu kadar, boş köşeleriyle birlikte. Tarh daha küçük.` }), // NEW num-ok: n stands alone
+  // The tempting wrong answers: her picked button shows the number, so the line explains it without it.
+  wFull: { de: "So viele Quadrate hat das ganze Rechteck mit der Kopie. Das Beet ist eine von zwei gleichen Hälften.", tr: "Bu sayı, kopyayla birlikte bütün dikdörtgendeki kareler. Tarh, iki eşit yarıdan biri." }, // NEW
+  wWhole: { de: "So viele ganze Quadrate gibt es. Die Stückli am schrägen Rand gehören auch dazu.", tr: "Bu sayı, tam karelerin sayısı. Eğik kenardaki küçük parçalar da sayılır." }, // NEW
+  wWholeBefore: {
+    de: "So viele ganze Quadrate waren es vor dem Schnitt. Beim Schieben sind die Stückli zu ganzen Quadraten geworden.",
+    tr: "Kesmeden önce bu kadar tam kare vardı. Kaydırınca küçük parçalar da tam kare oldu.",
+  }, // NEW
+  wSides: { de: "Das sind die zwei Seiten zusammengezählt. Die Säckli kommen auf die Erde im Beet.", tr: "Bu, iki kenarın toplamı. Paketler içerideki toprağa gider." }, // NEW
+  wBox: { de: "So gross ist das ganze Feld um das Beet herum, mit den leeren Ecken. Das Beet ist kleiner.", tr: "Bu sayı, tarhın çevresindeki bütün alan, boş köşeleriyle birlikte. Tarh daha küçük." }, // NEW
   wColMore: { de: "Das ist eine Spalte zu viel. Zähl noch einmal, wie lang das Rechteck unten ist.", tr: "Bu, bir sütun fazla. Dikdörtgenin altta kaç kare olduğunu bir daha say." }, // NEW
   wColLess: { de: "Das ist eine Spalte zu wenig. Zähl noch einmal, wie lang das Rechteck unten ist.", tr: "Bu, bir sütun eksik. Dikdörtgenin altta kaç kare olduğunu bir daha say." }, // NEW
   wRowFew: { de: "Das ist eine Reihe zu wenig. Schau, wie viele Reihen das Rechteck hat.", tr: "Bu, bir sıra eksik. Dikdörtgenin kaç sırası olduğuna bak." }, // NEW
   wRowMany: { de: "Das ist eine Reihe zu viel. Schau, wie viele Reihen das Rechteck hat.", tr: "Bu, bir sıra fazla. Dikdörtgenin kaç sırası olduğuna bak." }, // NEW
   wEveryPiece: { de: "Da ist jedes Stückli als ganzes Quadrat gezählt. Ein Stückli ist nur ein Teil von einem Quadrat.", tr: "Burada her küçük parça tam kare sayılmış. Bir parça, bir karenin sadece bir kısmı." }, // NEW
-  wPartsLess: (h: number): Bi => ({ de: `Das ${sein(h)} ${count(h, QUADRAT).de} zu wenig. Zähl alle Teile noch einmal zusammen.`, tr: `Bu sayıda ${count(h, QUADRAT).tr} eksik. Bütün parçaları bir daha topla.` }), // NEW
-  wPartsMore: (h: number): Bi => ({ de: `Das ${sein(h)} ${count(h, QUADRAT).de} zu viel. Zähl alle Teile noch einmal zusammen.`, tr: `Bu sayıda ${count(h, QUADRAT).tr} fazla. Bütün parçaları bir daha topla.` }), // NEW
+  wPartsLess: { de: "Da fehlen noch ein paar Quadrate. Zähl alle Teile noch einmal zusammen.", tr: "Birkaç kare eksik. Bütün parçaları bir daha topla." }, // NEW
+  wPartsMore: { de: "Das sind ein paar Quadrate zu viel. Zähl alle Teile noch einmal zusammen.", tr: "Birkaç kare fazla. Bütün parçaları bir daha topla." }, // NEW
   wHalfRowLess: { de: "Das ist die Hälfte von einem Rechteck mit einer Reihe zu wenig. Zähl die Reihen vom ganzen Rechteck.", tr: "Bu, bir sırası eksik dikdörtgenin yarısı. Bütün dikdörtgenin sıralarını say." }, // NEW
   wHalfColLess: { de: "Das ist die Hälfte von einem Rechteck mit einer Spalte zu wenig. Zähl, wie lang das ganze Rechteck unten ist.", tr: "Bu, bir sütunu eksik dikdörtgenin yarısı. Bütün dikdörtgenin altta kaç kare olduğunu say." }, // NEW
   wRowLess: { de: "Das ist das Rechteck mit einer Reihe weniger. Das Beet ist eine von zwei gleichen Hälften.", tr: "Bu, bir sırası eksik dikdörtgen. Tarh, iki eşit yarıdan biri." }, // NEW
   wRectOnly: { de: "Das ist nur das Rechteck. Das Eckbeet daneben braucht auch Säckli.", tr: "Bu sadece dikdörtgen. Yanındaki köşe tarhına da paket lazım." }, // NEW
-  right: (n: number): Bi => ({ de: `Genau, ${n}!`, tr: `Evet, ${n}!` }), // NEW num-ok: n stands alone
+  right: { de: "Genau, das stimmt!", tr: "Evet, doğru!" }, // NEW
 
   // The idea and the examples.
   idea: {
@@ -148,10 +148,12 @@ export const T = {
   exOpa: { de: "Opa legt einen schiefen Gartenweg aus Plättli. Unten ist er 9 Plättli lang und 2 Reihen hoch. Wie viele Plättli braucht Opa? Wähl eine Zahl.", tr: "Dede kare taşlardan eğik bir bahçe yolu döşüyor. Altta 9 taş uzunluğunda ve 2 sıra yüksekliğinde. Dedeye kaç taş lazım? Bir sayı seç." }, // NEW num-ok: fixed
   exHelp: { de: "Schau, wie lang die Form unten ist und wie hoch sie ist. Denk an Opas Schere. Dann klick auf eine Zahl.", tr: "Şeklin altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Dedenin makasını düşün. Sonra bir sayıya tıkla." }, // NEW
   exHelpTri: { de: "Schau, wie lang die Wand unten ist und wie hoch sie ist. Denk an Mamas Kopie: Zusammen sind sie ein Rechteck. Dann klick auf eine Zahl.", tr: "Duvarın altta ne kadar uzun ve ne kadar yüksek olduğuna bak. Annenin kopyasını düşün: İkisi birlikte bir dikdörtgen. Sonra bir sayıya tıkla." }, // NEW
-  exColLess: (b: number): Bi => ({ de: `Das ist eine Spalte zu wenig. Schau, das Rechteck ist unten ${count(b, QUADRAT).de} lang.`, tr: `Bu, bir sütun eksik. Bak, dikdörtgen altta ${count(b, QUADRAT).tr} uzunluğunda.` }), // NEW
-  exColMore: (b: number): Bi => ({ de: `Das ist eine Spalte zu viel. Schau, das Rechteck ist unten ${count(b, QUADRAT).de} lang.`, tr: `Bu, bir sütun fazla. Bak, dikdörtgen altta ${count(b, QUADRAT).tr} uzunluğunda.` }), // NEW
-  exShown: (n: number): Bi => ({ de: `Geschnitten, geschoben, gezählt: Es ${sein(n)} ${count(n, QUADRAT).de}.`, tr: `Kestik, kaydırdık, saydık: ${count(n, QUADRAT).tr}.` }), // NEW
-  exShownTri: (full: number, n: number): Bi => ({ de: `Das Rechteck hat ${count(full, QUADRAT).de}, die Wand ist die Hälfte: ${count(n, QUADRAT).de}.`, tr: `Dikdörtgende ${count(full, QUADRAT).tr} var, duvar bunun yarısı: ${count(n, QUADRAT).tr}.` }), // NEW
+  // The three examples have fixed sizes: Mama's fabric 7 by 2, Papa's wall 8 by 5, Opa's path 9 by 2.
+  exColLess: { de: `Das ist eine Spalte zu wenig. Schau, das Rechteck ist unten ${count(7, QUADRAT).de} lang.`, tr: `Bu, bir sütun eksik. Bak, dikdörtgen altta ${count(7, QUADRAT).tr} uzunluğunda.` }, // NEW
+  exColMore: { de: `Das ist eine Spalte zu viel. Schau, das Rechteck ist unten ${count(9, QUADRAT).de} lang.`, tr: `Bu, bir sütun fazla. Bak, dikdörtgen altta ${count(9, QUADRAT).tr} uzunluğunda.` }, // NEW
+  exShownMama: { de: `Geschnitten, geschoben, gezählt: Es ${sein(14)} ${count(14, QUADRAT).de}.`, tr: `Kestik, kaydırdık, saydık: ${count(14, QUADRAT).tr}.` }, // NEW
+  exShownOpa: { de: `Geschnitten, geschoben, gezählt: Es ${sein(18)} ${count(18, QUADRAT).de}.`, tr: `Kestik, kaydırdık, saydık: ${count(18, QUADRAT).tr}.` }, // NEW
+  exShownTri: { de: `Das Rechteck hat ${count(40, QUADRAT).de}, die Wand ist die Hälfte: ${count(20, QUADRAT).de}.`, tr: `Dikdörtgende ${count(40, QUADRAT).tr} var, duvar bunun yarısı: ${count(20, QUADRAT).tr}.` }, // NEW
   helpExDone: { de: "Fertig, gut gemacht! Jetzt kannst du selbst üben: Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi kendin deneyebilirsin: Şimdi dene'ye tıkla." }, // NEW
 
   // Practice.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, Scene, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import {
   Choices,
@@ -22,7 +22,7 @@ import {
   useTalkCount,
 } from "./parts.tsx";
 import type { Ask, Axis } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, gentleProduct } from "./text.ts";
 
 type Phase = "cutRow" | "pickBig" | "cutCol" | "pick" | "total" | "done";
 
@@ -43,7 +43,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
 
   useEffect(() => {
     k.setHat(null);
-    k.say(steep ? T.pSceneSteep(a, b) : T.pScene(a, b), { mood: "curious" });
+    k.say(steep ? T.pSceneSteep : T.pScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const asking = ask !== null && ask.key !== "total";
@@ -71,7 +71,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
     k.cut();
     if (phase === "cutRow" && axis === "row") {
       const tens = a - (a % 10);
-      if (!goodCut(a, gap)) return refuse(T.pCutRowHint(tens), "rails", tens);
+      if (!goodCut(a, gap)) return refuse(pickLine(T.pCutRowHint, tens), "rails", tens);
       sfx.snip();
       count.clear();
       setRowCut(gap);
@@ -86,12 +86,12 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
       const q = askFor(big);
       setAsk(q);
       setPhase("pickBig");
-      k.say(T.pBigFirst, { mood: "happy", then: () => k.say(T.askProduct(q.p, q.q), { mood: "curious" }) });
+      k.say(T.pBigFirst, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
       return;
     }
     if (phase === "cutCol" && axis === "col" && rowCut !== null) {
       const tens = b - (b % 10);
-      if (!goodCut(b, gap)) return refuse(T.pCutColHint(tens), "railc", tens);
+      if (!goodCut(b, gap)) return refuse(pickLine(T.pCutColHint, tens), "railc", tens);
       sfx.snip();
       count.clear();
       setColCut(gap);
@@ -101,7 +101,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
       const q = askFor(first);
       setAsk(q);
       setPhase("pick");
-      k.say(T.pPieces, { mood: "happy", then: () => k.say(T.askProduct(q.p, q.q), { mood: "curious" }) });
+      k.say(T.pPieces, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
     }
   };
 
@@ -123,7 +123,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
       setPhase("done");
       sfx.done();
       k.react("cheer");
-      k.say(T.pDone(a, b, s), { mood: "happy" });
+      k.say(T.pDone, { mood: "happy" });
       return;
     }
     const v = q.p * q.q;
@@ -131,7 +131,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
       sfx.lookAgain();
       k.setMood("thinking");
       setGlowKey(q.key);
-      k.say(T.gentleProduct(q.p, q.q));
+      k.say(gentleProduct(q.p, q.q));
       count.run("g", runSums(q.q, q.p), q.p > 12 ? 650 : 850, { delay: 1600 });
       return;
     }
@@ -139,7 +139,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
     setGlowKey(null);
     const nextKnown = new Set(known).add(q.key);
     setKnownList([...nextKnown]);
-    const right = T.rightProduct(q.p, q.q, v);
+    const right = T.rightProduct;
     if (phase === "pickBig") {
       setAsk(null);
       setPhase("cutCol");
@@ -150,12 +150,12 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
     if (next) {
       const nq = askFor(next);
       setAsk(nq);
-      k.say(right, { mood: "happy", then: () => k.say(T.askProduct(nq.p, nq.q), { mood: "curious" }) });
+      k.say(right, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
       return;
     }
     setAsk(askTotalFor(values));
     setPhase("total");
-    k.say(right, { mood: "happy", then: () => k.say(T.askTotal(values), { mood: "curious" }) });
+    k.say(right, { mood: "happy", then: () => k.say(T.askTotal, { mood: "curious" }) });
   };
 
   const glow = glowKey ? { key: glowKey, rows: count.shown("g") } : null;

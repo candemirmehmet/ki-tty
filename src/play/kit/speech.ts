@@ -2,7 +2,7 @@
 // every other line uses the computer's own voices (ADR-0003), as in prototype/src/speech.ts. Only local
 // voices are used, so nothing goes over the network: Chrome's online "Google" voices are skipped. With
 // neither a recording nor a local voice KI-tty stays silent; the bubble still shows the line.
-import type { Lang } from "./types.ts";
+import type { Bi, Lang } from "./types.ts";
 import { VOICE_INDEX } from "./voice-index.ts";
 
 let voices: SpeechSynthesisVoice[] = [];
@@ -90,11 +90,14 @@ export interface SpeakOptions {
    * `onEnd` waits until the aside is over, so the story's chain goes on after it and not under it.
    */
   readonly aside?: boolean;
+  /** The line's recorded pieces (`joined`); said back to back, or the whole text by the device voice. */
+  readonly parts?: readonly string[];
 }
 
 interface Job {
   readonly text: string;
   readonly lang: Lang;
+  readonly parts?: readonly string[];
   readonly patient: boolean;
   readonly aside: boolean;
   /** Tells the caller the line is over. Safe to call more than once. */
@@ -223,10 +226,18 @@ function start(job: Job, mine: number): void {
     window.clearTimeout(guard);
     finish(job, mine);
   };
-  const url = enabled ? recordingFor(job.text, job.lang) : null;
+  // A line of pieces plays only if every piece is recorded; one voice per line, never mixed.
+  const pieceUrls = enabled && job.parts ? job.parts.map((p) => recordingFor(p, job.lang)) : null;
+  const urls: string[] | null =
+    pieceUrls && pieceUrls.every((u) => u !== null)
+      ? (pieceUrls as string[])
+      : !job.parts && enabled
+        ? [recordingFor(job.text, job.lang)].filter((u): u is string => u !== null)
+        : null;
+  if (DEV && enabled && (!urls || urls.length === 0)) console.warn("[voice] no recording, device voice reads:", job.text);
   const begin = () =>
     whenQuiet(mine, () => {
-      if (url) playClip(url, job, mine, done);
+      if (urls && urls.length > 0) playClips(urls, job, mine, done);
       else deviceVoice(job, mine, done);
     });
   if (cancelled) {
@@ -234,6 +245,18 @@ function start(job: Job, mine: number): void {
       if (mine === token) begin();
     }, 70);
   } else begin();
+}
+
+/** Plays recordings one after the other as one line; a failed one hands the whole line to the device voice. */
+function playClips(urls: readonly string[], job: Job, mine: number, done: () => void): void {
+  const [url, ...rest] = urls;
+  if (!url) {
+    done();
+    return;
+  }
+  playClip(url, job, mine, rest.length === 0 ? done : () => {
+    if (mine === token) playClips(rest, job, mine, done);
+  });
 }
 
 function playClip(url: string, job: Job, mine: number, done: () => void): void {
@@ -420,7 +443,7 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
     if (opts.onEnd) window.setTimeout(end, estimate(text));
     return;
   }
-  const job: Job = { text, lang, patient: opts.patient === true, aside: opts.aside === true, end };
+  const job: Job = { text, lang, parts: opts.parts, patient: opts.patient === true, aside: opts.aside === true, end };
   if (!activated()) {
     // Only the newest line is kept; it is said on her first tap or key press.
     const older = waiting;
@@ -429,4 +452,9 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
     return;
   }
   add(job, opts);
+}
+
+/** Speaks a line in the chosen language, with its recorded pieces if it has any (`joined`). */
+export function speakLine(line: Bi, lang: Lang, opts: SpeakOptions = {}): void {
+  speak(line[lang], lang, { ...opts, parts: line.parts?.[lang] });
 }

@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { isOnKitty, kittyMouthDelta, useKitty } from "./kitty.tsx";
 import { helpNow, showMe } from "./guide.tsx";
 import { sfx } from "./sound.ts";
-import { speak } from "./speech.ts";
+import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 
@@ -137,7 +137,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       sfx.lookAgain();
       const { help, hint } = helpNow();
       const say = help ?? hint;
-      if (say) speak(say[lang], lang, { aside: true });
+      if (say) speakLine(say, lang, { aside: true });
       showMe();
       return;
     }

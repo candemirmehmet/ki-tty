@@ -13,6 +13,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  pick as pickLine,
   sfx,
   useHelp,
   useKitty,
@@ -27,7 +28,7 @@ import { BallRack, Board, CardTray, IoTable, Machine, MachineLook, MaybeSlots, O
 import type { Col, Holding, Slot } from "./parts.tsx";
 import { Round, SPEC } from "./practice.tsx";
 import type { K } from "./practice.tsx";
-import { addRow, apply, firstMiss, fitsAll, fitsRow, mal, plus, ruleKey, sameRule } from "./rules.ts";
+import { addRow, firstMiss, fitsAll, fitsRow, mal, plus, ruleKey, sameRule } from "./rules.ts";
 import type { Row, Rule } from "./rules.ts";
 import { T } from "./text.ts";
 
@@ -75,8 +76,8 @@ const backFor = (testX: number) => (testX === 9 ? 6 : 9);
 /** 9 gives [9, 16, 20, 36]: the ball, the plus 2 answer, a near miss and the rule used forwards. */
 const backOptions = (ball: number) => [ball, 2 * ball - 2, 2 * ball + 2, 4 * ball];
 const askForward = (f: Forward) =>
-  f.retry ? (f.ball === 8 ? T.forwardAgain : T.forwardAgainAt(f.ball)) : f.ball === 7 ? T.forwardAsk : T.forwardAskAt(f.ball);
-const askBack = (ball: number) => (ball === 9 ? T.backAsk : T.backAskAt(2 * ball));
+  f.retry ? (f.ball === 8 ? T.forwardAgain : T.forwardAgain6) : f.ball === 7 ? T.forwardAsk : T.forwardAsk6;
+const askBack = (ball: number) => (ball === 9 ? T.backAsk : T.backAsk12);
 
 const testRows = (x: number): readonly Row[] => [PAPA_ROW, { x, y: 2 * x }];
 
@@ -145,7 +146,7 @@ export function MachineStory() {
       if (id === "why" || id === "forward" || id === "backward") setPlate(MAL2);
       if (id === "why") {
         setGone(1);
-        k.say(T.whyPrompt(DEFAULT_X), { mood: "curious" });
+        k.say(T.whyPrompt, { mood: "curious" });
       }
       if (id === "forward") setFunnel(firstFor(DEFAULT_X).ball);
       if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) });
@@ -202,7 +203,7 @@ export function MachineStory() {
       return false;
     }
     if (rows.some((r) => r.x === n)) {
-      k.say(T.already(n));
+      k.say(T.already);
       return false;
     }
     setFlash(null);
@@ -215,7 +216,7 @@ export function MachineStory() {
     const miss = firstMiss(card, rows);
     if (miss) {
       setFlash(miss.x);
-      k.say(T.cardCross(card, miss.x, apply(card, miss.x), miss.y), { mood: "thinking" });
+      k.say(T.cardCross, { mood: "thinking" });
       return true;
     }
     setFlash(null);
@@ -228,7 +229,7 @@ export function MachineStory() {
     const row = { x, y: x + 3 };
     const next = [...rows, row];
     setRows(next);
-    k.say(T.outRow(row.x, row.y));
+    k.say(T.outRow);
     if (rows.length === 0) {
       // The rule cards are offered after her first free feeding.
       setCards(true);
@@ -240,7 +241,7 @@ export function MachineStory() {
     if (!miss) warmFound(true);
     else if (miss.x === x) {
       setFlash(x);
-      k.say(T.cardCross(plate, x, apply(plate, x), row.y), { mood: "thinking", queue: true });
+      k.say(T.cardCross, { mood: "thinking", queue: true });
     }
   };
 
@@ -252,13 +253,13 @@ export function MachineStory() {
       // She moves before KI-tty made her claim: the claim comes first, or she would judge one she never heard.
       // A card that does not fit hears why after the claim.
       if (!fits) {
-        sayClaim(T.suspectNo(card, apply(card, PAPA_ROW.x)));
+        sayClaim(T.suspectNo);
         k.react("hop");
         return false;
       }
       sayClaim();
     } else if (!fits) {
-      k.say(T.suspectNo(card, apply(card, PAPA_ROW.x)), { mood: "thinking" });
+      k.say(T.suspectNo, { mood: "thinking" });
       return false;
     }
     const next = slots.map((sl, j) => (j === i ? { rule: card } : sl));
@@ -301,7 +302,7 @@ export function MachineStory() {
     setTestX(x);
     setFlash(null);
     s.to("verdict");
-    k.say(T.split(x), { mood: "curious", then: () => k.say(T.verdictDo) });
+    k.say(T.split, { mood: "curious", then: () => k.say(T.verdictDo) });
   };
 
   /**
@@ -331,7 +332,7 @@ export function MachineStory() {
     if (!card) return false;
     if (!fitsAll(card, rows)) {
       setFlash(testX);
-      k.say(T.cardCross(card, testX, apply(card, testX), 2 * testX), { mood: "thinking" });
+      k.say(T.cardCross, { mood: "thinking" });
       return false;
     }
     setPlate(card);
@@ -340,7 +341,7 @@ export function MachineStory() {
     sfx.group();
     k.react("hop");
     s.to("why");
-    k.say(T.verdictRight(testX), { mood: "happy", then: () => k.say(T.whyPrompt(testX), { mood: "curious" }) });
+    k.say(T.verdictRight, { mood: "happy", then: () => k.say(T.whyPrompt, { mood: "curious" }) });
     return true;
   };
 
@@ -388,10 +389,10 @@ export function MachineStory() {
     if (p === y) {
       sfx.group();
       toBackward();
-      k.say(T.forwardRight(y), { mood: "happy", then: () => k.say(back, { mood: "curious" }) });
+      k.say(T.forwardRight, { mood: "happy", then: () => k.say(back, { mood: "curious" }) });
       return;
     }
-    const line = p === x + 2 ? T.forwardPlus2(x, p, y) : T.forwardMiss(x, p, y);
+    const line = pickLine(p === x + 2 ? T.forwardPlus2 : T.forwardMiss, x);
     if (!fw.retry) {
       // One retry, at once: Papa's next ball is in the funnel while she hears the line; the old output goes.
       const retry = retryFor(testX);
@@ -413,11 +414,11 @@ export function MachineStory() {
     if (y === target) {
       k.react("cheer");
       s.to("idea");
-      k.say(T.backRight(z, target), { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
+      k.say(T.backRight, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
       return;
     }
     sfx.lookAgain();
-    k.say(T.backWrong(z, y, target), { mood: "thinking" });
+    k.say(T.backWrong, { mood: "thinking" });
   };
 
   /** One turn of the crank: the ball drops, the output rolls out, the row lands in the table. */
@@ -637,7 +638,7 @@ export function MachineStory() {
                   ? T.hintForward
                   : backBall === 9
                     ? T.hintBack
-                    : T.hintBackAt(2 * backBall);
+                    : T.hintBackDown;
 
   return (
     <>

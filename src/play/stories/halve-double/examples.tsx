@@ -31,7 +31,7 @@ export function PotsStep({ scope, onNext }: { scope: string; onNext: () => void 
       k.say(T.potRight, { mood: "proud" });
       k.say(T.goOn, { queue: true });
     },
-    missLine: (x) => (x === 27 ? T.missHalf(x, "pot") : T.missNear),
+    missLine: (x) => (x === 27 ? T.missHalf : T.missNear),
     hint: (m) => (m.done ? T.goOn : m.choices ? T.hintPickOnly : m.tray.phase.kind === "slide" ? T.hintPotSlide : T.hintPots),
     help: (m) => (m.done ? T.goOn : m.choices ? T.helpPickOnly : m.tray.phase.kind === "slide" ? T.helpPotSlide : null),
   };
@@ -91,7 +91,7 @@ export function IdeaStep({ scope, onPractise }: { scope: string; onPractise: () 
     choicesAtOnce: false,
     roomAbove: false,
     practice: false,
-    oddLine: (_axis, t) => T.pOddLen(t.L, "guetzli"),
+    oddLine: () => T.pOddLen.guetzli,
     cutLine: () => T.pRowCut,
     slidLine: () => T.ideaAsk,
     onRight: () => {
@@ -100,7 +100,7 @@ export function IdeaStep({ scope, onPractise }: { scope: string; onPractise: () 
       k.say(T.ideaUse, { queue: true });
       k.say(T.ideaPractise, { queue: true });
     },
-    missLine: (x) => (x === 40 ? T.missHalf(x, "guetzli") : T.missNear),
+    missLine: (x) => (x === 40 ? T.missHalf : T.missNear),
     hint: (m) => (m.done ? T.hintPractise : m.choices ? T.hintPickOnly : m.tray.phase.kind === "slide" ? T.hintSlide : T.hintIdea),
     help: (m) => (m.done ? T.helpIdeaDone : m.choices ? T.helpPickOnly : m.tray.phase.kind === "slide" ? T.helpSlide : null),
   };

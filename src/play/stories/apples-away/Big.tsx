@@ -19,6 +19,8 @@ import {
   Spot,
   Txt,
   WhyChooser,
+  joined,
+  pick as pickLine,
   sfx,
   useCounting,
   useHelp,
@@ -60,7 +62,6 @@ export function BigAway({
   const ms = 10 + ao - bo;
   const groups = [...times(h, () => 100), ...times(mb, () => 10), ...times(ms, () => 1)];
   const running = groups.reduce<number[]>((acc, g) => [...acc, (acc[acc.length - 1] ?? 0) + g], []);
-  const restParts = T.parts({ h, t: mb, o: ms });
 
   const [phase, setPhase] = useState<Phase>("give");
   const [bags, setBags] = useState(at);
@@ -105,7 +106,7 @@ export function BigAway({
   useEffect(() => {
     if (mode !== "practice") return;
     k.setHat(null);
-    k.say(T.bIntroP(a, b, T.parts({ h, t: at, o: ao })), { mood: "curious" });
+    k.say(T.bIntroP, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Counts the missing apples on: 100, 101, ... with a ding and the number spoken for each group. */
@@ -180,7 +181,7 @@ export function BigAway({
         setPhase("given");
         sfx.group();
         k.react("hop");
-        k.later(600, () => k.say(T.bLeft(a, b, d, restParts), { mood: "happy" }));
+        k.later(600, () => k.say(joined(T.bLeftLead, d, T.bLeftUnit), { mood: "happy" }));
       } else if (mode === "example" && !demoDone && nb === bt && left === 0) {
         setDemo("busy");
         k.later(500, showOpen);
@@ -196,7 +197,7 @@ export function BigAway({
         k.react("search");
         if (mode === "example") {
           setPhase("ghost");
-          k.say(T.bEmpty(d), { mood: "confused" });
+          k.say(T.bEmpty, { mood: "confused" });
         } else {
           setPhase("ask");
           k.say(T.bQuestion, { mood: "thinking", then: () => k.say(T.pChoose, { mood: "curious" }) });
@@ -209,7 +210,7 @@ export function BigAway({
       setPhase("count");
       k.react("tumble", { item: <GhostApple size={30} /> });
       countMissing(() => {
-        k.say(T.bMissing(b, a, d, restParts), { queue: true, mood: "thinking" });
+        k.say(T.bMissing, { queue: true, mood: "thinking" });
         k.later(5000, () => {
           setPhase("done");
           k.react("cheer");
@@ -224,7 +225,7 @@ export function BigAway({
     k.cut();
     sfx.page();
     setPhase("swap");
-    k.say(T.bSwap(a, b), { mood: "thinking" });
+    k.say(T.bSwap, { mood: "thinking" });
   };
 
   const pick = (id: string) => {
@@ -234,7 +235,7 @@ export function BigAway({
       k.react("cheer");
       countMissing(() => {
         setPhase("done");
-        k.say(T.pRight(a, b), { queue: true, mood: "happy" });
+        k.say(T.pRight, { queue: true, mood: "happy" });
         k.say(T.pDoMore, { queue: true, mood: "curious" });
       });
       return;
@@ -242,7 +243,7 @@ export function BigAway({
     sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble");
-    k.say(id === "zero" ? T.pGentleZero : T.pGentleA(b), {
+    k.say(id === "zero" ? T.pGentleZero : T.pGentleA, {
       then: () => {
         k.setMood("curious");
         countMissing();
@@ -415,9 +416,9 @@ export function BigAway({
           )}
         </PickPlace>
         <div className="aa-big-acts">
-          {stage === "bags" && <Hint line={T.bDoBags(bt)} />}
+          {stage === "bags" && <Hint line={pickLine(T.bDoBags, bt)} />}
           {stage === "singles" && <Hint line={T.bDoSingles} silent={demoDone} />}
-          {stage === "open" && <Hint line={T.bOpenHint(bo - gaveSingles)} />}
+          {stage === "open" && <Hint line={T.bOpenHint} />}
           {stage === "open" && mode === "practice" && (
             <BigButton tone="sun" onClick={showOpen}>
               <Txt line={T.showMe} />

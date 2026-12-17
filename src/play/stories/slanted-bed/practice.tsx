@@ -121,7 +121,7 @@ export function Round({ draw, info, round, onDone }: { draw: Draw<K>; info: Roun
     if (n === right) {
       setWon(true);
       sfx.done();
-      k.say(T.right(n), { mood: "happy" });
+      k.say(T.right, { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       onDone();
       return;

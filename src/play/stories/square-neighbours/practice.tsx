@@ -2,7 +2,7 @@
 // factor above 10, so the times table never answers it: the square minus the leftover is the short way.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { Actions, KIT, MathCard, NumberChoices, PickPlace, PracticeBar, Scene, randInt, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, KIT, MathCard, NumberChoices, PickPlace, PracticeBar, Scene, pick as pickLine, randInt, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice, PracticeSpec } from "../../kit/index.ts";
 import {
   CakeBoard,
@@ -82,11 +82,11 @@ export function productOptions(sq: number, left: number, slot: number): number[]
 
 /** KI-tty's line for a product that is not sq - left. */
 export function missLine(x: number, { sq, left }: { sq: number; left: number }): Bi {
-  if (x === sq) return T.pIsSquare(sq);
-  if (left === 1 && x % 100 === 99) return T.pOtherSquare(x, Math.round(Math.sqrt(sq)), sq);
+  if (x === sq) return T.pIsSquare;
+  if (left === 1 && x % 100 === 99) return T.pOtherSquare;
   if (x === sq + left) return T.pPlus;
-  if (x === sq - 1 && left > 1) return T.pMinusOne(left);
-  return T.pOtherMinus(left);
+  if (x === sq - 1 && left > 1) return T.pMinusOne;
+  return T.pOtherMinus;
 }
 
 /** Slots 0, 1, 2 in a shuffled cycle; a new cycle never starts with the slot the last one ended on. */
@@ -160,27 +160,27 @@ function Round({ t, d, o, sqSlot, prodSlot, onDone, actions }: { t: number; d: n
   const g = tips.set ?? 0;
   const strips = useStrips(t, d, p, () => {
     sfx.group();
-    k.say(d === 1 ? (g === 1 ? T.resultHit(1, t, t - 1) : T.resultMiss(g, 1, t, t - 1)) : g === left ? T.pAHit(left, d) : T.pAMiss(g, left, d));
-    k.say(T.pProductAsk(x, y), { queue: true });
+    k.say(d === 1 ? (g === 1 ? T.resultHit : T.resultMiss) : pickLine(g === left ? T.pAHit : T.pAMiss, d));
+    k.say(T.pProductAsk, { queue: true });
     setPhase("product");
   });
 
   useEffect(() => {
-    k.say(grid ? T.pScene(x, y) : T.pBScene(x, y), { mood: "curious" });
+    k.say(grid ? T.pScene : T.pBScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const help = useMemo(
     () =>
       phase === "square"
-        ? T.helpSquare(x, y)
+        ? T.helpSquare
         : phase === "guess"
           ? T.helpGuess
           : phase === "move"
             ? d === 1
               ? T.helpStrip
-              : T.helpCols(d)
+              : T.helpCols
             : phase === "product"
-              ? T.helpProduct(sq, t, left)
+              ? T.helpProduct
               : T.helpPDone,
     [phase], // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -190,12 +190,12 @@ function Round({ t, d, o, sqSlot, prodSlot, onDone, actions }: { t: number; d: n
     k.cut();
     if (v !== t) {
       setPick(v);
-      k.say(T.squareMid(a, b), { mood: "thinking" });
+      k.say(T.squareMid, { mood: "thinking" });
       return;
     }
     setPick(null);
     setPhase("guess");
-    k.say(grid ? T.pSideRight(t, a, b) : T.pBSquareRight(t), { mood: "happy" });
+    k.say(grid ? T.pSideRight : T.pBSquareRight, { mood: "happy" });
   };
 
   const setTip = () => {
@@ -203,14 +203,14 @@ function Round({ t, d, o, sqSlot, prodSlot, onDone, actions }: { t: number; d: n
     const v = tips.commit();
     if (grid) {
       setPhase("move");
-      k.say(d === 1 ? T.guessSet(v) : T.guessSetCols(v));
+      k.say(d === 1 ? T.guessSet : T.guessSetCols);
       return;
     }
     // Head round: the d by d corner appears on the plate at once.
     sfx.group();
     setPhase("product");
-    k.say(d === 1 ? (v === 1 ? T.pB1Hit(t) : T.pB1Miss(v, t)) : v === left ? T.pBHit(left, d, t) : T.pBMiss(v, left, d, t));
-    k.say(T.pProductAsk(x, y), { queue: true });
+    k.say(d === 1 ? (v === 1 ? T.pB1Hit : T.pB1Miss) : pickLine(v === left ? T.pBHit : T.pBMiss, d));
+    k.say(T.pProductAsk, { queue: true });
   };
 
   const pickProduct = (v: number) => {
@@ -224,7 +224,7 @@ function Round({ t, d, o, sqSlot, prodSlot, onDone, actions }: { t: number; d: n
     k.react("cheer");
     setPick(null);
     setPhase("done");
-    k.say(T.pRight(x, y, sq, left), { mood: "proud" });
+    k.say(T.pRight, { mood: "proud" });
     k.say(T.pNext, { queue: true });
     onDone();
   };

@@ -17,6 +17,7 @@ import {
   Scene,
   Spot,
   Txt,
+  joined,
   sfx,
   useCounting,
   useHelp,
@@ -355,7 +356,7 @@ export function HomePay(p: HomePayProps) {
     };
     if (p.onExact?.(list, countPurse)) return;
     sfx.lookAgain();
-    k.say(T.notMinimal(money(p.amount)));
+    k.say(T.notMinimal);
     if (p.showHow) setHow(true);
   };
 
@@ -374,12 +375,12 @@ export function HomePay(p: HomePayProps) {
         const n = overs + 1;
         setOvers(n);
         if (p.showHow && n >= 2) setHow(true);
-        k.say(T.tooBig(p.amount - sum, "fr"));
+        k.say(joined(T.tooBig, p.amount - sum, T.unit.fr));
         return false;
       }
       if (purse.length >= PURSE_CAP) {
         setOffered(true);
-        k.say(T.purseFull(p.owner));
+        k.say(p.owner === "papa" ? T.purseFullPapa : T.purseFullKitty);
         return false;
       }
       if (p.source === "dish") setDish((d) => d.filter((x) => x.uid !== uid));
@@ -433,7 +434,7 @@ export function HomePay(p: HomePayProps) {
     const next = [...purse, ...g.map(mk)].sort((a, b) => b.v - a.v);
     setPurse(next);
     setTray([]);
-    k.say(T.swapped(desc(trayVals), g));
+    k.say(T.swapped);
     const list = next.map((i) => i.v);
     if (total(list) === p.amount && list.length === best) finish(list, true);
   };
@@ -465,7 +466,7 @@ export function HomePay(p: HomePayProps) {
                   then: () =>
                     k.later(300, () => {
                       add(1);
-                      k.say(T.demo1(money(p.amount)), {
+                      k.say(T.demo1, {
                         mood: "happy",
                         then: () =>
                           k.later(800, () => {
@@ -482,7 +483,7 @@ export function HomePay(p: HomePayProps) {
     });
   };
 
-  const hint = done || demo ? null : swapping ? T.hintSwap : (p.hint ?? T.hintFill(money(p.amount)));
+  const hint = done || demo ? null : swapping ? T.hintSwap : (p.hint ?? T.hintFill);
   useHelp(done ? (p.doneHelp ?? null) : swapping ? (p.showHow && how ? T.helpNotMinimal : T.helpSwap) : p.help);
 
   // The hand: while filling, the biggest piece that fits into the purse (or, before the recipe, the kit's
@@ -606,12 +607,11 @@ export function LandPay(p: LandPayProps) {
     if (!open || where !== "src" || spot !== "her" || !it || p.amount === null) return false;
     k.cut();
     if (stuck) {
-      const amt = money(p.amount, land.unit);
-      k.say(last === "heavier" ? T.heavier(amt) : T.same(amt));
+      k.say(last === "heavier" ? T.heavier : T.same);
       return false;
     }
     if (sum + it.v > p.amount) {
-      k.say(T.tooBig(p.amount - sum, land.unit));
+      k.say(joined(T.tooBig, p.amount - sum, T.unit[land.unit]));
       return false;
     }
     if (mine.length >= PURSE_CAP) {

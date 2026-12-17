@@ -3,7 +3,7 @@
 // not enough for every plate are opened, then the single ones go round by round (long division by hand).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, Scene, Txt, joined, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import type { PracticeSpec } from "../../kit/index.ts";
 import { GuetzliSvg, Look, TenPackSvg } from "./art.tsx";
@@ -47,7 +47,8 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(total, g, steep), { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pPick) }) });
+    const scene = steep ? joined(T.pSceneLead, total, T.pSceneUnit, T.pSceneTens) : joined(T.pSceneLead, total, T.pSceneUnit);
+    k.say(scene, { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pPick) }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // `first`: the line of the last move, said before the result. The round is over at once, not after it.
@@ -55,8 +56,11 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     setPhase("done");
     sfx.done();
     k.react("cheer");
-    const lines = () =>
-      k.say(T.pDone(q, r, guess === q), { mood: "proud", then: () => k.say(T.pMul(g, q, r), { then: () => k.say(T.pMore, { mood: "curious" }) }) });
+    // Each joined line ends on its number; the next piece follows as its own line.
+    const each = guess === q ? joined(T.pHit, T.pEach, q) : joined(T.pEach, q);
+    const more = () => k.say(T.pMore, { mood: "curious" });
+    const check = () => k.say(joined(T.pMulLead, g * q), { then: r > 0 ? () => k.say(joined(T.pMulRest, total), { then: more }) : more });
+    const lines = () => k.say(each, { mood: "proud", then: () => k.say(joined(T.pRest, r), { then: check }) });
     k.say(first, { then: lines });
   };
 
@@ -73,7 +77,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     const per = Math.floor(pile.tens / g);
     const left = pile.tens % g;
     if (per === 0) {
-      k.say(T.tensFew(pile.tens, g), { mood: "thinking", then: () => k.say(T.pDoOpen) });
+      k.say(T.tensFew, { mood: "thinking", then: () => k.say(T.pDoOpen) });
       setPhase("open");
       return;
     }
@@ -81,12 +85,12 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     setPlates((ps) => ps.map((p) => ({ ...p, tens: p.tens + per })));
     setPile({ tens: left, ones: pile.ones });
     if (left > 0) {
-      k.say(T.tensDealt(per), { then: () => k.say(T.tensLeft(left), { mood: "thinking", then: () => k.say(T.pDoOpen) }) });
+      k.say(pickLine(T.tensDealt, per * 10), { then: () => k.say(T.tensLeft, { mood: "thinking", then: () => k.say(T.pDoOpen) }) });
       setPhase("open");
     } else if (pile.ones < g) {
-      finish(T.tensDealt(per));
+      finish(pickLine(T.tensDealt, per * 10));
     } else {
-      k.say(T.tensDealt(per), { mood: "happy", then: () => k.say(T.pDoRound) });
+      k.say(pickLine(T.tensDealt, per * 10), { mood: "happy", then: () => k.say(T.pDoRound) });
       setPhase("deal");
     }
   };
@@ -96,9 +100,9 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     sfx.snip();
     const ones = pile.ones + pile.tens * 10;
     setPile({ tens: 0, ones });
-    if (ones < g) finish(T.opened(ones));
+    if (ones < g) finish(T.opened);
     else {
-      k.say(T.opened(ones), { mood: "happy", then: () => k.say(T.pDoRound) });
+      k.say(T.opened, { mood: "happy", then: () => k.say(T.pDoRound) });
       setPhase("deal");
     }
   };

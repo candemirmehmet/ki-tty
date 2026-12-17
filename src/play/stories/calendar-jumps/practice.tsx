@@ -24,6 +24,7 @@ import {
   WEEKDAYS,
   dayAt,
   daysIn,
+  pick as pickLine,
   sfx,
   shuffle,
   useCounting,
@@ -92,7 +93,6 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
   const t = j - draw.b;
   // Steep dates are real: today's weekday is the column of d0 on the 2026 sheet (Monday first).
   const s = steep ? dayAt(YEAR, month, d0).c : draw.s;
-  const answer = mod7(s + j);
 
   const [phase, setPhase] = useState<Phase>("split");
   const [datePicked, setDatePicked] = useState<number | null>(null);
@@ -106,7 +106,7 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
     return [t, t + 1, d0 + j];
   });
 
-  const scene: Bi = steep ? T.pSeam(month, d0, s, j, L) : T.pScene(s, j);
+  const scene: Bi = steep ? T.pSeam : T.pScene;
   useEffect(() => k.say(scene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const wheel = useWheel(s);
@@ -121,13 +121,13 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
     j,
     wheel,
     (day) => {
-      k.say(T.exRight(day), { mood: "happy" });
+      k.say(pickLine(T.exRight, mod7(day)), { mood: "happy" });
       if (!steep) {
         finish();
         return;
       }
       setPhase("travel");
-      c.run("travel", w + r, { step: 500, then: () => k.say(T.pDateAsk(next), { mood: "curious" }) });
+      c.run("travel", w + r, { step: 500, then: () => k.say(T.pDateAsk, { mood: "curious" }) });
     },
     { self: true },
   );
@@ -140,7 +140,7 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
     if (regroup) f.setSegs(splitSegs(j));
     wheel.play(Array<Seg>(w).fill("week"));
     if (regroup) k.say(T.pRegroup);
-    const rounds = r > 0 ? T.pRounds(w, r) : T.pRoundsZero(w);
+    const rounds = r > 0 ? T.pRounds : T.pRoundsZero;
     k.say(rounds, { queue: regroup });
     if (r > 0) k.say(T.pTap, { queue: true });
   });
@@ -170,12 +170,12 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
       sfx.done();
       setSeamShown(true);
       finish();
-      k.say(T.pDateRight(next, t, answer), { mood: "happy" });
+      k.say(T.pDateRight, { mood: "happy" });
       return;
     }
     sfx.lookAgain();
     if (x === d0 + j) {
-      k.say(T.pDateNoWrap(month, L, next), { mood: "thinking" });
+      k.say(T.pDateNoWrap, { mood: "thinking" });
       return;
     }
     k.say(T.pDateCount, { mood: "thinking" });
@@ -201,7 +201,7 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
         guide: phase === "wheel" && !pick.stepping,
         onTap: () => {
           k.cut();
-          k.say(phase === "wheel" ? (r > 0 ? T.pRounds(w, r) : T.pRoundsZero(w)) : scene);
+          k.say(phase === "wheel" ? (r > 0 ? T.pRounds : T.pRoundsZero) : scene);
         },
       }}
     />
@@ -236,7 +236,7 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
                 flagGuide={phase === "date"}
                 onFlag={() => {
                   k.cut();
-                  k.say(phase === "date" ? T.pDateAsk(next) : scene);
+                  k.say(phase === "date" ? T.pDateAsk : scene);
                 }}
               />
               {wheelBox}

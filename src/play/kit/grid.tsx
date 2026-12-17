@@ -10,7 +10,7 @@ import type { PieceProps, SpotProps } from "./drag.tsx";
 import { helpNow, showMe } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
-import { speak } from "./speech.ts";
+import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 import { CountBadge } from "./ui.tsx";
 import type { Bi } from "./types.ts";
@@ -691,7 +691,7 @@ export function GridTap({ at, label, onTap, guide = false, pop = false, disabled
           sfx.lookAgain();
           const { help, hint } = helpNow();
           const line = help ?? hint;
-          if (line) speak(line[lang], lang, { aside: true });
+          if (line) speakLine(line, lang, { aside: true });
           showMe();
           return;
         }

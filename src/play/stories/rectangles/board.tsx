@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Scene, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Hint, PickPlace, Scene, pick, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { pairKey, stopOf } from "./logic.ts";
 import { PlanBook, RectLook, Ruler, StoneField, TopStrip } from "./parts.tsx";
@@ -155,14 +155,13 @@ export function TerraceBoard(p: TerraceProps) {
     const fits = n % t === 0;
     if (p.autoFile && fits && !again) {
       const f = fileShape(testTick(s, n, t, false), n, t);
-      const c = f.s.cards[f.j];
       if (f.isNew) sfx.group();
       else sfx.place();
-      k.say(f.isNew ? T.newCard(c.a, c.b) : T.twinSack(c.a, c.b));
+      k.say(f.isNew ? T.newCard : T.twinSack);
       settle(f.s);
       return;
     }
-    const line = again ? T.tested : fits ? T.fits(n / t, t) : T.left(n % t);
+    const line = again ? T.tested : fits ? T.fits : T.left;
     if (!again && !fits) sfx.lookAgain();
     else sfx.place();
     k.say(line, { mood: !again && !fits ? "thinking" : "curious" });
@@ -180,9 +179,8 @@ export function TerraceBoard(p: TerraceProps) {
       return false;
     }
     if (j >= 0 && spot !== `card-${j}`) {
-      const c = s.cards[j];
       set({ ...s, glow: j });
-      k.say(spot === "page" ? T.toNewButTwin(c.a, c.b) : T.toWrongTwin(c.a, c.b), { mood: "thinking" });
+      k.say(spot === "page" ? T.toNewButTwin : T.toWrongTwin, { mood: "thinking" });
       return false;
     }
     const f = fileShape(s, n, t);
@@ -191,7 +189,7 @@ export function TerraceBoard(p: TerraceProps) {
     if (f.isNew) sfx.group();
     else sfx.place();
     const handled = p.onFiled?.(c, f.isNew) === true;
-    if (!handled) k.say(f.isNew ? T.newCard(c.a, c.b) : first ? T.twinFirst : T.twinKnown(c.a, c.b), { mood: "happy" });
+    if (!handled) k.say(f.isNew ? T.newCard : first ? T.twinFirst : T.twinKnown, { mood: "happy" });
     settle(f.s);
   };
 
@@ -226,7 +224,7 @@ export function TerraceBoard(p: TerraceProps) {
     }
     const gap = range(1, L).find((t) => s.tested[t] === undefined);
     if (gap !== undefined) {
-      k.say(T.flagGap(gap), { mood: "thinking" });
+      k.say(T.flagGap, { mood: "thinking" });
       return false;
     }
     sfx.place();
@@ -239,22 +237,20 @@ export function TerraceBoard(p: TerraceProps) {
       if (last === S && ticks.every((t) => s.tested[t] !== undefined)) {
         // She already tested up to S herself: no show, the flag comes back with the reason to plant it on S.
         settle({ ...s, early: true });
-        k.say(T.flagReady(n, S), { mood: "thinking" });
+        k.say(pick(T.flagReady, S), { mood: "thinking" });
         return;
       }
       const isNew = n % last === 0 && cardOf(s.cards, n / last, last) < 0;
-      const a = Math.min(last, n / last);
-      const b = Math.max(last, n / last);
-      k.say(T.flagEarly(L), { mood: "curious" });
+      k.say(T.flagEarly, { mood: "curious" });
       startShow({ ...s, flag: L, early: true }, ticks, p.autoFile === true, () => {
         const e = ref.current;
         settle({ ...e, flag: null, readyL: e.L });
         if (isNew && !p.autoFile) {
-          k.say(T.flagNew(a, b), { mood: "happy", queue: true });
+          k.say(T.flagNew, { mood: "happy", queue: true });
           return;
         }
-        if (isNew) k.say(T.newCard(a, b), { mood: "happy", queue: true });
-        k.say(last < S ? T.flagMore(last) : T.flagSafe(n, S), { mood: "thinking", queue: true });
+        if (isNew) k.say(T.newCard, { mood: "happy", queue: true });
+        k.say(last < S ? T.flagMore : pick(T.flagSafe, S), { mood: "thinking", queue: true });
       });
       return;
     }
@@ -263,11 +259,11 @@ export function TerraceBoard(p: TerraceProps) {
       // Papa tests only the ticks she left open; "half the work" only when that is all of S + 1 to E.
       const wash: readonly [number, number] | null = L > S ? [S + 1, L] : null;
       const saved = L === S && open.length === E - S;
-      k.say(T.flagOk(L, true), { mood: "proud" });
+      k.say(T.flagOkCheck, { mood: "proud" });
       startShow({ ...s, flag: L }, open, true, () => {
         const e = ref.current;
         settle({ ...e, wash, done: true });
-        k.say(T.papaDone(n, S, open, saved), { mood: "happy", queue: true });
+        k.say(saved ? T.papaDoneSaved : T.papaDone, { mood: "happy", queue: true });
         p.onFlagDone?.(e.cards);
       });
       return;
@@ -277,7 +273,7 @@ export function TerraceBoard(p: TerraceProps) {
     const wash: readonly [number, number] | null = to > S ? [S + 1, to] : null;
     settle({ ...s, flag: L, done: true, wash });
     if (wash) p.onLate?.();
-    k.say(wash ? T.flagLate(n, S) : p.autoFile ? T.flagOkSack(L) : T.flagOk(L, false), { mood: "proud" });
+    k.say(wash ? pick(T.flagLate, S) : p.autoFile ? T.flagOkSack : T.flagOk, { mood: "proud" });
     p.onFlagDone?.(s.cards);
   };
 

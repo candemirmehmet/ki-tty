@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, joined, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { Board, LOOK, join, simulate, useRunner } from "./Board.tsx";
+import { Board, LOOK, simulate, useRunner } from "./Board.tsx";
 import { boardLines, nextMove } from "./coach.ts";
 import type { Card, Sim } from "./Board.tsx";
 import { findStep } from "./routines.tsx";
@@ -24,12 +24,13 @@ function setup(routine: Routine, steep: boolean) {
   const cards = shuffle([...own, ...extra]);
   const slotCount = variant === "extra" ? own.length : cards.length;
   const repeat = variant === "repeat" && routine.repeat;
+  // Recorded lines said back to back: one string glued together would match no recording.
   const intro =
     variant === "extra"
-      ? join(routine.intro, T.pExtraIntro, T.pDo)
+      ? joined(routine.intro, T.pExtraIntro, T.pDo)
       : repeat
-        ? join(routine.intro, T.pRepeatIntro, repeat.goal, T.pRepeatPlace)
-        : join(routine.intro, T.pDo);
+        ? joined(routine.intro, T.pRepeatIntro, repeat.goal, T.pRepeatPlace)
+        : joined(routine.intro, T.pDo);
   const help = variant === "extra" ? T.helpBuildExtra : repeat ? T.helpBuildRepeat : T.helpBuild;
   return {
     cards,
@@ -166,12 +167,12 @@ export function RecipeExample({ routine, wrong, children }: { routine: Routine; 
   const [game] = useState<Game>(() => ({
     cards: shuffle(routine.steps.map((s) => ({ id: `${routine.id}-${s.id}`, step: s }))),
     slots: wrong.map((id) => `${routine.id}-${id}`),
-    intro: join(routine.intro, T.exTry),
+    intro: joined(routine.intro, T.exTry),
     build: { hint: T.doBuild, help: T.helpBuild },
     done: { hint: T.hExDone, help: T.helpExDone },
   }));
   return (
-    <Bench routine={routine} game={game} failLine={(sim) => (sim.endLine ? join(sim.endLine, T.exFix) : T.exFix)}>
+    <Bench routine={routine} game={game} failLine={(sim) => (sim.endLine ? joined(sim.endLine, T.exFix) : T.exFix)}>
       {children}
     </Bench>
   );

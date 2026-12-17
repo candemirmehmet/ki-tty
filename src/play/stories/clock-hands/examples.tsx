@@ -1,17 +1,17 @@
 // The idea screen (4:00 and 4:30 side by side) and its three examples with Papa, Mama and Oma.
 import { useState } from "react";
-import { Actions, BackArrow, BigButton, Card, ClockFace, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, BigButton, Card, ClockFace, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Who } from "../../kit/index.ts";
 import { HALF_SPOKES, HOUR_BAND, NameCard, turnColor } from "./parts.tsx";
-import { T, hour12, isHalf, timeWords } from "./text.ts";
+import { T, dial, hour12, isHalf, timeWords } from "./text.ts";
 
 /** Her pick against the time shown: the line that says what that pick would look like. */
 export function missLine(pick: number, shown: number): Bi {
   // At 12:00 the long-hand misread is 12:00 itself, so there is none; its stand-in 750 is a half picked for a full hour.
   const long = isHalf(shown) ? 360 : shown === 720 ? null : 720;
   if (pick === long) return T.missLong;
-  if (isHalf(pick)) return isHalf(shown) ? T.missHalf(pick, shown) : T.missHalfForFull(pick);
-  if (isHalf(shown)) return T.missFull(pick);
+  if (isHalf(pick)) return isHalf(shown) ? T.missHalf : T.missHalfForFull;
+  if (isHalf(shown)) return T.missFull;
   return hour12(pick) === hour12(shown) ? T.missLong : T.exHelp;
 }
 
@@ -53,7 +53,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
     if (x === t) {
       sfx.group();
       setDone(true);
-      k.say(T.exRight(t), { mood: "happy" });
+      k.say(pickLine(T.exRight, dial(t)), { mood: "happy" });
       return;
     }
     sfx.lookAgain();

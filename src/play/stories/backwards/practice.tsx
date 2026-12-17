@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, NumberChoices, PickPlace, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, NumberChoices, PickPlace, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw, PracticeSpec, Who } from "../../kit/index.ts";
 import { TableSvg } from "./art.tsx";
 import { calcOptions, makeChain, moved, predictOptions, rightDir, wrongOf } from "./chain.ts";
@@ -52,7 +52,7 @@ export const SPEC: PracticeSpec<K> = {
 
 type TryRec = { v: number; fwd: number } | null;
 /** Steep: the right bundle is placed, and she works out the value on card j before the token moves on. */
-type Calc = { readonly j: number; readonly v: number; readonly sum: Bi; readonly card: Bi; readonly opts: readonly number[]; readonly tried: readonly number[] };
+type Calc = { readonly j: number; readonly v: number; readonly card: Bi; readonly opts: readonly number[]; readonly tried: readonly number[] };
 
 /**
  * One chain to walk back: predict the morning, drag the evening container back card by card choosing in or
@@ -97,7 +97,6 @@ export function Round({
   const [done, setDone] = useState(false);
   const noun = SETS[set].noun;
   const start = values[0];
-  const end = values[len];
 
   const phase = done ? "done" : pick === null ? "predict" : calc ? "calc" : open !== null ? "dir" : pos === 0 ? "morning" : "walk";
   const openEv = open === null ? null : events[open];
@@ -113,13 +112,13 @@ export function Round({
             ? dirHelp
             : phase === "morning"
               ? T.helpCheck
-              : T.pHelpWalk(set),
+              : pickLine(T.pHelpWalk, set),
   );
 
   useEffect(() => {
     k.setHat(null);
     const predict = () => k.say(T.pPredict);
-    k.say(T.pScene(set, end, events), {
+    k.say(pickLine(T.pScene, set), {
       mood: "curious",
       then: same ? () => k.say(T.exSame, { mood: "proud", then: predict }) : predict,
     });
@@ -128,18 +127,17 @@ export function Round({
   const choose = (g: number) => {
     k.cut();
     setPick(g);
-    k.say(T.pWalk(g, set));
+    k.say(pickLine(T.pWalk, set));
   };
 
   /** The value on card j is found: the token moves there. */
-  const arrive = (j: number, v: number) => {
+  const arrive = (j: number) => {
     sfx.group();
     setPos(j);
     setCalc(null);
     k.setMood("happy");
-    const afterV = values[j + 1];
-    if (j === 0) k.say(T.pRight(v, afterV), { then: () => k.say(T.pMorning(v)) });
-    else k.say(T.pRight(v, afterV));
+    if (j === 0) k.say(T.pRight, { then: () => k.say(T.pMorning) });
+    else k.say(T.pRight);
   };
 
   const place = (piece: string, spot: string): boolean => {
@@ -148,7 +146,7 @@ export function Round({
       k.cut();
       const j = spot === "morning" ? -1 : Number(spot.slice(1));
       if (j !== pos - 1) {
-        k.say(T.walkOrder(events[pos - 1].who, set));
+        k.say(T.walkOrder);
         return false;
       }
       setOpen(j);
@@ -167,13 +165,13 @@ export function Round({
         k.setMood("thinking");
         if (w.kind === "try") {
           setTry({ v: w.v, fwd: w.fwd });
-          k.say(T.pWrong(w.v, w.fwd, afterV));
+          k.say(T.pWrong);
         } else if (w.kind === "few") {
           setTry(null);
-          k.say(T.pTooFew(set, ev.who, w.n, w.v));
+          k.say(T.pTooFew);
         } else {
           setTry(null);
-          k.say(T.pTooSmall(w.after, w.n));
+          k.say(T.pTooSmall);
         }
         return false;
       }
@@ -181,13 +179,12 @@ export function Round({
       setOpen(null);
       setTry(null);
       if (steep) {
-        const sum = T.calcSay(ev.op, afterV, ev.n);
-        setCalc({ j: open, v, sum, card: T.calcCard(ev.op, afterV, ev.n), opts: calcOptions(ev, afterV), tried: [] });
+        setCalc({ j: open, v, card: T.calcCard(ev.op, afterV, ev.n), opts: calcOptions(ev, afterV), tried: [] });
         k.setMood("curious");
-        k.say(T.pCalc(sum));
+        k.say(T.pCalc);
         return true;
       }
-      arrive(open, v);
+      arrive(open);
       return true;
     }
     return false;
@@ -197,13 +194,13 @@ export function Round({
     if (!calc) return;
     k.cut();
     if (g === calc.v) {
-      arrive(calc.j, g);
+      arrive(calc.j);
       return;
     }
     sfx.lookAgain();
     k.setMood("thinking");
     setCalc({ ...calc, tried: [...calc.tried, g] });
-    k.say(T.pCalcAgain(calc.sum));
+    k.say(T.pCalcAgain);
   };
 
   const check = () => {
@@ -213,9 +210,9 @@ export function Round({
     k.react("cheer");
     onDone();
     const g = pick ?? start;
-    k.say(T.pCheckOk(end), {
+    k.say(T.pCheckOk, {
       mood: "proud",
-      then: () => k.say(g === start ? T.pGuessRight(g) : T.pGuessOther(g, start), { then: endLine ? () => k.say(endLine) : undefined }),
+      then: () => k.say(g === start ? T.pGuessRight : T.pGuessOther, { then: endLine ? () => k.say(endLine) : undefined }),
     });
   };
 
@@ -223,7 +220,7 @@ export function Round({
     phase === "predict"
       ? T.pPredict
       : phase === "walk"
-        ? T.pHintWalk(set)
+        ? pickLine(T.pHintWalk, set)
         : phase === "dir"
           ? T.hintDir
           : phase === "calc"

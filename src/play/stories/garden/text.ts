@@ -1,11 +1,11 @@
 // Story 4, 13 x 14 in Dede's vegetable bed: cut a big multiplication into pieces you already know, then
 // add them up (divide and conquer). Every line here is NEW: a draft without a native-speaker review
 // (ADR-0015). KIT lines (start, same, different, again, steeper) come from the kit.
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 
 import { count } from "../../kit/numbers.ts";
 
-const SEEDLINGS: Bi = { de: "Setzlinge", tr: "fide" }; // NEW
 const SEEDLING = { de: ["Setzling", "Setzlinge"], tr: "fide" } as const;
 const ROWS = { de: ["Reihe", "Reihen"], tr: "sıra" } as const;
 
@@ -38,42 +38,34 @@ export const T = {
     de: "Zieh die Spule unten zur Seite, oder klick zwischen zwei Setzlinge.",
     tr: "Alttaki makarayı yana sürükle ya da iki fidenin arasına tıkla.",
   }, // NEW
-  cutHint: (a: number, b: number, cols: number): Bi => ({
-    de: `Hmm, ${a} mal ${cols} und ${b} mal ${cols}? Das ist schwer im Kopf. Welche Zahl ist ganz leicht? Die 10! Schneid so, dass ein Stück 10 Reihen hat.`,
-    tr: `Hmm, ${a} kere ${cols} ve ${b} kere ${cols} mı? Bunlar kafadan zor. Hangi sayı çok kolay? 10! Bir parça 10 sıra olacak şekilde kes.`,
-  }), // NEW
+  cutHint: {
+    de: "Hmm, diese zwei Stücke sind schwer im Kopf. Welche Zahl ist ganz leicht? Die 10! Schneid so, dass ein Stück 10 Reihen hat.",
+    tr: "Hmm, bu iki parça kafadan zor. Hangi sayı çok kolay? 10! Bir parça 10 sıra olacak şekilde kes.",
+  }, // NEW
   cut1Done: {
     de: "Schnipp! Jetzt sind es zwei Stücke. Das grosse hat 10 Reihen mit je 14 Setzlingen. 10 mal 14, das geht schnell!",
     tr: "Kırt! Şimdi iki parça var. Büyük parçada 10 sıra var, her sırada 14 fide. 10 kere 14, bunu çabucak buluruz!",
   }, // NEW
-  askProduct: (p: number, q: number): Bi => ({ de: `Wie viel ist ${p} mal ${q}?`, tr: `${p} kere ${q} kaç eder?` }), // NEW
-  gentleProduct: (p: number, q: number, thing: Bi = SEEDLINGS): Bi => {
-    const tens = q % 10 === 0 ? q : p % 10 === 0 ? p : 0;
-    const other = tens === q ? p : q;
-    if (tens === 10)
-      return {
-        de: `Hmm, mal 10 ist leicht: Häng an die ${other} eine Null an. Zählen wir zur Probe Reihe für Reihe.`,
-        tr: `Hmm, 10 ile çarpmak kolay: ${other} sayısının sonuna bir sıfır ekle. Kontrol için sıra sıra sayalım.`,
-      };
-    if (tens > 10)
-      return {
-        de: `Hmm, bei ${tens} hilft ein Weg: Rechne zuerst ${tens / 10} mal ${other}, dann häng eine Null an. Zählen wir zur Probe Reihe für Reihe.`,
-        tr: `Hmm, ${tens} için bir yol var: Önce ${tens / 10} kere ${other} hesapla, sonra sonuna bir sıfır ekle. Kontrol için sıra sıra sayalım.`,
-      };
-    return {
-      de: `Hmm, zählen wir Reihe für Reihe. Jede Reihe hat ${q}.`,
-      tr: `Hmm, sıra sıra sayalım. Her sırada ${q} ${thing.tr} var.`,
-    };
+  askProduct: { de: "Wie viel gibt das Stück mit dem gelben Rahmen? Schau in die Liste.", tr: "Sarı çerçeveli parça kaç eder? Listeye bak." }, // NEW
+  // Chosen by gentleProduct below: a side of 10, a side of 20 (sides are at most 29), or neither.
+  gentleProduct10: {
+    de: "Hmm, mal 10 ist leicht: Häng an die andere Zahl eine Null an. Zählen wir zur Probe Reihe für Reihe.",
+    tr: "Hmm, 10 ile çarpmak kolay: Öbür sayının sonuna bir sıfır ekle. Kontrol için sıra sıra sayalım.",
   }, // NEW
-  rightProduct: (p: number, q: number, v: number): Bi => ({ de: `Ja! ${p} mal ${q} gibt ${v}.`, tr: `Evet! ${p} kere ${q}, ${v} eder.` }), // NEW
+  gentleProduct20: {
+    de: "Hmm, bei 20 hilft ein Weg: Rechne zuerst 2 mal die andere Zahl, dann häng eine Null an. Zählen wir zur Probe Reihe für Reihe.",
+    tr: "Hmm, 20 için bir yol var: Önce öbür sayıyı 2 ile çarp, sonra sonuna bir sıfır ekle. Kontrol için sıra sıra sayalım.",
+  }, // NEW
+  gentleProductRows: { de: "Hmm, zählen wir Reihe für Reihe.", tr: "Hmm, sıra sıra sayalım." }, // NEW
+  rightProduct: { de: "Ja, genau! Jetzt steht die Zahl im Stück.", tr: "Evet, aynen öyle! Sayı artık parçanın üstünde." }, // NEW
   stripHard: {
     de: "Und das schmale Stück? 3 mal 14 ist noch schwer. Schneiden wir es nochmal! Diesmal geht die Schnur von oben nach unten. Die Spule ist jetzt unten am Beet. Zieh sie zur Seite, bis ein Stück 10 Setzlinge breit ist.",
     tr: "Ya ince parça? 3 kere 14 hâlâ zor. Onu bir daha keselim! Bu sefer ip yukarıdan aşağı gidiyor. Makara şimdi tarhın altında. Bir parça 10 fide genişliğinde olana kadar onu yana sürükle.",
   }, // NEW
-  cutHintCol: (rows: number, a: number, b: number): Bi => ({
-    de: `Hmm, ${rows} mal ${a} und ${rows} mal ${b}? Das ist noch schwer. Schneid so, dass ein Stück 10 Setzlinge breit ist.`,
-    tr: `Hmm, ${rows} kere ${a} ve ${rows} kere ${b} mi? Bu hâlâ zor. Bir parça 10 fide genişliğinde olacak şekilde kes.`,
-  }), // NEW
+  cutHintCol: {
+    de: "Hmm, diese zwei Stücke sind noch schwer. Schneid so, dass ein Stück 10 Setzlinge breit ist.",
+    tr: "Hmm, bu iki parça hâlâ zor. Bir parça 10 fide genişliğinde olacak şekilde kes.",
+  }, // NEW
   cut2Done: {
     de: "Schnipp! Jetzt hat das schmale Stück zwei Teile: 3 mal 10 und 3 mal 4. Die kennst du!",
     tr: "Kırt! Şimdi ince parça ikiye ayrıldı: 3 kere 10 ve 3 kere 4. Bunları biliyorsun!",
@@ -82,15 +74,15 @@ export const T = {
     de: "Siehst du? 3 mal 14 ist 30 plus 12, also 42.",
     tr: "Gördün mü? 3 kere 14, 30 artı 12, yani 42 eder.",
   }, // NEW
-  askTotal: (parts: readonly number[]): Bi => ({
-    de: `Jetzt alle Stücke zusammen: ${parts.join(" plus ")}. Wie viele Setzlinge sind es?`,
-    tr: `Şimdi bütün parçaları topla: ${parts.join(" artı ")}. Kaç fide eder?`,
-  }), // NEW
+  askTotal: {
+    de: "Jetzt alle Stücke zusammen: Zähl die Zahlen in der Liste zusammen. Wie viele Setzlinge sind es?",
+    tr: "Şimdi bütün parçalar birlikte: Listedeki sayıları topla. Kaç fide eder?",
+  }, // NEW
   gentleTotal: {
     de: "Hmm, zählen wir die Stücke zusammen, eins nach dem anderen. Schau auf die Farben.",
     tr: "Hmm, parçaları tek tek toplayalım. Renklere bak.",
   }, // NEW
-  rightTotal: (n: number): Bi => ({ de: `Genau, ${n}!`, tr: `Bildin, ${n}!` }), // NEW
+  rightTotal: { de: "Genau, 182!", tr: "Bildin, 182!" }, // NEW the fixed bed, 13 x 14
   claim: {
     de: "Moment mal! Wir haben das Beet zerschnitten. Dabei sind bestimmt Setzlinge verloren gegangen. Im ganzen Beet sind sicher mehr als 182!",
     tr: "Bir dakika! Tarhı kestik. Bu sırada mutlaka bazı fideler kayboldu. Bütün tarhta kesin 182'den fazla fide var!",
@@ -99,14 +91,14 @@ export const T = {
     de: "Hab ich recht? Sind im ganzen Beet gleich viele Setzlinge wie in allen Stücken zusammen? Gleich oder anders?",
     tr: "Haklı mıyım? Tarhın tamamında, bütün parçaların toplamı kadar mı fide var? Aynı mı, farklı mı?",
   }, // NEW
-  gentleDiff: (top: number, bottom: number, left: number, right: number): Bi => ({
-    de: `Hmm, zählen wir nach. Oben ${top} Reihen, unten ${bottom}: zusammen 13. In einer Reihe ${left} und ${right}: zusammen 14. Genau wie vorher.`,
-    tr: `Hmm, sayıp bakalım. Üstte ${top} sıra, altta ${bottom}: toplam 13. Bir sırada ${left} ve ${right}: toplam 14. Tıpkı önceki gibi.`,
-  }), // NEW
-  counted: (r: number, c: number): Bi => ({
-    de: `Wieder ${r} Reihen mit je ${c} Setzlingen. Was meinst du jetzt?`,
-    tr: `Yine ${r} sıra, her sırada ${c} fide. Şimdi ne dersin?`,
-  }), // NEW
+  gentleDiff: {
+    de: "Hmm, zählen wir nach. Oben und unten zusammen: 13 Reihen. Links und rechts zusammen: 14 in einer Reihe. Genau wie vorher.", // num-ok: fixed bed
+    tr: "Hmm, sayıp bakalım. Üst ve alt birlikte: 13 sıra. Bir sırada sol ve sağ birlikte: 14. Tıpkı önceki gibi.",
+  }, // NEW
+  counted: {
+    de: "Wieder 13 Reihen mit je 14 Setzlingen. Was meinst du jetzt?", // num-ok: fixed bed
+    tr: "Yine 13 sıra, her sırada 14 fide. Şimdi ne dersin?",
+  }, // NEW
   fixedMe: {
     de: "Du hast recht, ich habe mich vertan! Es sind gleich viele.",
     tr: "Haklısın, yanılmışım! Aynı sayıda fide var.",
@@ -158,22 +150,23 @@ export const T = {
   }), // NEW
 
   // Practice
-  pScene: (a: number, b: number): Bi => ({
-    de: `Ein neues Beet! ${a} Reihen mit je ${b} Setzlingen. Wo spannst du die Schnur, damit es leicht wird? Zieh die Spule links nach unten, oder klick zwischen zwei Reihen.`,
-    tr: `Yeni bir tarh! ${a} sıra, her sırada ${b} fide. İşi kolaylaştırmak için ipi nereye gerersin? Soldaki makarayı aşağı sürükle ya da iki sıranın arasına tıkla.`,
-  }), // NEW
-  pSceneSteep: (a: number, b: number): Bi => ({
-    de: `Ein grosses Beet! ${a} Reihen mit je ${b} Setzlingen. Du entscheidest, wo die Schnur hinkommt. Ganze Zehner zuerst! Zieh die Spule links nach unten, oder klick zwischen zwei Reihen.`,
-    tr: `Kocaman bir tarh! ${a} sıra, her sırada ${b} fide. İpi nereye gereceğine sen karar ver. Önce tam onluklar! Soldaki makarayı aşağı sürükle ya da iki sıranın arasına tıkla.`,
-  }), // NEW
-  pCutRowHint: (tens: number): Bi => ({
+  pScene: {
+    de: "Ein neues Beet! Wo spannst du die Schnur, damit es leicht wird? Zieh die Spule links nach unten, oder klick zwischen zwei Reihen.",
+    tr: "Yeni bir tarh! İşi kolaylaştırmak için ipi nereye gerersin? Soldaki makarayı aşağı sürükle ya da iki sıranın arasına tıkla.",
+  }, // NEW
+  pSceneSteep: {
+    de: "Ein grosses Beet! Du entscheidest, wo die Schnur hinkommt. Ganze Zehner zuerst! Zieh die Spule links nach unten, oder klick zwischen zwei Reihen.",
+    tr: "Kocaman bir tarh! İpi nereye gereceğine sen karar ver. Önce tam onluklar! Soldaki makarayı aşağı sürükle ya da iki sıranın arasına tıkla.",
+  }, // NEW
+  // tens: the whole tens of a side, 10 or 20 (sides are 11 to 29).
+  pCutRowHint: variants([10, 20], (tens) => ({
     de: `Hmm, schneid so, dass ein Stück ${tens} Reihen hat. Mit ganzen Zehnern geht es leicht.`,
     tr: `Hmm, bir parça ${tens} sıra olacak şekilde kes. Tam onluklarla kolay olur.`,
-  }), // NEW
-  pCutColHint: (tens: number): Bi => ({
+  })), // NEW
+  pCutColHint: variants([10, 20], (tens) => ({
     de: `Hmm, schneid so, dass ein Stück ${tens} Setzlinge breit ist. Mit ganzen Zehnern geht es leicht.`,
     tr: `Hmm, bir parça ${tens} fide genişliğinde olacak şekilde kes. Tam onluklarla kolay olur.`,
-  }), // NEW
+  })), // NEW
   pBigFirst: { de: "Schnipp! Zuerst das grosse Stück.", tr: "Kırt! Önce büyük parça." }, // NEW
   pCutColNow: {
     de: "Schnipp! Jetzt die Schnur von oben nach unten, durch das ganze Beet. Zieh die Spule unten zur Seite.",
@@ -184,10 +177,7 @@ export const T = {
     tr: "Büyük parça kolaydı. Ya ince olan? Onu yukarıdan aşağı kes. Alttaki makarayı yana sürükle.",
   }, // NEW
   pPieces: { de: "Schnipp! Jetzt die kleinen Stücke, eins nach dem anderen.", tr: "Kırt! Şimdi küçük parçalar, tek tek." }, // NEW
-  pDone: (a: number, b: number, total: number): Bi => ({
-    de: `Super! ${a} mal ${b} gibt ${total}. Aus lauter kleinen Stücken!`,
-    tr: `Süper! ${a} kere ${b}, ${total} eder. Hepsi küçük parçalardan!`,
-  }), // NEW
+  pDone: { de: "Super! Das ganze Beet ist ausgerechnet, aus lauter kleinen Stücken!", tr: "Süper! Bütün tarhı hesapladın, hem de küçük parçalardan!" }, // NEW
 
   // Moving around (drafts)
   moreBtn: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
@@ -197,10 +187,7 @@ export const T = {
 
   // Extra examples: the same cut in a different place
   exCut: { de: "Schnipp! Zwei Stücke, und eins hat genau 10. Das ist leicht!", tr: "Kırt! İki parça oldu, biri tam 10. Bu kolay!" }, // NEW
-  exAskTotal: (parts: readonly number[], thing: Bi): Bi => ({
-    de: `Jetzt beide Stücke zusammen: ${parts.join(" plus ")}. Wie viele ${thing.de} sind es?`,
-    tr: `Şimdi iki parçayı topla: ${parts.join(" artı ")}. Kaç ${thing.tr} eder?`,
-  }), // NEW
+  exAskTotal: { de: "Jetzt beide Stücke zusammen: Zähl die zwei Zahlen in der Liste zusammen. Wie viele sind es?", tr: "Şimdi iki parça birlikte: Listedeki iki sayıyı topla. Kaç eder?" }, // NEW
   exTiles: {
     name: { de: "Plättli im Bad", tr: "Banyodaki fayanslar" }, // NEW
     intro: {
@@ -219,7 +206,6 @@ export const T = {
       de: "Links an den Plättli ist die runde Spule. Zieh sie nach unten, bis 10 Reihen darüber sind, und lass los. Oder klick dort zwischen zwei Reihen.",
       tr: "Fayansların solunda yuvarlak makara var. Onu üstünde 10 sıra kalana kadar aşağı sürükle ve bırak. Ya da oraya, iki sıranın arasına tıkla.",
     }, // NEW
-    thing: { de: "Plättli", tr: "fayans" }, // NEW
     label: { de: "Badboden mit 12 Reihen und je 15 Plättli", tr: "12 sıralı banyo zemini, her sırada 15 fayans" }, // NEW
     done: {
       de: "Super! 12 mal 15 gibt 180. Mama braucht 180 Plättli. Zwei leichte Stücke, und schon fertig!",
@@ -244,7 +230,6 @@ export const T = {
       de: "Unten am Bogen ist die runde Spule. Zieh sie zur Seite, bis ein Stück 10 Sticker breit ist, und lass los. Oder klick dort zwischen zwei Sticker.",
       tr: "Sayfanın altında yuvarlak makara var. Bir parça 10 çıkartma genişliğinde olana kadar onu yana sürükle ve bırak. Ya da oraya, iki çıkartmanın arasına tıkla.",
     }, // NEW
-    thing: { de: "Sticker", tr: "çıkartma" }, // NEW
     label: { de: "Stickerbogen mit 16 Reihen und je 11 Stickern", tr: "16 sıralı çıkartma sayfası, her sırada 11 çıkartma" }, // NEW
     done: {
       de: "Super! 16 mal 11 gibt 176. So viele Sticker! Zwei leichte Stücke, und schon fertig!",
@@ -269,7 +254,6 @@ export const T = {
       de: "Links am Beet ist die runde Spule. Zieh sie nach unten, bis 10 Reihen darüber sind, und lass los. Oder klick dort zwischen zwei Reihen.",
       tr: "Tarhın solunda yuvarlak makara var. Onu üstünde 10 sıra kalana kadar aşağı sürükle ve bırak. Ya da oraya, iki sıranın arasına tıkla.",
     }, // NEW
-    thing: { de: "Erdbeeren", tr: "çilek" }, // NEW
     label: { de: "Erdbeerbeet mit 13 Reihen und je 12 Erdbeeren", tr: "13 sıralı çilek tarhı, her sırada 12 çilek" }, // NEW
     done: {
       de: "Super! 13 mal 12 gibt 156. Oma hat 156 Erdbeeren gepflanzt. Zwei leichte Stücke, und schon fertig!",
@@ -351,3 +335,9 @@ export const T = {
     tr: "Bitti! Yeni bir tarh için «Bir daha» düğmesine tıkla. Kocaman bir tarh için «Daha zor» düğmesine tıkla.",
   }, // NEW
 };
+
+/** The help line for a wrong product p x q: one of three fixed lines in T. */
+export function gentleProduct(p: number, q: number): Bi {
+  const tens = q % 10 === 0 ? q : p % 10 === 0 ? p : 0;
+  return tens === 10 ? T.gentleProduct10 : tens > 10 ? T.gentleProduct20 : T.gentleProductRows;
+}

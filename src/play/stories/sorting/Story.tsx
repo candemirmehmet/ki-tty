@@ -11,6 +11,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  pick as pickLine,
   sfx,
   useCounting,
   useKitty,
@@ -27,7 +28,7 @@ import { BackButton, LOOK, Shelf, ThingSvg } from "./parts.tsx";
 import { AFTER1, MERGE, REPLAY, SORTED, START } from "./shelves.ts";
 import type { Item } from "./parts.tsx";
 import { KINDS, SortRound } from "./Round.tsx";
-import { T } from "./text.ts";
+import { T, pairKey } from "./text.ts";
 
 type Step = "intro" | "walk" | "decide" | "why" | "finish" | "merge" | "idea" | "examples" | "practice";
 
@@ -148,7 +149,7 @@ export function SortingStory() {
       then: () =>
         count.run("check", AFTER1.length - 1, {
           step: 1500,
-          say: (i) => k.t(T.pairCheck(i, ok(i))),
+          say: (i) => k.t(pickLine(T.pairCheck, pairKey(i, ok(i)))),
           then: () => k.say(T.checked, { mood: "curious", queue: true }),
         }),
     });

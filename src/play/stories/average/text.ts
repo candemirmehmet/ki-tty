@@ -20,15 +20,6 @@ export const NOUN: Readonly<Record<ItemKind, Noun>> = {
   box: { de: ["Kästchen", "Kästchen"], tr: "kutucuk", deOne: "Ein Kästchen" }, // NEW
   tomato: { de: ["Tomate", "Tomaten"], tr: "domates", deOne: "Eine Tomate" }, // NEW
 };
-const GAP = { de: ["Lücke", "Lücken"], tr: "boşluk" } as const; // NEW
-
-/** The family in story order, as a Bi; Turkish lower case inside a sentence. */
-const FAMILY: Readonly<Record<Who, Bi>> = {
-  papa: { de: "Papa", tr: "baba" },
-  mama: { de: "Mama", tr: "anne" },
-  dede: { de: "Opa", tr: "dede" },
-  babaanne: { de: "Oma", tr: "babaanne" },
-};
 export const PEOPLE: readonly Who[] = ["papa", "mama", "dede", "babaanne"];
 
 /** Monday to Friday, written as a label (capital) and inside a sentence. */
@@ -46,15 +37,6 @@ const DAY_TAG: readonly Bi[] = [
   { de: "Do", tr: "Per" }, // NEW
   { de: "Fr", tr: "Cum" }, // NEW
 ];
-const lower = (b: Bi): Bi => ({ de: b.de, tr: b.tr.toLocaleLowerCase("tr") });
-const list = (piles: readonly number[]): Bi => ({
-  de: piles.map((n, i) => `${FAMILY[PEOPLE[i]].de} ${n}`).join(", "),
-  tr: piles.map((n, i) => `${FAMILY[PEOPLE[i]].tr} ${n}`).join(", "),
-});
-const days = (minutes: readonly number[]): Bi => ({
-  de: minutes.map((m, i) => (i === 0 ? `${DAYS[i].de} ${m} Minuten` : `${DAYS[i].de} ${m}`)).join(", "), // num-ok: minutes are at least 5
-  tr: minutes.map((m, i) => (i === 0 ? `${lower(DAYS[i]).tr} ${m} dakika` : `${lower(DAYS[i]).tr} ${m}`)).join(", "),
-});
 
 export const T = {
   title: { de: "Kastanien ausgleichen", tr: "Kestaneleri eşitle" }, // NEW
@@ -164,20 +146,15 @@ export const T = {
     de: "Links steht eine Leiter mit Stufen. Leg das Band auf eine Stufe. Dann siehst du, was über dem Band liegt und wo darunter Lücken sind.",
     tr: "Solda basamaklı bir merdiven var. Kurdeleyi bir basamağa koy. Sonra kurdelenin üstünde ne olduğunu ve altında nerede boşluk olduğunu görürsün.",
   }, // NEW
-  aboveBelow: (a: number, b: number, item: Noun): Bi => ({
-    de: `Über dem Band: ${count(a, item).de}. Darunter: ${count(b, GAP).de}.`,
-    tr: `Kurdelenin üstünde ${a} ${item.tr}, altında ${b} boşluk var.`,
-  }), // NEW
+  // Said right after both numbers were counted aloud, so it names only the comparison.
+  aboveBelow: { de: "Oben und unten sind es verschieden viele.", tr: "Üstte ve altta farklı sayıda var." }, // NEW
   missAsk: {
     de: "Passt das, was oben liegt, genau in die Lücken? Probier eine andere Stufe.",
     tr: "Üsttekiler boşluklara tam sığıyor mu? Başka bir basamak dene.",
   }, // NEW
   moveUp: { de: "Oben liegt mehr, als unten Lücken sind. Schieb das Band höher.", tr: "Üsttekiler boşluklardan fazla. Kurdeleyi yukarı kaydır." }, // NEW
   moveDown: { de: "Unten sind mehr Lücken, als oben liegt. Schieb das Band tiefer.", tr: "Boşluklar üsttekilerden fazla. Kurdeleyi aşağı kaydır." }, // NEW
-  match: (n: number, item: Noun): Bi => ({
-    de: `${count(n, item).de} oben, ${count(n, GAP).de} unten. Das passt genau!`,
-    tr: `Üstte ${n} ${item.tr}, altta ${n} boşluk. Tam uyuyor!`,
-  }), // NEW
+  match: { de: "Oben liegen gleich viele, wie unten Lücken sind. Das passt genau!", tr: "Üsttekiler alttaki boşluklar kadar. Tam uyuyor!" }, // NEW
   fillDo: {
     de: "Jetzt fülle die Lücken: Zieh, was über dem Band liegt, eins nach dem anderen auf einen Haufen mit Lücke. Du kannst es auch anklicken und dann den Haufen.",
     tr: "Şimdi boşlukları doldur: Kurdelenin üstündekileri tek tek, boşluğu olan bir yığına sürükle. İstersen önce üstüne, sonra yığına tıkla.",
@@ -326,22 +303,19 @@ export const T = {
   minutes: (m: number): Bi => ({ de: `${m} Min`, tr: `${m} dk` }), // NEW
 
   // Practice
-  pSceneNuts: (piles: readonly number[]): Bi => ({
-    de: `Neue Kastanien: ${list(piles).de}. Leg das Band.`,
-    tr: `Yeni kestaneler: ${list(piles).tr}. Kurdeleyi koy.`,
-  }), // NEW
-  pSceneJars: (piles: readonly number[]): Bi => ({
-    de: `Oma füllt neue Guetzli in Gläser: ${list(piles).de}. Leg das Band.`,
-    tr: `Babaanne kavanozlara yeni kurabiyeler koyuyor: ${list(piles).tr}. Kurdeleyi koy.`,
-  }), // NEW
-  pSceneRead: (minutes: readonly number[]): Bi => ({
-    de: `Mama liest: ${days(minutes).de}. Jedes Kästchen steht für 5 Minuten. Leg das Band.`,
-    tr: `Anne kitap okuyor: ${days(minutes).tr}. Her kutucuk 5 dakikayı gösteriyor. Kurdeleyi koy.`,
-  }), // NEW
-  pSceneTens: (piles: readonly number[]): Bi => ({
-    de: `Am Marronistand: ${list(piles).de}. Jeder Stab trägt 10. Leg das Band an einen Zehner.`,
-    tr: `Kestane tezgâhında: ${list(piles).tr}. Her çubukta 10 kestane var. Kurdeleyi bir onluğa koy.`,
-  }), // NEW
+  pSceneNuts: { de: "Neue Kastanien! Schau, wie viele jeder hat. Leg das Band.", tr: "Yeni kestaneler! Herkeste kaç tane olduğuna bak. Kurdeleyi koy." }, // NEW
+  pSceneJars: {
+    de: "Oma füllt neue Guetzli in Gläser. Schau, wie viele in jedem sind. Leg das Band.",
+    tr: "Babaanne kavanozlara yeni kurabiyeler koyuyor. Her birinde kaç tane olduğuna bak. Kurdeleyi koy.",
+  }, // NEW
+  pSceneRead: {
+    de: "Mama liest jeden Abend. Unter jedem Tag steht, wie lange. Jedes Kästchen steht für 5 Minuten. Leg das Band.",
+    tr: "Anne her akşam kitap okuyor. Her günün altında ne kadar okuduğu yazıyor. Her kutucuk 5 dakikayı gösteriyor. Kurdeleyi koy.",
+  }, // NEW
+  pSceneTens: {
+    de: "Neue Kastanien am Marronistand. Jeder Stab trägt 10. Leg das Band an einen Zehner.",
+    tr: "Kestane tezgâhında yeni kestaneler. Her çubukta 10 kestane var. Kurdeleyi bir onluğa koy.",
+  }, // NEW
   pHow: {
     de: "Wenn oben gleich viel liegt, wie unten Lücken sind, liegt das Band richtig. Dann füllst du die Lücken.",
     tr: "Üstte kalanlar alttaki boşluklar kadar olunca kurdele doğru yerdedir. Sonra boşlukları doldurursun.",
@@ -351,26 +325,23 @@ export const T = {
     tr: "Kurdeleyi merdivene koy. Kurdelenin üstündekileri altındaki boşluklarla karşılaştır. Eşit olunca boşlukları doldur.",
   }, // NEW
   helpPDone: { de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.", tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene." }, // NEW
-  pDone: (L: number, item: Noun): Bi => ({
-    de: `Alle gleich hoch: ${count(L, item).de} für jeden. Der Durchschnitt ist ${L}.`,
-    tr: `Hepsi aynı yükseklikte: her birine ${L} ${item.tr}. Ortalama ${L}.`,
-  }), // NEW
-  pDoneRead: (L: number): Bi => ({
-    de: `Jeder Tag hat ${count(L, NOUN.box).de}, das sind ${5 * L} Minuten. Mama liest im Durchschnitt ${5 * L} Minuten pro Tag.`, // num-ok: 5 * L is at least 10
-    tr: `Her gün ${L} kutucuk var, bu ${5 * L} dakika eder. Anne günde ortalama ${5 * L} dakika okuyor.`,
-  }), // NEW
-  pDoneTens: (L: number): Bi => ({
-    de: `Alle haben ${L}. Die Zehnerstäbe blieben liegen, du hast nur einzelne Kastanien verschoben.`, // num-ok: L is 20 to 60
-    tr: `Herkeste ${L} var. Onluk çubuklar yerinde kaldı, sadece tek tek kestaneleri taşıdın.`,
-  }), // NEW
-  pDoneOutlier: (L: number): Bi => ({
-    de: `Der Durchschnitt ist ${L}. Der grosse Haufen zieht das Band über die drei kleinen.`,
-    tr: `Ortalama ${L}. Büyük yığın kurdeleyi üç küçük yığının üstüne çekiyor.`,
-  }), // NEW
-  pCheck: (t: number, n: number, L: number): Bi => ({
-    de: `Zum Prüfen: ${t} geteilt durch ${n} gibt ${L}.`,
-    tr: `Kontrol: ${t} bölü ${n}, ${L} eder.`,
-  }), // NEW
+  pDone: { de: "Alle gleich hoch! So viele bekommt jeder. Das ist der Durchschnitt.", tr: "Hepsi aynı yükseklikte! Herkese bu kadar düşüyor. Bu, ortalama." }, // NEW
+  pDoneRead: {
+    de: "Jeder Tag hat gleich viele Kästchen. So lange liest Mama im Durchschnitt pro Tag.",
+    tr: "Her günde aynı sayıda kutucuk var. Anne günde ortalama bu kadar okuyor.",
+  }, // NEW
+  pDoneTens: {
+    de: "Alle sind gleich hoch. Die Zehnerstäbe blieben liegen, du hast nur einzelne Kastanien verschoben.",
+    tr: "Hepsi aynı yükseklikte. Onluk çubuklar yerinde kaldı, sadece tek tek kestaneleri taşıdın.",
+  }, // NEW
+  pDoneOutlier: {
+    de: "Das Band zeigt den Durchschnitt. Der grosse Haufen zieht das Band über die drei kleinen.",
+    tr: "Kurdele ortalamayı gösteriyor. Büyük yığın kurdeleyi üç küçük yığının üstüne çekiyor.",
+  }, // NEW
+  pCheck: {
+    de: "Zum Prüfen: Alle zusammen, geteilt durch die Anzahl. Das gibt wieder den Durchschnitt. Schau auf die Rechnung unten.",
+    tr: "Kontrol için: Toplamı, kaç tane olduğuna böl. Yine ortalama çıkar. Aşağıdaki işleme bak.",
+  }, // NEW
   pNextDo: { de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
 };
 

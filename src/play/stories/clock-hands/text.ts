@@ -3,6 +3,7 @@
 // ahead ("halb vier" is 3:30), Turkish names the hour passed ("üç buçuk"). No time is translated word for word.
 import { mod } from "../../kit/clock-math.ts";
 import { count } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
 import type { Bi } from "../../kit/types.ts";
 
 // ---------------------------------------------------------------------------------------------------
@@ -55,23 +56,12 @@ export function trTime(v: number, c: TrTimeCase = "nom"): string {
 export function timeWords(v: number): Bi {
   return { de: deTime(v), tr: trTime(v) };
 }
-/** First letter upper case. */
-export function Cap(s: string): string {
-  return s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1);
+/** The key of a time in a variants table: 0 (12:00) to 690 (11:30), whatever the unwrapped value. */
+export function dial(v: number): number {
+  return mod(v, 720);
 }
-function CapDe(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-/** Where the hands stand at t, as a sentence. */
-function deWhere(t: number): string {
-  const h = hour12(t);
-  return isHalf(t) ? `Dann steht der kleine Zeiger halb auf dem Weg zur ${nextHour(h)}.` : `Dann steht der kleine Zeiger auf der ${h} und der grosse oben bei der 12.`;
-}
-function trWhere(t: number): string {
-  const h = hour12(t);
-  return isHalf(t) ? `O zaman akrep ${trWord(h, "acc")} geçmiş, ${trWord(nextHour(h), "dat")} yarı yoldadır.` : `O zaman akrep ${trWord(h, "loc")}, yelkovan yukarıda on ikidedir.`;
-}
+// All 24 full and half hours on the dial, so every time a round can reach has its recording.
+const DIAL: readonly number[] = Array.from({ length: 24 }, (_, i) => 30 * i);
 
 const RUNDE = { de: ["Runde", "Runden"], tr: "tur" } as const;
 const STUNDE = { de: ["Stunde", "Stunden"], tr: "saat" } as const;
@@ -147,11 +137,11 @@ export const T = {
   yourGuess: { de: "Dein Tipp", tr: "Tahminin" }, // NEW
   hintPredict: { de: "Wähl eine Zahl.", tr: "Bir sayı seç." }, // NEW
   helpPredict: { de: "Der kleine Zeiger steht auf der 5 und soll zur 8. Jede Runde vom grossen Zeiger bringt ihn eine Zahl weiter. Klick auf eine Zahl.", tr: "Akrep beşte duruyor ve sekize gitmeli. Yelkovanın her turu onu bir sayı ileri götürür. Bir sayıya tıkla." }, // NEW num-ok: dial numbers
-  predicted: (x: number): Bi => ({ de: `Du sagst ${x}. Prüfen wir es: Tipp auf Eine Runde, bis der kleine Zeiger auf der 8 steht.`, tr: `${x} dedin. Hadi kontrol edelim: Akrep sekize gelene kadar Bir tur düğmesine dokun.` }), // NEW num-ok: x stands alone, 8 is a dial number
+  predicted: { de: "Gut, dein Tipp steht fest. Prüfen wir es: Tipp auf Eine Runde, bis der kleine Zeiger auf der 8 steht.", tr: "Tamam, tahminin hazır. Hadi kontrol edelim: Akrep sekize gelene kadar Bir tur düğmesine dokun." }, // NEW num-ok: 8 is a dial number
   hintHours: { de: "Tipp auf Eine Runde, bis der kleine Zeiger auf der 8 steht.", tr: "Akrep sekize gelene kadar Bir tur düğmesine dokun." }, // NEW num-ok: a dial number
   helpHours: { de: "Jedes Tippen auf Eine Runde dreht den grossen Zeiger einmal ganz herum, und eine Kugel hängt an der Schnur. Du kannst ihn auch selbst ziehen.", tr: "Bir tur düğmesine her dokunuşta yelkovan bir tam tur atar ve ipe bir boncuk takılır. Onu kendin de çevirebilirsin." }, // NEW
   hoursRight: { de: "Drei Runden, drei Stunden, genau wie du gesagt hast! Von fünf Uhr bis acht Uhr.", tr: "Üç tur, üç saat, tam dediğin gibi! Saat beşten saat sekize." }, // NEW
-  hoursOther: (x: number): Bi => ({ de: `Du hast ${x} gesagt. Es sind drei Runden: von der 5 zur 6, zur 7, zur 8.`, tr: `${x} dedin. Üç tur oldu: beşten altıya, yediye, sekize.` }), // NEW num-ok: x stands alone, dial numbers
+  hoursOther: { de: "Zähl die Kugeln: Es sind drei Runden, von der 5 zur 6, zur 7, zur 8.", tr: "Boncukları say: Üç tur oldu, beşten altıya, yediye, sekize." }, // NEW num-ok: dial numbers
   hoursIdea: { de: "Für jede Stunde dreht der grosse Zeiger einmal rundherum.", tr: "Her saat için yelkovan bir tam tur atar." }, // NEW
 
   // claim
@@ -181,10 +171,11 @@ export const T = {
   hintHalfSet: { de: "Stell die Uhr auf halb sechs.", tr: "Saati beş buçuğa ayarla." }, // NEW
   helpHalfSet: { de: "Bei halb sechs steht der kleine Zeiger halb auf dem Weg zur 6, und der grosse unten bei der 6. Tipp auf Eine Runde oder zieh den grossen Zeiger, bis es so weit ist.", tr: "Beş buçukta akrep beşi geçmiş, altıya yarı yoldadır. Yelkovan da aşağıda, altıdadır. Bir tur düğmesine dokun ya da yelkovanı bu olana kadar çevir." }, // NEW num-ok: dial numbers
   halfSetDone: { de: "Halb sechs! Der kleine Zeiger steht genau zwischen der 5 und der 6.", tr: "Beş buçuk! Akrep tam beş ile altı arasında." }, // NEW num-ok: dial numbers
-  // Turkish "Saat şimdi" takes the bare time ("Saat şimdi altı buçuk"), so cur goes in without a second "saat".
-  stopBack: (cur: number, t: number): Bi => ({ de: `Die Uhr zeigt jetzt ${deTime(cur)}. Wir wollen ${deTime(t)}: ${deWhere(t)} Dreh zurück.`, tr: `Saat şimdi ${trBare(cur)}. Hedef ${trTime(t)}: ${trWhere(t)} Geri çevir.` }), // NEW
+  // Past the target: one line for a full hour target, one for a half hour target.
+  stopBackFull: { de: "Jetzt ist die Uhr schon weiter. Bei der vollen Stunde steht der kleine Zeiger genau auf einer Zahl und der grosse oben bei der 12. Dreh zurück.", tr: "Saat şimdi daha ileride. Tam saatte akrep tam bir sayının üstünde, yelkovan yukarıda on ikidedir. Geri çevir." }, // NEW num-ok: a dial number
+  stopBackHalf: { de: "Jetzt ist die Uhr schon weiter. Bei halb steht der kleine Zeiger halb auf dem Weg zur nächsten Zahl und der grosse unten bei der 6. Dreh zurück.", tr: "Saat şimdi daha ileride. Buçukta akrep bir sayıyı geçmiş, sonrakine yarı yoldadır, yelkovan aşağıda altıdadır. Geri çevir." }, // NEW num-ok: a dial number
   // Said in Turkish only (the Turkish slip reads "beş buçuk" as half way to five); the German text stays for parity.
-  stopOn: (cur: number, t: number): Bi => ({ de: `Die Uhr zeigt jetzt ${deTime(cur)}. Wir wollen ${deTime(t)}: ${deWhere(t)} Dreh weiter.`, tr: `Saat şimdi ${trBare(cur)}. Hedef ${trTime(t)}: ${trWhere(t)} Çevirmeye devam et.` }), // NEW
+  stopOn: { de: "Bei halb steht der kleine Zeiger halb auf dem Weg zur nächsten Zahl. Dreh weiter.", tr: "Buçukta akrep saatin sayısını geçmiş, sonraki sayıya yarı yoldadır. Çevirmeye devam et." }, // NEW
 
   // why
   whyAsk: { de: "Warum steht der kleine Zeiger bei halb sechs zwischen zwei Zahlen? Wähl einen Grund.", tr: "Beş buçukta akrep neden iki sayının arasında duruyor? Bir sebep seç." }, // NEW
@@ -214,30 +205,33 @@ export const T = {
   exOma: { de: "Oma geht in den Garten, wenn die Uhr so steht. Wie spät ist es?", tr: "Saat böyleyken babaanne bahçeye çıkıyor. Saat kaç?" }, // NEW
   exHelp: { de: "Schau zuerst auf den kleinen Zeiger: Wo steht er? Dann auf den grossen: oben bei der 12 oder unten bei der 6? Klick dann auf eine Zeit.", tr: "Önce akrebe bak: Nerede duruyor? Sonra yelkovana: yukarıda on ikide mi, aşağıda altıda mı? Sonra bir cevaba tıkla." }, // NEW num-ok: dial numbers
   hintEx: { de: "Klick auf eine Zeit.", tr: "Bir cevaba tıkla." }, // NEW: the hint under an example (the same words as hintPRead)
-  exRight: (t: number): Bi => ({ de: `Genau, ${deTime(t)}!`, tr: `Evet, ${trTime(t)}!` }), // NEW
+  // Also the line when a practice set round is done. Keyed by dial().
+  exRight: variants(DIAL, (t) => ({ de: `Genau, ${deTime(t)}!`, tr: `Evet, ${trTime(t)}!` })), // NEW
   missLong: { de: "Diese Zahl zeigt der grosse Zeiger. Die Stunde sagt der kleine: Schau, wo er steht.", tr: "Bu sayıyı yelkovan gösteriyor. Saati akrep söyler: Nerede durduğuna bak." }, // NEW
-  missHalf: (pick: number, shown: number): Bi => ({ de: `Bei ${deTime(pick)} steht der kleine Zeiger zwischen der ${hour12(pick)} und der ${nextHour(hour12(pick))}. Hier steht er zwischen der ${hour12(shown)} und der ${nextHour(hour12(shown))}.`, tr: `${Cap(trTime(pick, "loc"))} akrep ${hour12(pick)} ile ${nextHour(hour12(pick))} arasında olur. Burada ${hour12(shown)} ile ${nextHour(hour12(shown))} arasında.` }), // NEW num-ok: dial numbers
-  missFull: (pick: number): Bi => ({ de: `Bei ${deTime(pick)} steht der grosse Zeiger oben bei der 12. Hier steht er unten bei der 6.`, tr: `${Cap(trTime(pick, "loc"))} yelkovan yukarıda, on ikide olur. Burada aşağıda, altıda.` }), // NEW num-ok: dial numbers
-  missHalfForFull: (pick: number): Bi => ({ de: `Bei ${deTime(pick)} steht der grosse Zeiger unten bei der 6. Hier steht er oben bei der 12.`, tr: `${Cap(trTime(pick, "loc"))} yelkovan aşağıda, altıda olur. Burada yukarıda, on ikide.` }), // NEW num-ok: dial numbers
+  missHalf: { de: "Schau genau, zwischen welchen zwei Zahlen der kleine Zeiger steht. Bei halb ist er halb auf dem Weg zur nächsten Zahl.", tr: "Akrebin hangi iki sayının arasında durduğuna iyi bak. Buçukta akrep bir sayıyı geçmiş, sonrakine yarı yoldadır." }, // NEW
+  missFull: { de: "Bei einer vollen Stunde steht der grosse Zeiger oben bei der 12. Hier steht er unten bei der 6.", tr: "Tam saatte yelkovan yukarıda, on ikide olur. Burada aşağıda, altıda." }, // NEW num-ok: dial numbers
+  missHalfForFull: { de: "Bei halb steht der grosse Zeiger unten bei der 6. Hier steht er oben bei der 12.", tr: "Buçukta yelkovan aşağıda, altıda olur. Burada yukarıda, on ikide." }, // NEW num-ok: dial numbers
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
 
   // practice
-  pSetScene: (t: number): Bi => ({ de: `Die Kuckucksuhr zeigt eine neue Zeit. Stell sie auf ${deTime(t)}.`, tr: `Guguklu saat yeni bir zaman gösteriyor. Onu ${trBare(t, "dat")} ayarla.` }), // NEW
-  hintPSet: (t: number): Bi => ({ de: `Stell die Uhr auf ${deTime(t)}.`, tr: `Saati ${trBare(t, "dat")} ayarla.` }), // NEW
+  // The spoken hint right after names the time.
+  pSetScene: { de: "Die Kuckucksuhr zeigt eine neue Zeit.", tr: "Guguklu saat yeni bir zaman gösteriyor." }, // NEW
+  // Keyed by dial().
+  hintPSet: variants(DIAL, (t) => ({ de: `Stell die Uhr auf ${deTime(t)}.`, tr: `Saati ${trBare(t, "dat")} ayarla.` })), // NEW
   helpPSet: { de: "Schau zuerst, wo der kleine Zeiger am Ende stehen soll: auf einer Zahl oder halb dazwischen. Dann tipp auf Eine Runde oder dreh den grossen Zeiger, bis es stimmt. Jede Runde ist eine Stunde.", tr: "Önce akrebin sonunda nerede duracağını düşün: bir sayının üstünde mi, iki sayının ortasında mı? Sonra Bir tur düğmesine dokun ya da yelkovanı uygun olana kadar çevir. Her tur bir saattir." }, // NEW
-  pSetDone: (t: number): Bi => ({ de: `${CapDe(deTime(t))}! Genau eingestellt.`, tr: `${Cap(trTime(t))}! Tam ayarladın.` }), // NEW
   pWrap: { de: "Nach der 12 kommt wieder die 1. Die Uhr fängt von vorne an.", tr: "On ikiden sonra yine bir gelir. Saat baştan başlar." }, // NEW num-ok: dial numbers
   pRead: { de: "Wie spät ist es? Klick auf eine Zeit.", tr: "Saat kaç? Bir cevaba tıkla." }, // NEW
   pReadClose: { de: "Hier stehen die zwei Zeiger nah beieinander. Welcher ist der kleine? Wie spät ist es?", tr: "Burada iki ibre birbirine çok yakın. Hangisi akrep? Saat kaç?" }, // NEW
   hintPRead: { de: "Klick auf eine Zeit.", tr: "Bir cevaba tıkla." }, // NEW
   helpPRead: { de: "Zuerst der kleine Zeiger: Auf welcher Zahl steht er, oder zwischen welchen? Dann der grosse: oben bei der 12 oder unten bei der 6? Klick dann auf eine Zeit.", tr: "Önce akrep: Hangi sayıda ya da hangi iki sayının arasında duruyor? Sonra yelkovan: yukarıda on ikide mi, aşağıda altıda mı? Sonra bir cevaba tıkla." }, // NEW num-ok: dial numbers
-  pTurnsAsk: (a: number, t: number): Bi => ({ de: `Von ${deTime(a)} bis ${deTime(t)}: Wie oft dreht der grosse Zeiger rundherum? Wähl eine Zahl.`, tr: `${Cap(trTime(a, "abl"))} ${trTime(t, "dat")} kadar yelkovan kaç tur atar? Bir sayı seç.` }), // NEW
-  pTurnsGo: (x: number): Bi => ({ de: `Du sagst ${x}. Tipp auf Eine Runde und schau, wie viele Kugeln es werden.`, tr: `${x} dedin. Bir tur düğmesine dokun ve kaç boncuk olacağına bak.` }), // NEW num-ok: x stands alone
-  hintPTurns: (t: number): Bi => ({ de: `Tipp auf Eine Runde, bis es ${deTime(t)} ist.`, tr: `Saat ${trBare(t)} olana kadar Bir tur düğmesine dokun.` }), // NEW
+  pTurnsAsk: { de: "Die Armbanduhr zeigt, wohin wir wollen. Wie oft dreht der grosse Zeiger rundherum, bis die Kuckucksuhr gleich steht? Wähl eine Zahl.", tr: "Kol saati, gitmek istediğimiz saati gösteriyor. Guguklu saat de aynı saate gelene kadar yelkovan kaç tur atar? Bir sayı seç." }, // NEW
+  pTurnsGo: { de: "Gut, dein Tipp steht fest. Tipp auf Eine Runde und schau, wie viele Kugeln es werden.", tr: "Tamam, tahminin hazır. Bir tur düğmesine dokun ve kaç boncuk olacağına bak." }, // NEW
+  hintPTurns: { de: "Tipp auf Eine Runde, bis die Kuckucksuhr wie die Armbanduhr steht.", tr: "Guguklu saat kol saatiyle aynı olana kadar Bir tur düğmesine dokun." }, // NEW
   helpPTurns: { de: "Jede Stunde ist eine Runde vom grossen Zeiger. Zähl, wie viele Zahlen der kleine Zeiger weitergehen muss. Dann klick auf eine Zahl und prüf es mit Eine Runde.", tr: "Her saat yelkovanın bir turudur. Akrebin kaç sayı ilerlemesi gerektiğini say. Sonra bir sayıya tıkla ve Bir tur düğmesiyle kontrol et." }, // NEW
-  pTurnsDone: (k: number): Bi => ({ de: `${count(k, RUNDE).de}, ${count(k, STUNDE).de}. Genau wie du gesagt hast!`, tr: `${k} tur, ${k} saat. Tam dediğin gibi!` }), // NEW
-  pTurnsOther: (x: number, k: number): Bi => ({ de: `Du hast ${x} gesagt. Es sind ${count(k, RUNDE).de}: eine Runde für jede Stunde.`, tr: `${x} dedin. ${k} tur oldu: her saat için bir tur.` }), // NEW num-ok: x stands alone, k is 2 to 5
+  // k: the steep "whole rounds" mode goes 2 to 5 hours on.
+  pTurnsDone: variants([2, 3, 4, 5], (k) => ({ de: `${count(k, RUNDE).de}, ${count(k, STUNDE).de}. Genau wie du gesagt hast!`, tr: `${k} tur, ${k} saat. Tam dediğin gibi!` })), // NEW
+  pTurnsOther: variants([2, 3, 4, 5], (k) => ({ de: `Zähl die Kugeln: ${count(k, RUNDE).de}. Eine Runde für jede Stunde.`, tr: `Boncukları say: ${k} tur. Her saat için bir tur.` })), // NEW
   pNextDo: { de: "Noch eine Aufgabe? Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir soru daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
   hintPDone: { de: "Klick auf Nochmal.", tr: "Bir daha'ya tıkla." }, // NEW
   helpPDone: { de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.", tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene." }, // NEW

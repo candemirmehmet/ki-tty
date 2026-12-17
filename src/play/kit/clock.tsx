@@ -10,7 +10,7 @@ import type { HandKind, Ring, Scale } from "./clock-math.ts";
 import { helpNow, showMe } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
-import { speak } from "./speech.ts";
+import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 import type { Bi, Lang } from "./types.ts";
 
@@ -25,7 +25,7 @@ export function notYetHelp(lang: Lang): void {
   sfx.lookAgain();
   const { help, hint } = helpNow();
   const line = help ?? hint;
-  if (line) speak(line[lang], lang, { aside: true });
+  if (line) speakLine(line, lang, { aside: true });
   showMe();
 }
 

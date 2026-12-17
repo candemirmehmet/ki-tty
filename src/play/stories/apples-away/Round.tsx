@@ -23,7 +23,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(a, b), { mood: "curious" });
+    k.say(T.pScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const place = (piece: string, spot: string): boolean | void => {
@@ -43,7 +43,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
     if (steep) {
       // No "empty" line first: her doubt that d apples are left would contradict it.
       k.setHat(<AppleSvg size={30} />);
-      k.say(T.pDoubt(d), { mood: "proud", then: choose });
+      k.say(T.pDoubt, { mood: "proud", then: choose });
     } else {
       k.say(T.pEmpty, { mood: "confused", then: () => k.say(T.pQuestion, { mood: "thinking", then: choose }) });
     }
@@ -58,7 +58,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
       k.setHat(null);
       k.react("cheer");
       const right = () => {
-        k.say(T.pRight(a, b), { queue: true, mood: "happy" });
+        k.say(T.pRight, { queue: true, mood: "happy" });
         k.say(T.pDoMore, { queue: true, mood: "curious" });
       };
       count.run("holes", d, { speak: true, then: steep ? () => k.say(T.pDoubtFixed, { queue: true, mood: "happy", then: right }) : right });
@@ -67,7 +67,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
     sfx.lookAgain();
     k.setMood("confused");
     k.react("tumble");
-    k.say(id === "zero" ? T.pGentleZero : id === "a" ? T.pGentleA(b) : T.pGentleSame, {
+    k.say(id === "zero" ? T.pGentleZero : id === "a" ? T.pGentleA : T.pGentleSame, {
       then: () => {
         k.setMood("curious");
         count.run("holes", d, { speak: true });

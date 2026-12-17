@@ -3,7 +3,7 @@
 // Every line is a NEW draft for the owner (ADR-0015). Turkish "hamur kesici", "fide kasası", "tel ızgara",
 // "iki çizgi arası" and Swiss German "Anzuchtschale", "Teigschaber", "Billette": [CHECK] with the family.
 import type { Bi } from "../../kit/index.ts";
-import { count, one } from "../../kit/numbers.ts";
+import { count } from "../../kit/numbers.ts";
 
 export type Kind = "bread" | "guetzli" | "pot";
 
@@ -21,7 +21,12 @@ export const NOUN: Readonly<Record<Kind, Noun>> = {
   guetzli: { de: ["Guetzli", "Guetzli"], tr: "kurabiye", trGen: "kurabiyenin", trGenPl: "kurabiyelerin" },
   pot: { de: ["Töpfchen", "Töpfchen"], tr: "saksı", trGen: "saksının", trGenPl: "saksıların" },
 };
-const BROETLI = NOUN.bread;
+/** One fixed line per kind, built once here so each is recorded: say it with T.line[kind]. */
+const byKind = (make: (item: Noun) => Bi): Readonly<Record<Kind, Bi>> => ({
+  bread: make(NOUN.bread),
+  guetzli: make(NOUN.guetzli),
+  pot: make(NOUN.pot),
+});
 
 export const T = {
   title: { de: "Halbieren und Verdoppeln am Backblech", tr: "Fırın tepsisinde yarıya böl, iki katına çıkar" }, // NEW
@@ -72,10 +77,10 @@ export const T = {
   scraper: { de: "Teigschaber", tr: "Hamur kesici" }, // NEW
   gapAria: (g: number): Bi => ({ de: `Lücke unter Reihe ${g}`, tr: `${g}. sıranın altındaki boşluk` }), // NEW num-ok: ordinal label
   rowsChip: (n: number): Bi => ({ de: `${count(n, REIHE).de}`, tr: `${n} sıra` }), // NEW
-  ragged: (top: number, bottom: number): Bi => ({
-    de: `Schau: Links ${one(top, "liegt", "liegen")} ${count(top, REIHE).de}, rechts ${one(bottom, "liegt", "liegen")} ${count(bottom, REIHE).de}. Das Blech ist jetzt zackig. Ein gerades Blech gibt es, wenn beide Teile gleich hoch sind.`,
-    tr: `Bak: Solda ${top} sıra, sağda ${bottom} sıra var. Tepsi şimdi basamak basamak oldu. İki parça aynı yükseklikte olunca düz bir tepsi çıkar.`,
-  }), // NEW
+  ragged: {
+    de: "Schau: Die zwei Teile sind verschieden hoch. Das Blech ist jetzt zackig. Ein gerades Blech gibt es, wenn beide Teile gleich hoch sind.",
+    tr: "Bak: İki parçanın yüksekliği farklı. Tepsi şimdi basamak basamak oldu. İki parça aynı yükseklikte olunca düz bir tepsi çıkar.",
+  }, // NEW
   btnRecut: { de: "Nochmal schneiden", tr: "Yeniden kes" }, // NEW
   hintRecut: { de: "Klick auf Nochmal schneiden.", tr: "Yeniden kes'e tıkla." }, // NEW
   helpRagged: {
@@ -93,28 +98,29 @@ export const T = {
   }, // NEW
   halfLower: { de: "Untere Hälfte", tr: "Alt yarı" }, // NEW
   slotEnd: { de: "Platz am Ende der Reihen", tr: "Sıraların sonundaki yer" }, // NEW
-  slid: (r: number, L: number): Bi => ({
-    de: `Jetzt sind es ${count(r, REIHE).de} mit je ${count(L, BROETLI).de}. Ich zähle Reihe um Reihe.`,
-    tr: `Şimdi ${r} sıra var, her sırada ${L} poğaça. Sıra sıra sayıyorum.`,
-  }), // NEW
-  slidSaved: (total: number, r: number, before: number): Bi => ({
-    de: `Wieder ${count(total, BROETLI).de}! Diesmal waren es nur ${count(r, REIHE).de} zum Zählen, vorher ${before}.`,
-    tr: `Yine ${total} poğaça! Bu sefer sadece ${r} sıra saydık, önce ${before} sıra vardı.`,
-  }), // NEW
-  bars: (item: Noun): Bi => ({
+  slid: {
+    de: "Jetzt sind es halb so viele Reihen, und jede ist doppelt so lang. Ich zähle Reihe um Reihe.",
+    tr: "Şimdi sıralar yarı yarıya azaldı, her sıra da iki kat uzun. Sıra sıra sayıyorum.",
+  }, // NEW
+  slidSaved: {
+    de: "Wieder gleich viele Brötli! Diesmal waren es nur halb so viele Reihen zum Zählen.",
+    tr: "Yine aynı sayıda poğaça! Bu sefer saymak için sıraların sadece yarısı vardı.",
+  }, // NEW
+  bars: byKind((item) => ({
     de: `Die Reihen sind jetzt so lang, dass ich sie als Streifen zeichne. Von Strich zu Strich sind es 10 ${item.de[1]}.`, // num-ok: fixed 10
     tr: `Sıralar artık öyle uzun ki onları şerit olarak çiziyorum. Şeritte iki çizgi arası 10 ${item.tr}.`,
-  }), // NEW
+  })), // NEW
   cutMore: { de: "Du kannst nochmal in der Mitte schneiden. Oder klick auf Weiter.", tr: "İstersen yine ortadan kesebilirsin. Ya da Devam'a tıkla." }, // NEW
   hintCutMore: { de: "Schneide nochmal, oder klick auf Weiter.", tr: "Yine kes ya da Devam'a tıkla." }, // NEW
   helpCutMore: {
     de: "Der Teigschaber liegt wieder links. Mit ihm schneidest du wieder in der Mitte und schiebst die Hälfte an. Wenn du genug hast, klick auf Weiter.",
     tr: "Hamur kesici yine solda. Onunla yine ortadan kesip yarıyı yana kaydırırsın. Yeterince yaptıysan Devam'a tıkla.",
   }, // NEW
-  oneRow: (L: number): Bi => ({
-    de: `Eine einzige lange Reihe mit ${count(L, BROETLI).de}! Hier ist das Schneiden fertig. Klick auf Weiter.`,
-    tr: `Tek bir uzun sıra, ${L} poğaça! Kesme burada bitti. Devam'a tıkla.`,
-  }), // NEW
+  // Cut mode only ever ends at one row of 120.
+  oneRow: {
+    de: "Eine einzige lange Reihe mit 120 Brötli! Hier ist das Schneiden fertig. Klick auf Weiter.",
+    tr: "Tek bir uzun sıra, 120 poğaça! Kesme burada bitti. Devam'a tıkla.",
+  }, // NEW
 
   // KI-tty's claim: halve both numbers.
   claim: {
@@ -186,13 +192,16 @@ export const T = {
     de: "Zieh den Teigschaber in die Lücke in der Mitte. Dann zieh die untere Hälfte ans Ende der oberen Reihen. Danach tippst du die Zahl der Brötli.",
     tr: "Hamur kesiciyi ortadaki boşluğa sürükle. Sonra alt yarıyı üst sıraların sonuna sürükle. Ardından poğaça sayısına dokun.",
   }, // NEW
-  afterSlide: (r: number, L: number, kind: Kind, variant: "more" | "last"): Bi => {
-    const item = NOUN[kind];
-    const de = `Jetzt sind es ${count(r, REIHE).de} mit je ${count(L, item).de}.`;
-    const tr = `Şimdi ${r} sıra var, her sırada ${L} ${item.tr}.`;
-    return variant === "more"
-      ? { de: `${de} Weisst du, wie viele es sind? Tipp die Zahl, oder schneide nochmal.`, tr: `${tr} Kaç tane olduğunu biliyor musun? Sayıya dokun ya da yine kes.` }
-      : { de: `${de} Wie viele sind es? Tipp die Zahl.`, tr: `${tr} Kaç tane var? Sayıya dokun.` };
+  // The chain at the top shows the new rows x length at once.
+  afterSlide: {
+    more: {
+      de: "Geschoben! Schau oben auf die neue Rechnung. Weisst du, wie viele es sind? Tipp die Zahl, oder schneide nochmal.",
+      tr: "Kaydırdın! Yukarıdaki yeni işleme bak. Kaç tane olduğunu biliyor musun? Sayıya dokun ya da yine kes.",
+    },
+    last: {
+      de: "Geschoben! Schau oben auf die neue Rechnung. Wie viele sind es? Tipp die Zahl.",
+      tr: "Kaydırdın! Yukarıdaki yeni işleme bak. Kaç tane var? Sayıya dokun.",
+    },
   }, // NEW
   hintPick: { de: "Tipp die Zahl, oder schneide nochmal.", tr: "Sayıya dokun ya da yine kes." }, // NEW
   helpPick: {
@@ -272,57 +281,55 @@ export const T = {
   hintPractise: { de: "Klick auf Jetzt üben.", tr: "Şimdi dene'ye tıkla." }, // NEW: not in the script; the hint of the idea's last phase
 
   // Practice.
-  pScene: (r: number, L: number, kind: Kind, hasHandle: boolean): Bi => {
-    const rows = count(r, REIHE);
-    const each = count(L, NOUN[kind]);
-    const de =
-      kind === "bread"
-        ? `Mama bringt ein neues Blech: ${rows.de} mit je ${each.de}.`
-        : kind === "guetzli"
-          ? `Oma bringt ein Gitter: ${rows.de} mit je ${each.de}.`
-          : `Opa bringt eine Schale: ${rows.de} mit je ${each.de}.`;
-    const tr =
-      kind === "bread"
-        ? `Anne yeni bir tepsi getiriyor: ${r} sıra, her sırada ${L} poğaça.`
-        : kind === "guetzli"
-          ? `Babaanne bir ızgara getiriyor: ${r} sıra, her sırada ${L} kurabiye.`
-          : `Dede bir fide kasası getiriyor: ${r} sıra, her sırada ${L} saksı.`;
-    return hasHandle
-      ? { de: `${de} Wie viele sind es? Tipp einen Griff zum Schneiden.`, tr: `${tr} Kaç tane var? Kesmek için bir tutamağa dokun.` }
-      : { de: `${de} Wie viele sind es? Tipp die Zahl.`, tr: `${tr} Kaç tane var? Sayıya dokun.` };
+  // The Top shows "r × L" from the start. Every round has a handle except the 2-row Brötli trays.
+  pScene: {
+    bread: {
+      de: "Mama bringt ein neues Blech. Oben steht die Rechnung dazu. Wie viele Brötli sind es? Tipp einen Griff zum Schneiden.",
+      tr: "Anne yeni bir tepsi getiriyor. İşlem yukarıda yazıyor. Kaç poğaça var? Kesmek için bir tutamağa dokun.",
+    },
+    guetzli: {
+      de: "Oma bringt ein Gitter. Oben steht die Rechnung dazu. Wie viele Guetzli sind es? Tipp einen Griff zum Schneiden.",
+      tr: "Babaanne bir ızgara getiriyor. İşlem yukarıda yazıyor. Kaç kurabiye var? Kesmek için bir tutamağa dokun.",
+    },
+    pot: {
+      de: "Opa bringt eine Schale. Oben steht die Rechnung dazu. Wie viele Töpfchen sind es? Tipp einen Griff zum Schneiden.",
+      tr: "Dede bir fide kasası getiriyor. İşlem yukarıda yazıyor. Kaç saksı var? Kesmek için bir tutamağa dokun.",
+    },
+  } as Readonly<Record<Kind, Bi>>, // NEW
+  pSceneNoHandle: {
+    de: "Mama bringt ein neues Blech. Oben steht die Rechnung dazu. Wie viele Brötli sind es? Tipp die Zahl.",
+    tr: "Anne yeni bir tepsi getiriyor. İşlem yukarıda yazıyor. Kaç poğaça var? Sayıya dokun.",
   }, // NEW
   hintP: { de: "Tipp einen Griff, dann zieh die Hälfte an ihren Platz.", tr: "Bir tutamağa dokun, sonra yarıyı yerine sürükle." }, // NEW
   helpP: {
     de: "Der Griff links schneidet auf halber Höhe, der Griff oben auf halber Breite. Nach dem Schnitt ziehst du die Hälfte in den Rahmen. Wenn du weisst, wie viele es sind, tipp die Zahl.",
     tr: "Soldaki tutamak yarı yükseklikten, üstteki yarı genişlikten keser. Kesince yarıyı çerçeveye sürüklersin. Kaç tane olduğunu bilince sayıya dokun.",
   }, // NEW
-  pOddRows: (r: number, kind: Kind): Bi => ({
-    de: `Bei ${count(r, REIHE).de} liegt die Mitte in einer Reihe drin. Der Schnitt geht mitten durch die ${NOUN[kind].de[1]}. Nimm den anderen Griff.`,
-    tr: `${r} sırada orta nokta bir sıranın içinde kalıyor. Kesik ${NOUN[kind].trGenPl} tam ortasından geçiyor. Öbür tutamağı seç.`,
-  }), // NEW
-  pOddLen: (L: number, kind: Kind): Bi => ({
-    de: `Jede Reihe hat ${L}, eine ungerade Zahl. Die Mitte liegt mitten in einem ${NOUN[kind].de[0]}. Nimm den anderen Griff.`, // num-ok: L is never 1 here
-    tr: `Her sırada ${L} tane var, ${L} tek sayıdır. Orta nokta bir ${NOUN[kind].trGen} tam içinde. Öbür tutamağı seç.`,
-  }), // NEW
+  pOddRows: byKind((item) => ({
+    de: `Bei einer ungeraden Zahl von Reihen liegt die Mitte in einer Reihe drin. Der Schnitt geht mitten durch die ${item.de[1]}. Nimm den anderen Griff.`,
+    tr: `Sıra sayısı tek olunca orta nokta bir sıranın içinde kalıyor. Kesik ${item.trGenPl} tam ortasından geçiyor. Öbür tutamağı seç.`,
+  })), // NEW
+  pOddLen: byKind((item) => ({
+    de: `Die Reihen sind ungerade lang. Die Mitte liegt mitten in einem ${item.de[0]}. Nimm den anderen Griff.`,
+    tr: `Her sıradaki sayı tek. Orta nokta bir ${item.trGen} tam içinde. Öbür tutamağı seç.`,
+  })), // NEW
   pRowCut: { de: "Zwei gleich hohe Hälften. Zieh die untere Hälfte ans Ende der oberen Reihen.", tr: "Aynı yükseklikte iki yarı. Alt yarıyı üst sıraların sonuna sürükle." }, // NEW
   pLenCut: { de: "Zwei gleich breite Hälften. Zieh die rechte Hälfte unter die linke.", tr: "Aynı genişlikte iki yarı. Sağ yarıyı sol yarının altına sürükle." }, // NEW
-  pRight: (n: number, a: number, b: number, r: number, L: number, kind: Kind): Bi => ({
-    de: `${count(n, NOUN[kind]).de}! ${a} mal ${b} ist so viel wie ${r} mal ${L}.`,
-    tr: `${n} ${NOUN[kind].tr}! ${a} kere ${b}, ${r} kere ${L} kadar eder.`,
-  }), // NEW
+  pRight: {
+    de: "Genau, richtig! Halbier die eine Zahl, verdopple die andere: Es bleiben gleich viele.",
+    tr: "Aynen öyle, doğru! Bir sayıyı yarıya indir, öbürünü iki katına çıkar: Sayı aynı kalır.",
+  }, // NEW
   pNext: { de: "Klick auf Nochmal für neue Zahlen, oder auf Steiler.", tr: "Yeni sayılar için Bir daha'ya ya da Daha zor'a tıkla." }, // NEW
-  missQuarter: (x: number, kind: Kind): Bi => ({
-    de: `${count(x, NOUN[kind]).de} wären ein Viertel. So viele bleiben, wenn man beide Zahlen halbiert. Beim Schieben bleiben alle.`,
-    tr: `${x} ${NOUN[kind].tr} dörtte bir olurdu. İki sayıyı da yarıya indirince bu kadar kalır. Kaydırınca hepsi kalır.`,
-  }), // NEW
-  missHalf: (x: number, kind: Kind): Bi => ({
-    de: `${count(x, NOUN[kind]).de} sind die Hälfte. Die andere Hälfte liegt auch da.`,
-    tr: `${x} ${NOUN[kind].tr}, hepsinin yarısı eder. Öbür yarısı da orada duruyor.`,
-  }), // NEW
-  missDouble: (x: number, kind: Kind): Bi => ({
-    de: `${count(x, NOUN[kind]).de} wären doppelt so viele. Beim Schieben bleibt die Zahl gleich wie vorher.`,
-    tr: `${x} ${NOUN[kind].tr} iki katı olurdu. Kaydırınca sayı öncekiyle aynı kalır.`,
-  }), // NEW
+  // The number she just tapped stays marked, so these say "Diese Zahl".
+  missQuarter: {
+    de: "Diese Zahl wäre ein Viertel. So viele bleiben, wenn man beide Zahlen halbiert. Beim Schieben bleiben alle.",
+    tr: "Bu sayı dörtte bir olurdu. İki sayıyı da yarıya indirince bu kadar kalır. Kaydırınca hepsi kalır.",
+  }, // NEW
+  missHalf: { de: "Diese Zahl ist die Hälfte. Die andere Hälfte liegt auch da.", tr: "Bu sayı hepsinin yarısı. Öbür yarısı da orada duruyor." }, // NEW
+  missDouble: {
+    de: "Diese Zahl wäre doppelt so viel. Beim Schieben bleibt die Zahl gleich wie vorher.",
+    tr: "Bu sayı iki katı olurdu. Kaydırınca sayı öncekiyle aynı kalır.",
+  }, // NEW
   missNear: { de: "Schau genau hin.", tr: "Dikkatli bak." }, // NEW
   countIn: { de: "Zählen wir an, Reihe um Reihe.", tr: "Sıra sıra saymaya başlayalım." }, // NEW
   missCountOn: { de: "Zähl du weiter und tipp dann die Zahl.", tr: "Sen saymaya devam et, sonra sayıya dokun." }, // NEW

@@ -2,9 +2,9 @@
 // with 4 marks (fill it three quarters). No WHY round.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, CountBadge, Hint, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChocoCell, Frac, GlassSvg, JugSvg, LOOK } from "./parts.tsx";
-import { T, frac } from "./text.ts";
+import { T, fracKey } from "./text.ts";
 
 export type ExampleId = "choco" | "juice";
 export const EXAMPLES: readonly ExampleId[] = ["choco", "juice"];
@@ -172,7 +172,7 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
       return true;
     }
     setFull(n);
-    k.say(T.cap(frac(n, 4)), { mood: "happy" });
+    k.say(pickLine(T.fracSaid, fracKey(n, 4)), { mood: "happy" });
     return true;
   };
 

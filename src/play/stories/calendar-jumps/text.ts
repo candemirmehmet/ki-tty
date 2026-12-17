@@ -4,27 +4,15 @@
 // capitalisation in a specific date ("3 Aralık Perşembe") and lower case inside a sentence ("bugün
 // perşembe") follow the TDK rule; "kedi çimi", "buz pateni" and "Pzt Sal Çar": [CHECK] with the family.
 import type { Bi } from "../../kit/index.ts";
-import { count, sein } from "../../kit/numbers.ts";
-
-const TAG_N = { de: ["Tag", "Tage"], tr: "gün" } as const;
-const WOCHE = { de: ["Woche", "Wochen"], tr: "hafta" } as const;
-const RUNDE = { de: ["Runde", "Runden"], tr: "tur" } as const;
+import { variants } from "../../kit/pieces.ts";
 
 /** Weekdays, 0 Montag .. 6 Sonntag, spelled out for KI-tty's lines. */
 export const WD_DE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"] as const; // NEW
 export const WD_TR = ["pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar"] as const; // NEW
-export const WD_CAP_TR = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"] as const; // NEW
-/** The dative: "perşembeye". */
-export const WD_DAT_TR = ["pazartesiye", "salıya", "çarşambaya", "perşembeye", "cumaya", "cumartesiye", "pazara"] as const; // NEW
 
 /** Months, 1 Januar .. 12 Dezember (index 0 unused). */
 export const M_DE = ["", "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"] as const; // NEW
 export const AY_LOW = ["", "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"] as const; // NEW
-export const AY_CAP = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"] as const; // NEW
-/** The ablative with its apostrophe: "Aralık'tan". */
-export const AY_ABL = ["", "Ocak'tan", "Şubat'tan", "Mart'tan", "Nisan'dan", "Mayıs'tan", "Haziran'dan", "Temmuz'dan", "Ağustos'tan", "Eylül'den", "Ekim'den", "Kasım'dan", "Aralık'tan"] as const; // NEW
-
-const w7 = (d: number) => ((d % 7) + 7) % 7;
 
 export const T = {
   title: { de: "Kalendersprünge", tr: "Takvimde zıplamalar" }, // NEW
@@ -87,10 +75,10 @@ export const T = {
     tr: "Yukarıda boş boncuklar var, her gün için bir tane. Hafta 7 boncuğu birden, 1 gün tek boncuğu doldurur. Sonra çark döner.",
   }, // NEW
   tenWeek: { de: "Eine Woche: gerade nach unten. Und das Wochenrad dreht eine ganze Runde.", tr: "Bir hafta: dümdüz aşağı. Hafta çarkı da tam bir tur döner." }, // NEW
-  noWeek: (left: number): Bi => ({
-    de: `Für eine Woche braucht es 7 Perlen. Frei ${sein(left)} noch ${left}: Nimm 1 Tag.`, // num-ok: sein(left) agrees with left
-    tr: `Bir hafta için 7 boncuk gerekir. ${left} boncuk boş kaldı: 1 gün düğmesine tıkla.`,
-  }), // NEW
+  noWeek: {
+    de: "Für eine Woche braucht es 7 Perlen. Für die freien Perlen nimm 1 Tag.",
+    tr: "Bir hafta için 7 boncuk gerekir. Boş boncuklar için 1 gün düğmesine tıkla.",
+  }, // NEW num-ok: fixed 7, and 1 Tag is the button's name
   dayEarly: { de: "Das geht. Schneller geht es mit Woche: 7 Tage auf einmal.", tr: "Olur. Hafta ile daha hızlı: 7 gün birden." }, // NEW num-ok: fixed 7
   tenDone: { de: "Sonntag, der 13. Dezember! 1 Woche und 3 Tage.", tr: "13 Aralık Pazar! 1 hafta ve 3 gün." }, // NEW num-ok: fixed numbers, 1 Woche written
 
@@ -164,20 +152,21 @@ export const T = {
     de: "Die Pfote am Rad zeigt auf heute. Die ganzen Wochen drehen sie rundherum zum gleichen Tag. Geh dann den Rest weiter und tipp auf diesen Tag.",
     tr: "Çarktaki pati bugünü gösteriyor. Tam haftalar onu döndürüp aynı güne getirir. Sonra kalan kadar ilerle ve o güne dokun.",
   }, // NEW
-  exRight: (d: number): Bi => ({ de: `Ja, ${WD_DE[w7(d)]}!`, tr: `Evet, ${WD_TR[w7(d)]}!` }), // NEW
-  exMissStart: (s: number, r: number): Bi => ({
-    de: `Die Wochen führen zurück zum ${WD_DE[w7(s)]}. Dann noch ${count(r, TAG_N).de} weiter.`, // num-ok: count() agrees with r
-    tr: `Haftalar ${WD_DAT_TR[w7(s)]} geri götürür. Sonra ${r} gün daha ileri.`,
-  }), // NEW
-  exMissToday: (s: number): Bi => ({
-    de: `Heute ist der Start. Der erste Schritt geht auf morgen, auf ${WD_DE[w7(s + 1)]}.`,
-    tr: `Bugün başlangıç. İlk adım yarına, ${WD_DAT_TR[w7(s + 1)]} gider.`,
-  }), // NEW
-  exMissZero: (j: number, w: number): Bi => ({
-    de: `${j} Tage sind genau ${count(w, WOCHE).de}. Der Rest ist 0: Das Rad dreht nur ganze Runden.`, // num-ok: j is 14 or more
-    tr: `${j} gün tam ${w} hafta eder. Kalan 0: Çark sadece tam turlar döner.`,
-  }), // NEW
-  exMissCount: (r: number): Bi => ({ de: `Zählen wir den Rest auf dem Rad: ${count(r, TAG_N).de}.`, tr: `Kalanı çarkta sayalım: ${r} gün.` }), // NEW
+  // Keyed by the weekday, 0 Montag .. 6 Sonntag.
+  exRight: variants([0, 1, 2, 3, 4, 5, 6], (d) => ({ de: `Ja, ${WD_DE[d]}!`, tr: `Evet, ${WD_TR[d]}!` })), // NEW
+  exMissStart: {
+    de: "Die Wochen führen zurück zu heute, zur Pfote. Dann geht es den Rest weiter.",
+    tr: "Haftalar seni bugüne, patiye geri götürür. Sonra kalan kadar ileri git.",
+  }, // NEW
+  exMissToday: {
+    de: "Heute ist der Start. Der erste Schritt geht auf morgen, auf den Tag gleich nach der Pfote.",
+    tr: "Bugün başlangıç. İlk adım yarına, patiden hemen sonraki güne gider.",
+  }, // NEW
+  exMissZero: {
+    de: "Das sind genau ganze Wochen. Der Rest ist 0: Das Rad dreht nur ganze Runden.",
+    tr: "Bunlar tam haftalar. Kalan 0: Çark sadece tam turlar döner.",
+  }, // NEW
+  exMissCount: { de: "Zählen wir den Rest auf dem Rad, Tag für Tag.", tr: "Kalanı çarkta gün gün sayalım." }, // NEW
   btnMore: { de: "Noch ein Beispiel", tr: "Bir örnek daha" }, // NEW
   helpExDone: { de: "Klick auf Noch ein Beispiel oder auf Jetzt üben.", tr: "Bir örnek daha'ya ya da Şimdi dene'ye tıkla." }, // NEW
   exLast: { de: "Klick auf Jetzt üben.", tr: "Şimdi dene'ye tıkla." }, // NEW
@@ -185,18 +174,15 @@ export const T = {
   exPrev: { de: "Voriges Beispiel", tr: "Önceki örnek" }, // NEW
 
   // Practice.
-  pScene: (s: number, j: number): Bi => ({
-    de: `Heute ist ${WD_DE[w7(s)]}. Welcher Tag ist in ${j} Tagen? Füll zuerst die Perlen.`, // num-ok: j is 8 or more
-    tr: `Bugün ${WD_TR[w7(s)]}. ${j} gün sonra hangi gün? Önce boncukları doldur.`,
-  }), // NEW
-  pRounds: (w: number, r: number): Bi => ({
-    de: `${count(w, WOCHE).de} und ${count(r, TAG_N).de}. Das Rad dreht ${count(w, RUNDE).de}.`,
-    tr: `${w} hafta ve ${r} gün. Çark ${w} tam tur döner.`,
-  }), // NEW
-  pRoundsZero: (w: number): Bi => ({
-    de: `Genau ${count(w, WOCHE).de}. Das Rad dreht ${count(w, RUNDE).de}. Tipp auf den Tag.`,
-    tr: `Tam ${w} hafta. Çark ${w} tam tur döner. Güne dokun.`,
-  }), // NEW
+  pScene: {
+    de: "Die Sonne zeigt, welcher Tag heute ist. Das Schild zeigt den Sprung. Welcher Tag ist dann? Füll zuerst die Perlen.",
+    tr: "Güneş bugünün hangi gün olduğunu gösteriyor. Etiket zıplamayı gösteriyor. O zaman hangi gün olur? Önce boncukları doldur.",
+  }, // NEW
+  pRounds: { de: "Ganze Wochen und ein Rest. Das Rad dreht für jede Woche eine Runde.", tr: "Tam haftalar ve kalan. Çark her hafta için bir tur döner." }, // NEW
+  pRoundsZero: {
+    de: "Genau ganze Wochen. Das Rad dreht für jede Woche eine Runde. Tipp auf den Tag.",
+    tr: "Tam haftalar. Çark her hafta için bir tur döner. Güne dokun.",
+  }, // NEW
   pTap: { de: "Jetzt der Rest: Tipp auf den Tag.", tr: "Şimdi kalan: Güne dokun." }, // NEW
   pNext: { de: "Klick auf Nochmal für einen neuen Sprung.", tr: "Yeni bir atlama için Bir daha'ya tıkla." }, // NEW
   /** Practice: her own split had fewer weeks; the beads regroup into 7-blocks before the rounds. */
@@ -206,17 +192,17 @@ export const T = {
     de: "Die Pfote am Rad steht dort, wohin die ganzen Wochen führen. Tipp auf den Tag gleich nach der Pfote, dann geht sie einen Schritt weiter. So zählst du den Rest.",
     tr: "Çarktaki pati, tam haftaların getirdiği günde. Patiden hemen sonraki güne dokun, pati bir adım ilerler. Böylece kalanı sayarsın.",
   }, // NEW
-  pSeam: (m: number, d0: number, s: number, j: number, L: number): Bi => ({
-    de: `Heute ist ${WD_DE[w7(s)]}, der ${d0}. ${M_DE[m]}. Der ${M_DE[m]} hat ${L} Tage. Welcher Tag ist in ${j} Tagen? Füll zuerst die Perlen.`, // num-ok: L is 30 or 31, j 7 or more
-    tr: `Bugün ${d0} ${AY_CAP[m]} ${WD_CAP_TR[w7(s)]}. ${AY_CAP[m]} ${L} gün çeker. ${j} gün sonra hangi gün? Önce boncukları doldur.`,
-  }), // NEW
-  pDateAsk: (next: number): Bi => ({ de: `Und welches Datum im ${M_DE[next]}? Tipp auf die Zahl.`, tr: `Peki ${AY_LOW[next]} ayının kaçı? Sayıya dokun.` }), // NEW
-  pDateNoWrap: (m: number, L: number, next: number): Bi => ({
-    de: `Nach dem ${L}. ${M_DE[m]} kommt der 1. ${M_DE[next]}. Zähl ab dort weiter.`,
-    tr: `${L} ${AY_ABL[m]} sonra 1 ${AY_CAP[next]} gelir. Oradan saymaya devam et.`,
-  }), // NEW
+  pSeam: {
+    de: "Die Sonne zeigt heute, kurz vor dem Ende des Monats. Das Schild zeigt den Sprung. Welcher Tag ist dann? Füll zuerst die Perlen.",
+    tr: "Güneş bugünü gösteriyor, ay bitmek üzere. Etiket zıplamayı gösteriyor. O zaman hangi gün olur? Önce boncukları doldur.",
+  }, // NEW
+  pDateAsk: { de: "Und welches Datum im neuen Monat? Tipp auf die Zahl.", tr: "Peki yeni ayın kaçı? Sayıya dokun." }, // NEW
+  pDateNoWrap: {
+    de: "Nach dem letzten Tag im Monat kommt der Erste vom neuen Monat. Zähl ab dort weiter.",
+    tr: "Ayın son gününden sonra yeni ayın biri gelir. Oradan saymaya devam et.",
+  }, // NEW
   pDateCount: { de: "Zählen wir die Tage nach der Grenze.", tr: "Sınırdan sonraki günleri sayalım." }, // NEW
-  pDateRight: (next: number, t: number, d: number): Bi => ({ de: `Ja: ${WD_DE[w7(d)]}, der ${t}. ${M_DE[next]}.`, tr: `Evet: ${t} ${AY_CAP[next]} ${WD_CAP_TR[w7(d)]}.` }), // NEW
+  pDateRight: { de: "Ja! Das ist das Datum im neuen Monat.", tr: "Evet! Yeni aydaki tarih bu." }, // NEW
   hintPDate: { de: "Tipp auf das Datum.", tr: "Tarihe dokun." }, // NEW
   helpPDate: {
     de: "Der Monat ist zu Ende, die Pfote ist im nächsten Monat. Dort fängt es wieder mit 1 an. Zähl die Felder nach der Grenze und tipp auf die Zahl.",

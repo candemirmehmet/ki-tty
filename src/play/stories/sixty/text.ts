@@ -2,11 +2,15 @@
 // into 2, 3, 4, 5, 6, 10 and 12 parts, KI-tty's clock of 100 does not share into 3. Every line is a NEW draft
 // for the owner (ADR-0015). [CHECK] with the family: "saniye ibresi", "pul" for the tokens, "Sıra değişsin",
 // "eineinhalb Stunden". Each language says a time its own way (halb vier, üç buçuk, 15.30 Uhr).
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { count, one, sein, trCase } from "../../kit/numbers.ts";
+import { count, trCase } from "../../kit/numbers.ts";
 
 const MIN = { de: ["Minute", "Minuten"], tr: "dakika" } as const;
-const RUNDE = { de: ["ganze Runde", "ganze Runden"], tr: "tam tur" } as const;
+/** Whole rounds in the hours practice, as words for the recording. */
+const RUNDEN_DE: Readonly<Record<number, string>> = { 1: "eine ganze Runde", 2: "zwei ganze Runden", 3: "drei ganze Runden" };
+/** The share board's turns in order; the last person of a round gets the rest without a turn. */
+const TURNS: readonly Pid[] = ["papa", "mama", "dede"];
 
 /** Who plays: the family, then her and KI-tty (practice with five and six). */
 export type Pid = "papa" | "mama" | "dede" | "babaanne" | "du" | "kitty";
@@ -130,8 +134,10 @@ export const T = {
     de: "Eine ganze Runde: 60 Sekunden. Schau, der grosse Zeiger ist genau einen Strich weiter. 60 Sekunden sind 1 Minute.",
     tr: "Tam bir tur: 60 saniye. Bak, yelkovan tam bir çizgi ilerledi. 60 saniye 1 dakika eder.",
   }, // NEW
-  /** k >= 2: the minutes shown after a later round. */
-  secAgain: (k: number): Bi => ({ de: `Wieder 60 Sekunden, wieder 1 Minute. Jetzt sind es ${count(k, MIN).de}.`, tr: `Yine 60 saniye, yine 1 dakika. Şimdi ${k} dakika oldu.` }), // NEW
+  secAgain: {
+    de: "Wieder 60 Sekunden, wieder 1 Minute. Der grosse Zeiger ist noch einen Strich weiter.",
+    tr: "Yine 60 saniye, yine 1 dakika. Yelkovan bir çizgi daha ilerledi.",
+  }, // NEW
   btnPause: { de: "Anhalten", tr: "Durdur" }, // NEW
   btnGoOn: { de: "Weiterlaufen", tr: "Devam ettir" }, // NEW
   btnRoundAgain: { de: "Noch eine Runde", tr: "Bir tur daha" }, // NEW
@@ -183,13 +189,21 @@ export const T = {
   }, // NEW
   miniShare2: { de: "Papa und Mama", tr: "baba ve anne" }, // NEW
   btnSwitch: { de: "Wechseln", tr: "Sıra değişsin" }, // NEW
-  hintShareWho: (who: Pid): Bi => ({ de: `Dreh bis zum Ende von ${GEN_DE[who]} Zeit. Dann klick auf Wechseln.`, tr: `${GEN_TR[who]} süresinin sonuna kadar çevir. Sonra Sıra değişsin'e tıkla.` }), // NEW
+  /** Keyed by the turn: 0 Papa, 1 Mama, 2 Opa. */
+  hintShareWho: variants([0, 1, 2], (i) => ({
+    de: `Dreh bis zum Ende von ${GEN_DE[TURNS[i]]} Zeit. Dann klick auf Wechseln.`,
+    tr: `${GEN_TR[TURNS[i]]} süresinin sonuna kadar çevir. Sonra Sıra değişsin'e tıkla.`,
+  })), // NEW
   helpShare: {
     de: "Jeder bekommt ein Stück von der Uhr in seiner Farbe. Dreh den grossen Zeiger, bis das Stück für die Person mit dem leuchtenden Ring gross genug ist. Klick dann auf Wechseln. Der Letzte bekommt den Rest bis zur 12.",
     tr: "Herkes saatten kendi renginde bir parça alır. Parlayan halkalı kişinin parçası yeterince büyüyene kadar yelkovanı çevir. Sonra Sıra değişsin'e tıkla. Sonuncu, 12'ye kadar kalanı alır.",
   }, // NEW
   zeroSlice: { de: "Dreh zuerst den grossen Zeiger ein Stück weiter.", tr: "Önce yelkovanı biraz ilerlet." }, // NEW
-  restIs: (who: Pid): Bi => ({ de: `Der Rest bis zur 12 ist für ${NAME_DE[who]}.`, tr: `12'ye kadar kalanı ${NAME_TR[who]} alıyor.` }), // NEW
+  /** Keyed by how many share: the last of four is Oma, the last of three is Opa. */
+  restIs: variants([4, 3], (n) => {
+    const who: Pid = n === 4 ? "babaanne" : "dede";
+    return { de: `Der Rest bis zur 12 ist für ${NAME_DE[who]}.`, tr: `12'ye kadar kalanı ${NAME_TR[who]} alıyor.` };
+  }), // NEW
   shareUneven: { de: "Die Stücke sind verschieden gross. Jeder soll gleich viel bekommen. Klick auf Neu teilen.", tr: "Parçalar farklı büyüklükte. Herkes eşit almalı. Yeniden paylaştır'a tıkla." }, // NEW
   btnReshare: { de: "Neu teilen", tr: "Yeniden paylaştır" }, // NEW
   hintReshare: { de: "Klick auf Neu teilen.", tr: "Yeniden paylaştır'a tıkla." }, // NEW
@@ -204,7 +218,7 @@ export const T = {
     de: "Drei teilen sich eine Stunde, also 60 Minuten. Schau die Uhr an: Sie hat 12 Zahlen. Klick unten auf eine Zahl.",
     tr: "Üç kişi bir saati, yani 60 dakikayı paylaşıyor. Saate bak: 12 sayısı var. Aşağıda bir sayıya tıkla.",
   }, // NEW
-  predicted: (x: number): Bi => ({ de: `Du sagst ${x}. Prüfen wir es: Dreh für Papa.`, tr: `${x} dedin. Hadi kontrol edelim: Baba için çevir.` }), // NEW
+  predicted: { de: "Das ist dein Tipp. Prüfen wir es: Dreh für Papa.", tr: "Tahminin bu. Hadi kontrol edelim: Baba için çevir." }, // NEW
   predRight: { de: "Genau wie du gesagt hast!", tr: "Tam dediğin gibi!" }, // NEW
   shareEqual3: { de: "Gleich lang! 20 Minuten für jeden. Jeder bekommt 4 Zahlen auf der Uhr.", tr: "Eşit! Herkese 20'şer dakika. Herkes saatte 4 sayı alıyor." }, // NEW
   share3Trick: { de: "Schneller geht es so: 12 Zahlen für 3 sind 4 Zahlen für jeden. 4 mal 5 Minuten sind 20 Minuten.", tr: "Daha hızlısı şöyle: 12 sayı 3 kişiye 4'er sayı. 4 kere 5 dakika, 20 dakika eder." }, // NEW
@@ -234,7 +248,7 @@ export const T = {
   marksAria: (n: number): Bi => ({ de: `${n} von 100 Strichen`, tr: `100 çizgiden ${n}` }), // NEW
   miniFor2: { de: "für 2", tr: "2 kişiye" }, // NEW
   miniFor4: { de: "für 4", tr: "4 kişiye" }, // NEW
-  claimUneven: (a: number, b: number, c: number): Bi => ({ de: `Papa ${a}, Mama ${b}, Opa ${c}. Die Stücke sind verschieden gross.`, tr: `Baba ${a}, anne ${b}, dede ${c}. Parçalar farklı büyüklükte.` }), // NEW
+  claimUneven: { de: "Schau die Zahlen in den drei Stücken an. Die Stücke sind verschieden gross.", tr: "Üç parçadaki sayılara bak. Parçalar farklı büyüklükte." }, // NEW
   claimJudge: {
     de: "Hm! Klappt es mit 100, oder bekommt immer einer mehr? Was meinst du? Du kannst auch neu teilen.",
     tr: "Hımm! 100 ile oluyor mu, yoksa hep birine fazla mı düşüyor? Sen ne dersin? İstersen yeniden paylaştırabilirsin.",
@@ -289,10 +303,10 @@ export const T = {
     de: "Eine Dreiviertelstunde sind drei Viertel: 15, 30, 45 Minuten. Dreh den grossen Zeiger mit dem Griff oder klick auf die Zahlen. Dann klick auf Fertig.",
     tr: "Çeyrek çeyrek say: 15, 30, 45 dakika. Yelkovanı tutamağından çevir ya da sayılara tıkla. Sonra Tamam'a tıkla.",
   }, // NEW
-  upWrong: (m: number): Bi => ({
-    de: `Das ${sein(m)} ${count(m, MIN).de}. Eine Dreiviertelstunde sind 45 Minuten: Dann steht der grosse Zeiger auf der 9.`, // num-ok: a fixed 45
-    tr: `Bu ${m} dakika. Kırk beş dakikada yelkovan 9'un üstüne gelir.`,
-  }), // NEW
+  upWrong: {
+    de: "Schau auf die Karte. Eine Dreiviertelstunde sind 45 Minuten: Dann steht der grosse Zeiger auf der 9.", // num-ok: a fixed 45
+    tr: "Karta bak. Kırk beş dakikada yelkovan 9'un üstüne gelir.",
+  }, // NEW
   upDone: {
     de: "Oben! Es ist 14.45 Uhr. Hinunter brauchen wir wieder eine Dreiviertelstunde. Dreh weiter und klick dann auf Fertig.",
     tr: "Tepedeyiz! Saat 14.45. İniş de kırk beş dakika sürüyor. Çevirmeye devam et, sonra Tamam'a tıkla.",
@@ -303,10 +317,10 @@ export const T = {
     tr: "İniş de 45 dakika sürüyor. 12'yi geçip çevirmeye devam et. Bir tur dolunca saat puluna dönüşür. Sonra Tamam'a tıkla.",
   }, // NEW
   roundFull: { de: "Eine Runde voll: 1 Stunde! Weiter geht's.", tr: "Bir tur doldu: 1 saat! Devam." }, // NEW
-  downWrong: (m: number): Bi => ({
-    de: `Hinunter ${sein(m)} es jetzt ${count(m, MIN).de}. Hinunter dauert 45 Minuten, so lange wie hinauf.`,
-    tr: `İniş şimdi ${m} dakika. İniş de çıkış gibi 45 dakika sürer.`,
-  }), // NEW
+  downWrong: {
+    de: "Schau auf die Karte. Hinunter dauert 45 Minuten, so lange wie hinauf.", // num-ok: a fixed 45
+    tr: "Karta bak. İniş de çıkış gibi 45 dakika sürer.",
+  }, // NEW
   downDone: {
     de: "Wieder unten! Es ist halb vier, 15.30 Uhr. Wir waren eine ganze Stunde und noch eine halbe Stunde unterwegs.",
     tr: "Aşağıdayız! Saat üç buçuk, yani 15.30. Bir tam saat ve yarım saat daha yoldaydık.",
@@ -396,62 +410,65 @@ export const T = {
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
 
   // Practice
-  pShare: (n: number): Bi => ({
+  /** Keyed by the players, 2 to 6. */
+  pShare: variants([2, 3, 4, 5, 6], (n) => ({
     de: `Die Hängematte ist eine Stunde lang frei. Der Reihe nach dürfen ${NAMES_DE[n]} hinein. Jeder gleich lang. Dreh den grossen Zeiger bis zum Ende von Papas Zeit. Dann klick auf Fertig.`,
     tr: `Hamak bir saat boyunca boş. Sırayla: ${NAMES_TR[n]}. Herkes eşit süre. Yelkovanı babanın süresinin bittiği yere kadar çevir. Sonra Tamam'a tıkla.`,
-  }), // NEW
-  pShareRight: (n: number, m: number): Bi => ({ de: `Gerecht! Jeder bekommt ${count(m, MIN).de}. ${n} mal ${m} gibt 60.`, tr: `Adil! Herkese ${trDist(m)} dakika. ${n} kere ${m}, 60 eder.` }), // NEW
-  pShareLess: (m: number, rest: number): Bi => ({
-    de: `Jeder bekommt ${count(m, MIN).de}: Dann ${one(rest, "bleibt", "bleiben")} ${count(rest, MIN).de} übrig. Dreh für Papa weiter.`,
-    tr: `Herkes ${trDist(m)} dakika alırsa ${rest} dakika artıyor. Baba için daha ileri çevir.`,
-  }), // NEW
-  pShareMore: (m: number): Bi => ({
-    de: `Jeder bekommt ${count(m, MIN).de}: Dann ist die Stunde schon vorher voll. Dreh für Papa weniger weit.`,
-    tr: `Herkes ${trDist(m)} dakika alırsa saat daha önce doluyor. Baba için daha az çevir.`,
-  }), // NEW
-  pWord: (a: number): Bi => ({ de: `${WORD_SCENE_DE[a]} Dreh den grossen Zeiger so weit. Dann klick auf Fertig.`, tr: `${WORD_SCENE_TR[a]} Yelkovanı o kadar çevir. Sonra Tamam'a tıkla.` }), // NEW
-  pWordRight: (a: number): Bi => ({
-    de: `Genau! ${WORD_DE[a]}: ${15 * a} Minuten. Der grosse Zeiger steht auf der ${3 * a}.`,
+  })), // NEW
+  /** Keyed by the players, 2 to 6; each gets 60 / n minutes. */
+  pShareRight: variants([2, 3, 4, 5, 6], (n) => ({
+    de: `Gerecht! Jeder bekommt ${60 / n} Minuten. ${n} mal ${60 / n} gibt 60.`, // num-ok: 10 to 30 minutes
+    tr: `Adil! Herkese ${trDist(60 / n)} dakika. ${n} kere ${60 / n}, 60 eder.`,
+  })), // NEW
+  pShareLess: {
+    de: "Wenn jeder so viel bekommt, bleibt am Ende ein Stück der Stunde übrig. Dreh für Papa weiter.",
+    tr: "Herkes bu kadar alırsa saatin sonunda bir parça artıyor. Baba için daha ileri çevir.",
+  }, // NEW
+  pShareMore: {
+    de: "Wenn jeder so viel bekommt, ist die Stunde schon vorher voll. Dreh für Papa weniger weit.",
+    tr: "Herkes bu kadar alırsa saat daha önce doluyor. Baba için daha az çevir.",
+  }, // NEW
+  /** Keyed by the quarters, 1 to 3. */
+  pWord: variants([1, 2, 3], (a) => ({
+    de: `${WORD_SCENE_DE[a]} Dreh den grossen Zeiger so weit. Dann klick auf Fertig.`,
+    tr: `${WORD_SCENE_TR[a]} Yelkovanı o kadar çevir. Sonra Tamam'a tıkla.`,
+  })), // NEW
+  pWordRight: variants([1, 2, 3], (a) => ({
+    de: `Genau! ${WORD_DE[a]}: ${15 * a} Minuten. Der grosse Zeiger steht auf der ${3 * a}.`, // num-ok: 15 to 45
     tr: `Evet! ${WORD_TR[a]}. Yelkovan ${trCase(3 * a, "gen")} üstünde.`,
-  }), // NEW
-  pWordLess: (m: number, a: number): Bi => ({
-    de: `Das ${sein(m)} ${count(m, MIN).de}. ${WORD_DE[a]} sind ${15 * a} Minuten, bis zur ${3 * a}: Dreh weiter.`, // num-ok: 15 to 45
-    tr: `Bu ${m} dakika. ${15 * a} dakika için yelkovan ${trCase(3 * a, "dat")} kadar gider: Biraz daha çevir.`,
-  }), // NEW
-  pWordMore: (m: number, a: number): Bi => ({
-    de: `Das ${sein(m)} ${count(m, MIN).de}. ${WORD_DE[a]} sind ${15 * a} Minuten, bis zur ${3 * a}: Dreh zurück.`, // num-ok: 15 to 45
-    tr: `Bu ${m} dakika. ${15 * a} dakika için yelkovan ${trCase(3 * a, "dat")} kadar gider: Biraz geri çevir.`,
-  }), // NEW
-  pHours: (a: number): Bi => ({
+  })), // NEW
+  pWordLess: variants([1, 2, 3], (a) => ({
+    de: `${WORD_DE[a]} sind ${15 * a} Minuten, bis zur ${3 * a}. Dreh weiter.`, // num-ok: 15 to 45
+    tr: `${15 * a} dakika için yelkovan ${trCase(3 * a, "dat")} kadar gider. Biraz daha çevir.`,
+  })), // NEW
+  pWordMore: variants([1, 2, 3], (a) => ({
+    de: `${WORD_DE[a]} sind ${15 * a} Minuten, bis zur ${3 * a}. Dreh zurück.`, // num-ok: 15 to 45
+    tr: `${15 * a} dakika için yelkovan ${trCase(3 * a, "dat")} kadar gider. Biraz geri çevir.`,
+  })), // NEW
+  /** Keyed by the quarters, 5 to 12. */
+  pHours: variants([5, 6, 7, 8, 9, 10, 11, 12], (a) => ({
     de: `Der Ausflug an den See dauert ${PHRASE_DE[a]}. Dreh den grossen Zeiger so weit. Jede volle Runde wird ein Stunden-Plättchen. Dann klick auf Fertig.`,
     tr: `Göl gezisi ${PHRASE_TR[a]} sürüyor. Yelkovanı o kadar çevir. Her tam tur bir saat pulu olur. Sonra Tamam'a tıkla.`,
-  }), // NEW
-  /** a % 4 > 0 */
-  pHoursAim: (a: number): Bi => {
-    const h = Math.floor(a / 4);
-    const r = a % 4;
-    return {
-      de: `Schau die Plättchen und die Uhr an. ${cap(PHRASE_DE[a])} sind ${count(h, RUNDE).de} und dann bis zur ${3 * r}.`, // num-ok: count() names the rounds
-      tr: `Pullara ve saate bak. ${capTr(PHRASE_TR[a])}: ${h} tam tur, sonra ${trCase(3 * r, "dat")} kadar.`,
-    };
-  }, // NEW
-  /** a % 4 === 0 */
-  pHoursAimFull: (a: number): Bi => {
-    const h = Math.floor(a / 4);
-    return {
-      de: `Schau die Plättchen und die Uhr an. ${cap(PHRASE_DE[a])} sind genau ${count(h, RUNDE).de}.`, // num-ok: count() names the rounds
-      tr: `Pullara ve saate bak. ${capTr(PHRASE_TR[a])}: tam ${h} tur.`,
-    };
-  }, // NEW
+  })), // NEW
+  /** The quarters that leave a piece on the clock (a % 4 > 0). */
+  pHoursAim: variants([5, 6, 7, 9, 10, 11], (a) => ({
+    de: `Schau die Plättchen und die Uhr an. ${cap(PHRASE_DE[a])} sind ${RUNDEN_DE[Math.floor(a / 4)]} und dann bis zur ${3 * (a % 4)}.`, // num-ok: a dial number
+    tr: `Pullara ve saate bak. ${capTr(PHRASE_TR[a])}: ${Math.floor(a / 4)} tam tur, sonra ${trCase(3 * (a % 4), "dat")} kadar.`,
+  })), // NEW
+  /** Whole hours (a % 4 === 0). */
+  pHoursAimFull: variants([8, 12], (a) => ({
+    de: `Schau die Plättchen und die Uhr an. ${cap(PHRASE_DE[a])} sind genau ${RUNDEN_DE[a / 4]}.`,
+    tr: `Pullara ve saate bak. ${capTr(PHRASE_TR[a])}: tam ${a / 4} tur.`,
+  })), // NEW
   pHoursPick: { de: "Wie viele Minuten sind das zusammen? Wähl eine Zahl.", tr: "Toplam kaç dakika eder? Bir sayı seç." }, // NEW
-  pHoursRight: (a: number): Bi => {
+  pHoursRight: variants([5, 6, 7, 8, 9, 10, 11, 12], (a) => {
     const h = Math.floor(a / 4);
     const r = a % 4;
     const parts = [...Array.from({ length: h }, () => "60"), ...(r > 0 ? [String(15 * r)] : [])];
     const de = parts.join(" und ");
     const tr = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} ve ${parts[parts.length - 1]}` : parts[0];
-    return { de: `Genau! ${de} gibt ${15 * a} Minuten.`, tr: `Evet! ${tr}, ${15 * a} dakika eder.` };
-  }, // NEW
+    return { de: `Genau! ${de} gibt ${15 * a} Minuten.`, tr: `Evet! ${tr}, ${15 * a} dakika eder.` }; // num-ok: 75 to 180
+  }), // NEW
   pMiss100: { de: "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist 60 Minuten. Zähl: 60, 120, und dann das Stück auf der Uhr.", tr: "Bu benim yüzlük saatimle olurdu. Her pul 60 dakika. Say: 60, 120, sonra da saatteki parça." }, // NEW
   /** For whole hours: no piece on the clock to count. */
   pMiss100Full: { de: "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist 60 Minuten. Zähl die Plättchen: 60, 120 und so weiter.", tr: "Bu benim yüzlük saatimle olurdu. Her pul 60 dakika. Pulları say: 60, 120, böyle devam." }, // NEW
@@ -460,8 +477,15 @@ export const T = {
   pMissPart: { de: "Das sind nur die Plättchen. Das Stück auf der Uhr kommt noch dazu.", tr: "Bu sadece pullar. Saatteki parça da eklenir." }, // NEW
   pMissNear: { de: "Schau das Stück auf der Uhr noch einmal an. Ein Viertel sind 15 Minuten.", tr: "Saatteki parçaya bir daha bak. Bir çeyrek 15 dakikadır." }, // NEW
   pMissHour: { de: "Zähl die Plättchen noch einmal. Jedes ist 60 Minuten.", tr: "Pulları bir daha say. Her biri 60 dakika." }, // NEW
-  pSec: (m: number): Bi => ({ de: `${SEC_SCENE_DE[m]} Wie viele Sekunden sind das? Wähl eine Zahl.`, tr: `${SEC_SCENE_TR[m]} Bu kaç saniye eder? Bir sayı seç.` }), // NEW
-  pSecRight: (m: number): Bi => ({ de: `Genau! ${m} mal 60 Sekunden sind ${60 * m} Sekunden.`, tr: `Evet! ${m} kere 60 saniye, ${60 * m} saniye eder.` }), // NEW; num-ok: m >= 2
+  /** Keyed by the minutes, 2 to 5. */
+  pSec: variants([2, 3, 4, 5], (m) => ({
+    de: `${SEC_SCENE_DE[m]} Wie viele Sekunden sind das? Wähl eine Zahl.`,
+    tr: `${SEC_SCENE_TR[m]} Bu kaç saniye eder? Bir sayı seç.`,
+  })), // NEW
+  pSecRight: variants([2, 3, 4, 5], (m) => ({
+    de: `Genau! ${m} mal 60 Sekunden sind ${60 * m} Sekunden.`, // num-ok: m >= 2
+    tr: `Evet! ${m} kere 60 saniye, ${60 * m} saniye eder.`,
+  })), // NEW
   pMissSec100: { de: "Das wäre mit meiner Hunderter-Uhr. Eine Minute hat 60 Sekunden: Zähl in Sechzigern.", tr: "Bu benim yüzlük saatimle olurdu. Bir dakika 60 saniyedir: Altmışar say." }, // NEW
   pMissSecCount: { de: "Zähl die Minuten-Plättchen in Sechzigern: 60, 120 und so weiter.", tr: "Dakika pullarını altmışar say: 60, 120, böyle devam." }, // NEW
   hintPTurn: { de: "Dreh den grossen Zeiger. Dann klick auf Fertig.", tr: "Yelkovanı çevir. Sonra Tamam'a tıkla." }, // NEW

@@ -1,8 +1,8 @@
 // Story: giving apples to Dede, 5 - 2 against 2 - 5. Lines without a mark come from the reviewed
 // module text (docs/content/v1-threads.md 3.1, prototype/src/text.ts); NEW lines are drafts without
 // a native-speaker review (ADR-0015).
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { count, one } from "../../kit/numbers.ts";
 
 export const T = {
   title: { de: "Darf man beim Wegnehmen tauschen?", tr: "Çıkarırken yer değiştirebilir miyiz?" }, // NEW
@@ -123,10 +123,10 @@ export const T = {
   countHoles: { de: "Löcher zählen", tr: "Delikleri say" }, // NEW
 
   // Practice
-  pScene: (a: number, b: number): Bi => ({
-    de: `Jetzt du! Links hast du ${a} Äpfel, und Opa braucht ${b}. Rechts ist es andersherum: Du hast ${b} Äpfel, und Opa braucht ${a}.`,
-    tr: `Şimdi sen! Solda ${a} elman var, dedenin ${b} elmaya ihtiyacı var. Sağda tam tersi: ${b} elman var, dedenin ${a} elmaya ihtiyacı var.`,
-  }), // NEW
+  pScene: {
+    de: "Jetzt du! Links hast du mehr Äpfel, als Opa braucht. Rechts ist es andersherum: Die zwei Zahlen tauschen den Platz.",
+    tr: "Şimdi sen! Solda dedeye lazım olandan fazla elman var. Sağda tam tersi: İki sayı yer değiştiriyor.",
+  }, // NEW
   pDoLeft: { de: "Zieh zuerst links die Äpfel im gelben Rahmen in Opas Korb.", tr: "Önce solda, sarı çerçevedeki elmaları dedenin sepetine sürükle." }, // NEW
   pDoRight: { de: "Jetzt rechts: Zieh deine Äpfel im gelben Rahmen zu Opa.", tr: "Şimdi sağda: Sarı çerçevedeki elmalarını dedeye sürükle." }, // NEW
   helpPLeft: {
@@ -152,18 +152,18 @@ export const T = {
   pGiveAll: (n: number): Bi => ({ de: `Alle deine ${n} Äpfel für Opa`, tr: `Dede için bütün ${n} elman` }), // NEW
   pEmpty: { de: "Oh, leer! Und Opa wartet noch.", tr: "Aa, boş! Dede hâlâ bekliyor." }, // NEW
   pQuestion: { de: "Was meinst du: Wie viele Äpfel fehlen Opa rechts?", tr: "Ne dersin: Sağda dedenin kaç elması eksik?" }, // NEW
-  pDoubt: (d: number): Bi => ({
-    de: `Hmm, bei so grossen Zahlen ist es bestimmt gleich: Rechts bleiben auch ${d} Äpfel übrig. Oder?`,
-    tr: `Hmm, bu kadar büyük sayılarda kesin aynıdır: Sağda da ${d} elma kalır. Değil mi?`, // neg-ok: KI-tty's doubt she must judge
-  }), // NEW
+  pDoubt: {
+    de: "Hmm, bei so grossen Zahlen ist es bestimmt gleich: Rechts bleiben auch so viele Äpfel übrig wie links. Oder?",
+    tr: "Hmm, bu kadar büyük sayılarda kesin aynıdır: Sağda da soldaki kadar elma kalır. Ne dersin?",
+  }, // NEW
   pOptD: (d: number): Bi => ({ de: `Es fehlen ${d} Äpfel.`, tr: `${d} elma eksik.` }), // num-ok: d is at least 2
   pOptZero: { de: "Keiner fehlt. Der Korb ist einfach leer.", tr: "Hiç eksik yok. Sepet boş, o kadar." }, // neg-ok: wrong answer card she must judge
   pOptA: (a: number): Bi => ({ de: `Es fehlen ${a} Äpfel, so viele braucht Opa.`, tr: `${a} elma eksik, dedeye o kadar lazım.` }), // num-ok: a is at least 4
   pOptSame: (d: number): Bi => ({ de: `Rechts bleiben auch ${d} Äpfel übrig, wie links.`, tr: `Sağda da soldaki gibi ${d} elma kalır.` }), // NEW
-  pRight: (a: number, b: number): Bi => ({
-    de: `Genau! ${a} minus ${b} gibt ${a - b}. Aber ${b} minus ${a} gibt ${a - b} unter null.`,
-    tr: `Bildin! ${a} eksi ${b}, ${a - b} eder. Ama ${b} eksi ${a}, sıfırın ${a - b} altı eder.`,
-  }), // NEW
+  pRight: {
+    de: "Genau! Beim ersten Mal bleiben Äpfel übrig. Andersherum fehlen genau so viele Äpfel: Das ist unter null.",
+    tr: "Bildin! İlk seferde elma artıyor. Tersinde tam o kadar elma eksik: Bu, sıfırın altı.",
+  }, // NEW
   pDoubtFixed: {
     de: "Du hast recht, ich habe mich vertan! Auch bei grossen Zahlen spielt beim Wegnehmen die Reihenfolge eine Rolle.",
     tr: "Haklısın, yanılmışım! Büyük sayılarda da çıkarırken sıra önemli.",
@@ -172,10 +172,10 @@ export const T = {
     de: "Hmm, ist Opa schon zufrieden? Schau unter den Tisch und zähl mit mir die Löcher.",
     tr: "Hmm, dede memnun mu? Masanın altına bak, delikleri benimle say.",
   }, // NEW
-  pGentleA: (b: number): Bi => ({
-    de: `Hmm, ${b} Äpfel hat Opa schon bekommen. Die Löcher zeigen, was noch fehlt. Zähl sie mit mir.`,
-    tr: `Hmm, dede ${b} elmayı zaten aldı. Delikler eksik olanları gösteriyor. Onları benimle say.`,
-  }), // NEW
+  pGentleA: {
+    de: "Hmm, Opa hat schon alle deine Äpfel bekommen. Die Löcher zeigen, was noch fehlt. Zähl sie mit mir.",
+    tr: "Hmm, dede bütün elmalarını zaten aldı. Delikler eksik olanları gösteriyor. Onları benimle say.",
+  }, // NEW
   pGentleSame: {
     de: "Hmm, schau in den rechten Korb. Liegt da noch ein Apfel? Zählen wir lieber die Löcher.",
     tr: "Hmm, sağdaki sepete bak. Orada hâlâ elma var mı? Delikleri sayalım.",
@@ -247,54 +247,51 @@ export const T = {
 
   // Big numbers, the owner's 123 - 14: crates of a hundred, bags of ten, single apples. A bag is opened
   // to get enough single apples. All NEW (drafts).
-  parts: partsBi,
-  bIntroEx: (a: number, b: number, p: Bi): Bi => ({
-    de: `Jetzt mit grossen Zahlen! Du hast ${a} Äpfel: ${p.de}. Opa braucht ${b}.`,
-    tr: `Şimdi büyük sayılarla! ${a} elman var: ${p.tr}. Dedenin ${b} elmaya ihtiyacı var.`,
-  }), // NEW
-  bIntroP: (a: number, b: number, p: Bi): Bi => ({
-    de: `Jetzt du, mit grossen Zahlen! Du hast ${a} Äpfel: ${p.de}. Opa braucht ${b}.`,
-    tr: `Şimdi sen, büyük sayılarla! ${a} elman var: ${p.tr}. Dedenin ${b} elmaya ihtiyacı var.`,
-  }), // NEW
-  bDo: (bt: number, bo: number): Bi => ({
-    de: `Gib Opa ${bt} ${one(bt, "Sack", "Säcke")} und ${bo} ${one(bo, "einzelnen Apfel", "einzelne Äpfel")}.`,
-    tr: `Dedeye ${bt} torba ve ${bo} tek elma ver.`,
-  }), // NEW
-  bOpenHint: (rest: number): Bi => ({
-    de: `Zu wenig einzelne Äpfel! Opa braucht noch ${count(rest, { de: ["Apfel", "Äpfel"], tr: "elma" }).de}. Mach einen Sack auf: Zieh ihn auf das Brett.`, // num-ok: count() gives "1 Apfel"
-    tr: `Tek elman çok az! Dedeye ${rest} tane daha lazım. Bir torbayı aç: Onu tahtaya sürükle.`,
-  }), // NEW
+  bIntroEx: {
+    de: "Jetzt mit grossen Zahlen! Du hast 123 Äpfel: 1 Kiste mit 100, 2 Säcke mit 10 und 3 einzelne Äpfel. Opa braucht 14.", // num-ok: the fixed example 123 - 14
+    tr: "Şimdi büyük sayılarla! 123 elman var: 100'lük 1 kasa, 10'luk 2 torba ve 3 tek elma. Dedenin 14 elmaya ihtiyacı var.",
+  }, // NEW
+  bIntroP: {
+    de: "Jetzt du, mit grossen Zahlen! Schau, wie viele Äpfel du hast. Bei Opas Korb steht, wie viele er braucht.",
+    tr: "Şimdi sen, büyük sayılarla! Ne kadar elman olduğuna bak. Dedenin sepetinde kaç elmaya ihtiyacı olduğu yazıyor.",
+  }, // NEW
+  bOpenHint: {
+    de: "Die einzelnen Äpfel sind alle weg, und Opa braucht noch mehr. Mach einen Sack auf: Zieh ihn auf das Brett.",
+    tr: "Tek elmalar bitti, dedeye daha lazım. Bir torbayı aç: Onu tahtaya sürükle.",
+  }, // NEW
   bOpened: { de: "Ritsch! Der Sack ist offen: 10 einzelne Äpfel mehr.", tr: "Cırt! Torba açıldı: 10 tek elma daha." }, // NEW
   bNotNeeded: { de: "Du hast noch genug einzelne Äpfel. Gib zuerst diese.", tr: "Hâlâ yeterince tek elman var. Önce onları ver." }, // NEW
   bOnlyBags: { de: "Aufmachen kann man nur einen Sack.", tr: "Sadece torba açılabilir." }, // NEW
   bTooManyBags: { de: "Opa hat schon genug Säcke. Er braucht jetzt einzelne Äpfel.", tr: "Dedenin yeterince torbası var. Şimdi ona tek elma lazım." }, // NEW
   bEnoughSingles: { de: "Opa hat schon genug einzelne Äpfel.", tr: "Dedenin yeterince tek elması var." }, // NEW
-  bLeft: (a: number, b: number, d: number, p: Bi): Bi => ({
-    de: `Danke! Übrig sind: ${p.de}. Das sind ${d}. ${a} minus ${b} gibt ${d}.`, // num-ok: d is at least 71
-    tr: `Teşekkürler! Geriye kalan: ${p.tr}. Bu ${d} eder. ${a} eksi ${b}, ${d} eder.`,
-  }), // NEW
-  bSwap: (a: number, b: number): Bi => ({
-    de: `Und jetzt andersherum! Du hast ${b} Äpfel, und Opa braucht ${a}. Kannst du ihm ${a} geben?`,
-    tr: `Şimdi tersini yapalım! ${b} elman var ve dedenin ${a} elmaya ihtiyacı var. Ona ${a} elma verebilir misin?`,
-  }), // NEW
+  // Said as joined(bLeftLead, d, bLeftUnit): d = a - b, 101 to 239 (109 in the example).
+  bLeftLead: { de: "Danke! Übrig bleiben", tr: "Teşekkürler! Geriye" }, // NEW
+  bLeftUnit: { de: "Äpfel.", tr: "elma kaldı." }, // NEW
+  bSwap: {
+    de: "Und jetzt andersherum! Die zwei Zahlen tauschen den Platz. Schau, wie viele Äpfel du jetzt hast und wie viele Opa braucht. Kannst du ihm so viele geben?",
+    tr: "Şimdi tersini yapalım! İki sayı yer değiştiriyor. Şimdi kaç elman olduğuna ve dedenin kaç elmaya ihtiyacı olduğuna bak. Ona o kadar elma verebilir misin?",
+  }, // NEW
   bDoAll: { de: "Zieh alle deine Äpfel in Opas Korb.", tr: "Bütün elmalarını dedenin sepetine sürükle." }, // NEW
-  bEmpty: (d: number): Bi => ({
-    de: `Leer! Aber Opa braucht noch ${d}. Zieh den leeren Platz zu Opa.`, // num-ok: d is at least 71
-    tr: `Boş! Ama dedeye hâlâ ${d} elma lazım. Boş yeri dedeye sürükle.`,
-  }), // NEW
+  // bEmpty and bMissing come only in the example (123 - 14), so their numbers are fixed.
+  bEmpty: {
+    de: "Leer! Opa braucht noch 109. Zieh den leeren Platz zu Opa.", // num-ok: fixed example
+    tr: "Boş! Dedeye hâlâ 109 elma lazım. Boş yeri dedeye sürükle.",
+  }, // NEW
   bQuestion: { de: "Oh, leer! Was meinst du: Wie viele Äpfel fehlen Opa jetzt?", tr: "Aa, boş! Ne dersin: Dedenin şimdi kaç elması eksik?" }, // NEW
-  bMissing: (b: number, a: number, d: number, p: Bi): Bi => ({
-    de: `Es fehlen ${d} Äpfel: ${p.de}. ${b} minus ${a} gibt ${d} unter null.`, // num-ok: d is at least 71
-    tr: `${d} elma eksik: ${p.tr}. ${b} eksi ${a}, sıfırın ${d} altı eder.`,
-  }), // NEW
+  bMissing: {
+    de: "Es fehlen 109 Äpfel: 1 Kiste mit 100 und 9 einzelne Äpfel. 14 minus 123 gibt 109 unter null.", // num-ok: fixed example
+    tr: "109 elma eksik: 100'lük 1 kasa ve 9 tek elma. 14 eksi 123, sıfırın 109 altı eder.",
+  }, // NEW
   crate: { de: "Kiste mit 100 Äpfeln", tr: "100 elmalık kasa" }, // NEW
   bag: { de: "Sack mit 10 Äpfeln", tr: "10 elmalık torba" }, // NEW
   board: { de: "Brett zum Aufmachen", tr: "Açma tahtası" }, // NEW
   boardText: { de: "Hier aufmachen", tr: "Burada aç" }, // NEW
-  bDoBags: (bt: number): Bi => ({
-    de: `Zieh zuerst ${bt} ${one(bt, "Sack", "Säcke")} in Opas Korb.`,
-    tr: `Önce ${bt} torbayı dedenin sepetine sürükle.`,
-  }), // NEW
+  // bt, the bags Opa needs: 1 to 4.
+  bDoBags: variants([1, 2, 3, 4], (bt) =>
+    bt === 1
+      ? { de: "Zieh zuerst einen Sack in Opas Korb.", tr: "Önce bir torbayı dedenin sepetine sürükle." }
+      : { de: `Zieh zuerst ${bt} Säcke in Opas Korb.`, tr: `Önce ${bt} torbayı dedenin sepetine sürükle.` }, // num-ok: bt is 2 to 4 here
+  ), // NEW
   bDoSingles: { de: "Jetzt die einzelnen Äpfel: Zieh sie in Opas Korb.", tr: "Şimdi tek elmalar: Onları dedenin sepetine sürükle." }, // NEW
   bShowOpen: {
     de: "Oh, die einzelnen Äpfel sind alle weg! Schau zu, ich zeige es dir: Ich lege einen Sack auf das Brett und mache ihn auf.",
@@ -323,27 +320,3 @@ export const T = {
     tr: "Aferin! «Şimdi dene» düğmesine tıkla. Sonra sıra sende.",
   }, // NEW
 };
-
-function list(items: readonly string[], and: string): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} ${and} ${items[items.length - 1]}`;
-}
-
-/** "1 Kiste mit 100, 2 Säcke mit 10 und 3 einzelne Äpfel"; parts that are 0 are left out. */
-function partsBi({ h, t, o }: { h: number; t: number; o: number }): Bi {
-  const de: string[] = [];
-  const tr: string[] = [];
-  if (h > 0) {
-    de.push(`${h} ${one(h, "Kiste", "Kisten")} mit 100`);
-    tr.push(`100'lük ${h} kasa`);
-  }
-  if (t > 0) {
-    de.push(`${t} ${one(t, "Sack", "Säcke")} mit 10`);
-    tr.push(`10'luk ${t} torba`);
-  }
-  if (o > 0) {
-    de.push(`${o} ${one(o, "einzelner Apfel", "einzelne Äpfel")}`);
-    tr.push(`${o} tek elma`);
-  }
-  return { de: list(de, "und"), tr: list(tr, "ve") };
-}

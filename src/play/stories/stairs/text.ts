@@ -3,10 +3,11 @@
 // comes from reviewed module text; every line is a NEW draft for the owner (ADR-0015). Turkish "sekme"
 // (hop), "atlama" (jump) and "vuruş" (beat): [CHECK] with the family.
 import type { Bi } from "../../kit/index.ts";
-import { count, one } from "../../kit/numbers.ts";
+import { count } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
+import { FIB } from "./routes.ts";
 
 const STUFE = { de: ["Stufe", "Stufen"], tr: "basamak" } as const;
-const WEG = { de: ["Weg", "Wege"], tr: "yol" } as const;
 
 const cardDe = (c: number) => (c === 1 ? "Hüpfer" : "Sprung");
 const cardTr = (c: number) => (c === 1 ? "sekme" : "atlama");
@@ -64,10 +65,11 @@ export const T = {
   }, // NEW
   done1: { de: "1 Stufe, genau 1 Weg.", tr: "1 basamak, tam 1 yol." }, // NEW num-ok: fixed 1, singular written
   s2: { de: "Jetzt eine Treppe mit 2 Stufen. Bau alle Wege, die es gibt.", tr: "Şimdi 2 basamaklı bir merdiven. Var olan bütün yolları kur." }, // NEW num-ok: fixed 2
-  doneWall: (n: number, w: number): Bi => ({
-    de: `Alle Wege für ${count(n, STUFE).de} hängen an der Wand: ${w}.`,
-    tr: `${n} basamağın bütün yolları duvarda: ${w}.`,
-  }), // NEW
+  // Keyed by the steps: the stair of 2 and the stair of 3 (each has as many ways as steps).
+  doneWall: variants([2, 3], (n) => ({
+    de: `Alle Wege für ${count(n, STUFE).de} hängen an der Wand: ${FIB[n]}.`,
+    tr: `${n} basamağın bütün yolları duvarda: ${FIB[n]}.`,
+  })), // NEW
   s3: { de: "Jetzt 3 Stufen. Bau wieder alle Wege.", tr: "Şimdi 3 basamak. Yine bütün yolları kur." }, // NEW num-ok: fixed 3
 
   // The claim: 1, 2, 3, so 4 ways for 4 steps.
@@ -178,57 +180,61 @@ export const T = {
     de: "Unter jeder Wand steht ihre Zahl. Denk an die zwei Spalten: Wege mit Hüpfer am Ende, Wege mit Sprung am Ende. Dann klick auf eine Zahl.",
     tr: "Her duvarın altında sayısı yazıyor. İki sütunu düşün: sonu sekmeyle biten yollar, sonu atlamayla biten yollar. Sonra bir sayıya tıkla.",
   }, // NEW
-  predicted: (x: number): Bi => ({ de: `Du sagst ${x}. Prüfen wir es!`, tr: `${x} dedin. Hadi kontrol edelim!` }), // NEW
-  carry: (m: number): Bi => ({
-    de: `Die Wege mit Hüpfer am Ende holen wir uns: Zieh die Wand für ${count(m, STUFE).de} auf die neue Wand. Jeder Weg bekommt dort einen Hüpfer dazu.`,
-    tr: `Sonu sekmeyle biten yolları hazır alalım: ${m} basamağın duvarını yeni duvara sürükle. Orada her yola bir sekme eklenir.`,
-  }), // NEW
-  hintCarry: (m: number): Bi => ({ de: `Zieh die Wand für ${count(m, STUFE).de} auf die neue Wand.`, tr: `${m} basamağın duvarını yeni duvara sürükle.` }), // NEW
-  helpCarry: (m: number): Bi => ({
-    de: `Neben der neuen Wand hängt die Wand für ${count(m, STUFE).de}. Zieh sie auf die neue Wand, oder tipp sie einfach an. Jeder Weg bekommt einen Hüpfer am Ende.`,
-    tr: `Yeni duvarın yanında ${m} basamağın duvarı asılı. Onu yeni duvara sürükle ya da sadece ona dokun. Her yolun sonuna bir sekme eklenir.`,
-  }), // NEW
-  carried: (c: number): Bi => ({
-    de: `${count(c, WEG).de} mit einem Zug! Jetzt bau die Wege, die mit einem Sprung enden.`,
-    tr: `Tek hamlede ${c} yol! Şimdi atlamayla biten yolları kur.`,
-  }), // NEW
+  predicted: { de: "Das ist dein Tipp. Prüfen wir es!", tr: "Bu senin tahminin. Hadi kontrol edelim!" }, // NEW
+  carry: {
+    de: "Die Wege mit Hüpfer am Ende holen wir uns: Zieh die Wand für eine Stufe weniger auf die neue Wand. Jeder Weg bekommt dort einen Hüpfer dazu.",
+    tr: "Sonu sekmeyle biten yolları hazır alalım: Bir basamak eksik merdivenin duvarını yeni duvara sürükle. Orada her yola bir sekme eklenir.",
+  }, // NEW
+  hintCarry: { de: "Zieh die Wand für eine Stufe weniger auf die neue Wand.", tr: "Bir basamak eksik merdivenin duvarını yeni duvara sürükle." }, // NEW
+  helpCarry: {
+    de: "Neben der neuen Wand hängt die Wand für eine Stufe weniger. Zieh sie auf die neue Wand, oder tipp sie einfach an. Jeder Weg bekommt einen Hüpfer am Ende.",
+    tr: "Yeni duvarın yanında bir basamak eksik merdivenin duvarı asılı. Onu yeni duvara sürükle ya da sadece ona dokun. Her yolun sonuna bir sekme eklenir.",
+  }, // NEW
+  carried: { de: "Alle diese Wege mit einem Zug! Jetzt bau die Wege, die mit einem Sprung enden.", tr: "Bütün bu yollar tek hamlede! Şimdi atlamayla biten yolları kur." }, // NEW
   hintJumpBuild: { de: "Bau einen Weg, der mit einem Sprung endet.", tr: "Atlamayla biten bir yol kur." }, // NEW
-  helpJumpBuild: (m: number): Bi => ({
-    de: `Die Wege mit Hüpfer am Ende hängen schon. Bau mit den Knöpfen einen Weg, der mit einem Sprung endet. Die Wand für ${count(m, STUFE).de} zeigt dir, was vor dem Sprung stehen kann.`,
-    tr: `Sonu sekmeyle biten yollar zaten asılı. Düğmelerle sonu atlamayla biten bir yol kur. ${m} basamağın duvarı, atlamadan önce ne gelebileceğini gösterir.`,
-  }), // NEW
-  endsHop: (m: number): Bi => ({
-    de: `Dieser Weg endet mit einem Hüpfer. Er kam schon von der Wand für ${count(m, STUFE).de}. Bau einen, der mit einem Sprung endet.`,
-    tr: `Bu yol sekmeyle bitiyor. O, ${m} basamağın duvarından zaten geldi. Atlamayla biten bir yol kur.`,
-  }), // NEW
+  helpJumpBuild: {
+    de: "Die Wege mit Hüpfer am Ende hängen schon. Bau mit den Knöpfen einen Weg, der mit einem Sprung endet. Die Wand für zwei Stufen weniger zeigt dir, was vor dem Sprung stehen kann.",
+    tr: "Sonu sekmeyle biten yollar zaten asılı. Düğmelerle sonu atlamayla biten bir yol kur. İki basamak eksik merdivenin duvarı, atlamadan önce ne gelebileceğini gösterir.",
+  }, // NEW
+  endsHop: {
+    de: "Dieser Weg endet mit einem Hüpfer. Er kam schon von der Wand für eine Stufe weniger. Bau einen, der mit einem Sprung endet.",
+    tr: "Bu yol sekmeyle bitiyor. O, bir basamak eksik merdivenin duvarından zaten geldi. Atlamayla biten bir yol kur.",
+  }, // NEW
   showBtn: { de: "Zeig es mir", tr: "Bana göster" }, // NEW
   hintShow: { de: "Klick auf Zeig es mir, oder bau weiter.", tr: "Bana göster'e tıkla ya da kurmaya devam et." }, // NEW
-  watch: (m: number): Bi => ({
-    de: `Schau zu: Ich nehme einen Weg von der Wand für ${count(m, STUFE).de} und hänge einen Sprung an.`,
-    tr: `İzle: ${m} basamağın duvarından bir yol alıyorum ve sonuna bir atlama ekliyorum.`,
-  }), // NEW
-  watchOpa: (m: number): Bi => ({
-    de: `Schau zu: Ich nehme einen Weg von der Wand für ${count(m, STUFE).de}, hänge einen Hüpfer an und dann einen Sprung.`,
-    tr: `İzle: ${m} basamağın duvarından bir yol alıyorum, önce bir sekme, sonra bir atlama ekliyorum.`,
-  }), // NEW
+  watch: {
+    de: "Schau zu: Ich nehme einen Weg von der Wand für zwei Stufen weniger und hänge einen Sprung an.",
+    tr: "İzle: İki basamak eksik merdivenin duvarından bir yol alıyorum ve sonuna bir atlama ekliyorum.",
+  }, // NEW
+  watchOpa: {
+    de: "Schau zu: Ich nehme einen Weg von der Wand für drei Stufen weniger, hänge einen Hüpfer an und dann einen Sprung.",
+    tr: "İzle: Üç basamak eksik merdivenin duvarından bir yol alıyorum, önce bir sekme, sonra bir atlama ekliyorum.",
+  }, // NEW
   nowYou: { de: "Jetzt du! Nimm einen anderen Weg von dieser Wand und häng einen Sprung an.", tr: "Şimdi sen! Bu duvardan başka bir yol al ve sonuna bir atlama ekle." }, // NEW
-  doneRight: (a: number, b: number): Bi => ({
-    de: `${count(a + b, WEG).de}, genau wie du gesagt hast! ${a} plus ${b} gibt ${a + b}.`,
-    tr: `${a + b} yol, tam dediğin gibi! ${a} artı ${b}, ${a + b} eder.`,
+  // Keyed by the steps n (3 to 6): a = FIB[n - 1] ways end with a hop, b = FIB[n - 2] with a jump.
+  doneRight: variants([3, 4, 5, 6], (n) => {
+    const [a, b] = [FIB[n - 1], FIB[n - 2]];
+    return {
+      de: `${a + b} Wege, genau wie du gesagt hast! ${a} plus ${b} gibt ${a + b}.`, // num-ok: the sum is at least 3
+      tr: `${a + b} yol, tam dediğin gibi! ${a} artı ${b}, ${a + b} eder.`,
+    };
   }), // NEW
-  doneOther: (n: number, a: number, b: number): Bi => ({
-    de: `Es sind ${count(a + b, WEG).de}: ${a} mit Hüpfer am Ende, so viele wie die Wand für ${count(n - 1, STUFE).de}, und ${b} mit Sprung am Ende, so viele wie die Wand für ${count(n - 2, STUFE).de}. ${a} plus ${b} gibt ${a + b}.`, // num-ok: count() gives the noun; a and b stand alone as counts
-    tr: `${a + b} yol var: sonu sekmeyle biten ${a} yol, ${n - 1} basamağın duvarı kadar, ve sonu atlamayla biten ${b} yol, ${n - 2} basamağın duvarı kadar. ${a} artı ${b}, ${a + b} eder.`,
+  doneOther: variants([3, 4, 5, 6], (n) => {
+    const [a, b] = [FIB[n - 1], FIB[n - 2]];
+    return {
+      de: `Es sind ${a + b} Wege: ${a} mit Hüpfer am Ende, so viele wie auf der Wand für eine Stufe weniger, und ${b} mit Sprung am Ende, so viele wie auf der Wand für zwei Stufen weniger. ${a} plus ${b} gibt ${a + b}.`, // num-ok: the sum is at least 3; a and b stand alone as counts
+      tr: `${a + b} yol var: sonu sekmeyle biten ${a} yol, bir basamak eksik merdivenin duvarı kadar, ve sonu atlamayla biten ${b} yol, iki basamak eksik merdivenin duvarı kadar. ${a} artı ${b}, ${a + b} eder.`,
+    };
   }), // NEW
   hintFiveDone: { de: "Klick auf Weiter.", tr: "Devam'a tıkla." }, // NEW
   helpFiveDone: {
     de: "Die neue Wand ist voll. Schau die Zahl unter ihr an. Dann klick auf Weiter.",
     tr: "Yeni duvar doldu. Altındaki sayıya bak. Sonra Devam'a tıkla.",
   }, // NEW
-  saved: (b: number, c: number): Bi => ({
-    de: `Du hast ${count(b, WEG).de} gebaut, ${count(c, WEG).de} ${one(c, "kam", "kamen")} fertig von der Wand.`,
-    tr: `${b} yol kurdun, ${c} yol da hazır olarak duvardan geldi.`,
-  }), // NEW
+  saved: {
+    de: "Die Wege mit Sprung am Ende hast du gebaut. Die Wege mit Hüpfer am Ende kamen fertig von der Wand.",
+    tr: "Sonu atlamayla biten yolları sen kurdun. Sonu sekmeyle biten yollar duvardan hazır geldi.",
+  }, // NEW
 
   // The idea and what it is good for.
   idea: {
@@ -278,9 +284,14 @@ export const T = {
     de: "Oben stehen die zwei kleineren Antworten. Denk an die Treppe: Am Ende kommt ein kurzes oder ein langes Stück. Klick dann auf eine Zahl.",
     tr: "Yukarıda iki küçük cevap yazıyor. Merdiveni düşün: Sonda kısa ya da uzun bir parça gelir. Sonra bir sayıya tıkla.",
   }, // NEW
-  exRight: (a: number, b: number): Bi => ({
-    de: `Genau! ${a} plus ${b} gibt ${a + b}. Derselbe Trick wie auf der Treppe.`,
-    tr: `Evet! ${a} artı ${b}, ${a + b} eder. Merdivendeki numaranın aynısı.`,
+  // Keyed by the answer of each example (13, 21, 34): the larger known count first.
+  exRight: variants([13, 21, 34], (s) => {
+    const i = (FIB as readonly number[]).indexOf(s);
+    const [b, a] = [FIB[i - 1], FIB[i - 2]];
+    return {
+      de: `Genau! ${b} plus ${a} gibt ${s}. Derselbe Trick wie auf der Treppe.`,
+      tr: `Evet! ${b} artı ${a}, ${s} eder. Merdivendeki numaranın aynısı.`,
+    };
   }), // NEW
   plusOne: {
     de: "Das ist 1 mehr als die letzte Zahl, so wie ich es bei der Treppe gedacht hatte. Zähl die letzte Zahl und die davor zusammen.", // num-ok: fixed 1
@@ -295,34 +306,35 @@ export const T = {
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
 
   // Practice.
-  pScene: (n: number): Bi => ({
-    de: `Eine neue Treppe mit ${count(n, STUFE).de}. Die Wände für die kleineren Treppen hängen schon. Wie viele Wege gibt es? Wähl eine Zahl.`,
-    tr: `${n} basamaklı yeni bir merdiven. Küçük merdivenlerin duvarları zaten asılı. Kaç yol var? Bir sayı seç.`,
-  }), // NEW
+  pScene: {
+    de: "Eine neue Treppe! Die Wände für die kleineren Treppen hängen schon. Wie viele Wege gibt es? Wähl eine Zahl.",
+    tr: "Yeni bir merdiven! Küçük merdivenlerin duvarları zaten asılı. Kaç yol var? Bir sayı seç.",
+  }, // NEW
   helpP: {
     de: "Unter jeder Wand steht ihre Zahl. Die zwei letzten Wände geben dir die Antwort: Zähl ihre Zahlen zusammen. Klick dann auf eine Zahl.",
     tr: "Her duvarın altında sayısı yazıyor. Son iki duvar sana cevabı verir: Sayılarını topla. Sonra bir sayıya tıkla.",
   }, // NEW
   pNextDo: { de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
   helpPDone: { de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.", tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene." }, // NEW
-  pRowScene: (n: number): Bi => ({
-    de: `Papas Kellertreppe hat ${count(n, STUFE).de}. Für so viele Wege rechnen wir mit der Zahlenreihe. Wähl die Zahl für die nächste Treppe.`,
-    tr: `Babanın bodrum merdiveninin ${n} basamağı var. Bu kadar yol için sayı dizisiyle hesaplayalım. Bir sonraki merdivenin sayısını seç.`,
+  pRowScene: {
+    de: "Papas Kellertreppe hat viele Stufen. Für so viele Wege rechnen wir mit der Zahlenreihe. Wähl die Zahl für die nächste Treppe.",
+    tr: "Babanın bodrum merdiveninin çok basamağı var. Bu kadar yol için sayı dizisiyle hesaplayalım. Bir sonraki merdivenin sayısını seç.",
+  }, // NEW
+  pRowNext: { de: "Und für eine Stufe mehr?", tr: "Peki bir basamak daha olursa?" }, // NEW
+  // Keyed by the card she fills, 7 to 12: FIB[next - 1] plus FIB[next - 2].
+  pRowRight: variants([7, 8, 9, 10, 11, 12], (next) => {
+    const [a, b] = [FIB[next - 1], FIB[next - 2]];
+    return { de: `${a} plus ${b} gibt ${a + b}. Weiter!`, tr: `${a} artı ${b}, ${a + b} eder. Devam!` };
   }), // NEW
-  pRowNext: (k: number): Bi => ({ de: `Und für ${count(k, STUFE).de}?`, tr: `Peki ${k} basamak için?` }), // NEW
-  pRowRight: (a: number, b: number): Bi => ({ de: `${a} plus ${b} gibt ${a + b}. Weiter!`, tr: `${a} artı ${b}, ${a + b} eder. Devam!` }), // NEW
-  pRowDone: (n: number, w: number): Bi => ({
-    de: `${count(n, STUFE).de}: ${count(w, WEG).de}. Gefunden nur mit Zusammenzählen!`,
-    tr: `${n} basamak: ${w} yol. Sadece toplayarak bulduk!`,
-  }), // NEW
+  pRowDone: { de: "Das ist die Zahl für Papas Kellertreppe. Gefunden nur mit Zusammenzählen!", tr: "Babanın bodrum merdiveninin sayısı bu. Sadece toplayarak bulduk!" }, // NEW
   helpPRow: {
     de: "Die Zahlenreihe zeigt, wie viele Wege jede Treppe hat. Die nächste Zahl ist die letzte und die davor zusammen. Klick auf eine Zahl.",
     tr: "Sayı dizisi her merdivenin kaç yolu olduğunu gösterir. Bir sonraki sayı, son sayı ile ondan öncekinin toplamıdır. Bir sayıya tıkla.",
   }, // NEW
-  pOpaScene: (n: number): Bi => ({
-    de: `Opas Gartentreppe hat ${count(n, STUFE).de}, und Opa hat eine Regel: Zwischen zwei Sprüngen steht immer ein Hüpfer. Wie viele Wege gibt es jetzt? Wähl eine Zahl.`,
-    tr: `Dedenin bahçe merdiveninin ${n} basamağı var ve dedenin bir kuralı var: İki atlamanın arasında hep bir sekme olur. Şimdi kaç yol var? Bir sayı seç.`,
-  }), // NEW
+  pOpaScene: {
+    de: "Das ist Opas Gartentreppe, und Opa hat eine Regel: Zwischen zwei Sprüngen steht immer ein Hüpfer. Wie viele Wege gibt es jetzt? Wähl eine Zahl.",
+    tr: "Bu dedenin bahçe merdiveni ve dedenin bir kuralı var: İki atlamanın arasında hep bir sekme olur. Şimdi kaç yol var? Bir sayı seç.",
+  }, // NEW
   opaRule: { de: "Opas Regel: Zwischen zwei Sprüngen steht immer ein Hüpfer.", tr: "Dedenin kuralı: İki atlamanın arasında hep bir sekme olur." }, // NEW
   opaRefuse: { de: "Opas Regel: Nach einem Sprung kommt zuerst ein Hüpfer. Klick auf Hüpfer.", tr: "Dedenin kuralı: Bir atlamadan sonra önce bir sekme gelir. Sekme'ye tıkla." }, // NEW
   opaRefuseEnd: {
@@ -337,8 +349,8 @@ export const T = {
     de: "Auf Opas Wänden hängen die Wege mit seiner Regel. Zieh die letzte Wand auf die neue Wand. Dann bau die Wege, die mit einem Sprung enden: Direkt vor dem Sprung steht ein Hüpfer.",
     tr: "Dedenin duvarlarında onun kuralına uyan yollar asılı. Son duvarı yeni duvara sürükle. Sonra atlamayla biten yolları kur: Atlamadan hemen önce bir sekme olur.",
   }, // NEW
-  pOpaDone: (c: number, f: number): Bi => ({
-    de: `Mit Opas Regel sind es ${count(c, WEG).de}, mit unserer Regel ${count(f, WEG).de}. Eine andere Regel gibt eine andere Zahl!`, // num-ok: count() gives the noun
-    tr: `Dedenin kuralıyla ${c} yol, bizim kuralımızla ${f} yol. Başka bir kural, başka bir sayı verir!`,
-  }), // NEW
+  pOpaDone: {
+    de: "Mit Opas Regel gibt es weniger Wege als mit unserer Regel. Eine andere Regel gibt eine andere Zahl!",
+    tr: "Dedenin kuralıyla bizim kuralımızdan daha az yol var. Başka bir kural, başka bir sayı verir!",
+  }, // NEW
 } as const;

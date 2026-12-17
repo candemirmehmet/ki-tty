@@ -25,7 +25,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(r, c), {
+    k.say(T.pScene, {
       mood: "curious",
       then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pDoPredict, { mood: "thinking" }) }),
     });
@@ -50,7 +50,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
       setTurning(false);
       setPhase("decide");
       k.react("search");
-      k.say(T.pTurned(r, c), { mood: "thinking" });
+      k.say(T.pTurned, { mood: "thinking" });
     };
     if (k.calm) after();
     else {
@@ -65,7 +65,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
       setPhase("done");
       k.react("cheer");
       sfx.done();
-      k.say(T.pRight(r, c), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
+      k.say(T.pRight, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
       sfx.lookAgain();
       k.setMood("thinking");
@@ -73,7 +73,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
       k.say(T.pGentle, {
         then: () =>
           countRows(count, "pb", r, c, 900, () =>
-            countRows(count, "pa", c, r, 900, () => k.say(T.counted(r * c), { mood: "curious", queue: true })),
+            countRows(count, "pa", c, r, 900, () => k.say(T.counted, { mood: "curious", queue: true })),
           ),
       });
     }

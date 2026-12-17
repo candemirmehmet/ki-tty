@@ -2,38 +2,39 @@
 // borrow and open, then the digit. Used by the worked scenes and by practice.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LOOK, PlaceSvg, Pieces } from "./art.tsx";
 import { advance, get, makeSum, startState } from "./logic.ts";
-import type { Op, State, Sum } from "./logic.ts";
+import type { Op, State } from "./logic.ts";
 import { DigitPad, Street, Written } from "./Street.tsx";
 import { T, join } from "./text.ts";
 
 /** What she hears on arriving at a step; skipped leading zeros are said first. */
-function enterLine(sum: Sum, s: State): Bi {
-  const lead = s.skipped.map((c) => T.leadZero(c));
+function enterLine(s: State): Bi {
+  const lead = s.skipped.map((c) => pick(T.leadZero, c));
   const cur = s.cur;
-  const give = get(sum.bd, cur);
-  const have = get(s.h, cur);
   const ph = s.phase;
   let line: Bi;
-  if (ph.k === "bring") line = T.bring(cur, give);
-  else if (ph.k === "bundle") line = T.over(cur, have);
+  if (ph.k === "bring") line = pick(T.bring, cur);
+  else if (ph.k === "bundle") line = pick(T.over, cur);
   else if (ph.k === "borrow")
-    line = ph.from === cur + 1 ? join(T.need(cur, have, give), T.borrowGo(ph.from)) : join(T.need(cur, have, give), T.empty(cur, ph.from), T.borrowGo(ph.from));
-  else if (ph.k === "pay") line = T.payGo(cur, give, have);
-  else if (ph.k === "done") line = T.done(sum.a, sum.b, sum.op, sum.result);
-  else line = T.digitAsk(cur, have);
+    line =
+      ph.from === cur + 1
+        ? join(pick(T.need, cur), pick(T.borrowGo, ph.from))
+        : join(pick(T.need, cur), pick(T.empty, cur * 10 + ph.from), pick(T.borrowGo, ph.from));
+  else if (ph.k === "pay") line = pick(T.payGo, cur);
+  else if (ph.k === "done") line = T.done;
+  else line = pick(T.digitAsk, cur);
   return join(...lead, line);
 }
 
 /** What comes after a bundle was opened: the next borrow, the payment, or the next step. */
-function afterOpen(sum: Sum, next: State): Bi {
+function afterOpen(next: State): Bi {
   const np = next.phase;
-  if (np.k === "borrow") return T.borrowGo(np.from);
-  if (np.k === "pay") return T.payGo(next.cur, get(sum.bd, next.cur), get(next.h, next.cur));
-  return enterLine(sum, next);
+  if (np.k === "borrow") return pick(T.borrowGo, np.from);
+  if (np.k === "pay") return pick(T.payGo, next.cur);
+  return enterLine(next);
 }
 
 export function Worker({
@@ -66,7 +67,7 @@ export function Worker({
 
   useEffect(() => {
     const first = startState(sum);
-    k.say(join(...(intro ? [intro] : []), T.start(a, b, op), enterLine(sum, first)), { mood: "curious" });
+    k.say(join(...(intro ? [intro] : []), op === "+" ? T.startPlus : T.startMinus, enterLine(first)), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ph = s.phase;
@@ -79,7 +80,7 @@ export function Worker({
   const handOver = (next: State, said: Bi) => {
     setS(next);
     setBusy(false);
-    k.say(join(said, T.yourTurn, next.phase.k === "pay" || next.phase.k === "borrow" ? afterOpen(sum, next) : enterLine(sum, next)), { mood: "happy" });
+    k.say(join(said, T.yourTurn, next.phase.k === "pay" || next.phase.k === "borrow" ? afterOpen(next) : enterLine(next)), { mood: "happy" });
   };
 
   // Each demo move runs after its line, or after a fallback wait: any other line (the help button,
@@ -102,11 +103,10 @@ export function Worker({
     setS(st);
     const c = st.cur;
     const p0 = st.phase;
-    const have = get(st.h, c);
     const opening =
       p0.k === "bundle"
-        ? T.over(c, have)
-        : join(T.need(c, have, get(sum.bd, c)), ...(p0.k === "borrow" && p0.from > c + 1 ? [T.empty(c, p0.from)] : []));
+        ? pick(T.over, c)
+        : join(pick(T.need, c), ...(p0.k === "borrow" && p0.from > c + 1 ? [pick(T.empty, c * 10 + p0.from)] : []));
     const s1 = advance(sum, st);
     stage.current = 1;
     sayThen(
@@ -117,7 +117,7 @@ export function Worker({
           sfx.group();
           k.react("hop");
           sayThen(
-            T.demoCarry(c),
+            T.demoCarry,
             once(2, () => {
               sfx.place();
               handOver(advance(sum, s1), T.carried);
@@ -126,10 +126,10 @@ export function Worker({
         } else if (p0.k === "borrow") {
           sfx.place();
           sayThen(
-            T.demoBorrow(p0.from),
+            T.demoBorrow,
             once(2, () => {
               sfx.snip();
-              handOver(advance(sum, s1), T.opened(p0.from - 1));
+              handOver(advance(sum, s1), pick(T.opened, p0.from - 1));
             }),
           );
         }
@@ -160,9 +160,9 @@ export function Worker({
 
   /** The instruction again, after a move to the wrong place. */
   const doNow = (): Bi => {
-    if (ph.k === "bring") return T.bring(cur, give);
-    if (ph.k === "carry") return T.carryTo(cur);
-    if (ph.k === "borrow") return T.borrowGo(ph.from);
+    if (ph.k === "bring") return pick(T.bring, cur);
+    if (ph.k === "carry") return pick(T.carryTo, cur);
+    if (ph.k === "borrow") return pick(T.borrowGo, ph.from);
     return T.payTo;
   };
 
@@ -178,9 +178,9 @@ export function Worker({
       return false;
     }
     const next = advance(sum, s);
-    if (ph.k === "borrow") go(next, T.openGo(ph.from - 1));
-    else if (ph.k === "carry") go(next, join(T.carried, enterLine(sum, next)));
-    else go(next, enterLine(sum, next));
+    if (ph.k === "borrow") go(next, pick(T.openGo, ph.from - 1));
+    else if (ph.k === "carry") go(next, join(T.carried, enterLine(next)));
+    else go(next, enterLine(next));
     return true;
   };
 
@@ -188,7 +188,7 @@ export function Worker({
     if (ph.k !== "bundle" || busy) return;
     sfx.group();
     k.react("hop");
-    go(advance(sum, s), T.carryGo(cur));
+    go(advance(sum, s), pick(T.carryGo, cur));
   };
 
   const open = () => {
@@ -196,7 +196,7 @@ export function Worker({
     sfx.snip();
     const at = ph.at;
     const next = advance(sum, s);
-    go(next, join(T.opened(at), afterOpen(sum, next)));
+    go(next, join(pick(T.opened, at), afterOpen(next)));
   };
 
   const body = s.h.map((n, p) => {
@@ -219,12 +219,12 @@ export function Worker({
     if (d !== n) {
       sfx.lookAgain();
       k.setMood("thinking");
-      k.say(T.digitGentle(cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(T.counted(n), { mood: "curious" }) }) });
+      k.say(pick(T.digitGentle, cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(pick(T.counted, n), { mood: "curious" }) }) });
       return;
     }
     sfx.group();
     const next = advance(sum, s);
-    go(next, join(T.digitRight(d), enterLine(sum, next)));
+    go(next, join(T.digitRight, enterLine(next)));
   };
 
   const accepts = (p: number): boolean =>

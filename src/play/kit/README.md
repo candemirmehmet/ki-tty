@@ -163,6 +163,23 @@ Asides (replay, the help button, a hint click, a tap on a not-yet piece, the sne
 that line's `then` runs when the aside is over. The cut line is not said again. The reason cards of `WhyChooser`
 are locked during a show, like pieces.
 
+## Every spoken line has a recording (`pieces.ts`, `speech.ts`)
+
+KI-tty speaks with one voice. A recording is found by the exact text of a line, so a line built while
+she plays (a number in it) has none and would fall to the device voice. Write every spoken line so it
+can be recorded:
+
+- **General wording.** If the number is on screen, say the line without it: a fixed line in `text.ts`.
+- **Variants.** One changing number with a small range: `half: variants([8, 4, 2, 1], (k) => ({ de: ..., tr: ... }))`
+  in `T`, said with `k.say(pick(T.half, k))`. Every value is recorded; a missing one falls back.
+- **Pieces.** She must hear a number with a wide range: `k.say(joined(T.totalIs, n, T.franken))`. The pieces
+  are fixed lines, the number comes last in its plain form. Turkish endings after a number ("beşe",
+  "3. kulübe") and German "ein, eine" cannot be pieces: use general wording or variants.
+- **A number alone** (counting, a total) is recorded already: `NUMBERS` holds 0 to 1000.
+
+Only one line sounds at a time: `speech.ts` queues every line, recorded or not. In development,
+`window.__voiceLog` is a timeline, and the console warns when a line has no recording.
+
 ## The words (`numbers.ts`, `npm run text:check`)
 
 Rules for every line in a `text.ts`, checked by `npm run text:check`:

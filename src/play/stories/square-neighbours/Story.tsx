@@ -389,16 +389,16 @@ function PredictRound({ n, last, onNextRound, onNext }: { n: number; last: boole
   const strips = useStrips(n, 1, p, () => {
     sfx.group();
     setPhase("feed");
-    k.say(g === 1 ? T.resultHit(1, n, n - 1) : T.resultMiss(g, 1, n, n - 1));
+    k.say(g === 1 ? T.resultHit : T.resultMiss);
     k.say(T.feedAgain, { queue: true });
   });
   useHelp(phase === "move" ? T.helpStrip : phase === "feed" ? T.helpFeed : phase === "done" ? T.helpNext : null);
 
   const setTip = () => {
     k.cut();
-    const v = tips.commit();
+    tips.commit();
     setPhase("move");
-    k.say(T.guessSet(v));
+    k.say(T.guessSet);
   };
   const onPlace = (piece: string, spot: string): boolean | void => {
     const tip = tips.place(piece, spot);
@@ -500,15 +500,15 @@ function BigStep({ onNext }: { onNext: () => void }) {
   const s30 = useStrips(30, 1, p30, () => {
     sfx.group();
     setPhase("done");
-    k.say(g === 1 ? T.big2Hit : T.big2Miss(g), { mood: "proud" });
+    k.say(g === 1 ? T.big2Hit : T.big2Miss, { mood: "proud" });
   });
   const help =
     phase === "ready" || phase === "ready2"
       ? T.helpGo
       : phase === "product"
-        ? HELP_PRODUCT
+        ? T.helpProduct
         : phase === "square"
-          ? HELP_SQUARE
+          ? T.helpSquare
           : phase === "guess"
             ? T.helpGuess
             : phase === "done"
@@ -545,7 +545,7 @@ function BigStep({ onNext }: { onNext: () => void }) {
     k.cut();
     if (v !== 30) {
       setPick(v);
-      k.say(T.squareMid(29, 31), { mood: "thinking" });
+      k.say(T.squareMid, { mood: "thinking" });
       return;
     }
     setPick(null);
@@ -630,8 +630,6 @@ function BigStep({ onNext }: { onNext: () => void }) {
     </>
   );
 }
-const HELP_PRODUCT = T.helpProduct(400, 20, 1);
-const HELP_SQUARE = T.helpSquare(29, 31);
 
 /** The idea and what it is good for: three sums, three examples from the family. */
 function IdeaStep({ onPractise }: { onPractise: () => void }) {

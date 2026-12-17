@@ -224,7 +224,7 @@ export function RowsStory() {
         then: () =>
           count.run("before", R * C, {
             speak: true,
-            then: () => count.run("after", R * C, { speak: true, then: () => k.say(T.counted(R * C), { mood: "curious", queue: true }) }),
+            then: () => count.run("after", R * C, { speak: true, then: () => k.say(T.counted, { mood: "curious", queue: true }) }),
           }),
       });
     }

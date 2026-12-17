@@ -12,6 +12,7 @@ import {
   Scene,
   TurnButton,
   Txt,
+  pick,
   sfx,
   shuffle,
   useCounting,
@@ -121,7 +122,7 @@ export function Walk({ onNext }: { onNext: () => void }) {
             <Txt line={KIT.next} /> ▶
           </BigButton>
         ) : (
-          <HintBox line={T.hintTo(targetN)} />
+          <HintBox line={pick(T.hintTo, targetN)} />
         )}
       </Actions>
       <Look />

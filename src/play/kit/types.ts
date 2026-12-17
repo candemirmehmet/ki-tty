@@ -7,6 +7,8 @@ export type { Lang, Mood };
 export interface Bi {
   readonly de: string;
   readonly tr: string;
+  /** A line made of recorded pieces (`joined` in pieces.ts), said back to back as one line. */
+  readonly parts?: { readonly de: readonly string[]; readonly tr: readonly string[] };
 }
 
 export interface StoryProps {

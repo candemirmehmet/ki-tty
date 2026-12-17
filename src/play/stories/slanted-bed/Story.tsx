@@ -89,7 +89,7 @@ function LeanStep({ onNext }: { onNext: () => void }) {
   const choose = (n: number) => {
     k.cut();
     setPick(n);
-    k.say(T.predicted(n));
+    k.say(T.predicted);
   };
   // After the pick her prediction stays in view, disabled, while she cuts and counts.
   const shown = <NumberChoices options={options} picked={pick} disabled onPick={choose} />;
@@ -116,7 +116,7 @@ function LeanStep({ onNext }: { onNext: () => void }) {
       countRows={{
         onDone: () => {
           setDone(true);
-          return { line: pick === 15 ? T.leanRight : T.leanOther(pick ?? 15), mood: "happy" };
+          return { line: pick === 15 ? T.leanRight : T.leanOther, mood: "happy" };
         },
       }}
       extra={extra}
@@ -138,7 +138,7 @@ function CornerStep({ onNext }: { onNext: () => void }) {
       k.react("cheer");
       return;
     }
-    const line = n === 24 ? T.wFull(24) : n === 18 ? T.wRowLess : n === 8 ? T.wWhole(8) : T.wSides(6, 4);
+    const line = n === 24 ? T.wFull : n === 18 ? T.wRowLess : n === 8 ? T.wWhole : T.wSides;
     k.say(line, { mood: "thinking" });
     k.say(T.pickAgain, { queue: true });
   };

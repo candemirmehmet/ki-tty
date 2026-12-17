@@ -1,12 +1,12 @@
 // Practice rounds: a Turkish word onto -ler or -lar, or a German compound built in order and read from the back.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
-import { Compose, CompoundWord, DE_ART, LOOK, joinWord } from "./art.tsx";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Compose, CompoundWord, DE_ART, LOOK } from "./art.tsx";
 import { DeCard } from "./Compound.tsx";
 import { PLURAL, SortBoard, lastVowel, sideOf } from "./Plural.tsx";
 import type { Mark, Side } from "./Plural.tsx";
-import { GLOSS, T } from "./text.ts";
+import { GLOSS, T, TR_VOWELS } from "./text.ts";
 import type { TrWord } from "./text.ts";
 
 const STYLE = (
@@ -20,12 +20,12 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
   const [placed, setPlaced] = useState<Readonly<Record<string, Side>>>({});
   const [mark, setMark] = useState<Mark>(null);
   const done = placed[word.w] !== undefined;
-  const v = lastVowel(word.w);
+  const vi = TR_VOWELS.indexOf(lastVowel(word.w));
   useHelp(done ? T.helpRoundDone : T.helpTr);
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pTrScene(word.w, word.de), { mood: "curious" });
+    k.say(T.pTrScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const place = (_piece: string, spot: string): boolean => {
@@ -34,21 +34,21 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
     const side = sideOf(word.w);
     if (spot !== side) {
       setMark("last");
-      k.say(T.pTrTry(word.w), { mood: "thinking" });
+      k.say(T.pTrTry, { mood: "thinking" });
       return false;
     }
     setPlaced({ [word.w]: side });
     setMark("last");
     sfx.done();
     k.react("cheer");
-    k.say(T.pTrRight(word.w + PLURAL[side], v), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
+    k.say(pickLine(T.pTrRight, vi), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     return true;
   };
 
   const show = () => {
     k.cut();
     setMark("last");
-    k.say(T.pShow(word.w, v), { mood: "thinking" });
+    k.say(pickLine(T.pShow, vi), { mood: "thinking" });
   };
 
   return (
@@ -80,7 +80,6 @@ type Phase = "build" | "ask" | "done";
 
 export function DeRound({ parts, children }: { parts: readonly string[]; children: ReactNode }) {
   const k = useKitty();
-  const word = joinWord(parts);
   const last = parts[parts.length - 1] ?? "";
   const [filled, setFilled] = useState<readonly string[]>([]);
   const [tray] = useState(() => shuffle(parts));
@@ -92,7 +91,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pDeScene(word, parts[0] ?? ""), { mood: "curious" });
+    k.say(T.pDeScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const place = (piece: string, spot: string): boolean => {
@@ -108,7 +107,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
     if (next.length === parts.length) {
       sfx.group();
       setPhase("ask");
-      k.say(T.pDeAsk(word), { mood: "thinking" });
+      k.say(T.pDeAsk, { mood: "thinking" });
     }
     return true;
   };
@@ -120,11 +119,11 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
       setHl(true);
       sfx.done();
       k.react("cheer");
-      k.say(T.pDeRight(word, last, GLOSS[last] ?? last), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
+      k.say(T.pDeRight, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
       sfx.lookAgain();
       setHl(true);
-      k.say(T.pDeTry(last), { mood: "thinking" });
+      k.say(T.pDeTry, { mood: "thinking" });
     }
   };
 

@@ -16,7 +16,7 @@ interface Example {
   readonly rack: readonly [from: number, to: number];
   readonly scene: Bi;
   readonly named: Bi;
-  readonly done: (x: number) => Bi;
+  readonly done: Bi;
 }
 
 export const EXAMPLES: readonly Example[] = [
@@ -79,7 +79,7 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
         return false;
       }
       if (n === ex.row.x) {
-        k.say(T.exAgree(ex.row.x, ex.row.y));
+        k.say(T.exAgree);
         return false;
       }
       setFunnel(n);
@@ -90,14 +90,14 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
       const card = ex.suspects[i].rule;
       if (!fitsAll(card, rows)) {
         setFlash(tested);
-        k.say(T.cardCross(card, tested, apply(card, tested), apply(ex.rule, tested)), { mood: "thinking" });
+        k.say(T.cardCross, { mood: "thinking" });
         return false;
       }
       setPlate(i);
       setFlash(null);
       sfx.group();
       k.react("hop");
-      k.say(ex.done(tested), { mood: "proud", then: () => k.say(onMore ? T.hintIdea : T.exLastDo) });
+      k.say(ex.done, { mood: "proud", then: () => k.say(onMore ? T.hintIdea : T.exLastDo) });
       return true;
     }
     return false;
@@ -116,7 +116,7 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
     setSpin((n) => n + 1);
     sfx.clack();
     sfx.pop();
-    k.say(T.outRow(funnel, y));
+    k.say(T.outRow);
   };
 
   const feeding = tested === null;

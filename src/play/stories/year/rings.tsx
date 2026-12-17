@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, Dial, Hint, KIT, Person, PickPlace, Piece, Scene, Txt, WEEKDAYS, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, Dial, Hint, KIT, Person, PickPlace, Piece, Scene, Txt, WEEKDAYS, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSweep, DialTurn, Who } from "../../kit/index.ts";
 import { BagSvg, CakeSvg, KiteSvg, SeasonIcon, SunSvg, WallCalendarSvg, seasonOf } from "./art.tsx";
 import type { Season } from "./art.tsx";
@@ -149,7 +149,7 @@ export function RingBoard({ onNext }: { onNext: () => void }) {
       k.react("hop");
       k.say(T.ringRound, { mood: "happy" });
       k.say(T.hintNext, { queue: true });
-    } else k.say(SEASON_LINE[n] ?? T.monthOnly(n));
+    } else k.say(SEASON_LINE[n] ?? pick(T.monthOnly, n));
   };
 
   const R = 220;
@@ -173,7 +173,7 @@ export function RingBoard({ onNext }: { onNext: () => void }) {
                   ? undefined
                   : {
                       label: T.lblHand,
-                      valueText: (v) => T.monthOnly(Math.round(v)),
+                      valueText: (v) => pick(T.monthOnly, mon(Math.round(v))),
                       min: m,
                       max: m + 1,
                       pulse: m === 1,
@@ -247,7 +247,7 @@ export function BirthdaysBoard({ onNext, onYou }: { onNext: () => void; onYou: (
       setPlaced((p) => ({ ...p, you: j }));
       onYou(j);
       sfx.group();
-      k.say(T.bdYou(j), { mood: "happy" });
+      k.say(T.bdYou, { mood: "happy" });
       k.say(T.bdDone, { queue: true });
       k.say(T.hintNext, { queue: true });
       return true;

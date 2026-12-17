@@ -18,13 +18,14 @@ import {
   Scene,
   Txt,
   mod,
+  pick,
   sfx,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi, ClockSweep, DialTurn, Who } from "../../kit/index.ts";
 import { CakeSvg, StoneSvg, YearRingIcon } from "./art.tsx";
-import { Abs, AtPos, CenterDisc, MONTHS_1_12, MiniFists, SlotFace, StoneStrip, YEAR, YearRing, isHill, len, stepSlices } from "./parts.tsx";
+import { Abs, AtPos, CenterDisc, MONTHS_1_12, MiniFists, SlotFace, StoneStrip, YEAR, YearRing, isHill, len, mon, stepSlices } from "./parts.tsx";
 import { BdStickers, allBirthdays } from "./rings.tsx";
 import { T } from "./text.ts";
 
@@ -209,7 +210,7 @@ function PapaPicture() {
           look: "short",
           at,
           length: 65 / (R * 0.955),
-          drag: { label: T.lblHand, valueText: (v) => T.monthOnly(Math.round(v)), min: 10, max: 21, onChange: (v) => setAt(v) },
+          drag: { label: T.lblHand, valueText: (v) => pick(T.monthOnly, mon(Math.round(v))), min: 10, max: 21, onChange: (v) => setAt(v) },
         }}
         slot={(j) => ({ kind: "tap", onTap: () => go(10 + mod(j - 10, 12)), children: <SlotFace m={j} size={48} /> })}
         center={<CenterDisc d={44}>{""}</CenterDisc>}
@@ -262,7 +263,8 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
   const last = idx === EXAMPLES.length - 1;
   const [picked, setPicked] = useState<number | null>(null);
   const [solved, setSolved] = useState(false);
-  useHelp(solved ? T.helpExDone(last) : T.helpEx);
+  const doneLine = last ? T.helpExDoneLast : T.helpExDoneMore;
+  useHelp(solved ? doneLine : T.helpEx);
 
   const onPick = (n: number) => {
     k.cut();
@@ -271,7 +273,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
       sfx.group();
       setSolved(true);
       k.say(ex.done, { mood: "happy" });
-      k.say(T.helpExDone(last), { queue: true });
+      k.say(doneLine, { queue: true });
     } else k.say(ex.miss[n] ?? T.helpEx, { mood: "thinking" });
   };
 
@@ -288,7 +290,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
               <NumberChoices options={ex.options} picked={picked} onPick={onPick} guide={!solved} disabled={solved} />
             </Abs>
             <Abs x={0} y={458} w={616}>
-              <Hint line={solved ? T.helpExDone(last) : T.hintEx} silent={solved} />
+              <Hint line={solved ? doneLine : T.hintEx} silent={solved} />
             </Abs>
           </div>
         </Card>

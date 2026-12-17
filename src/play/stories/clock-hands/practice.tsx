@@ -1,13 +1,13 @@
 // Practice: set the cuckoo clock, read it, or say how many rounds lie between two full hours.
 // A time is minutes on the 12 hour dial; a counts half hours from 12:00.
 import { useEffect, useRef, useState } from "react";
-import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, mod, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, mod, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw, Practice, PracticeSpec, Who } from "../../kit/index.ts";
 import type { ReactNode } from "react";
 import { BackRoundButton, LABELS, PersonWithWatch, RoundButton } from "./boards.tsx";
 import { missLine } from "./examples.tsx";
 import { BeadString, Board, CuckooHouse, FlyingDisc, PRACTICE_GEO, handsApart, nextStop, useBeadId, useTurnClock } from "./parts.tsx";
-import { T, hour12, isHalf, nextHour, timeWords } from "./text.ts";
+import { T, dial, hour12, isHalf, nextHour, timeWords } from "./text.ts";
 
 export type K = "mode" | "a" | "d";
 /**
@@ -128,7 +128,7 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
   const [done, setDone] = useState(false);
   const toldForward = useRef(false);
   const toldWrap = useRef(false);
-  useEffect(() => k.say(T.pSetScene(target), { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => k.say(T.pSetScene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(done ? T.helpPDone : T.helpPSet);
   const tc = useTurnClock({
     start,
@@ -147,15 +147,15 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
         sfx.done();
         setDone(true);
         onDone();
-        k.say(T.pSetDone(target), { mood: "happy" });
+        k.say(pickLine(T.exRight, dial(target)), { mood: "happy" });
         k.say(T.pNextDo, { queue: true });
       } else if (x > target) {
         k.cut();
         sfx.lookAgain();
-        k.say(T.stopBack(x, target), { mood: "thinking" });
+        k.say(isHalf(target) ? T.stopBackHalf : T.stopBackFull, { mood: "thinking" });
       } else if (k.lang === "tr" && isHalf(target) && x === target - 60) {
         k.cut();
-        k.say(T.stopOn(x, target), { mood: "thinking" });
+        k.say(T.stopOn, { mood: "thinking" });
       }
     },
     onBackBlocked: () => {
@@ -171,7 +171,7 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
   return (
     <Layout
       bar={bar}
-      hint={<Hint line={done ? T.hintPDone : T.hintPSet(target)} />}
+      hint={<Hint line={done ? T.hintPDone : pickLine(T.hintPSet, dial(target))} />}
       house={
         <CuckooHouse geo={G} bird={tc.bird}>
           <ClockFace
@@ -243,7 +243,7 @@ function ReadRound({ draw, slot, who, onDone, bar }: RoundProps) {
       sfx.group();
       setDone(true);
       onDone();
-      k.say(T.exRight(r), { mood: "happy" });
+      k.say(pickLine(T.exRight, dial(r)), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       return;
     }
@@ -288,7 +288,7 @@ function TurnsRound({ draw, slot, who, onDone, bar }: RoundProps) {
   const [done, setDone] = useState(false);
   const pickRef = useRef<number | null>(null);
   const toldForward = useRef(false);
-  useEffect(() => k.say(T.pTurnsAsk(start, target), { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => k.say(T.pTurnsAsk, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(done ? T.helpPDone : T.helpPTurns);
   const tc = useTurnClock({
     start,
@@ -301,7 +301,7 @@ function TurnsRound({ draw, slot, who, onDone, bar }: RoundProps) {
       setDone(true);
       onDone();
       const p = pickRef.current ?? 0;
-      k.say(p === rounds ? T.pTurnsDone(rounds) : T.pTurnsOther(p, rounds), { mood: "happy" });
+      k.say(pickLine(p === rounds ? T.pTurnsDone : T.pTurnsOther, rounds), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
     },
     onBackBlocked: () => {
@@ -317,13 +317,13 @@ function TurnsRound({ draw, slot, who, onDone, bar }: RoundProps) {
     k.cut();
     pickRef.current = x;
     setPicked(x);
-    k.say(T.pTurnsGo(x), { mood: "curious" });
+    k.say(T.pTurnsGo, { mood: "curious" });
   };
   const G = PRACTICE_GEO;
   return (
     <Layout
       bar={bar}
-      hint={<Hint line={picked === null ? T.hintPredict : done ? T.hintPDone : T.hintPTurns(target)} />}
+      hint={<Hint line={picked === null ? T.hintPredict : done ? T.hintPDone : T.hintPTurns} />}
       house={
         <CuckooHouse geo={G} bird={tc.bird}>
           <ClockFace

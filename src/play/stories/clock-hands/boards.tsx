@@ -379,7 +379,7 @@ export function HoursBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
       setDone(true);
       sfx.group();
       const p = pickRef.current;
-      k.say(p === 3 ? T.hoursRight : T.hoursOther(p ?? 0), { mood: "happy" });
+      k.say(p === 3 ? T.hoursRight : T.hoursOther, { mood: "happy" });
       k.say(T.hoursIdea, { queue: true });
     },
     onBackBlocked: () => {
@@ -397,7 +397,7 @@ export function HoursBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
     k.cut();
     pickRef.current = x;
     setPicked(x);
-    k.say(T.predicted(x), { mood: "curious" });
+    k.say(T.predicted, { mood: "curious" });
   };
   const onHand = (hand: HandKind) => {
     k.cut();
@@ -582,10 +582,10 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
     } else if (x > HALF_TARGET) {
       k.cut();
       sfx.lookAgain();
-      k.say(T.stopBack(x, HALF_TARGET), { mood: "thinking" });
+      k.say(T.stopBackHalf, { mood: "thinking" });
     } else if (k.lang === "tr" && x === HALF_TARGET - 60) {
       k.cut();
-      k.say(T.stopOn(x, HALF_TARGET), { mood: "thinking" });
+      k.say(T.stopOn, { mood: "thinking" });
     }
   };
   const tc = useTurnClock({

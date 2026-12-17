@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Card, Hint, KIT, NumberChoices, Person, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Card, Hint, KIT, NumberChoices, Person, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { DrumSvg, PathSvg, ScarfSvg } from "./art.tsx";
 import { StairsLook } from "./parts.tsx";
@@ -74,7 +74,7 @@ export function ExampleScene({
       sfx.group();
       setDone(true);
       setGlow(false);
-      k.say(T.exRight(b, a), { mood: "happy" });
+      k.say(pickLine(T.exRight, answer), { mood: "happy" });
       k.say(onMore ? T.helpExDone : T.helpExDoneLast, { queue: true });
       return;
     }

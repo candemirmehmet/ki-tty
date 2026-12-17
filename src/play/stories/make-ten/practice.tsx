@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Card, Hint, PickPlace, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Card, Hint, PickPlace, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw, PracticeSpec, Who } from "../../kit/index.ts";
 import { BowlSvg } from "./art.tsx";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
@@ -52,7 +52,6 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
   const [help, setHelp] = useState<{ have: Named; need: number } | null>(null);
   const [done, setDone] = useState(false);
   const v = piles.map((p) => p.n);
-  const real = piles.map((p) => ({ who: p.who, n: p.n * unit }));
   const used = (i: number) => bowls.some((b) => inB[b].includes(i));
   const round = (s: number) => s % 10 === 0;
   const open = (b: string) => !done && inB[b].length < cap && (b === "b0" || inB.b0.length >= cap);
@@ -81,7 +80,7 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
 
   useEffect(() => {
     k.setHat(null);
-    k.say(steep ? T.pSceneSteep(real) : T.pScene(real), { mood: "curious", then: () => k.say(steep ? T.pHowSteep : T.pHow) });
+    k.say(steep ? T.pSceneSteep : T.pScene, { mood: "curious", then: () => k.say(steep ? T.pHowSteep : T.pHow) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Count n cells aloud: 1, 2, 3 for marbles, 10, 20, 30 for bags of ten. */
@@ -102,7 +101,7 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
       if (round(s)) {
         sfx.group();
         k.react("hop");
-        k.say(T.pRound(s * unit), { mood: "happy" });
+        k.say(pick(T.pRound, s * unit), { mood: "happy" });
       } else {
         k.setMood("thinking");
         sfx.lookAgain();
@@ -119,7 +118,8 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
           const have = v[hint.c];
           const need = v[hint.p];
           setHelp({ have: piles[hint.c], need });
-          k.say(T.pMissing(have * unit, need * unit, (have + need) * unit), { then: () => countN("help", need) });
+          const target = (have + need) * unit;
+          k.say(target === 100 ? T.pMissing100 : target === 20 ? T.pMissing20 : T.pMissing, { then: () => countN("help", need) });
         } else k.say(hundred ? T.pNoPartner100 : T.pNoPartner);
       }
     }
@@ -133,21 +133,21 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
       const s2 = v[next.b1[0]] + v[next.b1[1]];
       if (round(s1) && round(s2)) {
         k.later(900, () => k.react("cheer"));
-        k.say((hundred ? T.pBoth100 : T.pBoth)(s1 * unit, s2 * unit), { mood: "proud", queue: true });
+        k.say(hundred ? T.pBoth100 : pick(T.pBoth, s1), { mood: "proud", queue: true });
       } else {
         sfx.done();
-        k.say((hundred ? T.pDoneOther100 : T.pDoneOther)((s1 + s2) * unit), { mood: "curious", queue: true });
+        k.say(hundred ? T.pDoneOther100 : T.pDoneOther, { mood: "curious", queue: true });
       }
     } else {
       const s = v[list[0]] + v[list[1]];
       const t = s + v[list[2]];
-      k.say(T.add(s * unit, v[list[2]] * unit), { queue: true });
+      k.say(joined(s * unit, T.plus, v[list[2]] * unit, T.gives, t * unit), { queue: true });
       if (round(s)) {
         k.later(900, () => k.react("cheer"));
-        k.say(T.pDone(t * unit), { mood: "proud", queue: true });
+        k.say(T.pDone, { mood: "proud", queue: true });
       } else {
         sfx.done();
-        k.say(T.pDoneOther(t * unit), { mood: "curious", queue: true });
+        k.say(T.pDoneOther, { mood: "curious", queue: true });
       }
     }
     k.say(T.pNextDo, { queue: true });

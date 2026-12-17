@@ -2,7 +2,7 @@
 // Steep: n times 20 (first times 2, then times 10) and a times b0 (first a times b, then times 10).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, Scene, Txt, pick as pickLine, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { DigitShift } from "./Digits.tsx";
 import { LOOK } from "./parts.tsx";
@@ -21,17 +21,17 @@ interface Plan {
 }
 
 function planFor(op: number, n: number, m: number): Plan {
-  if (op === 1) return { expr: `${n} × 100`, from: n, shift: 2, result: n * 100, intro: T.pTimes(n, 100) };
-  if (op === 2) return { expr: `${n * 10} : 10`, from: n * 10, shift: -1, result: n, intro: T.pDiv(n * 10) };
+  if (op === 1) return { expr: `${n} × 100`, from: n, shift: 2, result: n * 100, intro: T.pTimes100 };
+  if (op === 2) return { expr: `${n * 10} : 10`, from: n * 10, shift: -1, result: n, intro: T.pDiv };
   if (op === 3) {
     const x = 2 * n;
-    return { expr: `${n} × 20`, from: x, shift: 1, result: x * 10, intro: T.s20(n), first: { answer: x, options: [x, n + 2, x + 10] } };
+    return { expr: `${n} × 20`, from: x, shift: 1, result: x * 10, intro: T.s20, first: { answer: x, options: [x, n + 2, x + 10] } };
   }
   if (op === 4) {
     const x = n * m;
-    return { expr: `${n} × ${m}0`, from: x, shift: 1, result: x * 10, intro: T.s30(n, m), first: { answer: x, options: [x, n + m, x + n] } };
+    return { expr: `${n} × ${m}0`, from: x, shift: 1, result: x * 10, intro: pickLine(T.s30, m), first: { answer: x, options: [x, n + m, x + n] } };
   }
-  return { expr: `${n} × 10`, from: n, shift: 1, result: n * 10, intro: T.pTimes(n, 10) };
+  return { expr: `${n} × 10`, from: n, shift: 1, result: n * 10, intro: T.pTimes10 };
 }
 
 export function TimesRound({ op, n, m, children }: { op: number; n: number; m: number; children: ReactNode }) {
@@ -54,14 +54,14 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
       k.react("hop");
       sfx.pop();
       setPhase("shift");
-      k.say(T.sFirst(x), { mood: "happy" });
+      k.say(T.sFirst, { mood: "happy" });
       return;
     }
     sfx.lookAgain();
     k.setMood("thinking");
-    if (op === 3) k.say(T.sGentle2(n), { mood: "thinking" });
+    if (op === 3) k.say(T.sGentle2, { mood: "thinking" });
     else
-      k.say(T.sGentle3(n, m), {
+      k.say(pickLine(T.sGentle3, m), {
         then: () => count.run("groups", n, { step: 850, say: (i) => String(i * m), then: () => k.say(T.sCounted, { mood: "curious", queue: true }) }),
       });
   };
@@ -70,7 +70,7 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
     setPhase("done");
     k.react("cheer");
     sfx.done();
-    k.say(T.pDone(plan.result), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
+    k.say(T.pDone, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
   };
 
   return (

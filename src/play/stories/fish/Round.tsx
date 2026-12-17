@@ -13,6 +13,7 @@ import {
   Scene,
   ToKitty,
   WhyChooser,
+  pick,
   sfx,
   useCounting,
   useHelp,
@@ -100,11 +101,11 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(have, want), { mood: "thinking" });
+    k.say(pick(T.pScene, want), { mood: "thinking" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useHelp(phase === "guess" ? T.helpGuess : phase === "feed" ? T.helpFeed : T.helpChoose2);
 
-  const result = outcome === "left" ? T.pLeft(have, want) : outcome === "exact" ? T.pExact(have) : T.pShort(have, want);
+  const result = outcome === "left" ? T.pLeft : outcome === "exact" ? T.pExact : T.pShort;
 
   const resolve = () => {
     setPhase("result");
@@ -120,7 +121,7 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
     } else {
       sfx.lookAgain();
       setHelp({ kind: "compare", have, want });
-      k.say(T.pLook(have, want), {
+      k.say(T.pLook, {
         mood: "thinking",
         then: () =>
           count.run("help", have, { speak: true, then: () => count.run("want", want, { speak: true, then: () => k.say(result, { then: choose }) }) }),

@@ -1,6 +1,6 @@
 // The three examples: KI-tty turns the whole weeks on the wheel, she taps the day the rest leads to.
 import { useEffect, useState } from "react";
-import { Actions, BackArrow, BigButton, Hint, KIT, Person, PractiseButton, Scene, Txt, WEEKDAYS, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BackArrow, BigButton, Hint, KIT, Person, PractiseButton, Scene, Txt, WEEKDAYS, pick as pickLine, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { SunSvg } from "./art.tsx";
 import { BeadBar, Chip, WeekWheel, mod7, useWheel } from "./parts.tsx";
@@ -25,13 +25,12 @@ export const splitSegs = (j: number): Seg[] => [...Array<Seg>(Math.floor(j / 7))
 
 /** The line for a wrong slice, and whether the rest is counted on the wheel. `misses` counts this one too. */
 export function missFor(p: number, s: number, j: number, misses: number): { line: Bi; count: boolean } {
-  const w = Math.floor(j / 7);
   const r = j % 7;
-  if (r === 0) return { line: T.exMissZero(j, w), count: false };
-  if (misses >= 2) return { line: T.exMissCount(r), count: true };
-  if (p === mod7(s)) return { line: T.exMissStart(s, r), count: false };
-  if (r >= 2 && p === mod7(s + r - 1)) return { line: T.exMissToday(s), count: false };
-  return { line: T.exMissCount(r), count: true };
+  if (r === 0) return { line: T.exMissZero, count: false };
+  if (misses >= 2) return { line: T.exMissCount, count: true };
+  if (p === mod7(s)) return { line: T.exMissStart, count: false };
+  if (r >= 2 && p === mod7(s + r - 1)) return { line: T.exMissToday, count: false };
+  return { line: T.exMissCount, count: true };
 }
 
 /**
@@ -113,7 +112,7 @@ export function ExampleBoard({ ex, first, last, onBack, onMore, onPractise }: { 
   const [done, setDone] = useState(false);
   const pick = useDayPick(ex.s, ex.j, wheel, (day) => {
     setDone(true);
-    k.say(T.exRight(day), { mood: "happy" });
+    k.say(pickLine(T.exRight, mod7(day)), { mood: "happy" });
   });
   useHelp(done ? (last ? T.exLast : T.helpExDone) : T.helpEx);
 

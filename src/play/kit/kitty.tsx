@@ -14,7 +14,7 @@ import { AppleSvg, HeartSvg, SpeakerIcon } from "./art.tsx";
 import { helpNow, showMe } from "./guide.tsx";
 import { isWatching, nudgeWatch } from "./turn.tsx";
 import { setSoundEnabled, sfx } from "./sound.ts";
-import { isSpeaking, setSpeechEnabled, speak, stopSpeech } from "./speech.ts";
+import { isSpeaking, setSpeechEnabled, speak, stopSpeech, speakLine } from "./speech.ts";
 import { KIT } from "./text.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
 
@@ -147,7 +147,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
     if (shownLang.current === lang) return;
     shownLang.current = lang;
     setOverride(null);
-    speak(lineRef.current[lang], lang, { aside: true });
+    speakLine(lineRef.current, lang, { aside: true });
   }, [lang]);
 
   // Left alone for 30 s she falls asleep; any click or key wakes her.
@@ -163,7 +163,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       setMood(z.before);
       setOverride(KIT.wake[langRef.current]);
       sfx.meow();
-      speak(KIT.wake[langRef.current], langRef.current, { aside: true });
+      speakLine(KIT.wake, langRef.current, { aside: true });
       // Her line and its buttons come back by themselves; a stuck child needs them.
       window.clearTimeout(wakeTimer);
       wakeTimer = window.setTimeout(() => setOverride(null), 1500);
@@ -218,6 +218,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         const then = opts.then;
         speak(l[langRef.current], langRef.current, {
           queue: opts.queue,
+          parts: l.parts?.[langRef.current],
           onEnd: then
             ? () => {
                 if (seq.current === mySeq && epoch.current === myEpoch) then();
@@ -229,7 +230,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         setOverride(null);
         setLine(l);
         if (m) setMood(m);
-        speak(l[langRef.current], langRef.current, { aside: true });
+        speak(l[langRef.current], langRef.current, { aside: true, parts: l.parts?.[langRef.current] });
       },
       setMood,
       react(r, opts = {}) {
@@ -380,7 +381,7 @@ export function KittyPanel() {
       k.react("sneeze");
       sfx.sneeze();
       k.setOverride(KIT.sneeze[lang]);
-      speak(KIT.sneeze[lang], lang, { aside: true });
+      speakLine(KIT.sneeze, lang, { aside: true });
       window.clearTimeout(sneezeTimer.current);
       sneezeTimer.current = window.setTimeout(() => k.setOverride(null), 1400);
     } else {
@@ -412,7 +413,7 @@ export function KittyPanel() {
               onClick={() => {
                 // During her show a replay would run over what she is doing.
                 if (isWatching()) nudgeWatch();
-                else speak(k.line[lang], lang, { aside: true });
+                else speakLine(k.line, lang, { aside: true });
               }}
             >
               <SpeakerIcon /> {KIT.replay[lang]}
@@ -431,7 +432,7 @@ export function KittyPanel() {
                 sfx.tap();
                 const { help, hint } = helpNow();
                 if (help) k.tell(help, "happy");
-                else speak((hint ?? k.line)[lang], lang, { aside: true });
+                else speakLine(hint ?? k.line, lang, { aside: true });
                 showMe();
               }}
             >

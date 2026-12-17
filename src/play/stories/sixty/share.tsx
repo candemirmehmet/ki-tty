@@ -2,7 +2,7 @@
 // quarter words light up), then predicts and shares for three (20 each, 4 numbers each).
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, GOLD, KIT, NumberChoices, Scene, Txt, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, GOLD, KIT, NumberChoices, Scene, Txt, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSlice, ClockSpoke } from "../../kit/index.ts";
 import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, nextNum, useLive } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -77,7 +77,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
     }
     const next = [...cuts, v];
     if (next.length === people.length) {
-      k.say(T.restIs(people[people.length - 1]));
+      k.say(pickLine(T.restIs, people.length));
       finish([...next, END]);
       return;
     }
@@ -107,7 +107,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
   const qWord = qSaid > 0 ? QUARTER_WORDS[qSaid - 1] : null;
   const spokes: ClockSpoke[] = cuts.map((x, i) => ({ id: `c${i}`, at: x, look: "solid", r: [0, 0.93] }));
 
-  const hint = phase === "predict" ? T.hintPredict : phase === "turn" ? T.hintShareWho(people[active]) : even ? T.hintNext : T.hintReshare;
+  const hint = phase === "predict" ? T.hintPredict : phase === "turn" ? pickLine(T.hintShareWho, active) : even ? T.hintNext : T.hintReshare;
   useHelp(phase === "predict" ? T.helpPredict3 : phase === "result" ? (even ? T.helpShareDone : T.shareUneven) : null);
 
   return (
@@ -178,7 +178,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
               k.cut();
               setPick(x);
               setPhase("turn");
-              k.say(T.predicted(x));
+              k.say(T.predicted);
             }}
           />
         )}

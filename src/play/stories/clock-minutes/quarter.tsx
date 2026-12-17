@@ -13,6 +13,7 @@ import {
   Scene,
   TurnButton,
   Txt,
+  pick,
   sfx,
   useCounting,
   useHelp,
@@ -36,7 +37,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
   const tN = (target - H0) / 5;
   const full = q === 4;
   const sweep = useSweep();
-  useHelp(full ? null : T.helpQuarter(tN));
+  useHelp(full ? null : pick(T.helpQuarter, tN));
 
   const onSettle = (x: number) => {
     if (full) return;
@@ -50,7 +51,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
     }
     if (x > base) {
       k.cut();
-      k.say(T.quarterOff((x - H0) / 5, tN), { mood: "thinking" });
+      k.say(pick(T.quarterOff, tN), { mood: "thinking" });
     }
   };
 
@@ -113,7 +114,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
             <Txt line={KIT.next} /> ▶
           </BigButton>
         ) : (
-          <HintBox line={T.hintTo(tN)} tap={!ahead} />
+          <HintBox line={pick(T.hintTo, tN)} tap={!ahead} />
         )}
       </Actions>
       <Look />
@@ -158,7 +159,7 @@ export function Minute({ onNext }: { onNext: () => void }) {
     k.cut();
     if (v !== OPA_AT) {
       setOffHelp(true);
-      k.say(T.minOff(m), { mood: "thinking" });
+      k.say(T.minOff, { mood: "thinking" });
       return;
     }
     // Opa is here; at once KI-tty turns the clock on to his bus (board change in the handler, not in a then).

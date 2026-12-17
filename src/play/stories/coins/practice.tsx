@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { sfx, useCounting, useKitty } from "../../kit/index.ts";
+import { pick, sfx, useCounting, useKitty } from "../../kit/index.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/index.ts";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
 import type { Rel } from "./parts.tsx";
 import { LANDS, SETS, fewest, greedy, prefix } from "./money.ts";
-import { T, money } from "./text.ts";
+import { T } from "./text.ts";
 
 // Normal: an amount from 3 to 99 at home, with at least two pieces in both languages' sets.
 // Steep: Katzenland (set 0) or Mäuseland (set 1). About half the rounds are ones where biggest first
@@ -38,22 +38,21 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
 /** Pay the amount into KI-tty's purse with the fewest pieces; extra pieces bring the exchange tray. */
 function NormalRound({ a, onDone, actions }: { a: number; onDone: () => void; actions: ReactNode }) {
   const k = useKitty();
-  const amt = money(a);
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pScene(amt), { mood: "curious" });
+    k.say(T.pScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <HomePay
       amount={a}
       owner="kitty"
       source="bank"
-      help={T.helpNotes(amt)}
+      help={T.helpNotes}
       doneHelp={T.helpPDone}
       onDone={(d) => {
         sfx.done();
         onDone();
-        k.say(T.pDone(amt, d.list), { mood: "happy", queue: d.swapped });
+        k.say(T.pDone, { mood: "happy", queue: d.swapped });
       }}
       actions={actions}
     />
@@ -67,7 +66,6 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
   const land = LANDS[set];
   const list = greedy(a, land.values);
   const lose = list.length > fewest(a, land.values);
-  const amt = money(a, land.unit);
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
   const [tries, setTries] = useState(0);
   const [done, setDone] = useState(false);
@@ -75,16 +73,16 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
   useEffect(() => {
     k.setHat(null);
     const run = prefix(list);
-    k.say(T.pSteepScene(set, amt, list), {
+    k.say(pick(T.pSteepScene, set), {
       mood: "curious",
-      then: () => c.run("kitty", list.length, { say: (i) => String(run[i - 1]), then: () => k.say(T.lightestQ(amt)) }),
+      then: () => c.run("kitty", list.length, { say: (i) => String(run[i - 1]), then: () => k.say(T.lightestQ) }),
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (x: "yes" | "no") => {
     k.cut();
     setAns(x);
-    k.say(T.checkIt(amt));
+    k.say(T.checkIt);
   };
   // Her yes or no against what the purse showed: biggest first is the lightest exactly when it wins.
   const echo = () => ((ans === "yes") === !lose ? T.youWereRight : T.goodCheck);
@@ -92,17 +90,17 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
   const onExact = (_mine: number[], rel: Rel): boolean => {
     if (lose && rel !== "lighter") {
       setTries((t) => t + 1);
-      k.say(rel === "same" ? T.same(amt) : T.heavier(amt));
+      k.say(rel === "same" ? T.same : T.heavier);
       return false;
     }
     sfx.done();
     setDone(true);
     onDone();
-    if (lose) k.say(T.pSteepFound(amt), { mood: "happy", then: () => k.say(echo()) });
+    if (lose) k.say(T.pSteepFound, { mood: "happy", then: () => k.say(echo()) });
     else
       k.say(rel === "heavier" ? T.kittyLighter : T.sameLight, {
         then: () =>
-          k.say(list.length === 2 ? T.winWhy(a, land.unit, land.values) : T.winWhy3(a, land.unit, Math.max(...land.values)), {
+          k.say(list.length === 2 ? T.winWhy : T.winWhy3, {
             then: () => k.say(echo()),
           }),
       });
@@ -118,8 +116,8 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
       her={ans === null ? null : "mine"}
       open={ans !== null}
       onExact={onExact}
-      hint={done ? null : ans === null ? T.hintLightest : T.hintFill(amt)}
-      help={done ? T.helpPDone : ans === null ? T.helpPSteep : lose && tries >= 2 ? T.helpMid(land.mid) : T.helpBuild(amt)}
+      hint={done ? null : ans === null ? T.hintLightest : T.hintFill}
+      help={done ? T.helpPDone : ans === null ? T.helpPSteep : lose && tries >= 2 ? pick(T.helpMid, land.mid) : T.helpBuild}
       guideValue={lose && tries >= 2 ? land.mid : undefined}
       actions={ans === null ? <YesNo onPick={answer} /> : actions}
     />

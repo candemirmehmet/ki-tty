@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, fitPitch, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, fitPitch, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw, GridCell, GridOutline, Practice, PracticeSpec } from "../../kit/index.ts";
 import { CakePieceSvg } from "./art.tsx";
 import {
@@ -21,7 +21,7 @@ import {
   slotsOf,
   stringLines,
 } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, pairKey } from "./text.ts";
 
 // Mama's small tray: r rows (1 to 3) x c columns (2 to 4), 2 to 12 pieces. `pair` picks [a along, d down]:
 // normal from NORMAL_PAIRS (copies 4, 9, 2, 2; big tray up to 9 x 12, 4 to 108 pieces), steep from STEEP_PAIRS
@@ -113,11 +113,11 @@ export function Round({
   const [tool, setTool] = useState<Tool>(null);
 
   const help: Bi =
-    phase === "predict" ? T.helpP : phase === "check" ? (fill ? T.helpCheck : T.helpCheckStrings) : phase === "pieces" ? T.helpPieces(n, rc) : T.helpPDone;
+    phase === "predict" ? T.helpP : phase === "check" ? (fill ? T.helpCheck : T.helpCheckStrings) : phase === "pieces" ? T.helpPieces : T.helpPDone;
   useHelp(help);
 
   useEffect(() => {
-    k.say(reverse ? T.pRevScene(r, c, R, C) : T.pScene(r, c, a, d), { mood: "curious" });
+    k.say(reverse ? T.pRevScene : pickLine(T.pScene, pairKey(a, d)), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chooseCopies = (x: number) => {
@@ -126,14 +126,14 @@ export function Round({
     if (!judged) {
       setPick(x);
       setPhase("check");
-      k.say(fill ? T.pCheck(x) : T.pCheckStrings(x), { mood: "curious" });
+      k.say(fill ? T.pCheck : T.pCheckStrings, { mood: "curious" });
       return;
     }
     if (x === n) {
       sfx.done();
       setPick(x);
       setPhase("check");
-      k.say(T.pCopyRight(x), { mood: "happy" });
+      k.say(T.pCopyRight, { mood: "happy" });
       return;
     }
     sfx.lookAgain();
@@ -149,11 +149,11 @@ export function Round({
     cnt.run("copies", n, {
       speak: true,
       then: () => {
-        k.say(T.pCopies(a, d), { mood: "happy" });
-        k.say(said === null || said === n ? T.pRight : T.pOther(said), { queue: true });
-        if (ask) k.say(T.pPiecesAsk(rc), { queue: true });
+        k.say(pickLine(T.pCopies, pairKey(a, d)), { mood: "happy" });
+        k.say(said === null || said === n ? T.pRight : T.pOther, { queue: true });
+        if (ask) k.say(T.pPiecesAsk, { queue: true });
         else {
-          k.say(T.pBigPieces(n, rc), { mood: "proud", queue: true });
+          k.say(pickLine(T.pBigPieces, 100 * n + rc), { mood: "proud", queue: true });
           k.say(T.pNextDo, { queue: true });
         }
       },
@@ -167,7 +167,7 @@ export function Round({
       sfx.done();
       k.react("cheer");
       setPhase("done");
-      k.say(T.pPiecesRight(n, rc), { mood: "proud" });
+      k.say(T.pPiecesRight, { mood: "proud" });
       k.say(T.pNextDo, { queue: true });
       return;
     }
@@ -177,7 +177,7 @@ export function Round({
       x === rc * (a + d)
         ? T.pPiecesPlus
         : x === rc
-          ? T.pPiecesOne(n)
+          ? T.pPiecesOne
           : x === rc * a && d > 1
             ? T.pPiecesAlong
             : x === rc * d && a > 1

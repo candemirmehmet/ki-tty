@@ -2,7 +2,7 @@
 // without native review (ADR-0015). Lines marked "added" were not in the reviewed script: the engineer split
 // or reused scripted words where a screen needed its own hint or card.
 import { count } from "../../kit/numbers.ts";
-import { KIT } from "../../kit/index.ts";
+import { KIT, variants } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 
 const NUT = { de: ["Nuss", "Nüsse"], tr: "ceviz" } as const;
@@ -16,6 +16,12 @@ const TR_GEN: Readonly<Record<Who, string>> = { papa: "Babanın", mama: "Annenin
 export const trGenCap = (who: Who): string => TR_GEN[who];
 /** Turkish genitive inside a sentence: babanın, annenin, dedenin, babaannenin. */
 export const trGen = (who: Who): string => TR_GEN[who].toLocaleLowerCase("tr");
+
+/** Lines that name the person are recorded once per person: the variants key is the index here. */
+const WHO_ORDER: readonly Who[] = ["papa", "mama", "dede", "babaanne"];
+/** The variants key of a person, for `pick(T.reveal, whoKey(who))`. */
+export const whoKey = (who: Who): number => WHO_ORDER.indexOf(who);
+const byWho = (make: (who: Who) => Bi) => variants([0, 1, 2, 3], (i) => make(WHO_ORDER[i]));
 
 export const T = {
   title: { de: "Papas Zaubertrick mit dem Geheimsack", tr: "Babanın sihirli torbası" }, // NEW
@@ -38,10 +44,10 @@ export const T = {
     de: "Links liegen sieben offene Haufen Nüsse. Such dir einen aus, egal welchen. Zieh ihn auf dein Tablett, oder klick ihn an.",
     tr: "Solda yedi açık ceviz yığını var. Hangisini istersen seç. Onu tepsine sürükle ya da üstüne tıkla.",
   }, // NEW
-  picked: (n: number): Bi => ({
-    de: `Deine Zahl ist ${n}. Erste Karte: Verdopple! Zieh deinen Haufen auf den Zwillingsplatz.`,
-    tr: `Senin sayın ${n}. İlk kart: İki katına çıkar! Yığınını ikiz yerine sürükle.`,
-  }), // NEW
+  picked: {
+    de: "Das ist deine Zahl. Erste Karte: Verdopple! Zieh deinen Haufen auf den Zwillingsplatz.",
+    tr: "Bu senin sayın. İlk kart: İki katına çıkar! Yığınını ikiz yerine sürükle.",
+  }, // NEW
   hintDouble: { de: "Zieh deinen Haufen auf den Zwillingsplatz.", tr: "Yığınını ikiz yerine sürükle." }, // NEW
   helpDouble: {
     de: "Die Karte sagt: Verdopple. Das heisst: noch einmal gleich viele dazu. Zieh deinen Haufen auf den Zwillingsplatz gleich daneben.",
@@ -51,10 +57,10 @@ export const T = {
     de: "Verdoppeln heisst: noch einmal genau gleich viel. Das kommt auf den Zwillingsplatz gleich daneben.",
     tr: "İki katına çıkarmak, tam aynısından bir tane daha demek. O, hemen yandaki ikiz yerine gelir.",
   }, // NEW
-  doubled: (n: number): Bi => ({
-    de: `Zweimal ${n}, das sind ${2 * n} Nüsse. Nächste Karte: Leg 10 dazu! Zieh die Nüsse aus Papas Schale in die zwei Reihen.`, // num-ok: 2n is 6 to 18
-    tr: `İki kere ${n}, ${2 * n} ceviz eder. Sıradaki kart: 10 ekle! Babanın kâsesindeki cevizleri iki sıraya sürükle.`,
-  }), // NEW
+  doubled: {
+    de: "Jetzt liegen zwei gleiche Haufen da: Das ist zweimal deine Zahl. Nächste Karte: Leg 10 dazu! Zieh die Nüsse aus Papas Schale in die zwei Reihen.",
+    tr: "Şimdi iki aynı yığın var: Bu, sayının iki katı. Sıradaki kart: 10 ekle! Babanın kâsesindeki cevizleri iki sıraya sürükle.",
+  }, // NEW
   hintAdd: { de: "Zieh alles aus der Schale in die Reihen.", tr: "Kâsedeki her şeyi sıralara sürükle." }, // NEW
   helpAdd: {
     de: "Zieh die Nüsse aus der Schale eine nach der anderen in die Reihen, bis die Schale leer ist. Du kannst sie auch anklicken.",
@@ -64,10 +70,10 @@ export const T = {
     de: "In der Schale liegen Fünferpäckli, in jedem sind 5 Nüsse. Zieh alles aus der Schale in die Reihen, bis die Schale leer ist. Jede Reihe bekommt gleich viel.",
     tr: "Kâsede beşli paketler var, her birinde 5 ceviz. Kâse boşalana kadar her şeyi sıralara sürükle. Her sıra aynı miktarı alır.",
   }, // NEW
-  added: (t: number): Bi => ({
-    de: `Jetzt liegen ${t} Nüsse auf dem Tablett. Nächste Karte: Halbiere! Zieh auf jeden Teller einen Haufen und eine Reihe.`, // num-ok: t is 16 to 28
-    tr: `Şimdi tepside ${t} ceviz var. Sıradaki kart: Yarıya böl! Her tabağa bir yığın ve bir sıra sürükle.`,
-  }), // NEW
+  added: {
+    de: "Jetzt liegen deine zwei Haufen und 10 Nüsse auf dem Tablett. Nächste Karte: Halbiere! Zieh auf jeden Teller einen Haufen und eine Reihe.",
+    tr: "Şimdi tepside iki yığının ve 10 ceviz var. Sıradaki kart: Yarıya böl! Her tabağa bir yığın ve bir sıra sürükle.",
+  }, // NEW
   hintHalve: { de: "Zieh auf jeden Teller einen Haufen und eine Reihe.", tr: "Her tabağa bir yığın ve bir sıra sürükle." }, // NEW
   helpHalve: {
     de: "Halbieren heisst: zwei gleiche Teile. Dein Teller bleibt hier, der andere ist für Papa. Zieh auf jeden Teller einen Haufen und eine Reihe.",
@@ -77,10 +83,10 @@ export const T = {
     de: "Dieser Teller hat schon einen davon. Der andere Teller bekommt das hier.",
     tr: "Bu tabakta bundan zaten bir tane var. Bunu öbür tabak alır.",
   }, // NEW
-  halved: (h: number): Bi => ({
-    de: `Auf deinem Teller liegen ${h} Nüsse. Papa nimmt seinen Teller. Letzte Karte: Nimm deine Zahl weg! Zieh deinen Haufen in den Korb.`, // num-ok: h is 8 to 14
-    tr: `Senin tabağında ${h} ceviz var. Baba kendi tabağını alıyor. Son kart: Kendi sayını çıkar! Yığınını sepete sürükle.`,
-  }), // NEW
+  halved: {
+    de: "Auf deinem Teller liegen dein Haufen und eine Reihe mit 5 Nüssen. Papa nimmt seinen Teller. Letzte Karte: Nimm deine Zahl weg! Zieh deinen Haufen in den Korb.",
+    tr: "Senin tabağında yığının ve 5 cevizlik bir sıra var. Baba kendi tabağını alıyor. Son kart: Kendi sayını çıkar! Yığınını sepete sürükle.",
+  }, // NEW
   hintAway: { de: "Zieh deinen Haufen in den Korb.", tr: "Yığınını sepete sürükle." }, // NEW
   helpAway: {
     de: "Deine Zahl ist dein Haufen vom Anfang. Er liegt auf deinem Teller. Zieh ihn in den Korb.",
@@ -144,10 +150,7 @@ export const T = {
     tr: "Senin sayın torbanın içinde, torba da senin tabağında. Onu bağlı hâliyle sepete sürükle.",
   }, // NEW
   /** The row and the bag told apart by card: the bag's nuts came from the Schale too. */
-  bagAwayWrong: (add: number): Bi => ({
-    de: `Diese Reihe kam mit der Karte Leg ${add} dazu. Die Zahl steckt im Sack.`,
-    tr: `Bu sıra ${add} ekle kartıyla geldi. Sayı torbanın içinde.`,
-  }), // NEW
+  bagAwayWrong: { de: "Diese Reihe kam mit der zweiten Karte aus der Schale. Die Zahl steckt im Sack.", tr: "Bu sıra ikinci kartla kâseden geldi. Sayı torbanın içinde." }, // NEW
   bagEnd: {
     de: "Der Sack ist weg, und er war die ganze Zeit zu. Was bleibt auf deinem Teller? Zählen wir.",
     tr: "Torba gitti, üstelik baştan sona bağlıydı. Tabağında ne kaldı? Hadi sayalım.",
@@ -185,14 +188,14 @@ export const T = {
     de: "Schau auf deinen Teller und auf die Karten oben. Lies die Gründe und klick auf den, der für dich stimmt.",
     tr: "Tabağına ve yukarıdaki kartlara bak. Sebepleri oku ve sana göre doğru olana tıkla.",
   }, // NEW
-  whyGentleB: (n: number): Bi => ({
-    de: `Hmm, vorhin lagen ${count(n, NUT).de} offen da, und es kam auch 5. Zählen wir, was auf deinem Teller bleibt.`,
-    tr: `Hmm, az önce ${n} ceviz açıkta duruyordu ve yine 5 çıktı. Tabağında kalanları sayalım.`,
-  }), // NEW
-  whyGentleC: (h: number): Bi => ({
-    de: `Hmm, schau auf dein erstes Spiel: Nach dem Halbieren lagen ${h} Nüsse auf deinem Teller. Zählen wir Papas 10 Nüsse auf beiden Tellern.`, // num-ok: h is 8 to 14
-    tr: `Hmm, ilk oyununa bak: Yarıya böldükten sonra tabağında ${h} ceviz vardı. Babanın 10 cevizini iki tabakta birlikte sayalım.`,
-  }), // NEW
+  whyGentleB: {
+    de: "Hmm, vorhin lagen deine Nüsse offen da, und es kam auch 5. Zählen wir, was auf deinem Teller bleibt.",
+    tr: "Hmm, az önce cevizlerin açıkta duruyordu ve yine 5 çıktı. Tabağında kalanları sayalım.",
+  }, // NEW
+  whyGentleC: {
+    de: "Hmm, schau auf dein erstes Spiel: Nach dem Halbieren lagen dein Haufen und 5 Nüsse auf deinem Teller. Zählen wir Papas 10 Nüsse auf beiden Tellern.",
+    tr: "Hmm, ilk oyununa bak: Yarıya böldükten sonra tabağında yığının ve 5 ceviz vardı. Babanın 10 cevizini iki tabakta birlikte sayalım.",
+  }, // NEW
   whyOnce: { de: "Wähl noch einmal einen Grund.", tr: "Bir sebep daha seç." }, // NEW
   right: {
     de: "Schnurr! Du hast recht. Die Säcke gehen weg, ganz egal, was drin ist. Von Papas 10 Nüssen bleibt die Hälfte, also 5.",
@@ -228,50 +231,45 @@ export const T = {
     de: "Unten liegen drei Karten: Leg 8 dazu, leg 12 dazu, leg 14 dazu. Such dir eine aus und klick darauf. Das wird die zweite Karte von deinem Trick.",
     tr: "Aşağıda üç kart var: 8 ekle, 12 ekle, 14 ekle. Birini seç ve üstüne tıkla. O, numaranın ikinci kartı olacak.",
   }, // NEW
-  predict: (add: number, who: Who): Bi => ({
-    de: `Dein Trick: Verdopple, leg ${add} dazu, halbiere, nimm die Zahl weg. Was bleibt am Ende? Klick auf deinen Tipp, bevor ${whoDe(who)} den Sack bringt.`,
-    tr: `Senin numaran: İki katına çıkar, ${add} ekle, yarıya böl, sayıyı çıkar. Sonunda ne kalır? ${trCap(who)} torbayı getirmeden önce tahminine tıkla.`,
-  }), // NEW
+  /** Example A only, where Mama brings the bag. */
+  predict: {
+    de: "Dein Trick steht oben auf den Karten. Was bleibt am Ende? Klick auf deinen Tipp, bevor Mama den Sack bringt.",
+    tr: "Numaran yukarıdaki kartlarda. Sonunda ne kalır? Anne torbayı getirmeden önce tahminine tıkla.",
+  }, // NEW
   hintPredict: { de: "Klick auf die Zahl, die am Ende bleibt.", tr: "Sonunda kalacak sayıya tıkla." }, // NEW
   helpPredict: {
     de: "Schau auf die Karten oben. Was geht am Ende weg, was bleibt? Klick auf die Zahl, die am Ende auf dem Teller liegt. Danach spielst du es.",
     tr: "Yukarıdaki kartlara bak. Sonunda ne gidiyor, ne kalıyor? Sonunda tabakta kalacak sayıya tıkla. Sonra oynarsın.",
   }, // NEW
-  tipSet: (t: number, who: Who): Bi => ({
-    de: `Dein Tipp: ${t}. ${whoDe(who)} denkt sich eine Zahl und bindet den Sack zu. Jetzt spiel die Karten. Verdopple zuerst: Zieh den Sack auf den Zwillingsplatz.`,
-    tr: `Tahminin: ${t}. ${trCap(who)} bir sayı tutuyor ve torbayı bağlıyor. Şimdi kartları oyna. Önce iki katına çıkar: Torbayı ikiz yerine sürükle.`,
-  }), // NEW
+  tipSet: byWho((who) => ({
+    de: `Dein Tipp steht fest. ${whoDe(who)} denkt sich eine Zahl und bindet den Sack zu. Jetzt spiel die Karten. Verdopple zuerst: Zieh den Sack auf den Zwillingsplatz.`,
+    tr: `Tahminin belli. ${trCap(who)} bir sayı tutuyor ve torbayı bağlıyor. Şimdi kartları oyna. Önce iki katına çıkar: Torbayı ikiz yerine sürükle.`,
+  })), // NEW
   /** tipSet without its last sentence, for the tripling trick (cardTriple follows). Added: split from tipSet. */
-  tipSetPlay: (t: number, who: Who): Bi => ({
-    de: `Dein Tipp: ${t}. ${whoDe(who)} denkt sich eine Zahl und bindet den Sack zu. Jetzt spiel die Karten.`,
-    tr: `Tahminin: ${t}. ${trCap(who)} bir sayı tutuyor ve torbayı bağlıyor. Şimdi kartları oyna.`,
-  }), // NEW (added)
-  cardAdd: (add: number): Bi => ({ de: `Leg ${add} dazu: Zieh alles aus der Schale in die Reihen.`, tr: `${add} ekle: Kâsedeki her şeyi sıralara sürükle.` }), // NEW
+  tipSetPlay: byWho((who) => ({
+    de: `Dein Tipp steht fest. ${whoDe(who)} denkt sich eine Zahl und bindet den Sack zu. Jetzt spiel die Karten.`,
+    tr: `Tahminin belli. ${trCap(who)} bir sayı tutuyor ve torbayı bağlıyor. Şimdi kartları oyna.`,
+  })), // NEW (added)
+  cardAdd: { de: "Zweite Karte: Zieh alles aus der Schale in die Reihen.", tr: "İkinci kart: Kâsedeki her şeyi sıralara sürükle." }, // NEW
   cardHalve: {
     de: "Halbiere: Zieh auf jeden Teller einen Sack und eine Reihe. Der zweite Teller ist für KI-tty.",
     tr: "Yarıya böl: Her tabağa bir torba ve bir sıra sürükle. İkinci tabak KI-tty'nin.",
   }, // NEW
   cardAway: { de: "Nimm die Zahl weg: Zieh den Sack in den Korb.", tr: "Sayıyı çıkar: Torbayı sepete sürükle." }, // NEW
-  tipRight: (t: number): Bi => ({
-    de: `${t}! Genau dein Tipp. Du wusstest das Ende, bevor das Spiel begann.`,
-    tr: `${t}! Tam tahminin gibi. Sonucu oyun başlamadan önce biliyordun.`,
-  }), // NEW
-  tipAll: (t: number, add: number): Bi => ({
-    de: `Am Ende sind es ${t}. Dein Tipp war ${add}, alle Nüsse von der Karte. Beim Halbieren geht eine Reihe auf den anderen Teller, darum bleibt die Hälfte.`,
-    tr: `Sonunda ${t} kaldı. Tahminin ${add} idi, karttaki bütün cevizler. Yarıya bölünce bir sıra öbür tabağa gidiyor, bu yüzden yarısı kalıyor.`,
-  }), // NEW
-  tipFive: (t: number, add: number): Bi => ({
-    de: `Am Ende sind es ${t}. Dein Tipp war 5, wie bei Papas Trick. Hier legst du ${add} dazu, und davon bleibt die Hälfte.`,
-    tr: `Sonunda ${t} kaldı. Tahminin 5 idi, babanın numarasındaki gibi. Burada ${add} ekliyorsun ve bunun yarısı kalıyor.`,
-  }), // NEW
-  tipOther: (t: number, tip: number): Bi => ({
-    de: `Am Ende sind es ${t}, dein Tipp war ${tip}. Zählen wir die Reihe auf dem Teller.`,
-    tr: `Sonunda ${t} kaldı, tahminin ${tip} idi. Tabaktaki sırayı sayalım.`,
-  }), // NEW
-  reveal: (who: Who, s: number, add: number): Bi => ({
-    de: `${whoDe(who)} macht den Sack auf: ${s}. Offen wäre das ${2 * s}, dann ${2 * s + add}, dann ${s + add / 2}, dann ${add / 2}. Mit dem Sack geht es viel schneller.`,
-    tr: `${trCap(who)} torbayı açıyor: ${s}. Açık oynasak ${2 * s}, sonra ${2 * s + add}, sonra ${s + add / 2}, sonra ${add / 2} olurdu. Torbayla çok daha hızlı.`,
-  }), // NEW
+  tipRight: { de: "Genau dein Tipp! Du wusstest das Ende, bevor das Spiel begann.", tr: "Tam tahminin gibi! Sonucu oyun başlamadan önce biliyordun." }, // NEW
+  tipAll: {
+    de: "Dein Tipp war die ganze Zahl von der Karte. Beim Halbieren geht eine Reihe auf den anderen Teller, darum bleibt die Hälfte.",
+    tr: "Tahminin karttaki sayının tamamıydı. Yarıya bölünce bir sıra öbür tabağa gidiyor, bu yüzden yarısı kalıyor.",
+  }, // NEW
+  tipFive: {
+    de: "Dein Tipp war 5, wie bei Papas Trick. Hier legst du eine andere Zahl dazu, und davon bleibt die Hälfte.",
+    tr: "Tahminin 5 idi, babanın numarasındaki gibi. Burada başka bir sayı ekliyorsun ve onun yarısı kalıyor.",
+  }, // NEW
+  tipOther: { de: "Schau auf deinen Tipp. Zählen wir die Reihe auf dem Teller.", tr: "Tahminine bak. Tabaktaki sırayı sayalım." }, // NEW
+  reveal: byWho((who) => ({
+    de: `${whoDe(who)} macht den Sack auf. Oben stehen die Zahlen, wenn man offen rechnet. Mit dem Sack geht es viel schneller.`,
+    tr: `${trCap(who)} torbayı açıyor. Açık hesaplasak çıkacak sayılar yukarıda yazıyor. Torbayla çok daha hızlı.`,
+  })), // NEW
 
   // Example B: Opa's purse
   exBScene: {
@@ -318,10 +316,10 @@ export const T = {
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
 
   // Practice, normal band
-  pScene: (who: Who, add: number): Bi => ({
-    de: `${whoDe(who)} hat einen Trick für dich: Verdopple, leg ${add} dazu, halbiere, nimm die Zahl weg. ${whoDe(who)}s Geheimzahl steckt im Sack. Was bleibt am Ende? Klick auf deinen Tipp.`,
-    tr: `${trCap(who)} sana bir sihir numarası gösteriyor: İki katına çıkar, ${add} ekle, yarıya böl, sayıyı çıkar. ${trGenCap(who)} gizli sayısı torbada. Sonunda ne kalır? Tahminine tıkla.`,
-  }), // NEW
+  pScene: byWho((who) => ({
+    de: `${whoDe(who)} hat einen Trick für dich: Verdopple, leg die Nüsse von der Karte dazu, halbiere, nimm die Zahl weg. ${whoDe(who)}s Geheimzahl steckt im Sack. Was bleibt am Ende? Klick auf deinen Tipp.`,
+    tr: `${trCap(who)} sana bir sihir numarası gösteriyor: İki katına çıkar, karttaki cevizleri ekle, yarıya böl, sayıyı çıkar. ${trGenCap(who)} gizli sayısı torbada. Sonunda ne kalır? Tahminine tıkla.`,
+  })), // NEW
   helpP: {
     de: "Oben stehen die Karten. Auf deinem Tablett liegt der zugebundene Sack. Klick zuerst auf deinen Tipp: Was bleibt am Ende? Dann spielst du die Karten.",
     tr: "Yukarıda kartlar var. Tepsinde bağlı torba duruyor. Önce tahminine tıkla: Sonunda ne kalır? Sonra kartları oynarsın.",
@@ -330,59 +328,62 @@ export const T = {
   helpPDone: { de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.", tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene." }, // NEW
 
   // Steiler A: the tripling trick
-  pTriple: (who: Who, add: number): Bi => ({
-    de: `${whoDe(who)} hat einen Dreier-Trick: Verdreifache, leg ${add} dazu, teile durch 3, nimm die Zahl weg. Was bleibt am Ende? Klick auf deinen Tipp.`,
-    tr: `${trCap(who)} üçlü bir numara biliyor: Üç katına çıkar, ${add} ekle, 3'e böl, sayıyı çıkar. Sonunda ne kalır? Tahminine tıkla.`,
-  }), // NEW
+  pTriple: byWho((who) => ({
+    de: `${whoDe(who)} hat einen Dreier-Trick: Verdreifache, leg die Nüsse von der Karte dazu, teile durch 3, nimm die Zahl weg. Was bleibt am Ende? Klick auf deinen Tipp.`,
+    tr: `${trCap(who)} üçlü bir numara biliyor: Üç katına çıkar, karttaki cevizleri ekle, 3'e böl, sayıyı çıkar. Sonunda ne kalır? Tahminine tıkla.`,
+  })), // NEW
   cardTriple: { de: "Verdreifache: Zieh den Sack auf beide Zwillingsplätze.", tr: "Üç katına çıkar: Torbayı iki ikiz yerine de sürükle." }, // NEW
   cardThirds: { de: "Teile durch 3: Zieh auf jeden der drei Teller einen Sack und eine Reihe.", tr: "3'e böl: Üç tabağın her birine bir torba ve bir sıra sürükle." }, // NEW
-  tipThird: (t: number, add: number): Bi => ({
-    de: `Am Ende sind es ${t}. Die ${add} Nüsse gehen auf drei Teller, und dein Teller behält ein Drittel davon.`,
-    tr: `Sonunda ${t} kaldı. ${add} ceviz üç tabağa paylaşılıyor ve senin tabağında üçte biri kalıyor.`,
-  }), // NEW
+  tipThird: {
+    de: "Die Nüsse von der Karte gehen auf drei Teller, und dein Teller behält ein Drittel davon.",
+    tr: "Karttaki cevizler üç tabağa paylaşılıyor ve senin tabağında üçte biri kalıyor.",
+  }, // NEW
 
   // Steiler B: the reading trick
-  pRead: (who: Who, add: number): Bi => ({
-    de: `${whoDe(who)} spielt einen Lese-Trick: Verdopple, leg ${add} dazu, halbiere. Spiel die drei Karten mit ${whoDe(who)}s Sack. Verdopple zuerst.`,
-    tr: `${trCap(who)} bir okuma numarası oynuyor: İki katına çıkar, ${add} ekle, yarıya böl. Üç kartı ${trGen(who)} torbasıyla oyna. Önce iki katına çıkar.`,
-  }), // NEW
-  readSays: (who: Who, r: number): Bi => ({
-    de: `${whoDe(who)} sagt: Bei mir sind es ${r}. Wie viel ist im Sack? Zieh die Reihe Nüsse in den Korb, dann klick auf die Zahl im Sack.`,
-    tr: `${trCap(who)} diyor ki: Bende ${r} var. Torbada kaç tane var? Ceviz sırasını sepete sürükle, sonra torbadaki sayıya tıkla.`,
-  }), // NEW
+  pRead: byWho((who) => ({
+    de: `${whoDe(who)} spielt einen Lese-Trick: Verdopple, leg die Nüsse von der Karte dazu, halbiere. Spiel die drei Karten mit ${whoDe(who)}s Sack. Verdopple zuerst.`,
+    tr: `${trCap(who)} bir okuma numarası oynuyor: İki katına çıkar, karttaki cevizleri ekle, yarıya böl. Üç kartı ${trGen(who)} torbasıyla oyna. Önce iki katına çıkar.`,
+  })), // NEW
+  // readSays and helpReadPick are pieces with r last (joined adds no full stop). She must hear r, which is shown nowhere.
+  readSaysLead: byWho((who) => ({ de: `${whoDe(who)} sagt: Bei mir sind es`, tr: `${trCap(who)} diyor ki: Benim sayım` })), // NEW
+  readSaysTail: {
+    de: "Wie viel ist im Sack? Zieh die Reihe Nüsse in den Korb, dann klick auf die Zahl im Sack.",
+    tr: "Torbada kaç tane var? Ceviz sırasını sepete sürükle, sonra torbadaki sayıya tıkla.",
+  }, // NEW
   /** Added: the second sentence of readBagStays, as the hint of the row-away move. */
   hintRead: { de: "Zieh die Reihe Nüsse in den Korb.", tr: "Ceviz sırasını sepete sürükle." }, // NEW (added)
   /** Added: from readSays, as the hint of the reading pick. */
   hintReadPick: { de: "Klick auf die Zahl im Sack.", tr: "Torbadaki sayıya tıkla." }, // NEW (added)
   /** Added: the help of the reading pick, once the row is in the Korb. */
-  helpReadPick: (who: Who, r: number): Bi => ({
-    de: `${whoDe(who)} hat ${r} gesagt. Die Reihe ist schon im Korb. Wie viel ist im Sack allein? Klick auf die Zahl.`,
-    tr: `${trCap(who)} ${r} dedi. Sıra artık sepette. Torbada tek başına kaç tane var? Sayıya tıkla.`,
-  }), // NEW (added)
+  helpReadPickLead: byWho((who) => ({ de: `${whoDe(who)} hat gesagt:`, tr: `${trCap(who)} şunu söyledi:` })), // NEW (added)
+  helpReadPickTail: {
+    de: "Die Reihe ist schon im Korb. Wie viel ist im Sack allein? Klick auf die Zahl.",
+    tr: "Sıra artık sepette. Torbada tek başına kaç tane var? Sayıya tıkla.",
+  }, // NEW (added)
   readBagStays: { de: "Den Sack brauchen wir noch. Zieh die Reihe Nüsse in den Korb.", tr: "Torbaya daha ihtiyacımız var. Ceviz sırasını sepete sürükle." }, // NEW
-  readRight: (who: Who, s: number, r: number): Bi => ({
-    de: `${s}! ${whoDe(who)} macht den Sack auf: genau ${s}. Du hast es aus ${r} gelesen.`,
-    tr: `${s}! ${trCap(who)} torbayı açıyor: tam ${s}. Bunu ${r} sayısından okudun.`,
-  }), // NEW
-  readOther: (r: number, b: number): Bi => ({
-    de: `${r} ist der Sack mit der Reihe zusammen. Die Reihe hatte ${count(b, NUT).de}. Wie viel ist im Sack allein?`,
-    tr: `${r}, torba ile sıra birlikte. Sırada ${b} ceviz vardı. Torbada tek başına kaç tane var?`,
-  }), // NEW
+  readRight: byWho((who) => ({
+    de: `Genau! ${whoDe(who)} macht den Sack auf: Die Zahl stimmt. Du hast sie aus ${whoDe(who)}s Zahl gelesen.`,
+    tr: `Bildin! ${trCap(who)} torbayı açıyor: Sayı tutuyor. Onu ${trGen(who)} sayısından okudun.`,
+  })), // NEW
+  readOther: {
+    de: "Diese Zahl ist der Sack mit der Reihe zusammen. Wie viel ist im Sack allein? Zählen wir die Reihe im Korb.",
+    tr: "O sayı, torba ile sıra birlikte. Torbada tek başına kaç tane var? Sepetteki sırayı sayalım.",
+  }, // NEW
 
   // Steiler C: the contrast, the bag stays
-  pContrast: (who: Who, add: number): Bi => ({
-    de: `${whoDe(who)} ändert die letzte Karte: Verdopple, leg ${add} dazu, halbiere, leg deine Zahl dazu. Weisst du das Ende schon vorher? Klick auf deine Antwort.`,
-    tr: `${trCap(who)} son kartı değiştiriyor: İki katına çıkar, ${add} ekle, yarıya böl, kendi sayını ekle. Sonucu önceden biliyor musun? Cevabına tıkla.`,
-  }), // NEW
+  pContrast: byWho((who) => ({
+    de: `${whoDe(who)} ändert die letzte Karte: Verdopple, leg die Nüsse von der Karte dazu, halbiere, leg deine Zahl dazu. Weisst du das Ende schon vorher? Klick auf deine Antwort.`,
+    tr: `${trCap(who)} son kartı değiştiriyor: İki katına çıkar, karttaki cevizleri ekle, yarıya böl, kendi sayını ekle. Sonucu önceden biliyor musun? Cevabına tıkla.`,
+  })), // NEW
   /** Added: the last sentence of pContrast, as the hint of the choice. */
   hintAnswer: { de: "Klick auf deine Antwort.", tr: "Cevabına tıkla." }, // NEW (added)
   cAlways: { de: "Ja, immer gleich viel", tr: "Evet, hep aynı" }, // NEW
   cDepends: { de: "Es kommt auf die Zahl im Sack an", tr: "Torbadaki sayıya bağlı" }, // NEW
   cardAddOwn: { de: "Leg deine Zahl dazu: Zieh den Sack vom Zwillingsplatz auf den Teller.", tr: "Kendi sayını ekle: İkiz yerindeki torbayı tabağa sürükle." }, // NEW
-  cEnd: (who: Who, s: number, half: number, end: number): Bi => ({
-    de: `Zwei Säcke und ${half} Nüsse bleiben liegen. ${whoDe(who)} macht die Säcke auf: ${s} und ${s}, zusammen mit den Nüssen ${end}.`, // num-ok: half is 2 to 5
-    tr: `İki torba ve ${half} ceviz kaldı. ${trCap(who)} torbaları açıyor: ${s} ve ${s}, cevizlerle birlikte ${end}.`,
-  }), // NEW
+  cEnd: byWho((who) => ({
+    de: `Zwei Säcke und die Nüsse aus der Reihe bleiben liegen. ${whoDe(who)} macht die Säcke auf. Unten steht, wie viel es zusammen sind.`,
+    tr: `İki torba ve sıradaki cevizler kaldı. ${trCap(who)} torbaları açıyor. Hepsinin birlikte ne ettiği aşağıda yazıyor.`,
+  })), // NEW
   cRight: {
     de: "Genau! Bei dieser Karte bleiben die Säcke liegen. Darum hängt das Ende von der Zahl im Sack ab. Bei Papas Trick gehen sie weg.",
     tr: "Aynen! Bu kartla torbalar tabakta kalıyor. Bu yüzden sonuç torbadaki sayıya bağlı. Babanın numarasında ise gidiyorlar.",

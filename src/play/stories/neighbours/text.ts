@@ -1,17 +1,23 @@
 // Story "neighbours": carrying and borrowing in written sums, told as a street of houses. Every
 // line here is NEW: a draft without a native-speaker review (ADR-0015).
+import { joined, variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { one, sein } from "../../kit/numbers.ts";
+import { sein } from "../../kit/numbers.ts";
 import type { Op } from "./logic.ts";
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const pick = <T>(xs: readonly T[], i: number): T => xs[Math.max(0, Math.min(xs.length - 1, i))] as T;
 
-/** Lines spoken one after the other, as one bubble. */
-export const join = (...lines: readonly Bi[]): Bi => ({
-  de: lines.map((l) => l.de).join(" "),
-  tr: lines.map((l) => l.tr).join(" "),
-});
+/** The recorded pieces of a line: a joined line gives its parts back, so joining again keeps each one. */
+const pieces = (l: Bi): Bi[] => (l.parts ? l.parts.de.map((de, i) => ({ de, tr: l.parts?.tr[i] ?? "" })) : [l]);
+/**
+ * Lines spoken one after the other, as one bubble; each line keeps its own recording. A single line
+ * comes back as it is (no parts), so replay and a language switch find its whole-line recording.
+ */
+export const join = (...lines: readonly Bi[]): Bi => {
+  const ps = lines.flatMap(pieces);
+  return ps.length === 1 ? (ps[0] as Bi) : joined(...ps);
+};
 
 const UNIT = [
   { de: "Einer", tr: "birlik" }, // NEW
@@ -248,81 +254,83 @@ export const T = {
   pNew: { de: "Neue Zahlen!", tr: "Yeni sayılar!" }, // NEW
   pChoose: { de: "Plus oder Minus? Du wählst.", tr: "Artı mı, eksi mi? Sen seç." }, // NEW
 
-  // The steps, for every sum
-  start: (a: number, b: number, op: Op): Bi =>
-    op === "+"
-      ? {
-          de: `Rechnen wir ${a} plus ${b}. ${a} wohnt in den Häusern, ${b} wartet oben im Wagen. Wir fangen rechts an, beim Einerhaus.`,
-          tr: `${a} artı ${b} yapalım. ${a} evlerde oturuyor, ${b} yukarıda arabada bekliyor. Sağdan, birler evinden başlıyoruz.`,
-        }
-      : {
-          de: `Rechnen wir ${a} minus ${b}. ${a} wohnt in den Häusern. Oben steht, was jedes Haus hergeben muss. Wir fangen rechts an, beim Einerhaus.`,
-          tr: `${a} eksi ${b} yapalım. ${a} evlerde oturuyor. Yukarıda her evin ne vermesi gerektiği yazıyor. Sağdan, birler evinden başlıyoruz.`,
-        }, // NEW
-  bring: (p: number, n: number): Bi => ({
-    de: `Fahr den Wagen mit ${n} ${U(p).de} ins ${H(p).de}.`,
-    tr: `${n} ${U(p).tr} ${H(p).tr}ne taşı.`,
-  }), // NEW
-  over: (p: number, n: number): Bi => ({
-    de: `Jetzt wohnen ${n} ${U(p).de} im ${H(p).de}. Das sind zu viele: Höchstens 9 passen hinein. Bündle 10 zusammen!`, // num-ok: said only from 10 up
-    tr: `Şimdi ${H(p).tr}nde ${n} ${U(p).tr} var. Bu çok fazla: En çok 9 sığar. 10 tanesini bir demet yap!`,
-  }), // NEW
-  carryGo: (p: number): Bi => ({
+  // The steps, for every sum. Lines keyed by place p (0 Einer .. 3 Tausender) are variants, said
+  // with pick(T.line, p); the written sum and the houses show the numbers.
+  startPlus: {
+    de: "Eine Plus-Rechnung! Die obere Zahl wohnt in den Häusern, die untere wartet oben im Wagen. Wir fangen rechts an, beim Einerhaus.",
+    tr: "Bir toplama işlemi! Üstteki sayı evlerde oturuyor, alttaki yukarıda arabada bekliyor. Sağdan, birler evinden başlıyoruz.",
+  }, // NEW
+  startMinus: {
+    de: "Eine Minus-Rechnung! Die obere Zahl wohnt in den Häusern. Oben steht, was jedes Haus hergeben muss. Wir fangen rechts an, beim Einerhaus.",
+    tr: "Bir çıkarma işlemi! Üstteki sayı evlerde oturuyor. Yukarıda her evin ne vermesi gerektiği yazıyor. Sağdan, birler evinden başlıyoruz.",
+  }, // NEW
+  bring: variants([0, 1, 2, 3], (p) => ({ de: `Fahr den Wagen ins ${H(p).de}.`, tr: `Arabayı ${H(p).tr}ne taşı.` })), // NEW
+  // Sums stay at most 9999, so a house overflows only up to the Hunderterhaus.
+  over: variants([0, 1, 2], (p) => ({
+    de: `Jetzt wohnen 10 oder mehr im ${H(p).de}. Höchstens 9 passen hinein. Bündle 10 zusammen!`,
+    tr: `Şimdi ${H(p).tr}nde 10 ya da daha fazla var. En çok 9 sığar. 10 tanesini bir demet yap!`,
+  })), // NEW
+  carryGo: variants([0, 1, 2], (p) => ({
     de: `${pick(BUNDLED, p).de} Bring das Bündel zum Nachbarn links, ins ${H(p + 1).de}.`,
     tr: `${pick(BUNDLED, p).tr} Demeti soldaki komşuya, ${H(p + 1).tr}ne götür.`,
-  }), // NEW
-  carryTo: (p: number): Bi => ({
+  })), // NEW
+  carryTo: variants([0, 1, 2], (p) => ({
     de: `Das Bündel gehört ins ${H(p + 1).de}, links daneben.`,
     tr: `Demet soldaki ${H(p + 1).tr}ne gidiyor.`,
-  }), // NEW
-  demoCarry: (p: number): Bi => ({
-    de: `${pick(BUNDLED, p).de} Ich bringe das Bündel zum Nachbarn links, ins ${H(p + 1).de}.`,
-    tr: `${pick(BUNDLED, p).tr} Demeti soldaki komşuya, ${H(p + 1).tr}ne götürüyorum.`,
-  }), // NEW
-  demoBorrow: (from: number): Bi => ({
-    de: `Ich hole ${pick(ONE, from).de} aus dem ${H(from).de} ins ${H(from - 1).de}. Jetzt mache ich das Bündel auf.`,
-    tr: `${cap(H(from).tr)}nden ${H(from - 1).tr}ne ${pick(ONE, from).tr} getiriyorum. Şimdi açıyorum.`,
-  }), // NEW
+  })), // NEW
+  // KI-tty's demos run once each, in step add (123 + 89, ones) and step sub1 (1234 - 534, from the thousands).
+  demoCarry: {
+    de: "Aus 10 Würfeln wird ein Zehnerstab. Ich bringe das Bündel zum Nachbarn links, ins Zehnerhaus.",
+    tr: "10 küp bir onluk çubuk oldu. Demeti soldaki komşuya, onlar evine götürüyorum.",
+  }, // NEW
+  demoBorrow: {
+    de: "Ich hole einen Tausenderblock aus dem Tausenderhaus ins Hunderterhaus. Jetzt mache ich das Bündel auf.",
+    tr: "Binler evinden yüzler evine bir binlik blok getiriyorum. Şimdi açıyorum.",
+  }, // NEW
   carried: {
     de: "Der Nachbar hat das Bündel. Seine kleine 1 steht jetzt in der Rechnung.",
     tr: "Komşu demeti aldı. Onun küçük 1'i şimdi işlemde yazıyor.",
   }, // NEW
-  digitAsk: (p: number, n: number): Bi =>
-    n === 0
-      ? { de: `Das ${H(p).de} ist leer. Welche Ziffer schreibst du?`, tr: `${cap(H(p).tr)} boş. Hangi rakamı yazarsın?` }
-      : { de: `Im ${H(p).de} ${one(n, "wohnt", "wohnen")} ${n}. Welche Ziffer schreibst du?`, tr: `${cap(H(p).tr)}nde ${n} tane var. Hangi rakamı yazarsın?` }, // NEW
-  digitRight: (d: number): Bi => ({ de: `Ja, ${d}!`, tr: `Evet, ${d}!` }), // NEW
-  digitGentle: (p: number): Bi => ({
+  digitAsk: variants([0, 1, 2, 3], (p) => ({ de: `Schau ins ${H(p).de}. Welche Ziffer schreibst du?`, tr: `${cap(H(p).tr)}ne bak. Hangi rakamı yazarsın?` })), // NEW
+  digitRight: { de: "Ja, genau!", tr: "Evet, doğru!" }, // NEW
+  digitGentle: variants([0, 1, 2, 3], (p) => ({
     de: `Hmm, zählen wir zusammen, was im ${H(p).de} wohnt.`,
     tr: `Hmm, ${H(p).tr}nde ne var, birlikte sayalım.`,
+  })), // NEW
+  counted: variants([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], (n) =>
+    n === 0 ? { de: "Es ist leer: 0.", tr: "Boş: 0." } : { de: `Es ${sein(n)} ${n}.`, tr: `${n} tane.` },
+  ), // NEW
+  need: variants([0, 1, 2], (p) => ({
+    de: `Das ${H(p).de} hat weniger, als es hergeben muss. Es fragt den Nachbarn links.`,
+    tr: `${cap(H(p).tr)}nde vermesi gerekenden az var. Soldaki komşusuna soruyor.`,
+  })), // NEW
+  // Keyed p * 10 + from: only (0, 2), (0, 3) and (1, 3) occur.
+  empty: variants([2, 3, 13], (v) => {
+    const p = Math.floor(v / 10);
+    const from = v % 10;
+    return {
+      de: `Oh, das ${H(p + 1).de} ist leer!${from > p + 2 ? ` Das ${H(p + 2).de} auch!` : ""} Es muss zuerst seinen eigenen Nachbarn fragen: das ${H(from).de}.`,
+      tr: `Aa, ${H(p + 1).tr} boş!${from > p + 2 ? ` ${cap(H(p + 2).tr)} de boş!` : ""} Önce o da kendi komşusuna sormalı: ${H(from).tr}.`, // num-ok: a house name ending in "evi", so "de"
+    };
   }), // NEW
-  counted: (n: number): Bi => (n === 0 ? { de: "Es ist leer: 0.", tr: "Boş: 0." } : { de: `Es ${sein(n)} ${n}.`, tr: `${n} tane.` }), // NEW
-  need: (p: number, have: number, give: number): Bi => ({
-    de: `Das ${H(p).de} hat ${have} und muss ${give} hergeben. Das ist zu wenig! Es fragt den Nachbarn links.`,
-    tr: `${cap(H(p).tr)}nde ${have} var ama ${give} vermesi lazım. Bu az! Soldaki komşusuna soruyor.`,
-  }), // NEW
-  empty: (p: number, from: number): Bi => ({
-    de: `Oh, das ${H(p + 1).de} ist leer!${from > p + 2 ? ` Das ${H(p + 2).de} auch!` : ""} Es muss zuerst seinen eigenen Nachbarn fragen: das ${H(from).de}.`,
-    tr: `Aa, ${H(p + 1).tr} boş!${from > p + 2 ? ` ${cap(H(p + 2).tr)} de boş!` : ""} Önce o da kendi komşusuna sormalı: ${H(from).tr}.`, // num-ok: a house name ending in "evi", so "de"
-  }), // NEW
-  borrowGo: (from: number): Bi => ({
+  borrowGo: variants([1, 2, 3], (from) => ({
     de: `Bring ${pick(ONE, from).de} aus dem ${H(from).de} ins ${H(from - 1).de}.`,
     tr: `${cap(H(from).tr)}nden ${H(from - 1).tr}ne ${pick(ONE, from).tr} getir.`,
-  }), // NEW
-  openGo: (at: number): Bi => ({ de: `Mach das Bündel im ${H(at).de} auf!`, tr: `${cap(H(at).tr)}ndeki demeti aç!` }), // NEW
-  opened: (at: number): Bi => pick(OPENED, at),
-  payGo: (p: number, give: number, have: number): Bi => ({
-    de: `Das ${H(p).de} hat ${have}. Das reicht. Gib ${give} ${U(p).de} in die Tasche oben.`,
-    tr: `${cap(H(p).tr)}nde ${have} var. Yeter. ${give} ${U(p).tr} yukarıdaki keseye koy.`,
-  }), // NEW
-  leadZero: (p: number): Bi => ({
+  })), // NEW
+  openGo: variants([0, 1, 2], (at) => ({ de: `Mach das Bündel im ${H(at).de} auf!`, tr: `${cap(H(at).tr)}ndeki demeti aç!` })), // NEW
+  opened: variants([0, 1, 2], (at) => pick(OPENED, at)),
+  payGo: variants([0, 1, 2, 3], (p) => ({
+    de: `Das ${H(p).de} hat genug. Gib die Teile in die Tasche oben.`,
+    tr: `${cap(H(p).tr)}nde yeterince var. Parçaları yukarıdaki keseye koy.`,
+  })), // NEW
+  leadZero: variants([1, 2, 3], (p) => ({
     de: `Das ${H(p).de} ist leer. Eine 0 ganz vorne lassen wir weg.`,
     tr: `${cap(H(p).tr)} boş. En baştaki 0'ı atlarız.`,
-  }), // NEW
-  done: (a: number, b: number, op: Op, r: number): Bi => ({
-    de: `Fertig! ${a} ${opDe(op)} ${b} gibt ${r}. Die Häuser und die Rechnung sagen dasselbe.`,
-    tr: `Bitti! ${a} ${opTr(op)} ${b}, ${r} eder. Evler ve yazılı işlem aynı şeyi söylüyor.`,
-  }), // NEW
+  })), // NEW
+  done: {
+    de: "Fertig! Das Ergebnis steht jetzt unten in der Rechnung. Die Häuser und die Rechnung sagen dasselbe.",
+    tr: "Bitti! Sonuç şimdi işlemin altında yazıyor. Evler ve yazılı işlem aynı şeyi söylüyor.",
+  }, // NEW
 
   // What to do now, under the street
   hint: {

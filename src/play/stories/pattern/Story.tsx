@@ -169,7 +169,7 @@ export function PatternStory() {
     setGuess(n);
     setPhase("b4");
     k.react("search");
-    k.say(T.predicted(n), { mood: "curious" });
+    k.say(T.predicted, { mood: "curious" });
   };
 
   const lookLupe = () => {

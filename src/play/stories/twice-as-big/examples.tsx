@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Card, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { CubeDemoSvg } from "./art.tsx";
 import { TwiceLook } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, pairKey } from "./text.ts";
 
 /** Prediction only: something small, made a times as long and d times as wide. The right slot differs per example. */
 interface Example {
@@ -56,7 +56,7 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
     if (x === a * d) {
       sfx.done();
       setDone(true);
-      k.say(T.exRight(a, d), { mood: "happy" });
+      k.say(pickLine(T.exRight, pairKey(a, d)), { mood: "happy" });
       k.say(T.helpExDone, { queue: true });
       return;
     }

@@ -17,7 +17,7 @@ export function MonthCard({ m, left, extra }: { m: number; left: number; extra?:
   );
 }
 
-export const placeLine = (m: number): Bi => (m === 2 ? T.febSay : isHill(m) ? T.hillSay(m) : T.valleySay(m));
+export const placeLine = (m: number): Bi => (m === 2 ? T.febSay : isHill(m) ? T.hillSay : T.valleySay);
 
 export function FistsStepBoard({ onDone }: { onDone: () => void }) {
   const k = useKitty();
@@ -29,7 +29,7 @@ export function FistsStepBoard({ onDone }: { onDone: () => void }) {
     k.cut();
     if (spot !== `p${PLACE_X[next]}`) {
       // Right of Juli is the gap, so wrongPlace would send August there: it gets its own line.
-      const line = next === 8 ? (spot === "gap" ? T.gapLine : T.augustPlace) : next === 1 ? T.firstPlace : T.wrongPlace(next, next - 1);
+      const line = next === 8 ? (spot === "gap" ? T.gapLine : T.augustPlace) : next === 1 ? T.firstPlace : T.wrongPlace;
       k.say(line, { mood: "thinking" });
       return false;
     }

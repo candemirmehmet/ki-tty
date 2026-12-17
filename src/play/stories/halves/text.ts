@@ -1,12 +1,7 @@
 // Story "halves": divide and conquer with garden sheds, a thick book and a number guess. Every line here
 // is NEW: a draft without a native-speaker review (ADR-0015). KIT lines (start, next, papa) come from the kit.
+import { variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { one } from "../../kit/numbers.ts";
-
-/** "8 Hütten bleiben übrig", "1 Hütte bleibt übrig". */
-const left = (k: number, noun: readonly [string, string]): string => `${k} ${one(k, noun[0], noun[1])} ${one(k, "bleibt", "bleiben")} übrig`;
-const HUT = ["Hütte", "Hütten"] as const;
-const NUM = ["Zahl", "Zahlen"] as const;
 
 export const T = {
   title: {
@@ -70,35 +65,24 @@ export const T = {
   }, // NEW
   left: { de: "Links!", tr: "Solunda!" }, // NEW
   right: { de: "Rechts!", tr: "Sağında!" }, // NEW
-  half: (k: number): Bi => ({
-    de: `Genau die Hälfte! ${left(k, HUT)}.`,
-    tr: `Tam yarısı! Kalan kulübe: ${k}.`,
-  }), // NEW
-  nearHalf: (k: number): Bi => ({
-    de: `Fast genau die Hälfte. ${left(k, HUT)}.`,
-    tr: `Neredeyse tam yarısı. Kalan kulübe: ${k}.`,
-  }), // NEW
-  more: (k: number): Bi => ({
-    de: `${left(k, HUT)}. Das ist mehr als die Hälfte.`,
-    tr: `Kalan kulübe: ${k}. Bu, yarıdan fazla.`,
-  }), // NEW
-  lucky: (k: number): Bi => ({
-    de: `${left(k, HUT)}. Glück gehabt: Ich war auf der kleinen Seite.`,
-    tr: `Kalan kulübe: ${k}. Şanslıydın: Ben küçük taraftaydım.`,
-  }), // NEW
+  half: { de: "Genau die Hälfte! Die hellen Hütten bleiben übrig.", tr: "Tam yarısı! Parlak kulübeler kalıyor." }, // NEW
+  nearHalf: { de: "Fast genau die Hälfte. Die hellen Hütten bleiben übrig.", tr: "Neredeyse tam yarısı. Parlak kulübeler kalıyor." }, // NEW
+  more: { de: "Die hellen Hütten bleiben übrig. Das ist mehr als die Hälfte.", tr: "Parlak kulübeler kalıyor. Bu, yarıdan fazla." }, // NEW
+  lucky: {
+    de: "Die hellen Hütten bleiben übrig. Glück gehabt: Ich war auf der kleinen Seite.",
+    tr: "Parlak kulübeler kalıyor. Şanslıydın: Ben küçük taraftaydım.",
+  }, // NEW
   oneLeft: {
     de: "Nur noch eine Hütte! Mach sie auf.",
     tr: "Tek bir kulübe kaldı! Onu aç.",
   }, // NEW
   openBtn: { de: "Hütte aufmachen", tr: "Kulübeyi aç" }, // NEW
-  found: (cuts: number): Bi => ({
-    de: `Miau, du hast mich gefunden! Du hast nur ${cuts} Mal geteilt.`,
-    tr: `Miyav, beni buldun! Sadece ${cuts} kere böldün.`,
-  }), // NEW
-  middleTip: (n: number, best: number): Bi => ({
-    de: `Kleiner Tipp: Stell den Zaun immer genau in die Mitte. Dann reichen bei ${n} Hütten immer ${best} Mal.`,
-    tr: `Küçük bir ipucu: Çiti hep tam ortaya koy. O zaman ${n} kulübede hep ${best} kere yeter.`,
-  }), // NEW
+  found: { de: "Miau, du hast mich gefunden! Schau unten: So oft hast du geteilt.", tr: "Miyav, beni buldun! Aşağıya bak: Bu kadar kere böldün." }, // NEW
+  // Keyed by the number of sheds; 16 need 4 cuts, 32 need 5.
+  middleTip: variants([16, 32], (n) => ({
+    de: `Kleiner Tipp: Stell den Zaun immer genau in die Mitte. Dann reichen bei ${n} Hütten immer ${n === 16 ? 4 : 5} Mal.`, // num-ok: 16 or 32 sheds, 4 or 5 times
+    tr: `Küçük bir ipucu: Çiti hep tam ortaya koy. O zaman ${n} kulübede hep ${n === 16 ? 4 : 5} kere yeter.`,
+  })), // NEW
   took: (n: number, cuts: number): Bi => ({
     de: `${n} Hütten: ${cuts} Mal geteilt`,
     tr: `${n} kulübe: ${cuts} kere bölündü`,
@@ -195,28 +179,27 @@ export const T = {
   }, // NEW
   bGoal: { de: "Gesucht: Seite 37", tr: "Aranan: 37. sayfa" }, // NEW
   bOpenBtn: { de: "In der Mitte aufschlagen", tr: "Ortadan aç" }, // NEW
-  bOpened: (p: number): Bi => ({
+  // The book path is fixed (64 pages, page 37, a wrong half does not move on): pages 33, 49, 41.
+  bOpened: variants([33, 49, 41], (p) => ({
     de: `Seite ${p}. Wir suchen Seite 37. Vorne oder hinten?`,
     tr: `Sayfa ${p}. 37. sayfayı arıyoruz. Önde mi, arkada mı?`,
-  }), // NEW
+  })), // NEW
   bFront: { de: "Vordere Hälfte", tr: "Ön yarı" }, // NEW
   bBack: { de: "Hintere Hälfte", tr: "Arka yarı" }, // NEW
-  bGentleFront: (p: number): Bi => ({
-    de: `Hmm, 37 ist grösser als ${p}. Grössere Seitenzahlen kommen weiter hinten.`,
-    tr: `Hmm, 37, ${p} sayısından büyük. Büyük sayfa numaraları daha arkada.`,
-  }), // NEW
-  bGentleBack: (p: number): Bi => ({
+  // Only page 33 has 37 further back.
+  bGentleFront: {
+    de: "Hmm, 37 ist grösser als 33. Grössere Seitenzahlen kommen weiter hinten.",
+    tr: "Hmm, 37, 33 sayısından büyük. Büyük sayfa numaraları daha arkada.",
+  }, // NEW
+  bGentleBack: variants([49, 41], (p) => ({
     de: `Hmm, 37 ist kleiner als ${p}. Kleinere Seitenzahlen kommen weiter vorne.`,
     tr: `Hmm, 37, ${p} sayısından küçük. Küçük sayfa numaraları daha önde.`,
-  }), // NEW
-  bKept: (k: number): Bi => ({
-    de: `Gut! ${left(k, ["Seite", "Seiten"])}. Schlag wieder in der Mitte auf.`,
+  })), // NEW
+  bKept: variants([31, 15, 7], (k) => ({
+    de: `Gut! ${k} Seiten bleiben übrig. Schlag wieder in der Mitte auf.`, // num-ok: 31, 15 or 7 pages
     tr: `Güzel! Kalan sayfa: ${k}. Yine ortadan aç.`,
-  }), // NEW
-  bFound: (opens: number): Bi => ({
-    de: `Seite 37! Gefunden, und wir haben nur ${opens} Mal aufgeschlagen.`,
-    tr: `37. sayfa! Bulduk, sadece ${opens} kere açtık.`,
-  }), // NEW
+  })), // NEW
+  bFound: { de: "Seite 37! Gefunden, und wir haben nur 4 Mal aufgeschlagen.", tr: "37. sayfa! Bulduk, sadece 4 kere açtık." }, // NEW
   bPage: (p: number | null): Bi => (p === null ? { de: "Das Buch ist zu", tr: "Kitap kapalı" } : { de: `Offen bei Seite ${p}`, tr: `${p}. sayfa açık` }), // NEW
   pages: (lo: number, hi: number): Bi => ({
     de: `Seiten ${lo} bis ${hi}`,
@@ -236,53 +219,52 @@ export const T = {
   xYour: { de: "Deine Zahl", tr: "Senin sayın" }, // NEW
   xMinus: { de: "Eins weniger", tr: "Bir eksik" }, // NEW
   xPlus: { de: "Eins mehr", tr: "Bir fazla" }, // NEW
-  xBigger: (g: number, k: number): Bi => ({
-    de: `Meine Zahl ist grösser als ${g}. ${left(k, NUM)}.`,
-    tr: `Benim sayım ${g} sayısından büyük. Kalan sayı: ${k}.`,
-  }), // NEW
-  xSmaller: (g: number, k: number): Bi => ({
-    de: `Meine Zahl ist kleiner als ${g}. ${left(k, NUM)}.`,
-    tr: `Benim sayım ${g} sayısından küçük. Kalan sayı: ${k}.`,
-  }), // NEW
-  xFound: (n: number, tries: number): Bi => ({
-    de: `Getroffen! Es ist ${n}. Du hast ${tries} Mal geraten.`,
-    tr: `Bildin! Sayım ${n}. ${tries} kere tahmin ettin.`,
-  }), // NEW
+  // The number line colours the span still in play as a strip; the tick numbers sit below it.
+  xBigger: {
+    de: "Meine Zahl ist grösser. Schau auf die Zahlenreihe: Meine Zahl liegt im farbigen Streifen.",
+    tr: "Benim sayım daha büyük. Sayı şeridine bak: Sayım renkli parçanın içinde.",
+  }, // NEW
+  xSmaller: {
+    de: "Meine Zahl ist kleiner. Schau auf die Zahlenreihe: Meine Zahl liegt im farbigen Streifen.",
+    tr: "Benim sayım daha küçük. Sayı şeridine bak: Sayım renkli parçanın içinde.",
+  }, // NEW
+  xFound: {
+    de: "Getroffen! Das ist meine Zahl. Unten siehst du, wie oft du geraten hast.",
+    tr: "Bildin! Sayım bu. Aşağıda kaç kere tahmin ettiğini görüyorsun.",
+  }, // NEW
   numbers: (lo: number, hi: number): Bi => ({
     de: `Zahlen von ${lo} bis ${hi}`,
     tr: `${lo} ile ${hi} arası sayılar`,
   }), // NEW
 
   // Practice
-  pScene: (n: number): Bi => ({
-    de: `Neue Runde! Ich verstecke mich in einer von ${n} Hütten. Finde mich mit dem Zaun!`,
+  pScene: variants([16, 32], (n) => ({
+    de: `Neue Runde! Ich verstecke mich in einer von ${n} Hütten. Finde mich mit dem Zaun!`, // num-ok: 16 or 32 sheds
     tr: `Yeni tur! ${n} kulübeden birine saklandım. Beni çitle bul!`,
-  }), // NEW
-  gThink: (total: number): Bi => ({
+  })), // NEW
+  gThink: variants([64, 100], (total) => ({
     de: `Jetzt tauschen wir! Denk dir eine Zahl von 1 bis ${total}. Behalte sie für dich! Ich rate, und du sagst mir: grösser oder kleiner.`,
     tr: `Şimdi yer değiştirelim! 1 ile ${total} arasında bir sayı tut. Onu kendine sakla! Ben tahmin edeceğim, sen de bana daha büyük mü, daha küçük mü söyle.`,
-  }), // NEW
+  })), // NEW
   gReadyBtn: { de: "Ich habe eine Zahl", tr: "Bir sayı tuttum" }, // NEW
-  gFirst: (g: number): Bi => ({
+  // The first guess is the middle of 1 to 64 or 1 to 100.
+  gFirst: variants([32, 50], (g) => ({
     de: `Ich rate in der Mitte. Ist es ${g}?`,
     tr: `Ortadan tahmin ediyorum. Senin sayın ${g} olabilir mi?`,
-  }), // NEW
-  gIsIt: (g: number, k: number): Bi => ({
-    de: `${left(k, NUM)}. Ich rate wieder in der Mitte: Ist es ${g}?`,
-    tr: `Kalan sayı: ${k}. Yine ortadan tahmin ediyorum: Senin sayın ${g} olabilir mi?`,
-  }), // NEW
-  gOnly: (g: number): Bi => ({
-    de: `Dann bleibt nur noch eine Zahl. Es ist ${g}!`,
-    tr: `O zaman tek bir sayı kaldı. Senin sayın ${g}!`,
-  }), // NEW
+  })), // NEW
+  gIsIt: {
+    de: "Deine Zahl liegt im farbigen Streifen. Ich rate wieder in der Mitte: Ist es die Zahl oben?",
+    tr: "Senin sayın renkli parçanın içinde. Yine ortadan tahmin ediyorum: Senin sayın yukarıdaki sayı mı?",
+  }, // NEW
+  gOnly: { de: "Dann bleibt nur noch eine Zahl. Es ist die Zahl oben!", tr: "O zaman tek bir sayı kaldı. Senin sayın yukarıdaki sayı!" }, // NEW
   gGuessCard: { de: "KI-tty rät", tr: "KI-tty'nin tahmini" }, // NEW
   gBigger: { de: "Grösser", tr: "Daha büyük" }, // NEW
   gSmaller: { de: "Kleiner", tr: "Daha küçük" }, // NEW
   gHit: { de: "Getroffen!", tr: "Bildin!" }, // NEW
-  gFound: (g: number, tries: number): Bi => ({
-    de: `Juhu, ${g}! Ich habe ${tries} Mal geraten, immer in der Mitte.`,
-    tr: `Yaşasın, ${g}! ${tries} kere tahmin ettim, hep ortadan.`,
-  }), // NEW
+  gFound: {
+    de: "Juhu, getroffen! Ich habe immer in der Mitte geraten. Unten siehst du, wie oft.",
+    tr: "Yaşasın, bildim! Hep ortadan tahmin ettim. Aşağıda kaç kere olduğunu görüyorsun.",
+  }, // NEW
   gEmpty: {
     de: "Hmm, jetzt sind alle Zahlen weg. Vielleicht hast du dich verklickt. Fangen wir von vorne an?",
     tr: "Hmm, bütün sayılar elendi. Belki başka bir düğmeye bastın. Baştan başlayalım mı?",

@@ -208,27 +208,21 @@ export const T = {
   }, // NEW
 
   // Running the cards: lines for any routine
-  notBelong: (card: Bi): Bi => ({
-    de: `«${card.de}»? Diese Karte gehört zu einer anderen Aufgabe! Ich lasse sie aus.`,
-    tr: `«${card.tr}»? Bu kart başka bir işe ait! Onu atlıyorum.`,
-  }), // NEW
+  // The running slot is lit, so the run lines need no card name.
+  notBelong: { de: "Diese Karte gehört zu einer anderen Aufgabe! Ich lasse sie aus.", tr: "Bu kart başka bir işe ait! Onu atlıyorum." }, // NEW
   repeatLabel: { de: "3 mal: der Schritt davor", tr: "Önceki adım: 3 kez" }, // NEW
   repeatNothing: {
     de: "3 mal? Davor muss ein Schritt liegen, den ich wiederholen kann.",
     tr: "3 kez mi? Önünde tekrarlayacağım bir adım olmalı.",
   }, // NEW
-  repeatOk: (card: Bi): Bi => ({
-    de: `«${card.de}» noch 2 mal. Jetzt sind es 3 mal!`,
-    tr: `«${card.tr}» 2 kez daha. Şimdi toplam 3 kez oldu!`,
-  }), // NEW
-  repeatWrong: (card: Bi): Bi => ({
-    de: `Ich mache «${card.de}» noch 2 mal. Hoppla, das ist zu viel!`,
-    tr: `«${card.tr}» adımını 2 kez daha yapıyorum. Hoppala, bu çok fazla!`,
-  }), // NEW
-  repeatMissing: (card: Bi): Bi => ({
-    de: `Hmm, «${card.de}» sollte 3 mal passieren. Wohin gehört die Karte «3 mal»?`,
-    tr: `Hmm, «${card.tr}» 3 kez olmalıydı. «3 kez» kartı nereye gitmeli?`,
-  }), // NEW
+  repeatOk: { de: "Den Schritt davor noch 2 mal. Jetzt sind es 3 mal!", tr: "Önceki adım 2 kez daha. Şimdi toplam 3 kez oldu!" }, // NEW
+  repeatWrong: { de: "Ich mache den Schritt davor noch 2 mal. Hoppla, das ist zu viel!", tr: "Önceki adımı 2 kez daha yapıyorum. Hoppala, bu çok fazla!" }, // NEW
+  /** By the id of each routine's repeat target: the row has ended, so the line names the step. */
+  repeatMissing: {
+    scrub: { de: "Hmm, «Zähne putzen» soll 3 mal passieren. Wohin gehört die Karte «3 mal»?", tr: "Hmm, «Dişleri fırçala» 3 kez olmalı. «3 kez» kartı nereye gitmeli?" },
+    water: { de: "Hmm, «Giessen» soll 3 mal passieren. Wohin gehört die Karte «3 mal»?", tr: "Hmm, «Sula» 3 kez olmalı. «3 kez» kartı nereye gitmeli?" },
+    spoon: { de: "Hmm, «Futter löffeln» soll 3 mal passieren. Wohin gehört die Karte «3 mal»?", tr: "Hmm, «Mamayı kaşıkla» 3 kez olmalı. «3 kez» kartı nereye gitmeli?" },
+  }, // NEW
   extraEnd: {
     de: "Eine Karte ist zu viel. Nimm sie aus der Reihe und leg die richtige hin.",
     tr: "Bir kart fazla. Onu sıradan çıkar ve doğru kartı koy.",

@@ -5,7 +5,7 @@ import type { Bi, GridFly, Pitch } from "../../kit/index.ts";
 import type { Axis } from "./art.tsx";
 import { Handles, HdLook, TOOL_W, Top, TrayGrid } from "./parts.tsx";
 import type { Deco, Placed } from "./parts.tsx";
-import { NOUN, T } from "./text.ts";
+import { T } from "./text.ts";
 import type { Kind } from "./text.ts";
 import { WHOLE, chainText, cutTray, freshTray, mergeTray, staggerFor } from "./tray.ts";
 import type { Tray } from "./tray.ts";
@@ -85,7 +85,7 @@ export function HandleBoard({
   const sayWithBars = (t: Tray, line: Bi) => {
     if (cfg.barsOf(t, cfg.pitchOf(t)) && !barsSaid.current) {
       barsSaid.current = true;
-      k.say(T.bars(NOUN[cfg.kind]), { mood: "curious" });
+      k.say(T.bars[cfg.kind], { mood: "curious" });
       k.say(line, { queue: true });
     } else k.say(line, { mood: "curious" });
   };

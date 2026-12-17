@@ -3,10 +3,10 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { CELL_W, ThingSvg, maxH } from "./parts.tsx";
 import type { Item } from "./parts.tsx";
-import { T } from "./text.ts";
+import { T, kindKey } from "./text.ts";
 import type { Kind } from "./text.ts";
 
 /** The leftmost neighbouring pair of groups of equal size, the smallest size first. */
@@ -69,7 +69,7 @@ export function MergeTree({
     const other = fromA ? fb : fa;
     if (!chosen) return false;
     if (other && chosen.v > other.v) {
-      k.say(T.takeSmaller(kind), { mood: "thinking" });
+      k.say(pickLine(T.takeSmaller, kindKey(kind)), { mood: "thinking" });
       return false;
     }
     if (fa && fb) setComps([...comps, [fa.v, fb.v]]);

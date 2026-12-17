@@ -4,7 +4,7 @@ import type { Bi } from "../../kit/index.ts";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
 import type { Rel } from "./parts.tsx";
 import { KATZEN, POST } from "./money.ts";
-import { T, money } from "./text.ts";
+import { T } from "./text.ts";
 
 /**
  * Three short scenes: Papa's market purse (the rule wins at home), Oma's letter to Katzenland with stamps
@@ -64,7 +64,7 @@ function MarketEx(p: ExProps) {
           <Person who="mama" size={40} />
         </span>
       }
-      help={T.helpNotes(money(46))}
+      help={T.helpNotes}
       doneHelp={p.onMore ? T.helpExDone : T.helpExDoneLast}
       onDone={(d) => {
         sfx.done();
@@ -75,9 +75,6 @@ function MarketEx(p: ExProps) {
     />
   );
 }
-
-const MIAU10 = money(10, "miau");
-const MIAU8 = money(8, "miau");
 
 function LetterEx(p: ExProps) {
   const k = useKitty();
@@ -102,7 +99,7 @@ function LetterEx(p: ExProps) {
       return true;
     }
     setTries((t) => t + 1);
-    k.say(rel === "same" ? T.same(MIAU10) : T.heavier(MIAU10));
+    k.say(rel === "same" ? T.same : T.heavier);
     return false;
   };
   return (
@@ -146,7 +143,7 @@ function HatEx(p: ExProps) {
     sfx.done();
     setDone(true);
     k.say(rel === "heavier" ? T.kittyLighter : T.sameLight, {
-      then: () => k.say(T.winWhy(8, "miau", KATZEN.values), { then: () => k.say(ans === "yes" ? T.youWereRight : T.goodCheck) }),
+      then: () => k.say(T.winWhy, { then: () => k.say(ans === "yes" ? T.youWereRight : T.goodCheck) }),
     });
     return true;
   };
@@ -160,7 +157,7 @@ function HatEx(p: ExProps) {
       onExact={onExact}
       pic={<Person who="dede" size={40} />}
       hint={done ? null : ans === null ? T.hintLightest : T.ex3Build}
-      help={done ? (p.onMore ? T.helpExDone : T.helpExDoneLast) : ans === null ? T.helpPSteep : T.helpBuild(MIAU8)}
+      help={done ? (p.onMore ? T.helpExDone : T.helpExDoneLast) : ans === null ? T.helpPSteep : T.helpBuild}
       actions={
         <>
           {ans === null && <YesNo onPick={answer} />}

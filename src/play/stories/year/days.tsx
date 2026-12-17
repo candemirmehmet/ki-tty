@@ -95,11 +95,11 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
       const m = Number(spot.slice(1));
       k.cut();
       if (!isHill(m)) {
-        k.say(T.pearlWrong(m), { mood: "thinking" });
+        k.say(T.pearlWrong, { mood: "thinking" });
         return false;
       }
       if (pearlAt[m] !== undefined) {
-        k.say(T.pearlFull(m), { mood: "thinking" });
+        k.say(T.pearlFull, { mood: "thinking" });
         return false;
       }
       setPearlAt({ ...pearlAt, [m]: Number(piece.slice(5)) });

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Card, Hint, KIT, NumberChoices, Person, PractiseButton, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, BigButton, Card, Hint, KIT, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ChairSvg, GipfeliSvg, PhotoSvg } from "./art.tsx";
 import { cardsOf, lengthsOf } from "./logic.ts";
@@ -66,15 +66,14 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       sfx.done();
       setRight(true);
       setPick(x);
-      k.say(T.exRight(lens), { mood: "happy" });
+      k.say(pickLine(T.exRight, cur.n), { mood: "happy" });
       return;
     }
     sfx.lookAgain();
     setPick(x);
-    const cards = cardsOf(cur.n);
-    const root = Math.sqrt(cur.n);
-    const lonely = Number.isInteger(root) && x === 2 * cards.length ? root : null;
-    k.say(T.exCards(cards, lonely), { mood: "thinking" });
+    // She counted every card twice: the square card brings only one length.
+    const lonely = Number.isInteger(Math.sqrt(cur.n)) && x === 2 * cardsOf(cur.n).length;
+    k.say(pickLine(lonely ? T.exCardsLonely : T.exCards, cur.n), { mood: "thinking" });
   };
 
   if (cur === null)

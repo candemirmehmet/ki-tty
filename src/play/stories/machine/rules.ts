@@ -64,21 +64,6 @@ export function firstMiss(r: Rule, rows: readonly Row[]): Row | null {
 
 export const fitsAll = (r: Rule, rows: readonly Row[]): boolean => firstMiss(r, rows) === null;
 
-/** The last number written on the card (Turkish "de" or "da" follows it); null for "mal sich selbst". */
-export function lastNumber(r: Rule): number | null {
-  switch (r.kind) {
-    case "plus":
-    case "minus":
-      return r.n;
-    case "mal":
-      return r.k;
-    case "malplus":
-      return r.b;
-    case "square":
-      return null;
-  }
-}
-
 /** Fixed display order of a tray: plus, minus, mal, mal plus, each ascending. */
 export function trayOrder(a: Rule, b: Rule): number {
   const rank = (r: Rule) => ({ plus: 0, minus: 1, mal: 2, malplus: 3, square: 4 })[r.kind];

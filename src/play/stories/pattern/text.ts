@@ -2,8 +2,25 @@
 // section 4.9, task MU-W (Guetzli squares). Lines without a mark come from the docs (the toolbox
 // table gives the tool name and its question in both languages, Turkish marked [CHECK] there);
 // NEW lines are drafts for the owner, without a native-speaker review.
-import type { Bi } from "../../kit/index.ts";
-import { count, one } from "../../kit/numbers.ts";
+import type { Bi, Who } from "../../kit/index.ts";
+import { one } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
+
+// Sentence-initial names for the practice towers, one recorded line per person.
+const NAME: Readonly<Record<Who, Bi>> = {
+  dede: { de: "Opa", tr: "Dede" },
+  papa: { de: "Papa", tr: "Baba" },
+  mama: { de: "Mama", tr: "Anne" },
+  babaanne: { de: "Oma", tr: "Babaanne" },
+};
+const byWho = (make: (who: Bi) => Bi): Readonly<Record<Who, Bi>> => ({
+  dede: make(NAME.dede),
+  papa: make(NAME.papa),
+  mama: make(NAME.mama),
+  babaanne: make(NAME.babaanne),
+});
+// Normal practice adds 2 to 4 blocks per figure; only normal rounds reach these lines.
+const STEPS = [2, 3, 4] as const;
 
 export const T = {
   title: { de: "Muster suchen", tr: "Örüntü ara" },
@@ -79,10 +96,10 @@ export const T = {
   lupe: { de: "Mit der Lupe schauen", tr: "Büyüteçle bak" }, // NEW
   hint1: { de: "Wie viel wächst es jedes Mal?", tr: "Her seferinde ne kadar büyüyor?" }, // NEW (MU-W hint 1)
   hint2: { de: "Oder: Wie lang ist jede Seite?", tr: "Ya da: Her kenar ne kadar uzun?" }, // NEW (MU-W hint 2)
-  predicted: (n: number): Bi => ({
-    de: `Du sagst ${n}. Jetzt bauen wir und schauen nach. Klick wieder, bis alle leeren Plätze voll sind!`,
-    tr: `Sen ${n} diyorsun. Şimdi yapıp bakalım. Bütün boş yerler dolana kadar yine tıkla!`,
-  }), // NEW
+  predicted: {
+    de: "Gut, dein Tipp steht fest. Jetzt bauen wir und schauen nach. Klick wieder, bis alle leeren Plätze voll sind!",
+    tr: "Tamam, tahminin hazır. Şimdi yapıp bakalım. Bütün boş yerler dolana kadar yine tıkla!",
+  }, // NEW
   checkRight: {
     de: "Schnurr! 16 Guetzli, genau wie du gesagt hast!",
     tr: "Mır mır! 16 kurabiye, tam dediğin gibi!",
@@ -168,10 +185,10 @@ export const T = {
   backToIdea: { de: "Zurück zur Idee", tr: "Fikre geri dön" }, // NEW
   toExamples: { de: "Zu den Beispielen", tr: "Örneklere dön" }, // NEW
 
-  stairsIntro: (who: Bi): Bi => ({
-    de: `${who.de} baut Treppen aus Klötzen. Jede Treppe hat eine Stufe mehr als die letzte. Bau die dritte Treppe fertig! Klick auf die Kiste, dann kommt ein Klotz auf die Treppe.`,
-    tr: `${who.tr} küplerle merdiven yapıyor. Her merdivenin bir öncekinden bir basamağı fazla. Üçüncü merdiveni sen tamamla! Kutuya tıkla, o zaman merdivene bir küp gelir.`,
-  }), // NEW
+  stairsIntro: {
+    de: "Papa baut Treppen aus Klötzen. Jede Treppe hat eine Stufe mehr als die letzte. Bau die dritte Treppe fertig! Klick auf die Kiste, dann kommt ein Klotz auf die Treppe.",
+    tr: "Baba küplerle merdiven yapıyor. Her merdivenin bir öncekinden bir basamağı fazla. Üçüncü merdiveni sen tamamla! Kutuya tıkla, o zaman merdivene bir küp gelir.",
+  }, // NEW
   stairsPredict: {
     de: "Schau die Zahlen an: 1, 3, 6. Wie viele Klötze hat die vierte Treppe? Rate zuerst: Klick auf eine Zahl.",
     tr: "Sayılara bak: 1, 3, 6. Dördüncü merdivende kaç küp var? Önce tahmin et: Bir sayıya tıkla.",
@@ -208,10 +225,10 @@ export const T = {
   }), // NEW
   stairsCaption: (n: number): Bi => ({ de: `Treppe ${n}`, tr: `${n}. merdiven` }), // NEW
 
-  pondIntro: (who: Bi): Bi => ({
-    de: `Schau mit ${who.de} in den Teich: Dort wachsen Seerosen. Am Tag 1 ist es 1, am Tag 2 sind es 2. Leg die Seerosen für Tag 3! Klick auf die neue Seerose, dann kommt sie in den Teich.`,
-    tr: `${who.tr} ile havuza bak: Orada nilüferler büyüyor. 1. günde 1 tane, 2. günde 2 tane var. 3. günün nilüferlerini sen koy! Yeni nilüfere tıkla, o zaman havuza gelir.`,
-  }), // NEW
+  pondIntro: {
+    de: "Schau mit Opa in den Teich: Dort wachsen Seerosen. Am Tag 1 ist es 1, am Tag 2 sind es 2. Leg die Seerosen für Tag 3! Klick auf die neue Seerose, dann kommt sie in den Teich.",
+    tr: "Dedeyle havuza bak: Orada nilüferler büyüyor. 1. günde 1 tane, 2. günde 2 tane var. 3. günün nilüferlerini sen koy! Yeni nilüfere tıkla, o zaman havuza gelir.",
+  }, // NEW
   pondPredict: {
     de: "Schau die Zahlen an: 1, 2, 4. Wie viele Seerosen sind es am Tag 4? Rate zuerst: Klick auf eine Zahl.",
     tr: "Sayılara bak: 1, 2, 4. 4. günde kaç nilüfer olur? Önce tahmin et: Bir sayıya tıkla.",
@@ -238,14 +255,14 @@ export const T = {
   pondCaption: (n: number): Bi => ({ de: `Tag ${n}`, tr: `${n}. gün` }), // NEW
 
   // Practice
-  pScene: (who: Bi): Bi => ({
+  pScene: byWho((who) => ({
     de: `${who.de} baut Klötzchentürme. Schau dir Figur 1 und 2 an, dann bau Figur 3. Klick dafür auf die Kiste.`,
     tr: `${who.tr} küplerle kuleler yapıyor. 1. ve 2. şekle bak, sonra 3. şekli sen yap. Bunun için kutuya tıkla.`,
-  }), // NEW
-  pSteepScene: (who: Bi): Bi => ({
+  })), // NEW
+  pSteepScene: byWho((who) => ({
     de: `${who.de} baut Klötzchentürme. Bau Figur 3, dann denken wir weit voraus. Klick dafür auf die Kiste.`,
     tr: `${who.tr} küplerle kuleler yapıyor. 3. şekli yap, sonra çok ileriyi düşünelim. Bunun için kutuya tıkla.`,
-  }), // NEW
+  })), // NEW
   pDo3: { de: "Klick auf die Kiste, bis Figur 3 voll ist.", tr: "3. şekil dolana kadar kutuya tıkla." }, // NEW
   pDo4: { de: "Klick auf die Kiste, bis Figur 4 voll ist.", tr: "4. şekil dolana kadar kutuya tıkla." }, // NEW
   helpRound3: {
@@ -270,40 +287,40 @@ export const T = {
     de: `Figur ${n} mit ${have} ${one(have, "Klotz", "Klötzen")}`,
     tr: `${have} küplü ${n}. şekil`,
   }), // NEW
-  pPredict: (a: number, b: number, c: number): Bi => ({
-    de: `${a}, ${b}, ${c}. Wie viele Klötze hat Figur 4? Rate zuerst: Klick auf eine Zahl.`,
-    tr: `${a}, ${b}, ${c}. 4. şekilde kaç küp var? Önce tahmin et: Bir sayıya tıkla.`,
-  }), // NEW
+  pPredict: {
+    de: "Schau die Zahlen unter den Figuren an. Wie viele Klötze hat Figur 4? Rate zuerst: Klick auf eine Zahl.",
+    tr: "Şekillerin altındaki sayılara bak. 4. şekilde kaç küp var? Önce tahmin et: Bir sayıya tıkla.",
+  }, // NEW
   pCheck: {
     de: "Bau Figur 4 und schau nach! Klick auf die Kiste, bis sie voll ist.",
     tr: "4. şekli yap ve bak! Dolana kadar kutuya tıkla.",
   }, // NEW
-  pRight: (n: number, d: number): Bi => ({
-    de: `Schnurr! ${n}! Jede Figur bekommt ${d} Klötze dazu.`,
-    tr: `Mır mır! ${n}! Her şekle ${d} küp ekleniyor.`,
-  }), // NEW
-  pGentleDouble: (x: number, d: number): Bi => ({
-    de: `Hmm, doppelt so viele wären ${x}. Zähl die neuen Klötze: es kommen nur ${d} dazu.`,
-    tr: `Hmm, iki katı ${x} olurdu. Yeni küpleri say: sadece ${d} tane ekleniyor.`,
-  }), // NEW
-  pGentlePlusOne: (d: number): Bi => ({
-    de: `Hmm, zähl die neuen Klötze: Jedes Mal kommen ${d} dazu.`, // num-ok: d is 2 to 7
+  pRight: variants(STEPS, (d) => ({
+    de: `Schnurr! Genau! Jede Figur bekommt ${d} Klötze dazu.`, // num-ok: d is 2 to 4
+    tr: `Mır mır! Bildin! Her şekle ${d} küp ekleniyor.`,
+  })), // NEW
+  pGentleDouble: variants(STEPS, (d) => ({
+    de: `Hmm, das wäre das Doppelte. Zähl die neuen Klötze: Es kommen ${d} dazu.`, // num-ok: d is 2 to 4
+    tr: `Hmm, bu iki katı olurdu. Yeni küpleri say: ${d} küp ekleniyor.`,
+  })), // NEW
+  pGentlePlusOne: variants(STEPS, (d) => ({
+    de: `Hmm, zähl die neuen Klötze: Jedes Mal kommen ${d} dazu.`, // num-ok: d is 2 to 4
     tr: `Hmm, yeni küpleri say: Her seferinde ${d} küp ekleniyor.`,
-  }), // NEW
-  pTen: (a: number, b: number, c: number): Bi => ({
-    de: `${a}, ${b}, ${c}. Figur 10 hat zu viele Klötze zum Bauen. Wir rechnen: Wie viele hat sie? Klick auf eine Zahl.`,
-    tr: `${a}, ${b}, ${c}. 10. şekilde yapmak için çok fazla küp var. Hesaplayalım: Kaç küpü var? Bir sayıya tıkla.`,
-  }), // NEW
-  pTenRight: (s: number, d: number, c: number): Bi => ({
-    de: `Genau! Figur 1 hat ${s}, dann kommen 9 Sprünge mit je ${d}. Das sind ${c} Klötze, nur mit Rechnen gefunden!`, // num-ok: c = s + 9d is at least 19
-    tr: `Bildin! 1. şekilde ${s} küp var, sonra 9 kere ${d} küp eklenir. Sadece hesaplayarak buldun: ${c} küp!`,
-  }), // NEW
+  })), // NEW
+  pTen: {
+    de: "Schau die Zahlen unter den Figuren an. Figur 10 hat zu viele Klötze zum Bauen. Wir rechnen: Wie viele hat sie? Klick auf eine Zahl.",
+    tr: "Şekillerin altındaki sayılara bak. 10. şekli yapmak için çok fazla küp gerekir. Hesaplayalım: Kaç küpü var? Bir sayıya tıkla.",
+  }, // NEW
+  pTenRight: {
+    de: "Genau! Figur 1 hat ihre Klötze, dann kommen 9 Sprünge, alle gleich gross. Das hast du nur mit Rechnen gefunden!",
+    tr: "Bildin! 1. şeklin küpleri var, sonra 9 eşit atlama gelir. Bunu sadece hesaplayarak buldun!",
+  }, // NEW
   pTenOff: {
     de: "Hmm, zähl die Sprünge mit: Von Figur 1 bis Figur 10 sind es nur 9.",
     tr: "Hmm, atlamaları benimle say: 1. şekilden 10. şekle sadece 9 atlama var.",
   }, // NEW
-  pTenNoStart: (s: number): Bi => ({
-    de: `Hmm, zähl den Anfang mit: Figur 1 hat schon ${count(s, { de: ["Klotz", "Klötze"], tr: "küp" }).de}.`,
-    tr: `Hmm, başlangıcı da say: 1. şekilde zaten ${s} küp var.`,
-  }), // NEW
+  pTenNoStart: {
+    de: "Hmm, zähl den Anfang mit: Die Klötze von Figur 1 gehören auch dazu.",
+    tr: "Hmm, başlangıcı da say: 1. şeklin küpleri de sayılır.",
+  }, // NEW
 };

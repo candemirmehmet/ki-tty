@@ -3,20 +3,13 @@
 // the family: "kurabiye" for Guetzli, "yemek kutusu" for Znünibox, "fırın tepsisi", the time phrases.
 import { WHO_NAME } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
-import { count, sein, trCase } from "../../kit/numbers.ts";
-import type { Ev, Op, SetId } from "./chain.ts";
+import { count, trCase } from "../../kit/numbers.ts";
+import { variants } from "../../kit/pieces.ts";
+import type { Op, SetId } from "./chain.ts";
 import { disp, timeDe, timeTr } from "./time.ts";
 
-/** Turkish family words are common nouns: lower case inside a sentence. */
-const low = (who: Who) => WHO_NAME[who].tr.toLocaleLowerCase("tr");
-
-const CARD_DE: Readonly<Record<Who, string>> = { papa: "Papas Karte", mama: "Mamas Karte", dede: "Opas Karte", babaanne: "Omas Karte" };
-const CARD_DAT_TR: Readonly<Record<Who, string>> = {
-  papa: "babanın kartına",
-  mama: "annenin kartına",
-  dede: "dedenin kartına",
-  babaanne: "babaannenin kartına",
-};
+/** The four practice settings, one recorded line each where a line names the setting. */
+const SET_IDS: readonly SetId[] = [0, 1, 2, 3];
 
 export interface Noun {
   readonly de: readonly [single: string, many: string];
@@ -30,15 +23,12 @@ export interface Tok {
   readonly tr: { readonly nom: string; readonly acc: string; readonly gen: string };
 }
 
-/** One practice setting: where the things are, what they are, and how each event is told. */
+/** One practice setting: where the things are and what they are. */
 export interface SetText {
   readonly name: Bi;
   readonly at: Bi;
   readonly tok: Tok;
   readonly noun: Noun;
-  readonly take: (who: Who, n: number) => Bi;
-  readonly add: (who: Who, n: number) => Bi;
-  readonly double: Bi;
 }
 
 const GUETZLI: Noun = { de: ["Guetzli", "Guetzli"], tr: "kurabiye" };
@@ -52,12 +42,6 @@ export const SETS: readonly SetText[] = [
     at: { de: "in der Dose", tr: "kutuda" }, // NEW
     tok: { de: { word: "Dose", nom: "die Dose", acc: "die Dose", dat: "der Dose" }, tr: { nom: "kutu", acc: "Kutuyu", gen: "kutunun" } }, // NEW
     noun: GUETZLI,
-    take: (who, n) => ({ de: `hat ${WHO_NAME[who].de} ${count(n, GUETZLI).de} genommen`, tr: `${low(who)} ${count(n, GUETZLI).tr} aldı` }), // NEW
-    add: (who, n) => ({
-      de: `hat ${WHO_NAME[who].de} ${count(n, GUETZLI).de} gebacken und dazugelegt`,
-      tr: `${low(who)} ${count(n, GUETZLI).tr} pişirip ekledi`,
-    }), // NEW
-    double: { de: "hat Oma noch einmal so viele gebacken und dazugelegt", tr: "babaanne bir o kadar daha pişirip ekledi" }, // NEW
   },
   {
     name: { de: "Mamas Geldbeutel", tr: "Annenin cüzdanı" }, // NEW
@@ -67,31 +51,20 @@ export const SETS: readonly SetText[] = [
       tr: { nom: "cüzdan", acc: "Cüzdanı", gen: "cüzdanın" },
     }, // NEW
     noun: FRANKEN,
-    take: (_who, n) => ({ de: `hat Mama für ${count(n, FRANKEN).de} eingekauft`, tr: `anne ${n} liralık alışveriş yaptı` }), // NEW num-ok: Turkish takes no plural after a number
-    add: (who, n) => ({ de: `hat ${WHO_NAME[who].de} Mama ${count(n, FRANKEN).de} geschenkt`, tr: `${low(who)} anneye ${count(n, FRANKEN).tr} verdi` }), // NEW
-    double: { de: "hat Opa noch einmal so viel dazugelegt", tr: "dede bir o kadar daha koydu" }, // NEW
   },
   {
     name: { de: "Opas Murmelsäckli", tr: "Dedenin bilye torbası" }, // NEW
     at: { de: "im Säckli", tr: "torbada" }, // NEW
     tok: { de: { word: "Säckli", nom: "das Säckli", acc: "das Säckli", dat: "dem Säckli" }, tr: { nom: "torba", acc: "Torbayı", gen: "torbanın" } }, // NEW
     noun: MURMEL,
-    take: (who, n) => ({ de: `hat ${WHO_NAME[who].de} ${count(n, MURMEL).de} herausgenommen`, tr: `${low(who)} torbadan ${count(n, MURMEL).tr} aldı` }), // NEW
-    add: (who, n) => ({ de: `hat ${WHO_NAME[who].de} ${count(n, MURMEL).de} hineingelegt`, tr: `${low(who)} torbaya ${count(n, MURMEL).tr} koydu` }), // NEW
-    double: { de: "hat Opa noch einmal so viele hineingelegt", tr: "dede bir o kadar daha koydu" }, // NEW
   },
   {
     name: { de: "Papas Apfelkorb", tr: "Babanın elma sepeti" }, // NEW
     at: { de: "im Korb", tr: "sepette" }, // NEW
     tok: { de: { word: "Korb", nom: "der Korb", acc: "den Korb", dat: "dem Korb" }, tr: { nom: "sepet", acc: "Sepeti", gen: "sepetin" } }, // NEW
     noun: APFEL,
-    take: (who, n) => ({ de: `hat ${WHO_NAME[who].de} ${count(n, APFEL).de} genommen`, tr: `${low(who)} ${count(n, APFEL).tr} aldı` }), // NEW
-    add: (who, n) => ({ de: `hat ${WHO_NAME[who].de} ${count(n, APFEL).de} gepflückt und dazugelegt`, tr: `${low(who)} ${count(n, APFEL).tr} toplayıp ekledi` }), // NEW
-    double: { de: "hat Oma noch einmal so viele gepflückt", tr: "babaanne bir o kadar daha topladı" }, // NEW
   },
 ];
-
-const evText = (set: SetId, ev: Ev): Bi => (ev.op === "double" ? SETS[set].double : SETS[set][ev.op](ev.who, ev.n));
 
 export const T = {
   title: { de: "Die Guetzlidose rückwärts", tr: "Kurabiye kutusu geriye doğru" }, // NEW
@@ -116,19 +89,20 @@ export const T = {
     de: "Links steht die Morgendose mit dem Fragezeichen, rechts die Abenddose mit 14. Rate, wie viele am Morgen drin waren: Klick unten auf eine Zahl.",
     tr: "Solda soru işaretli sabah kutusu, sağda içinde 14 kurabiye olan akşam kutusu var. Sabah içinde kaç tane olduğunu tahmin et: Aşağıda bir sayıya tıkla.",
   }, // NEW
-  replay: (s: number, a: number, b: number, c: number): Bi => ({
-    de: `${s} am Morgen. Papa nimmt 5: ${a}. Oma legt 10 dazu: ${b}. Mama nimmt 3: ${c}.`,
-    tr: `Sabah ${s}. Baba 5 alıyor: ${a}. Babaanne 10 ekliyor: ${b}. Anne 3 alıyor: ${c}.`,
-  }), // NEW
-  tooMany: (n: number): Bi => ({ de: `Am Abend wären es ${n}. In der Dose sind aber 14: zu viele.`, tr: `Akşam ${n} olurdu. Kutuda ise 14 var: Bu fazla.` }), // NEW num-ok: n is 17 or more
-  tooFew: (n: number): Bi => ({ de: `Am Abend wären es ${n}. In der Dose sind aber 14: zu wenige.`, tr: `Akşam ${n} olurdu. Kutuda ise 14 var: Bu az.` }), // NEW num-ok: n is 11 or 12
+  /** The day played forward from the morning s: her guesses, KI-tty's 9 and 15, the check from 12. */
+  replay: variants([9, 10, 12, 15, 20, 25], (s) => ({
+    de: `${s} am Morgen. Papa nimmt 5: ${s - 5}. Oma legt 10 dazu: ${s + 5}. Mama nimmt 3: ${s + 2}.`,
+    tr: `Sabah ${s}. Baba 5 alıyor: ${s - 5}. Babaanne 10 ekliyor: ${s + 5}. Anne 3 alıyor: ${s + 2}.`,
+  })), // NEW
+  tooMany: variants([17, 22, 27], (n) => ({ de: `Am Abend wären es ${n}. In der Dose sind aber 14: zu viele.`, tr: `Akşam ${n} olurdu. Kutuda ise 14 var: Bu fazla.` })), // NEW num-ok: n is 17 or more
+  tooFew: variants([11, 12], (n) => ({ de: `Am Abend wären es ${n}. In der Dose sind aber 14: zu wenige.`, tr: `Akşam ${n} olurdu. Kutuda ise 14 var: Bu az.` })), // NEW num-ok: n is 11 or 12
   kittyBtn: { de: "KI-tty probiert", tr: "KI-tty denesin" }, // NEW
   hintKittyTry: { de: "Klick auf KI-tty probiert.", tr: "KI-tty denesin'e tıkla." }, // NEW
   helpKittyTry: {
     de: "Du hast geraten, und der Tag ist vorwärts gelaufen. Jetzt rate ich auch einmal. Klick auf KI-tty probiert.",
     tr: "Sen tahmin ettin ve gün ileri doğru oynadı. Şimdi ben de bir tahmin edeyim. KI-tty denesin'e tıkla.",
   }, // NEW
-  kittyTry: (n: number): Bi => ({ de: `Ich probiere auch eine Zahl: ${n}. Schau zu!`, tr: `Ben de bir sayı deneyeyim: ${n}. İzle!` }), // NEW
+  kittyTry: variants([9, 15], (n) => ({ de: `Ich probiere auch eine Zahl: ${n}. Schau zu!`, tr: `Ben de bir sayı deneyeyim: ${n}. İzle!` })), // NEW
   slow: {
     de: "Raten, den ganzen Tag nachspielen, wieder raten: Das dauert! Den Abend kennen wir doch genau: 14. Gehen wir den Tag rückwärts.",
     tr: "Tahmin et, bütün günü baştan oynat, yine tahmin et: Bu uzun sürüyor! Akşamı zaten tam biliyoruz: 14. Günü sondan başa doğru takip edelim.",
@@ -137,17 +111,18 @@ export const T = {
     de: "Zieh die Abenddose einen Platz zurück, auf Mamas Karte. Oder klick zuerst die Dose an und dann Mamas Karte.",
     tr: "Akşam kutusunu bir yer geriye, annenin kartının üstüne sürükle. Ya da önce kutuya, sonra annenin kartına tıkla.",
   }, // NEW
-  hintWalkTo: (who: Who): Bi => ({ de: `Zieh die Dose auf ${CARD_DE[who]}.`, tr: `Kutuyu ${CARD_DAT_TR[who]} sürükle.` }), // NEW
+  hintWalkTo: {
+    papa: { de: "Zieh die Dose auf Papas Karte.", tr: "Kutuyu babanın kartına sürükle." },
+    mama: { de: "Zieh die Dose auf Mamas Karte.", tr: "Kutuyu annenin kartına sürükle." },
+    babaanne: { de: "Zieh die Dose auf Omas Karte.", tr: "Kutuyu babaannenin kartına sürükle." },
+  }, // NEW
   helpWalk: {
     de: "Die Abenddose mit 14 steht ganz rechts. Rückwärts kommt zuerst die letzte Karte vom Tag: Mama. Zieh die Dose auf Mamas Karte.",
     tr: "İçinde 14 kurabiye olan akşam kutusu en sağda. Geriye giderken önce günün son kartı gelir: anne. Kutuyu annenin kartına sürükle.",
   }, // NEW
-  walkOrder: (who: Who, set: SetId = 0): Bi => {
-    const t = SETS[set].tok;
-    return {
-      de: `Rückwärts kommt zuerst die Karte gleich links neben ${t.de.dat}: ${WHO_NAME[who].de}. Zieh ${t.de.acc} dorthin.`,
-      tr: `Geriye giderken önce ${t.tr.gen} hemen solundaki kart gelir: ${low(who)}. ${t.tr.acc} oraya sürükle.`,
-    };
+  walkOrder: {
+    de: "Rückwärts gehst du immer einen Platz nach links, auf die Karte gleich daneben.",
+    tr: "Geriye doğru hep bir yer sola gidersin, hemen yanındaki karta.",
   }, // NEW
   claim: {
     de: "Mamas Karte dreht sich um: ihr Teller mit 3 Guetzli. Ich weiss es! Mama hat 3 genommen, also nehmen wir 3 weg.",
@@ -281,16 +256,18 @@ export const T = {
     de: "Rechts ist die Schule, dort zeigt die Uhrkarte 8 Uhr. Davor liegen die Felder für Frühstück und Schulweg, jedes Feld 10 Minuten. Rate zuerst: Klick auf eine Uhrzeit.",
     tr: "Sağda okul var, saat kartı 8'i gösteriyor. Önünde kahvaltı ve okul yolu kareleri var, her kare 10 dakika. Önce tahmin et: Bir saate tıkla.",
   }, // NEW
-  getupPicked: (t: number): Bi => ({
+  /** t: the four times she can pick, in minutes after midnight (7:00, 7:20, 7:40, 8:40). */
+  getupPicked: variants([420, 440, 460, 520], (t) => ({
     de: `Du sagst ${timeDe(t)}. Jetzt prüfen wir rückwärts: Zieh die Uhrkarte auf das letzte Feld vom Schulweg.`,
     tr: `Sen saat ${timeTr(t)} diyorsun. Şimdi geriye doğru kontrol edelim: Saat kartını okul yolunun son karesine sürükle.`,
-  }), // NEW
+  })), // NEW
   hintGetupWalk: { de: "Zieh die Uhrkarte ein Feld nach links.", tr: "Saat kartını bir kare sola sürükle." }, // NEW
   helpGetupWalk: {
     de: "Die Uhrkarte wandert rückwärts, Feld für Feld. Jedes Feld ist 10 Minuten. Zieh sie auf das nächste Feld links.",
     tr: "Saat kartı kare kare geriye doğru gidiyor. Her kare 10 dakika. Onu soldaki bir sonraki kareye sürükle.",
   }, // NEW
-  getupTile: (t: number): Bi => ({ de: `${timeDe(t)}.`, tr: `Saat ${timeTr(t)}.` }), // NEW
+  /** The tiles without a line of their own: 7:30 and 7:50. */
+  getupTile: variants([450, 470], (t) => ({ de: `${timeDe(t)}.`, tr: `Saat ${timeTr(t)}.` })), // NEW
   getupLeave: { de: "Losgehen um 7 Uhr 40. Jetzt noch das Frühstück.", tr: "Saat 7.40'ta yola çıkış. Şimdi sıra kahvaltıda." }, // NEW
   getupDone: { de: "Aufstehen um 7 Uhr 20! Klick auf Vorwärts prüfen.", tr: "Saat 7.20'de kalkış! İleri doğru kontrol et'e tıkla." }, // NEW
   getupCheck: {
@@ -326,87 +303,75 @@ export const T = {
   exSame: { de: "Das ist wieder derselbe Trick: am Ende anfangen und jeden Schritt umdrehen.", tr: "Yine aynı numara: sondan başla ve her adımı tersine çevir." }, // NEW
   helpExDone: { de: "Fertig, gut gemacht! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.", tr: "Bitti, aferin! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla." }, // NEW
   helpExDoneLast: { de: "Fertig, gut gemacht! Jetzt kannst du üben. Klick auf Jetzt üben.", tr: "Bitti, aferin! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla." }, // NEW
-  pScene: (set: SetId, end: number, events: readonly Ev[]): Bi => {
-    const st = SETS[set];
-    const evs = events.map((ev) => evText(set, ev));
+  // The evening number and every event are on the board (badge and card captions): the lines name the setting only.
+  pScene: variants(SET_IDS, (set) => {
+    const st = SETS[set as SetId];
     return {
-      de: `${st.name.de}: Am Abend ${sein(end)} ${count(end, st.noun).de} ${st.at.de}. ${evs.map((e, i) => `${i === 0 ? "Heute" : "Dann"} ${e.de}.`).join(" ")} Wie viele ${st.noun.de[1]} waren am Morgen ${st.at.de}?`,
-      tr: `${st.name.tr}: Akşam ${st.at.tr} ${count(end, st.noun).tr} var. ${evs.map((e, i) => `${i === 0 ? "Bugün" : "Sonra"} ${e.tr}.`).join(" ")} Sabah ${st.at.tr} kaç ${st.noun.tr} vardı?`,
+      de: `${st.name.de}. Rechts siehst du den Abend, davor die Karten vom Tag. Wie viele ${st.noun.de[1]} waren am Morgen ${st.at.de}?`,
+      tr: `${st.name.tr}. Sağda akşamı, önünde de günün kartlarını görüyorsun. Sabah ${st.at.tr} kaç ${st.noun.tr} vardı?`,
     };
-  }, // NEW
+  }), // NEW
   pPredict: { de: "Was meinst du? Klick zuerst auf eine Zahl für den Morgen.", tr: "Sence? Önce sabah için bir sayıya tıkla." }, // NEW
-  pWalk: (g: number, set: SetId): Bi => ({
-    de: `Du sagst ${g}. Jetzt geh rückwärts: Zieh ${SETS[set].tok.de.acc} auf die letzte Karte vom Tag.`,
-    tr: `Sen ${g} diyorsun. Şimdi geriye doğru git: ${SETS[set].tok.tr.acc} günün son kartına sürükle.`,
-  }), // NEW
-  pHintWalk: (set: SetId): Bi => ({
-    de: `Zieh ${SETS[set].tok.de.acc} auf die nächste Karte links.`,
-    tr: `${SETS[set].tok.tr.acc} soldaki bir sonraki karta sürükle.`,
-  }), // NEW
+  pWalk: variants(SET_IDS, (set) => ({
+    de: `Dein Tipp steht oben. Jetzt geh rückwärts: Zieh ${SETS[set as SetId].tok.de.acc} auf die letzte Karte vom Tag.`,
+    tr: `Tahminin yukarıda yazıyor. Şimdi geriye doğru git: ${SETS[set as SetId].tok.tr.acc} günün son kartına sürükle.`,
+  })), // NEW
+  pHintWalk: variants(SET_IDS, (set) => ({
+    de: `Zieh ${SETS[set as SetId].tok.de.acc} auf die nächste Karte links.`,
+    tr: `${SETS[set as SetId].tok.tr.acc} soldaki bir sonraki karta sürükle.`,
+  })), // NEW
   yourTip: (g: number): Bi => ({ de: `Dein Tipp: ${g}`, tr: `Tahminin: ${g}` }), // NEW
   pHelpPredict: {
     de: "Oben siehst du den Tag: links der Morgen mit dem Fragezeichen, dann die Karten, rechts der Abend. Rate zuerst, was am Morgen war: Klick unten auf eine Zahl.",
     tr: "Yukarıda günü görüyorsun: solda soru işaretli sabah, sonra kartlar, sağda akşam. Önce sabah ne olduğunu tahmin et: Aşağıda bir sayıya tıkla.",
   }, // NEW
-  pHelpWalk: (set: SetId): Bi => {
-    const t = SETS[set].tok;
+  pHelpWalk: variants(SET_IDS, (set) => {
+    const t = SETS[set as SetId].tok;
     return {
       de: `Ganz rechts steht ${t.de.nom} mit der Zahl vom Abend. Geh rückwärts, Karte für Karte: Zieh ${t.de.acc} auf die nächste Karte links. Dort wählst du: hinein oder heraus.`,
       tr: `En sağda akşamın sayısını gösteren ${t.tr.nom} var. Kart kart geriye doğru git: ${t.tr.acc} soldaki bir sonraki karta sürükle. Orada sen seçersin: içeri mi, dışarı mı?`,
     };
-  }, // NEW
+  }), // NEW
   pHelpDouble: {
     de: "Auf dieser Karte steht: noch einmal so viele. Unter der Karte liegen zwei Gruppen: die Hälfte heraus, oder noch einmal so viele hinein. Zieh eine davon, dann prüfen wir vorwärts.",
     tr: "Bu kartta şöyle yazıyor: bir o kadar daha. Kartın altında iki grup var: yarısı dışarı ya da bir o kadar daha içeri. Birini sürükle, sonra ileri doğru kontrol ederiz.",
   }, // NEW
-  pRight: (v: number, after: number): Bi => ({ de: `${v}. Vorwärts gibt das wieder ${after}. Passt!`, tr: `${v}. İleri doğru yine ${after} eder. Uyuyor!` }), // NEW
-  pWrong: (v: number, fwd: number, after: number): Bi => ({
-    de: `${v}. Vorwärts gibt das ${fwd}. Hier stand aber ${after}. Probier die andere Richtung.`,
-    tr: `${v}. İleri doğru bu ${fwd} eder. Burada ise ${after} yazıyordu. Öbür yönü dene.`,
-  }), // NEW
-  pTooSmall: (after: number, n: number): Bi => ({
-    de: `${n} von ${after} wegnehmen? Dafür ist ${after} zu klein. Probier die andere Richtung.`,
-    tr: `${trCase(after, "abl")} ${n} çıkarmak mı? Bunun için ${after} çok küçük. Öbür yönü dene.`,
-  }), // NEW
-  /** Her wrong undo gave v, and forward the event wants more than v: her result first, as in papaWrong. */
-  pTooFew: (set: SetId, who: Who, n: number, v: number): Bi => {
-    const st = SETS[set];
-    return {
-      de: `${v}. Vorwärts will ${WHO_NAME[who].de} ${count(n, st.noun).de} nehmen, und ${st.at.de} ${sein(v)} nur ${count(v, st.noun).de}. Das ist zu wenig. Probier die andere Richtung.`,
-      tr: `${v}. İleri doğru ${low(who)} ${count(n, st.noun).tr} almak istiyor, ${st.at.tr} ise sadece ${count(v, st.noun).tr} var. Bu çok az. Öbür yönü dene.`,
-    };
+  // Practice feedback: the token, the TRY chip and the cards show every number, so the lines say none.
+  pRight: { de: "Passt! Vorwärts gerechnet kommt wieder die Zahl rechts daneben heraus.", tr: "Uyuyor! İleri doğru hesaplayınca yine sağdaki sayı çıkıyor." }, // NEW
+  pWrong: {
+    de: "Vorwärts gerechnet kommt hier eine andere Zahl heraus. Probier die andere Richtung.",
+    tr: "İleri doğru hesaplayınca burada başka bir sayı çıkıyor. Öbür yönü dene.",
   }, // NEW
-  /** Steep: the sum she works out after the right bundle, spoken and on the card. */
-  calcSay: (op: Op, after: number, n: number): Bi =>
-    op === "double"
-      ? { de: `die Hälfte von ${after}`, tr: `${trCase(after, "gen")} yarısı` }
-      : op === "take"
-        ? { de: `${after} plus ${n}`, tr: `${after} artı ${n}` }
-        : { de: `${after} minus ${n}`, tr: `${after} eksi ${n}` }, // NEW
+  pTooSmall: {
+    de: "So viele wegnehmen? Dafür ist die Zahl hier zu klein. Probier die andere Richtung.",
+    tr: "Bu kadarını çıkarmak mı? Bunun için buradaki sayı çok küçük. Öbür yönü dene.",
+  }, // NEW
+  pTooFew: {
+    de: "Vorwärts gerechnet will hier jemand mehr nehmen, als da ist. Probier die andere Richtung.",
+    tr: "İleri doğru hesaplayınca burada biri, olandan daha fazlasını almak istiyor. Öbür yönü dene.",
+  }, // NEW
+  /** Steep: the sum she works out after the right bundle, on the card (never spoken). */
   calcCard: (op: Op, after: number, n: number): Bi =>
     op === "double"
       ? { de: `Hälfte von ${after} = ?`, tr: `${trCase(after, "gen")} yarısı = ?` }
       : { de: `${after} ${op === "take" ? "+" : "−"} ${n} = ?`, tr: `${after} ${op === "take" ? "+" : "−"} ${n} = ?` }, // NEW
-  pCalc: (sum: Bi): Bi => ({
-    de: `Die Richtung passt! Jetzt rechnest du: ${sum.de}. Wie viel ist das? Klick unten auf die Zahl.`,
-    tr: `Yön doğru! Şimdi sen hesapla: ${sum.tr}. Kaç eder? Aşağıda sayıya tıkla.`,
-  }), // NEW
-  pCalcAgain: (sum: Bi): Bi => ({
-    de: `Rechne noch einmal: ${sum.de}. Klick auf eine andere Zahl.`,
-    tr: `Bir daha hesapla: ${sum.tr}. Başka bir sayıya tıkla.`,
-  }), // NEW
+  pCalc: {
+    de: "Die Richtung passt! Jetzt rechnest du die Rechnung auf der Karte. Wie viel gibt das? Klick unten auf die Zahl.",
+    tr: "Yön doğru! Şimdi karttaki işlemi sen hesapla. Kaç eder? Aşağıda sayıya tıkla.",
+  }, // NEW
+  pCalcAgain: { de: "Rechne die Karte noch einmal. Klick auf eine andere Zahl.", tr: "Karttaki işlemi bir daha hesapla. Başka bir sayıya tıkla." }, // NEW
   pHintCalc: { de: "Klick auf die Zahl, die herauskommt.", tr: "Çıkan sayıya tıkla." }, // NEW
   pHelpCalc: {
     de: "Die Richtung stimmt. Jetzt rechnest du: Unter der Rechnung stehen vier Zahlen. Klick auf die Zahl, die herauskommt. Dann geht es weiter rückwärts.",
     tr: "Yön doğru. Şimdi sen hesaplıyorsun: Aşağıda dört sayı var. Çıkan sayıya tıkla. Sonra geriye doğru devam ederiz.",
   }, // NEW
-  pMorning: (v: number): Bi => ({ de: `Am Morgen: ${v}! Klick auf Vorwärts prüfen.`, tr: `Sabah: ${v}! İleri doğru kontrol et'e tıkla.` }), // NEW
-  pCheckOk: (end: number): Bi => ({ de: `Vorwärts geht der Tag genau auf: am Abend ${end}.`, tr: `İleri doğru gün tam tutuyor: akşam ${end}.` }), // NEW
-  pGuessRight: (g: number): Bi => ({ de: `Und du hast ${g} gesagt. Genau getroffen!`, tr: `Sen de ${g} demiştin. Tam isabet!` }), // NEW
-  pGuessOther: (g: number, v: number): Bi => ({
-    de: `Du hast ${g} gesagt. Der Weg zurück zeigt ${v}, und damit geht der Tag genau auf.`,
-    tr: `Sen ${g} demiştin. Geriye doğru yol ${v} gösteriyor ve gün bununla tam tutuyor.`,
-  }), // NEW
+  pMorning: { de: "Du bist am Morgen angekommen! Klick auf Vorwärts prüfen.", tr: "Sabaha vardın! İleri doğru kontrol et'e tıkla." }, // NEW
+  pCheckOk: { de: "Vorwärts geht der Tag genau auf: Am Abend kommt die richtige Zahl heraus.", tr: "İleri doğru gün tam tutuyor: Akşam doğru sayı çıkıyor." }, // NEW
+  pGuessRight: { de: "Und das war genau dein Tipp. Genau getroffen!", tr: "Bu da tam senin tahminin. Tam isabet!" }, // NEW
+  pGuessOther: {
+    de: "Schau auf deinen Tipp und auf den Morgen. Der Weg zurück hat den Morgen gefunden, und damit geht der Tag genau auf.",
+    tr: "Tahminine ve sabaha bak. Geriye doğru yol sabahı buldu ve gün bununla tam tutuyor.",
+  }, // NEW
   pNextDo: { de: "Noch eine Runde? Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir tur daha? Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW
   helpPDone: { de: "Fertig, gut gemacht! Klick auf Nochmal. Oder probier Steiler.", tr: "Bitti, aferin! Bir daha'ya tıkla. Ya da Daha zor'u dene." }, // NEW
   hintPDone: { de: "Klick auf Nochmal. Oder klick auf Steiler.", tr: "Bir daha'ya tıkla. Ya da Daha zor'a tıkla." }, // NEW

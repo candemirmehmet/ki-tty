@@ -252,30 +252,30 @@ export const T = {
   },
 
   // Practice
-  pAsk: (a: number, b: number): Bi => ({
-    de: `Neue Körbe! ${a} plus ${b}. Gerade oder ungerade? Klick auf deine Antwort.`,
-    tr: `Yeni sepetler! ${a} artı ${b}. Çift mi, tek mi? Cevabına tıkla.`,
-  }), // NEW
-  pAskBig: (a: number, b: number): Bi => ({
-    de: `Grosse Zahlen! ${a} plus ${b}. Gerade oder ungerade? Tipp: Nur die letzten Ziffern zählen. Klick auf deine Antwort.`,
-    tr: `Büyük sayılar! ${a} artı ${b}. Çift mi, tek mi? İpucu: Sadece son basamaklar önemli. Cevabına tıkla.`,
-  }), // NEW
-  pAskTimes: (a: number, g: number): Bi => ({
-    de: `${g} Säcke mit je ${a} Socken. Sind es zusammen gerade oder ungerade viele? Klick auf deine Antwort.`,
-    tr: `${g} torba, her birinde ${a} çorap. Hepsi birlikte çift mi, tek mi? Cevabına tıkla.`,
-  }), // NEW
+  pAsk: {
+    de: "Neue Körbe! Schau die Rechnung oben an. Gerade oder ungerade? Klick auf deine Antwort.",
+    tr: "Yeni sepetler! Yukarıdaki işleme bak. Çift mi, tek mi? Cevabına tıkla.",
+  }, // NEW
+  pAskBig: {
+    de: "Grosse Zahlen! Schau die Rechnung oben an. Gerade oder ungerade? Tipp: Nur die letzten Ziffern zählen. Klick auf deine Antwort.",
+    tr: "Büyük sayılar! Yukarıdaki işleme bak. Çift mi, tek mi? İpucu: Sadece son basamaklar önemli. Cevabına tıkla.",
+  }, // NEW
+  pAskTimes: {
+    de: "Neue Säcke voller Socken! Schau die Rechnung oben an. Sind es zusammen gerade oder ungerade viele? Klick auf deine Antwort.",
+    tr: "Çorap dolu yeni torbalar! Yukarıdaki işleme bak. Hepsi birlikte çift mi, tek mi? Cevabına tıkla.",
+  }, // NEW
   pCheck: {
     de: "Jetzt prüfen wir mit den Paaren. Klick auf «Zusammenlegen», dann kommen die Körbe zusammen.",
     tr: "Şimdi çiftlerle kontrol edelim. «Birleştir» düğmesine tıkla, sepetler bir araya gelsin.",
   }, // NEW
-  pCheckBig: (da: number, db: number): Bi => ({
-    de: `Hunderter und Zehner sind lauter Paare. Übrig bleiben nur ${da} und ${db}. Klick auf «Zusammenlegen».`,
-    tr: `Yüzlükler ve onluklar hep çiftlerden oluşur. Geriye sadece ${da} ve ${db} kalır. «Birleştir» düğmesine tıkla.`,
-  }), // NEW
-  pCheckTimes: (g: number): Bi => ({
-    de: `In jedem Sack bleibt eine Socke allein, also ${g} einsame Socken. Klick auf «Zusammenlegen».`,
-    tr: `Her torbada bir çorap yalnız kalır, yani ${g} yalnız çorap. «Birleştir» düğmesine tıkla.`,
-  }), // NEW
+  pCheckBig: {
+    de: "Hunderter und Zehner sind lauter Paare. Übrig bleiben nur die roten letzten Ziffern. Klick auf «Zusammenlegen».",
+    tr: "Yüzlükler ve onluklar hep çiftlerden oluşur. Geriye sadece kırmızı son basamaklar kalır. «Birleştir» düğmesine tıkla.",
+  }, // NEW
+  pCheckTimes: {
+    de: "In jedem Sack bleibt eine Socke allein. So viele Säcke, so viele einsame Socken. Klick auf «Zusammenlegen».",
+    tr: "Her torbada bir çorap yalnız kalır. Kaç torba varsa o kadar yalnız çorap. «Birleştir» düğmesine tıkla.",
+  }, // NEW
   joinBtn: { de: "Zusammenlegen", tr: "Birleştir" }, // NEW
   doJoinBtn: { de: "Klick auf «Zusammenlegen».", tr: "«Birleştir» düğmesine tıkla." }, // NEW
   helpRound: {
@@ -306,7 +306,6 @@ export const T = {
   resOdd: { de: "Eine Socke bleibt allein. Ungerade!", tr: "Bir çorap yalnız kaldı. Tek!" }, // NEW
   pSame: { de: "Genau wie du gesagt hast!", tr: "Aynen dediğin gibi!" }, // NEW
   pOther: { de: "Hmm, zählen wir die Paare und schauen, ob eine Socke allein bleibt.", tr: "Hmm, çiftleri sayalım ve yalnız çorap kalıyor mu bakalım." }, // NEW
-  pSum: (a: number, b: number, s: number): Bi => ({ de: `${a} plus ${b} gibt ${s}.`, tr: `${a} artı ${b}, ${s} eder.` }), // NEW
-  pTimes: (a: number, g: number, p: number): Bi => ({ de: `${a} mal ${g} gibt ${p}.`, tr: `${a} kere ${g}, ${p} eder.` }), // NEW
+  pResult: { de: "Auf der Karte steht jetzt das Ergebnis.", tr: "Kartta şimdi sonuç yazıyor." }, // NEW: after a sum and after a product
   pMore: { de: "Willst du nochmal mit neuen Zahlen? Oder steiler?", tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?" }, // NEW
 };

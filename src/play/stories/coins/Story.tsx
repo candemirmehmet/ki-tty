@@ -12,6 +12,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  pick,
   sfx,
   useCounting,
   useKitty,
@@ -23,7 +24,7 @@ import { BusSvg, CatCoinSvg, PurseIcon } from "./art.tsx";
 import { EX_COUNT, ExampleScene } from "./examples.tsx";
 import { Box, CoinsLook, HomePay, LandPay, Sum, Tap, YesNo } from "./parts.tsx";
 import type { HomeDone, Item, Rel } from "./parts.tsx";
-import { KATZEN, SETS, desc, greedy, prefix } from "./money.ts";
+import { KATZEN, SETS, greedy, prefix } from "./money.ts";
 import { Round, SPEC } from "./practice.tsx";
 import type { K } from "./practice.tsx";
 import { T, money } from "./text.ts";
@@ -38,9 +39,9 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
   { id: "pay", line: T.pay8, help: T.helpPay8 },
   { id: "swap", line: T.offerSwap, help: T.helpSwap },
-  { id: "notes", line: T.notes38, help: T.helpNotes(money(38)) },
+  { id: "notes", line: T.notes38, help: T.helpNotes },
   { id: "katzen", help: T.helpKatzen }, // onEnter: the claim, then Katzenland
-  { id: "mine", help: T.helpBuild(money(6, "miau")) }, // onEnter: checkIt
+  { id: "mine", help: T.helpBuild }, // onEnter: checkIt
   { id: "hunt", line: T.huntAsk, help: T.helpHunt },
   { id: "decide", line: T.decideQ, mood: "proud", help: T.helpDecide },
   { id: "why", help: T.helpWhy }, // the WhyChooser asks "Warum?"
@@ -56,7 +57,6 @@ const K6 = [4, 1, 1];
 const M6 = [3, 3];
 const K10 = [4, 4, 1, 1];
 const M10 = [4, 3, 3];
-const MIAU6 = money(6, "miau");
 const items = (l: readonly number[], tag: string): Item[] => l.map((v, i) => ({ uid: `${tag}${i}`, v }));
 
 export function CoinsStory() {
@@ -107,7 +107,7 @@ export function CoinsStory() {
         claimSaid.current = false;
         sayClaim(() => k.say(T.katzenland));
       }
-      if (id === "mine") k.say(T.checkIt(MIAU6));
+      if (id === "mine") k.say(T.checkIt);
       if (id === "idea") sayIdea();
       if (id === "examples") {
         setExIdx(exStart.current);
@@ -177,16 +177,16 @@ export function CoinsStory() {
   const swapFinished = (d: HomeDone) => {
     k.react("hop");
     setSwapDone(true);
-    k.say(T.swapDone(d.list), { queue: d.swapped });
+    k.say(T.swapDone, { queue: d.swapped });
   };
 
   const notesDone = (d: HomeDone) => {
     sfx.group();
-    const amt = money(NOTES[round]);
+    const paidLine = pick(T.lightDone, NOTES[round]);
     if (round === 0) {
       setRound(1);
       const go = () => k.say(T.notes27);
-      k.say(T.lightDone(amt, d.list), { queue: d.swapped, then: d.startBig ? () => k.say(T.startBig, { then: go }) : go });
+      k.say(paidLine, { queue: d.swapped, then: d.startBig ? () => k.say(T.startBig, { then: go }) : go });
       return;
     }
     setPaid(false);
@@ -194,7 +194,7 @@ export function CoinsStory() {
     claimSaid.current = false;
     recipeSaid.current = false;
     s.to("katzen");
-    k.say(T.lightDone(amt, d.list), {
+    k.say(paidLine, {
       queue: d.swapped,
       then: () => sayRecipe(() => sayClaim(() => k.say(T.katzenland))),
     });
@@ -215,7 +215,7 @@ export function CoinsStory() {
     const count = () =>
       c.run("kitty", 3, {
         say: (i) => String(prefix(K6)[i - 1]),
-        then: () => k.say(T.kittyPaid, { then: () => k.say(T.lightestQ(MIAU6)) }),
+        then: () => k.say(T.kittyPaid, { then: () => k.say(T.lightestQ) }),
       });
     // She must have heard the recipe and the claim she is about to judge.
     if (!recipeSaid.current) sayRecipe(() => sayClaim(count));
@@ -229,7 +229,7 @@ export function CoinsStory() {
     setMineDone(false);
     setMineTries(0);
     s.to("mine");
-    k.say(a === "no" ? T.showMe(MIAU6) : T.checkIt(MIAU6));
+    k.say(a === "no" ? T.showMe : T.checkIt);
   };
 
   const echo = (right: "yes" | "no") => (answer.current === null ? null : answer.current === right ? T.youWereRight : T.goodCheck);
@@ -245,7 +245,7 @@ export function CoinsStory() {
       return true;
     }
     setMineTries((t) => t + 1);
-    k.say(rel === "same" ? T.same(MIAU6) : T.heavier(MIAU6));
+    k.say(rel === "same" ? T.same : T.heavier);
     return false;
   };
 
@@ -256,16 +256,15 @@ export function CoinsStory() {
     setHuntKey((x) => x + 1);
     const list = greedy(a, KATZEN.values);
     const run = prefix(list);
-    c.run("kitty", list.length, { say: (i) => String(run[i - 1]), then: () => k.say(T.huntPaid(money(a, "miau"), list)) });
+    c.run("kitty", list.length, { say: (i) => String(run[i - 1]), then: () => k.say(T.huntPaid) });
   };
 
-  const huntExact = (list: number[], rel: Rel): boolean => {
+  const huntExact = (_list: number[], rel: Rel): boolean => {
     if (huntA === null) return false;
-    const amt = money(huntA, "miau");
     if (huntA !== 10) {
       // The rule wins here: both purses stay side by side to compare, the amounts are open again, and
       // the next tap clears the board (huntPick).
-      k.say(T.huntWin(amt, rel === "heavier"));
+      k.say(rel === "heavier" ? T.huntWinLighter : T.huntWinSame);
       setTried((t) => (t.includes(huntA) ? t : [...t, huntA]));
       setHuntWon(true);
       return true;
@@ -275,11 +274,11 @@ export function CoinsStory() {
       k.react("cheer");
       setFound(true);
       setTried((t) => (t.includes(10) ? t : [...t, 10]));
-      k.say(T.huntFound(amt, desc(list)));
+      k.say(T.huntFound);
       return true;
     }
     setTries10((t) => t + 1);
-    k.say(rel === "same" ? T.same(amt) : T.heavier(amt));
+    k.say(rel === "same" ? T.same : T.heavier);
     return false;
   };
 
@@ -385,7 +384,7 @@ export function CoinsStory() {
         showHow
         guideBiggest={false}
         pic={round === 0 ? <BusSvg size={56} /> : <Person who="babaanne" size={40} />}
-        help={T.helpNotes(money(amt))}
+        help={T.helpNotes}
         onDone={notesDone}
       />
     );
@@ -404,8 +403,8 @@ export function CoinsStory() {
         open={mine && !mineDone}
         onExact={mineExact}
         pic={<FishSvg size={48} />}
-        hint={mine ? (mineDone ? null : T.hintFill(MIAU6)) : paid ? T.hintLightest : T.hintPayKitty}
-        help={mine ? (mineDone ? null : mineTries >= 2 ? T.helpMine2 : T.helpBuild(MIAU6)) : paid ? T.helpLightest : T.helpKatzen}
+        hint={mine ? (mineDone ? null : T.hintFill) : paid ? T.hintLightest : T.hintPayKitty}
+        help={mine ? (mineDone ? null : mineTries >= 2 ? T.helpMine2 : T.helpBuild) : paid ? T.helpLightest : T.helpKatzen}
         guideValue={mine && mineTries >= 2 ? KATZEN.mid : undefined}
         actions={
           mine ? (
@@ -423,7 +422,6 @@ export function CoinsStory() {
   }
 
   if (step === "hunt") {
-    const amt = huntA === null ? null : money(huntA, "miau");
     return (
       <LandPay
         key={`u${s.visit}-${huntKey}`}
@@ -448,9 +446,9 @@ export function CoinsStory() {
           )
         }
         side={<SixPair />}
-        hint={found ? null : amt === null || huntWon ? T.hintHunt : T.hintFill(amt)}
+        hint={found ? null : huntA === null || huntWon ? T.hintHunt : T.hintFill}
         help={
-          found ? null : amt === null || huntWon ? T.helpHunt : huntA === 10 && tries10 >= 2 ? T.helpMid(KATZEN.mid) : T.helpBuild(amt)
+          found ? null : huntA === null || huntWon ? T.helpHunt : huntA === 10 && tries10 >= 2 ? pick(T.helpMid, KATZEN.mid) : T.helpBuild
         }
         guideValue={huntA === 10 && tries10 >= 2 ? KATZEN.mid : undefined}
         actions={found && next("decide")}

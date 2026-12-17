@@ -321,7 +321,7 @@ export function MomentsBoard({ onNext }: { onNext: () => void }) {
               onPick={(n) => {
                 k.cut();
                 setPicked(n);
-                k.say(T.predicted(n));
+                k.say(T.predicted);
               }}
             />
           )}

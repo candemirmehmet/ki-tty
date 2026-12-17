@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, OnPlace } from "../../kit/index.ts";
 import { Compose, CompoundWord, DE_ART, LOOK, Pic, joinWord } from "./art.tsx";
-import { GLOSS, T } from "./text.ts";
+import { GLOSS, T, lineOf } from "./text.ts";
 
 export const FIRSTS = ["Apfel", "Haus", "Hand"] as const;
 export const SECONDS = ["Baum", "Tür", "Schuh"] as const;
@@ -13,7 +13,7 @@ export const SECONDS = ["Baum", "Tür", "Schuh"] as const;
 /** What KI-tty says about a + b: its own line for a real word, else the funny "a kind of b". */
 export function compoundLine(a: string, b: string): Bi {
   const w = joinWord([a, b]);
-  return T.real[w] ?? T.joinUnknown(w, b, GLOSS[b] ?? b);
+  return T.real[w] ?? lineOf(T.joinUnknown, b);
 }
 
 /** A word card with its picture (none at size 0); the Turkish meaning shows when Turkish is on. */

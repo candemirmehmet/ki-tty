@@ -1,7 +1,7 @@
 // The idea screen and the three family examples (sub-screens of the idea step).
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Card, CountBadge, Grid, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, BigButton, Card, CountBadge, Grid, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { HeapSvg, PatchSvg, PotSvg, TinSvg, TulipBagSvg, TurtleSvg } from "./art.tsx";
 import { CENTRE, LINES, LO_SHU, SOLUTIONS, lineSum } from "./logic.ts";
@@ -86,8 +86,8 @@ export const EXAMPLES: readonly Example[] = [
     badge: 54,
     options: [15, 18, 54],
     right: 18,
-    miss: (x) => (x === 15 ? T.exMiss15 : T.missShare(54, 3)),
-    rightLine: T.exRightLine(54, 18),
+    miss: (x) => (x === 15 ? T.exMiss15 : pickLine(T.missShare, 3)),
+    rightLine: T.exRightOpa,
   },
   {
     who: "mama",
@@ -97,8 +97,8 @@ export const EXAMPLES: readonly Example[] = [
     badge: null,
     options: [50, 90, 150],
     right: 50,
-    miss: (x) => (x === 90 ? T.exMissCentrePick(90) : T.exMissTotal),
-    rightLine: T.exRightCentre(50),
+    miss: (x) => (x === 90 ? T.exMissCentrePick : T.exMissTotal),
+    rightLine: T.exRightCentre,
   },
   {
     who: "papa",
@@ -108,8 +108,8 @@ export const EXAMPLES: readonly Example[] = [
     badge: 90,
     options: [10, 15, 30],
     right: 30,
-    miss: (x) => (x === 15 ? T.exMiss15 : T.missShare(90, 3)),
-    rightLine: T.exRightLine(90, 30),
+    miss: (x) => (x === 15 ? T.exMiss15 : pickLine(T.missShare, 3)),
+    rightLine: T.exRightPapa,
   },
 ];
 
@@ -119,7 +119,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
   const last = onMore === undefined;
   const [picked, setPicked] = useState<number | null>(null);
   const done = picked === ex.right;
-  const doneHelp = useMemo(() => T.helpExDone(last), [last]);
+  const doneHelp = last ? T.helpExDoneLast : T.helpExDone;
   useHelp(done ? doneHelp : T.exHelp);
 
   useEffect(() => {

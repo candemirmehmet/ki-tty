@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Card, Hint, NumberChoices, Scene, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Card, Hint, NumberChoices, Scene, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw, PracticeSpec } from "../../kit/index.ts";
 import { CellarStairSvg } from "./art.tsx";
 import { CarryRound } from "./carry.tsx";
@@ -62,30 +62,28 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
         n={n}
         mode="opa"
         options={options}
-        intro={T.pOpaScene(n)}
+        intro={T.pOpaScene}
         actions={actions}
         onEnd={() => {
           sfx.done();
-          k.say(T.pOpaDone(OPA[n], FIB[n]), { mood: "proud" });
+          k.say(T.pOpaDone, { mood: "proud" });
           k.say(T.pNextDo, { queue: true });
           onDone();
         }}
       />
     );
-  const a = FIB[n - 1];
-  const b = FIB[n - 2];
   return (
     <CarryRound
       n={n}
       mode="normal"
       options={options}
-      intro={T.pScene(n)}
+      intro={T.pScene}
       actions={actions}
       onEnd={(pick) => {
         sfx.done();
         k.react("cheer");
-        k.say(pick === FIB[n] ? T.doneRight(a, b) : T.doneOther(n, a, b), { mood: "proud" });
-        k.say(T.saved(b, a), { queue: true });
+        k.say(pickLine(pick === FIB[n] ? T.doneRight : T.doneOther, n), { mood: "proud" });
+        k.say(T.saved, { queue: true });
         k.say(T.pNextDo, { queue: true });
         onDone();
       }}
@@ -110,8 +108,8 @@ function RowRound({ n, onDone, actions }: { n: number; onDone: () => void; actio
 
   useEffect(() => {
     k.setHat(null);
-    k.say(T.pRowScene(n), { mood: "curious" });
-    k.say(T.pRowNext(start + 1), { queue: true });
+    k.say(T.pRowScene, { mood: "curious" });
+    k.say(T.pRowNext, { queue: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (x: number) => {
@@ -122,11 +120,11 @@ function RowRound({ n, onDone, actions }: { n: number; onDone: () => void; actio
       setGlow([]);
       setPick(null);
       if (next < n) setOptions(sumOptions(FIB[next - 1], FIB[next]));
-      k.say(T.pRowRight(FIB[next - 1], FIB[next - 2]), { mood: "happy" });
-      if (next < n) k.say(T.pRowNext(next + 1), { queue: true });
+      k.say(pickLine(T.pRowRight, next), { mood: "happy" });
+      if (next < n) k.say(T.pRowNext, { queue: true });
       else {
         k.react("cheer");
-        k.say(T.pRowDone(n, FIB[n]), { mood: "proud", queue: true });
+        k.say(T.pRowDone, { mood: "proud", queue: true });
         k.say(T.pNextDo, { queue: true });
         onDone();
       }
