@@ -19,7 +19,12 @@ KI-tty asks `KIT.homeAsk`.
 **KI-tty:** `const k = useKitty()` gives `k.lang`, `k.calm`, `k.t(bi)`, and
 - `k.say(bi, { mood?, queue?, then? })`: shows and speaks a line; `then` runs when it is over (chain lines with it).
 - `k.setMood("curious" | "thinking" | "confused" | "happy" | "proud" | "sleepy")`
-- `k.react("hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer", { item? })`: `cheer` = hearts, purr, tada; `tumble` drops `item` (default apples).
+- `k.react("hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick", { item? })`: `cheer` = hearts, purr, tada; `tumble` drops `item` (default apples) and is for KI-tty's own mistake.
+  `wrongPick` is for her wrong pick: KI-tty only looks thoughtful (`WRONG_PICK` in `tuning.ts`, playtest pending D23), no sound, no tumble.
+- **Sleep.** After 30 quiet seconds KI-tty falls asleep (not in calm mode). She stays awake while she speaks, while
+  her show runs and while a decision (`Decision`, JudgeButtons, WhyChooser, NumberChoices) is on screen. A click or key
+  wakes her with a meow and a wake line; a tap on her bubble wakes her silently, so the button under the finger works.
+  `k.say` wakes her too. In development a line longer than `MAX_LINE` logs a warning.
 - `k.setHat(node | null)`: something on her head. `k.later(ms, fn)`: a delayed step, cancelled on leaving.
 
 **Hands on.** `<PickPlace onPlace={(pieceId, spotId) => ...}>` around `<Piece id label={bi} disabled? wiggle? layoutId?>pic</Piece>`

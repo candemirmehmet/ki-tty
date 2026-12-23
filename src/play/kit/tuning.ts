@@ -1,9 +1,10 @@
 // The one place for playtest-pending values (design 5.1). Each is one constant here, so a playtest verdict
-// is a one-line change. Here: K1, D7 hand timing and D6 step bar; a later task adds D23 wrong-pick
-// reaction (Task 16). Nothing here imports React, the DOM or import.meta at runtime: node tests read it.
+// is a one-line change. Here: K1, D7 hand timing, D6 step bar and D23 wrong-pick reaction.
+// Nothing here imports React, the DOM or import.meta at runtime: node tests read it.
 // Type-only imports are allowed. Tests never assert these values; they assert behaviour.
 
 import type { StepBarMode } from "./limits.ts";
+import type { Mood } from "./types.ts";
 
 /** How often KI-tty's claim is right, where a story lets her judge it (K1). */
 export const KITTY_RIGHT_P = 1 / 3;
@@ -30,3 +31,6 @@ export const FROM_ONLY_SWEEP_DEG = 90;
 
 /** D6 (b): the step bar dims the dots she has not reached. (a) "keep", (c) "hideOnDecide" (see `StepBarMode`). */
 export const STEP_BAR: StepBarMode = "dim";
+
+/** D23: her wrong pick sets this mood and nothing else (no sound, no tumble). `tumble` stays for KI-tty's own mistake. */
+export const WRONG_PICK: { readonly mood: Mood } = { mood: "thinking" };

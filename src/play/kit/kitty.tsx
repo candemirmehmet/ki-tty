@@ -11,14 +11,16 @@ import { HTML_LANG } from "../../ui/lang.ts";
 import { useLanguage } from "../../ui/language.tsx";
 import { readStored, writeStored } from "../../ui/storage.ts";
 import { AppleSvg, HeartSvg, SpeakerIcon } from "./art.tsx";
-import { helpNow, showMe } from "./guide.tsx";
+import { DECISION_SELECTOR, helpNow, showMe } from "./guide.tsx";
+import { MAX_LINE } from "./limits.ts";
 import { isWatching, nudgeWatch } from "./turn.tsx";
 import { setSoundEnabled, sfx } from "./sound.ts";
 import { isSpeaking, setSpeechEnabled, speak, stopSpeech, speakLine } from "./speech.ts";
 import { KIT } from "./text.ts";
+import { WRONG_PICK } from "./tuning.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
 
-export type Reaction = "hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer";
+export type Reaction = "hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick";
 
 export interface SayOptions {
   readonly mood?: Mood;
@@ -35,7 +37,10 @@ export interface Kitty {
   t(line: Bi): string;
   say(line: Bi, opts?: SayOptions): void;
   setMood(mood: Mood): void;
-  /** A body reaction. "cheer" is a dance with hearts, a purr and a tada. Only the mood changes in calm mode. */
+  /**
+   * A body reaction. "cheer" is a dance with hearts, a purr and a tada. "wrongPick" (her wrong pick) only sets
+   * the `WRONG_PICK` mood: no sound, no body move. Only the mood changes in calm mode.
+   */
   react(reaction: Reaction, opts?: { item?: ReactNode }): void;
   /** Something on her head (a plate, a crown of blocks), or null. */
   setHat(hat: ReactNode | null): void;
@@ -50,7 +55,7 @@ export interface Kitty {
 }
 
 interface Effect {
-  readonly name: Exclude<Reaction, "cheer"> | "none";
+  readonly name: Exclude<Reaction, "cheer" | "wrongPick"> | "none";
   readonly id: number;
   readonly item?: ReactNode;
 }
@@ -87,6 +92,11 @@ const SOUND_KEY = "ki-tty.sound";
 const SLEEP_AFTER = 30_000;
 
 const Ctx = createContext<Inner | undefined>(undefined);
+
+/** In development, names a line too long for her bubble (`text:check` catches most; this catches built lines). */
+function warnLong(l: Bi, lang: Lang): void {
+  if (import.meta.env.DEV && l[lang].length > MAX_LINE) console.warn("[kit] line over", MAX_LINE, "characters:", l.de.slice(0, 60));
+}
 
 function useInner(): Inner {
   const k = useContext(Ctx);
@@ -156,11 +166,14 @@ export function KittyProvider({ children }: { children: ReactNode }) {
     let last = Date.now();
     let wakeTimer = 0;
     const z = sleep.current;
-    const act = () => {
+    const act = (e: Event) => {
       last = Date.now();
       if (!z.asleep) return;
       z.asleep = false;
       setMood(z.before);
+      // A tap on her bubble wakes her without a word: the wake line would swap the bubble (its key) and take away
+      // the help or replay button under her finger before the click lands.
+      if (e.target instanceof Element && e.target.closest(".pl-bubble")) return;
       setOverride(KIT.wake[langRef.current]);
       sfx.meow();
       speakLine(KIT.wake, langRef.current, { aside: true });
@@ -169,7 +182,8 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       wakeTimer = window.setTimeout(() => setOverride(null), 1500);
     };
     const tick = window.setInterval(() => {
-      if (isSpeaking() || isWatching()) last = Date.now();
+      // No sleep while she is deciding: a decision (practice included) on screen keeps her awake.
+      if (isSpeaking() || isWatching() || document.querySelector(DECISION_SELECTOR) !== null) last = Date.now();
       if (z.asleep || Date.now() - last < SLEEP_AFTER) return;
       z.asleep = true;
       z.before = moodRef.current;
@@ -204,6 +218,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       soundOn,
       t: (l) => l[lang],
       say(l, opts = {}) {
+        warnLong(l, langRef.current);
         setOverride(null);
         setLine(l);
         if (sleep.current.asleep) {
@@ -227,6 +242,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         });
       },
       tell(l, m) {
+        warnLong(l, langRef.current);
         setOverride(null);
         setLine(l);
         if (m) setMood(m);
@@ -234,6 +250,10 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       },
       setMood,
       react(r, opts = {}) {
+        if (r === "wrongPick") {
+          setMood(WRONG_PICK.mood);
+          return;
+        }
         if (r === "cheer") {
           setMood("happy");
           sfx.purr();
