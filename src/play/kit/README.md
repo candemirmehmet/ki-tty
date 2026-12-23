@@ -17,6 +17,11 @@ export default defineStory({ id: "coins", category: "zeit-geld", order: 30, titl
 KI-tty asks `KIT.homeAsk`. Below 1100 px wide the top bar is compact: the logo and the word on the
 home button are hidden visually (screen readers still read them), and below 900 px the step bar takes its own row.
 Button fills carry dark ink (`--ink`) and every kit button shows a 4 px violet ring on keyboard focus (`play.css`).
+On an upright tablet (portrait below 1100 px) KI-tty and her bubble sit in one row above the story, the bubble
+left of the cat with its tail pointing at her; the story gets the full width (about 768 x 870 at 800 x 1280). The
+switch is CSS only, so turning the tablet keeps the step and its state. Heights use `dvh` (with a `vh` fallback) so
+the browser's bars never push the cat off the screen. Hover looks live in `@media (hover: hover)`: a finger tap
+leaves nothing lit, and a story's own hover rule goes there too.
 
 **KI-tty:** `const k = useKitty()` gives `k.lang`, `k.calm`, `k.t(bi)`, and
 - `k.say(bi, { mood?, queue?, then? })`: shows and speaks a line; `then` runs when it is over (chain lines with it).
