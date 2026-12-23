@@ -1,7 +1,7 @@
 // The idea screen and the three family examples (sub-screens of the idea step).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Card, CountBadge, Grid, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, CountBadge, Grid, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { HeapSvg, PatchSvg, PotSvg, TinSvg, TulipBagSvg, TurtleSvg } from "./art.tsx";
 import { CENTRE, LINES, LO_SHU, SOLUTIONS, lineSum } from "./logic.ts";
@@ -55,9 +55,7 @@ export function IdeaScreen({ onMore, onPractise }: { onMore: () => void; onPract
       </Scene>
       <Actions>
         <Hint line={T.hintIdea} />
-        <BigButton tone="sun" quiet guide onClick={onMore}>
-          <Txt line={T.exMore} /> ▶
-        </BigButton>
+        <MoreExamples line={T.exMore} onClick={onMore} guide />
         <PractiseButton onClick={onPractise} />
       </Actions>
     </>
@@ -168,9 +166,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
         <div className="magic-square-navrow">
           <BackArrow label={idx === 0 ? T.toIdea : T.exPrev} onClick={onBack} />
           {onMore && (
-            <BigButton tone="sun" quiet guide={done} onClick={onMore}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
+            <MoreExamples line={T.exMore} onClick={onMore} guide={done} />
           )}
           <PractiseButton guide={done && last} onClick={onPractise} />
         </div>

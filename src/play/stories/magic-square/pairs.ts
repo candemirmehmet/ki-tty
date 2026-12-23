@@ -1,9 +1,10 @@
 // The fast way on a bed whose centre is set: a bag dropped at the edge brings its partner to the opposite
 // patch, so the lines through the centre stay lit; once the bed is full she swaps pairs until every line
 // glows. Used by the finish step and the normal practice round.
+// The hand helps only while the bed fills; on a full bed the swaps are hers.
 import { useRef } from "react";
 import { sfx, useKitty } from "../../kit/index.ts";
-import { CENTRE, CORNERS, inRow, isFull, litCount, nearestFix, pairMove } from "./logic.ts";
+import { CORNERS, fillGuide, isFull, litCount, pairMove } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { T } from "./text.ts";
 
@@ -49,17 +50,9 @@ export function usePairs(o: PairsOpts) {
     return undefined;
   };
 
-  // Filling: the lowest bag in the row onto the first free edge patch. Full: the bag that sits where the
-  // nearest solution has another one, onto its place there.
-  let guide: { bag: number; patch: number } | null = null;
-  if (!solved) {
-    if (isFull(o.bed)) guide = nearestFix(o.bed, o.offset);
-    else {
-      const bag = inRow(o.set, o.bed)[0];
-      const patch = o.bed.findIndex((v, i) => v === null && i !== CENTRE);
-      if (bag !== undefined && patch >= 0) guide = { bag, patch };
-    }
-  }
+  // Filling: the lowest bag in the row onto the first free edge patch. A full bed gets no hand: every swap is
+  // her decision (the bed sits in a Decision, so help rings the bed or the Hint).
+  const guide = solved ? null : fillGuide(o.bed, o.set);
 
   return {
     drop,

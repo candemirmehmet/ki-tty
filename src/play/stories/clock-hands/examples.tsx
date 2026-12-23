@@ -57,7 +57,8 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       return;
     }
     sfx.lookAgain();
-    k.say(missLine(x, t), { mood: "thinking" });
+    k.say(missLine(x, t));
+    k.react("wrongPick");
   };
 
   if (ex === null) {
@@ -119,7 +120,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
             <ClockFace size={300} value={e.t} labels={{ face: T.exClock }} />
           </div>
           <Hint line={done ? (last ? T.helpExDoneLast : T.helpExDone) : T.hintEx} />
-          <NumberChoices key={ex} options={e.options} picked={picked} onPick={pick} text={timeWords} say={timeWords} size={56} guide={!done} disabled={done} />
+          <NumberChoices key={ex} options={e.options} picked={picked} onPick={pick} text={timeWords} say={timeWords} size={56} disabled={done} />
         </div>
       </Scene>
       <Actions compact>

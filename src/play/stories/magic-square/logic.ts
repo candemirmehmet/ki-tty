@@ -1,6 +1,6 @@
 // The bed's arithmetic, no React. Patches are numbered 0..8 in reading order; 4 is the centre and the patch
 // opposite i through the centre is 8 - i, so every line through the centre is a pair (i, 8 - i).
-import { shuffle } from "../../kit/index.ts";
+import { answerOptions } from "../../kit/practice.ts";
 
 export type Bed = readonly (number | null)[];
 export const EMPTY: Bed = [null, null, null, null, null, null, null, null, null];
@@ -115,6 +115,46 @@ export function freeMove(bed: Bed, a: number, to: number | "row"): Bed {
 
 export const inRow = (set: readonly number[], bed: Bed): number[] => set.filter((n) => !bed.includes(n));
 
+/**
+ * The hand while the bed fills: the lowest bag in the row onto the first free patch that is not the centre.
+ * A full bed gets no hand: there every move is her decision.
+ */
+export function fillGuide(bed: Bed, set: readonly number[]): { bag: number; patch: number } | null {
+  if (isFull(bed)) return null;
+  const bag = inRow(set, bed)[0];
+  const patch = bed.findIndex((v, i) => v === null && i !== CENTRE);
+  return bag !== undefined && patch >= 0 ? { bag, patch } : null;
+}
+
+/** Opa's triangle: corners 0 apex, 1 bottom left, 2 bottom right; each side is its two corners and its middle spot. */
+export const TRI_SIDES: readonly (readonly [number, number, number])[] = [
+  [0, 1, 3],
+  [0, 2, 4],
+  [1, 2, 5],
+];
+
+/**
+ * The triangle hand on a bag and a spot. Before a refused try of that part it is null and the Hint takes the tap:
+ * the corners are 3 bags that make 3S minus 21, so any corner bag it carried would be part of the answer.
+ */
+export function triGuide(
+  placed: readonly (number | null)[],
+  S: number,
+  cornersOff: number,
+  sidesOff: number,
+): { bag: number; spot: number } | null {
+  if (placed.slice(0, 3).some((v) => v === null)) {
+    if (cornersOff === 0) return null;
+    const right = S === 9 ? [1, 2, 3] : [4, 5, 6];
+    const bag = right.find((n) => !placed.includes(n));
+    const spot = [0, 1, 2].find((i) => placed[i] === null);
+    return bag !== undefined && spot !== undefined ? { bag, spot } : null;
+  }
+  if (sidesOff === 0) return null;
+  const side = TRI_SIDES.find(([, , m]) => placed[m] === null);
+  return side ? { bag: S - (placed[side[0]] ?? 0) - (placed[side[1]] ?? 0), spot: side[2] } : null;
+}
+
 /** 2 7 6 / 9 5 1 / 4 3 8 and its 3 turns and 4 mirrors. */
 export const LO_SHU: readonly number[] = [2, 7, 6, 9, 5, 1, 4, 3, 8];
 const turn = (s: readonly number[]) => s.map((_, i) => s[(2 - (i % 3)) * 3 + Math.floor(i / 3)]);
@@ -129,7 +169,10 @@ export const SOLUTIONS: readonly (readonly number[])[] = (() => {
   return out;
 })();
 
-/** For a full bed that is not yet solved: a bag that sits where the nearest solution has another, and where it belongs. */
+/**
+ * For a full bed that is not yet solved: a bag that sits where the nearest solution has another, and where it belongs.
+ * Not used in Phase 1: it waits for a help press of her own (FT36).
+ */
 export function nearestFix(bed: Bed, k: number): { bag: number; patch: number } | null {
   let best: readonly number[] | null = null;
   let score = -1;
@@ -171,27 +214,11 @@ export const LINES4: readonly (readonly number[])[] = [
   [3, 6, 9, 12],
 ];
 
-/** A per-visit cycle of where the right answer sits: 0 smallest, 1 middle, 2 largest. */
-export interface SlotCycle {
-  order: number[];
-  i: number;
-}
-export const newCycle = (): SlotCycle => ({ order: shuffle([0, 1, 2]), i: 0 });
-
 /**
- * Three options with the right one in the next slot of the cycle; a slot that cannot be built passes to the
- * next. 15 is preferred among the smaller ones (the old habit).
+ * Three options for a round's question, smallest first, through the kit's `answerOptions`: her slips first
+ * (15, the old habit, before the other smaller ones, then the larger ones), the answer's place drawn per key.
  */
-export function slotOptions(right: number, small: readonly number[], large: readonly number[], cycle: SlotCycle): number[] {
-  const s = [...new Set(small.filter((x) => x > 0 && x < right))];
-  const l = shuffle([...new Set(large.filter((x) => x > right))]);
-  const pref = s.includes(15) ? [15, ...shuffle(s.filter((x) => x !== 15))] : shuffle(s);
-  for (let n = 0; n < 3; n++) {
-    const slot = cycle.order[cycle.i % 3];
-    cycle.i += 1;
-    if (slot === 0 && l.length >= 2) return [right, l[0], l[1]];
-    if (slot === 1 && pref.length >= 1 && l.length >= 1) return [right, pref[0], l[0]];
-    if (slot === 2 && pref.length >= 2) return [right, pref[0], pref[1]];
-  }
-  return [right, ...pref, ...l].slice(0, 3);
+export function roundOptions(key: string, right: number, small: readonly number[], large: readonly number[]): number[] {
+  const mistakes = [...(small.includes(15) ? [15] : []), ...small.filter((x) => x !== 15), ...large].filter((x) => x > 0 && x !== right);
+  return answerOptions(right, mistakes, { count: 3, key: `magic-square:${key}`, min: 1 });
 }

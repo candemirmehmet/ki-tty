@@ -5,14 +5,19 @@ import {
   Actions,
   BigButton,
   ClockFace,
+  Decision,
   Hint,
+  JudgeButtons,
   KIT,
   NumberChoices,
   Person,
   Scene,
+  StartButton,
   TurnButton,
   Txt,
   WhyChooser,
+  answerOptions,
+  handsApart,
   mod,
   sfx,
   shuffle,
@@ -31,13 +36,13 @@ import {
   HOUR_BAND,
   MAIN_GEO,
   NameCard,
-  handsApart,
   nextStop,
   turnColor,
   useBeadId,
   useFlash,
   useTurnClock,
 } from "./parts.tsx";
+import { HOURS_MISTAKES, HOURS_RIGHT } from "./draws.ts";
 import { T } from "./text.ts";
 
 export const LABELS: ClockFaceProps["labels"] = { face: T.clockFace, knob: T.knob, valueText: T.valueText, number: T.numberAria, short: T.handShort, long: T.handLong };
@@ -126,19 +131,14 @@ export function IntroBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         <Hint line={T.hintIntro} />
-        <BigButton
-          tone="go"
-          pop
+        <StartButton
           guide
-          quiet
           onClick={() => {
             k.cut();
             sfx.meow();
             onNext();
           }}
-        >
-          {k.t(KIT.start)} ▶
-        </BigButton>
+        />
       </Actions>
     </>
   );
@@ -170,7 +170,8 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
     if (phase === "short") {
       if (hand !== "short") {
         sfx.lookAgain();
-        k.say(T.wrongWantShort, { mood: "thinking" });
+        k.say(T.wrongWantShort);
+        k.react("wrongPick");
         return;
       }
       setGlow("short");
@@ -183,7 +184,8 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
     if (phase === "long") {
       if (hand !== "long") {
         sfx.lookAgain();
-        k.say(T.wrongWantLong, { mood: "thinking" });
+        k.say(T.wrongWantLong);
+        k.react("wrongPick");
         return;
       }
       // The board changes at once: both cards, the hands move to a new hour, the first question.
@@ -203,7 +205,8 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
       if (hand !== asked) {
         sfx.lookAgain();
         setFlash(hand);
-        k.say(asked === "short" ? T.askWrongShort : T.askWrongLong, { mood: "thinking" });
+        k.say(asked === "short" ? T.askWrongShort : T.askWrongLong);
+        k.react("wrongPick");
         return;
       }
       sfx.group();
@@ -247,10 +250,18 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
             </CuckooHouse>
           }
           right={
-            <>
-              <NameCard which="short" filled={cards.short} guide={phase === "ask" && asked === "short"} onTap={() => replay("short")} />
-              <NameCard which="long" filled={cards.long} guide={phase === "ask" && asked === "long"} onTap={() => replay("long")} />
-            </>
+            phase === "ask" ? (
+              // The card of the asked hand would name the answer: while she is asked, the cards are part of the decision.
+              <Decision className="clock-hands-names">
+                <NameCard which="short" filled={cards.short} onTap={() => replay("short")} />
+                <NameCard which="long" filled={cards.long} onTap={() => replay("long")} />
+              </Decision>
+            ) : (
+              <>
+                <NameCard which="short" filled={cards.short} onTap={() => replay("short")} />
+                <NameCard which="long" filled={cards.long} onTap={() => replay("long")} />
+              </>
+            )
           }
         />
       </Scene>
@@ -354,14 +365,9 @@ export function TurnBoard({ onNext }: { onNext: () => void }) {
 // ---------------------------------------------------------------------------------------------------
 // hours: predict the rounds from 5:00 to 8:00, then check with "Eine Runde".
 
-const PREDICT = [
-  [3, 5, 8],
-  [1, 3, 8],
-  [1, 2, 3],
-] as const;
-
-export function HoursBoard({ cycle, onNext }: { cycle: number; onNext: () => void }) {
+export function HoursBoard({ onNext }: { onNext: () => void }) {
   const k = useKitty();
+  const [options] = useState(() => answerOptions(HOURS_RIGHT, HOURS_MISTAKES, { count: 3, key: "clock-hands:hours", min: 1 }));
   const beadId = useBeadId();
   const [picked, setPicked] = useState<number | null>(null);
   const [done, setDone] = useState(false);
@@ -454,7 +460,7 @@ export function HoursBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
         {done ? (
           <NextButton onNext={onNext} />
         ) : (
-          picked === null && <NumberChoices options={PREDICT[cycle % PREDICT.length]} picked={picked} onPick={pick} label={T.yourGuess} guide />
+          picked === null && <NumberChoices options={options} picked={picked} onPick={pick} label={T.yourGuess} />
         )}
       </Actions>
     </>
@@ -468,21 +474,27 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   const c = useCounting();
   const [phase, setPhase] = useState<"judge" | "tap" | "done">("judge");
-  const [order] = useState(() => shuffle(["agree", "other"] as const));
   const [glowNum, flashNum] = useFlash<12>(1000);
   useHelp(phase === "judge" ? T.helpJudge : phase === "tap" ? T.helpTapHour : T.helpClaimDone);
 
   const judge = (which: "agree" | "other") => {
     k.cut();
     setPhase("tap");
-    k.say(which === "agree" ? T.agreeGentle : T.otherAsk, { mood: "curious" });
+    if (which === "other") {
+      k.say(T.otherAsk, { mood: "curious" });
+      return;
+    }
+    // KI-tty's claim is always wrong, so agreeing with it is her wrong pick.
+    k.say(T.agreeGentle);
+    k.react("wrongPick");
   };
   const onHand = (hand: HandKind) => {
     k.cut();
     if (hand !== "short") {
       sfx.lookAgain();
       flashNum(12);
-      k.say(T.tapLongInClaim, { mood: "thinking" });
+      k.say(T.tapLongInClaim);
+      k.react("wrongPick");
       return;
     }
     setPhase("done");
@@ -526,7 +538,7 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
           }
           right={
             <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 140 }}>
-              <NameCard which="short" filled compact guide={phase === "tap"} onTap={() => replay(T.nameShort)} />
+              <NameCard which="short" filled compact guide={false} onTap={() => replay(T.nameShort)} />
               <NameCard which="long" filled compact onTap={() => replay(T.nameLong)} />
             </div>
           }
@@ -534,12 +546,15 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         {phase === "judge" ? <GuideHint line={T.hintJudge} /> : <Hint line={phase === "tap" ? T.hintTapHour : T.hintClaimDone} />}
-        {phase === "judge" &&
-          order.map((w) => (
-            <BigButton key={w} tone="plain" onClick={() => judge(w)}>
-              <Txt line={w === "agree" ? T.btnAgree : T.btnOther} />
-            </BigButton>
-          ))}
+        {phase === "judge" && (
+          <JudgeButtons
+            choices={[
+              { id: "agree", line: T.btnAgree },
+              { id: "other", line: T.btnOther },
+            ]}
+            onPick={judge}
+          />
+        )}
         {phase === "done" && <NextButton onNext={onNext} />}
       </Actions>
     </>
@@ -724,10 +739,12 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       k.say(T.whyRight, { mood: "happy" });
     } else if (id === "b") {
       flashGlow("b");
-      k.say(T.whyGentleB, { mood: "thinking" });
+      k.say(T.whyGentleB);
+      k.react("wrongPick");
     } else {
       flashGlow("c");
-      k.say(T.whyGentleC, { mood: "thinking" });
+      k.say(T.whyGentleC);
+      k.react("wrongPick");
     }
   };
   return (
@@ -761,6 +778,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
         ) : (
           <WhyChooser
             prompt={null}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },

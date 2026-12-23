@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockHand, CountBadge, TURN_COLORS, mod, sfx, useClock, useKitty } from "../../kit/index.ts";
+import { ClockHand, CountBadge, TURN_COLORS, sfx, useClock, useKitty } from "../../kit/index.ts";
 import type { ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { BirdSvg, HouseArt, OpenShutter, Scorpion, Snail, TickArc, Vane } from "./art.tsx";
 import { T, hour12 } from "./text.ts";
@@ -16,14 +16,6 @@ import { T, hour12 } from "./text.ts";
 export function cuckooCall(): number {
   sfx.ding(5);
   return window.setTimeout(() => sfx.ding(3), 230);
-}
-
-/** True while the two hands stand 20 degrees or more apart: only then is each half of a hand tap 48 px with a knob. */
-export function handsApart(v: number): boolean {
-  const short = mod(v, 720) / 2;
-  const long = mod(v, 60) * 6;
-  const d = Math.abs(short - long);
-  return Math.min(d, 360 - d) >= 20;
 }
 
 /** A value that falls back to null after ms (a brief glow). Cleared by its own timer, never by a `then`. */
@@ -397,6 +389,7 @@ export function ClockHandsLook() {
 .clock-hands-person { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .clock-hands-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .clock-hands-guide-wrap { display: inline-flex; border-radius: 999px; }
+.clock-hands-names { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .clock-hands-idea { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; justify-items: center; width: 100%; max-width: 660px; margin: 0 auto; }
 .clock-hands-cap { display: grid; place-items: center; min-width: 200px; height: 48px; padding: 0 12px; font-size: 26px; font-weight: 800; background: #fff; border-radius: 16px; box-shadow: 0 4px 0 #0000001a; }
 .clock-hands-ex { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 660px; margin: 0 auto; }

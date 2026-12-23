@@ -136,6 +136,7 @@ export function HeapBoard({ onNext }: { onNext: () => void }) {
                     id={`tray${t}`}
                     label={T.trayAria(t, rows.length * 5)}
                     accepts={phase === "share"}
+                    // Not a decision: helpShare and shareFair already name the tray with the fewest bulbs; the step is the fair deal.
                     guide={phase === "share" && t === fewest}
                     onClick={phase === "pour" ? notYet : undefined}
                   >

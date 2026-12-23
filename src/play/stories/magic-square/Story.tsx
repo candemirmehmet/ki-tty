@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, KIT, Person, PracticeBar, Scene, TitleCard, Txt, WhyChooser, pick, sfx, useHelp, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, JudgeButtons, KIT, Person, PracticeBar, Scene, StartButton, TitleCard, Txt, WhyChooser, pick, sfx, useHelp, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Bi, GridFly, StepDef } from "../../kit/index.ts";
 import { TulipBedIcon } from "./art.tsx";
 import { ExampleScreen, EXAMPLES, IdeaScreen } from "./examples.tsx";
 import { HeapBoard } from "./heap.tsx";
-import { CENTRE, CENTRE_LINES, EMPTY, STORY_SET, freeMove, inRow, isFull, litCount, newCycle, nextPair, pairMove, pairsFor, slotOptions, withCentre } from "./logic.ts";
+import { CENTRE, CENTRE_LINES, EMPTY, STORY_SET, freeMove, inRow, isFull, litCount, nextPair, pairMove, pairsFor, roundOptions, withCentre } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { usePairs } from "./pairs.ts";
 import { BedBoard, CentreList, MagicLook } from "./parts.tsx";
@@ -21,15 +21,15 @@ import { T } from "./text.ts";
  */
 type Step = "intro" | "try" | "heap" | "claim" | "centre" | "why" | "finish" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "try", line: T.tryDo, help: T.helpTry },
-  { id: "heap", line: T.heapDo, help: T.helpHeap },
-  { id: "claim", mood: "proud", help: T.helpPairs }, // onEnter: the claim, then what to do
-  { id: "centre", line: T.centreIntro, help: T.helpCentre },
-  { id: "why", line: KIT.whyPrompt, help: T.helpWhy },
-  { id: "finish", line: T.finishDo, help: T.helpFinish },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
-  { id: "practice" }, // every round says its own line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "try", kind: "show", line: T.tryDo, help: T.helpTry },
+  { id: "heap", kind: "show", line: T.heapDo, help: T.helpHeap },
+  { id: "claim", kind: "decide", mood: "proud", help: T.helpPairs }, // onEnter: the claim, then what to do
+  { id: "centre", kind: "show", line: T.centreIntro, help: T.helpCentre },
+  { id: "why", kind: "why", line: KIT.whyPrompt, help: T.helpWhy },
+  { id: "finish", kind: "show", line: T.finishDo, help: T.helpFinish },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
+  { id: "practice", kind: "practice" }, // every round says its own line and help
 ];
 
 /** The why step entered by the step bar: 5 in the middle with its four pairs, not yet a solution. */
@@ -61,9 +61,8 @@ export function MagicSquareStory() {
   const [fly, setFly] = useState<GridFly | null>(null);
   const [exIdx, setExIdx] = useState(-1);
   const [doneRound, setDoneRound] = useState(-1);
-  // Per practice visit: values fixed for a round, the slot cycle of the right answer, and whether sides of 9 came yet.
+  // Per practice visit: values fixed for a round, and whether sides of 9 came yet.
   const cache = useRef(new Map<string, unknown>());
-  const cycle = useRef(newCycle());
   const tri1 = useRef(false);
 
   const sayIdea = () => {
@@ -115,7 +114,6 @@ export function MagicSquareStory() {
       if (id === "idea") sayIdea();
       if (id === "practice") {
         cache.current.clear();
-        cycle.current = newCycle();
         tri1.current = false;
         practice.next();
       }
@@ -143,15 +141,12 @@ export function MagicSquareStory() {
           </TitleCard>
         </Scene>
         <Actions>
-          <BigButton
-            quiet
+          <StartButton
             onClick={() => {
               sfx.meow();
               s.go("try");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         </Actions>
         <MagicLook />
       </>
@@ -214,7 +209,7 @@ export function MagicSquareStory() {
       return cache.current.get(id) as V;
     };
     const kit: RoundKit = {
-      options: (key, right, small, large) => once(key, () => slotOptions(right, small, large, cycle.current)),
+      options: (key, right, small, large) => once(key, () => roundOptions(key, right, small, large)),
       once,
       scope: `ms-r${round}`,
       onDone: () => setDoneRound(round),
@@ -311,7 +306,9 @@ export function MagicSquareStory() {
       chips: "centre",
       target: 15,
       rowAccepts: true,
-      fly,
+      // While she judges, the bed is her decision; the claim's fly is not replayed when it remounts.
+      decide: judge,
+      fly: judge ? null : fly,
       patch: (i) => ({ accepts: i !== CENTRE && bed[i] === null }),
       guideBag: next?.bag ?? null,
       guidePatch: next?.patch ?? null,
@@ -344,29 +341,23 @@ export function MagicSquareStory() {
     actions = judge ? (
       <>
         {hintTap(T.hintJudge)}
-        <div className="magic-square-judge">
-          <BigButton
-            tone="plain"
-            onClick={() => {
-              k.cut();
+        <JudgeButtons
+          choices={[
+            { id: "swap", line: T.btnSwap },
+            { id: "other", line: T.btnOther },
+          ]}
+          onPick={(id) => {
+            k.cut();
+            if (id === "swap") {
               k.say(T.judgeSwap, { mood: "curious" });
-            }}
-          >
-            <Txt line={T.btnSwap} />
-          </BigButton>
-          <BigButton
-            tone="plain"
-            onClick={() => {
-              k.cut();
-              setBed(EMPTY);
-              setJudge(false);
-              s.to("centre");
-              k.say(T.centreIntro, { mood: "curious" });
-            }}
-          >
-            <Txt line={T.btnOther} />
-          </BigButton>
-        </div>
+              return;
+            }
+            setBed(EMPTY);
+            setJudge(false);
+            s.to("centre");
+            k.say(T.centreIntro, { mood: "curious" });
+          }}
+        />
       </>
     ) : (
       <Hint line={T.hintPairs} />
@@ -462,6 +453,7 @@ export function MagicSquareStory() {
           key={s.visit}
           reasons={REASONS}
           prompt={null}
+          right="a"
           onPick={(id) => {
             k.cut();
             if (id === "b") k.say(T.whyGentleB, { mood: "thinking" });
@@ -486,6 +478,8 @@ export function MagicSquareStory() {
     const g = finished ? null : pairs.guide;
     board = {
       bed,
+      // A full bed not yet solved: every swap is her decision, no hand on a bag or a patch.
+      decide: isFull(bed) && !finished,
       still: finished,
       chips: "all",
       target: 15,

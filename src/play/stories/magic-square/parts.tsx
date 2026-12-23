@@ -1,7 +1,7 @@
 // The bed board and its pieces: the 3 x 3 bed on the shared grid with a line chip at the end of every line,
 // the bag row under it, the Mitte-Liste, and the basket and heap of the practice rounds.
 import type { ReactNode } from "react";
-import { BAR_PX, CountBadge, Grid, GridAt, GridPiece, GridSpot, Piece, PickPlace, Spot, fitPitch, nudgeWatch, sfx, showMe, useGrid, useKitty, useWatching } from "../../kit/index.ts";
+import { BAR_PX, CountBadge, Decision, Grid, GridAt, GridPiece, GridSpot, Piece, PickPlace, Spot, fitPitch, nudgeWatch, sfx, showMe, useGrid, useKitty, useWatching } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, OnPlace } from "../../kit/index.ts";
 import { BagBasketSvg, BulbSvg, CentreCardSvg, CentreMarkSvg, HeapSvg, PatchSvg, TulipBagSvg } from "./art.tsx";
 import { CENTRE, CENTRE_LINES, LINES, lineGlows, lineSum } from "./logic.ts";
@@ -156,6 +156,12 @@ export interface BedBoardProps {
   readonly fly?: GridFly | null;
   readonly scope: string;
   readonly panel: ReactNode;
+  /**
+   * The bed is her decision (a full bed she is to judge or swap): it sits in a Decision, so the hand never ends
+   * on a bag or a patch there and help rings the bed or the Hint. Toggling it mounts the bed afresh, so pass no
+   * `fly` you do not want replayed.
+   */
+  readonly decide?: boolean;
 }
 
 /** The bed, its chips, the right panel and the bag row, in one PickPlace. */
@@ -184,61 +190,64 @@ export function BedBoard(p: BedBoardProps) {
   });
   const sums = LINES.map((_, li) => lineSum(p.bed, li));
   const glow = LINES.map((_, li) => lineGlows(p.bed, li, p.target));
+  const grid = (
+    <Grid
+      rows={3}
+      cols={3}
+      pitch={p.pitch ?? BED_PITCH}
+      gap={BED_GAP}
+      cells={cells}
+      scope={p.scope}
+      ground={<PatchSvg />}
+      reserve={CHIP_RESERVE}
+      bands={p.chips === "centre" ? centreBands(p.bed, p.target) : undefined}
+      fly={p.fly ?? null}
+      className="magic-square-pass"
+    >
+      {p.bed.map((_, i) => {
+        const rule = p.patch(i);
+        const n = p.bed[i];
+        return (
+          <GridSpot
+            key={`s${i}`}
+            at={{ r: Math.floor(i / 3), c: i % 3 }}
+            id={`p${i}`}
+            label={n === null ? T.patchAria(i) : joinBi(T.patchAria(i), T.bagAria(n))}
+            accepts={rule.accepts}
+            unmarked={rule.unmarked}
+            guide={p.guidePatch === i}
+            onClick={p.tapPatch === i ? onTapPatch : undefined}
+          />
+        );
+      })}
+      {p.bed.map((n, i) =>
+        n === null || p.still || (!p.free && i === CENTRE) ? null : (
+          <GridPiece
+            key={`b${n}`}
+            at={{ r: Math.floor(i / 3), c: i % 3 }}
+            id={`b${n}`}
+            label={T.bagAria(n)}
+            layoutId={calm ? undefined : `ms:bag-${n}`}
+            guide={p.guideBag === n}
+            className="magic-square-bag"
+          >
+            <TulipBagSvg n={n} size={BAG_PX} />
+          </GridPiece>
+        ),
+      )}
+      {p.tapPatch !== undefined && p.tapPatch !== null && (
+        <GridAt at={{ r: Math.floor(p.tapPatch / 3), c: p.tapPatch % 3 }}>
+          <div className="magic-square-fill" data-guide="tap" />
+        </GridAt>
+      )}
+      <LineChips n={3} sums={sums} glow={glow} shown={p.chips === "centre" ? CENTRE_LINES : undefined} labels={(li) => T.lineAria(li, sums[li])} />
+    </Grid>
+  );
   return (
     <PickPlace onPlace={p.onPlace}>
       <div className="magic-square-board">
         <div className="magic-square-top">
-          <Grid
-            rows={3}
-            cols={3}
-            pitch={p.pitch ?? BED_PITCH}
-            gap={BED_GAP}
-            cells={cells}
-            scope={p.scope}
-            ground={<PatchSvg />}
-            reserve={CHIP_RESERVE}
-            bands={p.chips === "centre" ? centreBands(p.bed, p.target) : undefined}
-            fly={p.fly ?? null}
-            className="magic-square-pass"
-          >
-            {p.bed.map((_, i) => {
-              const rule = p.patch(i);
-              const n = p.bed[i];
-              return (
-                <GridSpot
-                  key={`s${i}`}
-                  at={{ r: Math.floor(i / 3), c: i % 3 }}
-                  id={`p${i}`}
-                  label={n === null ? T.patchAria(i) : joinBi(T.patchAria(i), T.bagAria(n))}
-                  accepts={rule.accepts}
-                  unmarked={rule.unmarked}
-                  guide={p.guidePatch === i}
-                  onClick={p.tapPatch === i ? onTapPatch : undefined}
-                />
-              );
-            })}
-            {p.bed.map((n, i) =>
-              n === null || p.still || (!p.free && i === CENTRE) ? null : (
-                <GridPiece
-                  key={`b${n}`}
-                  at={{ r: Math.floor(i / 3), c: i % 3 }}
-                  id={`b${n}`}
-                  label={T.bagAria(n)}
-                  layoutId={calm ? undefined : `ms:bag-${n}`}
-                  guide={p.guideBag === n}
-                  className="magic-square-bag"
-                >
-                  <TulipBagSvg n={n} size={BAG_PX} />
-                </GridPiece>
-              ),
-            )}
-            {p.tapPatch !== undefined && p.tapPatch !== null && (
-              <GridAt at={{ r: Math.floor(p.tapPatch / 3), c: p.tapPatch % 3 }}>
-                <div className="magic-square-fill" data-guide="tap" />
-              </GridAt>
-            )}
-            <LineChips n={3} sums={sums} glow={glow} shown={p.chips === "centre" ? CENTRE_LINES : undefined} labels={(li) => T.lineAria(li, sums[li])} />
-          </Grid>
+          {p.decide ? <Decision>{grid}</Decision> : grid}
           <div className="magic-square-panel">{p.panel}</div>
         </div>
         {p.under ?? (
@@ -392,7 +401,6 @@ const LOOK = `
 .magic-square-heap .pl-spot.magic-square-heap-spot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 24px; }
 .magic-square-heap-bulbs { position: absolute; inset: 30px 10px 10px; display: grid; place-items: center; pointer-events: none; }
 .magic-square-heap > .pl-badge { top: 4px; right: 4px; width: 44px; height: 44px; font-size: 20px; }
-.magic-square-judge { display: flex; gap: 16px; }
 .magic-square-navrow { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; max-width: 100%; }
 .magic-square-hintwrap { display: inline-flex; }
 .magic-square-heapboard { position: relative; width: 656px; height: 384px; }

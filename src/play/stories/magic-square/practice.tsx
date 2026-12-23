@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, nudgeWatch, pick as pickLine, sfx, showMe, shuffle, useHelp, useKitty, useWatching } from "../../kit/index.ts";
 import type { Bi, GridFly, GridOutline, PracticeSpec } from "../../kit/index.ts";
 import { PatchSvg, TulipBagSvg } from "./art.tsx";
-import { CENTRE, DUERER, DUERER_CORNERS, EMPTY, LINES4, pairsFor, range, withCentre } from "./logic.ts";
+import { CENTRE, DUERER, DUERER_CORNERS, EMPTY, LINES4, TRI_SIDES, isFull, pairsFor, range, triGuide, withCentre } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { usePairs } from "./pairs.ts";
 import { BagRow, BasketHeap, BedBoard, CHIP_RESERVE, LineChips } from "./parts.tsx";
@@ -19,9 +19,9 @@ export const SPEC: PracticeSpec<K> = {
   where: (d, band) => (band === "normal" ? d.mode === 0 : d.mode >= 1),
 };
 
-/** What every round gets from the story: options in the visit's slot cycle, and values fixed for the round. */
+/** What every round gets from the story: the options of its question, and values fixed for the round. */
 export interface RoundKit {
-  /** Three options with the right one in the next slot of the visit's cycle; the same on every render of the round. */
+  /** Three options with the right one, its place drawn per question kind (`roundOptions`); the same on every render of the round. */
   options(key: string, right: number, small: readonly number[], large: readonly number[]): number[];
   /** A value made once per round (a shuffled row). */
   once<V>(key: string, make: () => V): V;
@@ -47,7 +47,6 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
   const [phase, setPhase] = useState<"pour" | "line" | "centre" | "pairs" | "done">("pour");
   const [pour, setPour] = useState<Pour>("full");
   const [picked, setPicked] = useState<number | null>(null);
-  const [refused, setRefused] = useState(0);
   const [bed, setBed] = useState<Bed>(EMPTY);
   const pairs = usePairs({
     bed,
@@ -89,7 +88,6 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
         return false;
       }
       if (n !== c) {
-        setRefused(refused + 1);
         k.say(pickLine(T.pCentreWrong, pairsFor(n, set, L).length), { mood: "thinking" });
         return false;
       }
@@ -128,11 +126,13 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
             phase === "centre" ? (i === CENTRE ? { accepts: true } : { accepts: true, unmarked: true }) : phase === "pairs" ? { accepts: i !== CENTRE } : { accepts: false }
           }
           still={phase === "done"}
+          decide={phase === "pairs" && isFull(bed) && !pairs.solved}
           rowAccepts={phase === "pairs"}
           under={bagsOut ? undefined : phase === "line" ? <div className="magic-square-choices"><NumberChoices options={options} picked={picked} onPick={pick} guide /></div> : SPACER}
-          guideBag={phase === "centre" ? (refused > 0 ? c : null) : phase === "pairs" ? (pairs.guide?.bag ?? null) : null}
-          guidePatch={phase === "centre" ? (refused > 0 ? CENTRE : null) : phase === "pairs" ? (pairs.guide?.patch ?? null) : null}
-          tapPatch={phase === "centre" && refused === 0 ? CENTRE : null}
+          guideBag={phase === "pairs" ? (pairs.guide?.bag ?? null) : null}
+          guidePatch={phase === "pairs" ? (pairs.guide?.patch ?? null) : null}
+          // The centre bag is the answer (the one with 4 pairs): the hand only taps the middle patch, also after a miss.
+          tapPatch={phase === "centre" ? CENTRE : null}
           tapHelp={T.helpPCentre}
           scope="ms"
           panel={
@@ -175,12 +175,6 @@ const TRI_AT: readonly { x: number; y: number }[] = [
   { x: 420, y: 166 },
   { x: 330, y: 288 },
 ];
-/** Each side: its two corners and its middle spot. */
-const SIDES: readonly (readonly [number, number, number])[] = [
-  [0, 1, 3],
-  [0, 2, 4],
-  [1, 2, 5],
-];
 const TRI_CHIP: readonly { x: number; y: number }[] = [
   { x: 180, y: 139 },
   { x: 480, y: 139 },
@@ -193,13 +187,15 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
   const set = range(1, 6);
   const three = 3 * S;
   const cTotal = three - 21;
-  const cornerSet = S === 9 ? [1, 2, 3] : [4, 5, 6];
   const order = kit.once("row", () => shuffle(set));
   const options = kit.options("tri", cTotal, S === 9 ? [3] : [6, 12], S === 9 ? [9, 15, 21, 27] : [21, 36]);
   const [phase, setPhase] = useState<"pour" | "pick" | "place" | "done">("pour");
   const [pour, setPour] = useState<Pour>("full");
   const [picked, setPicked] = useState<number | null>(null);
   const [placed, setPlaced] = useState<readonly (number | null)[]>([null, null, null, null, null, null]);
+  // Refused corner totals and refused sides in this round: a hand on a bag comes only after one (`triGuide`).
+  const [cornersOff, setCornersOff] = useState(0);
+  const [sidesOff, setSidesOff] = useState(0);
   const cornersIn = placed.slice(0, 3).every((v) => v !== null);
 
   const help = useMemo<Bi>(
@@ -226,6 +222,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
         if (sum !== cTotal) {
           // The three bags go back at once; the line explains.
           setPlaced(placed.map((v, j) => (j < 3 ? null : v)));
+          setCornersOff(cornersOff + 1);
           sfx.lookAgain();
           k.say(pickLine(T.triCornersOff, cTotal), { mood: "thinking" });
           return undefined;
@@ -239,9 +236,10 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
       k.say(T.helpTriPlace, { mood: "thinking" });
       return false;
     }
-    const [a, b] = SIDES[i - 3];
+    const [a, b] = TRI_SIDES[i - 3];
     const sum = (placed[a] ?? 0) + (placed[b] ?? 0) + n;
     if (sum !== S) {
+      setSidesOff(sidesOff + 1);
       k.say(pickLine(T.triSideOff, S), { mood: "thinking" });
       return false;
     }
@@ -270,22 +268,9 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
     k.say(pickLine(T.triMiss, three), { mood: "thinking" });
   };
 
-  // The hand: corners first (the smallest bag of the right set onto the first empty corner), then the bag
-  // that completes the first open side.
-  let guideBag: number | null = null;
-  let guideSpot: number | null = null;
-  if (phase === "place") {
-    if (!cornersIn) {
-      guideBag = cornerSet.find((n) => !placed.includes(n)) ?? null;
-      guideSpot = [0, 1, 2].find((i) => placed[i] === null) ?? null;
-    } else {
-      const side = SIDES.find(([, , m]) => placed[m] === null);
-      if (side) {
-        guideBag = S - (placed[side[0]] ?? 0) - (placed[side[1]] ?? 0);
-        guideSpot = side[2];
-      }
-    }
-  }
+  const guide = phase === "place" ? triGuide(placed, S, cornersOff, sidesOff) : null;
+  const guideBag = guide?.bag ?? null;
+  const guideSpot = guide?.spot ?? null;
   const sideSum = (s: readonly [number, number, number]) => {
     const vals = s.map((i) => placed[i]).filter((v): v is number => v !== null);
     return vals.length === 0 ? null : vals.reduce((x, y) => x + y, 0);
@@ -325,7 +310,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
                 </div>
               );
             })}
-            {SIDES.map((s, j) => {
+            {TRI_SIDES.map((s, j) => {
               const sum = sideSum(s);
               const full = s.every((i) => placed[i] !== null);
               return (
@@ -369,7 +354,10 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
         </PickPlace>
       </Scene>
       <Actions>
-        <Hint line={phase === "pour" ? T.hintPPour : phase === "pick" ? T.hintPick : phase === "place" ? (cornersIn ? T.hintTry : T.hintCorners) : T.pNextDo} />
+        {/* Always wrapped, so the Hint does not remount (and say itself again) when the tap comes or goes. */}
+        <div className="magic-square-hintwrap" data-guide={phase === "place" && !guide ? "tap" : undefined}>
+          <Hint line={phase === "pour" ? T.hintPPour : phase === "pick" ? T.hintPick : phase === "place" ? (cornersIn ? T.hintTry : T.hintCorners) : T.pNextDo} />
+        </div>
         {kit.bar}
       </Actions>
     </>
