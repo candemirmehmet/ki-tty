@@ -1,12 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Actions,
+  BackArrow,
   BigButton,
   CountBadge,
   Hint,
+  JudgeButtons,
   KIT,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -24,27 +27,42 @@ import type { ThingId } from "./art.tsx";
 import { EXAMPLES, FsExample } from "./Example.tsx";
 import { Lab, labHint } from "./Lab.tsx";
 import type { Guess, LabPhase } from "./Lab.tsx";
-import { LOOK, MAIN, THINGS } from "./parts.tsx";
-import { FsRound, PRACTICE } from "./Round.tsx";
+import { LOOK } from "./parts.tsx";
+import { FsRound } from "./Round.tsx";
 import { T } from "./text.ts";
+import { MAIN, PRACTICE, THINGS } from "./things.ts";
 
 type Step = "intro" | "test" | "decide" | "clay" | "why" | "idea" | "examples" | "practice";
 
+// idea and examples have no kind (FT47): practice is still entered there through PracticeBar, because
+// PractiseButton would read "Jetzt üben" where T.helpIdea names "den anderen Knöpfen".
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpStart },
-  { id: "test" }, // KI-tty's rule and the task come from onEnter; the Lab gives the help
-  { id: "decide", help: T.helpDecide },
-  { id: "clay", line: T.clayIntro }, // help: useHelp in the story, only before the press
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpStart },
+  { id: "test", kind: "show" }, // KI-tty's rule and the task come from onEnter; the Lab gives the help
+  { id: "decide", kind: "decide", help: T.helpDecide },
+  { id: "clay", kind: "show", line: T.clayIntro }, // help: useHelp in the story, only before the press
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
   { id: "idea", help: T.helpIdea },
   { id: "examples", help: T.helpIdea }, // the example says its own opening line
-  { id: "practice", help: T.helpIdea }, // the round says its own opening line
+  { id: "practice", kind: "practice", help: T.helpIdea }, // the round says its own opening line
 ];
 
 type Guesses = Readonly<Partial<Record<ThingId, Guess>>>;
 const MAIN_IDS = MAIN.map((t) => t.id);
 const CLAY_PAIR = [THINGS.clay, THINGS.boat];
 const LUMPS = 5;
+/**
+ * How long the flooded boat lies on the bottom; a timer, so no dropped `then` can leave the cards locked.
+ * It must outlast T.gentleC plus T.floodSinks (recorded de 8.7 s, tr 7.9 s; device voice about 9.3 s), or the
+ * boat floats up while KI-tty still says it sinks.
+ */
+const FLOOD_MS = 11000;
+/**
+ * After "Passt nicht" the locked table stays while KI-tty names the log and the stone (T.fixedMe, recorded de
+ * 10.9 s, device voice about 10.3 s); then the clay board comes. A timer, not fixedMe's `then`, so a dropped
+ * `then` cannot strand her on a table without buttons.
+ */
+const FIXED_MS = 12000;
 
 export function FloatSinkStory() {
   const k = useKitty();
@@ -59,6 +77,11 @@ export function FloatSinkStory() {
   const [labPhase, setLabPhase] = useState<LabPhase>("guess");
   // The flooded boat in why "c" is her show: the reason cards are locked until it is over.
   useWatch(flood);
+  useEffect(() => {
+    if (!flood) return;
+    const t = window.setTimeout(() => setFlood(false), FLOOD_MS);
+    return () => window.clearTimeout(t);
+  }, [flood]);
   const pendEx = useRef(0);
   const pendBand = useRef<Band | null>(null);
 
@@ -87,6 +110,23 @@ export function FloatSinkStory() {
   // Before the press only: once the boat is in, the Lab is done and KI-tty's closing line moves on in its
   // `then`, which a help line (k.say) on the button would drop.
   useHelp(s.step === "clay" && !pressed ? T.helpPress : null);
+  // After "Passt nicht": the clay board comes once KI-tty has named the log and the stone.
+  useEffect(() => {
+    if (!fixed || s.step !== "decide") return;
+    const t = window.setTimeout(() => {
+      // s.to skips onEnter, so reset here what clay's onEnter would.
+      s.to("clay");
+      sfx.page();
+      count.clear();
+      k.setHat(null);
+      setPressed(false);
+      setFlood(false);
+      setLabPhase("guess");
+      // queue: a fixedMe that runs long (a language switch says it again) is not cut.
+      k.say(T.clayIntro, { queue: true });
+    }, FIXED_MS);
+    return () => window.clearTimeout(t);
+  }, [fixed, s.step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goEx = (seq: number) => {
     pendEx.current = seq;
@@ -111,6 +151,7 @@ export function FloatSinkStory() {
   // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (seq: number) => (
     <span className="pl-practice">
+      {/* FT47: MoreExamples would add a sign and the yellow tone to this label (R-A1). */}
       <BigButton tone="plain" onClick={() => goEx(seq)}>
         <Txt line={T.moreBtn} />
       </BigButton>
@@ -121,20 +162,16 @@ export function FloatSinkStory() {
     k.cut();
     setHi(null);
     if (!fits) {
+      // The verdict buttons go at once; the table she judged from stays while KI-tty names it, and the
+      // FIXED_MS timer brings the clay board.
       setFixed(true);
       k.react("hop");
-      k.say(T.fixedMe, {
-        mood: "happy",
-        then: () => {
-          sfx.page();
-          s.go("clay");
-        },
-      });
+      k.say(T.fixedMe, { mood: "happy" });
       return;
     }
+    k.react("wrongPick");
     sfx.lookAgain();
     k.say(T.gentleFits, {
-      mood: "thinking",
       then: () => {
         setHi("log");
         k.say(T.logLook, {
@@ -171,8 +208,8 @@ export function FloatSinkStory() {
       k.say(T.right, { mood: "happy", then: sayIdea });
       return;
     }
+    k.react("wrongPick");
     sfx.lookAgain();
-    k.setMood("confused");
     if (id === "b") {
       k.say(T.gentleB, {
         then: () =>
@@ -182,13 +219,10 @@ export function FloatSinkStory() {
           }),
       });
     } else {
-      k.say(T.gentleC, {
-        then: () => {
-          sfx.tumble();
-          setFlood(true);
-          k.later(1300, () => k.say(T.floodSinks, { mood: "curious", then: () => setFlood(false) }));
-        },
-      });
+      sfx.tumble();
+      setFlood(true); // FLOOD_MS ends it
+      // Chained, not queued: a queued line takes the bubble at once, and gentleC would never be read.
+      k.say(T.gentleC, { then: () => k.say(T.floodSinks, { mood: "curious" }) });
     }
   };
 
@@ -196,6 +230,7 @@ export function FloatSinkStory() {
     const ex = EXAMPLES[exSeq % EXAMPLES.length] ?? EXAMPLES[0]!;
     return (
       <FsExample key={s.visit} ex={ex}>
+        <BackArrow label={KIT.back} onClick={() => s.go("idea")} />
         {moreBtn(exSeq + 1)}
         <PracticeBar practice={toPractice} />
       </FsExample>
@@ -205,7 +240,7 @@ export function FloatSinkStory() {
   if (s.step === "practice" && practice.nums) {
     return (
       <FsRound key={`${s.visit}-${practice.round}`} nums={practice.nums} band={practice.band}>
-        <PracticeBar practice={newRound} />
+        <PracticeBar practice={newRound} back={{ label: KIT.back, onClick: () => s.go("idea") }} />
         {moreBtn(0)}
       </FsRound>
     );
@@ -308,24 +343,23 @@ export function FloatSinkStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton
+          <StartButton
             onClick={() => {
               sfx.meow();
               s.go("test");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         )}
         {(step === "test" || (step === "clay" && pressed)) && hint && <Hint line={hint} silent />}
         {step === "decide" && !fixed && (
           <>
-            <BigButton tone="same" onClick={() => decide(true)}>
-              <Txt line={T.fits} />
-            </BigButton>
-            <BigButton tone="diff" onClick={() => decide(false)}>
-              <Txt line={T.fitsNot} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "fits", line: T.fits },
+                { id: "fitsNot", line: T.fitsNot },
+              ]}
+              onPick={(id) => decide(id === "fits")}
+            />
             <Hint line={T.hintDecide} silent />
           </>
         )}
@@ -338,6 +372,7 @@ export function FloatSinkStory() {
         {step === "why" && (
           <WhyChooser
             key={s.visit}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },

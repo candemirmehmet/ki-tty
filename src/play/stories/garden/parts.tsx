@@ -2,8 +2,10 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as KEvent, PointerEvent as PEvent, ReactNode } from "react";
-import { BigButton, shuffle, useCounting, useKitty } from "../../kit/index.ts";
+import { NumberChoices, useCounting, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
+import { productOptions, totalOptions } from "./draws.ts";
+import { FINGER_STEP_PX, fingerGap } from "./spool.ts";
 import { T } from "./text.ts";
 
 export type Axis = "row" | "col";
@@ -42,16 +44,15 @@ export function goodCut(n: number, gap: number): boolean {
   return ones !== 0 && (gap === n - ones || gap === ones);
 }
 
-/** The gap the show-me hand points at: the whole tens on top (or on the left), 13 cut after 10. */
-export const goalOf = (n: number): number => n - (n % 10);
-
-/** Marks the one button to click next for the show-me hand. */
-export function TapMark({ on, children }: { on: boolean; children: ReactNode }) {
-  return (
-    <span className="gd-tap" data-guide={on ? "tap" : undefined}>
-      {children}
-    </span>
-  );
+/**
+ * A tap one row from a good gap counts as that gap: a tap between rows is a 20 px band (less on a steep bed),
+ * so the good place gets three bands. Drags and the knob keep their exact gap.
+ */
+export function nearGood(n: number, gap: number): number {
+  if (goodCut(n, gap)) return gap;
+  if (goodCut(n, gap - 1)) return gap - 1;
+  if (goodCut(n, gap + 1)) return gap + 1;
+  return gap;
 }
 
 /** The bed fits about 262 by 360 px, so it stays inside 1280 by 600 with the rails. */
@@ -99,25 +100,6 @@ export function makePatches(rows: number, cols: number, rowCut: number | null, c
   return out.sort((x, y) => pValue(y) - pValue(x));
 }
 
-function distinct(v: number, cands: readonly number[]): number[] {
-  const out: number[] = [];
-  for (const x of cands) if (x > 0 && x !== v && !out.includes(x)) out.push(x);
-  return out.slice(0, 2);
-}
-
-/** The product and two slips: adding instead of multiplying, and one row too many or a ten off. */
-export function productOptions(p: number, q: number): number[] {
-  const v = p * q;
-  return shuffle([v, ...distinct(v, [p + q, ...shuffle([v + q, v - q, v + 10, v - 10, v + p])])]);
-}
-
-/** The sum and two slips: one piece forgotten, and ten off. */
-export function totalOptions(parts: readonly number[]): number[] {
-  const s = parts.reduce((x, y) => x + y, 0);
-  const small = Math.min(...parts);
-  return shuffle([s, ...distinct(s, [s - small, ...shuffle([s + 10, s - 10, s + small])])]);
-}
-
 /** One question with options: a piece's product, or the total (key "total"). */
 export interface Ask {
   readonly key: string;
@@ -134,11 +116,7 @@ export function Choices({ ask, values, onPick }: { ask: Ask; values: readonly nu
   return (
     <div className="gd-choices">
       <span className="gd-ask">{askText(ask, values)}</span>
-      {ask.options.map((n) => (
-        <BigButton key={n} tone="plain" onClick={() => onPick(n)}>
-          {n}
-        </BigButton>
-      ))}
+      <NumberChoices options={ask.options} onPick={onPick} />
     </div>
   );
 }
@@ -175,12 +153,13 @@ interface BedProps {
   /** Counting help: row and column numbers beside the bed. */
   readonly railRows?: number | undefined;
   readonly railCols?: number | undefined;
-  readonly onCut?: ((axis: Axis, gap: number) => void) | undefined;
+  /** `tap` is true for a pointer up on the gap it went down on (no drag); the knob's Enter passes none. */
+  readonly onCut?: ((axis: Axis, gap: number, tap?: boolean) => void) | undefined;
   readonly onBedClick?: (() => void) | undefined;
   /** A click on the bed while there is nothing to do on it (no pointer look): the story says what to do instead. */
   readonly onStray?: (() => void) | undefined;
-  /** The good gap for the active string: the show-me hand takes the spool there. */
-  readonly goal?: number | null | undefined;
+  /** The show-me hand takes the spool onto its whole rail, never to a gap (that would show the answer). */
+  readonly guide?: boolean | undefined;
   /** KI-tty moves the dashed string here herself while she shows the cut. */
   readonly demo?: number | null | undefined;
   /** Her show runs ("Schau zu"): the bed and the knob take nothing. The kit locks only its own pieces. */
@@ -211,7 +190,7 @@ export function CutBed({
   onCut,
   onBedClick,
   onStray,
-  goal = null,
+  guide = false,
   demo = null,
   locked = false,
   look = "bed",
@@ -220,6 +199,8 @@ export function CutBed({
   const k = useKitty();
   const box = useRef<HTMLDivElement>(null);
   const pressed = useRef(false);
+  // Where this press began: its gap, and for a finger on the knob at a small pitch the start px on the spool's axis.
+  const start = useRef<{ gap: number; px: number | null } | null>(null);
   const [pv, setPv] = useState<{ axis: Axis; gap: number } | null>(null);
   const W = cols * pitch;
   const H = rows * pitch;
@@ -239,6 +220,12 @@ export function CutBed({
       ? clamp(Math.round((e.clientX - r.left - RAIL) / pitch), 1, cols - 1)
       : clamp(Math.round((e.clientY - r.top - TOP) / pitch), 1, rows - 1);
   };
+  const axisPx = (e: PEvent<HTMLDivElement>): number => (active === "col" ? e.clientX : e.clientY);
+  // A finger that took the knob moves it one row per FINGER_STEP_PX; everything else follows the pointer.
+  const gapNow = (e: PEvent<HTMLDivElement>): number => {
+    const st = start.current;
+    return st && st.px !== null ? fingerGap(st.gap, st.px, axisPx(e), pitch, lim) : gapAt(e);
+  };
   const down = (e: PEvent<HTMLDivElement>) => {
     if (locked) return;
     if (!active) {
@@ -247,17 +234,22 @@ export function CutBed({
     }
     e.currentTarget.setPointerCapture(e.pointerId);
     pressed.current = true;
-    show(gapAt(e));
+    const finger = e.pointerType !== "mouse" && pitch < FINGER_STEP_PX && (e.target as Element).closest(".gd-knob") !== null;
+    const g = finger ? preview : gapAt(e);
+    start.current = { gap: g, px: finger ? axisPx(e) : null };
+    show(g);
   };
   const move = (e: PEvent<HTMLDivElement>) => {
-    if (active && !locked && (pressed.current || e.pointerType === "mouse")) show(gapAt(e));
+    if (active && !locked && (pressed.current || e.pointerType === "mouse")) show(pressed.current ? gapNow(e) : gapAt(e));
   };
   const up = (e: PEvent<HTMLDivElement>) => {
     if (!active || locked || !pressed.current) return;
     pressed.current = false;
-    const g = gapAt(e);
+    const g = gapNow(e);
+    const from = start.current;
+    start.current = null;
     show(g);
-    onCut?.(active, g);
+    onCut?.(active, g, from !== null && g === from.gap);
   };
   const key = (e: KEvent<HTMLButtonElement>) => {
     if (!active || locked) return;
@@ -365,6 +357,8 @@ export function CutBed({
           )
         : null;
 
+  // The spool still sits on her string: her pieces keep their pills, so a number she just found stays in its piece.
+  const onString = active === "row" && rowCut !== null && preview === rowCut;
   const numFont = clamp(pitch * 0.7, 9, 14);
   const every = (i: number, minPitch: number) => pitch >= minPitch || (i + 1) % 5 === 0;
 
@@ -380,6 +374,7 @@ export function CutBed({
       onPointerUp={up}
       onPointerCancel={() => {
         pressed.current = false;
+        start.current = null;
       }}
     >
       <svg width={RAIL + W + RIGHT} height={TOP + H + RAIL} role="img" aria-label={k.t(label ?? T.bed(rows, cols))}>
@@ -418,7 +413,7 @@ export function CutBed({
               pointerEvents="none"
             />
           )}
-          {!active &&
+          {(!active || onString) &&
             patches.length > 1 &&
             patches.map((p) => (
               <Pill
@@ -430,7 +425,20 @@ export function CutBed({
                 text={known.has(p.key) ? String(pValue(p)) : `${pRows(p)} × ${pCols(p)}`}
               />
             ))}
-          {previewPills}
+          {!onString && previewPills}
+          {active === "col" &&
+            patches
+              .filter((p) => known.has(p.key) && (p.r1 <= s0 || p.r0 >= s1))
+              .map((p) => (
+                <Pill
+                  key={`k${p.key}`}
+                  x={p.c0 * pitch}
+                  y={p.r0 * pitch}
+                  w={pCols(p) * pitch}
+                  h={pRows(p) * pitch}
+                  text={String(pValue(p))}
+                />
+              ))}
         </g>
         {Array.from({ length: Math.min(railRows, rows) }, (_, i) =>
           every(i, 14) ? (
@@ -461,20 +469,20 @@ export function CutBed({
           aria-valuenow={preview}
           aria-valuetext={k.t(active === "row" ? T.knobRow(preview, rows - preview) : T.knobCol(preview, cols - preview))}
           onKeyDown={key}
-          data-guide={goal !== null ? "from" : undefined}
+          data-guide={guide ? "from" : undefined}
           style={active === "row" ? { left: 1, top: TOP + preview * pitch - 26 } : { left: RAIL + preview * pitch - 26, top: TOP + H + 2 }}
         >
           <SpoolSvg />
         </button>
       )}
-      {active && goal !== null && (
+      {active && guide && (
         <div
           className="gd-goal"
           data-guide="to"
           style={
             active === "row"
-              ? { left: RAIL - 8, top: TOP + goal * pitch - 7, width: W + 16, height: 14 }
-              : { left: RAIL + goal * pitch - 7, top: TOP + s0 * pitch - 8, width: 14, height: (s1 - s0) * pitch + 16 }
+              ? { left: 6, top: TOP, width: RAIL - 14, height: H }
+              : { left: RAIL, top: TOP + H + 8, width: W, height: RAIL - 16 }
           }
         />
       )}
@@ -686,8 +694,7 @@ export const LOOK = `
 .gd-bed svg { display: block; overflow: visible; }
 .gd-knob { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: #fff; border: 3px solid #8a5a2b; border-radius: 50%; box-shadow: 0 4px 0 #0002; cursor: grab; }
 .gd-goal { position: absolute; pointer-events: none; }
-.gd-tap { display: inline-flex; }
-.gd-knob:hover { background: #fff3c4; }
+@media (hover: hover) { .gd-knob:hover { background: #fff3c4; } }
 .gd-knob:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .gd-legend { display: flex; flex-direction: column; gap: 8px; min-width: 250px; max-width: 330px; }
 .gd-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 5px 14px; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 18px; }
@@ -703,7 +710,7 @@ export const LOOK = `
 .gd-side { display: flex; flex-direction: column; gap: 8px; }
 .gd-navrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .gd-nav { min-height: 48px; padding: 6px 14px; font: inherit; font-size: 17px; font-weight: 700; color: #3b2a1a; background: #fff; border: 3px solid #e8d9bf; border-radius: 24px; cursor: pointer; }
-.gd-nav:hover { background: #fff8dd; }
+@media (hover: hover) { .gd-nav:hover { background: #fff8dd; } }
 .gd-nav:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .gd-extitle { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
 .gd-ask { padding: 6px 18px; font-size: 30px; font-weight: 700; background: #fff; border-radius: 18px; }

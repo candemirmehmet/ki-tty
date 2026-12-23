@@ -16,7 +16,6 @@ import {
   askTotalFor,
   colSpanOf,
   fitPitch,
-  goalOf,
   goodCut,
   makePatches,
   pValue,
@@ -101,8 +100,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
     if (q.key === "total") {
       const s = values.reduce((x, y) => x + y, 0);
       if (n !== s) {
-        sfx.lookAgain();
-        k.setMood("thinking");
+        k.react("wrongPick");
         k.say(T.gentleTotal);
         talk.run("sum", partialSums(values), 1500, { delay: 1500 });
         return;
@@ -117,8 +115,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
     }
     const v = q.p * q.q;
     if (n !== v) {
-      sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
       setGlowKey(q.key);
       k.say(gentleProduct(q.p, q.q));
       talk.run("g", runSums(q.q, q.p), q.p > 12 ? 650 : 850, { delay: 1600 });
@@ -162,7 +159,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
             railCols={talk.shown("railc")}
             onCut={cut}
             onStray={stray}
-            goal={phase === "cut" ? goalOf(axis === "row" ? rows : cols) : null}
+            guide={phase === "cut"}
             look={look}
             label={text.label}
           />

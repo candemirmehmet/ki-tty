@@ -6,8 +6,10 @@ import {
   KIT,
   Person,
   PracticeBar,
+  PractiseButton,
   SameOrDifferent,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -18,7 +20,8 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Bi, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Bi, Practice, StepDef } from "../../kit/index.ts";
+import { PRACTICE } from "./draws.ts";
 import {
   Choices,
   CutBed,
@@ -27,14 +30,13 @@ import {
   NavBtn,
   SeedlingSvg,
   Side,
-  TapMark,
   askFor,
   askTotalFor,
   colSpanOf,
   fitPitch,
-  goalOf,
   goodCut,
   makePatches,
+  nearGood,
   num,
   pRows,
   pValue,
@@ -49,9 +51,9 @@ import { GardenRound } from "./Round.tsx";
 import { T, gentleProduct } from "./text.ts";
 
 /** The steps of the step bar: the title, the parts of the scene, the decision, the why, the idea, the extra examples, practice. */
-type Step = "intro" | "count" | "cut1" | "cut2" | "total" | "decide" | "why" | "idea" | "example" | "practice";
-/** Where she is inside a step. */
-type Phase = "intro" | "count" | "dizzy" | "cut1" | "p1" | "cut2" | "p2" | "p3" | "total" | "claim" | "fixed" | "why" | "idea";
+type Step = "intro" | "count" | "cut1" | "cut2" | "decide" | "why" | "idea" | "example" | "practice";
+/** Where she is inside a step. "try": her own first cut, not at the tens, and the question for its larger piece. */
+type Phase = "intro" | "count" | "cut1" | "try" | "p1" | "cut2" | "p2" | "p3" | "total" | "claim" | "why" | "idea";
 
 const R = 13;
 const C = 14;
@@ -62,27 +64,19 @@ const WHOLE = R * C;
 const HALF_BIG = makePatches(R, C, CUT, null, false)[0]?.key ?? "";
 /** After both strings: 10 x 14, 3 x 10 and 3 x 4. */
 const FULL_KEYS = makePatches(R, C, CUT, CUT, false).map((p) => p.key);
-const FULL_VALUES = makePatches(R, C, CUT, CUT, false).map(pValue);
 
+// The total question is the end of cut2 (phase "total"), not a step of its own: nine steps.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "count", line: T.scene, help: T.helpCount },
-  { id: "cut1", line: T.stringIdea, help: T.helpCut1 },
-  { id: "cut2", line: T.stripHard, help: T.helpCut2 },
-  { id: "total", line: T.askTotal, help: T.helpTotal },
-  { id: "decide", mood: "proud", help: T.helpDecide }, // onEnter says the claim and the question
-  { id: "why", help: T.helpWhy }, // WhyChooser asks "Warum?"
-  { id: "idea", mood: "proud", help: T.helpNext }, // onEnter says the idea and the use
-  { id: "example" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious" },
+  { id: "count", kind: "show", line: T.scene, help: T.helpCount },
+  { id: "cut1", kind: "show", line: T.stringIdea, help: T.helpCut1 },
+  { id: "cut2", kind: "show", line: T.stripHard, help: T.helpCut2 },
+  { id: "decide", kind: "decide", mood: "proud", help: T.helpDecide }, // onEnter says the claim and the question
+  { id: "why", kind: "why", help: T.helpWhy }, // onEnter, or the "same" verdict, says KIT.whyPrompt
+  { id: "idea", kind: "show", mood: "proud", help: T.helpNext }, // onEnter says the idea and the use
+  { id: "example", kind: "examples" }, // the example says its own opening line
+  { id: "practice", kind: "practice" }, // the round says its own opening line
 ];
-
-// No side is a whole ten, so there is always a tens piece to cut off. Steep reaches 29 x 29.
-export const PRACTICE: PracticeSpec<"a" | "b"> = {
-  normal: { a: [11, 15], b: [11, 16] },
-  steep: { a: [16, 29], b: [12, 29] },
-  where: (n) => n.a % 10 !== 0 && n.b % 10 !== 0,
-};
 
 export function GardenStory() {
   const k = useKitty();
@@ -102,6 +96,11 @@ export function GardenStory() {
   const [demoGap, setDemoGap] = useState<number | null>(null);
   const [demoRun, setDemoRun] = useState(false);
   const [seen, setSeen] = useState(false);
+  // Her one free cut per visit of cut1, and whether it began before T.stringIdea was heard to its end.
+  const [freeTried, setFreeTried] = useState(false);
+  const [tryEarly, setTryEarly] = useState(false);
+  // A ref, not state: it is set in a `then`, and a `then` changes no state (kit rule 2). k.cut() drops that `then`.
+  const ideaHeard = useRef(true);
   const [exIdx, setExIdx] = useState(0);
   const [exRound, setExRound] = useState(0);
   const [exFrom, setExFrom] = useState<"idea" | "practice">("idea");
@@ -128,6 +127,10 @@ export function GardenStory() {
       setDemoGap(null);
       setDemoRun(false);
       setSeen(false);
+      setFreeTried(false);
+      setTryEarly(false);
+      // A fresh start of cut1: she heard T.stringIdea on an earlier visit, so a tap during the step line is a late try.
+      if (id === "cut1") ideaHeard.current = true;
       if (id === "intro" || id === "count" || id === "cut1") {
         setBed(null, null, []);
         setPhase(id);
@@ -139,17 +142,13 @@ export function GardenStory() {
         return;
       }
       setBed(CUT, CUT, FULL_KEYS);
-      if (id === "total") {
-        setAsk(askTotalFor(FULL_VALUES));
-        setPhase("total");
-        return;
-      }
       setTotal(WHOLE);
       if (id === "decide") {
         setPhase("claim");
         k.say(T.claim, { mood: "proud", then: () => k.say(T.question, { mood: "thinking" }) });
       } else if (id === "why") {
         setPhase("why");
+        k.say(KIT.whyPrompt, { mood: "curious" });
       } else {
         setPhase("idea");
         setWhole(WHOLE);
@@ -168,12 +167,24 @@ export function GardenStory() {
   shown.current = s.step;
 
   const asking = ask !== null && ask.key !== "total";
+  // After the demo, or after a free try begun once T.stringIdea was over, the cut1 Hint and help say "cut at 10".
+  const toCut = seen || (freeTried && !tryEarly);
   useHelp(
-    s.step === "example" || s.step === "practice" ? null : asking ? T.helpPick : phase === "cut1" && !seen ? T.helpShow : null,
+    s.step === "example" || s.step === "practice"
+      ? null
+      : asking
+        ? T.helpPick
+        : phase === "total"
+          ? T.helpTotal
+          : phase === "cut1" && !toCut
+            ? T.helpShow
+            : null,
   );
   useWatch(demoRun);
   const stray = () => {
-    if (ask) k.say(T.strayPick, { mood: "curious" });
+    if (!ask) return;
+    // In the free try the cutting is not over, so "the cutting is done" (T.strayPick) would be untrue there.
+    k.say(phase === "try" ? T.doPick : T.strayPick, { mood: "curious" });
   };
 
   const known = new Set(knownList);
@@ -187,17 +198,24 @@ export function GardenStory() {
     s.to(id);
   };
 
+  // The step changes at once (kit rule 2); the bed is hers while KI-tty is still dizzy.
+  // T.stringIdea follows in a speech-only `then`, not queued: a queued k.say takes the bubble and the face at once.
   const dizzy = () => {
     count.clear();
     setTapped(0);
-    setPhase("dizzy");
+    ideaHeard.current = false;
+    flowTo("cut1", "cut1");
     k.react("tumble", { item: <SeedlingSvg size={44} /> });
     k.say(T.dizzy, {
       mood: "confused",
-      then: () => {
-        flowTo("cut1", "cut1");
-        k.say(T.stringIdea, { mood: "curious" });
-      },
+      then: () =>
+        k.say(T.stringIdea, {
+          queue: true,
+          mood: "curious",
+          then: () => {
+            ideaHeard.current = true;
+          },
+        }),
     });
   };
 
@@ -226,6 +244,10 @@ export function GardenStory() {
   const showCut = () => {
     if (phase !== "cut1" || demoRun) return;
     count.clear();
+    // Her free-try string goes: the dashed demo string runs on a whole bed.
+    setRowCut(null);
+    setKnownList([]);
+    setGlowKey(null);
     setDemoRun(true);
     setDemoGap(null);
     k.say(T.showWatch, {
@@ -245,11 +267,35 @@ export function GardenStory() {
     });
   };
 
-  const cut = (axis: Axis, gap: number) => {
+  const cut = (axis: Axis, at: number, tap = false) => {
     k.cut();
     setDemoRun(false);
     if (phase === "cut1" && axis === "row") {
-      if (!goodCut(R, gap)) return refuse(T.cutHint, "rails", 10);
+      // Before her free try every gap is her own choice, so a tap is only widened once that try is over.
+      const gap = tap && (seen || freeTried) ? nearGood(R, at) : at;
+      if (!goodCut(R, gap)) {
+        if (!freeTried && !seen) {
+          // Her free try: the string stays where she put it, and she works out the larger piece. No hop, no praise.
+          const big = makePatches(R, C, gap, null, false)[0];
+          if (!big) return;
+          count.clear();
+          sfx.snip();
+          setRowCut(gap);
+          setKnownList([]);
+          setFreeTried(true);
+          setTryEarly(!ideaHeard.current);
+          setAsk(askFor(big));
+          setPhase("try");
+          k.say(T.askProduct, { mood: "curious" });
+          return;
+        }
+        setRowCut(null);
+        setKnownList([]);
+        setGlowKey(null);
+        return refuse(T.cutHint, "rails", 10);
+      }
+      setKnownList([]);
+      setGlowKey(null);
       sfx.snip();
       count.clear();
       setRowCut(gap);
@@ -263,6 +309,7 @@ export function GardenStory() {
       return;
     }
     if (phase === "cut2" && axis === "col" && rowCut !== null) {
+      const gap = tap ? nearGood(C, at) : at;
       if (!goodCut(C, gap)) return refuse(T.cutHintCol, "railc", 10);
       sfx.snip();
       count.clear();
@@ -280,8 +327,7 @@ export function GardenStory() {
   const pickTotal = (n: number) => {
     const sum = values.reduce((x, y) => x + y, 0);
     if (n !== sum) {
-      sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
       k.say(T.gentleTotal);
       count.run("sum", partialSums(values), 1500, { delay: 1500 });
       return;
@@ -303,8 +349,8 @@ export function GardenStory() {
     const a = ask;
     const v = a.p * a.q;
     if (n !== v) {
-      sfx.lookAgain();
-      k.setMood("thinking");
+      // The question stays up until she finds it; only the right pick closes it.
+      k.react("wrongPick");
       setGlowKey(a.key);
       k.say(gentleProduct(a.p, a.q));
       count.run("g", runSums(a.q, a.p), 850, { delay: 1600 });
@@ -315,6 +361,15 @@ export function GardenStory() {
     const nextKnown = new Set(known).add(a.key);
     setKnownList([...nextKnown]);
     const right = T.rightProduct;
+    if (phase === "try") {
+      // The spool is hers again. After an early try she hears T.stringIdea, which the cut stopped.
+      setAsk(null);
+      setPhase("cut1");
+      // Speech-only `then`: the praise keeps the bubble and the happy face until it is over.
+      const after = tryEarly ? T.stringIdea : T.cutHint;
+      k.say(right, { mood: "happy", then: () => k.say(after, { queue: true, mood: tryEarly ? "curious" : "thinking" }) });
+      return;
+    }
     if (phase === "p1") {
       setAsk(null);
       flowTo("cut2", "cut2");
@@ -330,8 +385,9 @@ export function GardenStory() {
       k.say(right, { mood: "happy", then: () => k.say(T.askProduct, { mood: "curious" }) });
       return;
     }
+    // The total is the end of cut2, not a step: the phase changes, the step stays.
     setAsk(askTotalFor(values));
-    flowTo("total", "total");
+    setPhase("total");
     k.say(right, {
       mood: "happy",
       then: () => k.say(T.stripSum, { then: () => k.say(T.askTotal, { mood: "curious" }) }),
@@ -342,12 +398,11 @@ export function GardenStory() {
     k.cut();
     if (choice === "same") {
       sfx.group();
-      setPhase("fixed");
-      k.say(T.fixedMe, { mood: "happy", then: () => flowTo("why", "why") });
+      flowTo("why", "why");
+      k.say(T.fixedMe, { mood: "happy", then: () => k.say(KIT.whyPrompt, { queue: true }) });
       return;
     }
-    sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(T.gentleDiff);
     count.run("rails", upTo(R), 600, {
       delay: 1800,
@@ -367,9 +422,7 @@ export function GardenStory() {
       k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) }) });
       return;
     }
-    sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <SeedlingSvg size={40} /> });
+    k.react("wrongPick");
     if (id === "b") {
       k.say(T.gentleB);
       count.run("rails", upTo(R), 600, { delay: 1600 });
@@ -411,12 +464,11 @@ export function GardenStory() {
           </>
         }
       >
+        {/* Hand-made, not MoreExamples: the kit's visible "▶" would change this button's label (R-A1, FT47). */}
         <BigButton tone="sun" quiet onClick={nextExample}>
           <Txt line={T.moreBtn} />
         </BigButton>
-        <BigButton tone="go" quiet onClick={() => s.go("practice")}>
-          <Txt line={KIT.practise} /> ▶
-        </BigButton>
+        <PractiseButton onClick={() => s.go("practice")} />
       </GardenExample>
     );
   }
@@ -448,7 +500,7 @@ export function GardenStory() {
     );
   }
 
-  const lit = phase === "count" || phase === "dizzy" ? tapped + count.shown("slow") : 0;
+  const lit = phase === "count" ? tapped + count.shown("slow") : 0;
   const glow = glowKey ? { key: glowKey, rows: count.shown("g") } : null;
   const active: Axis | null = phase === "cut1" ? "row" : phase === "cut2" ? "col" : null;
 
@@ -481,7 +533,7 @@ export function GardenStory() {
               onCut={cut}
               onBedClick={phase === "count" ? tap : undefined}
               onStray={stray}
-              goal={phase === "cut1" ? CUT : phase === "cut2" ? goalOf(C) : null}
+              guide={phase === "cut1" || phase === "try" || phase === "cut2"}
               demo={phase === "cut1" ? demoGap : null}
               locked={demoRun}
             />
@@ -496,7 +548,7 @@ export function GardenStory() {
                 sumShown={count.shown("sum")}
                 total={total}
                 whole={whole}
-                counter={phase === "count" || phase === "dizzy" ? lit : undefined}
+                counter={phase === "count" ? lit : undefined}
               />
             </Side>
           </div>
@@ -504,15 +556,12 @@ export function GardenStory() {
       </Scene>
       <Actions>
         {phase === "intro" && (
-          <BigButton
-            quiet
+          <StartButton
             onClick={() => {
               sfx.meow();
               s.go("count");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         )}
         {phase === "count" && (
           <>
@@ -524,12 +573,12 @@ export function GardenStory() {
         )}
         {phase === "cut1" && (
           <>
-            {!demoRun && <Hint line={seen ? T.doCutTen : T.hintWatch} />}
-            <TapMark on={!seen && !demoRun}>
-              <BigButton tone="sun" quiet onClick={showCut} disabled={demoRun}>
-                <Txt line={T.showBtn} />
-              </BigButton>
-            </TapMark>
+            {/* After a free try the Hint is shown, not spoken: the queued line is the last she hears. */}
+            {!demoRun && <Hint line={toCut ? T.doCutTen : T.hintWatch} silent={freeTried && !seen} />}
+            {/* Yellow: T.helpShow names "ein gelber Knopf". The hand never rings it; it shows the spool and the rail. */}
+            <BigButton tone="sun" quiet onClick={showCut} disabled={demoRun}>
+              <Txt line={T.showBtn} />
+            </BigButton>
           </>
         )}
         {phase === "cut2" && <Hint line={T.doCutCol} />}
@@ -551,6 +600,8 @@ export function GardenStory() {
               { id: "c", text: T.whyC },
             ]}
             onPick={why}
+            prompt={null}
+            right="a"
           />
         )}
         {phase === "idea" && (
@@ -559,9 +610,7 @@ export function GardenStory() {
             <BigButton tone="sun" quiet onClick={() => s.go("example")}>
               <Txt line={T.moreBtn} />
             </BigButton>
-            <BigButton tone="go" quiet onClick={() => s.go("practice")}>
-              <Txt line={KIT.practise} /> ▶
-            </BigButton>
+            <PractiseButton onClick={() => s.go("practice")} />
           </>
         )}
       </Actions>

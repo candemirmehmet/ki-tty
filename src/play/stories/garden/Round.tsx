@@ -12,7 +12,6 @@ import {
   askTotalFor,
   colSpanOf,
   fitPitch,
-  goalOf,
   goodCut,
   makePatches,
   pValue,
@@ -112,8 +111,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
     if (q.key === "total") {
       const s = values.reduce((x, y) => x + y, 0);
       if (n !== s) {
-        sfx.lookAgain();
-        k.setMood("thinking");
+        k.react("wrongPick");
         k.say(T.gentleTotal);
         count.run("sum", partialSums(values), 1500, { delay: 1500 });
         return;
@@ -128,8 +126,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
     }
     const v = q.p * q.q;
     if (n !== v) {
-      sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
       setGlowKey(q.key);
       k.say(gentleProduct(q.p, q.q));
       count.run("g", runSums(q.q, q.p), q.p > 12 ? 650 : 850, { delay: 1600 });
@@ -180,7 +177,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
             railCols={count.shown("railc")}
             onCut={cut}
             onStray={stray}
-            goal={phase === "cutRow" ? goalOf(a) : phase === "cutCol" ? goalOf(b) : null}
+            guide={phase === "cutRow" || phase === "cutCol"}
           />
           <Side nav={nav}>
           <Legend

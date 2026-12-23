@@ -6,51 +6,12 @@ import type { Bi } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
 import { T, nameOf } from "./text.ts";
+import { THINGS } from "./things.ts";
+import type { Level, Thing } from "./things.ts";
 
-export type Level = 0 | 1 | 2; // floats high, floats deep, sinks
+export { MAIN, POOL, THINGS, floats } from "./things.ts";
+export type { Level, Thing } from "./things.ts";
 
-export interface Thing {
-  readonly id: ThingId;
-  readonly level: Level;
-  readonly big: boolean;
-  /** Heavy to lift in the hand, whatever its size. */
-  readonly heavy: boolean;
-}
-
-const th = (id: ThingId, level: Level, big = false, heavy = false): Thing => ({ id, level, big, heavy });
-
-export const THINGS: Readonly<Record<ThingId, Thing>> = {
-  cork: th("cork", 0),
-  coin: th("coin", 2),
-  apple: th("apple", 1),
-  log: th("log", 1, true, true),
-  stone: th("stone", 2),
-  clay: th("clay", 2),
-  boat: th("boat", 0),
-  boatFull: th("boatFull", 2),
-  leaf: th("leaf", 0),
-  duck: th("duck", 0),
-  sponge: th("sponge", 0),
-  ice: th("ice", 1),
-  key: th("key", 2),
-  spoon: th("spoon", 2),
-  marble: th("marble", 2),
-  pencil: th("pencil", 0),
-  ball: th("ball", 0, true),
-  melon: th("melon", 1, true, true),
-  brick: th("brick", 2, true, true),
-  orange: th("orange", 0),
-  orangePeeled: th("orangePeeled", 2),
-  bottleEmpty: th("bottleEmpty", 0),
-  bottleFull: th("bottleFull", 2),
-};
-
-export const MAIN: readonly Thing[] = (["cork", "coin", "apple", "log", "stone", "clay"] as const).map((id) => THINGS[id]);
-export const POOL: readonly Thing[] = (
-  ["cork", "coin", "apple", "log", "stone", "leaf", "duck", "sponge", "ice", "key", "spoon", "marble", "pencil", "ball", "melon", "brick"] as const
-).map((id) => THINGS[id]);
-
-export const floats = (t: Thing): boolean => t.level < 2;
 export const LEVEL_WORD: readonly Bi[] = [T.high, T.deep, T.sinkLevel];
 
 export function Outcome({ level, two = true }: { level: Level; two?: boolean }) {
@@ -63,10 +24,17 @@ export function Outcome({ level, two = true }: { level: Level; two?: boolean }) 
   );
 }
 
-const TUB_W = 340;
-const TUB_H = 200;
-const WATER = 70;
+// 260 + gap 14 + table 384 = 658 px: the lab fits the ~660 px story area.
+const TUB_W = 260;
+const TUB_H = 170;
+const WATER = 60;
 const picSize = (t: Thing): number => (t.big ? 60 : 44);
+/** The water line, a wave every 80 px that ends at the water's right edge. */
+function wave(): string {
+  let d = `M10 ${WATER} Q 50 ${WATER - 6} 90 ${WATER}`;
+  for (let x = 170; x <= TUB_W - 10; x += 80) d += ` T ${x} ${WATER}`;
+  return d;
+}
 
 /** The bathtub as a drop target. `order` fixes each thing's place along the tub. */
 export function TubView({
@@ -89,7 +57,7 @@ export function TubView({
       <svg className="fs-tubbg" width={TUB_W} height={TUB_H} viewBox={`0 0 ${TUB_W} ${TUB_H}`} aria-hidden="true">
         <rect x="2" y="12" width={TUB_W - 4} height={TUB_H - 14} rx="40" fill="#FFFFFF" stroke="#B9C3CC" strokeWidth="4" />
         <rect x="10" y={WATER} width={TUB_W - 20} height={TUB_H - WATER - 10} rx="30" fill="#BFE3F7" />
-        <path d={`M10 ${WATER} Q 50 ${WATER - 6} 90 ${WATER} T 170 ${WATER} T 250 ${WATER} T 330 ${WATER}`} stroke="#4FA3E0" strokeWidth="3" fill="none" />
+        <path d={wave()} stroke="#4FA3E0" strokeWidth="3" fill="none" />
       </svg>
       {order.map((t, i) => {
         if (!inTub.includes(t.id)) return null;
@@ -155,26 +123,26 @@ export function ResultTable({ rows, tipHead }: { rows: readonly Row[]; tipHead: 
 }
 
 export const LOOK = `
-.fs-lab { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.fs-lab { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
 .fs-tub { position: relative; flex: none; width: ${TUB_W}px; height: ${TUB_H}px; padding: 0; background: none; border: 0; border-radius: 40px; }
 .fs-tubbg { position: absolute; inset: 0; }
 .fs-intub { position: absolute; display: grid; place-items: center; border-radius: 50%; }
 .fs-intub.is-hi { box-shadow: 0 0 0 4px #F4B942; background: #fff6d6aa; }
-.fs-table { display: grid; gap: 2px; min-width: 380px; font-size: 16px; }
-.fs-tr { display: grid; grid-template-columns: 54px 1fr 132px 112px; align-items: center; gap: 6px; min-height: 50px; padding: 0 6px; background: #fffaf0; border-radius: 12px; }
+.fs-table { display: grid; gap: 2px; max-width: 384px; font-size: 16px; }
+.fs-tr { display: grid; grid-template-columns: 52px 1fr 116px 96px; align-items: center; gap: 6px; min-height: 50px; padding: 0 6px; background: #fffaf0; border-radius: 12px; }
 .fs-tr.is-hi { background: #fff0c2; box-shadow: inset 0 0 0 3px #F4B942; }
 .fs-th { min-height: 26px; background: none; font-size: 14px; font-weight: 700; }
 .fs-picc { display: grid; place-items: center; }
-.fs-name { line-height: 1.1; }
+.fs-name { line-height: 1.1; overflow-wrap: anywhere; hyphens: auto; }
 .fs-piece { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; }
 .pl-piece.fs-piece:not([aria-disabled="true"]) { background: #fff; box-shadow: 0 0 0 3px #F4B942; }
 .fs-dim { opacity: 0.45; }
 .fs-dash { color: #aaa; }
 .fs-out { display: inline-flex; align-items: center; gap: 4px; }
 .fs-guess { display: flex; gap: 4px; }
-.fs-gbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 62px; min-height: 48px; padding: 2px 4px; font: inherit; font-size: 13px; background: #fff; border: 2px solid #cfd8e0; border-radius: 12px; cursor: pointer; }
+.fs-gbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; min-height: 48px; padding: 2px 4px; font: inherit; font-size: 13px; background: #fff; border: 2px solid #cfd8e0; border-radius: 12px; cursor: pointer; }
 .fs-tr.is-hi .fs-gbtn { border: 3px solid #6c7bd9; box-shadow: 0 3px 0 #0002; }
-.fs-gbtn:hover { background: #eef0ff; }
+@media (hover: hover) { .fs-gbtn:hover { background: #eef0ff; } }
 .fs-gbtn:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .fs-side { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 340px; }
 .fs-card { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 18px; }

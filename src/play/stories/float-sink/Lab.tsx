@@ -2,7 +2,7 @@
 // It tells the parent its phase (for the Hint) and sets KI-tty's help line itself.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, PickPlace, Piece, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { BigButton, Decision, PickPlace, Piece, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
@@ -29,26 +29,24 @@ function labHelp(phase: LabPhase, mode: LabProps["mode"]): Bi | null {
 
 function GuessButtons({ id, mark, onGuess }: { id: ThingId; mark: boolean; onGuess: (g: Guess) => void }) {
   const k = useKitty();
-  return (
-    <span className="fs-guess" data-guide={mark ? "tap" : undefined}>
-      {(["float", "sink"] as const).map((g) => (
-        <button
-          key={g}
-          type="button"
-          className="fs-gbtn"
-          data-pop
-          aria-label={k.t(T.guessBtn(id, g))}
-          onClick={() => {
-            sfx.tap();
-            onGuess(g);
-          }}
-        >
-          <LevelIcon level={g === "float" ? 0 : 2} size={20} />
-          <Txt line={g === "float" ? T.float : T.sink} />
-        </button>
-      ))}
-    </span>
-  );
+  const buttons = (["float", "sink"] as const).map((g) => (
+    <button
+      key={g}
+      type="button"
+      className="fs-gbtn"
+      data-pop
+      aria-label={k.t(T.guessBtn(id, g))}
+      onClick={() => {
+        sfx.tap();
+        onGuess(g);
+      }}
+    >
+      <LevelIcon level={g === "float" ? 0 : 2} size={20} />
+      <Txt line={g === "float" ? T.float : T.sink} />
+    </button>
+  ));
+  // The marked row is the decision now: the hand rings it whole, never one guess.
+  return mark ? <Decision className="fs-guess">{buttons}</Decision> : <span className="fs-guess">{buttons}</span>;
 }
 
 export interface LabProps {

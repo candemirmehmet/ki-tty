@@ -2,38 +2,16 @@
 // things from "floats high" to "sinks", test, then pick the rule that fits all three.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, WhyChooser, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
-import type { Band, Bi, Draw, PracticeSpec } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, WhyChooser, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
 import { Lab, labHint } from "./Lab.tsx";
 import type { LabPhase } from "./Lab.tsx";
-import { LEVEL_WORD, LOOK, Outcome, POOL, ResultTable, TubView, floats } from "./parts.tsx";
-import type { Level, Thing } from "./parts.tsx";
+import { LEVEL_WORD, LOOK, Outcome, ResultTable, TubView } from "./parts.tsx";
 import { NAMES, T } from "./text.ts";
-
-type K = "a" | "b" | "c" | "d";
-const LAST = POOL.length - 1;
-const at = (i: number): Thing => POOL[i] ?? POOL[0]!;
-const bigFail = (t: Thing): boolean => t.big === floats(t);
-const heavyFail = (t: Thing): boolean => t.heavy === floats(t);
-
-function setOf(n: Draw<K>, band: Band): Thing[] {
-  return (band === "steep" ? [n.a, n.b, n.c] : [n.a, n.b, n.c, n.d]).map(at);
-}
-
-// Indices kept in increasing order, so a new round is always a new set of things.
-export const PRACTICE: PracticeSpec<K> = {
-  normal: { a: [0, LAST], b: [0, LAST], c: [0, LAST], d: [0, LAST] },
-  steep: { a: [0, LAST], b: [0, LAST], c: [0, LAST], d: [0, 0] },
-  where: (n, band) => {
-    const ids = band === "steep" ? [n.a, n.b, n.c] : [n.a, n.b, n.c, n.d];
-    if (!ids.every((x, i) => i === 0 || x > (ids[i - 1] ?? -1))) return false;
-    const set = setOf(n, band);
-    if (band === "normal") return set.some(floats) && set.some((t) => !floats(t));
-    return new Set(set.map((t) => t.level)).size === 3 && (set.some(bigFail) || set.some(heavyFail));
-  },
-};
+import { bigFail, floats, heavyFail, setOf } from "./things.ts";
+import type { K, Level, Thing } from "./things.ts";
 
 export function FsRound({ nums, band, children }: { nums: Draw<K>; band: Band; children: ReactNode }) {
   const [things] = useState(() => shuffle(setOf(nums, band)));
@@ -140,8 +118,8 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
       k.say(T.sRuleRight, { mood: "proud", then: () => k.say(T.pMore, { mood: "curious" }) });
       return;
     }
+    k.react("wrongPick");
     sfx.lookAgain();
-    k.setMood("thinking");
     const t = things.find(other === "big" ? bigFail : heavyFail) ?? things[0]!;
     setHi(t.id);
     const line: Bi =
@@ -180,7 +158,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
                       </Piece>
                     ))}
                 </div>
-                <div className="fs-order">
+                <Decision className="fs-order">
                   {LEVELS.map((l) => {
                     const id = slots[l];
                     const word = LEVEL_WORD[l] ?? T.sink;
@@ -198,7 +176,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
                       </Spot>
                     );
                   })}
-                </div>
+                </Decision>
               </div>
             )}
           </div>
@@ -220,6 +198,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
         {phase === "rule" && (
           <WhyChooser
             prompt={null}
+            right="size"
             reasons={[
               { id: "size", text: T.ruleSize },
               { id: other, text: other === "big" ? T.ruleBig : T.ruleHeavy },

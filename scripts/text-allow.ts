@@ -41,7 +41,6 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
   steps: [
     "backwards",
     "coins",
-    "garden",
     "machine",
     "neighbours",
     "stairs",
@@ -52,6 +51,8 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "bag-trick",
     "calendar-jumps",
     "clock-hands",
+    "float-sink",
+    "garden",
     "magic-square",
     "odd-even",
     "pattern",
