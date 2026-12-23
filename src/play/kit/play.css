@@ -90,7 +90,8 @@
   display: inline-flex; align-items: center; gap: 10px; min-height: 72px; padding: 16px 36px;
   border: 0; border-radius: 999px; font-size: 28px; box-shadow: 0 6px 0 #0002;
 }
-.pl-frame .pl-big { color: #fff; }
+/* Dark ink on every fill (D12 a): about 7.5 to 1 on teal, 8.2 on mint, 6.4 on coral. */
+.pl-frame .pl-big { color: var(--ink); }
 .pl-big[data-tone="go"] { background: var(--teal); }
 .pl-big[data-tone="same"] { background: var(--mint); }
 .pl-big[data-tone="diff"] { background: var(--coral); }
@@ -114,7 +115,7 @@ button.pl-hint:hover { background: #fff; }
   display: grid; place-items: center; flex: none; width: 52px; height: 52px; padding: 0;
   border: 0; border-radius: 50%; background: var(--teal); box-shadow: 0 3px 0 #0000001a;
 }
-.pl-frame .pl-step-arrow { color: #fff; }
+.pl-frame .pl-step-arrow { color: var(--ink); }
 .pl-step-arrow:disabled { opacity: 0.3; box-shadow: none; }
 .pl-step-dots { display: flex; margin: 0; padding: 0; list-style: none; }
 .pl-step-dot { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; }
@@ -125,6 +126,27 @@ button.pl-hint:hover { background: #fff; }
 /* D6 (STEP_BAR in tuning.ts): dimmed dots she has not reached; a hidden next arrow keeps its place. */
 .pl-step-dot[data-dim] span { opacity: 0.35; }
 .pl-step-arrow[data-hidden] { visibility: hidden; }
+/* K9 compact top bar below 1100 px: the logo and the home word are hidden visually (screen readers keep
+   them, so the home button is still "Nach Hause"); dots and arrows keep 48 and 52 px. */
+@media (max-width: 1099px) {
+  .pl-frame .frame-bar { gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
+  .pl-frame .frame-logo, .pl-home span {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .pl-home { padding: 0 14px; min-width: 52px; }
+  .pl-steps { gap: 0; }
+  .pl-voice-note { order: 5; flex-basis: 100%; }
+}
+/* Below 900 px the step bar gets its own row under home and the controls. */
+@media (max-width: 899px) {
+  .pl-steps { order: 4; flex-basis: 100%; justify-content: center; }
+}
+/* K9 focus ring: every kit button shows where the keyboard is (JudgeButtons render .pl-big). */
+.pl-big:focus-visible, .pl-choice:focus-visible, .pl-why-card:focus-visible, .pl-why-say:focus-visible,
+.pl-steep:focus-visible, .pl-back:focus-visible, .pl-step-arrow:focus-visible, .pl-step-dot:focus-visible {
+  outline: 4px solid var(--violet); outline-offset: 3px;
+}
 .pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
 .pl-card[data-active="true"] { border-color: var(--sun); }
 .pl-card h3 { margin: 0 0 8px; font-size: 26px; text-align: center; }
@@ -170,7 +192,7 @@ button.pl-hint:hover { background: #fff; }
   display: grid; place-items: center; flex: none; width: 52px; height: 52px; padding: 0; font-size: 22px;
   border: 0; border-radius: 50%; background: var(--teal); box-shadow: 0 3px 0 #0000001a;
 }
-.pl-frame .pl-back { color: #fff; }
+.pl-frame .pl-back { color: var(--ink); }
 
 /* Pieces, spots, piles */
 .pl-pickplace { display: contents; }
