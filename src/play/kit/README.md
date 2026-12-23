@@ -33,6 +33,9 @@ Give the placed copy the same `layoutId` and it flies. All targets are at least 
 `BigButton pop` is hers to press when her turn begins: it pops with the pieces and is locked while KI-tty shows
 something. `BigButton guide` makes the show-me hand point at it; inside a Decision it is ignored.
 `BigButton notYet` is not open yet: it stays tappable, and a tap reads the help (or the hint) and shows the hand.
+`<StartButton onClick guide? />` is "Los geht's! ▶" in the green `go` tone; use it for every start button.
+`<MoreExamples line={T.more} onClick guide? />` is the story's own line and "▶" in the yellow `sun` tone, for one
+more example. Swap a hand-made button for either only where its visible and aria labels stay the same.
 
 **Decisions.** The right answer is never findable by colour or position.
 - `<JudgeButtons choices={[{ id, line, sign?, tone? }, ...]} onPick={id => ...} label? disabled? />` for every verdict
@@ -139,11 +142,11 @@ button goes one step back, and from the first step home. The bar hides for a sto
 ```tsx
 type Step = "intro" | "build" | "decide" | "why" | "practice";
 const STEPS: readonly StepDef<Step>[] = [            // module constant, in story order
-  { id: "intro", line: T.intro, mood: "curious" },   // said when the story opens: drop your mount say
-  { id: "build", line: T.scene1 },
-  { id: "decide" },                                  // no line: speak in onEnter instead
-  { id: "why", line: KIT.whyPrompt },
-  { id: "practice", line: T.practice },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious" }, // said when the story opens: drop your mount say
+  { id: "build", kind: "show", line: T.scene1 },
+  { id: "decide", kind: "decide" },                  // no line: speak in onEnter instead
+  { id: "why", kind: "why", line: KIT.whyPrompt },
+  { id: "practice", kind: "practice", line: T.practice },
 ];
 const s = useSteps(STEPS, {
   onEnter: (id) => {                                  // the bar brought her here: set up this step fresh,
@@ -160,6 +163,12 @@ return <>{s.step === "build" && <Board key={s.visit} />}</>;
 `s.go(id)`, `s.next()`, `s.back()` start a step fresh: speech, pending `then` and `later` and kit counting stop,
 mood goes to the step's `mood` (default curious), `onEnter(id)` runs, then the step's `line` is said.
 `s.to(id)` only changes the step, for the story's own flow. The hat stays: clear it in `onEnter` if needed.
+
+`kind` (`StepKind` in `limits.ts`: intro, show, decide, why, examples, practice) says what a step is for. The kit
+uses it only for structure warnings and the D6 step bar; `currentStepKind()` gives the shown step's kind (null when
+it has none). In development the console warns, with a `[kit]` prefix, when a story has more than `MAX_STEPS` steps,
+when `PracticeBar` sits in a step whose kind is not `practice`, and when `PractiseButton` sits in a `practice` step
+(`barMisplaced`). A step without a kind is never warned about.
 
 **Rules.** Shape: scene, hands on, decide, WHY, the idea and what it is good for, practice; KI-tty wrong on purpose
 once where it fits. No timers, scores, stars or counts of right and wrong. In calm mode (`k.calm`) nothing moves:
@@ -318,7 +327,9 @@ the next nail).
 `<PractiseButton onClick={() => s.go("practice")} />` is the way into practice ("Jetzt üben ▶"); `guide` only where it
 is the one way on. `<BackArrow label={T.toIdea} onClick={...} />` is a round arrow back for idea and example screens.
 `<PracticeBar practice={p} back={{ label: KIT.back, onClick: ... }} guide={roundDone} />` puts the arrow first in one row;
-`guide` points the hand at "Nochmal" once the round is done, never during it.
+`guide` points the hand at "Nochmal" once the round is done, never during it. Pressed, "Steiler" turns white on
+dark violet with a sun ring. Give the practice step `kind: "practice"` and the steps before it their kinds, so the
+development warnings can check that `PracticeBar` and `PractiseButton` sit where they belong.
 
 ## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
 

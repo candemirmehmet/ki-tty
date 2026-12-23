@@ -7,6 +7,8 @@ import { HTML_LANG } from "../../ui/lang.ts";
 import { setStepHelp, stepChanged } from "./guide.tsx";
 import { useKitty, useKittyControl } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
+import { MAX_STEPS } from "./limits.ts";
+import type { StepKind } from "./limits.ts";
 import { KIT } from "./text.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
 
@@ -17,6 +19,8 @@ export interface StepDef<S extends string = string> {
   readonly mood?: Mood;
   /** What she has to do in this step, in KI-tty's words: said when she presses the help button. */
   readonly help?: Bi;
+  /** What the step is for. The kit uses it only for structure warnings and the D6 step bar. */
+  readonly kind?: StepKind;
 }
 
 export interface Steps<S extends string> {
@@ -47,6 +51,8 @@ interface NavState {
   readonly count: number;
   readonly index: number;
   readonly reached: number;
+  /** The shown step's `kind`, null when it has none. */
+  readonly kind: StepKind | null;
   goIndex(i: number): void;
 }
 
@@ -71,6 +77,11 @@ function guard(index: number) {
     window.history.pushState({ [GUARD]: true }, "", window.location.href);
     guarded = true;
   }
+}
+
+/** The kind of the step on screen; null outside a story with steps or for a step without a kind. */
+export function currentStepKind(): StepKind | null {
+  return nav?.kind ?? null;
 }
 
 /** For the app shell's popstate handler: true when the step bar took the browser's back (or forward) button. */
@@ -130,12 +141,19 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
   const { goIndex, toIndex } = fns.current;
 
   useEffect(() => {
+    const all = live.current.steps;
+    if (import.meta.env?.DEV && all.length > MAX_STEPS) {
+      console.warn(`[kit] ${all.length} steps, more than ${MAX_STEPS}, starting at "${all[0]?.id}"`);
+    }
+  }, []);
+
+  useEffect(() => {
     const first = live.current.steps[0];
     if (first?.line) live.current.k.say(first.line, first.mood ? { mood: first.mood } : undefined);
   }, []);
 
   useEffect(() => {
-    publish({ count: steps.length, index: st.index, reached: st.reached, goIndex });
+    publish({ count: steps.length, index: st.index, reached: st.reached, kind: steps[st.index]?.kind ?? null, goIndex });
     guard(st.index);
     setStepHelp(steps[st.index]?.help ?? null);
   }, [st.index, st.reached, steps, goIndex]);

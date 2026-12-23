@@ -69,6 +69,7 @@ export { useKitty } from "./kitty.tsx";
 export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps, StepsOptions } from "./steps.tsx";
+export type { StepKind } from "./limits.ts";
 export type { Kitty, Reaction, SayOptions } from "./kitty.tsx";
 export { KITTY_RIGHT_P, answerOptions, drawNumbers, kittyRight, randInt, shuffle, usePractice } from "./practice.ts";
 export type { AnswerOptionsOpts, Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
@@ -92,12 +93,14 @@ export {
   Hint,
   JudgeButtons,
   MathCard,
+  MoreExamples,
   NumberChoices,
   Pile,
   PracticeBar,
   PractiseButton,
   SameOrDifferent,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,

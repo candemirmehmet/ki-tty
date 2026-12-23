@@ -155,7 +155,11 @@ button.pl-hint:hover { background: #fff; }
   font-size: 22px; background: #fff; border: 3px solid var(--violet); border-radius: 999px;
 }
 .pl-frame .pl-steep { color: #4b58b8; }
-.pl-frame .pl-steep[aria-pressed="true"] { color: #fff; background: var(--violet); }
+/* Pressed: white on #4b58b8 (about 6.2 to 1) with a sun ring, so "on" never rests on colour alone. */
+.pl-frame .pl-steep[aria-pressed="true"] {
+  color: #fff; background: #4b58b8; border-color: #4b58b8;
+  outline: 4px solid var(--sun); outline-offset: 2px; box-shadow: inset 0 3px 0 #0003;
+}
 /* PracticeBar with a back arrow: arrow, Nochmal and Steiler in one row. */
 .pl-practice[data-row] { flex-wrap: nowrap; gap: 12px; }
 /* BackArrow: a round arrow like the step bar's. */

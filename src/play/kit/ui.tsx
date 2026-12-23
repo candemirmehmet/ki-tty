@@ -5,10 +5,12 @@ import { HTML_LANG } from "../../ui/lang.ts";
 import { MountainIcon, SpeakerIcon } from "./art.tsx";
 import { DECISION_ATTR, helpNow, setHintLine, showMe } from "./guide.tsx";
 import { onKittyInterrupt, useKitty } from "./kitty.tsx";
+import { barMisplaced } from "./limits.ts";
 import { mountOrder } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
 import { speak, speakLine } from "./speech.ts";
+import { currentStepKind } from "./steps.tsx";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
 import type { Bi, Lang } from "./types.ts";
@@ -525,8 +527,27 @@ export function BackArrow({ label, onClick }: { label: Bi; onClick: () => void }
   );
 }
 
+/**
+ * In development, warn when a practice part sits in the wrong kind of step (`barMisplaced`). The check waits a
+ * microtask: a part that mounts with a step change runs its effect before useSteps publishes the new step's kind.
+ */
+function useStructureCheck(part: "practiceBar" | "practiseButton"): void {
+  useEffect(() => {
+    if (!import.meta.env?.DEV) return;
+    let live = true;
+    queueMicrotask(() => {
+      const kind = currentStepKind();
+      if (live && barMisplaced(part, kind)) console.warn(`[kit] ${part} in a "${kind}" step`);
+    });
+    return () => {
+      live = false;
+    };
+  }, [part]);
+}
+
 /** The way into practice: "Jetzt üben ▶". `guide` only where it is the one way on, never on a decision. */
 export function PractiseButton({ onClick, guide = false }: { onClick: () => void; guide?: boolean }) {
+  useStructureCheck("practiseButton");
   return (
     <BigButton
       tone="go"
@@ -538,6 +559,24 @@ export function PractiseButton({ onClick, guide = false }: { onClick: () => void
       }}
     >
       <Txt line={KIT.practise} /> ▶
+    </BigButton>
+  );
+}
+
+/** The start of a story: "Los geht's! ▶" in the green `go` tone. */
+export function StartButton({ onClick, guide = false }: { onClick: () => void; guide?: boolean }) {
+  return (
+    <BigButton tone="go" guide={guide} onClick={onClick}>
+      <Txt line={KIT.start} /> ▶
+    </BigButton>
+  );
+}
+
+/** One more example: the story's own `line` and "▶" in the yellow `sun` tone. */
+export function MoreExamples({ line, onClick, guide = false }: { line: Bi; onClick: () => void; guide?: boolean }) {
+  return (
+    <BigButton tone="sun" guide={guide} onClick={onClick}>
+      <Txt line={line} /> ▶
     </BigButton>
   );
 }
@@ -556,6 +595,7 @@ export function PracticeBar<K extends string>({
   guide?: boolean;
   back?: { readonly label: Bi; readonly onClick: () => void };
 }) {
+  useStructureCheck("practiceBar");
   // A new round must not hear the last round's pending lines and timers.
   const k = useKitty();
   const steep = practice.band === "steep";
