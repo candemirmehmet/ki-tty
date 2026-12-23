@@ -1,12 +1,21 @@
-import { useEffect, useState } from "react";
+import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { CategoryScreen, Home } from "./Home.tsx";
-import { CATEGORIES } from "./kit/index.ts";
+import { CATEGORIES, KIT, useKitty } from "./kit/index.ts";
 import type { CategoryId } from "./kit/index.ts";
 import { useKittyControl } from "./kit/kitty.tsx";
 import { sfx } from "./kit/sound.ts";
 import { PlayProviders, Stage } from "./kit/Stage.tsx";
 import { handleStepBack } from "./kit/steps.tsx";
 import { STORIES } from "./registry.ts";
+import { isBenignError } from "./shell-errors.ts";
+
+declare global {
+  interface Window {
+    /** DEV only: makes the open story fail, to check that the shell takes her Home. */
+    __kittyCrash?: (kind: "render" | "handler" | "rejection") => void;
+  }
+}
 
 /** What is open lives in the address (#apples for a story, #door:plus for a door), so the browser's back button goes one screen back. */
 type Open = { story: string } | { door: CategoryId } | null;
@@ -22,9 +31,70 @@ function openFromHash(): Open {
   return STORIES.some((s) => s.id === id) ? { story: id } : null;
 }
 
+// The DEV crash probe: "render" flips this flag and every CrashProbe throws on its next render.
+let crashRender = false;
+const crashListeners = new Set<() => void>();
+const subscribeCrash = (fn: () => void) => {
+  crashListeners.add(fn);
+  return () => {
+    crashListeners.delete(fn);
+  };
+};
+
+if (import.meta.env.DEV && typeof window !== "undefined") {
+  window.__kittyCrash = (kind) => {
+    if (kind === "render") {
+      crashRender = true;
+      crashListeners.forEach((fn) => fn());
+    } else if (kind === "handler") {
+      window.setTimeout(() => {
+        throw new Error("dev crash: handler");
+      }, 0);
+    } else {
+      void Promise.reject(new Error("dev crash: rejection"));
+    }
+  };
+}
+
+function CrashProbe() {
+  const crash = useSyncExternalStore(subscribeCrash, () => crashRender);
+  if (crash) throw new Error("dev crash: render");
+  return null;
+}
+
+/** A story or door that throws while rendering shows nothing and hands over to `onHome`. Home itself is never wrapped. */
+class StoryBoundary extends Component<{ storyId: string; onHome: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: true } {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    // The probe has done its job; the next story opens normally.
+    if (import.meta.env.DEV) crashRender = false;
+    console.error("[shell] story crashed:", this.props.storyId, error);
+    this.props.onHome();
+  }
+
+  render() {
+    if (this.state.failed) return null;
+    return (
+      <>
+        {import.meta.env.DEV && <CrashProbe />}
+        {this.props.children}
+      </>
+    );
+  }
+}
+
 function Screens() {
   const kitty = useKittyControl();
+  const k = useKitty();
   const [open, setOpen] = useState<Open>(openFromHash);
+  const [ask, setAsk] = useState(false);
+  const openRef = useRef(open);
+  openRef.current = open;
 
   useEffect(() => {
     const onPop = () => {
@@ -36,6 +106,41 @@ function Screens() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [kitty]);
+
+  // A real error in a story or door: Home, with a calm question. On Home itself nothing happens, so no loop.
+  const recover = () => {
+    if (openRef.current === null) return;
+    // A second report of the same crash before the next render finds Home already chosen.
+    openRef.current = null;
+    kitty.reset();
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    setOpen(null);
+    setAsk(true);
+  };
+  const recoverRef = useRef(recover);
+  recoverRef.current = recover;
+
+  // Runs after Home's mount effect (parents after children), so this line cuts the greeting and drops its `then`.
+  useEffect(() => {
+    if (!ask) return;
+    k.say(KIT.homeAsk, { mood: "happy" });
+    setAsk(false);
+  }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const onError = (e: ErrorEvent) => {
+      if (!isBenignError({ message: e.message, error: e.error })) recoverRef.current();
+    };
+    const onRejection = (e: PromiseRejectionEvent) => {
+      if (!isBenignError({ reason: e.reason })) recoverRef.current();
+    };
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
 
   // Reset before the next screen mounts, so its first line is not cleared.
   const go = (next: Open) => {
@@ -54,14 +159,18 @@ function Screens() {
     const back = () => go({ door: story.category });
     return (
       <Stage onHome={back}>
-        <story.Component key={story.id} goHome={back} />
+        <StoryBoundary key={story.id} storyId={story.id} onHome={recover}>
+          <story.Component key={story.id} goHome={back} />
+        </StoryBoundary>
       </Stage>
     );
   }
   if (door) {
     return (
       <Stage onHome={() => go(null)}>
-        <CategoryScreen key={door.id} category={door} stories={STORIES.filter((s) => s.category === door.id)} onOpen={(id) => go({ story: id })} />
+        <StoryBoundary key={door.id} storyId={door.id} onHome={recover}>
+          <CategoryScreen key={door.id} category={door} stories={STORIES.filter((s) => s.category === door.id)} onOpen={(id) => go({ story: id })} />
+        </StoryBoundary>
       </Stage>
     );
   }

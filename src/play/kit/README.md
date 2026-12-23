@@ -13,7 +13,8 @@ export default defineStory({ id: "coins", category: "zeit-geld", order: 30, titl
 `category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door.
 
 **Screen.** KI-tty and her bubble sit left; your component fills the right. Return
-`<><Scene>pictures</Scene><Actions>buttons</Actions></>`. A home button is always in the bar.
+`<><Scene>pictures</Scene><Actions>buttons</Actions></>`. A home button is always in the bar. A story that throws goes Home;
+KI-tty asks `KIT.homeAsk`.
 
 **KI-tty:** `const k = useKitty()` gives `k.lang`, `k.calm`, `k.t(bi)`, and
 - `k.say(bi, { mood?, queue?, then? })`: shows and speaks a line; `then` runs when it is over (chain lines with it).
@@ -45,9 +46,11 @@ tell options apart by their position. Use it for every number she picks: no hand
 `<Pile n item={pic} shown={c.shown(key)} faded? />` draws n pictures with the badges.
 
 **Practice.** A module constant `const SPEC: PracticeSpec<"a" | "b"> = { normal: { a: [2, 6], b: [2, 6] }, steep: { a: [7, 15], b: [7, 15] }, where: (n) => n.a > n.b }`,
-then `const p = usePractice(SPEC)`. `p.next(band?)` draws numbers that never repeat the last draw.
+then `const p = usePractice(SPEC)`. `p.next(band?)` draws numbers that repeat the last draw only when no other draw fits.
 `{p.nums && <Round key={p.round} {...p.nums} />}` and `<PracticeBar practice={p} />` ("Nochmal mit neuen Zahlen", "Steiler").
-Also `drawNumbers`, `randInt`, `shuffle`.
+Also `drawNumbers`, `randInt`, `shuffle`. `drawNumbers` drops `previous` before it gives up and, when chance finds nothing,
+searches every draw (ranges of at most 100000 draws); it throws only when `where` itself has no draw
+(or, in a bigger space, when 2000 random draws miss it).
 
 **Art.** `AppleSvg`, `PearSvg`, `BasketSvg`, `FishSvg ghost?`, `PlateSvg`, `CoinSvg value?`, `NoteSvg value width?` (a banknote; the story names the currency), `BlockSvg color?`
 (`BLOCK_COLORS`), `Person who="papa" | "mama" | "dede" | "babaanne"` (`WHO_NAME`), `HeartSvg`. Your own SVG: a

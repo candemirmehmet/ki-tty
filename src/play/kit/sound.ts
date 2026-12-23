@@ -11,7 +11,8 @@ export function setSoundEnabled(on: boolean): void {
 function ac(): AudioContext | null {
   if (!enabled || typeof AudioContext === "undefined") return null;
   if (!ctx) ctx = new AudioContext();
-  if (ctx.state === "suspended") void ctx.resume();
+  // Safari may refuse a resume before her first tap; uncaught, the shell's window listener would send her Home.
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
   return ctx;
 }
 

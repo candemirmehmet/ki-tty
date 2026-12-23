@@ -30,15 +30,61 @@ function same<K extends string>(a: Draw<K>, b: Draw<K>): boolean {
   return (Object.keys(a) as K[]).every((key) => a[key] === b[key]);
 }
 
-/** Random numbers from the ranges that keep `where` and differ from `previous`. Throws if none can. */
+/** How many draws the ranges hold; past this, `drawNumbers` gives up instead of searching every draw. */
+const SEARCH_ALL_UP_TO = 100_000;
+
+function randomDraw<K extends string>(ranges: Ranges<K>, keys: readonly K[]): Draw<K> {
+  const n = {} as Record<K, number>;
+  for (const key of keys) n[key] = randInt(ranges[key][0], ranges[key][1]);
+  return n;
+}
+
+/** Every draw that keeps `where`, or null when the ranges hold more than SEARCH_ALL_UP_TO draws. */
+function everyDraw<K extends string>(ranges: Ranges<K>, keys: readonly K[], where?: (n: Draw<K>) => boolean): Draw<K>[] | null {
+  let space = 1;
+  for (const key of keys) space *= Math.max(0, ranges[key][1] - ranges[key][0] + 1);
+  if (space > SEARCH_ALL_UP_TO) return null;
+  const found: Draw<K>[] = [];
+  if (space === 0) return found;
+  const n = {} as Record<K, number>;
+  for (const key of keys) n[key] = ranges[key][0];
+  for (;;) {
+    const draw: Draw<K> = { ...n };
+    if (!where || where(draw)) found.push(draw);
+    // Count up like an odometer: the last key turns fastest.
+    let i = keys.length - 1;
+    while (i >= 0 && n[keys[i]] === ranges[keys[i]][1]) {
+      n[keys[i]] = ranges[keys[i]][0];
+      i--;
+    }
+    if (i < 0) return found;
+    n[keys[i]] += 1;
+  }
+}
+
+/**
+ * Random numbers from the ranges that keep `where` and differ from `previous`.
+ * Drops `previous` before it gives up; throws only when `where` itself has no draw. When chance finds none,
+ * it searches every draw (ranges of at most SEARCH_ALL_UP_TO draws), so a rare rule still gets one.
+ */
 export function drawNumbers<K extends string>(ranges: Ranges<K>, where?: (n: Draw<K>) => boolean, previous?: Draw<K> | null): Draw<K> {
   const keys = Object.keys(ranges) as K[];
   for (let i = 0; i < 1000; i++) {
-    const n = {} as Record<K, number>;
-    for (const key of keys) n[key] = randInt(ranges[key][0], ranges[key][1]);
+    const n = randomDraw(ranges, keys);
     if (where && !where(n)) continue;
     if (previous && same(n, previous)) continue;
     return n;
+  }
+  for (let i = 0; i < 1000; i++) {
+    const n = randomDraw(ranges, keys);
+    if (where && !where(n)) continue;
+    return n;
+  }
+  const all = everyDraw(ranges, keys, where);
+  if (all && all.length > 0) {
+    const fresh = previous ? all.filter((n) => !same(n, previous)) : all;
+    const from = fresh.length > 0 ? fresh : all;
+    return from[Math.floor(Math.random() * from.length)];
   }
   throw new Error("drawNumbers: no draw fits the ranges and the rule");
 }
@@ -49,7 +95,7 @@ export interface Practice<K extends string> {
   readonly band: Band;
   /** Goes up with every round: use it as the round component's key. Never show it. */
   readonly round: number;
-  /** A new round in `band` (default: the current one), never the same numbers as the last. */
+  /** A new round in `band` (default: the current one); the same numbers as the last only when no other draw fits. */
   next(band?: Band): void;
 }
 
