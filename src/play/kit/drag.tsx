@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { isOnKitty, kittyMouthDelta, useKitty } from "./kitty.tsx";
+import { clickIsDragTail, dropPoint } from "./pointer.ts";
 import { helpNow, showMe } from "./guide.tsx";
 import { sfx } from "./sound.ts";
 import { speakLine } from "./speech.ts";
@@ -124,7 +125,8 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
   const { lang, calm } = useKitty();
   const watching = useWatching();
   const off = disabled || watching;
-  const dragged = useRef(false);
+  // When the last drag ended; cleared on the next pointer down, so after a touch drag (no click follows) her next tap still counts.
+  const dragEnd = useRef<number | null>(null);
   const held = ctx.held === id;
 
   const activate = () => {
@@ -170,18 +172,22 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       animate={moving ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }}
       // Three wiggles say "me next"; after that the show-me hand takes over.
       transition={moving ? { repeat: 2, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
+      onPointerDownCapture={() => {
+        dragEnd.current = null;
+      }}
       onDragStart={() => {
-        dragged.current = true;
         sfx.pickUp();
         if (ctx.held !== null) ctx.hold(null);
       }}
-      onDragEnd={(_e, info) => {
-        const hit = spotAt(ctx.spots, info.point.x - window.scrollX, info.point.y - window.scrollY);
+      onDragEnd={(e, info) => {
+        dragEnd.current = performance.now();
+        const p = dropPoint(e, info.point, { x: window.scrollX, y: window.scrollY });
+        const hit = spotAt(ctx.spots, p.x, p.y);
         if (hit) ctx.place(id, hit);
       }}
       onClick={() => {
-        if (dragged.current) {
-          dragged.current = false;
+        if (clickIsDragTail(dragEnd.current, performance.now())) {
+          dragEnd.current = null;
           return;
         }
         activate();
@@ -264,7 +270,7 @@ export function ToKitty({ label, disabled = false, onArrive, bob = true, classNa
   const ref = useRef<HTMLButtonElement>(null);
   const [flight, setFlight] = useState<{ x: number; y: number } | "fade" | null>(null);
   const arrived = useRef(false);
-  const dragged = useRef(false);
+  const dragEnd = useRef<number | null>(null);
 
   const send = () => {
     if (off || flight) return;
@@ -297,18 +303,20 @@ export function ToKitty({ label, disabled = false, onArrive, bob = true, classNa
       transition={
         flight === "fade" ? { duration: 0.3 } : flight ? { duration: 0.6, ease: "easeIn" } : { y: { repeat: Infinity, duration: 1.6 } }
       }
-      onDragStart={() => {
-        dragged.current = true;
+      onPointerDownCapture={() => {
+        dragEnd.current = null;
       }}
-      onDragEnd={(_e, info) => {
-        if (isOnKitty(info.point.x - window.scrollX, info.point.y - window.scrollY)) {
+      onDragEnd={(e, info) => {
+        dragEnd.current = performance.now();
+        const p = dropPoint(e, info.point, { x: window.scrollX, y: window.scrollY });
+        if (isOnKitty(p.x, p.y)) {
           sfx.whoosh();
           setFlight("fade");
         }
       }}
       onClick={() => {
-        if (dragged.current) {
-          dragged.current = false;
+        if (clickIsDragTail(dragEnd.current, performance.now())) {
+          dragEnd.current = null;
           return;
         }
         if (off) {

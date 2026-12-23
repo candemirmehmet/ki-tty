@@ -34,6 +34,8 @@ and `<Spot id label={bi} accepts? onClick?>contents</Spot>`. Drag, click-then-cl
 accepting Spot a click places at once. You decide in `onPlace`: return `true` to keep it, `false` to refuse (add a line); the kit plays the sound.
 `<ToKitty label={bi} disabled? onArrive={fn}>pic</ToKitty>` feeds KI-tty (click, drag onto her, Enter).
 Give the placed copy the same `layoutId` and it flies. All targets are at least 48 px.
+Touch: a drop is read at the finger's client point (`dropPoint` in `pointer.ts`); the click that ends a mouse drag is
+ignored (`clickIsDragTail`, `DRAG_TAIL_MS`), and the next pointer down clears it, so her next tap after a touch drag counts.
 
 **UI.** `BigButton` (`tone`: go, same, diff, sun, plain), `Hint line`, `Txt line`,
 `Card active?`, `MathCard` ("2 + 3 = 5", use "−" for minus), `TitleCard title>pics</TitleCard>`.

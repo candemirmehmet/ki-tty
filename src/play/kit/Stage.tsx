@@ -116,15 +116,16 @@ function PlaySettings() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
-    const onDown = (e: MouseEvent) => {
+    // pointerdown, not mousedown: a touch tablet may send no mouse events for a tap outside.
+    const onDown = (e: PointerEvent) => {
       if (e.target instanceof Node && box.current?.contains(e.target)) return;
       setOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onDown);
+    document.addEventListener("pointerdown", onDown);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("pointerdown", onDown);
     };
   }, [open]);
 
