@@ -203,7 +203,8 @@ Every story shows it the same way. Three states:
   help and shows the hand.
 
 Pieces carry `aria-disabled`, never the native `disabled`: style a locked piece with
-`.pl-piece[aria-disabled="true"]`.
+`.pl-piece[aria-disabled="true"]`. `ToKitty` too: locked, it keeps her focus, a tap during a show nudges the
+badge, and a tap on a `disabled` one does nothing.
 
 Anything that is not a `Piece` but is hers to press when her turn begins (a digit pad, a "bundle" button)
 gets `data-pop`, so it pops with the pieces. Never put it on the one right answer. Such a control of your own
@@ -253,6 +254,10 @@ call twice) and, while any hold is open, keeps every new line that is not an asi
 (`speak(..., { count: true })`) in a held list; the last release adds them in order. `useCounting` holds while
 it speaks. `stopSpeech` ends held lines and clears every hold, `dropQueued` drops held lines like waiting ones,
 and `dropOwned` drops an owner's held lines.
+
+The note that the device lacks a voice (`Stage`, `KIT.voiceMissing`) shows only once a line in that language
+needed the device voice and found none, so she really did not hear it: `voiceGapped(lang)`, with `onVoiceGap`
+to listen. With the sound off no line opens the gap, and the note goes when a voice for that language arrives.
 
 ## The words (`numbers.ts`, `npm run text:check`)
 

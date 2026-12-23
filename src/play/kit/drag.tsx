@@ -259,7 +259,8 @@ interface ToKittyProps {
 /** Something for KI-tty: click (or Enter) and it flies into her mouth; dragged onto her, it is hers too. In calm mode it fades. */
 export function ToKitty({ label, disabled = false, onArrive, bob = true, className, children }: ToKittyProps) {
   const { lang, calm } = useKitty();
-  const off = useWatching() || disabled;
+  const watching = useWatching();
+  const off = watching || disabled;
   const ref = useRef<HTMLButtonElement>(null);
   const [flight, setFlight] = useState<{ x: number; y: number } | "fade" | null>(null);
   const arrived = useRef(false);
@@ -285,7 +286,8 @@ export function ToKitty({ label, disabled = false, onArrive, bob = true, classNa
       type="button"
       className={`pl-piece pl-to-kitty${className ? ` ${className}` : ""}`}
       aria-label={label[lang]}
-      disabled={off && !flight}
+      // Not the native `disabled`: that drops her keyboard focus, and a tap during a show needs an answer.
+      aria-disabled={off}
       drag={!off && !flight}
       dragSnapToOrigin
       dragMomentum={false}
@@ -307,6 +309,10 @@ export function ToKitty({ label, disabled = false, onArrive, bob = true, classNa
       onClick={() => {
         if (dragged.current) {
           dragged.current = false;
+          return;
+        }
+        if (off) {
+          if (watching) nudgeWatch();
           return;
         }
         send();

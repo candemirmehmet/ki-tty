@@ -14,7 +14,7 @@ import { GuideLayer } from "./guide.tsx";
 import { TurnBadge } from "./turn.tsx";
 import { KittyPanel,KittyProvider, useSoundSwitch } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
-import { hasVoice, onVoicesChanged, voicesLoaded } from "./speech.ts";
+import { onVoiceGap, voiceGapped } from "./speech.ts";
 import { StepNav } from "./steps.tsx";
 import { KIT } from "./text.ts";
 import type { Lang } from "./types.ts";
@@ -32,7 +32,8 @@ export function PlayProviders({ children }: { children: ReactNode }) {
 export function Stage({ onHome, children }: { onHome?: () => void; children: ReactNode }) {
   const { lang } = useLanguage();
   const { calm } = useCalmMode();
-  const missing = useSyncExternalStore(onVoicesChanged, () => voicesLoaded() && !hasVoice(lang));
+  // Only a line she really did not hear shows the note; a missing voice no line needed stays quiet.
+  const missing = useSyncExternalStore(onVoiceGap, () => voiceGapped(lang));
   return (
     <div lang={HTML_LANG[lang]} className="frame pl-frame" data-calm={calm}>
       <header className="frame-bar">

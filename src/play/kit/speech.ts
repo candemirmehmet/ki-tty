@@ -64,6 +64,25 @@ export function hasVoice(lang: Lang): boolean {
   return pickVoice(lang) !== null;
 }
 
+/** Languages in which a line needed the device voice and found none, so she did not hear it. */
+const gapped = new Set<Lang>();
+const gapListeners = new Set<() => void>();
+
+/** Told when a language first goes unheard, and when the voices change (one may arrive late). */
+export function onVoiceGap(fn: () => void): () => void {
+  gapListeners.add(fn);
+  const off = onVoicesChanged(fn);
+  return () => {
+    gapListeners.delete(fn);
+    off();
+  };
+}
+
+/** True once a line in `lang` needed the device voice and the device still has none for `lang`. */
+export function voiceGapped(lang: Lang): boolean {
+  return gapped.has(lang) && !hasVoice(lang);
+}
+
 // A browser driven by a check script stays silent: the system voice ignores the browser's mute.
 const ROBOT = typeof navigator !== "undefined" && navigator.webdriver === true;
 
@@ -311,6 +330,11 @@ function deviceVoice(job: Job, mine: number, done: () => void): void {
   const voice = enabled && s ? pickVoice(job.lang) : null;
   if (!s || !voice) {
     // Neither a recording nor a voice: silent for the time the line would take, so the order holds.
+    // With the sound off nothing is missing, so only a line that should have sounded opens the gap.
+    if (enabled && !gapped.has(job.lang)) {
+      gapped.add(job.lang);
+      gapListeners.forEach((fn) => fn());
+    }
     stopCurrent = null;
     window.setTimeout(() => {
       if (mine === token) done();
