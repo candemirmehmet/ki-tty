@@ -62,8 +62,13 @@ hold too few numbers it gives fewer options, down to 2 (and only `[right]`, with
 even 2 fit). In development StrictMode runs `useState` initializers twice, so the place rule is checked in production
 builds and tests only.
 
-**WHY.** `<WhyChooser reasons={[{ id, text }]} onPick={id => ...} prompt? />` shuffles 2 or 3 cards and asks
-"Warum?" (`prompt={null}` for a guess). Give every wrong reason its own gentle line plus a counting help; never "falsch".
+**WHY.** `<WhyChooser reasons={[{ id, text }]} onPick={id => ...} prompt? right? />` shuffles 2 or 3 cards once per
+mount and asks "Warum?" (`prompt={null}` for a guess). Each card has its own speaker ("Nochmal hören") that reads it
+aloud and does not pick. A picked card keeps a quiet tried mark and stays tappable. All cards share one box size.
+Pass `right` (the right card's id): in development a warning names a right card that stands out, more than 25 %
+longer than the shortest card or the only card with a digit (`whyGiveaway` in `why-check.ts`). Keep the chooser
+mounted for the whole decision, so the order and the tried marks hold. Give every wrong reason its own gentle line
+plus a counting help; never "falsch".
 
 **Counting help.** `const c = useCounting()`; `c.run(key, n, { speak?, then? })` ticks 1..n with dings;
 `<Pile n item={pic} shown={c.shown(key)} faded? />` draws n pictures with the badges.

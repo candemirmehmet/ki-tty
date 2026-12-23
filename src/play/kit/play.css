@@ -133,15 +133,21 @@ button.pl-hint:hover { background: #fff; }
 .pl-title-card h2 { margin: 16px 0 0; font-size: 44px; color: #e0781a; }
 .pl-title-pics { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
 
-.pl-why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: min(100%, 1100px); }
+.pl-why { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; align-items: stretch; gap: 16px; width: min(100%, 1100px); }
 .pl-why[data-count="2"] { grid-template-columns: repeat(2, 1fr); width: min(100%, 760px); }
+.pl-why-item { position: relative; display: flex; }
 .pl-why-card {
-  min-height: 96px; padding: 18px; font-size: 21px; line-height: 1.3; text-align: left;
+  flex: 1; min-height: 96px; padding: 18px; padding-right: 64px; font-size: 21px; line-height: 1.3; text-align: left;
   border: 0; border-radius: 24px; background: #fff8dd; box-shadow: 0 6px 0 #0001;
 }
 .pl-why-card:hover { background: #fff1b8; }
 .pl-why-card[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .pl-why-card[aria-disabled="true"]:hover { background: #fff8dd; }
+.pl-why-say {
+  position: absolute; top: 8px; right: 8px; width: 48px; height: 48px;
+  border: 0; border-radius: 999px; background: #fff; display: grid; place-items: center;
+}
+.pl-why-item[data-tried] .pl-why-card { background: #f3eedc; box-shadow: none; }
 
 .pl-practice { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
 .pl-steep {

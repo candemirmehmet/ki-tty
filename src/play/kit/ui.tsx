@@ -2,16 +2,17 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
-import { MountainIcon } from "./art.tsx";
+import { MountainIcon, SpeakerIcon } from "./art.tsx";
 import { DECISION_ATTR, helpNow, setHintLine, showMe } from "./guide.tsx";
 import { onKittyInterrupt, useKitty } from "./kitty.tsx";
-import { mountOrder, shuffle } from "./practice.ts";
+import { mountOrder } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
 import { speak, speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
 import type { Bi, Lang } from "./types.ts";
+import { whyGiveaway } from "./why-check.ts";
 
 const POP = { type: "spring", stiffness: 320, damping: 14 } as const;
 
@@ -251,41 +252,78 @@ export interface Reason {
 }
 
 /**
- * Two or three reason cards in a random order (fixed while it is shown). On mount KI-tty asks
- * `prompt` (default "Warum ist das so?"; null asks nothing, for a prediction). Each pick calls
- * `onPick`; the story gives each reason its own reaction and never says "wrong".
+ * Two or three reason cards in one random order per mount (a language switch or a re-render keeps it). On mount
+ * KI-tty asks `prompt` (default "Warum ist das so?"; null asks nothing, for a prediction). Each card has a speaker
+ * that reads it aloud and does not pick. A picked card keeps a quiet tried mark and stays tappable. All cards share
+ * one size. `right`: the right card's id; in development a warning names how it stands out (much longer, or the only
+ * digit). Each pick calls `onPick`; the story gives each reason its own reaction and never says "wrong".
  */
-export function WhyChooser({ reasons, onPick, prompt = KIT.whyPrompt }: { reasons: readonly Reason[]; onPick: (id: string) => void; prompt?: Bi | null }) {
+export function WhyChooser({
+  reasons,
+  onPick,
+  prompt = KIT.whyPrompt,
+  right,
+}: {
+  reasons: readonly Reason[];
+  onPick: (id: string) => void;
+  prompt?: Bi | null;
+  right?: string;
+}) {
   const k = useKitty();
   // Locked like a piece while KI-tty shows something: a pick in the middle would leave her board half done.
   const watching = useWatching();
-  const [order] = useState(() => shuffle(reasons));
+  const order = useMountOrder(reasons.length);
+  const [tried, setTried] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => {
     if (prompt) k.say(prompt, { mood: "curious" });
+    if (import.meta.env?.DEV && right !== undefined) {
+      const result = whyGiveaway(reasons, right);
+      if (result !== null) console.warn("[kit] WhyChooser: the right card stands out by", result, right);
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="pl-why" role="group" data-count={order.length}>
-      {order.map((r) => (
-        <motion.button
-          key={r.id}
-          type="button"
-          className="pl-why-card"
-          lang={HTML_LANG[k.lang]}
-          aria-disabled={watching}
-          whileHover={k.calm || watching ? undefined : { y: -4, rotate: -1 }}
-          whileTap={k.calm || watching ? undefined : { scale: 0.95 }}
-          onClick={() => {
-            if (watching) {
-              nudgeWatch();
-              return;
-            }
-            sfx.tap();
-            onPick(r.id);
-          }}
-        >
-          {r.text[k.lang]}
-        </motion.button>
-      ))}
+    <div className="pl-why" role="group" data-count={order.length} {...DECISION_ATTR}>
+      {order.map((i) => {
+        const r = reasons[i];
+        return (
+          <div key={r.id} className="pl-why-item" data-tried={tried.has(r.id) || undefined}>
+            <motion.button
+              type="button"
+              className="pl-why-card"
+              lang={HTML_LANG[k.lang]}
+              aria-disabled={watching}
+              whileHover={k.calm || watching ? undefined : { y: -4, rotate: -1 }}
+              whileTap={k.calm || watching ? undefined : { scale: 0.95 }}
+              onClick={() => {
+                if (watching) {
+                  nudgeWatch();
+                  return;
+                }
+                sfx.tap();
+                setTried((t) => new Set(t).add(r.id));
+                onPick(r.id);
+              }}
+            >
+              {r.text[k.lang]}
+            </motion.button>
+            <button
+              type="button"
+              className="pl-why-say"
+              aria-label={KIT.replay[k.lang]}
+              aria-disabled={watching}
+              onClick={() => {
+                if (watching) {
+                  nudgeWatch();
+                  return;
+                }
+                speakLine(r.text, k.lang, { aside: true });
+              }}
+            >
+              <SpeakerIcon size={24} />
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }
