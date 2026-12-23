@@ -142,9 +142,12 @@ button.pl-hint:hover { background: #fff; }
 @media (max-width: 899px) {
   .pl-steps { order: 4; flex-basis: 100%; justify-content: center; }
 }
-/* K9 focus ring: every kit button shows where the keyboard is (JudgeButtons render .pl-big). */
-.pl-big:focus-visible, .pl-choice:focus-visible, .pl-why-card:focus-visible, .pl-why-say:focus-visible,
-.pl-steep:focus-visible, .pl-back:focus-visible, .pl-step-arrow:focus-visible, .pl-step-dot:focus-visible {
+/* K9 focus ring: every kit button shows where the keyboard is (JudgeButtons render .pl-big).
+   Prefixed with .pl-frame (0,3,0) so it beats frame.css ".frame button:focus-visible" (0,2,1); the pressed
+   Steiler selector (0,4,0) beats its own sun ring rule below, so a pressed Steiler shows the violet ring too. */
+.pl-frame .pl-big:focus-visible, .pl-frame .pl-choice:focus-visible, .pl-frame .pl-why-card:focus-visible,
+.pl-frame .pl-why-say:focus-visible, .pl-frame .pl-steep:focus-visible, .pl-frame .pl-steep[aria-pressed]:focus-visible,
+.pl-frame .pl-back:focus-visible, .pl-frame .pl-step-arrow:focus-visible, .pl-frame .pl-step-dot:focus-visible {
   outline: 4px solid var(--violet); outline-offset: 3px;
 }
 .pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
