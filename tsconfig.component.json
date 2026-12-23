@@ -5,5 +5,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": ["tests/component", "tests/setup"]
+  "include": ["tests/component", "tests/setup", "tests/play"]
 }

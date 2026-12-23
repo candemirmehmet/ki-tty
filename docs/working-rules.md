@@ -64,8 +64,9 @@ Last brought up to date: 2026-12-15.
 - **Agents' limits:** they write only in their own story folder, with the editor tools, never through
   a shell script. No git writes, no browser, no build, no `voice:cues`, no tests. The main session
   builds shared parts, runs the checks, commits, merges and pushes.
-- **Checks:** `npx tsc -p tsconfig.app.json --noEmit`, `npm run text:check`, `npm run build`. No tests
-  and no test runs for now.
+- **Checks:** `npx tsc -p tsconfig.app.json --noEmit`, `npm run text:check`, `npm run build`,
+  `npx vitest run --project play`. Small tests for maths, practice generators and kit helpers only
+  (`tests/play`, `npx vitest run --project play`), plus the main session's screen walk (`npm run walk`).
 - **Seen on a screen** is a separate thing from reviewed. Say which of the two has happened.
 - **The owner's go-ahead between waves.** After building, the next step is his playing, then hers.
 - **A refused command or write is reported,** never retried in another form and never handed to

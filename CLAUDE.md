@@ -101,7 +101,9 @@ the owner (and the child for her choices) before the group's first task.
   apples and 5 - 2 against 2 - 5, 3 x 2 and 2 x 3, 13 x 14 cut into 10 x 14, 3 x 10 and 3 x 4
   (divide and conquer), patterns, algorithms. Each story: a static scene that explains, then
   practice that repeats with new random numbers.
-- **No tests and no test runs for now.** Typecheck, build and a look at the screen only. The old
+- **Small tests for maths, practice generators and kit helpers only** (`tests/play`,
+  `npx vitest run --project play`), plus the main session's screen walk (`npm run walk`). The main
+  session runs them, agents do not. Beyond that: typecheck, build and a look at the screen. The old
   suite is not run and may fail.
 - A story's text sits in its own `text.ts` in both languages, draft until the owner approves it.
   Coding a story as a component is allowed (this relaxes ADR-0011 until the owner says otherwise).

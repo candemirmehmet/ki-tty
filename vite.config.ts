@@ -69,6 +69,10 @@ export default defineConfig({
           setupFiles: ["tests/setup/component.ts"],
         },
       },
+      {
+        extends: true,
+        test: { name: "play", environment: "node", include: ["tests/play/**/*.test.ts"] },
+      },
     ],
   },
 });
