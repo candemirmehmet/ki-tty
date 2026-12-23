@@ -233,6 +233,14 @@ Rules for every line in a `text.ts`, checked by `npm run text:check`:
    ("3 de", "6 da") and `trCase(n, "abl")` ("3'ten"). A number that can never be 1 is marked `// num-ok: <why>`.
 3. **One word for one thing.** Entering practice is `KIT.practise`, a new round is `KIT.again`. Turkish family words are
    common nouns: "dedenin", "babaannene", "annenin". "kâse" has its circumflex.
+4. **A line fits her bubble.** A `de:` or `tr:` value written as one string on one line has at most `MAX_LINE` (230)
+   characters (FT7): split a longer line in two.
+
+The check also counts each story's `STEPS` list (`{ id: "` entries, in any `.ts` or `.tsx` of the folder): at most
+`MAX_STEPS` (9, design 5.3 F). Both limits live in `limits.ts`. Rules 1 and 2 keep a finding with a comment on its
+line; the long-line and step rules keep one only through the allowlists in `scripts/text-allow.ts` (`file|lang|first
+40 characters`, and the story folder). The check prints `allowed: <n> long-line, <n> steps` and each entry nothing
+matches any more as `stale allowlist entry (remove it): <key>`; remove it in the commit that fixed the story.
 
 ## Cells in rows and columns (`grid.tsx`)
 
