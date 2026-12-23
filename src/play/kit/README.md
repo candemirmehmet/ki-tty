@@ -239,8 +239,21 @@ Rules for every line in a `text.ts`, checked by `npm run text:check`:
 The check also counts each story's `STEPS` list (`{ id: "` entries, in any `.ts` or `.tsx` of the folder): at most
 `MAX_STEPS` (9, design 5.3 F). Both limits live in `limits.ts`. Rules 1 and 2 keep a finding with a comment on its
 line; the long-line and step rules keep one only through the allowlists in `scripts/text-allow.ts` (`file|lang|first
-40 characters`, and the story folder). The check prints `allowed: <n> long-line, <n> steps` and each entry nothing
-matches any more as `stale allowlist entry (remove it): <key>`; remove it in the commit that fixed the story.
+40 characters`, and the story folder). The check prints `allowed: <n> long-line, <n> steps, <n> why-card` and each
+entry nothing matches any more as `stale allowlist entry (remove it): <key>`; remove it in the commit that fixed the
+story.
+
+**WHY cards.** For every `<WhyChooser>` in a story's `.tsx` files with a literal `right="<id>"` and cards written as
+`{ id: "<id>", text: T.<key> }` (inline, or in a module `const` of the same file) whose keys have one-line `de` and
+`tr` in the folder's `text.ts`, the check runs `whyGiveaway` from `why-check.ts`, the same rule the chooser warns
+with in development. A right card that stands out fails as `why-card`, kept on purpose by the story folder in the
+allowlist; such an entry turns stale only once the folder has a checked chooser. Every other chooser is counted as
+`why-card: <n> WhyChooser not checked`.
+
+**Buttons named by colour.** `colour: <n> lines name a button by colour (report, FT8)` counts the `text.ts` lines with
+a colour word followed, within one word, by a button word ("den grünen Knopf", "yeşil düğmeye"). It is a report and
+never fails; `npm run text:check -- --colour` lists each `file:line`. That list is the one list of lines that pin a
+button's colour.
 
 ## Cells in rows and columns (`grid.tsx`)
 

@@ -1,6 +1,7 @@
-// The rules of `npm run text:check` that need no file system: long lines and the step count.
-// scripts/text-check.ts reads the files and the allowlists (scripts/text-allow.ts) and prints.
+// The rules of `npm run text:check` that need no file system: long lines, the step count, the WHY cards and
+// buttons named by colour. scripts/text-check.ts reads the files and the allowlists (scripts/text-allow.ts) and prints.
 import { MAX_LINE, MAX_STEPS } from "../src/play/kit/limits.ts";
+import type { WhyCard } from "../src/play/kit/why-check.ts";
 
 export type RuleId = "long-line" | "steps" | "why-card" | "colour";
 
@@ -85,4 +86,125 @@ export function splitAllowed(found: readonly Finding[], allow: readonly string[]
     allowed: found.filter((f) => keep.has(f.key)),
     stale: allow.filter((k) => !seen.has(k)),
   };
+}
+
+type Entries = ReadonlyMap<string, { readonly de?: string; readonly tr?: string }>;
+
+/**
+ * The top-level entries of a text.ts (keys at two-space indent) written as `{ de: "...", tr: "..." }`, on one line
+ * or with `de:` and `tr:` on their own lines at four-space indent. A function or any other value is absent.
+ */
+export function textEntries(source: string): Entries {
+  const out = new Map<string, { de?: string; tr?: string }>();
+  const lines = source.split("\n");
+  lines.forEach((code, i) => {
+    const m = /^ {2}(\w+):\s*\{(.*)$/.exec(code);
+    if (!m) return;
+    const own = m[2].trim() === "" ? [] : [code];
+    if (own.length === 0) {
+      for (const next of lines.slice(i + 1)) {
+        if (/^ {2}\}/.test(next)) break;
+        if (/^ {4}(de|tr):/.test(next)) own.push(next);
+      }
+    }
+    const entry: { de?: string; tr?: string } = {};
+    for (const l of literals(own.join("\n"))) entry[l.lang] ??= l.text;
+    out.set(m[1], entry);
+  });
+  return out;
+}
+
+export interface WhySite {
+  readonly line: number;
+  /** The `right` prop when it is a string literal, else null. */
+  readonly right: string | null;
+  /** Each card's id and its `T.<key>`; "" where either is not a plain literal or key. */
+  readonly cards: readonly { readonly id: string; readonly key: string }[];
+}
+
+/** The index just past the bracket that closes the one at `open`, skipping strings. */
+function closeOf(source: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === '"' || ch === "'" || ch === "`") {
+      i += 1;
+      while (i < source.length && source[i] !== ch) i += source[i] === "\\" ? 2 : 1;
+    } else if ("{[(".includes(ch)) depth += 1;
+    else if ("}])".includes(ch)) {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return source.length;
+}
+
+/** Just past the `>` that ends the JSX opening tag starting at `at`, outside braces and attribute strings. */
+function tagEnd(source: string, at: number): number {
+  for (let i = at + 1; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === "{") i = closeOf(source, i) - 1;
+    else if (ch === '"' || ch === "'") {
+      i = source.indexOf(ch, i + 1);
+      if (i < 0) break;
+    } else if (ch === ">") return i + 1;
+  }
+  return source.length;
+}
+
+const CARD = /\{\s*id:\s*([^,{}]+?)\s*,\s*text:\s*([^{}]+?)\s*,?\s*\}/g;
+
+function cardsIn(body: string): { id: string; key: string }[] {
+  return [...body.matchAll(CARD)].map((m) => ({
+    id: /^(["'])([^"']*)\1$/.exec(m[1])?.[2] ?? "",
+    key: /^T\.(\w+)$/.exec(m[2])?.[1] ?? "",
+  }));
+}
+
+/** Every `<WhyChooser` in a source: its line, its `right` and its cards, inline or from a module constant. */
+export function whySites(source: string): WhySite[] {
+  const out: WhySite[] = [];
+  for (const m of source.matchAll(/<WhyChooser\b/g)) {
+    const tag = source.slice(m.index, tagEnd(source, m.index));
+    const right = /\sright=(?:"([^"]*)"|\{\s*"([^"]*)"\s*\})/.exec(tag);
+    const reasons = /\sreasons=\{/.exec(tag);
+    let cards: { id: string; key: string }[] = [];
+    if (reasons) {
+      const open = reasons.index + reasons[0].length - 1;
+      const value = tag.slice(open + 1, closeOf(tag, open) - 1).trim();
+      if (value.startsWith("[")) cards = cardsIn(value);
+      else if (/^\w+$/.test(value)) {
+        const head = new RegExp(`^(?:export )?const ${value}\\b[^=\\n]*=\\s*\\[`, "m").exec(source);
+        if (head) {
+          const at = head.index + head[0].length - 1;
+          cards = cardsIn(source.slice(at, closeOf(source, at)));
+        }
+      }
+    }
+    out.push({ line: source.slice(0, m.index).split("\n").length, right: right ? (right[1] ?? right[2]) : null, cards });
+  }
+  return out;
+}
+
+/** The site's cards in both languages, or null when there are none, a card has no id or a key lacks `de` or `tr`. */
+export function siteCards(site: WhySite, entries: Entries): WhyCard[] | null {
+  if (site.cards.length === 0) return null;
+  const out: WhyCard[] = [];
+  for (const c of site.cards) {
+    const e = entries.get(c.key);
+    if (!c.id || e?.de === undefined || e.tr === undefined) return null;
+    out.push({ id: c.id, text: { de: e.de, tr: e.tr } });
+  }
+  return out;
+}
+
+// A colour word, at most one word, then a button word.
+const COLOUR: Record<"de" | "tr", RegExp> = {
+  de: /(?<!\p{L})(?:grün|gelb|rot|blau|orang|türkis|mint|lila|rosa)\p{L}*(?:\s+\p{L}+)?\s+(?:Knopf|Knöpf|Taste)/iu,
+  tr: /(?<!\p{L})(?:yeşil|sarı|kırmızı|mavi|turuncu|pembe|mor|turkuaz)\p{L}*(?:\s+\p{L}+)?\s+(?:düğme|tuş)/iu,
+};
+
+/** True when the text names a button by its colour (FT8): "den grünen Knopf", "yeşil düğmeye". */
+export function namesColour(text: string, lang: "de" | "tr"): boolean {
+  return COLOUR[lang].test(text);
 }

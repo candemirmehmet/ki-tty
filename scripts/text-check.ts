@@ -4,11 +4,13 @@
 // A line may keep a finding on purpose with a comment on the same line:
 //   // neg-ok: <why>      a negation that is a claim to judge, or the fact being taught
 //   // num-ok: <why>      a number that can never be 1 here, or a fixed sentence
-// The long-line and steps rules (text-rules.ts) keep a finding on purpose through text-allow.ts instead.
+// The long-line, steps and why-card rules (text-rules.ts) keep a finding on purpose through text-allow.ts instead.
+// Lines that name a button by its colour are only counted; `npm run text:check -- --colour` lists them.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ALLOW } from "./text-allow.ts";
-import { type Finding, longLines, splitAllowed, stepCount, stepFindings } from "./text-rules.ts";
+import { whyGiveaway } from "../src/play/kit/why-check.ts";
+import { type Finding, longLines, namesColour, siteCards, splitAllowed, stepCount, stepFindings, textEntries, whySites } from "./text-rules.ts";
 
 const ROOT = join(import.meta.dirname, "..", "src", "play");
 // A story folder that has no text.ts yet (one being built) is skipped.
@@ -66,12 +68,14 @@ function part(line: string, lang: "de" | "tr"): string {
 }
 
 let found = 0;
+const colour: string[] = [];
 for (const file of files) {
   const lines = readFileSync(file, "utf8").split("\n");
   lines.forEach((line, i) => {
     const comment = line.indexOf("//");
     const code = comment >= 0 ? line.slice(0, comment) : line;
     const note = comment >= 0 ? line.slice(comment) : "";
+    if (namesColour(part(code, "de"), "de") || namesColour(part(code, "tr"), "tr")) colour.push(`${file.slice(ROOT.length + 1)}:${i + 1}`);
     for (const rule of RULES) {
       const text = rule.on === "line" ? code : part(code, rule.on);
       if (!text || !rule.pattern.test(text)) continue;
@@ -84,13 +88,37 @@ for (const file of files) {
 
 const rel = (file: string) => file.slice(ROOT.length + 1);
 const stories = readdirSync(join(ROOT, "stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-const checks: { readonly rule: "long-line" | "steps"; readonly found: Finding[] }[] = [
+const storyPaths = (id: string, ext: RegExp): string[] => {
+  const dir = join(ROOT, "stories", id);
+  return readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => ext.test(f)).sort().map((f) => join(dir, f));
+};
+
+// WHY cards: a site is checked only with a literal `right` and every card's key found in the folder's text.ts.
+let unchecked = 0;
+const checkedFolders = new Set<string>();
+const whyFound = stories.flatMap((id) => {
+  const text = join(ROOT, "stories", id, "text.ts");
+  const entries = textEntries(existsSync(text) ? readFileSync(text, "utf8") : "");
+  return storyPaths(id, /\.tsx$/).flatMap((path) =>
+    whySites(readFileSync(path, "utf8")).flatMap((site): Finding[] => {
+      const cards = siteCards(site, entries);
+      if (site.right === null || !cards?.some((c) => c.id === site.right)) {
+        unchecked += 1;
+        return [];
+      }
+      checkedFolders.add(id);
+      const how = whyGiveaway(cards, site.right);
+      return how ? [{ rule: "why-card", file: rel(path), line: site.line, key: id, say: `the right card "${site.right}" stands out by ${how} (K6)` }] : [];
+    }),
+  );
+});
+
+const checks: { readonly rule: "long-line" | "steps" | "why-card"; readonly found: Finding[]; readonly stale?: (key: string) => boolean }[] = [
   { rule: "long-line", found: files.flatMap((file) => longLines(rel(file), readFileSync(file, "utf8"))) },
   {
     rule: "steps",
     found: stories.flatMap((id) => {
-      const dir = join(ROOT, "stories", id);
-      const paths = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f)).sort().map((f) => join(dir, f));
+      const paths = storyPaths(id, /\.tsx?$/);
       const sources = paths.map((f) => readFileSync(f, "utf8"));
       return stepFindings(id, sources).map((f) => {
         // Name the file that holds the longest list.
@@ -100,16 +128,21 @@ const checks: { readonly rule: "long-line" | "steps"; readonly found: Finding[] 
       });
     }),
   },
+  // An entry is stale only once its folder has a checked site: until then nothing could have matched it.
+  { rule: "why-card", found: whyFound, stale: (key) => checkedFolders.has(key) },
 ];
 const kept: string[] = [];
-for (const { rule, found: all } of checks) {
+for (const { rule, found: all, stale: canBeStale } of checks) {
   const { fail, allowed, stale } = splitAllowed(all, ALLOW[rule]);
   for (const f of fail) console.log(`${f.file}:${f.line}  [${f.rule}] ${f.say}\n    ${f.key}`);
-  for (const key of stale) console.log(`stale allowlist entry (remove it): ${key}`);
+  for (const key of stale.filter((k) => canBeStale?.(k) ?? true)) console.log(`stale allowlist entry (remove it): ${key}`);
   found += fail.length;
   kept.push(`${allowed.length} ${rule}`);
 }
 console.log(`allowed: ${kept.join(", ")}`);
+console.log(`why-card: ${unchecked} WhyChooser not checked`);
+console.log(`colour: ${colour.length} lines name a button by colour (report, FT8)`);
+if (process.argv.includes("--colour")) for (const at of colour) console.log(`    ${at}`);
 
 if (found > 0) {
   console.error(`\ntext check: ${found} finding${found === 1 ? "" : "s"}.`);
