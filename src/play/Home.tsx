@@ -27,10 +27,15 @@ function Tile({ index, className, onClick, icon, label }: { index: number; class
   );
 }
 
-/** KI-tty greets her and shows one door per kind of story. */
-export function Home({ categories, onOpen }: { categories: readonly Category[]; onOpen: (id: Category["id"]) => void }) {
+/** KI-tty greets her and shows one door per kind of story. With `ask` (a story went wrong) she only asks `KIT.homeAsk`. */
+export function Home({ categories, ask = false, onOpen }: { categories: readonly Category[]; ask?: boolean; onOpen: (id: Category["id"]) => void }) {
   const k = useKitty();
   useEffect(() => {
+    // Home's own mount line, so no other effect has to run after it (StrictMode runs this one twice).
+    if (ask) {
+      k.say(KIT.homeAsk, { mood: "happy" });
+      return;
+    }
     // Two lines, not one joined sentence: a recording is found by the exact text of a line.
     k.say(KIT.greeting, { mood: "happy", then: () => k.say(KIT.doorsAsk, { mood: "happy" }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

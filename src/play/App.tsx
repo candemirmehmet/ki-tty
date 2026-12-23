@@ -1,7 +1,7 @@
 import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { CategoryScreen, Home } from "./Home.tsx";
-import { CATEGORIES, KIT, useKitty } from "./kit/index.ts";
+import { CATEGORIES } from "./kit/index.ts";
 import type { CategoryId } from "./kit/index.ts";
 import { useKittyControl } from "./kit/kitty.tsx";
 import { sfx } from "./kit/sound.ts";
@@ -90,7 +90,6 @@ class StoryBoundary extends Component<{ storyId: string; onHome: () => void; chi
 
 function Screens() {
   const kitty = useKittyControl();
-  const k = useKitty();
   const [open, setOpen] = useState<Open>(openFromHash);
   const [ask, setAsk] = useState(false);
   const openRef = useRef(open);
@@ -101,13 +100,14 @@ function Screens() {
       // Inside a story the browser's back button goes one step back first.
       if (handleStepBack()) return;
       kitty.reset();
+      setAsk(false);
       setOpen(openFromHash());
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [kitty]);
 
-  // A real error in a story or door: Home, with a calm question. On Home itself nothing happens, so no loop.
+  // A real error in a story or door: Home, which asks its calm question instead of the greeting (`ask` holds until she leaves Home). On Home itself nothing happens, so no loop.
   const recover = () => {
     if (openRef.current === null) return;
     // A second report of the same crash before the next render finds Home already chosen.
@@ -119,13 +119,6 @@ function Screens() {
   };
   const recoverRef = useRef(recover);
   recoverRef.current = recover;
-
-  // Runs after Home's mount effect (parents after children), so this line cuts the greeting and drops its `then`.
-  useEffect(() => {
-    if (!ask) return;
-    k.say(KIT.homeAsk, { mood: "happy" });
-    setAsk(false);
-  }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onError = (e: ErrorEvent) => {
@@ -149,6 +142,7 @@ function Screens() {
     const hash = next === null ? null : "story" in next ? next.story : `door:${next.door}`;
     const url = hash ? `#${encodeURIComponent(hash)}` : window.location.pathname + window.location.search;
     window.history.pushState(null, "", url);
+    setAsk(false);
     setOpen(next);
   };
 
@@ -176,7 +170,7 @@ function Screens() {
   }
   return (
     <Stage>
-      <Home categories={DOORS} onOpen={(id) => go({ door: id })} />
+      <Home categories={DOORS} ask={ask} onOpen={(id) => go({ door: id })} />
     </Stage>
   );
 }
