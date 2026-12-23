@@ -24,3 +24,9 @@ export const COLOUR_NAMED: Readonly<Partial<Record<PlaytestId, readonly string[]
 
 /** Stories entered into practice without "Jetzt üben": float-sink uses PracticeBar there (FT47, Task 33). */
 export const PRACTICE_ENTRY_EXEMPT: readonly PlaytestId[] = ["float-sink"];
+
+/** Stories whose "Steiler" shows only once a round is done (garden: Round.tsx `phase === "done"`); the walk does not solve a round. */
+export const STEEP_AFTER_ROUND: readonly PlaytestId[] = ["garden"];
+
+/** Stories whose way back out of practice leads into an example, which shows "Jetzt üben" again only once it is done. */
+export const BACK_INTO_EXAMPLE: readonly PlaytestId[] = ["apples", "apples-away"];

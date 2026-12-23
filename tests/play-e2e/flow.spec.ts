@@ -7,7 +7,7 @@ import { T as FLOAT } from "../../src/play/stories/float-sink/text.ts";
 import { expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { MAX_STEPS } from "./measure.ts";
-import { PLAYTEST, PRACTICE_ENTRY_EXEMPT, STEEP_STORIES } from "./stories.ts";
+import { BACK_INTO_EXAMPLE, PLAYTEST, PRACTICE_ENTRY_EXEMPT, STEEP_AFTER_ROUND, STEEP_STORIES } from "./stories.ts";
 
 const PRESSED = "rgb(75, 88, 184)";
 const WHITE = "rgb(255, 255, 255)";
@@ -43,9 +43,10 @@ for (const id of PLAYTEST) {
       }
 
       const steep = page.locator(".pl-steep");
-      // garden shows its PracticeBar only once a round is done (Round.tsx), which the walk does not solve.
       const steepShown = await steep.waitFor({ timeout: 10_000 }).then(() => true, () => false);
       if (STEEP_STORIES.includes(id) && !steepShown) {
+        // Only a story listed in STEEP_AFTER_ROUND may hide "Steiler" here; a lost switch elsewhere fails (R-W6).
+        expect(STEEP_AFTER_ROUND.includes(id), `walk:K5-steep-pressed: "${KIT.steeper.de}" on screen in practice`).toBe(true);
         test.info().annotations.push({ type: "person check", description: `${id}: "${KIT.steeper.de}" not on screen before a round is done; walk:K5-steep-pressed by hand` });
       }
       if (STEEP_STORIES.includes(id) && steepShown) {
@@ -60,9 +61,12 @@ for (const id of PLAYTEST) {
       if (!PRACTICE_ENTRY_EXEMPT.includes(id)) {
         await walk.press(backOut(page));
         await expect(page.locator(".pl-practice")).toHaveCount(0, { timeout: 5000 });
-        // apples and apples-away go back into an example, which shows "Jetzt üben" again once it is done.
         const again = await practise(page).first().waitFor({ timeout: 10_000 }).then(() => true, () => false);
-        if (!again) test.info().annotations.push({ type: "back", description: `${id}: back leads into an example; "${KIT.practise.de}" returns when it is done` });
+        if (!again) {
+          // Only a story listed in BACK_INTO_EXAMPLE may hide "Jetzt üben" after back; elsewhere it fails (R-W6).
+          expect(BACK_INTO_EXAMPLE.includes(id), `back out of practice brings "${KIT.practise.de}" back`).toBe(true);
+          test.info().annotations.push({ type: "back", description: `${id}: back leads into an example; "${KIT.practise.de}" returns when it is done` });
+        }
       }
     });
 

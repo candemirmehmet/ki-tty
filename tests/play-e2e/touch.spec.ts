@@ -109,27 +109,36 @@ test("walk:K11-popover-touch: a tap outside closes the settings", async ({ page,
 });
 
 test("walk:K11-no-lit-card: a tapped why card shows the tried mark, not the hover", async ({ page, walk }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   await walk.open("apples");
   const n = await walk.stepCount();
-  let found = false;
-  for (let i = 0; i < n && !found; i++) {
+  let step = -1;
+  for (let i = 0; i < n && step < 0; i++) {
     await walk.goStep(i);
-    found = await page.locator(".pl-why-card").nth(1).waitFor({ timeout: 4000 }).then(() => true, () => false);
+    if (await page.locator(".pl-why-card").nth(1).waitFor({ timeout: 4000 }).then(() => true, () => false)) step = i;
   }
-  expect(found, "the why step").toBe(true);
+  expect(step, "the why step").toBeGreaterThanOrEqual(0);
   const count = await page.locator(".pl-why-card").count();
-  for (let c = 0; c < count; c++) {
+  // The right card moves the story on; then a fresh page (a new order, R-36) tries the next card, as judge K6 does.
+  let measured = false;
+  for (let c = 0; c < count && !measured; c++) {
     const card = page.locator(".pl-why-card").nth(c);
+    await expect(card).toBeVisible();
     await expect(card).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
     await card.tap();
     await page.waitForTimeout(600);
-    if ((await page.locator(".pl-why-card").count()) !== count) return; // the right card moved the story on
+    if ((await page.locator(".pl-why-card").count()) !== count) {
+      await page.goto("about:blank");
+      await walk.open("apples");
+      await walk.goStep(step);
+      continue;
+    }
     const marked = page.locator(".pl-why-item[data-tried] .pl-why-card");
     if ((await marked.count()) === 0) continue;
     const bg = await marked.first().evaluate((e) => getComputedStyle(e).backgroundColor);
     expect(bg).toBe(TRIED);
     expect(bg).not.toBe(HOVER);
-    return;
+    measured = true;
   }
+  expect(measured, "a tapped wrong card was measured").toBe(true);
 });
