@@ -17,3 +17,18 @@ export function barMisplaced(part: "practiceBar" | "practiseButton", kind: StepK
   if (kind === null) return false;
   return part === "practiceBar" ? kind !== "practice" : kind === "practice";
 }
+
+/** How the step bar treats steps (D6, playtest pending; the live choice is `STEP_BAR` in `tuning.ts`).
+ * "keep" (a): every dot looks the same. "dim" (b): dots past the furthest reached step are dimmed.
+ * "hideOnDecide" (c): the next arrow is hidden on a decide step. */
+export type StepBarMode = "keep" | "dim" | "hideOnDecide";
+
+/** True when dot `i` is dimmed: in "dim" mode, past the furthest reached step. Dimmed dots still jump. */
+export function dotDimmed(mode: StepBarMode, i: number, reached: number): boolean {
+  return mode === "dim" && i > reached;
+}
+
+/** True when the next arrow is hidden: in "hideOnDecide" mode, on a decide step. */
+export function nextHidden(mode: StepBarMode, kind: StepKind | null): boolean {
+  return mode === "hideOnDecide" && kind === "decide";
+}

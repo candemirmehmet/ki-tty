@@ -7,9 +7,10 @@ import { HTML_LANG } from "../../ui/lang.ts";
 import { setStepHelp, stepChanged } from "./guide.tsx";
 import { useKitty, useKittyControl } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
-import { MAX_STEPS } from "./limits.ts";
+import { MAX_STEPS, dotDimmed, nextHidden } from "./limits.ts";
 import type { StepKind } from "./limits.ts";
 import { KIT } from "./text.ts";
+import { STEP_BAR } from "./tuning.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
 
 export interface StepDef<S extends string = string> {
@@ -201,6 +202,7 @@ export function StepNav() {
   const n = useSyncExternalStore(subscribe, () => nav);
   const { lang } = useKitty();
   if (!n || n.count < 2) return null;
+  const hidden = nextHidden(STEP_BAR, n.kind);
   return (
     <nav className="pl-steps" aria-label={KIT.steps[lang]} lang={HTML_LANG[lang]}>
       <button type="button" className="pl-step-arrow" disabled={n.index === 0} aria-label={KIT.back[lang]} title={KIT.back[lang]} onClick={() => n.goIndex(n.index - 1)}>
@@ -213,6 +215,7 @@ export function StepNav() {
               type="button"
               className="pl-step-dot"
               data-reached={i <= n.reached}
+              data-dim={dotDimmed(STEP_BAR, i, n.reached) || undefined}
               aria-current={i === n.index ? "step" : undefined}
               aria-label={stepLabel(lang, i + 1, n.count)}
               onClick={() => n.goIndex(i)}
@@ -226,6 +229,9 @@ export function StepNav() {
         type="button"
         className="pl-step-arrow"
         disabled={n.index === n.count - 1}
+        data-hidden={hidden || undefined}
+        tabIndex={hidden ? -1 : undefined}
+        aria-hidden={hidden ? "true" : undefined}
         aria-label={KIT.next[lang]}
         title={KIT.next[lang]}
         onClick={() => n.goIndex(n.index + 1)}

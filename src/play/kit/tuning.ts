@@ -1,7 +1,9 @@
 // The one place for playtest-pending values (design 5.1). Each is one constant here, so a playtest verdict
-// is a one-line change. Here: K1 and D7 hand timing; later tasks add D6 step bar (Task 15) and D23 wrong-pick
+// is a one-line change. Here: K1, D7 hand timing and D6 step bar; a later task adds D23 wrong-pick
 // reaction (Task 16). Nothing here imports React, the DOM or import.meta at runtime: node tests read it.
 // Type-only imports are allowed. Tests never assert these values; they assert behaviour.
+
+import type { StepBarMode } from "./limits.ts";
 
 /** How often KI-tty's claim is right, where a story lets her judge it (K1). */
 export const KITTY_RIGHT_P = 1 / 3;
@@ -25,3 +27,6 @@ export const HAND_TIMING: HandTiming = { idleMs: 9000, capMs: 20000, showMs: 520
 
 /** A knob marked `data-guide-dir` with no target number: the show-me hand turns it this far along the rim (K4). */
 export const FROM_ONLY_SWEEP_DEG = 90;
+
+/** D6 (b): the step bar dims the dots she has not reached. (a) "keep", (c) "hideOnDecide" (see `StepBarMode`). */
+export const STEP_BAR: StepBarMode = "dim";

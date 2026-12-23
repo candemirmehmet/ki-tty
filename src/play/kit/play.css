@@ -122,6 +122,9 @@ button.pl-hint:hover { background: #fff; }
 .pl-step-dot[data-reached="true"] span { background: #c9cff5; }
 .pl-step-dot[aria-current="step"] span { width: 24px; height: 24px; background: var(--violet); }
 .pl-step-dot:hover span { background: var(--sun); }
+/* D6 (STEP_BAR in tuning.ts): dimmed dots she has not reached; a hidden next arrow keeps its place. */
+.pl-step-dot[data-dim] span { opacity: 0.35; }
+.pl-step-arrow[data-hidden] { visibility: hidden; }
 .pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
 .pl-card[data-active="true"] { border-color: var(--sun); }
 .pl-card h3 { margin: 0 0 8px; font-size: 26px; text-align: center; }

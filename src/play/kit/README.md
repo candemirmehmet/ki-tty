@@ -138,6 +138,9 @@ She is never left without a `Hint` or a help line.
 to the home button: a back arrow, one dot per step, a next arrow (48 px or more, labelled "Zurück", "Weiter").
 Back is off only on the first step, next only on the last; every dot jumps, also ahead. The browser's back
 button goes one step back, and from the first step home. The bar hides for a story with fewer than two steps.
+The D6 choice is one constant, `STEP_BAR` in `tuning.ts` (playtest pending): `"keep"` (all dots alike), `"dim"`
+(dots past the furthest reached step are dimmed and still jump; built now) or `"hideOnDecide"` (the next arrow is
+hidden on a `decide` step).
 
 ```tsx
 type Step = "intro" | "build" | "decide" | "why" | "practice";
