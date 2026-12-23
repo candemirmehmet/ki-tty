@@ -109,6 +109,11 @@ export function useKitty(): Kitty {
 }
 
 /** For the app shell only: clear KI-tty between screens. */
+/** The cat she plays with (`StartGate` shows it). */
+export function useKittyCat(): CatId {
+  return useInner().cat;
+}
+
 export function useKittyControl(): { reset(): void; interrupt(): void } {
   return useInner();
 }

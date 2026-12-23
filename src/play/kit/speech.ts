@@ -141,8 +141,8 @@ let notBefore = 0;
 let pumpTimer = 0;
 /** Ends of lines an aside cut; they are told once the aside is over. */
 let parked: (() => void)[] = [];
-/** Lines asked for before her first tap: browsers stay silent until then. The newest is kept. */
-let waiting: Job | null = null;
+/** Lines asked for before her first tap, in order: browsers stay silent until then, so none ends early. */
+let waiting: { job: Job; opts: SpeakOptions }[] = [];
 /** Open holds (`holdLines`); one token per hold, so a release after `stopSpeech` cleared them changes nothing. */
 const holds = new Set<symbol>();
 /** Lines that came while a hold was open, in arrival order with their options; added when the last hold ends. */
@@ -170,6 +170,23 @@ let tapped = false;
 function activated(): boolean {
   const a = typeof navigator !== "undefined" ? navigator.userActivation : undefined;
   return a !== undefined ? a.hasBeenActive : tapped;
+}
+
+/** True once the page may sound: her first tap or key press has happened. */
+export function isActivated(): boolean {
+  return activated();
+}
+
+const activationListeners = new Set<() => void>();
+/** Set once the waiting lines went to the queue and the listeners were told; once per page. */
+let woken = false;
+
+/** Told once, on her first tap or key press that allows sound; returns the unsubscribe. */
+export function onActivation(fn: () => void): () => void {
+  activationListeners.add(fn);
+  return () => {
+    activationListeners.delete(fn);
+  };
 }
 
 /** Pauses every recording and silences the device voice; true if the device voice had to be cancelled. */
@@ -401,19 +418,19 @@ function cutCurrent(park: boolean, keepHint = true): (() => void)[] {
 
 /** True while a line is being said or is waiting its turn. */
 export function isSpeaking(): boolean {
-  return current !== null || queue.length > 0 || waiting !== null || held.length > 0;
+  return current !== null || queue.length > 0 || waiting.length > 0 || held.length > 0;
 }
 
 export function stopSpeech(): void {
   const before = waiting;
-  waiting = null;
+  waiting = [];
   holds.clear();
   const ends = [
     ...cutCurrent(false, false),
     ...queue.map((j) => j.end),
     ...held.map((h) => h.job.end),
     ...parked,
-    ...(before ? [before.end] : []),
+    ...before.map((w) => w.job.end),
   ];
   queue = [];
   held = [];
@@ -429,16 +446,18 @@ export function stopSpeech(): void {
  */
 export function dropQueued(): void {
   const hint = current?.patient ? cutCurrent(true, false) : [];
-  parked.push(...hint, ...queue.map((j) => j.end), ...held.map((h) => h.job.end));
+  parked.push(...hint, ...queue.map((j) => j.end), ...held.map((h) => h.job.end), ...waiting.map((w) => w.job.end));
   queue = [];
   held = [];
+  waiting = [];
 }
 
 /** Drops the lines of one `owner`, waiting or sounding, and tells their callers at once. */
 export function dropOwned(owner: object): void {
-  const mine = [...queue, ...held.map((h) => h.job)].filter((j) => j.owner === owner);
+  const mine = [...queue, ...held.map((h) => h.job), ...waiting.map((w) => w.job)].filter((j) => j.owner === owner);
   queue = queue.filter((j) => j.owner !== owner);
   held = held.filter((h) => h.job.owner !== owner);
+  waiting = waiting.filter((w) => w.job.owner !== owner);
   const ends = [...(current?.owner === owner ? cutCurrent(false, false) : []), ...mine.map((j) => j.end)];
   ends.forEach((fn) => fn());
   pump();
@@ -504,14 +523,21 @@ function add(job: Job, opts: SpeakOptions): void {
   pump();
 }
 
+/** Once sound is allowed: the waiting lines go to the queue in order, then the listeners are told. */
+function wakeUp(): void {
+  if (woken) return;
+  woken = true;
+  const list = waiting;
+  waiting = [];
+  list.forEach((w) => add(w.job, w.opts));
+  activationListeners.forEach((fn) => fn());
+}
+
 if (typeof window !== "undefined") {
   const wake = (e: Event) => {
     if (e.isTrusted) tapped = true;
     // A touch's pointerdown does not yet allow sound; wait for the event that does.
-    if (!waiting || !activated()) return;
-    const job = waiting;
-    waiting = null;
-    add(job, {});
+    if (activated()) wakeUp();
   };
   for (const ev of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(ev, wake, { capture: true });
 }
@@ -529,12 +555,12 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
   }
   const job: Job = { text, lang, parts: opts.parts, patient: opts.patient === true, aside: opts.aside === true, owner: opts.owner, end };
   if (!activated()) {
-    // Only the newest line is kept; it is said on her first tap or key press.
-    const older = waiting;
-    waiting = job;
-    older?.end();
+    // Kept with its options and said on her first tap or key press, in the order the lines came.
+    waiting.push({ job, opts });
     return;
   }
+  // Sound became allowed before the wake listener saw it: the waiting lines still go first.
+  wakeUp();
   add(job, opts);
 }
 

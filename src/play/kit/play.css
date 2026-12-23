@@ -418,6 +418,13 @@
 .pl-sheet-wd { font-weight: 800; color: #6b5a4e; }
 .pl-sheet-wd[data-weekend] { color: #c9573f; }
 
+/* K11 start screen (StartGate) until her first tap: above the guide hand (90), so nothing behind it can be tapped. */
+.pl-start {
+  position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; align-content: center; gap: 24px;
+  background: #fffdf6ee;
+}
+.pl-start > [aria-hidden] { width: min(240px, 40vw); }
+
 /* K11 upright tablet (portrait below 1100 px, the compact bar's edge): KI-tty and her bubble in one row above the
    story, the bubble on the left with its tail pointing right at her. Last in the file so it beats the base rules above
    (the 860 px columns, the dvh bubble and cat sizes, the tail). CSS only: turning the tablet remounts nothing. */

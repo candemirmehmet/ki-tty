@@ -15,6 +15,7 @@ import { TurnBadge } from "./turn.tsx";
 import { KittyPanel,KittyProvider, useSoundSwitch } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { onVoiceGap, voiceGapped } from "./speech.ts";
+import { StartGate } from "./start.tsx";
 import { StepNav } from "./steps.tsx";
 import { KIT } from "./text.ts";
 import type { Lang } from "./types.ts";
@@ -59,6 +60,7 @@ export function Stage({ onHome, children }: { onHome?: () => void; children: Rea
       </main>
       <GuideLayer calm={calm} />
       <TurnBadge lang={lang} calm={calm} />
+      <StartGate />
     </div>
   );
 }

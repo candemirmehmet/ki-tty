@@ -262,6 +262,14 @@ call twice) and, while any hold is open, keeps every new line that is not an asi
 it speaks. `stopSpeech` ends held lines and clears every hold, `dropQueued` drops held lines like waiting ones,
 and `dropOwned` drops an owner's held lines.
 
+Browsers stay silent until her first tap or key press. Every line asked for before it waits in order with its
+options, and none ends early, so no `then` runs before its line was heard. The first trusted `pointerup`,
+`touchend`, `click` or `keydown` that allows sound sends them to the queue in order and tells the
+`onActivation(fn)` listeners once; `isActivated()` says whether it has happened. `stopSpeech` ends the waiting
+lines, `dropQueued` drops them like queued ones, `dropOwned` drops an owner's. Until then `Stage` shows the start
+screen (`StartGate`, `start.tsx`): KI-tty and the `StartButton` over the whole stage, gone after the tap and never
+shown again on that page.
+
 The note that the device lacks a voice (`Stage`, `KIT.voiceMissing`) shows only once a line in that language
 needed the device voice and found none, so she really did not hear it: `voiceGapped(lang)`, with `onVoiceGap`
 to listen. With the sound off no line opens the gap, and the note goes when a voice for that language arrives.
