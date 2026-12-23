@@ -66,7 +66,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
     }
     sfx.lookAgain();
     k.setMood("confused");
-    k.react("tumble");
+    k.react("wrongPick");
     k.say(id === "zero" ? T.pGentleZero : id === "a" ? T.pGentleA : T.pGentleSame, {
       then: () => {
         k.setMood("curious");
@@ -133,10 +133,12 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
                           <Pile n={got} item={<AppleSvg size={appleSize} />} />
                         </motion.div>
                       )}
-                      {want - got > 0 && <Pile n={want - got} item={<GhostApple size={appleSize} />} />}
+                      {/* Right, after her bundle and before a pick, the ghosts would show the missing d. */}
+                      {want - got > 0 && !(panel === "right" && gave && !holesShown) && <Pile n={want - got} item={<GhostApple size={appleSize} />} />}
                     </div>
                   </Spot>
-                  <Thermo top={a} bottom={Math.max(d, 3)} value={value} height={150} />
+                  {/* One bottom per band (the largest d it draws, draws.ts): a bottom of d labelled the answer. */}
+                  <Thermo top={a} bottom={steep ? 9 : 6} value={value} height={150} />
                 </div>
                 <div className="aa-round-under">
                   {panel === "right" && holesShown && <Pile n={d} item={<HoleSvg size={d > 6 ? 30 : 38} />} shown={count.shown("holes")} />}
@@ -147,7 +149,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
         })}
       </div>
       {now && <Hint line={now === "left" ? T.pDoLeft : T.pDoRight} />}
-      {phase === "ask" && <WhyChooser reasons={reasons} onPick={pick} prompt={null} />}
+      {phase === "ask" && <WhyChooser reasons={reasons} onPick={pick} prompt={null} right="d" />}
       {phase === "ask" && <Hint line={T.pChoose} silent />}
       {phase === "done" && <Hint line={T.pDoMore} silent />}
       {phase === "done" && (

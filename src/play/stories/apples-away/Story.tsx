@@ -10,15 +10,18 @@ import {
   Hint,
   KIT,
   MathCard,
+  MoreExamples,
   Person,
   PickPlace,
   Piece,
   Pile,
   PlateSvg,
   PracticeBar,
+  PractiseButton,
   SameOrDifferent,
   Scene,
   Spot,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -30,10 +33,12 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Counting, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Counting, Practice, StepDef } from "../../kit/index.ts";
 import { ArrowSvg, GhostApple, GhostGuetzli, GuetzliHole, GuetzliSvg, HoleSvg, Thermo } from "./art.tsx";
 import { BigAway } from "./Big.tsx";
 import type { BigNums } from "./Big.tsx";
+import { PRACTICE } from "./draws.ts";
+import type { PKey } from "./draws.ts";
 import { Example } from "./Example.tsx";
 import type { ExDef } from "./Example.tsx";
 import { BIG_LOOK, LOOK, SPRING } from "./look.ts";
@@ -66,34 +71,28 @@ const EXAMPLES: readonly ExDef[] = [
 
 /** The owner's big example: 123 - 14. */
 const BIG_EX: BigNums = { h: 1, at: 2, ao: 3, bt: 1, bo: 4 };
+/** Each example's opening line, by its index in the examples step (2 is the big example). */
+const EX_INTROS = [T.exTen.intro, T.exGuetzli.intro, T.bIntroEx] as const;
+const BIG_INDEX = 2;
 
-type Step = "intro" | "a" | "b" | "claim" | "why" | "idea" | "ex0" | "ex1" | "exBig" | "practice";
+type Step = "intro" | "a" | "b" | "claim" | "why" | "idea" | "examples" | "practice";
 
+// The examples step has no line: onEnter says the intro of the example it opens on, which is the big one when
+// she comes back from practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpStart },
-  { id: "a", line: T.sceneA, mood: "curious" },
-  { id: "b", line: T.sceneB, mood: "thinking" },
-  { id: "claim", help: T.helpClaim },
-  { id: "why", line: KIT.whyPrompt, mood: "curious", help: T.helpWhy },
-  { id: "idea", mood: "proud", help: T.helpChoose },
-  { id: "ex0", line: T.exTen.intro, mood: "curious" },
-  { id: "ex1", line: T.exGuetzli.intro, mood: "curious" },
-  { id: "exBig", line: T.bIntroEx, mood: "curious" },
-  { id: "practice" },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpStart },
+  { id: "a", kind: "show", line: T.sceneA, mood: "curious" },
+  { id: "b", kind: "show", line: T.sceneB, mood: "thinking" },
+  { id: "claim", kind: "decide", help: T.helpClaim },
+  { id: "why", kind: "why", line: KIT.whyPrompt, mood: "curious", help: T.helpWhy },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpChoose },
+  { id: "examples", kind: "examples", mood: "curious" },
+  { id: "practice", kind: "practice" },
 ];
 const stepIndex = (id: Step) => STEPS.findIndex((d) => d.id === id);
 
 const A_IDS = ["a0", "a1", "a2", "a3", "a4"] as const;
 const B_IDS = ["b0", "b1"] as const;
-
-// At least 2 given and 2 missing, so German never needs "1 Apfel" in the shared lines. "Steiler" mixes
-// the small steep rounds (kind 0) with big-number rounds (kind 1) of crates, bags and single apples.
-type PKey = "a" | "b" | "kind" | "h" | "at" | "ao" | "bt" | "bo";
-const PRACTICE: PracticeSpec<PKey> = {
-  normal: { a: [4, 10], b: [2, 8], kind: [0, 0], h: [1, 1], at: [2, 2], ao: [0, 0], bt: [1, 1], bo: [1, 1] },
-  steep: { a: [11, 20], b: [4, 15], kind: [0, 1], h: [1, 2], at: [2, 5], ao: [0, 5], bt: [1, 4], bo: [1, 9] },
-  where: (n, band) => (n.kind === 1 ? n.bt < n.at && n.bo > n.ao : n.a - n.b >= 2 && n.a - n.b <= (band === "steep" ? 9 : 6)),
-};
 
 export function ApplesAwayStory() {
   const k = useKitty();
@@ -105,6 +104,9 @@ export function ApplesAwayStory() {
   /** KI-tty gives Opa the first empty place herself, before it is her turn. */
   const [ghostDemo, setGhostDemo] = useState(false);
   const fromWhy = useRef(false);
+  const [exIndex, setExIndex] = useState(0);
+  // Back from practice lands on the big example; any other way into the examples starts with the first one.
+  const backToBig = useRef(false);
   const lid = (s: string) => (k.calm ? undefined : s);
 
   const s = useSteps(STEPS, {
@@ -130,6 +132,12 @@ export function ApplesAwayStory() {
           k.say(T.right, { mood: "happy", then: rest });
         } else rest();
       }
+      if (id === "examples") {
+        const i = backToBig.current ? BIG_INDEX : 0;
+        setExIndex(i);
+        k.say(EX_INTROS[i]!, { mood: "curious" });
+      }
+      backToBig.current = false;
       if (id === "practice") practice.next();
     },
   });
@@ -213,7 +221,7 @@ export function ApplesAwayStory() {
       return;
     }
     sfx.lookAgain();
-    k.react("tumble");
+    k.react("wrongPick");
     k.say(T.gentleSame, { mood: "thinking", then: both() });
   };
 
@@ -226,7 +234,7 @@ export function ApplesAwayStory() {
     }
     sfx.lookAgain();
     k.setMood("confused");
-    k.react("tumble");
+    k.react("wrongPick");
     const help = id === "b" ? both() : () => count.run("holes", 3, { speak: true });
     k.say(id === "b" ? T.gentleB : T.gentleC, {
       then: () => {
@@ -242,18 +250,25 @@ export function ApplesAwayStory() {
     </style>
   );
   // Not a kit BigButton: the show-me hand points at a lone BigButton, and Zurück is never the next move.
-  const backBtn = (
+  // Not the kit BackArrow either: its visible text is only "◀", so "◀ Zurück" stays a text button (FT47).
+  const backBtn = (onBack: () => void) => (
     <button
       type="button"
       className="aa-back"
       onClick={() => {
         sfx.tap();
-        s.back();
+        onBack();
       }}
     >
       ◀ <Txt line={KIT.back} />
     </button>
   );
+  /** Another example inside the examples step: its own intro, nothing from the last one left running. */
+  const toExample = (i: number) => {
+    k.cut();
+    setExIndex(i);
+    k.say(EX_INTROS[i]!, { mood: "curious" });
+  };
   // A new round must not hear the last round's pending lines.
   const newRound: Practice<PKey> = {
     ...practice,
@@ -262,24 +277,27 @@ export function ApplesAwayStory() {
       practice.next(band);
     },
   };
-  const toPractice = (
-    <BigButton onClick={() => s.go("practice")}>
-      <Txt line={KIT.practise} /> ▶
-    </BigButton>
-  );
+  const toPractice = <PractiseButton onClick={() => s.go("practice")} />;
 
-  if (step === "ex0" || step === "ex1") {
+  if (step === "examples") {
+    const exBack = backBtn(() => (exIndex === 0 ? s.go("idea") : toExample(exIndex - 1)));
+    if (exIndex === BIG_INDEX) {
+      return (
+        <>
+          <BigAway key={`big-${s.visit}`} mode="example" {...BIG_EX} extra={exBack} doneExtra={<PractiseButton guide onClick={() => s.go("practice")} />} />
+          {style}
+        </>
+      );
+    }
     return (
       <>
         <Example
-          key={s.visit}
-          def={EXAMPLES[step === "ex0" ? 0 : 1]!}
-          back={backBtn}
+          key={`${exIndex}-${s.visit}`}
+          def={EXAMPLES[exIndex]!}
+          back={exBack}
           after={
             <>
-              <BigButton tone="sun" onClick={() => s.next()}>
-                <Txt line={T.moreExample} /> ▶
-              </BigButton>
+              <MoreExamples line={T.moreExample} onClick={() => toExample(exIndex + 1)} />
               {toPractice}
             </>
           }
@@ -289,20 +307,15 @@ export function ApplesAwayStory() {
     );
   }
 
-  if (step === "exBig") {
-    return (
-      <>
-        <BigAway key={s.visit} mode="example" {...BIG_EX} extra={backBtn} doneExtra={<span data-guide="tap" className="aa-tap">{toPractice}</span>} />
-        {style}
-      </>
-    );
-  }
-
   if (step === "practice") {
     const n = practice.nums;
+    // PracticeBar's own `back` is the kit BackArrow ("◀" only), so the text button stays beside it (FT47).
     const bar = (
       <>
-        {backBtn}
+        {backBtn(() => {
+          backToBig.current = true;
+          s.go("examples");
+        })}
         <PracticeBar practice={newRound} />
       </>
     );
@@ -417,14 +430,12 @@ export function ApplesAwayStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton
+          <StartButton
             onClick={() => {
               sfx.meow();
               s.go("a");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         )}
         {inA && !aReady && <Hint line={T.doA} silent />}
         {step === "b" && !bEmpty && <Hint line={T.doB} silent />}
@@ -454,15 +465,14 @@ export function ApplesAwayStory() {
             ]}
             onPick={why}
             prompt={null}
+            right="a"
           />
         )}
         {step === "why" && <Hint line={T.whyHint} silent />}
         {step === "idea" && (
           <>
             <Hint line={T.chooseHint} silent />
-            <BigButton tone="sun" onClick={() => s.go("ex0")}>
-              <Txt line={T.moreExample} /> ▶
-            </BigButton>
+            <MoreExamples line={T.moreExample} onClick={() => s.go("examples")} />
             {toPractice}
           </>
         )}

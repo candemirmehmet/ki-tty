@@ -39,7 +39,6 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "stories/word-patterns/text.ts|tr|Miyav! Babaannem bana resimli kartlar he",
   ],
   steps: [
-    "apples-away",
     "backwards",
     "coins",
     "garden",
@@ -48,6 +47,8 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "stairs",
   ],
   "why-card": [
+    "apples",
+    "apples-away",
     "bag-trick",
     "calendar-jumps",
     "magic-square",

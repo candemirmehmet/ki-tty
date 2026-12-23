@@ -181,7 +181,8 @@ export function BigAway({
         setPhase("given");
         sfx.group();
         k.react("hop");
-        k.later(600, () => k.say(joined(T.bLeftLead, d, T.bLeftUnit), { mood: "happy" }));
+        // Example only: in practice d is first named as missing after the swap, and this line would call it left over.
+        if (mode === "example") k.later(600, () => k.say(joined(T.bLeftLead, d, T.bLeftUnit), { mood: "happy" }));
       } else if (mode === "example" && !demoDone && nb === bt && left === 0) {
         setDemo("busy");
         k.later(500, showOpen);
@@ -242,7 +243,7 @@ export function BigAway({
     }
     sfx.lookAgain();
     k.setMood("confused");
-    k.react("tumble");
+    k.react("wrongPick");
     k.say(id === "zero" ? T.pGentleZero : T.pGentleA, {
       then: () => {
         k.setMood("curious");
@@ -369,27 +370,35 @@ export function BigAway({
                         ))}
                       </div>
                     )}
-                    <div className="aa-big-row">
-                      {times(h, (i) => (
-                        <CrateSvg key={`c${i}`} size={42} ghost />
-                      ))}
-                      {times(gaveAll ? mb : at, (i) => (
-                        <BagSvg key={`g${i}`} size={28} ghost />
-                      ))}
-                      {times(gaveAll ? ms : ao, (i) => (
-                        <GhostApple key={`o${i}`} size={18} />
-                      ))}
-                    </div>
+                    {/* In practice, after she gives all, this row adds up to d: hidden until the count shows it. */}
+                    {!(mode === "practice" && gaveAll && !revealed) && (
+                      <div className="aa-big-row">
+                        {times(h, (i) => (
+                          <CrateSvg key={`c${i}`} size={42} ghost />
+                        ))}
+                        {times(gaveAll ? mb : at, (i) => (
+                          <BagSvg key={`g${i}`} size={28} ghost />
+                        ))}
+                        {times(gaveAll ? ms : ao, (i) => (
+                          <GhostApple key={`o${i}`} size={18} />
+                        ))}
+                      </div>
+                    )}
                   </>
                 )}
               </Spot>
             </Card>
-            <div className="aa-big-num" data-cold={value < 0}>
-              <Txt line={T.thermo} />
-              <strong>
-                <Txt line={T.value(value)} />
-              </strong>
-            </div>
+            {/* In practice the live count would give d away before she answers; the empty box keeps the layout still. */}
+            {mode === "example" || phase === "done" ? (
+              <div className="aa-big-num" data-cold={value < 0}>
+                <Txt line={T.thermo} />
+                <strong>
+                  <Txt line={T.value(value)} />
+                </strong>
+              </div>
+            ) : (
+              <div className="aa-big-num" aria-hidden="true" />
+            )}
           </div>
           {revealed && (
             <div className="aa-under" data-on="true">
@@ -439,6 +448,7 @@ export function BigAway({
             ]}
             onPick={pick}
             prompt={null}
+            right="d"
           />
         )}
         {phase === "done" && (

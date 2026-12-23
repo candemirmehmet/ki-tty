@@ -10,13 +10,16 @@ import {
   Hint,
   KIT,
   MathCard,
+  MoreExamples,
   Person,
   PickPlace,
   Piece,
   PracticeBar,
+  PractiseButton,
   SameOrDifferent,
   Scene,
   Spot,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -27,7 +30,8 @@ import {
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Practice, StepDef } from "../../kit/index.ts";
+import { PRACTICE } from "./draws.ts";
 import { ApplesExample, EXAMPLE_LOOK } from "./Example.tsx";
 import type { ExampleId } from "./Example.tsx";
 import { LOOK } from "./look.ts";
@@ -41,14 +45,14 @@ type Baskets = Readonly<Record<PanelId, readonly string[]>>;
 // In story order: the title, the two parts of the scene, the decision, the why, the idea, the extra examples, practice.
 // Steps without a line speak from onEnter or from their own screen (WhyChooser, the example, the round).
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "a" },
-  { id: "b" },
-  { id: "decide", line: T.question, mood: "thinking", help: T.helpDecide },
-  { id: "why", help: T.helpWhy },
-  { id: "idea", mood: "proud", help: T.helpIdea },
-  { id: "examples" },
-  { id: "practice" },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "a", kind: "show" },
+  { id: "b", kind: "show" },
+  { id: "decide", kind: "decide", line: T.question, mood: "thinking", help: T.helpDecide },
+  { id: "why", kind: "why", help: T.helpWhy },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea },
+  { id: "examples", kind: "examples" },
+  { id: "practice", kind: "practice" },
 ];
 
 const SEQ: Readonly<Record<PanelId, readonly Giver[]>> = {
@@ -69,13 +73,6 @@ const EMPTY: Baskets = { left: [], right: [] };
 const LEFT_FULL: Baskets = { left: LEFT_ORDER, right: [] };
 const FULL: Baskets = { left: LEFT_ORDER, right: RIGHT_ORDER };
 const EXAMPLE_ORDER: readonly ExampleId[] = ["walnuts", "strawberries"];
-
-// Two or more apples each, so German never needs "1 Apfel" in the shared lines.
-const PRACTICE: PracticeSpec<"a" | "b"> = {
-  normal: { a: [2, 6], b: [2, 6] },
-  steep: { a: [7, 15], b: [7, 15] },
-  where: (n) => n.a !== n.b,
-};
 
 export function ApplesStory() {
   const k = useKitty();
@@ -174,8 +171,7 @@ export function ApplesStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble");
+    k.react("wrongPick");
     const again = () => k.say(T.whyAgain, { mood: "curious" });
     if (id === "b") {
       k.say(T.gentleWhyB, { then: () => count.run("left", 5, { speak: true, then: again }) });
@@ -244,21 +240,12 @@ export function ApplesStory() {
           ◀ <Txt line={T.prevExample} />
         </BigButton>
       );
-    const practiceButton = (
-      <BigButton tone="go" onClick={toPractice}>
-        <Txt line={KIT.practise} /> ▶
-      </BigButton>
-    );
     const forward = last ? (
-      <span className="ap-tap" data-guide="tap">
-        {practiceButton}
-      </span>
+      <PractiseButton guide onClick={toPractice} />
     ) : (
       <>
-        <BigButton tone="sun" onClick={() => toExample(exIndex + 1)}>
-          <Txt line={T.nextExample} /> ▶
-        </BigButton>
-        {practiceButton}
+        <MoreExamples line={T.nextExample} onClick={() => toExample(exIndex + 1)} />
+        <PractiseButton onClick={toPractice} />
       </>
     );
     return (
@@ -354,14 +341,12 @@ export function ApplesStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton
+          <StartButton
             onClick={() => {
               sfx.meow();
               s.go("a");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         )}
         {nextGiver && <Hint line={T.hintDo[nextGiver]} silent />}
         {step === "decide" && (
@@ -379,16 +364,13 @@ export function ApplesStory() {
               { id: "c", text: T.whyC },
             ]}
             onPick={why}
+            right="a"
           />
         )}
         {step === "idea" && (
           <>
-            <BigButton tone="sun" onClick={() => s.go("examples")}>
-              <Txt line={T.nextExample} /> ▶
-            </BigButton>
-            <BigButton tone="go" onClick={toPractice}>
-              <Txt line={KIT.practise} /> ▶
-            </BigButton>
+            <MoreExamples line={T.nextExample} onClick={() => s.go("examples")} />
+            <PractiseButton onClick={toPractice} />
             <Hint line={T.ideaHint} silent />
           </>
         )}

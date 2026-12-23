@@ -20,13 +20,12 @@ export const LOOK = `
 .ap-group[data-giver="mama"] { background: #ffe9e6; }
 .ap-group-n { position: absolute; top: -14px; left: 50%; margin-left: -16px; display: grid; place-items: center; width: 32px; height: 32px; font-size: 18px; color: #fff; background: #6c7bd9; border-radius: 50%; }
 .ap-bags { display: flex; justify-content: center; gap: 16px; min-height: 96px; }
-.ap-bag { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; max-width: 46%; background: #fff7e6; border: 3px solid #d99a55; border-radius: 22px; }
+.ap-bag { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px; max-width: 46%; background: #fff7e6; border: 3px solid #d99a55; border-radius: 22px; }
 .ap-bag[aria-disabled="true"] { background: #f4f1ec; border-color: #d8d2c8; }
 .ap-bag-slot { width: 46%; }
 .ap-equations { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
 .ap-round-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .ap-round-actions > div { display: flex; justify-content: center; gap: 24px; }
-.ap-tap { display: inline-flex; border-radius: 999px; }
 .ap-back { display: inline-flex; align-items: center; gap: 10px; min-height: 64px; padding: 12px 28px; font: inherit; font-size: 24px; color: var(--ink); background: #fff; border: 3px solid #b9bff0; border-radius: 999px; box-shadow: 0 4px 0 #0002; cursor: pointer; }
-.ap-back:hover { background: #f4f5ff; }
+@media (hover: hover) { .ap-back:hover { background: #f4f5ff; } }
 `;

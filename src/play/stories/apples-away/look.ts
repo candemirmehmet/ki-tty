@@ -23,7 +23,8 @@ export const LOOK = `
 .aa-cmp-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .aa-cmp-left { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .aa-count { position: relative; flex: 1; min-height: 56px; padding: 6px; border: 3px solid #e0b25a; border-radius: 20px; background: #fffaf0; box-shadow: 0 4px 0 #e0b25a; cursor: pointer; }
-.aa-count:focus-visible, .aa-count:hover { background: #fff1c2; }
+.aa-count:focus-visible { background: #fff1c2; }
+@media (hover: hover) { .aa-count:hover { background: #fff1c2; } }
 .aa-count .pl-pile { justify-content: center; }
 .aa-holes { background: #f3e7dc; }
 .aa-empty { opacity: 0.85; }
