@@ -79,7 +79,10 @@ mounted for the whole decision, so the order and the tried marks hold. Give ever
 plus a counting help; never "falsch".
 
 **Counting help.** `const c = useCounting()`; `c.run(key, n, { speak?, then? })` ticks 1..n with dings;
-`<Pile n item={pic} shown={c.shown(key)} faded? />` draws n pictures with the badges.
+`<Pile n item={pic} shown={c.shown(key)} faded? />` draws n pictures with the badges. A spoken count (`speak` or
+`say`) shows badge i + 1 only once number i is said and a beat has passed, and holds KI-tty's new lines back until
+its last number is over: a story line asked for meanwhile waits and comes after the count, then `then` runs.
+Asides and hints still come through. `c.clear()`, `k.cut()`, a step change and an unmount end the hold.
 
 **Practice.** A module constant `const SPEC: PracticeSpec<"a" | "b"> = { normal: { a: [2, 6], b: [2, 6] }, steep: { a: [7, 15], b: [7, 15] }, where: (n) => n.a > n.b }`,
 then `const p = usePractice(SPEC)`. `p.next(band?)` draws numbers that repeat the last draw only when no other draw fits.
@@ -243,7 +246,11 @@ Only one line sounds at a time: `speech.ts` queues every line, recorded or not. 
 `window.__voiceLog` is a timeline, and the console warns when a line has no recording. Kit code only:
 `speak(..., { owner })` marks whose line it is, and `dropOwned(owner)` drops that owner's lines, waiting or
 sounding, and ends them at once (`Hint` uses it); `dropQueued()` drops every waiting line and a sounding hint,
-and their ends run after the next aside (the language switch uses it).
+and their ends run after the next aside (the language switch uses it). `holdLines()` returns a release (safe to
+call twice) and, while any hold is open, keeps every new line that is not an aside, a hint or a count number
+(`speak(..., { count: true })`) in a held list; the last release adds them in order. `useCounting` holds while
+it speaks. `stopSpeech` ends held lines and clears every hold, `dropQueued` drops held lines like waiting ones,
+and `dropOwned` drops an owner's held lines.
 
 ## The words (`numbers.ts`, `npm run text:check`)
 

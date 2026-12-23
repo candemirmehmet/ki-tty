@@ -9,7 +9,7 @@ import { barMisplaced } from "./limits.ts";
 import { mountOrder } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
-import { dropOwned, speak, speakLine } from "./speech.ts";
+import { dropOwned, holdLines, speak, speakLine } from "./speech.ts";
 import { currentStepKind } from "./steps.tsx";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
@@ -454,7 +454,9 @@ export interface Counting {
   /**
    * Count 1 to n under `key`, one number about every 0.65 s with a ding; `speak` also says the numbers.
    * `say` says something else at each count (a running total: `(i) => String(i * 5)`); null says nothing.
-   * Use it, not `k.later` with `k.say`, so `clear()` stops the voice with the badges.
+   * A spoken count waits for each number to be said before the next badge, and holds KI-tty's new
+   * lines back until it is over (`holdLines`). Use it, not `k.later` with `k.say`, so `clear()` stops
+   * the voice with the badges.
    */
   run(key: string, n: number, opts?: { speak?: boolean; say?: (i: number) => string | null; step?: number; then?: () => void }): void;
   /** How far `key` has counted (0 when not counted). Pass it to Pile's `shown`. */
@@ -467,16 +469,26 @@ export function useCounting(): Counting {
   const { lang } = useKitty();
   const [shown, setShown] = useState<Readonly<Record<string, number>>>({});
   const timers = useRef<number[]>([]);
-  /** Bumped when counting stops, so a run's late `then` knows it is no longer wanted. */
+  /** Bumped when counting stops, so a run's late beat or `then` knows it is no longer wanted. */
   const runs = useRef(0);
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  /** Releases of the holds that spoken runs opened (`holdLines`); each is safe to call twice. */
+  const holds = useRef<(() => void)[]>([]);
+  /** Stops every run: no further beat or `then`, and the story's held lines may go on. */
+  const stop = () => {
+    runs.current += 1;
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    const open = holds.current;
+    holds.current = [];
+    open.forEach((release) => release());
+  };
+  // An unmount stops the run too, so a hold never outlives its counter (else every later line waits).
+  useEffect(() => stop, []);
   // A step change or the home button stops the counting too.
   useEffect(
     () =>
       onKittyInterrupt(() => {
-        runs.current += 1;
-        timers.current.forEach((t) => window.clearTimeout(t));
-        timers.current = [];
+        stop();
         setShown({});
       }),
     [],
@@ -485,33 +497,65 @@ export function useCounting(): Counting {
     run(key, n, opts = {}) {
       const step = opts.step ?? (n > 12 ? 350 : 650);
       const run = runs.current;
-      setShown((s) => ({ ...s, [key]: 0 }));
-      // The count's `then` waits for both its beat and the last spoken number: a recorded number can
-      // take longer than a beat, and the next line would otherwise drop the numbers still waiting.
-      let waits = 2;
       const then = opts.then;
-      const ready = () => {
-        waits -= 1;
-        if (waits === 0 && then && runs.current === run) then();
-      };
-      for (let i = 1; i <= n; i++) {
-        timers.current.push(
-          window.setTimeout(() => {
+      const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+      setShown((s) => ({ ...s, [key]: 0 }));
+      if (n < 1 || (!opts.speak && !opts.say)) {
+        for (let i = 1; i <= n; i++)
+          later(() => {
             setShown((s) => ({ ...s, [key]: i }));
             sfx.ding(i);
-            const word = opts.say ? opts.say(i) : opts.speak ? String(i) : null;
-            if (word) speak(word, lang, { queue: true, onEnd: i === n ? ready : undefined });
-            else if (i === n) ready();
-          }, i * step),
-        );
+          }, i * step);
+        later(() => {
+          if (then && runs.current === run) then();
+        }, (n + 1) * step);
+        return;
       }
-      timers.current.push(window.setTimeout(ready, (n + 1) * step));
+      // A spoken count holds KI-tty's new lines back, so a story line neither cuts the numbers nor
+      // slips in between them. Each badge waits for the number before it to be said: a recorded
+      // number can take longer than a beat.
+      const release = holdLines();
+      holds.current.push(release);
+      const beat = (i: number) => {
+        if (runs.current !== run) return;
+        setShown((s) => ({ ...s, [key]: i }));
+        sfx.ding(i);
+        let said = false;
+        let waited = false;
+        const next = () => {
+          if (!said || !waited || runs.current !== run) return;
+          if (i < n) {
+            beat(i + 1);
+            return;
+          }
+          holds.current = holds.current.filter((r) => r !== release);
+          release();
+          if (then) then();
+        };
+        later(() => {
+          waited = true;
+          next();
+        }, step);
+        const word = opts.say ? opts.say(i) : String(i);
+        if (word)
+          speak(word, lang, {
+            queue: true,
+            count: true,
+            // Not at once: `stopSpeech` ends the word before the interrupt stops this run, and
+            // the next number must not be asked for in between.
+            onEnd: () =>
+              later(() => {
+                said = true;
+                next();
+              }, 0),
+          });
+        else said = true;
+      };
+      later(() => beat(1), step);
     },
     shown: (key) => shown[key] ?? 0,
     clear() {
-      runs.current += 1;
-      timers.current.forEach((t) => window.clearTimeout(t));
-      timers.current = [];
+      stop();
       setShown({});
     },
   };

@@ -94,6 +94,8 @@ export interface SpeakOptions {
   readonly parts?: readonly string[];
   /** Who asked for the line (a `Hint`): `dropOwned(owner)` drops it when what it talks about is gone. */
   readonly owner?: object;
+  /** A number of a spoken count (`useCounting`): it goes on while `holdLines` holds the story's lines back. */
+  readonly count?: boolean;
 }
 
 interface Job {
@@ -122,6 +124,10 @@ let pumpTimer = 0;
 let parked: (() => void)[] = [];
 /** Lines asked for before her first tap: browsers stay silent until then. The newest is kept. */
 let waiting: Job | null = null;
+/** Open holds (`holdLines`); one token per hold, so a release after `stopSpeech` cleared them changes nothing. */
+const holds = new Set<symbol>();
+/** Lines that came while a hold was open, in arrival order with their options; added when the last hold ends. */
+let held: { job: Job; opts: SpeakOptions }[] = [];
 
 /** Every recording made, so none can keep playing unseen. */
 const clips = new Set<HTMLAudioElement>();
@@ -371,40 +377,71 @@ function cutCurrent(park: boolean, keepHint = true): (() => void)[] {
 
 /** True while a line is being said or is waiting its turn. */
 export function isSpeaking(): boolean {
-  return current !== null || queue.length > 0 || waiting !== null;
+  return current !== null || queue.length > 0 || waiting !== null || held.length > 0;
 }
 
 export function stopSpeech(): void {
   const before = waiting;
   waiting = null;
-  const ends = [...cutCurrent(false, false), ...queue.map((j) => j.end), ...parked, ...(before ? [before.end] : [])];
+  holds.clear();
+  const ends = [
+    ...cutCurrent(false, false),
+    ...queue.map((j) => j.end),
+    ...held.map((h) => h.job.end),
+    ...parked,
+    ...(before ? [before.end] : []),
+  ];
   queue = [];
+  held = [];
   parked = [];
   silenceAll();
   ends.forEach((fn) => fn());
 }
 
 /**
- * Drops every line waiting in the queue (a language switch: they are in the old language). Their ends
- * wait for the next aside, like a line an aside cuts, so the story's chain goes on after it. A hint
- * that sounds now is cut and not said again.
+ * Drops every line waiting in the queue or held back by a count (a language switch: they are in the
+ * old language). Their ends wait for the next aside, like a line an aside cuts, so the story's chain
+ * goes on after it. A hint that sounds now is cut and not said again.
  */
 export function dropQueued(): void {
   const hint = current?.patient ? cutCurrent(true, false) : [];
-  parked.push(...hint, ...queue.map((j) => j.end));
+  parked.push(...hint, ...queue.map((j) => j.end), ...held.map((h) => h.job.end));
   queue = [];
+  held = [];
 }
 
 /** Drops the lines of one `owner`, waiting or sounding, and tells their callers at once. */
 export function dropOwned(owner: object): void {
-  const mine = queue.filter((j) => j.owner === owner);
+  const mine = [...queue, ...held.map((h) => h.job)].filter((j) => j.owner === owner);
   queue = queue.filter((j) => j.owner !== owner);
+  held = held.filter((h) => h.job.owner !== owner);
   const ends = [...(current?.owner === owner ? cutCurrent(false, false) : []), ...mine.map((j) => j.end)];
   ends.forEach((fn) => fn());
   pump();
 }
 
+/**
+ * Holds back KI-tty's new lines while a count speaks its numbers (`useCounting`), so a story line
+ * neither cuts the numbers nor slips in between them. Asides, patient hints and count numbers still go
+ * through. Returns the release; it is safe to call more than once. When the last hold ends, the held
+ * lines are added in the order they came, as if they came now.
+ */
+export function holdLines(): () => void {
+  const mine = Symbol("hold");
+  holds.add(mine);
+  return () => {
+    if (!holds.delete(mine) || holds.size > 0) return;
+    const list = held;
+    held = [];
+    list.forEach((h) => add(h.job, h.opts));
+  };
+}
+
 function add(job: Job, opts: SpeakOptions): void {
+  if (holds.size > 0 && !job.aside && !job.patient && opts.count !== true) {
+    held.push({ job, opts });
+    return;
+  }
   let ends: (() => void)[] = [];
   if (job.aside) {
     // An aside cuts what sounds; queued lines stay and follow it. Of two asides only the newer is said.
