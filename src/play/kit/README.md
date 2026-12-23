@@ -108,7 +108,7 @@ a click (`silent` turns that off). Lines in your own markup are not spoken: put 
 3. A help line: `help: T.helpBuild` on the step (`StepDef.help`), or `useHelp(T.helpX)` inside a part when
    one step has several things to do in a row. KI-tty's "Was soll ich tun?" button says it (two or three short
    sentences, more patient than the hint, naming the things on screen) and shows the hand.
-The show-me hand comes by itself after 9 quiet seconds: ring 1 on what to take, ring 2 on where it goes. It
+The show-me hand comes by itself once per step, 9 quiet seconds after KI-tty's line and any queued hint have ended, and at the latest about 20 s after the step starts or after her last tap, even if the end of a line is lost; after that only on the help button or after a step change (values: `HAND_TIMING` in `kit/tuning.ts`). Ring 1 on what to take, ring 2 on where it goes. It
 finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button. When that
 would show the wrong move (several spots, only one is right; a custom button; an order), mark the right ones:
 `<Piece guide>`, `<Spot guide>`, or `data-guide="from" | "to" | "tap"` on your own element (`tap` = click

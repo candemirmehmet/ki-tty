@@ -4,7 +4,7 @@
 // one step back, and from the first step home.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
-import { setStepHelp } from "./guide.tsx";
+import { setStepHelp, stepChanged } from "./guide.tsx";
 import { useKitty, useKittyControl } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { KIT } from "./text.ts";
@@ -139,6 +139,8 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
     guard(st.index);
     setStepHelp(steps[st.index]?.help ?? null);
   }, [st.index, st.reached, steps, goIndex]);
+
+  useEffect(() => stepChanged(), [st.index, st.visit]);
 
   useEffect(
     () => () => {

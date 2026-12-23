@@ -7,13 +7,14 @@
 //    first free Piece and the first open Spot, a ToKitty piece and KI-tty, or the only big button.
 // In calm mode the hand does not move: the rings and their numbers stay still.
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { handAct, handStart, handTick } from "./hand.ts";
+import type { HandClock } from "./hand.ts";
+import { isSpeaking } from "./speech.ts";
+import { HAND_TIMING } from "./tuning.ts";
 import { isWatching, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
-
-const IDLE_MS = 9000;
-const SHOW_MS = 5200;
 
 interface Store {
   stepHelp: Bi | null;
@@ -22,6 +23,7 @@ interface Store {
 }
 const store: Store = { stepHelp: null, partHelp: null, hint: null };
 const demoSubs = new Set<() => void>();
+const stepSubs = new Set<() => void>();
 
 /** For the kit: the help line of the step on screen. */
 export function setStepHelp(line: Bi | null): void {
@@ -59,6 +61,11 @@ export function Decision({ children, className }: { children: ReactNode; classNa
 /** Show the hand now. */
 export function showMe(): void {
   demoSubs.forEach((f) => f());
+}
+
+/** For the kit (useSteps): a new step, or the same step again; the hand may come by itself once more. */
+export function stepChanged(): void {
+  stepSubs.forEach((f) => f());
 }
 
 /**
@@ -158,12 +165,16 @@ export function GuideLayer({ calm }: { calm: boolean }) {
   const [demo, setDemo] = useState<Demo | null>(null);
   const watching = useWatching();
 
+  const clock = useRef<HandClock | null>(null);
+
   useEffect(() => {
-    let idle = 0;
     let hide = 0;
+    let soon = 0;
     let n = 0;
     // A hand left over from before the change would otherwise never be hidden.
     setDemo(null);
+    // Her turn starting or ending counts as an action: the clock (and once-per-step) survives this re-run.
+    clock.current = clock.current ? handAct(clock.current, Date.now()) : handStart(Date.now());
     const show = () => {
       window.clearTimeout(hide);
       const t = targets();
@@ -173,46 +184,51 @@ export function GuideLayer({ calm }: { calm: boolean }) {
       }
       n += 1;
       setDemo({ id: n, ...t });
-      hide = window.setTimeout(() => setDemo(null), SHOW_MS);
+      hide = window.setTimeout(() => setDemo(null), HAND_TIMING.showMs);
     };
-    const arm = (ms: number) => {
-      window.clearTimeout(idle);
-      idle = window.setTimeout(() => {
-        // Never during KI-tty's own show. Her talking does not hold it back: the pieces are free then.
-        if (isWatching()) {
-          arm(2500);
-          return;
-        }
-        show();
-        arm(IDLE_MS + SHOW_MS);
-      }, ms);
-    };
-    const act = () => {
+    const off = () => {
       window.clearTimeout(hide);
       setDemo(null);
-      arm(IDLE_MS);
+    };
+    // By itself: once per step, idleMs after KI-tty's speech queue ends, never during her show; capMs bounds the
+    // wait when the end of a line is lost (D7 in tuning.ts).
+    const tick = window.setInterval(() => {
+      if (!clock.current) return;
+      const r = handTick(clock.current, Date.now(), { speaking: isSpeaking(), watching: isWatching() });
+      clock.current = r.clock;
+      if (r.show) show();
+    }, HAND_TIMING.tickMs);
+    const act = () => {
+      off();
+      if (clock.current) clock.current = handAct(clock.current, Date.now());
+    };
+    const step = () => {
+      off();
+      clock.current = handStart(Date.now());
     };
     const now = () => {
       // After the click that asked for it has been handled.
-      window.setTimeout(() => {
+      window.clearTimeout(soon);
+      soon = window.setTimeout(() => {
         show();
-        arm(IDLE_MS + SHOW_MS);
+        clock.current = handStart(Date.now());
       }, 60);
     };
     window.addEventListener("pointerdown", act);
     window.addEventListener("keydown", act);
     window.addEventListener("resize", act);
     demoSubs.add(now);
-    arm(IDLE_MS);
+    stepSubs.add(step);
     return () => {
       window.removeEventListener("pointerdown", act);
       window.removeEventListener("keydown", act);
       window.removeEventListener("resize", act);
       demoSubs.delete(now);
-      window.clearTimeout(idle);
+      stepSubs.delete(step);
+      window.clearInterval(tick);
+      window.clearTimeout(soon);
       window.clearTimeout(hide);
     };
-  // Her turn starts the count anew.
   }, [watching]);
 
   // During her show only a hand the story asked for (showMe) gets here: the idle one is held back above.
