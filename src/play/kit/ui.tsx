@@ -9,7 +9,7 @@ import { barMisplaced } from "./limits.ts";
 import { mountOrder } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
-import { speak, speakLine } from "./speech.ts";
+import { dropOwned, speak, speakLine } from "./speech.ts";
 import { currentStepKind } from "./steps.tsx";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
@@ -38,10 +38,14 @@ export function Actions({ children, compact = false }: { children?: ReactNode; c
   );
 }
 
-/** A short instruction under the scene. It is read aloud once after KI-tty's current line, and again on a click. */
+/**
+ * A short instruction under the scene. It is read aloud once after KI-tty's current line, and again on a click.
+ * Not yet said when its line or the language changes or it leaves the screen, it is dropped, never said late.
+ */
 export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
   const { lang } = useKitty();
   const said = useRef("");
+  const owner = useRef<object>({});
   useEffect(() => setHintLine(line), [line]);
   useEffect(() => {
     const key = `${lang}:${line.de}`;
@@ -49,10 +53,15 @@ export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
     // After this render's own lines (a parent's effect may still speak), so the hint queues behind them.
     const t = window.setTimeout(() => {
       said.current = key;
-      speakLine(line, lang, { queue: true, patient: true });
+      speakLine(line, lang, { queue: true, patient: true, owner: owner.current });
     }, 0);
     return () => window.clearTimeout(t);
   }, [line, lang, silent]);
+  // Its own effect: `silent` alone changing keeps a hint that is waiting (the `said` guard would not say it again).
+  useEffect(() => {
+    const mine = owner.current;
+    return () => dropOwned(mine);
+  }, [line.de, lang]);
   return (
     <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => speakLine(line, lang, { aside: true })}>
       <span aria-hidden="true">👆 </span>

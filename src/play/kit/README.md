@@ -113,7 +113,9 @@ the sound switch and are silent in calm mode by themselves.
 `onPlace` may return nothing (as before): then the kit plays nothing and the story plays its own.
 
 **Voice.** Every `k.say` line is spoken. `Hint` reads its line once, after KI-tty's current line, and again on
-a click (`silent` turns that off). Lines in your own markup are not spoken: put KI-tty's words in `k.say`.
+a click (`silent` turns that off). A hint not yet said when its line or the language changes, or when the `Hint`
+leaves the screen, is dropped and never said late: the board it talks about is gone. Lines in your own markup are
+not spoken: put KI-tty's words in `k.say`.
 
 **She must always know what to do.** Three things, all needed in every step where she acts:
 1. KI-tty says what to do, in doing words, before the hands-on part: what to take, where to put it, how
@@ -219,7 +221,9 @@ dropped `then` can leave a board she cannot finish:
 
 Asides (replay, the help button, a hint click, a tap on a not-yet piece, the sneeze) cut the line being said, and
 that line's `then` runs when the aside is over. The cut line is not said again. The reason cards of `WhyChooser`
-are locked during a show, like pieces.
+are locked during a show, like pieces. A language switch drops every line still waiting (they are in the old
+language) and says the bubble's line again in the new one; the dropped lines' `then` run after it, so the chain
+goes on in the new language.
 
 ## Every spoken line has a recording (`pieces.ts`, `speech.ts`)
 
@@ -236,7 +240,10 @@ can be recorded:
 - **A number alone** (counting, a total) is recorded already: `NUMBERS` holds 0 to 1000.
 
 Only one line sounds at a time: `speech.ts` queues every line, recorded or not. In development,
-`window.__voiceLog` is a timeline, and the console warns when a line has no recording.
+`window.__voiceLog` is a timeline, and the console warns when a line has no recording. Kit code only:
+`speak(..., { owner })` marks whose line it is, and `dropOwned(owner)` drops that owner's lines, waiting or
+sounding, and ends them at once (`Hint` uses it); `dropQueued()` drops every waiting line and a sounding hint,
+and their ends run after the next aside (the language switch uses it).
 
 ## The words (`numbers.ts`, `npm run text:check`)
 

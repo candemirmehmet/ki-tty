@@ -92,6 +92,8 @@ export interface SpeakOptions {
   readonly aside?: boolean;
   /** The line's recorded pieces (`joined`); said back to back, or the whole text by the device voice. */
   readonly parts?: readonly string[];
+  /** Who asked for the line (a `Hint`): `dropOwned(owner)` drops it when what it talks about is gone. */
+  readonly owner?: object;
 }
 
 interface Job {
@@ -100,6 +102,7 @@ interface Job {
   readonly parts?: readonly string[];
   readonly patient: boolean;
   readonly aside: boolean;
+  readonly owner?: object;
   /** Tells the caller the line is over. Safe to call more than once. */
   readonly end: () => void;
 }
@@ -381,6 +384,26 @@ export function stopSpeech(): void {
   ends.forEach((fn) => fn());
 }
 
+/**
+ * Drops every line waiting in the queue (a language switch: they are in the old language). Their ends
+ * wait for the next aside, like a line an aside cuts, so the story's chain goes on after it. A hint
+ * that sounds now is cut and not said again.
+ */
+export function dropQueued(): void {
+  const hint = current?.patient ? cutCurrent(true, false) : [];
+  parked.push(...hint, ...queue.map((j) => j.end));
+  queue = [];
+}
+
+/** Drops the lines of one `owner`, waiting or sounding, and tells their callers at once. */
+export function dropOwned(owner: object): void {
+  const mine = queue.filter((j) => j.owner === owner);
+  queue = queue.filter((j) => j.owner !== owner);
+  const ends = [...(current?.owner === owner ? cutCurrent(false, false) : []), ...mine.map((j) => j.end)];
+  ends.forEach((fn) => fn());
+  pump();
+}
+
 function add(job: Job, opts: SpeakOptions): void {
   let ends: (() => void)[] = [];
   if (job.aside) {
@@ -443,7 +466,7 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
     if (opts.onEnd) window.setTimeout(end, estimate(text));
     return;
   }
-  const job: Job = { text, lang, parts: opts.parts, patient: opts.patient === true, aside: opts.aside === true, end };
+  const job: Job = { text, lang, parts: opts.parts, patient: opts.patient === true, aside: opts.aside === true, owner: opts.owner, end };
   if (!activated()) {
     // Only the newest line is kept; it is said on her first tap or key press.
     const older = waiting;

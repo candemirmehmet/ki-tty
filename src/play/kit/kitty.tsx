@@ -15,7 +15,7 @@ import { DECISION_SELECTOR, helpNow, showMe } from "./guide.tsx";
 import { MAX_LINE } from "./limits.ts";
 import { isWatching, nudgeWatch } from "./turn.tsx";
 import { setSoundEnabled, sfx } from "./sound.ts";
-import { isSpeaking, setSpeechEnabled, speak, stopSpeech, speakLine } from "./speech.ts";
+import { dropQueued, isSpeaking, setSpeechEnabled, speak, stopSpeech, speakLine } from "./speech.ts";
 import { KIT } from "./text.ts";
 import { WRONG_PICK } from "./tuning.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
@@ -151,12 +151,14 @@ export function KittyProvider({ children }: { children: ReactNode }) {
     setSpeechEnabled(soundOn);
   }, [soundOn, calm]);
 
-  // A new language reads the current line again in the new voice.
+  // A new language reads the current line again in the new voice. Lines still waiting are in the old
+  // language: they are dropped, and their `then` runs after this line.
   const shownLang = useRef(lang);
   useEffect(() => {
     if (shownLang.current === lang) return;
     shownLang.current = lang;
     setOverride(null);
+    dropQueued();
     speakLine(lineRef.current, lang, { aside: true });
   }, [lang]);
 
