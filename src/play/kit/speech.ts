@@ -244,12 +244,15 @@ function schedule(ms: number): void {
 /** Starts the next line if nothing sounds. */
 function pump(): void {
   if (current || queue.length === 0) return;
+  // During a count a hint waits for its end: started in the gap between two numbers, the next number cuts it again.
+  const at = holds.size > 0 ? queue.findIndex((j) => !j.patient) : 0;
+  if (at < 0) return;
   const wait = notBefore - Date.now();
   if (wait > 0) {
     schedule(wait);
     return;
   }
-  const job = queue.shift() as Job;
+  const job = queue.splice(at, 1)[0] as Job;
   current = job;
   token += 1;
   start(job, token);
@@ -498,9 +501,9 @@ export function dropOwned(owner: object): void {
 
 /**
  * Holds back KI-tty's new lines while a count speaks its numbers (`useCounting`), so a story line
- * neither cuts the numbers nor slips in between them. Asides, patient hints and count numbers still go
- * through. Returns the release; it is safe to call more than once. When the last hold ends, the held
- * lines are added in the order they came, as if they came now.
+ * neither cuts the numbers nor slips in between them. Asides and count numbers still go through; patient
+ * hints wait in the queue until the count is over. Returns the release; it is safe to call more than once.
+ * When the last hold ends, the held lines are added in the order they came, as if they came now.
  */
 export function holdLines(): () => void {
   const mine = Symbol("hold");
@@ -510,6 +513,7 @@ export function holdLines(): () => void {
     const list = held;
     held = [];
     list.forEach((h) => add(h.job, h.opts));
+    pump();
   };
 }
 

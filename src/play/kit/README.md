@@ -93,7 +93,8 @@ plus a counting help; never "falsch".
 **Counting help.** `const c = useCounting()`; `c.run(key, n, { speak?, then? })` ticks 1..n with dings;
 `<Pile n item={pic} shown={c.shown(key)} faded? />` draws n pictures with the badges. A spoken count (`speak` or
 `say`) shows badge i + 1 only once number i is said and a beat has passed, and holds KI-tty's new lines back until
-its last number is over: a story line asked for meanwhile waits and comes after the count, then `then` runs.
+its last number is over: a story line asked for meanwhile waits and comes after the count, then `then` runs. A
+hint (a patient line) that a number cut, or that came during the count, also waits for its end.
 Asides and hints still come through. `c.clear()`, `k.cut()`, a step change and an unmount end the hold.
 
 **Practice.** A module constant `const SPEC: PracticeSpec<"a" | "b"> = { normal: { a: [2, 6], b: [2, 6] }, steep: { a: [7, 15], b: [7, 15] }, where: (n) => n.a > n.b }`,
