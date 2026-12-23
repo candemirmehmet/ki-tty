@@ -189,6 +189,39 @@ export function onActivation(fn: () => void): () => void {
   };
 }
 
+/** How long the start screen waits for the click a touch sends after the touchend that woke the page. */
+const SETTLE_WAIT_MS = 600;
+
+/**
+ * Told once, after her first tap is over: on the click that follows the waking event (a touch wakes the page on
+ * touchend and sends its click after it), or SETTLE_WAIT_MS later if no click comes (a key, a long press).
+ * Returns the cancel.
+ */
+export function onActivationSettled(fn: () => void): () => void {
+  let over = false;
+  let timer: number | undefined;
+  let off = () => {};
+  const stop = () => {
+    over = true;
+    off();
+    window.removeEventListener("click", settle, { capture: true });
+    if (timer !== undefined) window.clearTimeout(timer);
+  };
+  function settle() {
+    if (over) return;
+    stop();
+    fn();
+  }
+  const wait = () => {
+    if (over) return;
+    window.addEventListener("click", settle, { capture: true });
+    timer = window.setTimeout(settle, SETTLE_WAIT_MS);
+  };
+  if (woken) wait();
+  else off = onActivation(wait);
+  return stop;
+}
+
 /** Pauses every recording and silences the device voice; true if the device voice had to be cancelled. */
 function silenceAll(): boolean {
   clips.forEach((c) => c.pause());

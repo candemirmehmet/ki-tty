@@ -268,7 +268,9 @@ options, and none ends early, so no `then` runs before its line was heard. The f
 `onActivation(fn)` listeners once; `isActivated()` says whether it has happened. `stopSpeech` ends the waiting
 lines, `dropQueued` drops them like queued ones, `dropOwned` drops an owner's. Until then `Stage` shows the start
 screen (`StartGate`, `start.tsx`): KI-tty and the `StartButton` over the whole stage, gone after the tap and never
-shown again on that page.
+shown again on that page. It goes with `onActivationSettled(fn)`: on the click that follows the waking event (a touch
+wakes the page on `touchend` and sends its click after it), or 600 ms later if none comes. Gone earlier, that click
+would land on the story under the start screen.
 
 The note that the device lacks a voice (`Stage`, `KIT.voiceMissing`) shows only once a line in that language
 needed the device voice and found none, so she really did not hear it: `voiceGapped(lang)`, with `onVoiceGap`

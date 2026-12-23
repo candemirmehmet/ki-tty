@@ -25,6 +25,12 @@ function fakeBrowser() {
     addEventListener(type: string, fn: (e: Event) => void) {
       listeners.set(type, [...(listeners.get(type) ?? []), fn]);
     },
+    removeEventListener(type: string, fn: (e: Event) => void) {
+      listeners.set(
+        type,
+        (listeners.get(type) ?? []).filter((f) => f !== fn),
+      );
+    },
   });
   vi.stubGlobal("navigator", { userActivation: activation, webdriver: false });
   vi.stubGlobal(
@@ -121,4 +127,45 @@ it("dropOwned ends an owner's waiting lines; dropQueued parks the rest until the
   await vi.advanceTimersByTimeAsync(5000);
   expect(b.said).toEqual(["Testzeile drei 41."]);
   expect(ended).toEqual(["zwei", "eins", "drei"]);
+});
+
+// A touch sends its click after touchend, where the tap woke the page; the start screen stays until that click, so
+// the click lands on the start screen and never on the story under it.
+it("onActivationSettled waits for the click that follows the waking tap", async () => {
+  const b = fakeBrowser();
+  const speech = await import("../../src/play/kit/speech.ts");
+  const settled = vi.fn();
+  speech.onActivationSettled(settled);
+  b.tap("pointerup");
+  b.tap("touchend");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(speech.isActivated()).toBe(true);
+  expect(settled).not.toHaveBeenCalled();
+  b.tap("click");
+  expect(settled).toHaveBeenCalledTimes(1);
+  b.tap("click");
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(settled).toHaveBeenCalledTimes(1);
+});
+
+it("onActivationSettled ends on its own when no click follows, and its cancel tells nothing", async () => {
+  const b = fakeBrowser();
+  const speech = await import("../../src/play/kit/speech.ts");
+  const settled = vi.fn();
+  const cancelled = vi.fn();
+  speech.onActivationSettled(settled);
+  const cancel = speech.onActivationSettled(cancelled);
+  cancel();
+  b.tap("keydown");
+  expect(settled).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(settled).toHaveBeenCalledTimes(1);
+  // Asked once the page is already awake: no click is waited for that has passed already.
+  const late = vi.fn();
+  speech.onActivationSettled(late);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(late).toHaveBeenCalledTimes(1);
+  b.tap("click");
+  expect(cancelled).not.toHaveBeenCalled();
+  expect(late).toHaveBeenCalledTimes(1);
 });
