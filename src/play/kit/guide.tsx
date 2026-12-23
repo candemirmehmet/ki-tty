@@ -8,6 +8,7 @@
 // In calm mode the hand does not move: the rings and their numbers stay still.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { isWatching, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 
@@ -38,6 +39,21 @@ export function setHintLine(line: Bi | null): () => void {
 /** What the help button says now: a part's help, the step's help, or nothing (then the hint is read). */
 export function helpNow(): { help: Bi | null; hint: Bi | null } {
   return { help: store.partHelp ?? store.stepHelp, hint: store.hint };
+}
+
+/** The one marker of a decision: spread on the element that holds her choices (Decision, JudgeButtons). */
+export const DECISION_ATTR = { "data-decision": "" } as const;
+
+/**
+ * Wraps a choice of the story's own (piles, sort targets, rule cards, a digit pad) as a decision.
+ * No ring and no hand ends inside it (Task 10): the hand never points at an answer.
+ */
+export function Decision({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div {...DECISION_ATTR} className={className ?? "pl-decision"}>
+      {children}
+    </div>
+  );
 }
 
 /** Show the hand now. */

@@ -33,6 +33,8 @@
 }
 /* Actions compact: one 72 px row, so a Scene of 556 px fits above it in the 640 px story area. */
 .pl-actions[data-compact] { min-height: 72px; padding: 0; gap: 12px; flex-wrap: nowrap; }
+/* A decision: her choices in one row, spaced like the bar or card around it. */
+.pl-decision { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: inherit; }
 
 /* KI-tty and her bubble */
 .pl-kitty-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; }

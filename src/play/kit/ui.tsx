@@ -3,15 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
 import { MountainIcon } from "./art.tsx";
-import { helpNow, setHintLine, showMe } from "./guide.tsx";
+import { DECISION_ATTR, helpNow, setHintLine, showMe } from "./guide.tsx";
 import { onKittyInterrupt, useKitty } from "./kitty.tsx";
-import { shuffle } from "./practice.ts";
+import { mountOrder, shuffle } from "./practice.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
 import { speak, speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
-import type { Bi } from "./types.ts";
+import type { Bi, Lang } from "./types.ts";
 
 const POP = { type: "spring", stiffness: 320, damping: 14 } as const;
 
@@ -113,6 +113,15 @@ export function TitleCard({ title, children }: { title: Bi; children?: ReactNode
 
 export type Tone = "go" | "same" | "diff" | "sun" | "plain";
 
+/** A tap on something not open yet: say what comes first, as a locked piece does (existing lines only). */
+function notYetTap(lang: Lang): void {
+  sfx.lookAgain();
+  const { help, hint } = helpNow();
+  const line = help ?? hint;
+  if (line) speakLine(line, lang, { aside: true });
+  showMe();
+}
+
 export function BigButton({
   tone = "go",
   onClick,
@@ -121,6 +130,7 @@ export function BigButton({
   quiet = false,
   pop = false,
   guide = false,
+  notYet = false,
   children,
 }: {
   tone?: Tone;
@@ -134,24 +144,31 @@ export function BigButton({
   pop?: boolean;
   /** The show-me hand points here. Never on the one right answer of a decision. */
   guide?: boolean;
+  /** Not yet: it stays tappable, and a tap reads the help and shows the hand, like a locked piece. Use it, not `disabled`, for a choice she may not make yet. */
+  notYet?: boolean;
   children: ReactNode;
 }) {
   const { lang, calm } = useKitty();
   const watching = useWatching();
   const locked = pop && watching;
+  const still = disabled || locked || notYet;
   return (
     <motion.button
       type="button"
       className="pl-big"
       data-tone={tone}
       data-pop={pop ? "" : undefined}
-      data-guide={guide && !disabled ? "tap" : undefined}
+      data-guide={guide && !disabled && !notYet ? "tap" : undefined}
       disabled={disabled}
-      aria-disabled={locked || undefined}
+      aria-disabled={locked || notYet || undefined}
       aria-label={label?.[lang]}
       onClick={() => {
         if (locked) {
           nudgeWatch();
+          return;
+        }
+        if (notYet) {
+          notYetTap(lang);
           return;
         }
         if (!quiet) sfx.tap();
@@ -159,8 +176,8 @@ export function BigButton({
       }}
       initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      whileHover={calm || disabled || locked ? undefined : { scale: 1.06, rotate: -1 }}
-      whileTap={calm || disabled || locked ? undefined : { scale: 0.92 }}
+      whileHover={calm || still ? undefined : { scale: 1.06, rotate: -1 }}
+      whileTap={calm || still ? undefined : { scale: 0.92 }}
       transition={calm ? undefined : POP}
     >
       {children}
@@ -168,17 +185,63 @@ export function BigButton({
   );
 }
 
-/** The usual decision: "= gleich" and "≠ anders". */
-export function SameOrDifferent({ onPick }: { onPick: (choice: "same" | "different") => void }) {
+/** One choice of a verdict: `line` is its label, `sign` a picture or sign before it, `tone` only where an existing line names its colour. */
+export interface JudgeChoice<I extends string> {
+  readonly id: I;
+  readonly line: Bi;
+  readonly sign?: ReactNode;
+  readonly tone?: Tone;
+}
+
+/**
+ * One random order of n indices per mount. It holds indices, not objects, so a re-render with new choice
+ * objects (a language switch, a Hint change, KI-tty's turn) keeps the order; a remount draws anew.
+ */
+export function useMountOrder(n: number): readonly number[] {
+  return useState(() => mountOrder())[0](n);
+}
+
+/**
+ * Her verdict on a claim: 2 or 3 big buttons, shuffled once per mount, in one neutral tone, locked while KI-tty
+ * shows something. `disabled`: not yet, a tap reads the help and shows the hand. Start `onPick` with `k.cut()`.
+ */
+export function JudgeButtons<I extends string>({
+  choices,
+  onPick,
+  label,
+  disabled = false,
+}: {
+  choices: readonly [JudgeChoice<I>, JudgeChoice<I>] | readonly [JudgeChoice<I>, JudgeChoice<I>, JudgeChoice<I>];
+  onPick: (id: I) => void;
+  label?: Bi;
+  disabled?: boolean;
+}) {
+  const { lang } = useKitty();
+  const order = useMountOrder(choices.length);
   return (
-    <>
-      <BigButton tone="same" onClick={() => onPick("same")}>
-        = <Txt line={KIT.same} />
-      </BigButton>
-      <BigButton tone="diff" onClick={() => onPick("different")}>
-        ≠ <Txt line={KIT.different} />
-      </BigButton>
-    </>
+    <div {...DECISION_ATTR} className="pl-decision" role="group" aria-label={label?.[lang]}>
+      {order.map((i) => {
+        const c = choices[i];
+        return (
+          <BigButton key={c.id} pop notYet={disabled} tone={c.tone ?? "plain"} onClick={() => onPick(c.id)}>
+            {c.sign} <Txt line={c.line} />
+          </BigButton>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The usual decision: "= gleich" and "≠ anders", in one order per mount and one neutral tone. `keepTone` keeps mint and coral where a line names the colour. */
+export function SameOrDifferent({ onPick, keepTone = false }: { onPick: (choice: "same" | "different") => void; keepTone?: boolean }) {
+  return (
+    <JudgeButtons
+      choices={[
+        { id: "same", line: KIT.same, sign: "=", tone: keepTone ? "same" : undefined },
+        { id: "different", line: KIT.different, sign: "≠", tone: keepTone ? "diff" : undefined },
+      ]}
+      onPick={onPick}
+    />
   );
 }
 
@@ -287,11 +350,7 @@ export function NumberChoices({ options, onPick, picked = null, tried, text, say
               }
               if (disabled) {
                 // Not yet: say what comes first, as a locked piece does.
-                sfx.lookAgain();
-                const { help, hint } = helpNow();
-                const line = help ?? hint;
-                if (line) speakLine(line, lang, { aside: true });
-                showMe();
+                notYetTap(lang);
                 return;
               }
               sfx.tap();

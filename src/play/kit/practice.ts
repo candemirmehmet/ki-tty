@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { KITTY_RIGHT_P } from "./tuning.ts";
 
 export type Band = "normal" | "steep";
 export type Ranges<K extends string> = Readonly<Record<K, readonly [min: number, max: number]>>;
@@ -17,13 +18,37 @@ export function randInt(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-export function shuffle<T>(items: readonly T[]): T[] {
+/** A new array in random order (Fisher-Yates). `rand` gives numbers in [0, 1); tests pass a seeded one. */
+export function shuffle<T>(items: readonly T[], rand: () => number = Math.random): T[] {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/**
+ * One order per mount: the first call draws a random order of the indices 0..n-1; later calls with the same
+ * `n` return the same array, a different `n` draws anew. Behind `useMountOrder` (JudgeButtons,
+ * SameOrDifferent, WhyChooser): it holds indices, not objects, so a re-render with new choice objects keeps it.
+ */
+export function mountOrder(rand: () => number = Math.random): (n: number) => readonly number[] {
+  let held: readonly number[] | null = null;
+  return (n) => {
+    if (held === null || held.length !== n) held = shuffle(Array.from({ length: n }, (_, i) => i), rand);
+    return held;
+  };
+}
+
+export { KITTY_RIGHT_P } from "./tuning.ts";
+
+/**
+ * Whether KI-tty's claim is right this time: true with chance `p` (default `KITTY_RIGHT_P`). Use it only where
+ * the story's existing lines already hold a right claim and KI-tty's reaction to it (K1; D14 postponed).
+ */
+export function kittyRight(p: number = KITTY_RIGHT_P, rand: () => number = Math.random): boolean {
+  return rand() < p;
 }
 
 function same<K extends string>(a: Draw<K>, b: Draw<K>): boolean {

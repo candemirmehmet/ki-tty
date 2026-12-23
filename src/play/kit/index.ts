@@ -64,13 +64,13 @@ export {
 export type { HandKind, Ring, Scale } from "./clock-math.ts";
 export { MONTHS, WEEKDAYS, addDays, daysIn, isLeap, monthLayout, spanLayout, weekdayOf } from "./calendar-math.ts";
 export type { YMD } from "./calendar-math.ts";
-export { showMe, useHelp } from "./guide.tsx";
+export { Decision, showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
 export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps, StepsOptions } from "./steps.tsx";
 export type { Kitty, Reaction, SayOptions } from "./kitty.tsx";
-export { drawNumbers, randInt, shuffle, usePractice } from "./practice.ts";
+export { KITTY_RIGHT_P, drawNumbers, kittyRight, randInt, shuffle, usePractice } from "./practice.ts";
 export type { Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
 export { sfx } from "./sound.ts";
 export { NUMBERS, joined, pick, variants } from "./pieces.ts";
@@ -90,6 +90,7 @@ export {
   Card,
   CountBadge,
   Hint,
+  JudgeButtons,
   MathCard,
   NumberChoices,
   Pile,
@@ -102,4 +103,4 @@ export {
   WhyChooser,
   useCounting,
 } from "./ui.tsx";
-export type { Counting, Reason, Tone } from "./ui.tsx";
+export type { Counting, JudgeChoice, Reason, Tone } from "./ui.tsx";

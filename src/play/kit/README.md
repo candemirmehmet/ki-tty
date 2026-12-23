@@ -28,10 +28,22 @@ accepting Spot a click places at once. You decide in `onPlace`: return `true` to
 `<ToKitty label={bi} disabled? onArrive={fn}>pic</ToKitty>` feeds KI-tty (click, drag onto her, Enter).
 Give the placed copy the same `layoutId` and it flies. All targets are at least 48 px.
 
-**UI.** `BigButton` (`tone`: go, same, diff, sun, plain), `SameOrDifferent onPick`, `Hint line`, `Txt line`,
+**UI.** `BigButton` (`tone`: go, same, diff, sun, plain), `Hint line`, `Txt line`,
 `Card active?`, `MathCard` ("2 + 3 = 5", use "−" for minus), `TitleCard title>pics</TitleCard>`.
 `BigButton pop` is hers to press when her turn begins: it pops with the pieces and is locked while KI-tty shows
 something. `BigButton guide` makes the show-me hand point at it; never on the one right answer of a decision.
+`BigButton notYet` is not open yet: it stays tappable, and a tap reads the help (or the hint) and shows the hand.
+
+**Decisions.** The right answer is never findable by colour or position.
+- `<JudgeButtons choices={[{ id, line, sign?, tone? }, ...]} onPick={id => ...} label? disabled? />` for every verdict
+  on a claim: 2 or 3 choices, shuffled once per mount (a language switch or a re-render keeps the order), one
+  neutral tone, locked while KI-tty shows something; `disabled` answers a tap with the help and the hand. Give a choice
+  `tone` only where an existing line names that button's colour. No `guide`: the hand never points at a verdict.
+  Start `onPick` with `k.cut()`.
+- `<SameOrDifferent onPick keepTone? />` is JudgeButtons with "= gleich" and "≠ anders": order per mount, neutral.
+  `keepTone` keeps mint and coral where a line names the colour; that line goes to section 11 (FT8).
+- `<Decision>` wraps any choice of your own (piles, sort targets, rule cards, a digit pad) so the kit knows it is
+  a decision. Never write `data-decision` by hand.
 
 **A number to pick.** `<NumberChoices options={[4, 5, 6]} onPick={n => ...} picked? tried? text? say? label? disabled? guide? size? />`
 shows 2 to 6 numbers, smallest first, for a prediction or a guess. The kit never judges: no right or wrong colour;
@@ -48,7 +60,9 @@ tell options apart by their position. Use it for every number she picks: no hand
 **Practice.** A module constant `const SPEC: PracticeSpec<"a" | "b"> = { normal: { a: [2, 6], b: [2, 6] }, steep: { a: [7, 15], b: [7, 15] }, where: (n) => n.a > n.b }`,
 then `const p = usePractice(SPEC)`. `p.next(band?)` draws numbers that repeat the last draw only when no other draw fits.
 `{p.nums && <Round key={p.round} {...p.nums} />}` and `<PracticeBar practice={p} />` ("Nochmal mit neuen Zahlen", "Steiler").
-Also `drawNumbers`, `randInt`, `shuffle`. `drawNumbers` drops `previous` before it gives up and, when chance finds nothing,
+Also `drawNumbers`, `randInt`, `shuffle`, and `kittyRight()`: true about a third of the time (`KITTY_RIGHT_P`,
+playtest pending), for a round where KI-tty makes a claim; use it only where the story's existing lines already hold
+a right claim and KI-tty's reaction to it. `drawNumbers` drops `previous` before it gives up and, when chance finds nothing,
 searches every draw (ranges of at most 100000 draws); it throws only when `where` itself has no draw
 (or, in a bigger space, when 2000 random draws miss it).
 
