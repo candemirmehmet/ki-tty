@@ -21,6 +21,20 @@ export function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
 
+/** The angle between two hands in degrees, 0..180, across 12 as well (350 and 10 are 20 apart). */
+export function handGap(aDeg: number, bDeg: number): number {
+  return Math.abs(mod(aDeg - bDeg + 180, 360) - 180);
+}
+
+/**
+ * True while the short and the long hand stand 20 degrees or more apart at value v (minutes, any whole number,
+ * also past 720 and below 0). Closer together (12:00, about 1:05, 3:16, 6:33) a ClockFace with onHandTap opens
+ * the hand chooser, or splits the hand buttons along the hand.
+ */
+export function handsApart(v: number): boolean {
+  return handGap(angleAt(v, "short"), angleAt(v, "long")) >= 20;
+}
+
 /** Degrees from 12, clockwise, in [0, 360). */
 export function angleAt(value: number, scale: Scale, ring: Ring = 60): number {
   return scale === "short" ? mod(value, 720) / 2 : (mod(value, ring) * 360) / ring;

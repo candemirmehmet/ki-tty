@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
-import { GOLD, HAND_INK, angleAt, clockDigits, crossings, forwardTo, mod, pointerDeg, polar, snapValue, spanDeg, unwrapDelta, wedgePath } from "./clock-math.ts";
+import { GOLD, HAND_INK, angleAt, clockDigits, crossings, forwardTo, handGap, mod, pointerDeg, polar, snapValue, spanDeg, unwrapDelta, wedgePath } from "./clock-math.ts";
 import type { HandKind, Ring, Scale } from "./clock-math.ts";
 import { helpNow, showMe } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
@@ -827,16 +827,22 @@ export function ClockFace(props: ClockFaceProps) {
 
   // Hand bands: [hand, r0, r1, width, angle].
   const bands: [HandKind, number, number, number, number][] = [];
+  // Close hands on a face too small to split them into two 48 px parts: one band over both opens the chooser.
+  let chooser = false;
   if (onHandTap) {
     const longEnd = knobOn ? Math.min(0.74 * R, 0.86 * R - KNOB_HIT / 2) : 0.74 * R;
-    const apart = Math.abs(mod(shortDeg - longDeg + 180, 360) - 180);
-    if (shortOn && longOn && apart < 20) {
-      // Lying on top of each other the bands would tie: split them along the radius instead, the short hand
-      // inside, the long hand outside, each at least 48 px where the face has room for it.
+    if (shortOn && longOn && handGap(shortDeg, longDeg) < 20) {
       const lo = 0.1 * R;
       const hi = knobOn ? longEnd : 0.8 * R;
-      const split = hi - lo >= 96 ? Math.min(hi - 48, Math.max(lo + 48, 0.45 * R)) : (lo + hi) / 2;
-      bands.push(["short", lo, split, 56, shortDeg], ["long", split, hi, 48, longDeg]);
+      if (hi - lo < 96 && labels.short && labels.long) {
+        chooser = true;
+        bands.push(["long", lo, hi, 56, longDeg]);
+      } else {
+        // Lying on top of each other the bands would tie: split them along the radius instead, the short hand
+        // inside, the long hand outside, each at least 48 px where the face has room for it.
+        const split = hi - lo >= 96 ? Math.min(hi - 48, Math.max(lo + 48, 0.45 * R)) : (lo + hi) / 2;
+        bands.push(["short", lo, split, 56, shortDeg], ["long", split, hi, 48, longDeg]);
+      }
     } else {
       if (shortOn) bands.push(["short", 0.18 * R, Math.max(0.55 * R, 0.18 * R + 48), 56, shortDeg]);
       if (longOn) bands.push(["long", 0.18 * R, longEnd, 48, longDeg]);
@@ -847,6 +853,29 @@ export function ClockFace(props: ClockFaceProps) {
   useEffect(() => {
     if (missingHandLabel) console.warn(`ClockFace "${labels.face.de}": onHandTap needs labels.short, labels.long (and labels.second with seconds) for its hand buttons.`);
   }, [missingHandLabel, labels.face.de]);
+  // The chooser closes on a new value, when she must wait or may not yet, and on a tap anywhere else.
+  const [choosing, setChoosing] = useState(false);
+  const open = chooser && choosing && !locked && !disabled;
+  useEffect(() => setChoosing(false), [value]);
+  useEffect(() => {
+    if (locked || disabled || !chooser) setChoosing(false);
+  }, [locked, disabled, chooser]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (el && root.current?.contains(el) && el.closest(".pl-clock-choose-box")) return;
+      setChoosing(false);
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, [open]);
+  const handPicked = (h: HandKind) => {
+    setChoosing(false);
+    if (!tapGate()) return;
+    sfx.tap();
+    onHandTap?.(h);
+  };
   const handTapped = (e: ReactMouseEvent, own: HandKind) => {
     if (!tapGate()) return;
     let pick = own;
@@ -863,7 +892,8 @@ export function ClockFace(props: ClockFaceProps) {
       }
     }
     sfx.tap();
-    onHandTap?.(pick);
+    if (chooser && pick !== "second") setChoosing(true);
+    else onHandTap?.(pick);
   };
 
   const geo: ClockGeo = { R, cx, cy, box: boxW, boxH, shown, point };
@@ -1080,18 +1110,23 @@ export function ClockFace(props: ClockFaceProps) {
               );
             })}
 
-          {bands.map(([h, r0, r1, w, deg]) => (
-            <button
-              key={`h${h}`}
-              type="button"
-              className="pl-clock-hand-hit"
-              aria-label={labels[h]?.[lang]}
-              aria-disabled={locked || disabled}
-              data-guide={guide?.hand === h && !disabled ? "tap" : undefined}
-              style={{ left: cx - w / 2, top: cy - r1, width: w, height: r1 - r0, transform: `rotate(${deg}deg)`, transformOrigin: `50% ${r1}px` }}
-              onClick={(e) => handTapped(e, h)}
-            />
-          ))}
+          {bands.map(([h, r0, r1, w, deg]) => {
+            const both = chooser && h !== "second";
+            return (
+              <button
+                key={`h${h}`}
+                type="button"
+                className="pl-clock-hand-hit"
+                aria-label={both ? labels.face[lang] : labels[h]?.[lang]}
+                aria-expanded={both ? open : undefined}
+                aria-disabled={locked || disabled}
+                data-guide={(guide?.hand === h || (both && guide?.hand === "short")) && !disabled ? "tap" : undefined}
+                style={{ left: cx - w / 2, top: cy - r1, width: w, height: r1 - r0, transform: `rotate(${deg}deg)`, transformOrigin: `50% ${r1}px` }}
+                onClick={(e) => handTapped(e, h)}
+              />
+            );
+          })}
+          {open && <HandChooser x={cx} y={cy + 0.3 * R} hands={["short", "long"]} labels={labels} lang={lang} onPick={handPicked} />}
 
           {tapNumbers &&
             dialNums.map(({ n, deg }) => {
@@ -1173,6 +1208,19 @@ export function ClockFace(props: ClockFaceProps) {
         </div>
       </div>
     </ClockCtx>
+  );
+}
+
+/** Two buttons over the face when the hands lie too close to tap apart: each names its hand with the story's line. */
+function HandChooser(p: { x: number; y: number; hands: readonly ("short" | "long")[]; labels: ClockLabels; lang: Lang; onPick: (h: HandKind) => void }) {
+  return (
+    <div className="pl-clock-choose-box" style={{ left: p.x, top: p.y }}>
+      {p.hands.map((h) => (
+        <button key={h} type="button" className="pl-clock-choose" onClick={() => p.onPick(h)}>
+          {p.labels[h]?.[p.lang]}
+        </button>
+      ))}
+    </div>
   );
 }
 

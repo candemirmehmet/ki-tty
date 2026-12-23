@@ -51,6 +51,8 @@ export {
   crossings,
   forwardPos,
   forwardTo,
+  handGap,
+  handsApart,
   hm,
   mod,
   pointerDeg,

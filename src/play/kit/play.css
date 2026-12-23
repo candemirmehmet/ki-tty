@@ -334,6 +334,14 @@ button.pl-hint:hover { background: #fff; }
 }
 .pl-clock-knob[aria-disabled="true"], .pl-clock-num[aria-disabled="true"], .pl-clock-hand-hit[aria-disabled="true"],
 .pl-dial-tap[aria-disabled="true"], .pl-dial-hub[aria-disabled="true"], .pl-clock-around-tap[aria-disabled="true"] { cursor: default; }
+/* The hand chooser: close hands on a small face; two buttons, one under the other, each at least 48 px. */
+.pl-clock-choose-box { position: absolute; z-index: 4; translate: -50% -50%; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.pl-clock-choose {
+  min-width: 48px; min-height: 48px; padding: 6px 16px; font: inherit; font-size: 18px; font-weight: 700; white-space: nowrap;
+  background: #fff; border: 3px solid #4a2e1f22; border-radius: 999px; box-shadow: 0 3px 0 #0000001f;
+  -webkit-tap-highlight-color: transparent;
+}
+.pl-clock-choose:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
 .pl-clock-badge {
   position: absolute; display: grid; place-items: center; width: 44px; height: 44px; font-size: 18px; font-weight: 800;
   background: #fff; border: 3px solid #4a2e1f22; border-radius: 50%; box-shadow: 0 3px 0 #0000001a; pointer-events: none;

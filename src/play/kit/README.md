@@ -416,9 +416,13 @@ knob's 56 px circle is inert while it lies there (its button stays, `aria-disabl
 takes the tap; a knob tap without moving goes one `snap` forward (or calls `onKnobTap`).
 **Hand taps.** `onHandTap(hand)` makes each drawn hand a button; give `labels.short` and `labels.long` (and
 `labels.second` with `seconds`), the console warns otherwise. Where the hands lie within 20 degrees of each other
-(12:00, about 3:16, about 6:33) the two buttons split along the hand, the short one inside, the long one outside; each
-part is 48 px or more only from about size 330 with a knob and 280 without. Plan hand-tap rounds at times where the
-hands stand apart.
+(12:00, about 1:05, 3:16, 6:33) the two buttons split along the hand, the short one inside, the long one outside, while
+each part can be 48 px (from about size 330 with a knob and 280 without). On a smaller face one button lies over both
+hands, named by `labels.face` with `aria-expanded`; her tap opens the **hand chooser**: two `.pl-clock-choose` buttons
+(48 px or more, one under the other, at 0.3 R below the centre) that show `labels.short` and `labels.long`, and her pick
+calls `onHandTap`. The chooser closes on a pick, a new `value`, the watch or `disabled`, and a tap anywhere else.
+Without both labels the split stays. `handsApart(v)` (`clock-math.ts`) is true while the hands stand 20 degrees or
+more apart at value `v`; `handGap(aDeg, bDeg)` is the angle between two hands, 0 to 180.
 `stops` halt a drag or walk; the next gesture goes on past it. `litMarks={{ from, to }}` lights the marks `from < m <= to`.
 Calm: sweeps and walks jump (events flush, the end after 300 ms), the release glide jumps, pulses are a steady ring;
 her own drag follows the finger in calm too.
