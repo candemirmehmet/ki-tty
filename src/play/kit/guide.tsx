@@ -9,7 +9,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { handAct, handStart, handTick } from "./hand.ts";
+import { handAct, handMiss, handStart, handTick } from "./hand.ts";
 import type { HandClock } from "./hand.ts";
 import { isSpeaking } from "./speech.ts";
 import { HAND_TIMING } from "./tuning.ts";
@@ -175,28 +175,31 @@ export function GuideLayer({ calm }: { calm: boolean }) {
     setDemo(null);
     // Her turn starting or ending counts as an action: the clock (and once-per-step) survives this re-run.
     clock.current = clock.current ? handAct(clock.current, Date.now()) : handStart(Date.now());
-    const show = () => {
+    // True when the hand is on screen; false when nothing could be pointed at.
+    const show = (): boolean => {
       window.clearTimeout(hide);
       const t = targets();
       if (!t) {
         setDemo(null);
-        return;
+        return false;
       }
       n += 1;
       setDemo({ id: n, ...t });
       hide = window.setTimeout(() => setDemo(null), HAND_TIMING.showMs);
+      return true;
     };
     const off = () => {
       window.clearTimeout(hide);
       setDemo(null);
     };
     // By itself: once per step, idleMs after KI-tty's speech queue ends, never during her show; capMs bounds the
-    // wait when the end of a line is lost (D7 in tuning.ts).
+    // wait when the end of a line is lost (D7 in tuning.ts). A tick that finds nothing to point at does not spend
+    // the once: the next tick looks again, so a piece or spot that comes later in the step still gets the hand.
     const tick = window.setInterval(() => {
-      if (!clock.current) return;
-      const r = handTick(clock.current, Date.now(), { speaking: isSpeaking(), watching: isWatching() });
-      clock.current = r.clock;
-      if (r.show) show();
+      const before = clock.current;
+      if (!before) return;
+      const r = handTick(before, Date.now(), { speaking: isSpeaking(), watching: isWatching() });
+      clock.current = r.show && !show() ? handMiss(before, r.clock) : r.clock;
     }, HAND_TIMING.tickMs);
     const act = () => {
       off();

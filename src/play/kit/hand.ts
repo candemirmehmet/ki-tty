@@ -35,3 +35,11 @@ export function handTick(
   if (!show) return { clock: { ...c, quietSince }, show };
   return { clock: { since: t.oncePerStep ? c.since : now + t.showMs, quietSince, shown: true }, show };
 }
+
+/**
+ * The tick said show, but nothing on screen could be pointed at (a decision, a scene still coming in): the show
+ * is not spent. `before` is the clock the tick started from, `after` the one it returned; the next tick tries again.
+ */
+export function handMiss(before: HandClock, after: HandClock): HandClock {
+  return { ...after, since: before.since, shown: before.shown };
+}

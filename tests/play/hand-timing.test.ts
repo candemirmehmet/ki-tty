@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handAct, handStart, handTick } from "../../src/play/kit/hand.ts";
+import { handAct, handMiss, handStart, handTick } from "../../src/play/kit/hand.ts";
 import type { HandClock } from "../../src/play/kit/hand.ts";
 import { HAND_TIMING } from "../../src/play/kit/tuning.ts";
 import type { HandTiming } from "../../src/play/kit/tuning.ts";
@@ -41,6 +41,32 @@ describe("hand timing (D7 a)", () => {
   });
   it("waits while KI-tty shows something", () => {
     expect(firstShow(handStart(0), 0, 30000, (t) => ({ speaking: true, watching: t < 21000 }))?.now).toBe(21000);
+  });
+  it("a show that finds nothing on screen is not spent", () => {
+    let c = handStart(0);
+    let missedAt = -1;
+    for (let now = 0; now <= 30000; now += 250) {
+      const r = handTick(c, now, quiet, T);
+      if (r.show && missedAt < 0) {
+        missedAt = now;
+        c = handMiss(c, r.clock);
+        continue;
+      }
+      c = r.clock;
+      if (r.show) {
+        expect([missedAt, now]).toEqual([9000, 9250]);
+        expect(firstShow(c, now + 250, 120000, () => quiet)).toBeNull();
+        return;
+      }
+    }
+    throw new Error("no second try");
+  });
+  it("after a miss, her action restarts the quiet count", () => {
+    const before = handTick(handStart(0), 0, quiet, T).clock;
+    const r = handTick(before, 9000, quiet, T);
+    expect(r.show).toBe(true);
+    const c = handAct(handMiss(before, r.clock), 12000);
+    expect(firstShow(c, 12000, 40000, () => quiet)?.now).toBe(21000);
   });
   it("D7 (b) in one line: the old 9 s, then every 14.2 s", () => {
     const old = { ...T, capMs: Infinity, oncePerStep: false, afterSpeech: false };
