@@ -41,6 +41,82 @@ export function mountOrder(rand: () => number = Math.random): (n: number) => rea
   };
 }
 
+export interface AnswerOptionsOpts {
+  /** How many options, the right answer included (default 3). Fewer only when the bounds hold no more. */
+  readonly count?: 2 | 3 | 4;
+  /** One key per question kind: under a key the answer's place never repeats three times or alternates past four. */
+  readonly key?: string;
+  /** The smallest option (default 0). Widens to hold the right answer. */
+  readonly min?: number;
+  /** The biggest option (default Number.MAX_SAFE_INTEGER). Widens to hold the right answer. */
+  readonly max?: number;
+  readonly rand?: () => number;
+}
+
+/** The last 4 places of the right answer per key, for the session. */
+const slotRuns = new Map<string, number[]>();
+
+/** The options with the right answer at index `slot`, or null when a side cannot fill within lo..hi. */
+function fillSlot(right: number, usable: readonly number[], slot: number, count: number, lo: number, hi: number): number[] | null {
+  const needBelow = slot;
+  const needAbove = count - 1 - slot;
+  const below = usable.filter((n) => n < right).slice(0, needBelow);
+  const above = usable.filter((n) => n > right).slice(0, needAbove);
+  const taken = new Set([right, ...below, ...above]);
+  const walk = (side: number[], need: number, step: 1 | -1): boolean => {
+    for (let n = right + step; side.length < need && n >= lo && n <= hi; n += step) {
+      if (taken.has(n)) continue;
+      // Fillers never make three in a row with the answer in the middle.
+      if (n === right - 1 && taken.has(right + 1)) continue;
+      if (n === right + 1 && taken.has(right - 1)) continue;
+      side.push(n);
+      taken.add(n);
+    }
+    return side.length === need;
+  };
+  if (!walk(below, needBelow, -1) || !walk(above, needAbove, 1)) return null;
+  return [...below, right, ...above].sort((a, b) => a - b);
+}
+
+/** Not the place of the last two; not A after A, B, A, B. */
+function slotAllowed(slot: number, h: readonly number[]): boolean {
+  const n = h.length;
+  if (n >= 2 && h[n - 1] === slot && h[n - 2] === slot) return false;
+  if (n >= 4 && h[n - 4] === slot && h[n - 2] === slot && h[n - 3] === h[n - 1] && h[n - 1] !== slot) return false;
+  return true;
+}
+
+/**
+ * Options for a `NumberChoices` with a right answer, smallest first: her likely slips (`mistakes`, in the given
+ * order) before any neighbour filler, and the answer's place drawn with `rand`. Under a `key` the place is never
+ * the same three times running and never alternates past four.
+ */
+export function answerOptions(right: number, mistakes: readonly number[], o: AnswerOptionsOpts = {}): number[] {
+  const rand = o.rand ?? Math.random;
+  const lo = Math.min(o.min ?? 0, right);
+  const hi = Math.max(o.max ?? Number.MAX_SAFE_INTEGER, right);
+  const usable: number[] = [];
+  for (const m of mistakes) {
+    if (Number.isInteger(m) && m >= lo && m <= hi && m !== right && !usable.includes(m)) usable.push(m);
+  }
+  for (let count = o.count ?? 3; count >= 2; count--) {
+    const feasible: { slot: number; options: number[] }[] = [];
+    for (let slot = 0; slot < count; slot++) {
+      const options = fillSlot(right, usable, slot, count, lo, hi);
+      if (options) feasible.push({ slot, options });
+    }
+    if (feasible.length === 0) continue;
+    const history = o.key === undefined ? [] : (slotRuns.get(o.key) ?? []);
+    const allowed = feasible.filter((f) => slotAllowed(f.slot, history));
+    const from = allowed.length > 0 ? allowed : feasible;
+    const pick = from[Math.floor(rand() * from.length)];
+    if (o.key !== undefined) slotRuns.set(o.key, [...history, pick.slot].slice(-4));
+    return pick.options;
+  }
+  if (import.meta.env?.DEV) console.warn(`[answerOptions] the bounds ${lo}..${hi} hold no second option for ${right}`);
+  return [right];
+}
+
 export { KITTY_RIGHT_P } from "./tuning.ts";
 
 /**

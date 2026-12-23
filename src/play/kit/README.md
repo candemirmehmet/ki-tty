@@ -51,6 +51,16 @@ shows 2 to 6 numbers, smallest first, for a prediction or a guess. The kit never
 through your own helper). `tried` (paler, still tappable) is for exploring only, never in a prediction round. Never
 tell options apart by their position. Use it for every number she picks: no hand-rolled number buttons.
 
+**Options with a right answer.** `answerOptions(right, mistakes, { count?, key?, min?, max?, rand? })` gives the
+`options` for every `NumberChoices` that has a right answer (count 2 to 4, default 3; `min` 0 and `max` unbounded by
+default, widened to hold `right`). Her real slips come first, in the order you give them (off by ten, digit swap,
+forgot the start, a +1 jump); only then neighbours fill up, never both the number just below and the one just above
+the answer. The answer's place is drawn: under one `key` it sits in one place at most 2 times running and never
+alternates past four (A, B, A, B, then not A). Give every question a `key`, one-off questions too. When the bounds
+hold too few numbers it gives fewer options, down to 2 (and only `[right]`, with a warning in development, when not
+even 2 fit). In development StrictMode runs `useState` initializers twice, so the place rule is checked in production
+builds and tests only.
+
 **WHY.** `<WhyChooser reasons={[{ id, text }]} onPick={id => ...} prompt? />` shuffles 2 or 3 cards and asks
 "Warum?" (`prompt={null}` for a guess). Give every wrong reason its own gentle line plus a counting help; never "falsch".
 
