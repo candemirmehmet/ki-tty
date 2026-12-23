@@ -1,0 +1,57 @@
+// The automated screen walk (`npm run walk`): the six playtest stories in Chrome, WebKit (standing in for
+// Safari), Edge when installed, and an Android-sized tablet both ways round. It walks a fresh build through
+// `vite preview`; only the dev-warnings project uses the dev server, because DEV warnings and the crash probe
+// exist only there. Run `npm run build` first: the walk never builds, so it checks exactly what was built.
+import { existsSync } from "node:fs";
+import { defineConfig, devices } from "@playwright/test";
+
+if (!existsSync("dist/index.html")) throw new Error("Run npm run build first");
+
+const PREVIEW = 4320;
+const DEV = 4321;
+
+const EDGE_PATHS = [
+  "/Applications/Microsoft Edge.app",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "/opt/microsoft/msedge/msedge",
+];
+
+export function edgeInstalled(): boolean {
+  return EDGE_PATHS.some((p) => existsSync(p));
+}
+
+const edge = edgeInstalled();
+// The config is loaded by the runner and by every worker; the note is printed once, by the runner.
+if (!edge && !process.env.TEST_WORKER_INDEX) console.log("msedge: not installed, skipped");
+
+const MUTE = { args: ["--mute-audio"] };
+const NOT_WARNINGS = /warnings\.spec/;
+const tablet = {
+  channel: "chrome",
+  hasTouch: true,
+  isMobile: true,
+  deviceScaleFactor: 2,
+  userAgent: devices["Galaxy Tab S4"].userAgent,
+  launchOptions: MUTE,
+} as const;
+
+export default defineConfig({
+  testDir: "tests/play-e2e",
+  fullyParallel: true,
+  forbidOnly: true,
+  reporter: "list",
+  use: { baseURL: `http://localhost:${PREVIEW}` },
+  webServer: [
+    { command: `npm run preview -- --port ${PREVIEW} --strictPort`, url: `http://localhost:${PREVIEW}`, reuseExistingServer: false, timeout: 120_000 },
+    { command: `npx vite --port ${DEV} --strictPort`, url: `http://localhost:${DEV}`, reuseExistingServer: false, timeout: 120_000 },
+  ],
+  projects: [
+    { name: "chrome", testIgnore: NOT_WARNINGS, use: { channel: "chrome", viewport: { width: 1024, height: 768 }, launchOptions: MUTE } },
+    { name: "webkit", testIgnore: NOT_WARNINGS, use: { ...devices["Desktop Safari"], viewport: { width: 1024, height: 768 } } },
+    ...(edge ? [{ name: "msedge", testIgnore: NOT_WARNINGS, use: { channel: "msedge", viewport: { width: 1024, height: 768 } } }] : []),
+    { name: "tablet-upright", testIgnore: NOT_WARNINGS, use: { ...tablet, viewport: { width: 800, height: 1280 } } },
+    { name: "tablet-landscape", testIgnore: NOT_WARNINGS, use: { ...tablet, viewport: { width: 1280, height: 800 } } },
+    { name: "dev-warnings", testMatch: NOT_WARNINGS, use: { channel: "chrome", baseURL: `http://localhost:${DEV}`, viewport: { width: 1024, height: 768 }, launchOptions: MUTE } },
+  ],
+});

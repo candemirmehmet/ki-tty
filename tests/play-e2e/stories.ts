@@ -1,0 +1,26 @@
+// Which stories the walk plays, and what each one is allowed to do differently.
+
+/** The six playtest stories of Phase 1a, in the order she meets them. */
+export const PLAYTEST = ["apples", "apples-away", "clock-hands", "garden", "magic-square", "float-sink"] as const;
+export type PlaytestId = (typeof PLAYTEST)[number];
+
+/** Stories whose practice has the "Steiler" switch. R-14b: every playtest story uses PracticeBar. */
+export const STEEP_STORIES: readonly PlaytestId[] = PLAYTEST;
+
+// The tones a line names (play.css): "grün" is the go tone, "gelb" the sun tone.
+const GO = "rgb(46, 196, 182)";
+const SUN = "rgb(255, 210, 63)";
+
+/**
+ * Button fills a line names by colour, per story (`npm run text:check -- --colour`, R-13b): apples
+ * text.ts:155 and :274 name the green button, float-sink :94, :264, :266, :267 and garden :280, :281 the
+ * yellow one. A decision may show these fills beside its one neutral fill.
+ */
+export const COLOUR_NAMED: Readonly<Partial<Record<PlaytestId, readonly string[]>>> = {
+  apples: [GO],
+  "float-sink": [SUN],
+  garden: [SUN],
+};
+
+/** Stories entered into practice without "Jetzt üben": float-sink uses PracticeBar there (FT47, Task 33). */
+export const PRACTICE_ENTRY_EXEMPT: readonly PlaytestId[] = ["float-sink"];

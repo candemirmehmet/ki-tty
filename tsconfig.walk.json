@@ -1,0 +1,11 @@
+{
+  // The screen walk (tests/play-e2e): Playwright specs run in Node but evaluate code in the page, so both
+  // Node types and the DOM lib. Specs import story text, which reaches kit code that reads import.meta.env,
+  // hence vite/client.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"]
+  },
+  "include": ["tests/play-e2e", "playwright.play.config.ts"]
+}
