@@ -44,6 +44,15 @@
   font-size: 23px; line-height: 1.35; background: #fff; border: 3px solid var(--ink); border-radius: 26px;
 }
 .pl-bubble p { margin: 0 0 8px; }
+/* Side by side, the story sets the row's height and KI-tty never does: size containment keeps her column out of
+   the row's sizing, the column takes the row's height, and a long line scrolls inside the bubble while the cat stays
+   whole (no page scroll at 1024 x 768). The bubble is a column so only its text gives way; the buttons keep 48 px. */
+.pl-kitty-col { contain: size; }
+.pl-bubble-slot { min-height: 0; }
+.pl-bubble { display: flex; flex-direction: column; min-height: 0; }
+.pl-bubble p { min-height: 0; }
+.pl-bubble-do { flex: none; }
+.pl-kitty-wrap { flex: none; }
 /* A long line gets smaller letters, and scrolls inside the bubble before it can push the cat off the screen. */
 .pl-bubble[data-long="1"] { font-size: 17px; }
 .pl-bubble[data-long="2"] { font-size: 15px; }
@@ -170,9 +179,12 @@
 .pl-why[data-count="2"] { grid-template-columns: repeat(2, 1fr); width: min(100%, 760px); }
 .pl-why-item { position: relative; display: flex; }
 .pl-why-card {
-  flex: 1; min-height: 96px; padding: 18px; padding-right: 64px; font-size: 21px; line-height: 1.3; text-align: left;
+  flex: 1; min-height: 96px; padding: 18px; font-size: 21px; line-height: 1.3; text-align: left;
   border: 0; border-radius: 24px; background: #fff8dd; box-shadow: 0 6px 0 #0001;
 }
+/* The speaker sits in the card's top right corner. A float keeps its first two lines clear of it, and the lines
+   below take the card's full width, so three cards side by side stay low (no page scroll at 1024 x 768). */
+.pl-why-card::before { content: ""; float: right; width: 44px; height: 40px; }
 .pl-why-card[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 @media (hover: hover) {
   .pl-why-card:hover { background: #fff1b8; }
@@ -430,6 +442,7 @@
    (the 860 px columns, the dvh bubble and cat sizes, the tail). CSS only: turning the tablet remounts nothing. */
 @media (orientation: portrait) and (max-width: 1099px) {
   .pl-main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 6px 16px 16px; gap: 12px; }
+  .pl-kitty-col { contain: none; }
   .pl-kitty-col { flex-direction: row; align-items: flex-end; justify-content: center; gap: 12px; }
   .pl-bubble-slot { width: auto; flex: 1 1 0; min-width: 0; justify-content: flex-end; }
   .pl-kitty-wrap { flex: none; width: min(160px, 22vw); }

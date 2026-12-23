@@ -55,9 +55,10 @@ export function nearGood(n: number, gap: number): number {
   return gap;
 }
 
-/** The bed fits about 262 by 360 px, so it stays inside 1280 by 600 with the rails. */
+/** The cells fit about 262 by 298 px: with the rail and padding (88 px), the 24 px gap and the side panel (at least
+ * 250 px) the board stays inside the 660 px story at 1024 by 768, and inside 1280 by 600 with the rails. */
 export function fitPitch(rows: number, cols: number): number {
-  return clamp(Math.min(Math.floor(262 / rows), Math.floor(360 / cols)), 8, 22);
+  return clamp(Math.min(Math.floor(262 / rows), Math.floor(298 / cols)), 8, 22);
 }
 
 const smallTop = (rows: number, rowCut: number): boolean => rowCut <= rows - rowCut;

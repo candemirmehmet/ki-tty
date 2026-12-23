@@ -434,37 +434,37 @@ export function KittyPanel() {
         >
           <p>{text}</p>
           {!k.override && (
-            <button
-              type="button"
-              className="pl-replay"
-              onClick={() => {
-                // During her show a replay would run over what she is doing.
-                if (isWatching()) nudgeWatch();
-                else speakLine(k.line, lang, { aside: true });
-              }}
-            >
-              <SpeakerIcon /> {KIT.replay[lang]}
-            </button>
-          )}
-          {!k.override && (
-            <button
-              type="button"
-              className="pl-replay pl-help"
-              onClick={() => {
-                if (isWatching()) {
-                  // No line here: `say` would drop the `then` her show is waiting on.
-                  nudgeWatch();
-                  return;
-                }
-                sfx.tap();
-                const { help, hint } = helpNow();
-                if (help) k.tell(help, "happy");
-                else speakLine(hint ?? k.line, lang, { aside: true });
-                showMe();
-              }}
-            >
-              <span aria-hidden="true">?</span> {KIT.help[lang]}
-            </button>
+            <div className="pl-bubble-do">
+              <button
+                type="button"
+                className="pl-replay"
+                onClick={() => {
+                  // During her show a replay would run over what she is doing.
+                  if (isWatching()) nudgeWatch();
+                  else speakLine(k.line, lang, { aside: true });
+                }}
+              >
+                <SpeakerIcon /> {KIT.replay[lang]}
+              </button>
+              <button
+                type="button"
+                className="pl-replay pl-help"
+                onClick={() => {
+                  if (isWatching()) {
+                    // No line here: `say` would drop the `then` her show is waiting on.
+                    nudgeWatch();
+                    return;
+                  }
+                  sfx.tap();
+                  const { help, hint } = helpNow();
+                  if (help) k.tell(help, "happy");
+                  else speakLine(hint ?? k.line, lang, { aside: true });
+                  showMe();
+                }}
+              >
+                <span aria-hidden="true">?</span> {KIT.help[lang]}
+              </button>
+            </div>
           )}
           <span className="pl-bubble-tail" aria-hidden="true" />
         </motion.div>

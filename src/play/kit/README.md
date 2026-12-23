@@ -19,7 +19,9 @@ home button are hidden visually (screen readers still read them), and below 900 
 Button fills carry dark ink (`--ink`) and every kit button shows a 4 px violet ring on keyboard focus (`play.css`).
 On an upright tablet (portrait below 1100 px) KI-tty and her bubble sit in one row above the story, the bubble
 left of the cat with its tail pointing at her; the story gets the full width (about 768 x 870 at 800 x 1280). The
-switch is CSS only, so turning the tablet keeps the step and its state. Heights use `dvh` (with a `vh` fallback) so
+switch is CSS only, so turning the tablet keeps the step and its state. Side by side, the story alone sets the
+height: KI-tty's column takes what the story leaves (CSS size containment), and a long line scrolls inside her
+bubble, so she never makes the page scroll (1024 x 768 included). Heights use `dvh` (with a `vh` fallback) so
 the browser's bars never push the cat off the screen. Hover looks live in `@media (hover: hover)`: a finger tap
 leaves nothing lit, and a story's own hover rule goes there too.
 
@@ -81,7 +83,8 @@ builds and tests only.
 
 **WHY.** `<WhyChooser reasons={[{ id, text }]} onPick={id => ...} prompt? right? />` shuffles 2 or 3 cards once per
 mount and asks "Warum?" (`prompt={null}` for a guess). Each card has its own speaker ("Nochmal hören") that reads it
-aloud and does not pick. A picked card keeps a quiet tried mark and stays tappable. All cards share one box size.
+aloud and does not pick; it sits in the card's top right corner, and a float keeps the card's first two lines clear
+of it, so the lines below use the full width. A picked card keeps a quiet tried mark and stays tappable. All cards share one box size.
 Pass `right` (the right card's id): in development a warning names a right card that stands out, more than 25 %
 longer than the shortest card or the only card with a digit (`whyGiveaway` in `why-check.ts`). Keep the chooser
 mounted for the whole decision, so the order and the tried marks hold. Give every wrong reason its own gentle line
