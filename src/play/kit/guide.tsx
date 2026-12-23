@@ -2,17 +2,19 @@
 // 1. The help line: the story's explanation of the step on screen (StepDef.help, or useHelp in a part).
 //    KI-tty's help button says it; without one, the hint under the scene is read again.
 // 2. The show-me hand: numbered rings on what to take (1) and where to put it (2), and a hand that makes
-//    the move once. It comes by itself when she has done nothing for a while, and at once on the help button.
-//    Targets are found on the page: `data-guide="tap" | "from" | "to"` set by the story win; otherwise the
-//    first free Piece and the first open Spot, a ToKitty piece and KI-tty, or the only big button.
-// In calm mode the hand does not move: the rings and their numbers stay still.
+//    the move once. It comes by itself once per step when she has done nothing for a while, and at once on the
+//    help button. Targets are found on the page, never inside a Decision (`data-decision`): `data-guide="tap"`,
+//    then `data-guide="from" | "to"` set by the story, otherwise the first free Piece and the first open Spot.
+//    A knob with `data-guide-dir` is shown as an arc along the rim of its clock or dial. Then a ToKitty piece
+//    and KI-tty, the only big button, the first Decision as a whole (one ring, no hand), the Hint (one ring).
+// In calm mode the hand does not move: it rests on what to take, the rings stay still.
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { handAct, handMiss, handStart, handTick } from "./hand.ts";
-import type { HandClock } from "./hand.ts";
+import { arcPoints, handAct, handMiss, handStart, handTick, sweepTo } from "./hand.ts";
+import type { GuideDir, HandClock, Pt } from "./hand.ts";
 import { isSpeaking } from "./speech.ts";
-import { HAND_TIMING } from "./tuning.ts";
+import { FROM_ONLY_SWEEP_DEG, HAND_TIMING } from "./tuning.ts";
 import { isWatching, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 
@@ -45,10 +47,12 @@ export function helpNow(): { help: Bi | null; hint: Bi | null } {
 
 /** The one marker of a decision: spread on the element that holds her choices (Decision, JudgeButtons). */
 export const DECISION_ATTR = { "data-decision": "" } as const;
+/** The same marker, read back: the hand (find, targets) and KI-tty's sleep check use this, never a literal. */
+export const DECISION_SELECTOR = "[data-decision]";
 
 /**
  * Wraps a choice of the story's own (piles, sort targets, rule cards, a digit pad) as a decision.
- * No ring and no hand ends inside it (Task 10): the hand never points at an answer.
+ * No ring and no hand ends inside it: the hand rings the whole group once, and never points at an answer.
  */
 export function Decision({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -88,10 +92,14 @@ interface Box {
   readonly w: number;
   readonly h: number;
 }
+type DemoKind = "move" | "tap" | "arc" | "ring";
 interface Demo {
   readonly id: number;
   readonly from: Box;
   readonly to: Box | null;
+  readonly kind: DemoKind;
+  /** "arc" only: centre points along the rim, the first on `from`. */
+  readonly path?: readonly Pt[];
 }
 
 function box(el: Element): Box | null {
@@ -100,35 +108,88 @@ function box(el: Element): Box | null {
   return { x: r.left, y: r.top, w: r.width, h: r.height };
 }
 
+function mid(b: Box): Pt {
+  return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+}
+
+const DEV = import.meta.env?.DEV === true;
+const warned = new WeakSet<Element>();
+
+function hidden(el: Element): boolean {
+  return el.closest("[aria-hidden='true'], [inert]") !== null;
+}
+
 function find(root: ParentNode, sel: string): Element | null {
   for (const el of root.querySelectorAll(sel)) {
+    // The hand never ends inside a decision: a `guide` there would point at an answer.
+    if (el.closest(DECISION_SELECTOR)) {
+      if (DEV && el.hasAttribute("data-guide") && !warned.has(el)) {
+        warned.add(el);
+        console.warn("[kit] guide inside a Decision is ignored", el);
+      }
+      continue;
+    }
     if ((el as HTMLButtonElement).disabled) continue;
     // During her show KI-tty may point at a locked piece: it is the one she takes.
     if (!isWatching() && el.getAttribute("aria-disabled") === "true") continue;
-    if (el.closest("[aria-hidden='true'], [inert]")) continue;
+    if (hidden(el)) continue;
     if (box(el)) return el;
   }
   return null;
 }
 
-function targets(): { from: Box; to: Box | null } | null {
+/** A knob marked `data-guide-dir`: an arc along the rim, to a `to` in the same clock or dial, else a quarter turn. */
+function knobArc(from: Element, fromBox: Box): Omit<Demo, "id"> | null {
+  const raw = from.getAttribute("data-guide-dir");
+  if (raw === null) return null;
+  const face = from.closest(".pl-clock, .pl-dial");
+  const faceBox = face && box(face);
+  if (!face || !faceBox) return null;
+  const centre = mid(faceBox);
+  const dir: GuideDir = raw === "ccw" ? "ccw" : "cw";
+  const start = mid(fromBox);
+  const toEl = find(face, '[data-guide="to"]');
+  const to = toEl && !toEl.contains(from) ? box(toEl) : null;
+  const sweep = to ? sweepTo(centre, start, mid(to), dir) : FROM_ONLY_SWEEP_DEG;
+  return { from: fromBox, to, kind: "arc", path: arcPoints(centre, start, dir, sweep) };
+}
+
+function targets(): Omit<Demo, "id"> | null {
   const root = document.querySelector(".pl-story");
   if (!root) return null;
-  const pair = (a: Element | null, b: Element | null) => {
+  const pair = (a: Element | null, b: Element | null): Omit<Demo, "id"> | null => {
     const from = a && box(a);
     if (!from) return null;
-    return { from, to: b ? box(b) : null };
+    const to = b ? box(b) : null;
+    return { from, to, kind: to ? "move" : "tap" };
   };
+  const ring = (el: Element | undefined): Omit<Demo, "id"> | null => {
+    const b = el && box(el);
+    return b ? { from: b, to: null, kind: "ring" } : null;
+  };
+  // 1. A tap the story marked.
   const tap = find(root, '[data-guide="tap"]');
   if (tap) return pair(tap, null);
-  const to = find(root, '[data-guide="to"]') ?? find(root, '.pl-spot[data-open="true"]');
+  // 2. What to take and where it goes; a knob turns along its rim.
   const from = find(root, '[data-guide="from"]') ?? find(root, ".pl-piece.is-held") ?? find(root, ".pl-piece:not(.pl-to-kitty)");
+  const fromBox = from && box(from);
+  const arc = from && fromBox ? knobArc(from, fromBox) : null;
+  if (arc) return arc;
+  const to = find(root, '[data-guide="to"]') ?? find(root, '.pl-spot[data-open="true"]');
   if (from && to && !to.contains(from)) return pair(from, to);
+  // 3. Food for KI-tty.
   const food = find(root, ".pl-to-kitty");
   if (food) return pair(food, document.getElementById("pl-kitty"));
-  const buttons = [...root.querySelectorAll(".pl-actions .pl-big:not(:disabled)")].filter((b) => !b.closest(".pl-practice"));
+  // 4. The only big button outside decisions and practice.
+  const buttons = [...root.querySelectorAll(".pl-actions .pl-big:not(:disabled)")].filter(
+    (b) => !b.closest(".pl-practice") && !b.closest(DECISION_SELECTOR),
+  );
   if (buttons.length === 1) return pair(buttons[0], null);
-  return null;
+  // 5. A decision is ringed as a whole, never one of its choices.
+  const decision = [...root.querySelectorAll(DECISION_SELECTOR)].find((d) => !hidden(d) && box(d));
+  if (decision) return ring(decision);
+  // 6. The hint.
+  return ring([...root.querySelectorAll(".pl-hint")].find((h) => !hidden(h) && box(h)));
 }
 
 function Ring({ b, n, calm }: { b: Box; n?: number; calm: boolean }) {
@@ -236,37 +297,54 @@ export function GuideLayer({ calm }: { calm: boolean }) {
 
   // During her show only a hand the story asked for (showMe) gets here: the idle one is held back above.
   if (!demo) return null;
-  const { from, to } = demo;
-  const fx = from.x + from.w / 2 - 22;
-  const fy = from.y + from.h / 2 - 6;
-  const tx = to ? to.x + to.w / 2 - 22 : fx;
-  const ty = to ? to.y + to.h / 2 - 6 : fy;
+  const { from, to, kind } = demo;
+  if (kind === "ring") {
+    return (
+      <div className="pl-guide" aria-hidden="true" key={demo.id}>
+        <Ring b={from} calm={calm} />
+      </div>
+    );
+  }
+  // The hand's fingertip sits on a point; its box is offset from it.
+  const at = (p: Pt) => ({ x: p.x - 22, y: p.y - 6 });
+  const f = at(mid(from));
+  // A move is a straight line from `from` to `to`, an arc a path along the rim; both glide in the move part of
+  // the 2.4 s timeline (appear, press, move, release, fade), the path points evenly spaced in it.
+  const path = kind === "arc" && demo.path ? demo.path.map(at) : kind === "move" && to ? [f, at(mid(to))] : null;
+  const glide = (pts: readonly Pt[]) => {
+    const inner = pts.slice(1, -1);
+    const last = pts[pts.length - 1];
+    const k = pts.length - 1;
+    return {
+      left: [f.x, f.x, f.x, ...inner.map((p) => p.x), last.x, last.x, last.x],
+      top: [f.y, f.y, f.y, ...inner.map((p) => p.y), last.y, last.y, last.y],
+      opacity: [0, 1, 1, ...inner.map(() => 1), 1, 1, 0],
+      scale: [1, 1, 0.82, ...inner.map(() => 0.82), 0.82, 1, 1],
+      times: [0, 0.12, 0.28, ...inner.map((_, i) => 0.28 + (0.42 * (i + 1)) / k), 0.7, 0.86, 1],
+    };
+  };
+  const g = path && path.length >= 2 ? glide(path) : null;
   return (
     <div className="pl-guide" aria-hidden="true" key={demo.id}>
       <Ring b={from} n={to ? 1 : undefined} calm={calm} />
       {to && <Ring b={to} n={2} calm={calm} />}
       {calm ? (
-        <div className="pl-guide-hand" style={{ left: fx, top: fy }}>
+        <div className="pl-guide-hand" style={{ left: f.x, top: f.y }}>
           <Hand />
         </div>
-      ) : to ? (
+      ) : g ? (
         <motion.div
           className="pl-guide-hand"
-          initial={{ left: fx, top: fy, opacity: 0, scale: 1 }}
-          animate={{
-            left: [fx, fx, fx, tx, tx, tx],
-            top: [fy, fy, fy, ty, ty, ty],
-            opacity: [0, 1, 1, 1, 1, 0],
-            scale: [1, 1, 0.82, 0.82, 1, 1],
-          }}
-          transition={{ duration: 2.4, times: [0, 0.12, 0.28, 0.7, 0.86, 1], repeat: 1, repeatDelay: 0.3 }}
+          initial={{ left: f.x, top: f.y, opacity: 0, scale: 1 }}
+          animate={{ left: g.left, top: g.top, opacity: g.opacity, scale: g.scale }}
+          transition={{ duration: 2.4, times: g.times, repeat: 1, repeatDelay: 0.3 }}
         >
           <Hand />
         </motion.div>
       ) : (
         <motion.div
           className="pl-guide-hand"
-          initial={{ left: fx, top: fy, opacity: 0 }}
+          initial={{ left: f.x, top: f.y, opacity: 0 }}
           animate={{ opacity: 1, scale: [1, 0.8, 1] }}
           transition={{ scale: { repeat: Infinity, duration: 0.9 } }}
         >

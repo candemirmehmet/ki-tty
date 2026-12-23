@@ -31,7 +31,7 @@ Give the placed copy the same `layoutId` and it flies. All targets are at least 
 **UI.** `BigButton` (`tone`: go, same, diff, sun, plain), `Hint line`, `Txt line`,
 `Card active?`, `MathCard` ("2 + 3 = 5", use "−" for minus), `TitleCard title>pics</TitleCard>`.
 `BigButton pop` is hers to press when her turn begins: it pops with the pieces and is locked while KI-tty shows
-something. `BigButton guide` makes the show-me hand point at it; never on the one right answer of a decision.
+something. `BigButton guide` makes the show-me hand point at it; inside a Decision it is ignored.
 `BigButton notYet` is not open yet: it stays tappable, and a tap reads the help (or the hint) and shows the hand.
 
 **Decisions.** The right answer is never findable by colour or position.
@@ -49,7 +49,8 @@ something. `BigButton guide` makes the show-me hand point at it; never on the on
 shows 2 to 6 numbers, smallest first, for a prediction or a guess. The kit never judges: no right or wrong colour;
 `picked` gets a neutral outline. `text={(n) => ...}` changes what a button shows (a time goes in as minutes, money
 through your own helper). `tried` (paler, still tappable) is for exploring only, never in a prediction round. Never
-tell options apart by their position. Use it for every number she picks: no hand-rolled number buttons.
+tell options apart by their position. Use it for every number she picks: no hand-rolled number buttons. It is a
+Decision by itself: `guide` has no effect, the hand rings the whole row once.
 
 **Options with a right answer.** `answerOptions(right, mistakes, { count?, key?, min?, max?, rand? })` gives the
 `options` for every `NumberChoices` that has a right answer (count 2 to 4, default 3; `min` 0 and `max` unbounded by
@@ -108,14 +109,22 @@ a click (`silent` turns that off). Lines in your own markup are not spoken: put 
 3. A help line: `help: T.helpBuild` on the step (`StepDef.help`), or `useHelp(T.helpX)` inside a part when
    one step has several things to do in a row. KI-tty's "Was soll ich tun?" button says it (two or three short
    sentences, more patient than the hint, naming the things on screen) and shows the hand.
-The show-me hand comes by itself once per step, 9 quiet seconds after KI-tty's line and any queued hint have ended, and at the latest about 20 s after the step starts or after her last tap, even if the end of a line is lost; after that only on the help button or after a step change (values: `HAND_TIMING` in `kit/tuning.ts`). Ring 1 on what to take, ring 2 on where it goes. It
+The show-me hand comes by itself once per step, 9 quiet seconds after KI-tty's line and any queued hint have
+ended, and at the latest about 20 s after the step starts or after her last tap, even if the end of a line is
+lost; after that only on the help button or after a step change (values: `HAND_TIMING` in `kit/tuning.ts`).
+It shows the gesture or a free target, never the answer: ring 1 on what to take, ring 2 on where it goes. It
 finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button. When that
-would show the wrong move (several spots, only one is right; a custom button; an order), mark the right ones:
-`<Piece guide>`, `<Spot guide>`, or `data-guide="from" | "to" | "tap"` on your own element (`tap` = click
-here, wins over the rest). Keep `accepts` false on spots where nothing can go and nothing needs saying, so no ring shows there. Where a wrong drop
-should get its own line, give the spot `accepts` and `unmarked`: the drop reaches `onPlace`, but no ring shows, it is
-not the one-click place and the hand never ends there. `guide` goes only on the right spot.
-Never leave her with a screen where nothing is marked, nothing is said and something must be found by trying.
+would show the wrong gesture (a custom button; an order), mark it: `<Piece guide>`, `<Spot guide>`, or
+`data-guide="from" | "to" | "tap"` on your own element (`tap` = click here, wins over the rest). Keep `accepts`
+false on spots where nothing can go and nothing needs saying, so no ring shows there. Where a wrong drop should
+get its own line, give the spot `accepts` and `unmarked`: the drop reaches `onPlace`, but no ring shows, it is
+not the one-click place and the hand never ends there.
+**A decision is never marked.** Every choice she makes sits in a `<Decision>`: `JudgeButtons`, `SameOrDifferent`,
+`NumberChoices` and `WhyChooser` do it themselves; wrap your own piles, sort targets, rule cards and digit pads
+that are decisions. No ring and no hand ends inside a Decision: there the hand rings the whole group once, or the
+`Hint`. `guide` and `data-guide` inside a Decision are ignored, with a warning in development. A knob with
+`data-guide-dir` is shown as an arc along the rim, never a straight line.
+She is never left without a `Hint` or a help line.
 
 **Steps.** Every story keeps its steps with `useSteps`. The stage then shows the step bar in the top bar next
 to the home button: a back arrow, one dot per step, a next arrow (48 px or more, labelled "Zurück", "Weiter").
@@ -354,9 +363,8 @@ Calm: sweeps and walks jump (events flush, the end after 300 ms), the release gl
 her own drag follows the finger in calm too.
 
 **Guide.** `guide={{ knob: "from" | "tap", number: { n, kind: "to" | "tap" }, hand, face, around }}`. Never on the one
-right answer. `knob: "from"` also sets `data-guide-dir` for the from-only show-me gesture; until `guide.tsx` reads it,
-the hand does not show a from-only move, and on a page with an open `Spot` it would draw the knob to that spot: there,
-put the hand on the `Hint` or a `tap` target instead.
+right answer. `knob: "from"` sets `data-guide-dir="cw"`: the hand draws an arc along the rim from the knob, to the
+number when `number` is set, else a quarter turn.
 
 **TurnButton, DigitalClock, ClockHand.**
 

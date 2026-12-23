@@ -1137,7 +1137,7 @@ export function ClockFace(props: ClockFaceProps) {
               aria-disabled={locked || disabled}
               data-pop=""
               data-guide={guide?.knob && !disabled ? guide.knob : undefined}
-              data-guide-dir={guide?.knob === "from" ? Math.round(mod(longDeg + 90, 360)) : undefined}
+              data-guide-dir={guide?.knob === "from" ? "cw" : undefined}
               style={{ left: knob.x - KNOB_HIT / 2, top: knob.y - KNOB_HIT / 2, width: KNOB_HIT, height: KNOB_HIT, touchAction: "none" }}
               onPointerDown={(e) => {
                 if (drive !== "long" || locked || disabled || e.button > 0) return;

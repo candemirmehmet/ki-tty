@@ -307,21 +307,21 @@ export interface NumberChoicesProps {
   readonly label?: Bi;
   /** Not yet: a tap reads the help and shows the hand, like a locked piece. */
   readonly disabled?: boolean;
-  /** The show-me hand points at the row (never at one option). */
+  /** No effect: a decision is ringed as a group by itself. Kept so older calls still type-check. */
   readonly guide?: boolean;
   /** Height and smallest width of a button in px, at least 48. Default 64. */
   readonly size?: number;
 }
 
 /** A row of numbers to pick one from: a prediction, a guess, a number to try. The kit never judges the pick; the story does. */
-export function NumberChoices({ options, onPick, picked = null, tried, text, say, label, disabled = false, guide = false, size = 64 }: NumberChoicesProps) {
+export function NumberChoices({ options, onPick, picked = null, tried, text, say, label, disabled = false, size = 64 }: NumberChoicesProps) {
   const { lang, calm } = useKitty();
   const watching = useWatching();
   const off = watching || disabled;
   const px = Math.max(48, size);
   const sorted = [...new Set(options)].sort((a, b) => a - b);
   return (
-    <div className="pl-choices" role="group" aria-label={label?.[lang]} data-guide={guide ? "tap" : undefined}>
+    <div {...DECISION_ATTR} className="pl-choices" role="group" aria-label={label?.[lang]}>
       {sorted.map((n) => {
         const shown = text ? text(n) : String(n);
         const face = typeof shown === "string" ? shown : shown[lang];

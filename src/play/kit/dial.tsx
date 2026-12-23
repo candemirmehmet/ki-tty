@@ -418,7 +418,7 @@ export function Dial({ n, size, margin = 0, label, labels, labelR = 0.78, labelS
               aria-disabled={locked}
               data-pop=""
               data-guide={drag.guide}
-              data-guide-dir={drag.guide === "from" ? Math.round(mod(handDeg + 90, 360)) : undefined}
+              data-guide-dir={drag.guide === "from" ? "cw" : undefined}
               style={{ left: knob.x - KNOB_HIT / 2, top: knob.y - KNOB_HIT / 2, width: KNOB_HIT, height: KNOB_HIT, touchAction: "none" }}
               onPointerDown={(e) => {
                 if (locked || e.button > 0) return;
