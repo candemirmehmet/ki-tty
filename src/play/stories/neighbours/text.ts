@@ -60,7 +60,7 @@ const M_HOUSE = [
   { de: "Hunderterhaus", tr: "yüzler evi" }, // NEW
 ] as const;
 const M_NAME = [
-  { de: "Rappen", tr: "kuruş" }, // NEW
+  { de: "Zehnräppler", tr: "on kuruşluk" }, // NEW
   { de: "Franken", tr: "lira" }, // NEW
   { de: "Zehner", tr: "onluk" }, // NEW
   { de: "Hunderter", tr: "yüzlük" }, // NEW
@@ -656,7 +656,7 @@ export const T = {
         de: `Rechnung: ${mWords(a).de} ${opDe(op)} ${mWords(b).de}`,
         tr: `İşlem: ${mWords(a).tr} ${opTr(op)} ${mWords(b).tr}`,
       }), // NEW
-      card: (n: number): Bi => ({ de: `KI-ttys Karte: ${mWords(n).de}`, tr: `KI-tty'nin kartı: ${mWords(n).tr}` }), // NEW
+      card: (n: number): Bi => ({ de: `Karte von KI-tty: ${mWords(n).de}`, tr: `KI-tty'nin kartı: ${mWords(n).tr}` }), // NEW
       price: (n: number): Bi => ({ de: `Preis: ${mWords(n).de}`, tr: `Fiyat: ${mWords(n).tr}` }), // NEW
     },
   },

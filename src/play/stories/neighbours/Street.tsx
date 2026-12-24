@@ -170,7 +170,8 @@ export function Written({ sum, res, carry = [], marks = [], cur = null, money = 
       <div className="nb-line" />
       <div className="nb-wrow" data-big="true">
         <span />
-        {row((c) => res[c] ?? "", res[1] != null ? sep : "", res[0] != null ? "0" : "")}
+        {/* A digit past resLen is the Franken 0 written while the round was seen as money: blocks write no leading 0. */}
+        {row((c) => (c < sum.resLen ? res[c] ?? "" : ""), res[1] != null ? sep : "", res[0] != null ? "0" : "")}
       </div>
     </div>
   );

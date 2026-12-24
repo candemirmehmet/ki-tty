@@ -1,5 +1,5 @@
 // X01 neighbours, the money street in the practice step: the walk's mid-step screens and Review Focus drivers.
-// Practice opens with a Würfel plus round. "Geld" then "−" starts the first Geld minus round of the visit, the fixed
+// Practice opens with a Würfel plus round. The first "Geld" press of a visit starts the fixed Geld minus round,
 // Fr. 30.50 − 17.80 with the look (M2) and KI-tty's claim (M3).
 import type { Page } from "@playwright/test";
 import { expect } from "../fixtures.ts";
@@ -15,11 +15,10 @@ async function toPractice(page: Page, walk: Walk): Promise<void> {
   await expect(story(page).locator(".neighbours-round-blocks")).toBeVisible();
 }
 
-/** Geld, then −: the fixed round's look, then Weiter to KI-tty's claim. */
+/** Geld: the fixed round's look, then Weiter to KI-tty's claim. */
 async function toClaim(page: Page, walk: Walk): Promise<void> {
   await toPractice(page, walk);
   await walk.press(mode(page, "Geld"));
-  await walk.press(story(page).getByRole("button", { name: "Minus", exact: true }));
   await expect(story(page).locator(".neighbours-round-look")).toBeVisible();
   await walk.press(story(page).locator(".nb-next button"));
   await expect(story(page).locator(".neighbours-round-claim")).toBeVisible();
@@ -47,12 +46,13 @@ export const MID: readonly MidStep[] = [
     },
   },
   {
-    // M8: "Nur im Kopf" from the start of a Geld round, the houses asleep and the pad in a Decision.
+    // M8: "Nur im Kopf" from the start of a Geld round, the houses asleep and the pad in a Decision. The toggle comes
+    // first: in "Nur im Kopf" the Geld press changes the view only, and "−" then starts a head round.
     name: "neighbours:head-asleep",
     reach: async (page, walk) => {
       await toPractice(page, walk);
-      await walk.press(mode(page, "Geld"));
       await walk.press(mode(page, "Nur im Kopf"));
+      await walk.press(mode(page, "Geld"));
       await walk.press(story(page).getByRole("button", { name: "Minus", exact: true }));
       await expect(story(page).locator(".neighbours-round-head")).toBeVisible();
       await expect(story(page).locator(".nb-house[data-asleep='true']")).toHaveCount(4);
@@ -76,7 +76,7 @@ let opened = 1;
 
 /** Review Focus 2: "Nochmal" while the exchange's new coins pop in under the watch. The new round is drawn at random
  *  (with or without KI-tty's card), so `says` is read from the new round's root (`data-says`: its opening's recorded
- *  pieces and its hint), and `leave` waits until all of them were heard. */
+ *  pieces and its hint). `leave` returns at once; the spec's own poll waits for those lines. */
 export const LEAVE_MID_SHOW: LeaveMidShow = {
   name: "neighbours:leave-mid-exchange",
   reach: async (page, walk) => {
@@ -84,14 +84,11 @@ export const LEAVE_MID_SHOW: LeaveMidShow = {
     await expect(page.locator(WATCH)).not.toHaveCount(0);
   },
   leave: async (page, walk) => {
-    const before = (await walk.heard()).length;
     await walk.press(page.locator(".pl-practice .pl-big").first());
-    await page.waitForTimeout(300);
     const root = story(page).locator(".nb-wrap[data-says]").first();
     await expect(root).toBeVisible();
     opened = Number(await root.getAttribute("data-says"));
     expect(opened, "the new round says what it says by itself").toBeGreaterThan(0);
-    await expect.poll(async () => (await walk.heard()).length - before, { timeout: 60_000 }).toBeGreaterThanOrEqual(opened);
   },
   get says() {
     return opened;

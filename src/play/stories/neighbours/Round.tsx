@@ -68,6 +68,9 @@ export interface NbPractice {
   toggleHead(): void;
   /** True once per visit, at the first exchange in the money street. */
   firstOpen(): boolean;
+  /** KI-tty's card of this round was dropped (the round was seen as blocks): a restart opens at the work, without it. */
+  cardDropped(round: number): boolean;
+  dropCard(round: number): void;
 }
 
 interface PState {
@@ -85,6 +88,7 @@ export function useNbPractice(): NbPractice {
   const ref = useRef(st);
   ref.current = st;
   const seen = useRef({ normal: false, steep: false, look: false, swap: false });
+  const dropped = useRef<number | null>(null);
 
   const put = (next: PState) => {
     ref.current = next;
@@ -112,7 +116,8 @@ export function useNbPractice(): NbPractice {
     let card: number | null = null;
     if (money && claimRound()) {
       const right = cur.op === "+" ? a + b : a - b;
-      const c = kittyRight() ? right : slipFor(a, b, cur.op === "+" ? "+" : "-");
+      // The owner table (D-X6): right half the time.
+      const c = kittyRight(0.5) ? right : slipFor(a, b, cur.op === "+" ? "+" : "-");
       card = c !== null && cardShown(c, right, false) ? c : null;
     }
     put({ ...cur, cfg: { ...base, a, b, fixed: null, look: false, card } });
@@ -143,6 +148,13 @@ export function useNbPractice(): NbPractice {
     },
     setStreet(street) {
       if (street === ref.current.street) return;
+      // The first Geld press of a visit starts the band's fixed minus round with the money street's look (M2), so the
+      // street is introduced before she works in it. Later presses, and any in "Nur im Kopf", change the view only.
+      if (street === "money" && !ref.current.head && !seen.current.look) {
+        k.cut();
+        start(ref.current.band, { street, op: "−" });
+        return;
+      }
       put({ ...ref.current, street });
     },
     toggleHead() {
@@ -152,6 +164,10 @@ export function useNbPractice(): NbPractice {
       if (seen.current.swap) return false;
       seen.current.swap = true;
       return true;
+    },
+    cardDropped: (round) => dropped.current === round,
+    dropCard(round) {
+      dropped.current = round;
     },
   };
 }
@@ -230,25 +246,38 @@ function outcome(cfg: RoundCfg, verdict: Verdict): Bi {
   return verdict === "no" ? A.caught : A.found;
 }
 
-const parts = (l: Bi): number => l.parts?.de.length ?? 1;
+const parts = (l: Bi, lang: Lang): number => l.parts?.[lang].length ?? 1;
+
+/** The look's opening. The fixed normal street holds KI-tty's 30.50; before the steep round (Papa's 100.10) only the
+ *  houses and the point are named, so no spoken amount contradicts the street. */
+const lookLine = (cfg: RoundCfg): Bi => (cfg.fixed === "normal" ? join(T.money.look.intro, T.money.look.houses) : T.money.look.houses);
 
 /** The practice step: one round, keyed by the round and the language (a switch restarts its first part). */
 export function NbPracticeRound({ pr, back }: { pr: NbPractice; back: ReactNode }) {
   const k = useKitty();
+  // Every remount by a language switch cuts the old language's lines and laters, there and back again included.
+  const lang = useRef(k.lang);
+  const restart = lang.current !== k.lang;
+  useEffect(() => {
+    lang.current = k.lang;
+  }, [k.lang]);
   if (!pr.cfg) return null;
-  return <NbRound key={`${pr.cfg.round}-${k.lang}`} cfg={pr.cfg} pr={pr} back={back} />;
+  return <NbRound key={`${pr.cfg.round}-${k.lang}`} cfg={pr.cfg} pr={pr} back={back} restart={restart} />;
 }
 
-function NbRound({ cfg, pr, back }: { cfg: RoundCfg; pr: NbPractice; back: ReactNode }) {
+function NbRound({ cfg, pr, back, restart }: { cfg: RoundCfg; pr: NbPractice; back: ReactNode; restart: boolean }) {
   const k = useKitty();
   const count = useCounting();
-  const restart = k.lang !== cfg.lang;
-  const [part, setPart] = useState<Part>(cfg.look ? "look" : cfg.card !== null ? "claim" : "work");
+  // A card speaks Franken: once the round was seen as blocks it has none, and a restart opens at the work.
+  const [dropped, setDropped] = useState(() => cfg.card !== null && (pr.street === "blocks" || pr.cardDropped(cfg.round)));
+  const [part, setPart] = useState<Part>(() =>
+    pr.street === "blocks" || (cfg.card !== null && pr.cardDropped(cfg.round)) ? "work" : cfg.look ? "look" : cfg.card !== null ? "claim" : "work",
+  );
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [done, setDone] = useState(false);
-  const [dropped, setDropped] = useState(false);
   const [pointLit, setPointLit] = useState(false);
   const [lit, setLit] = useState<number | null>(null);
+  const litMs = useRef(2000);
   const wrap = useRef<HTMLDivElement>(null);
 
   // Nochmal or Weiter leaves the screen with the pressed button: focus goes to the live part, never to the page.
@@ -262,14 +291,19 @@ function NbRound({ cfg, pr, back }: { cfg: RoundCfg; pr: NbPractice; back: React
 
   // A card speaks Franken: seen as blocks, the round goes on without it and without its outcome line.
   useEffect(() => {
-    if (pr.street === "blocks" && cfg.card !== null && part === "work") setDropped(true);
-  }, [pr.street, cfg.card, part]);
+    if (pr.street === "blocks" && cfg.card !== null && part === "work") {
+      setDropped(true);
+      pr.dropCard(cfg.round);
+    }
+  }, [pr.street, cfg.card, part]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The marks column stays lit while the outcome line points at it, in calm mode too (only without a fade). The
+  // line's end clears it; this timer is the fallback when another line cuts it.
   useEffect(() => {
     if (lit === null) return;
-    const t = window.setTimeout(() => setLit(null), k.calm ? 0 : 2000);
+    const t = window.setTimeout(() => setLit(null), litMs.current);
     return () => window.clearTimeout(t);
-  }, [lit, k.calm]);
+  }, [lit]);
 
   const sayClaim = () => k.say(claim.say, { mood: "proud", then: claim.ask ? () => k.say(claim.ask as Bi, { mood: "thinking" }) : undefined });
 
@@ -277,7 +311,7 @@ function NbRound({ cfg, pr, back }: { cfg: RoundCfg; pr: NbPractice; back: React
     if (part === "work") return;
     if (restart) k.cut();
     if (part === "look") {
-      k.say(join(T.money.look.intro, T.money.look.houses), {
+      k.say(lookLine(cfg), {
         mood: "curious",
         then: () => {
           setPointLit(true);
@@ -306,8 +340,13 @@ function NbRound({ cfg, pr, back }: { cfg: RoundCfg; pr: NbPractice; back: React
   const finish = () => {
     setDone(true);
     if (verdict && hasCard && pr.street === "money") {
-      if (cfg.fixed === "steep" && verdict === "yes") setLit(2);
-      k.say(outcome(cfg, verdict), { mood: "happy" });
+      const line = outcome(cfg, verdict);
+      const light = cfg.fixed === "steep" && verdict === "yes";
+      if (light) {
+        litMs.current = 3000 + 80 * line[k.lang].length;
+        setLit(2);
+      }
+      k.say(line, { mood: "happy", then: light ? () => setLit(null) : undefined });
     } else k.say(T.help.practiceDone, { mood: "happy" });
   };
 
@@ -330,13 +369,13 @@ function NbRound({ cfg, pr, back }: { cfg: RoundCfg; pr: NbPractice; back: React
     // The decimal point or comma: "Fr. 30.50" has a point after "Fr" too.
     const sep = Math.max(tag.lastIndexOf("."), tag.lastIndexOf(","));
     const hint = part === "look" ? T.money.look.hint : claim.hint;
-    const opening = part === "look" ? join(T.money.look.intro, T.money.look.houses) : claim.say;
+    const opening = part === "look" ? lookLine(cfg) : claim.say;
     return (
       <>
         <Scene>
           <PickPlace onPlace={() => undefined}>
             <div className="nb-fit">
-              <div ref={wrap} className={`nb-wrap neighbours-round-${part}`} data-calm={k.calm} data-says={parts(opening) + 1}>
+              <div ref={wrap} className={`nb-wrap neighbours-round-${part}`} data-calm={k.calm} data-says={parts(opening, k.lang) + 1}>
                 <Street
                   h={h}
                   street="money"
@@ -415,6 +454,7 @@ function NbRound({ cfg, pr, back }: { cfg: RoundCfg; pr: NbPractice; back: React
       chain={cfg.fixed === "steep" && money && !pr.head}
       grab
       cutFirst={restart}
+      modesHelp={T.money.choose.help}
       lit={lit}
       marker={`neighbours-round-${pr.head ? "head" : pr.street}`}
       firstOpen={pr.firstOpen}

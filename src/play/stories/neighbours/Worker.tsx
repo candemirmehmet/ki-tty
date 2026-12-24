@@ -9,7 +9,7 @@ import { pick } from "../../kit/index.ts";
 import { LOOK, MoneyAt, MoneyPieces, PlaceSvg, Pieces } from "./art.tsx";
 import { linesFor } from "./lines.ts";
 import type { Lines, StreetKind } from "./lines.ts";
-import { advance, get, makeSum, settle, startState } from "./logic.ts";
+import { advance, get, makeSum, restreet, startState } from "./logic.ts";
 import type { Op, State, Sum } from "./logic.ts";
 import { DigitPad, Street, Written } from "./Street.tsx";
 import { T, join } from "./text.ts";
@@ -34,6 +34,14 @@ function enterLine(L: Lines, s: State, head = false): Bi {
   return join(...lead, line);
 }
 
+/** The step's "do now" line again, said when she sees the round in the other street: no leading-zero lines. */
+function nowLine(L: Lines, s: State, head: boolean): Bi {
+  const ph = s.phase;
+  if (!head && ph.k === "carry") return L.carryTo(s.cur);
+  if (!head && ph.k === "open") return L.openGo(ph.at);
+  return enterLine(L, { ...s, skipped: [] }, head);
+}
+
 /** What comes after a bundle was opened: the next borrow, the payment, or the next step. */
 function afterOpen(L: Lines, next: State): Bi {
   const np = next.phase;
@@ -49,11 +57,13 @@ function toDigit(sum: Sum, s: State): State {
   return n;
 }
 
-const parts = (l: Bi): number => l.parts?.de.length ?? 1;
+const parts = (l: Bi, lang: "de" | "tr"): number => l.parts?.[lang].length ?? 1;
 
-/** The live part of a fresh round, for focus after "Nochmal" or a verdict: the piece, the button or the pad. */
+/** The live part of a fresh round, for focus after "Nochmal" or a verdict: the piece, the button or the pad.
+ *  A sleeping house ("Nur im Kopf") is inert and takes no focus, so it is passed over. */
 function liveTarget(root: HTMLElement | null): HTMLElement | null {
-  return root?.querySelector<HTMLElement>(".nb-top .pl-piece, .nb-porch .pl-piece, .nb-act, .nb-pad button, .nb-house[data-cur='true'] .nb-body") ?? null;
+  const all = root?.querySelectorAll<HTMLElement>(".nb-top .pl-piece, .nb-porch .pl-piece, .nb-act, .nb-pad button, .nb-house[data-cur='true'] .nb-body");
+  return Array.from(all ?? []).find((el) => !el.closest("[inert]")) ?? null;
 }
 
 export function Worker({
@@ -75,6 +85,7 @@ export function Worker({
   marker,
   firstOpen,
   cutFirst = false,
+  modesHelp = null,
 }: {
   a: number;
   b: number;
@@ -105,6 +116,8 @@ export function Worker({
   firstOpen?: () => boolean;
   /** Remounted by a language switch: the old language's lines stop before the opening is said again. */
   cutFirst?: boolean;
+  /** Said with the help until her first move, and once the sum is done: what the buttons of `modes` and the bar do. */
+  modesHelp?: Bi | null;
 }) {
   const k = useKitty();
   const count = useCounting();
@@ -123,6 +136,10 @@ export function Worker({
     return head ? { marks: st.marks, carry: st.carry } : null;
   });
   const [chainAsk, setChainAsk] = useState(false);
+  // Until her first move the help also explains the street buttons.
+  const [fresh, setFresh] = useState(true);
+  // Where focus goes after an exchange when no show runs (calm mode, the block street).
+  const [refocus, setRefocus] = useState<{ readonly sel: string } | null>(null);
   const opens = useRef(0);
   const root = useRef<HTMLDivElement>(null);
 
@@ -141,13 +158,31 @@ export function Worker({
     if (grab) liveTarget(root.current)?.focus();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The other street keeps the state; only the Franken digit's rule differs, so a waiting digit is placed again.
-  const seenSum = useRef(sum);
+  // The other street keeps the state; only the Franken digit's rule differs (restreet). The old street's line stops
+  // and the step's line comes again in the new street's words; a done sum keeps its done line and its fallback.
+  const seenStreet = useRef(street);
   useEffect(() => {
-    if (seenSum.current === sum) return;
-    seenSum.current = sum;
-    setS((st) => (st.phase.k === "digit" ? settle(sum, { ...st, cur: Math.min(st.cur, Math.max(0, st.res.findIndex((r) => r === null))) }) : st));
-  }, [sum]);
+    if (seenStreet.current === street) return;
+    seenStreet.current = street;
+    const next = restreet(sum, s);
+    setChainAsk(false);
+    if (busy) {
+      setS(next);
+      return;
+    }
+    if (next.phase.k === "done") {
+      // Seen as blocks, a waiting Franken digit 0 is not written: the sum is done now, with its done line and Weiter.
+      if (s.phase.k === "done") setS(next);
+      else {
+        k.cut();
+        go(next, head ? T.money.head.done : T.done);
+      }
+      return;
+    }
+    setS(next);
+    k.cut();
+    k.say(nowLine(L, next, head), { mood: "curious" });
+  }, [street]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ph = s.phase;
   const cur = s.cur;
@@ -155,7 +190,10 @@ export function Worker({
   const swapping = swap !== null;
 
   useWatch(busy || swapping);
-  useHelp(ph.k === "done" ? doneHelp : head ? T.money.head.help : L.help[ph.k]);
+  const baseHelp = ph.k === "done" ? doneHelp : head ? T.money.head.help : L.help[ph.k];
+  const withModes = modesHelp !== null && (fresh || ph.k === "done");
+  const help = useMemo(() => (withModes && baseHelp ? join(baseHelp, modesHelp as Bi) : baseHelp), [withModes, baseHelp, modesHelp]);
+  useHelp(help);
 
   // The exchange show ends in the round's own timer; focus goes to the house (or piece) that received the new pieces.
   useEffect(() => {
@@ -167,6 +205,12 @@ export function Worker({
     }, SWAP_MS);
     return () => window.clearTimeout(t);
   }, [swap]);
+
+  // Without the show, focus moves at once: the pressed button is gone, and focus never falls to the page.
+  useEffect(() => {
+    if (!refocus) return;
+    (root.current?.querySelector<HTMLElement>(refocus.sel) ?? liveTarget(root.current))?.focus();
+  }, [refocus]);
 
   const handOver = (next: State, said: Bi) => {
     setS(next);
@@ -235,6 +279,7 @@ export function Worker({
       return;
     }
     setS(next);
+    setFresh(false);
     if (next.phase.k === "done") {
       k.react("cheer");
       // onDone shows «Weiter»: it must come even when the help button cuts this line off.
@@ -308,7 +353,9 @@ export function Worker({
     sfx.group();
     k.react("hop");
     setChainAsk(false);
-    if (money && !k.calm) setSwap({ at: cur, focus: `.nb-house[data-place="${cur}"] .nb-porch .pl-piece` });
+    const focus = `.nb-house[data-place="${cur}"] .nb-porch .pl-piece`;
+    if (money && !k.calm) setSwap({ at: cur, focus });
+    else setRefocus({ sel: focus });
     go(advance(sum, s), L.carryGo(cur));
   };
 
@@ -322,7 +369,9 @@ export function Worker({
     const at = ph.at;
     const next = advance(sum, s);
     opens.current += 1;
-    if (money && !k.calm) setSwap({ at, focus: `.nb-house[data-place="${at}"] .nb-body` });
+    const focus = `.nb-house[data-place="${at}"] .nb-body`;
+    if (money && !k.calm) setSwap({ at, focus });
+    else setRefocus({ sel: focus });
     const firstSwap = money && firstOpen?.() === true;
     const extra = firstSwap ? [T.money.work.firstSwap] : [];
     if (chain && opens.current === 2) {
@@ -368,8 +417,9 @@ export function Worker({
     const n = get(s.h, cur);
     if (d !== n) {
       sfx.lookAgain();
-      k.setMood("thinking");
       if (head) {
+        // The pad is a Decision here: a wrong digit is her wrong pick.
+        k.react("wrongPick");
         // That one house wakes at its state after the exchanges and the payment; the column's marks show.
         setAwake(cur);
         setSnap({ marks: s.marks, carry: s.carry });
@@ -379,6 +429,7 @@ export function Worker({
         });
         return;
       }
+      k.setMood("thinking");
       k.say(L.digitGentle(cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(pick(T.counted, n), { mood: "curious" }) }) });
       return;
     }
@@ -462,7 +513,7 @@ export function Worker({
   const asleep = (p: number) => head && ph.k !== "done" && awake !== p;
   const written = head && snap && ph.k !== "done" ? snap : { marks: s.marks, carry: s.carry };
   // How many recorded pieces the opening says, the hint included: the walk's leave-mid-show count.
-  const says = parts(opening) + (hint ? 1 : 0);
+  const says = parts(opening, k.lang) + (hint ? 1 : 0);
 
   return (
     <>

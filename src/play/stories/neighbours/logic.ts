@@ -134,6 +134,21 @@ export function advance(sum: Sum, s: State): State {
   }
 }
 
+/**
+ * The same state seen in the other street, where only the written Franken digit differs (money writes it always:
+ * 0.20, never .20). A waiting digit is placed again. A column passed without its digit is asked now; in the middle of
+ * an exchange, or with the sum done, its digit is written for her (a passed column never changes again).
+ */
+export function restreet(sum: Sum, s: State): State {
+  const gap = s.res.findIndex((r, c) => r === null && c < s.cur && c < sum.resLen);
+  const k = s.phase.k;
+  if (gap >= 0) {
+    if (k === "bundle" || k === "carry" || k === "open" || k === "done") return { ...s, res: setAt(s.res, gap, get(s.h, gap)) };
+    return settle(sum, { ...s, cur: gap });
+  }
+  return k === "digit" ? settle(sum, s) : s;
+}
+
 /** The sum worked to the end, as if she had done every step. */
 export function solve(sum: Sum): State {
   let s = startState(sum);

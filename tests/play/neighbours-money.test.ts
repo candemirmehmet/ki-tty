@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PIECES, pieceKey } from "../../src/play/kit/money-math.ts";
-import { MONEY_MINUS, MONEY_PLUS, borrowInfo, carryInfo, digits, drawMoney, width } from "../../src/play/stories/neighbours/logic.ts";
+import { MONEY_MINUS, MONEY_PLUS, advance, borrowInfo, carryInfo, digits, drawMoney, makeSum, restreet, solve, startState, width } from "../../src/play/stories/neighbours/logic.ts";
+import type { State, Sum } from "../../src/play/stories/neighbours/logic.ts";
 import { FIXED, HOUSES, MONEY_PER_ROW, cardShown, fitsHouse, slipFor } from "../../src/play/stories/neighbours/money.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
@@ -135,5 +136,44 @@ describe("X01 money street: houses", () => {
       for (const p of h) expect(keys).toContain(pieceKey(p));
     }
     expect(HOUSES.tr.some((p) => p.value === 100000)).toBe(false);
+  });
+});
+
+describe("X01 money street: switching street keeps the sum", () => {
+  const until = (sum: Sum, ok: (s: State) => boolean): State => {
+    let s = startState(sum);
+    for (let i = 0; i < 200 && !ok(s); i++) s = advance(sum, s);
+    return s;
+  };
+  const money = makeSum(1001, 999, "−", 2);
+  const blocks = makeSum(1001, 999, "−", 1);
+
+  it("the Franken digit 0 waits in money; seen as blocks it is not written, back in money it is asked again", () => {
+    const waiting = until(money, (s) => s.phase.k === "digit" && s.cur === 1);
+    const asBlocks = restreet(blocks, waiting);
+    expect(asBlocks.cur).toBeGreaterThan(1);
+    expect(asBlocks.res[1]).toBeNull();
+    const back = restreet(money, asBlocks);
+    expect(back.cur).toBe(1);
+    expect(back.phase.k).toBe("digit");
+  });
+
+  it("a one-digit block result seen as money gets its Franken digit 0, written: 0.20, never .20", () => {
+    const done = solve(blocks);
+    expect(done.res[1]).toBeNull();
+    const seen = restreet(money, done);
+    expect(seen.phase.k).toBe("done");
+    expect(seen.res.slice(0, 2)).toEqual([2, 0]);
+  });
+
+  it("seen as blocks, a waiting Franken digit 0 can be the end of the sum", () => {
+    const waiting = until(makeSum(105, 99, "−", 2), (s) => s.phase.k === "digit" && s.cur === 1);
+    expect(restreet(makeSum(105, 99, "−", 1), waiting).phase.k).toBe("done");
+  });
+
+  it("a waiting digit stays where it is when nothing was passed", () => {
+    const sum = makeSum(305, 178, "−", 2);
+    const waiting = until(sum, (s) => s.phase.k === "digit");
+    expect(restreet(makeSum(305, 178, "−", 1), waiting)).toEqual(waiting);
   });
 });

@@ -23,7 +23,7 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "right", mood: "happy", help: T.help.next },
   { id: "idea", line: join(T.idea, T.useful, T.clickNext), mood: "proud", help: T.help.idea },
   { id: "extras", line: T.menu, help: T.help.menu },
-  { id: "practice", help: T.money.choose.help },
+  { id: "practice", kind: "practice", help: T.money.choose.help },
 ];
 
 const STREET = digits(1234);
