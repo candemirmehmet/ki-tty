@@ -194,11 +194,23 @@ export function basketOptions(x: number, y: number, lang: Lang, rand: () => numb
   const m = rand() < 0.7 ? r - 100 : r + 100;
   return poolOptions(r, [m, r - u, r + u], "b01.basket", rand);
 }
-/** Steep piggy: right, the swapped form (2.50 for 2.05) and one Franken off (minus only from 2 Franken). */
+/** Steep piggy (BA ruling 2026-12-25: Franken and Rappen vary independently). The three tags take two Franken (the
+ *  right one and one more or one less, less only from 2 Franken) and both Rappen forms (05, 50): two tags share a
+ *  Franken, two share a Rappen form. Which of the three places the right tag takes is drawn evenly, so the tags alone
+ *  point to none of them: only the Kässeli's Rappen do. 2.05 comes with 2.50 and 3.05, 2.50 and 3.50, or 3.05 and 3.50. */
 export function piggyOptions(amount: number, rand: () => number = Math.random): number[] {
   const a = Math.floor(amount / 100);
-  const swapped = a * 100 + (amount % 100 === 5 ? 50 : 5);
-  return poolOptions(amount, [swapped, ...(a >= 2 ? [amount - 100] : []), amount + 100], "b01.piggy", rand);
+  const r = amount % 100;
+  const other = r === 5 ? 50 : 5;
+  const b = a >= 2 && rand() < 0.5 ? a - 1 : a + 1;
+  const place = Math.floor(rand() * 3);
+  const fillers =
+    place === 0
+      ? [a * 100 + other, b * 100 + r] // right shares its Franken with one tag and its Rappen with the other
+      : place === 1
+        ? [a * 100 + other, b * 100 + other] // right shares only its Franken
+        : [b * 100 + r, b * 100 + other]; // right shares only its Rappen
+  return poolOptions(amount, fillers, "b01.piggy", rand);
 }
 
 // ---------- Rounds ----------

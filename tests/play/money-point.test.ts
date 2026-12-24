@@ -192,16 +192,30 @@ describe("money-point practice draws", () => {
       expect(n.a).toBeLessThanOrEqual(40);
     }
   });
-  it("piggy options", () => {
+  it("piggy options: two Franken, both Rappen forms, the right tag's place in that shape drawn evenly", () => {
     const rand = mulberry32(11);
-    for (let i = 0; i < 30; i++) {
-      const a = piggyOptions(205, rand);
-      expect(a).toContain(205);
-      expect(a).toContain(250);
-      for (const v of a) expect([105, 205, 250, 305]).toContain(v);
-      const b = piggyOptions(250, rand);
-      for (const v of b) expect([150, 205, 250, 350]).toContain(v);
-      expect(piggyOptions(105, rand)).not.toContain(5);
+    const franken = (v: number) => Math.floor(v / 100);
+    const rappen = (v: number) => v % 100;
+    for (const amount of [105, 150, 205, 250, 905, 950, 2305, 4050]) {
+      // 0: shares Franken with one tag and Rappen with the other; 1: shares only Franken; 2: shares only Rappen.
+      const placeCount = [0, 0, 0];
+      for (let i = 0; i < 600; i++) {
+        const o = piggyOptions(amount, rand);
+        expect(o).toHaveLength(3);
+        expect(o).toContain(amount);
+        expect(new Set(o.map(franken)).size).toBe(2);
+        expect(new Set(o.map(rappen))).toEqual(new Set([5, 50]));
+        for (const v of o) {
+          expect(Math.abs(franken(v) - franken(amount))).toBeLessThanOrEqual(1);
+          expect(franken(v)).toBeGreaterThanOrEqual(1);
+        }
+        const rest = o.filter((v) => v !== amount);
+        const f = rest.some((v) => franken(v) === franken(amount));
+        const r = rest.some((v) => rappen(v) === rappen(amount));
+        placeCount[f && r ? 0 : f ? 1 : 2]++;
+      }
+      // No place in the shape gives the right tag away: each holds it about a third of the time.
+      for (const n of placeCount) expect(n).toBeGreaterThan(150);
     }
   });
   it("piggy and fewest draws stay in range", () => {
