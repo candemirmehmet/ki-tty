@@ -256,3 +256,15 @@ Indexed tasks per level (each task counted once, where it is placed above):
 | **All levelled tasks** | **220** | **157** | **110** | **87** | **574** |
 
 Plus 20 unlevelled "KI-tty is wrong" stories (cm W1 to W10, cs K1 to K10) and 30 fix items, 1 done. tb ZE-H2 is listed with MI04 and not counted above.
+
+## 12. Phase 2, Round 1 (2026-12-24)
+
+Round 1: money and the hundred board. The ids are the Phase 2 backlog ids of the design spec (section 7.1), not the module ids of section 3. Titles and child text are drafts until the owner approves them; the Turkish waits for a native reader. X01 adds no step: it is a practice band inside `neighbours`.
+
+| ID | Title DE / TR | Folder | Door | Kit part | What she discovers | Source |
+|---|---|---|---|---|---|---|
+| B01 | Franken und Rappen / Lira ve kuruş | `money-point` | `zeit-geld` | Money | 100 Rappen make a Franken, so the two digits after the point are Rappen. Claim: 7.50 against 7.05 (steep) | design spec 7.1 row B01 |
+| B02 | Rückgeld am Kiosk / Büfede para üstü | `change` | `zeit-geld` | Money, NumberLine | Count up to the next round amount, then to the note; the same as subtracting. Claim: 50 - 37 = 27 | design spec 7.1 row B02 |
+| P01 | Einmaleins-Strassen / Yüzlük tabloda çarpım yolları | `times-board` | `mal` | HundredBoard | Each row draws its own picture. Every number in the 4 row is in the 2 row, not the other way round | design spec 7.1 row P01 |
+| X01 | Die Zahlenstrasse: die Geldstrasse / Sayı Sokağı: para sokağı | `neighbours` (practice band) | `zahlen` | Money | Change one note into ten across a zero. A "Nur im Kopf" band where the houses fade (a practice band; neighbours stays at 9 steps) | design spec 7.1 row X01 |
+| U01 | Weitermachen, wo du warst / Kaldığın yerden devam | shell and kit | Home screen | none (stores the story and its step index) | One tap back to the story and step. Only a step index is stored on the device | design spec 7.1 row U01 |
