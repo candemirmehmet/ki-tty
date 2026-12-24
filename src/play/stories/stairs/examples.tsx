@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Card, Hint, KIT, NumberChoices, Person, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Card, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { DrumSvg, PathSvg, ScarfSvg } from "./art.tsx";
+import { sumOptions } from "./draws.ts";
 import { StairsLook } from "./parts.tsx";
-import { sumMiss, sumOptions } from "./practice.tsx";
+import { sumMiss } from "./practice.tsx";
 import { T } from "./text.ts";
 
 /** The same trick elsewhere: two smaller answers, then the next one. Prediction only, no building. */
@@ -58,7 +59,7 @@ export function ExampleScene({
   const [done, setDone] = useState(false);
   const [glow, setGlow] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
-  const [options] = useState(() => sumOptions(a, b));
+  const [options] = useState(() => sumOptions(a, b, "stairs:ex"));
 
   useHelp(done ? (onMore ? T.helpExDone : T.helpExDoneLast) : T.exHelp);
 
@@ -79,8 +80,9 @@ export function ExampleScene({
       return;
     }
     sfx.lookAgain();
+    k.react("wrongPick");
     setGlow(true);
-    k.say(sumMiss(x, b), { mood: "thinking" });
+    k.say(sumMiss(x, b));
   };
 
   return (
@@ -108,20 +110,12 @@ export function ExampleScene({
         </BigButton>
         {!done && (
           <>
-            <NumberChoices options={options} picked={pick} onPick={choose} guide />
+            <NumberChoices options={options} picked={pick} onPick={choose} />
             <Hint line={T.hintPredict} />
           </>
         )}
-        {done && onMore && (
-          <BigButton tone="sun" quiet guide onClick={onMore}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
-        )}
-        {done && (
-          <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>
-            <Txt line={KIT.practise} /> ▶
-          </BigButton>
-        )}
+        {done && onMore && <MoreExamples line={T.exMore} quiet guide onClick={onMore} />}
+        {done && <PractiseButton guide={!onMore} onClick={onPractise} />}
       </Actions>
       <StairsLook />
     </>

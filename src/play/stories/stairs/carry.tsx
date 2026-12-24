@@ -5,7 +5,7 @@ import type { Bi } from "../../kit/index.ts";
 import { HopCardSvg, JumpCardSvg, StairSvg } from "./art.tsx";
 import { BuilderButtons, NumberRow, OpaRuleSign, RouteRow, RouteStrip, StairsLook, Wall, pinsOf, useRouteBuilder, wallWidth } from "./parts.tsx";
 import type { Pin } from "./parts.tsx";
-import { keyOf, last, nextCardFor, routes, sum, ways } from "./routes.ts";
+import { keyOf, last, routes, sum, ways } from "./routes.ts";
 import type { Route, Rule } from "./routes.ts";
 import { T } from "./text.ts";
 
@@ -242,7 +242,7 @@ export function CarryRound({
         </PickPlace>
       </Scene>
       <Actions>
-        {phase === "predict" && <NumberChoices options={options} picked={pick} onPick={choose} guide />}
+        {phase === "predict" && <NumberChoices options={options} picked={pick} onPick={choose} />}
         {showBtn && (
           <BigButton tone="sun" guide onClick={showHow}>
             <Txt line={T.showBtn} />
@@ -254,7 +254,8 @@ export function CarryRound({
           </BigButton>
         )}
         {hint && <Hint line={hint} />}
-        {phase === "build" && <BuilderButtons b={b} guide={showBtn ? null : nextCardFor(missing, b.row)} />}
+        {/* No card marked: building the jump routes is her task; the hand goes to "Zeig es mir" or the hint. */}
+        {phase === "build" && <BuilderButtons b={b} guide={null} />}
         {actions}
       </Actions>
       <StairsLook />

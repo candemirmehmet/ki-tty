@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions, Card, Hint, KIT, PickPlace, Piece, SameOrDifferent, Scene, Spot, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Card, Decision, Hint, KIT, PickPlace, Piece, SameOrDifferent, Scene, Spot, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { CardSvg, HopCardSvg, JumpCardSvg } from "./art.tsx";
 import { RouteStrip, StairsLook, Wall, pinsOf } from "./parts.tsx";
 import { keyOf, last, routes } from "./routes.ts";
@@ -46,7 +46,8 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
       const r = byKey(key);
       k.cut();
       if (sideOf(r) !== spot) {
-        k.say(spot === "hop" ? T.sortWrongToHop : T.sortWrongToJump, { mood: "thinking" });
+        k.react("wrongPick");
+        k.say(spot === "hop" ? T.sortWrongToHop : T.sortWrongToJump);
         return false;
       }
       const next: Record<string, Side> = { ...placed, [key]: spot };
@@ -86,7 +87,7 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
       onSame();
       return;
     }
-    k.setMood("thinking");
+    k.react("wrongPick");
     setChecking(true);
     k.say(T.diffGentle, {
       then: () =>
@@ -110,7 +111,7 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     if (id === "b") k.say(T.whyGentleB, { then: () => c.run("wall4", 5, { speak: true, then: () => k.say(T.whyOnce) }) });
     else
       k.say(T.whyGentleC, {
@@ -130,17 +131,11 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
   const guideCut = phase === "cut" ? uncut[0] : undefined;
 
   // The drop Spot lies over the column only while sorting: in the cut phase the column holds Pieces, and a
-  // button inside a button would break both.
+  // button inside a button would break both. While sorting, the two columns are her decision: the hand rings
+  // them as one group, never the right one.
   const column = (side: Side) => (
-    <div className="stairs-col" data-side={side}>
-      {phase === "sort" && (
-        <Spot
-          id={side}
-          label={side === "hop" ? T.colHop : T.colJump}
-          guide={guideChip !== undefined && sideOf(guideChip) === side}
-          className="stairs-col-spot"
-        />
-      )}
+    <div key={side} className="stairs-col" data-side={side}>
+      {phase === "sort" && <Spot id={side} label={side === "hop" ? T.colHop : T.colJump} className="stairs-col-spot" />}
       <div className="stairs-wall-title">
         {side === "hop" ? <HopCardSvg size={24} /> : <JumpCardSvg size={24} />}
         <Txt line={side === "hop" ? T.colHop : T.colJump} />
@@ -196,8 +191,18 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
               )}
               <div className="stairs-mid">
                 <Wall n={3} pins={THREE} size="chip" counted={c.shown("wall3")} />
-                {column("hop")}
-                {column("jump")}
+                {/* Switches only at the sort's end, when the last chip leaves the tray and focus moves anyway. */}
+                {phase === "sort" ? (
+                  <Decision className="stairs-cols">
+                    {column("hop")}
+                    {column("jump")}
+                  </Decision>
+                ) : (
+                  <div className="stairs-cols">
+                    {column("hop")}
+                    {column("jump")}
+                  </div>
+                )}
                 <Wall n={2} pins={TWO} size="chip" counted={c.shown("wall2")} />
               </div>
               {phase === "cut" && (
@@ -222,6 +227,7 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
           <>
             <WhyChooser
               prompt={null}
+              right="a"
               reasons={[
                 { id: "a", text: T.whyA },
                 { id: "b", text: T.whyB },

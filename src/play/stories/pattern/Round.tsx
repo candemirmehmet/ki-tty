@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import {
   Actions,
   BLOCK_COLORS,
-  BigButton,
   BlockSvg,
   Hint,
   MathCard,
+  NumberChoices,
   Person,
   PickPlace,
   Piece,
@@ -16,18 +16,18 @@ import {
   Txt,
   pick as pickLine,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi, Counting, Who } from "../../kit/index.ts";
 import { CrateSvg, MagnifierSvg } from "./art.tsx";
+import { fourOptions, kindOf, tenOptions } from "./draws.ts";
+import type { Kind } from "./draws.ts";
 import { T } from "./text.ts";
 
 const WHO: readonly Who[] = ["dede", "papa", "mama", "babaanne"];
 type Phase = "b3" | "predict" | "b4" | "ten" | "done";
-type Kind = "ok" | "double" | "plusOne" | "noStart" | "off";
 
 /** A tower: a bottom row of s blocks, then one row of d for every step. New rows get a new colour. */
 function Tower({ n, s, d, filled, building, size, count }: { n: number; s: number; d: number; filled: number; building: boolean; size: number; count: Counting }) {
@@ -62,10 +62,24 @@ function Tower({ n, s, d, filled, building, size, count }: { n: number; s: numbe
 }
 
 /**
- * `back` (the way back) and `bar` (the practice bar) share the actions row with the guess buttons, so the
- * show-me hand never mistakes the back button for the only thing to press.
+ * The options sit in the Scene under the figures; the actions row holds only `back` (the way back) and the
+ * practice bar, which `bar(roundDone)` draws so the hand points at «Nochmal» once the round is done.
  */
-export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: number; steep: boolean; round: number; back: ReactNode; bar: ReactNode }) {
+export function PatternRound({
+  s,
+  d,
+  steep,
+  round,
+  back,
+  bar,
+}: {
+  s: number;
+  d: number;
+  steep: boolean;
+  round: number;
+  back: ReactNode;
+  bar: (roundDone: boolean) => ReactNode;
+}) {
   const k = useKitty();
   const count = useCounting();
   const who = WHO[round % WHO.length] ?? "dede";
@@ -73,21 +87,8 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
   const [phase, setPhase] = useState<Phase>("b3");
   const [built, setBuilt] = useState<Readonly<Record<number, number>>>({ 3: s + d, 4: s + 2 * d });
   const [guess, setGuess] = useState<Kind | null>(null);
-  const [choices] = useState(() =>
-    shuffle<{ id: Kind; n: number }>(
-      steep
-        ? [
-            { id: "ok", n: s + 9 * d },
-            { id: "noStart", n: 10 * d },
-            { id: "off", n: s + 10 * d },
-          ]
-        : [
-            { id: "ok", n: s + 3 * d },
-            { id: "double", n: 2 * (s + 2 * d) },
-            { id: "plusOne", n: s + 2 * d + 1 },
-          ],
-    ),
-  );
+  // Once per round (the round is keyed by its number), so the place rule under the key holds.
+  const [choices] = useState(() => (steep ? tenOptions(s, d) : fourOptions(s, d)));
 
   useEffect(() => {
     k.setHat(null);
@@ -102,7 +103,7 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
       k.say(pickLine(T.pRight, d), { mood: "happy" });
     } else {
       sfx.lookAgain();
-      k.setMood("confused");
+      k.react("wrongPick");
       k.say(pickLine(guess === "double" ? T.pGentleDouble : T.pGentlePlusOne, d));
       count.run("new4", d, { speak: true });
     }
@@ -132,8 +133,9 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
     return true;
   };
 
-  const pick = (id: Kind) => {
+  const pick = (n: number) => {
     k.cut();
+    const id = kindOf(n, s, d, steep);
     setGuess(id);
     if (!steep) {
       setPhase("b4");
@@ -148,12 +150,12 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
       count.run("jumps", 9, { speak: true, step: 400 });
     } else if (id === "off") {
       sfx.lookAgain();
-      k.setMood("confused");
+      k.react("wrongPick");
       k.say(T.pTenOff);
       count.run("jumps", 9, { speak: true });
     } else {
       sfx.lookAgain();
-      k.setMood("confused");
+      k.react("wrongPick");
       k.say(T.pTenNoStart);
       count.run("base", s, { speak: true, step: 400, then: () => count.run("jumps", 9, { speak: true, step: 400 }) });
     }
@@ -218,6 +220,11 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
           </div>
         </div>
       </PickPlace>
+      {(phase === "predict" || phase === "ten") && (
+        <div className="pa-options">
+          <NumberChoices options={choices} onPick={pick} />
+        </div>
+      )}
       {showChain && (
         <div className="pa-jumps">
           <MagnifierSvg size={30} />
@@ -250,17 +257,8 @@ export function PatternRound({ s, d, steep, round, back, bar }: { s: number; d: 
     </Scene>
     <Actions>
       <div className="pa-choices">
-        {(phase === "predict" || phase === "ten") &&
-          choices.map((c) => (
-            <BigButton key={c.id} tone="plain" onClick={() => pick(c.id)}>
-              {c.n}
-            </BigButton>
-          ))}
         {back}
-        {/* Done: the hand points at the practice bar (new numbers or steeper), never at the way back. */}
-        <span data-guide={phase === "done" ? "tap" : undefined} className="pa-tap pa-choices">
-          {bar}
-        </span>
+        {bar(phase === "done")}
       </div>
     </Actions>
     </>
@@ -292,6 +290,7 @@ export const LOOK = `
 .pa-tool { display: flex; align-items: center; gap: 8px; font-size: 22px; }
 .pa-tap { display: inline-flex; }
 .pa-choices { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+.pa-options { display: flex; justify-content: center; margin-top: 10px; }
 .pa-tower { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 2px; }
 .pa-tower-row { display: flex; gap: 2px; }
 .pa-block { position: relative; display: block; line-height: 0; }

@@ -3,19 +3,22 @@ import {
   Actions,
   BigButton,
   Hint,
+  JudgeButtons,
   KIT,
   MathCard,
+  NumberChoices,
   Person,
   PickPlace,
   Piece,
   PracticeBar,
+  PractiseButton,
   Scene,
   Spot,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
@@ -25,7 +28,8 @@ import {
 } from "../../kit/index.ts";
 import { GuetzliSvg, JarSvg, MagnifierSvg } from "./art.tsx";
 import { ExampleIcon, PatternExample } from "./Examples.tsx";
-import { BUILD, EXAMPLE_ORDER, FILLED, HELP, HINT, PRACTICE, START, STEPS } from "./flow.ts";
+import { GUESS, JUMP, PRACTICE, slipOptions } from "./draws.ts";
+import { BUILD, EXAMPLE_ORDER, FILLED, HELP, HINT, START, STEPS } from "./flow.ts";
 import type { Phase, Step } from "./flow.ts";
 import { LOOK, PatternRound } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -45,8 +49,9 @@ export function PatternStory() {
   // KI-tty fills tray 5 herself after the right jump.
   const [filling, setFilling] = useState(false);
   useWatch(watching || filling);
-  const [choices] = useState(() => shuffle([14, 16, 18]));
-  const [jumpChoices] = useState(() => shuffle([7, 9]));
+  // Drawn once per mount, so the place rule under each key holds and a re-render keeps the order.
+  const [choices] = useState(() => slipOptions(GUESS.right, GUESS.slips, "pattern:guess"));
+  const [jumpChoices] = useState(() => slipOptions(JUMP.right, JUMP.slips, "pattern:jump"));
   const [exIndex, setExIndex] = useState(0);
   // Back from practice lands on the example she came from; any other way in starts with the first one.
   const keepExample = useRef(false);
@@ -136,13 +141,13 @@ export function PatternStory() {
         k.say(T.checkRight, { mood: "proud" });
       } else if (guess === 14) {
         sfx.lookAgain();
-        k.setMood("confused");
+        k.react("wrongPick");
         k.say(T.check14);
         setLupe(1);
         count.run("ring4", 7, { speak: true });
       } else {
         sfx.lookAgain();
-        k.setMood("confused");
+        k.react("wrongPick");
         k.say(T.check18);
         count.run("fig4", 16, { speak: true });
       }
@@ -196,8 +201,7 @@ export function PatternStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("squash");
+    k.react("wrongPick");
     if (id === "b") {
       k.say(T.gentleB);
       setLupe(1);
@@ -206,7 +210,6 @@ export function PatternStory() {
       k.say(T.gentleC);
       count.run("fig3", 9, { speak: true });
     }
-    k.later(3200, () => k.setMood("curious"));
   };
 
   const toKitty = () => {
@@ -220,7 +223,7 @@ export function PatternStory() {
     k.cut();
     if (agree) {
       sfx.lookAgain();
-      k.setMood("confused");
+      k.react("wrongPick");
       setLupe(1);
       k.say(T.kittyYes);
       countRings([["ring2", 3], ["ring3", 5], ["ring4", 7]]);
@@ -233,10 +236,9 @@ export function PatternStory() {
 
   const pickJump = (j: number) => {
     k.cut();
-    if (j === 7) {
+    if (j !== JUMP.right) {
       sfx.lookAgain();
-      k.setMood("confused");
-      k.react("squash");
+      k.react("wrongPick");
       k.say(T.jump7);
       countRings([["ring2", 3], ["ring3", 5], ["ring4", 7]]);
       return;
@@ -298,7 +300,7 @@ export function PatternStory() {
               ◀ <Txt line={T.toExamples} />
             </BigButton>
           }
-          bar={<PracticeBar practice={practice} />}
+          bar={(roundDone) => <PracticeBar practice={practice} guide={roundDone} />}
         />
         {look}
       </>
@@ -326,9 +328,7 @@ export function PatternStory() {
             <ExampleIcon id={nextId} /> <Txt line={T.nextExample} /> ▶
           </BigButton>
         )}
-        <BigButton tone="go" onClick={toPractice}>
-          <Txt line={KIT.practise} /> ▶
-        </BigButton>
+        <PractiseButton onClick={toPractice} />
       </>
     );
     return <PatternExample key={`${exId}-${s.visit}`} id={exId} back={back} menu={forward} />;
@@ -417,14 +417,10 @@ export function PatternStory() {
       </Scene>
       <Actions>
         {!watching && <Hint line={HINT[phase]} />}
-        {phase === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {phase === "intro" && <StartButton onClick={start} />}
         {phase === "predict" && (
           <div className="pa-choices">
-            {choices.map((n) => (
-              <BigButton key={n} tone="plain" onClick={() => pickGuess(n)}>
-                {n}
-              </BigButton>
-            ))}
+            <NumberChoices options={choices} onPick={pickGuess} />
             <BigButton tone="sun" onClick={lookLupe}>
               <MagnifierSvg size={28} /> <Txt line={T.lupe} />
             </BigButton>
@@ -443,35 +439,25 @@ export function PatternStory() {
             ]}
             onPick={why}
             prompt={null}
+            right="a"
           />
         )}
         {phase === "kitty" && (
-          <div className="pa-choices">
-            <BigButton tone="same" onClick={() => answerKitty(true)}>
-              <Txt line={T.yes} />
-            </BigButton>
-            <BigButton tone="diff" onClick={() => answerKitty(false)}>
-              <Txt line={T.no} />
-            </BigButton>
-          </div>
+          <JudgeButtons
+            choices={[
+              { id: "yes", line: T.yes },
+              { id: "no", line: T.no },
+            ]}
+            onPick={(id) => answerKitty(id === "yes")}
+          />
         )}
-        {phase === "kittyAsk" && (
-          <div className="pa-choices">
-            {jumpChoices.map((j) => (
-              <BigButton key={j} tone="plain" onClick={() => pickJump(j)}>
-                +{j}
-              </BigButton>
-            ))}
-          </div>
-        )}
+        {phase === "kittyAsk" && <NumberChoices options={jumpChoices} onPick={pickJump} text={(j) => `+${j}`} />}
         {phase === "done" && (
           <div className="pa-choices">
             <BigButton tone="sun" onClick={() => toExample(0)}>
               <ExampleIcon id="stairs" /> <Txt line={T.toExamplesFirst} />
             </BigButton>
-            <BigButton tone="go" onClick={toPractice}>
-              <Txt line={KIT.practise} /> ▶
-            </BigButton>
+            <PractiseButton onClick={toPractice} />
           </div>
         )}
       </Actions>

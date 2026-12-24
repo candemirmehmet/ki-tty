@@ -56,7 +56,8 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
     const side = sideOf(piece);
     if (spot !== side) {
       setMark("last");
-      k.say(lineOf(T.tryOtherLoc, piece), { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(lineOf(T.tryOtherLoc, piece));
       return false;
     }
     const next = { ...placed, [piece]: side };

@@ -41,7 +41,6 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
   steps: [
     "backwards",
     "machine",
-    "stairs",
   ],
   "why-card": [
     "apples",
@@ -70,6 +69,7 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "slanted-bed",
     "sorting",
     "square-neighbours",
+    "stairs",
     "times-ten",
     "twice-as-big",
     "word-patterns",

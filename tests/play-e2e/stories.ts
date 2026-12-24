@@ -248,11 +248,31 @@ export const STORIES: readonly StoryWalk[] = [
     drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
     why: { backIntoExample: "practice entered by the step bar goes back to the last example, Story.tsx:118-123, 162-165" },
   },
+  // pattern text.ts:88-94 and :282-283 name the green button.
+  {
+    id: "pattern", pkg: "S9", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: ["GO"], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { backIntoExample: "the practice back button opens the example she left (Story.tsx:299, toExample(exIndex))" },
+  },
+  // word-patterns text.ts:225-226 and :351-352 name the green button, :331-332 the yellow one.
+  {
+    id: "word-patterns", pkg: "S9", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: ["GO", "SUN"], fixedOrder: ".wp-piles",
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      backIntoExample: "practice back opens the examples by default (Story.tsx:60, 108, 302-306)",
+      fixedOrder: "the -ler and -lar piles are named by their ending; their place is the layout (R-W7 kind)",
+    },
+  },
+  {
+    id: "stairs", pkg: "S9", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: ".stairs-cols",
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { fixedOrder: "the Hüpfer and Sprung columns line up with their walls; their place is the layout (R-W7 kind)" },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
-  "backwards", "bag-trick", "balance", "machine", "pattern", "stairs", "word-patterns",
+  "backwards", "bag-trick", "balance", "machine",
 ];
 
 export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {
