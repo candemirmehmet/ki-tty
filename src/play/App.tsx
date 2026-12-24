@@ -122,10 +122,15 @@ function Screens() {
 
   useEffect(() => {
     const onError = (e: ErrorEvent) => {
-      if (!isBenignError({ message: e.message, error: e.error })) recoverRef.current();
+      if (isBenignError({ message: e.message, error: e.error })) return;
+      // The only trace of why she went Home on a device.
+      console.error("[kit] error, back Home:", e.error ?? e.message);
+      recoverRef.current();
     };
     const onRejection = (e: PromiseRejectionEvent) => {
-      if (!isBenignError({ reason: e.reason })) recoverRef.current();
+      if (isBenignError({ reason: e.reason })) return;
+      console.error("[kit] rejection, back Home:", e.reason);
+      recoverRef.current();
     };
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);

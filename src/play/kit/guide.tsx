@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { arcPoints, handAct, handMiss, handStart, handTick, sweepTo } from "./hand.ts";
 import type { GuideDir, HandClock, Pt } from "./hand.ts";
-import { isSpeaking } from "./speech.ts";
+import { isActivated, isSpeaking } from "./speech.ts";
 import { FROM_ONLY_SWEEP_DEG, HAND_TIMING } from "./tuning.ts";
 import { isWatching, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
@@ -259,6 +259,11 @@ export function GuideLayer({ calm }: { calm: boolean }) {
     const tick = window.setInterval(() => {
       const before = clock.current;
       if (!before) return;
+      // Behind the start screen (deep link, reload) the step has not begun for her: its clock starts at her tap.
+      if (!isActivated()) {
+        clock.current = { ...before, since: Date.now(), quietSince: null };
+        return;
+      }
       const r = handTick(before, Date.now(), { speaking: isSpeaking(), watching: isWatching() });
       clock.current = r.show && !show() ? handMiss(before, r.clock) : r.clock;
     }, HAND_TIMING.tickMs);

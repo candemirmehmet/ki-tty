@@ -59,6 +59,8 @@ for (const [name, crash] of [
   ["walk:K10 a rejected promise", "void Promise.reject(new Error('walk: rejected'))"],
 ] as const) {
   test(`${name} takes her Home; a door opens; walk:K10-reload-home`, async ({ page, walk }) => {
+    // The shell logs the cause before it takes her Home; that line is the point here, not a fault.
+    walk.allowErrors(/^\[kit\] (error|rejection), back Home:/);
     await walk.open("apples");
     await page.evaluate(crash);
     await expect.poll(() => new URL(page.url()).hash, { timeout: 3000 }).toBe("");

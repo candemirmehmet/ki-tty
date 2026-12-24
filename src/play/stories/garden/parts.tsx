@@ -233,7 +233,12 @@ export function CutBed({
       (onBedClick ?? onStray)?.();
       return;
     }
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // Capture keeps the drag when the finger leaves the bed; a browser that refuses it must not end the story.
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // the drag still works while the finger stays on the bed
+    }
     pressed.current = true;
     const finger = e.pointerType !== "mouse" && pitch < FINGER_STEP_PX && (e.target as Element).closest(".gd-knob") !== null;
     const g = finger ? preview : gapAt(e);

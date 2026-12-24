@@ -16,6 +16,16 @@ function ac(): AudioContext | null {
   return ctx;
 }
 
+// A sound is decoration: a browser that refuses one (no AudioContext, a closed context, a bad ramp) must not
+// throw inside her click, where the shell would take it for a crash and send her Home.
+function quiet(play: () => void): void {
+  try {
+    play();
+  } catch {
+    // stay silent
+  }
+}
+
 function envelope(g: GainNode, t0: number, attack: number, peak: number, decay: number) {
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(peak, t0 + attack);
@@ -23,6 +33,10 @@ function envelope(g: GainNode, t0: number, attack: number, peak: number, decay: 
 }
 
 function tone(type: OscillatorType, f0: number, f1: number, dur: number, peak = 0.25, delay = 0) {
+  quiet(() => toneNow(type, f0, f1, dur, peak, delay));
+}
+
+function toneNow(type: OscillatorType, f0: number, f1: number, dur: number, peak: number, delay: number) {
   const c = ac();
   if (!c) return;
   const t0 = c.currentTime + delay;
@@ -38,6 +52,10 @@ function tone(type: OscillatorType, f0: number, f1: number, dur: number, peak = 
 }
 
 function noise(dur: number, type: BiquadFilterType, freq: number, peak = 0.3, delay = 0, q = 1) {
+  quiet(() => noiseNow(dur, type, freq, peak, delay, q));
+}
+
+function noiseNow(dur: number, type: BiquadFilterType, freq: number, peak: number, delay: number, q: number) {
   const c = ac();
   if (!c) return;
   const t0 = c.currentTime + delay;
