@@ -7,7 +7,7 @@ import type { ReactNode, RefObject } from "react";
 import { Spot } from "./drag.tsx";
 import { Decision } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
-import { NL_BAND, nlHeight, nlLayoutLoose, nlLong, nlTicks, nlZoomSpan } from "./number-line-math.ts";
+import { NL_BAND, NL_LABEL, nlHeight, nlLayoutLoose, nlLong, nlStemFrom, nlTicks, nlZoomSpan } from "./number-line-math.ts";
 import type { NlLayout, NlView } from "./number-line-math.ts";
 import { useShow } from "./show.ts";
 import { useRoving, useTapGate } from "./targets.tsx";
@@ -90,6 +90,8 @@ const MARK = 60;
 /** Where the line sits inside its band: between the two target rows, or under the labels. */
 const LINE_Y = { staggered: 55, plain: 50 } as const;
 const TRAIL_W = 64;
+/** A pale outline round tick labels: drawn over the arcs, the number stays readable where an arc ends on it. */
+const HALO = "#fffaf0";
 
 const CSS = `
 .pl-nl { position: relative; max-width: 100%; }
@@ -156,7 +158,8 @@ function Ticks(props: {
             <line x1={x} x2={x} y1={lineY - half} y2={lineY + half} stroke={INK} strokeWidth={long(v) ? 3 : 2} />
             {landed.has(v) && <circle cx={x} cy={lineY} r={7} fill={LANDED} />}
             {labelAt(v) && (
-              <text x={x} y={below ? lineY + 36 : lineY - 22} textAnchor="middle" fontSize={18} fontWeight={600} fill={INK}>
+              <text x={x} y={lineY + (below ? NL_LABEL.below : NL_LABEL.above)} textAnchor="middle" fontSize={18} fontWeight={600} fill={INK}
+                stroke={HALO} strokeWidth={5} strokeLinejoin="round" paintOrder="stroke">
                 {format(v)}
               </text>
             )}
@@ -246,15 +249,8 @@ export function NumberLine(props: NumberLineProps) {
         );
       })}
       {marks.map((m) => (
-        <line key={m.id} x1={lay.x(m.at)} x2={lay.x(m.at)} y1={lineY} y2={marksTop + 4} stroke={INK} strokeWidth={2} strokeDasharray={m.kind === "flag" ? undefined : "4 4"} aria-hidden="true" />
+        <line key={m.id} x1={lay.x(m.at)} x2={lay.x(m.at)} y1={nlStemFrom(lineY, stagger && ticks.indexOf(m.at) % 2 === 1 && labelAt(m.at))} y2={marksTop + 4} stroke={INK} strokeWidth={2} strokeDasharray={m.kind === "flag" ? undefined : "4 4"} aria-hidden="true" />
       ))}
-      {zooming ? (
-        <motion.g key={`in:${zoomShow.running}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: ZOOM_MS / 1000 }}>
-          {ticksDrawn}
-        </motion.g>
-      ) : (
-        ticksDrawn
-      )}
       {arcs.map((a) => {
         const phase = arcPhase(a.id);
         if (phase === "hidden") return null;
@@ -284,6 +280,14 @@ export function NumberLine(props: NumberLineProps) {
           </g>
         );
       })}
+      {/* After the arcs, so an arc ending on a labelled tick passes under its number. */}
+      {zooming ? (
+        <motion.g key={`in:${zoomShow.running}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: ZOOM_MS / 1000 }}>
+          {ticksDrawn}
+        </motion.g>
+      ) : (
+        ticksDrawn
+      )}
     </svg>
   );
 

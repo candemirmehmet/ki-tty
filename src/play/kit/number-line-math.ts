@@ -68,6 +68,17 @@ export function nlZoomSpan(old: NlView, next: NlView, width: number): { readonly
   return { x0: l.x(next.from), x1: l.x(next.to) };
 }
 
+/** Tick label baselines from the line: the upper row above it, the lower row (odd ticks, staggered) under it. */
+export const NL_LABEL = { above: -22, below: 36 } as const;
+/** Under the lower row's 18 px text, descenders included. */
+const LABEL_BELOW_BOTTOM = 42;
+
+/** Where a mark's stem leaves the line: under its tick's label when that label sits in the lower row, so the stem
+ *  never strikes through the number (37 in step 4 of the change story). */
+export function nlStemFrom(lineY: number, labelBelow: boolean): number {
+  return labelBelow ? lineY + LABEL_BELOW_BOTTOM : lineY;
+}
+
 /** Px of each band, top to bottom: trail, arcs above, the line with its targets, arcs below, marks. */
 export const NL_BAND = { trail: 40, arcs: 56, staggered: 110, plain: 80, marks: 64 } as const;
 

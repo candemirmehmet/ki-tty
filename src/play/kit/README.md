@@ -542,7 +542,9 @@ changes the pitch and the staggering but keeps the view, the landed ticks and th
   kept inside the box: on an end tick it shifts in by up to 6 px, so it never makes the story scroll. Give it a
   picture that fits 60 px. An end tick's target (up to 64 px wide) is kept inside the box the same way.
 - `arcs`: jumps with their text, forward above the line (default), `side: "below"` for backward. A band appears when an
-  arc of its side is listed, so budget it with `nlHeight` from the step's start. `trail`: finished jumps of earlier
+  arc of its side is listed, so budget it with `nlHeight` from the step's start. Tick labels paint over the arcs with a
+  pale outline, and a mark's stem starts under its tick's label when that label is in the lower row (`nlStemFrom`), so
+  no arc or stem strikes through a number. `trail`: finished jumps of earlier
   views as small arcs in a row above the line.
 - `draw={{ key, ids, onDone }}`: a new key draws the listed arcs one after the other under the watch, then `onDone`
   once. `zoom={{ key, from, onDone }}`, set with the new `view` in the same update: the old line's span grows to full
