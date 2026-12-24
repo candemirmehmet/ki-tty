@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import type { Box } from "./measure.ts";
-import { PLAYTEST } from "./stories.ts";
+import { PLAYTEST, ROUND1 } from "./stories.ts";
 
 const FREE = ".pl-story .pl-piece:not(.pl-to-kitty):not([aria-disabled='true'])";
 const OPEN = ".pl-story .pl-spot[data-open='true']";
@@ -141,4 +141,64 @@ test("walk:K11-no-lit-card: a tapped why card shows the tried mark, not the hove
     measured = true;
   }
   expect(measured, "a tapped wrong card was measured").toBe(true);
+});
+
+// Round 1 (architect 9): a finger drag of a coin lands in the bowl it is lifted over, and a finger tap on a staggered
+// tick hits that tick, not its neighbour on the other row.
+const TRAY = ".pl-story .pl-money-tray";
+const trayNames = (page: Page) => page.locator(`${TRAY} [data-stack] [aria-label]`).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")).join(" | "));
+
+test("walk:R1-touch-coin: a finger drag of a coin lands in the bowl", async ({ page, walk }) => {
+  test.skip(!ROUND1.includes("money-point"), "active once money-point is built");
+  test.setTimeout(150_000);
+  await walk.open("money-point");
+  const coin = ".pl-story .pl-money-source .pl-piece:not([aria-disabled='true'])";
+  const n = await walk.stepCount();
+  let found = false;
+  for (let i = 0; i < n && !found; i++) {
+    await walk.goStep(i);
+    found = await expect
+      .poll(async () => (await walk.boxes(coin)).length > 0 && (await walk.boxes(`${TRAY} > .pl-spot`)).length > 0, { timeout: 8000 })
+      .toBe(true)
+      .then(() => true, () => false);
+  }
+  expect(found, "a step with a purse coin and a bowl").toBe(true);
+  const before = await trayNames(page);
+  const from = (await walk.boxes(coin))[0] as { box: Box };
+  const to = (await walk.boxes(`${TRAY} > .pl-spot`))[0] as { box: Box };
+  await walk.touchDrag(from.box, to.box);
+  await expect.poll(() => trayNames(page), { timeout: 2000, message: "the bowl's stacks changed" }).not.toBe(before);
+});
+
+test("walk:R1-touch-tick: a finger tap on a staggered tick hits that tick", async ({ page, walk }) => {
+  test.skip(!ROUND1.includes("change"), "active once change is built");
+  test.setTimeout(150_000);
+  await walk.open("change");
+  const tick = ".pl-story .pl-nl-tick";
+  const n = await walk.stepCount();
+  let found = false;
+  for (let i = 0; i < n && !found; i++) {
+    await walk.goStep(i);
+    found = await expect
+      .poll(() => page.locator(tick).count(), { timeout: 8000 })
+      .toBeGreaterThan(20)
+      .then(() => true, () => false);
+  }
+  expect(found, "a step with a staggered line").toBe(true);
+  await page.evaluate(() => {
+    const w = window as unknown as { __walkTapped: string | null };
+    w.__walkTapped = null;
+    window.addEventListener("click", (e) => (w.__walkTapped = (e.target as Element).closest(".pl-nl-tick")?.getAttribute("aria-label") ?? null), true);
+  });
+  // Ticks 1 and 2 sit on different rows and overlap in x: the tap at each one's centre must reach that one.
+  for (const k of [1, 2]) {
+    const el = page.locator(tick).nth(k);
+    const b = await el.boundingBox();
+    expect(b, `tick ${k}`).not.toBeNull();
+    if (!b) continue;
+    // Read before the tap: a landing changes the name.
+    const want = await el.getAttribute("aria-label");
+    await walk.touchTap({ x: b.x, y: b.y, w: b.width, h: b.height });
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __walkTapped: string | null }).__walkTapped), { timeout: 2000 }).toBe(want);
+  }
 });

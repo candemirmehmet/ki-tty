@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { OPTION, expect, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { hasOrderVariation } from "./measure.ts";
-import { COLOUR_NAMED, FIXED_ORDER, PLAYTEST } from "./stories.ts";
+import { COLOUR_NAMED, FIXED_ORDER, WALKED } from "./stories.ts";
 
 /** A fresh page on story `id`: the page reloads, so every decision draws its order anew (R-36 seeds). */
 async function fresh(page: Page, walk: Walk, id: string): Promise<void> {
@@ -28,7 +28,7 @@ async function findWhyStep(page: Page, walk: Walk): Promise<number> {
 const cardNames = (page: Page) => page.locator(".pl-why-card").evaluateAll((els) => els.map((e) => (e.textContent ?? "").trim()));
 const triedNames = (page: Page) => page.locator(".pl-why-item[data-tried] .pl-why-card").evaluateAll((els) => els.map((e) => (e.textContent ?? "").trim()));
 
-for (const id of PLAYTEST) {
+for (const id of WALKED) {
   test.describe(id, () => {
     test("a decision step: its order varies, one neutral fill, walk:K1-order-holds", async ({ page, walk }) => {
       test.setTimeout(240_000);

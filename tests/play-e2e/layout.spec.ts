@@ -1,16 +1,14 @@
-// Layout on every screen of the playtest stories: nothing scrolls, targets are 48 px on the tablet, the step
+// Layout on every screen of the walked stories: nothing scrolls, targets are 48 px on the tablet, the step
 // bar fits (K9), the kit's colours and focus ring (K9), and the tablet both ways round (K11, Review Focus 5).
 import { readdirSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { RESUME_KEY } from "../../src/play/kit/resume.ts";
 import { expect, lineOf, test } from "./fixtures.ts";
-import type { Walk } from "./fixtures.ts";
 import { STORY_MIN, overflows, undersized } from "./measure.ts";
-import { PLAYTEST } from "./stories.ts";
+import { TABLETS, TARGETS, checkScreen } from "./mid/types.ts";
+import { WALKED } from "./stories.ts";
 import type { PlaytestId } from "./stories.ts";
 
-const TARGETS = ".pl-story button, .pl-story [role=button], .pl-piece, .pl-spot, .frame-bar button";
-const TABLETS = ["tablet-upright", "tablet-landscape"];
 const UPRIGHT_AREA: readonly PlaytestId[] = ["apples", "float-sink", "garden"];
 
 const box = async (page: Page, sel: string) => {
@@ -19,16 +17,7 @@ const box = async (page: Page, sel: string) => {
   return b;
 };
 
-async function checkScreen(walk: Walk, where: string, tablet: boolean): Promise<void> {
-  const doc = await walk.scrollView("document");
-  const story = await walk.scrollView(".pl-story");
-  // Soft: one screen that scrolls does not hide the screens after it.
-  expect.soft(overflows(doc), `${where}: the page scrolls ${JSON.stringify(doc)}`).toBe(false);
-  expect.soft(overflows(story), `${where}: the story scrolls ${JSON.stringify(story)}`).toBe(false);
-  if (tablet) expect.soft(undersized(await walk.boxes(TARGETS)), `${where}: targets under 48 px`).toEqual([]);
-}
-
-for (const id of PLAYTEST) {
+for (const id of WALKED) {
   test(`${id}: every step and practice fit, targets 48 px on the tablet`, async ({ page, walk }, info) => {
     test.setTimeout(180_000);
     const tablet = TABLETS.includes(info.project.name);
@@ -101,7 +90,7 @@ test("walk:K9-contrast: go, same and diff buttons read at 4.5 to 1", async ({ pa
   for (const r of ratios) expect(r.ratio, r.tone).toBeGreaterThanOrEqual(4.5);
 });
 
-for (const id of PLAYTEST) {
+for (const id of WALKED) {
   test(`walk:K9-focus ${id}: Tab reaches every choice of the decision with a 4 px ring`, async ({ page, walk }, info) => {
     test.skip(info.project.name !== "chrome", "keyboard: chrome");
     test.setTimeout(90_000);
@@ -175,7 +164,7 @@ test("walk:K11-rotate-mid-step: turning the tablet keeps the step and its pieces
 test("the other stories' first screens (a 1b baseline, annotations only)", async ({ page, walk }, info) => {
   test.setTimeout(300_000);
   const tablet = TABLETS.includes(info.project.name);
-  const others = readdirSync(new URL("../../src/play/stories/", import.meta.url)).filter((d) => !(PLAYTEST as readonly string[]).includes(d)).sort();
+  const others = readdirSync(new URL("../../src/play/stories/", import.meta.url)).filter((d) => !(WALKED as readonly string[]).includes(d)).sort();
   for (const id of others) {
     await page.goto("about:blank");
     await walk.open(id);
@@ -190,8 +179,7 @@ test("the other stories' first screens (a 1b baseline, annotations only)", async
 });
 
 // U01, Review Focus 3: every step entered fresh from a stored resume builds its own screen and says its line once.
-// Over PLAYTEST until Task 10 defines WALKED.
-for (const id of PLAYTEST) {
+for (const id of WALKED) {
   test(`walk:U01-every-step ${id}: a stored step opens there, its line heard once, no error`, async ({ page, walk }) => {
     test.setTimeout(240_000);
     await walk.open(id);

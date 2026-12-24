@@ -4,6 +4,16 @@
 export const PLAYTEST = ["apples", "apples-away", "clock-hands", "garden", "magic-square", "float-sink"] as const;
 export type PlaytestId = (typeof PLAYTEST)[number];
 
+/** Phase 2 Round 1: every item of the round, whether or not it is built yet. */
+export const ROUND1_ALL = ["money-point", "change", "times-board", "neighbours"] as const;
+export type Round1Id = (typeof ROUND1_ALL)[number];
+/** The Round 1 items the walk plays: each story's integration step appends its id once the story is built. */
+export const ROUND1: readonly Round1Id[] = [];
+
+/** Every story the walk plays screen by screen. */
+export const WALKED: readonly WalkedId[] = [...PLAYTEST, ...ROUND1];
+export type WalkedId = PlaytestId | Round1Id;
+
 /** Stories whose practice has the "Steiler" switch. R-14b: every playtest story uses PracticeBar. */
 export const STEEP_STORIES: readonly PlaytestId[] = PLAYTEST;
 
@@ -16,7 +26,7 @@ const SUN = "rgb(255, 210, 63)";
  * text.ts:155 and :274 name the green button, float-sink :94, :264, :266, :267 and garden :280, :281 the
  * yellow one. A decision may show these fills beside its one neutral fill.
  */
-export const COLOUR_NAMED: Readonly<Partial<Record<PlaytestId, readonly string[]>>> = {
+export const COLOUR_NAMED: Readonly<Partial<Record<WalkedId, readonly string[]>>> = {
   apples: [GO],
   "float-sink": [SUN],
   garden: [SUN],
@@ -27,7 +37,7 @@ export const COLOUR_NAMED: Readonly<Partial<Record<PlaytestId, readonly string[]
  * prediction pair like yes or no: the right answer changes with the drawn thing, not with the position, and a
  * two-word pair reordered on every visit confuses more than it guards. The order check uses the story's next decision.
  */
-export const FIXED_ORDER: Readonly<Partial<Record<PlaytestId, string>>> = { "float-sink": ".fs-guess" };
+export const FIXED_ORDER: Readonly<Partial<Record<WalkedId, string>>> = { "float-sink": ".fs-guess" };
 
 /** Stories entered into practice without "Jetzt üben": float-sink uses PracticeBar there (FT47, Task 33). */
 export const PRACTICE_ENTRY_EXEMPT: readonly PlaytestId[] = ["float-sink"];
