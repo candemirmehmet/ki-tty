@@ -1,20 +1,11 @@
 // Pictures, the scale and the equation trail for the balance story.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { AppleSvg, BigButton, PearSvg, Pile, useKitty } from "../../kit/index.ts";
+import { AppleSvg, PearSvg, Pile, useKitty } from "../../kit/index.ts";
 import type { FruitKind } from "./text.ts";
 
-/** A balance puzzle: lb boxes and li fruit on the left, rb boxes and ri fruit on the right, h in a box. */
-export interface Cfg {
-  readonly lb: number;
-  readonly li: number;
-  readonly rb: number;
-  readonly ri: number;
-  readonly h: number;
-  readonly fruit: FruitKind;
-}
-
-export const MAIN: Cfg = { lb: 1, li: 3, rb: 0, ri: 7, h: 4, fruit: "apple" };
+export { MAIN } from "./draws.ts";
+export type { Cfg } from "./draws.ts";
 
 export function Fruit({ kind, size = 34 }: { kind: FruitKind; size?: number }) {
   return kind === "pear" ? <PearSvg size={size * 0.9} /> : <AppleSvg size={size} />;
@@ -141,40 +132,27 @@ export function EqTrail({ eqs }: { eqs: readonly string[] }) {
   );
 }
 
-/** Big number buttons for "what is in the box?". */
-export function NumberPick({ options, onPick }: { options: readonly number[]; onPick: (n: number) => void }) {
-  return (
-    <div className="bl-numbers" role="group">
-      {options.map((n) => (
-        <BigButton key={n} tone="plain" onClick={() => onPick(n)} label={{ de: String(n), tr: String(n) }}>
-          <span className="bl-num">{n}</span>
-        </BigButton>
-      ))}
-    </div>
-  );
-}
-
 export const LOOK = `
-.bl-wrap { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.bl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .bl-main { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.bl-scale { width: 600px; display: flex; flex-direction: column; align-items: center; }
+.bl-scale { width: 540px; display: flex; flex-direction: column; align-items: center; }
 .bl-pans { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
-.bl-pan { width: 280px; display: flex; flex-direction: column; align-items: center; }
-.bl-load { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; align-content: flex-end; gap: 2px; width: 270px; min-height: 52px; padding: 0 4px; }
-.bl-dish { position: relative; width: 280px; height: 16px; background: #EDE3D3; border: 3px solid #9C8A70; border-top: none; border-radius: 0 0 140px 140px / 0 0 16px 16px; }
+.bl-pan { width: 256px; display: flex; flex-direction: column; align-items: center; }
+.bl-load { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; align-content: flex-end; gap: 2px; box-sizing: border-box; width: 256px; min-height: 52px; padding: 0; }
+.bl-dish { position: relative; box-sizing: border-box; width: 256px; height: 16px; background: #EDE3D3; border: 3px solid #9C8A70; border-top: none; border-radius: 0 0 128px 128px / 0 0 16px 16px; }
 .bl-dish::after { content: ""; position: absolute; left: 50%; top: 16px; width: 8px; height: 14px; margin-left: -4px; background: #9C8A70; }
 .bl-stand { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
-.bl-beam { width: 340px; height: 10px; background: #6C7BD9; border-radius: 5px; }
+.bl-beam { width: 300px; height: 10px; background: #6C7BD9; border-radius: 5px; }
 .bl-post { width: 14px; height: 34px; background: #5865B8; }
 .bl-foot { width: 150px; height: 14px; background: #5865B8; border-radius: 7px; }
 .bl-cell { display: inline-grid; place-items: center; width: 48px; height: 48px; position: relative; }
 .bl-pile { gap: 2px; align-items: flex-end; }
-.pl-piece.bl-piece { display: grid; place-items: center; width: 50px; height: 50px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; background: #fff8e4; border: 3px solid #f0c060; }
+.pl-piece.bl-piece { display: grid; place-items: center; box-sizing: border-box; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; background: #fff8e4; border: 3px solid #f0c060; }
 .pl-piece.bl-piece[aria-disabled="true"] { background: transparent; border-color: transparent; }
 .bl-quiet { cursor: default; opacity: 0.7; }
 .bl-copied, .bl-pile .pl-pile-item[data-faded="true"] { opacity: 0.45; }
 .bl-show { display: inline-flex; }
-.bl-side { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 210px; }
+.bl-side { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .bl-trail { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bl-eq { display: flex; flex-direction: column; align-items: center; padding: 4px 12px; font-size: 22px; font-weight: 700; color: #8a8072; white-space: nowrap; }
 .bl-eq[data-last="true"] { color: #2f2a24; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 14px; }
@@ -183,8 +161,6 @@ export const LOOK = `
 .bl-plates { display: flex; justify-content: center; gap: 18px; }
 .pl-spot.bl-plate { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0; width: 150px; min-height: 58px; padding: 4px 8px; background: radial-gradient(ellipse at center, #ffffff 55%, #e9e1d4 56%, #e9e1d4 62%, #ffffff 63%); border: 3px solid #d8cdbb; border-radius: 50%; }
 .bl-plate .bl-cell { width: 22px; height: 26px; }
-.bl-numbers { display: flex; gap: 14px; }
-.bl-num { display: inline-block; min-width: 40px; font-size: 34px; font-weight: 700; }
 .bl-title { display: flex; justify-content: center; }
 .bl-idea { display: flex; align-items: center; justify-content: center; gap: 30px; }
 .bl-cards { display: flex; flex-direction: column; align-items: center; gap: 10px; }

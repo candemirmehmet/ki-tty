@@ -1,52 +1,14 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { BigButton, Hint, MathCard, NumberChoices, Person, PickPlace, Scene, Txt, joined, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
-import type { Bi, Draw, PracticeSpec, Who } from "../../kit/index.ts";
+import { Hint, JudgeButtons, MathCard, NumberChoices, Person, PickPlace, Scene, joined, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import type { Bi } from "../../kit/index.ts";
 import { ClothBagSvg } from "./art.tsx";
 import { BagTrickLook, NutRow, Table, TrickCards, Trails } from "./parts.tsx";
 import { T, whoKey } from "./text.ts";
-import { groups, move, numberTrail, pictureTrail, progress, start, unitsFor } from "./trick.ts";
-import type { Cfg, Play } from "./trick.ts";
-
-// kind 0 normal; Steiler: 1 the tripling trick, 2 the reading trick, 3 the contrast (the bag stays).
-// k is one share of the add-amount (the end of the trick), s the person's secret number.
-export type K = "kind" | "k" | "s" | "who";
-export const SPEC: PracticeSpec<K> = {
-  normal: { kind: [0, 0], k: [2, 10], s: [4, 20], who: [0, 3] },
-  // Raw draws: specOf folds k and s into each kind's own range, so the three kinds come up equally often
-  // (a `where` filter made the reading trick two rounds in three).
-  steep: { kind: [1, 3], k: [0, 11], s: [0, 119], who: [0, 3] },
-};
-
-/** Each Steiler kind's range: [k min, k count, s min, s count]. Triple k 2 to 3, s 4 to 15; read s 10 to 40; contrast s 3 to 12. */
-const STEEP: Readonly<Record<number, readonly [number, number, number, number]>> = { 1: [2, 2, 4, 12], 2: [2, 4, 10, 31], 3: [2, 4, 3, 10] };
-
-export type Kind = "normal" | "triple" | "read" | "contrast";
-export interface RoundSpec {
-  readonly kind: Kind;
-  readonly who: Who;
-  readonly s: number;
-  /** One share; ignored while she still chooses the add card (example A). */
-  readonly k: number;
-  /** Example A: she chooses the add card first. */
-  readonly choose?: boolean;
-}
-
-const WHO: readonly Who[] = ["papa", "mama", "dede", "babaanne"];
-const KINDS: readonly Kind[] = ["normal", "triple", "read", "contrast"];
-
-export function specOf(d: Draw<K>): RoundSpec {
-  const r = STEEP[d.kind];
-  if (!r) return { kind: KINDS[d.kind], who: WHO[d.who], s: d.s, k: d.k };
-  return { kind: KINDS[d.kind], who: WHO[d.who], k: r[0] + (d.k % r[1]), s: r[2] + (d.s % r[3]) };
-}
-
-function cfgOf(kind: Kind, s: number, add: number): Cfg {
-  const copies = kind === "triple" ? 2 : 1;
-  return { open: false, n: s, copies, add, units: unitsFor(add, copies + 1), last: kind === "read" ? "read" : kind === "contrast" ? "addOwn" : "away" };
-}
-
-const addOf = (spec: RoundSpec) => (spec.kind === "triple" ? 3 : 2) * spec.k;
+import { addOf, cfgOf, readLine, readOptions, tipLine, tipOptions } from "./draws.ts";
+import type { RoundSpec } from "./draws.ts";
+import { groups, move, numberTrail, pictureTrail, progress, start } from "./trick.ts";
+import type { Play } from "./trick.ts";
 
 function opening(spec: RoundSpec): Bi {
   if (spec.choose) return T.exAScene;
@@ -75,7 +37,10 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
   const [pick, setPick] = useState<number | null>(null);
   const [ended, setEnded] = useState(false);
   const [open, setOpen] = useState<"bag" | "pile" | undefined>(undefined);
-  const [near] = useState(() => [-1, 1, 2][randInt(0, 2)]);
+  // Each row with a right answer is drawn once per question: the tip at mount (or when she picks the add card
+  // in example A), the reading row at mount. Only rounds that ask draw, so the place rule per key holds.
+  const [tipRow, setTipRow] = useState<number[] | null>(() => (spec.choose || !(kind === "normal" || kind === "triple") ? null : tipOptions(spec.k, addOf(spec))));
+  const [readRow] = useState<number[] | null>(() => (kind === "read" ? readOptions(s, s + spec.k, spec.k) : null));
   const predicts = kind === "normal" || kind === "triple";
   const locked = predicts ? tip === null : kind === "contrast" ? choice === null : false;
   const stage =
@@ -94,6 +59,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
   const choose = (a: number) => {
     k.cut();
     setAdd(a);
+    setTipRow(tipOptions(a / groups(cfgOf(kind, s, a)), a));
     k.say(T.predict);
   };
 
@@ -120,9 +86,8 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
       k.say(T.tipRight, { mood: "proud", then: after });
       return;
     }
-    k.setMood("thinking");
-    const line = kind === "triple" ? T.tipThird : t === add ? T.tipAll : t === 5 ? T.tipFive : T.tipOther;
-    k.say(line, { then: () => c.run("plate", share, { speak: true, then: after }) });
+    k.react("wrongPick");
+    k.say(T[tipLine(kind, t, share, add ?? 0)], { then: () => c.run("plate", share, { speak: true, then: after }) });
   };
 
   const place = (piece: string, spot: string): boolean => {
@@ -175,7 +140,10 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
             if (choice === "depends") {
               k.react("cheer");
               k.say(T.cRight, { mood: "proud", then: last });
-            } else k.say(T.cAlwaysGentle, { mood: "thinking", then: () => c.run("cBags", 2 * s, { speak: true, then: last }) });
+            } else {
+              k.react("wrongPick");
+              k.say(T.cAlwaysGentle, { then: () => c.run("cBags", 2 * s, { speak: true, then: last }) });
+            }
           },
         });
         return true;
@@ -197,8 +165,8 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
-    k.say(T.readOther, { then: () => c.run("korbRow", share, { speak: true }) });
+    k.react("wrongPick");
+    k.say(T[readLine(n, r)], { then: () => c.run("korbRow", share, { speak: true }) });
   };
 
   // What to do now, in one sentence (hint) and in KI-tty's patient words (help).
@@ -242,9 +210,6 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
           ? [T.card.double, addCard, T.card.halve, T.card.addOwn]
           : [T.card.double, addCard, T.card.halve, T.card.awayThe];
   const playing = play && !locked;
-  // One neighbour only, drawn once: with k - 1, k and k + 1 the answer was always the middle of a run.
-  const options = [...new Set([share, share + near, add ?? 0, 5])].filter((x) => x >= 1);
-  const readOptions = [s, s + (near === 2 ? 1 : near), r, r + share];
   const showNumbers = cfg && open && kind !== "triple";
 
   return (
@@ -273,21 +238,18 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
           />
         </PickPlace>
         <div className="bt-under">
-          {stage === "choose" && <NumberChoices options={[8, 12, 14]} onPick={choose} text={(a) => T.card.add(a)} label={T.label.addChoice} guide />}
-          {stage === "tip" && <NumberChoices options={options} onPick={pickTip} label={T.label.tipRow} guide />}
+          {stage === "choose" && <NumberChoices options={[8, 12, 14]} onPick={choose} text={(a) => T.card.add(a)} label={T.label.addChoice} />}
+          {stage === "tip" && tipRow && <NumberChoices options={tipRow} onPick={pickTip} label={T.label.tipRow} />}
           {stage === "answer" && (
-            <>
-              <BigButton tone="plain" pop onClick={() => answer("always")}>
-                <Txt line={T.cAlways} />
-              </BigButton>
-              <BigButton tone="plain" pop onClick={() => answer("depends")}>
-                <Txt line={T.cDepends} />
-              </BigButton>
-            </>
+            <JudgeButtons
+              choices={[
+                { id: "always", line: T.cAlways },
+                { id: "depends", line: T.cDepends },
+              ]}
+              onPick={answer}
+            />
           )}
-          {kind === "read" && phase === "end" && (
-            <NumberChoices options={readOptions} onPick={read} picked={pick} label={T.label.bagClosed} guide={!ended} disabled={ended} />
-          )}
+          {kind === "read" && phase === "end" && readRow && <NumberChoices options={readRow} onPick={read} picked={pick} label={T.label.bagClosed} disabled={ended} />}
           {kind === "read" && ended && (
             <>
               <NutRow n={s} size={12} cols={10} />

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Actions, BasketSvg, BigButton, CoinSvg, Hint, KIT, NumberChoices, Person, Scene, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BasketSvg, BigButton, CoinSvg, Hint, KIT, MoreExamples, NumberChoices, Person, Scene, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ClothBagSvg, PurseSvg } from "./art.tsx";
 import { BagTrickLook, NutRow, OpenBag, TrickCards, Trails } from "./parts.tsx";
+import { exBOptions, exCLine, exCOptions } from "./draws.ts";
 import { Round } from "./practice.tsx";
 import { T } from "./text.ts";
 import { pictureTrail, unitsFor } from "./trick.ts";
@@ -39,9 +40,7 @@ export function ExampleScene({
       )}
       <Actions>
         {done && onMore && (
-          <BigButton tone="sun" quiet guide onClick={onMore}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}
         {done && (
           <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>
@@ -64,6 +63,7 @@ export function ExampleScene({
 function PurseExample({ onDone }: { onDone: () => void }) {
   const k = useKitty();
   const [pick, setPick] = useState<number | null>(null);
+  const [options] = useState(() => exBOptions());
   const done = pick === 3;
   useHelp(done ? T.helpExDone : T.helpPurse);
   useEffect(() => {
@@ -80,7 +80,7 @@ function PurseExample({ onDone }: { onDone: () => void }) {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(T.exBTip);
   };
 
@@ -100,7 +100,7 @@ function PurseExample({ onDone }: { onDone: () => void }) {
           </span>
         </div>
         <div className="bt-under">
-          <NumberChoices options={[3, 4, 5, 6, 12]} onPick={choose} picked={pick} label={T.label.tipRow} guide={!done} disabled={done} />
+          <NumberChoices options={options} onPick={choose} picked={pick} label={T.label.tipRow} disabled={done} />
         </div>
         {!done && <Hint line={T.hintPredict} />}
       </div>
@@ -114,6 +114,7 @@ const OMA = { open: false, n: 100, copies: 1, add: 10, units: unitsFor(10, 2), l
 function OmaExample({ onDone }: { onDone: () => void }) {
   const k = useKitty();
   const [pick, setPick] = useState<number | null>(null);
+  const [options] = useState(() => exCOptions());
   const done = pick === 5;
   useHelp(done ? T.exLastDo : T.helpExC);
   useEffect(() => {
@@ -130,8 +131,8 @@ function OmaExample({ onDone }: { onDone: () => void }) {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
-    k.say(n === 100 ? T.exC100 : n === 105 ? T.exC105 : T.exCOther);
+    k.react("wrongPick");
+    k.say(T[exCLine(n)]);
   };
 
   const chips = pictureTrail(OMA);
@@ -153,7 +154,7 @@ function OmaExample({ onDone }: { onDone: () => void }) {
           </span>
         </div>
         <div className="bt-under">
-          <NumberChoices options={[5, 10, 50, 100, 105]} onPick={choose} picked={pick} label={T.label.tipRow} guide={!done} disabled={done} />
+          <NumberChoices options={options} onPick={choose} picked={pick} label={T.label.tipRow} disabled={done} />
         </div>
         {!done && <Hint line={T.hintPredict} />}
       </div>

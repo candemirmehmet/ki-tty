@@ -1,54 +1,12 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, NumberChoices, PickPlace, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
-import type { Band, Bi, Draw, PracticeSpec, Who } from "../../kit/index.ts";
+import type { Band, Bi } from "../../kit/index.ts";
 import { TableSvg } from "./art.tsx";
-import { calcOptions, makeChain, moved, predictOptions, rightDir, wrongOf } from "./chain.ts";
-import type { Chain, Dir, Ev, Op, SetId } from "./chain.ts";
+import { calcOptions, calcReply, moved, predictOptions, rightDir, wrongOf } from "./chain.ts";
+import type { Chain, Dir } from "./chain.ts";
 import { BackPanel, BackwardsLook, BundlePic, DayStrip, Holder } from "./parts.tsx";
 import { SETS, T } from "./text.ts";
-
-// set: the setting; len: events; st: morning; a0..a3 amounts; o0..o3: 0 take, 1 add; d: the doubling event
-// (steep), -1 for none; w: turns who comes first.
-export type K = "set" | "len" | "st" | "a0" | "a1" | "a2" | "a3" | "o0" | "o1" | "o2" | "o3" | "d" | "w";
-
-const FAM: readonly Who[] = ["papa", "mama", "dede", "babaanne"];
-const GIVERS: readonly Who[] = ["papa", "dede", "babaanne"];
-/** Who does "noch einmal so viele" in each setting. */
-const DOUBLER: Readonly<Record<SetId, Who>> = { 0: "babaanne", 1: "dede", 2: "dede", 3: "babaanne" };
-
-export function chainOf(n: Draw<K>): Chain {
-  const set = n.set as SetId;
-  const events: Ev[] = [];
-  for (let i = 0; i < n.len; i++) {
-    if (i === n.d) {
-      events.push({ op: "double", n: 2, who: DOUBLER[set] });
-      continue;
-    }
-    const op: Op = n[`o${i}` as K] === 1 ? "add" : "take";
-    // Mama's purse: she does the shopping herself; the others give her money.
-    const who = set === 1 ? (op === "take" ? "mama" : GIVERS[(n.w + i) % 3]) : FAM[(n.w + i) % 4];
-    events.push({ op, n: n[`a${i}` as K], who });
-  }
-  return makeChain(set, n.st, events);
-}
-
-export const SPEC: PracticeSpec<K> = {
-  normal: { set: [0, 3], len: [2, 3], st: [5, 30], a0: [2, 12], a1: [2, 12], a2: [2, 12], a3: [2, 12], o0: [0, 1], o1: [0, 1], o2: [0, 1], o3: [0, 1], d: [-1, -1], w: [0, 3] },
-  steep: { set: [0, 3], len: [4, 4], st: [10, 60], a0: [2, 30], a1: [2, 30], a2: [2, 30], a3: [2, 30], o0: [0, 1], o1: [0, 1], o2: [0, 1], o3: [0, 1], d: [0, 3], w: [0, 3] },
-  where: (n, band) => {
-    const steep = band === "steep";
-    const c = chainOf(n);
-    const max = steep ? 100 : 40;
-    if (c.values.some((v) => v < 0 || v > max)) return false;
-    // Halving on the way back stays whole and small: the value before doubling is 3 to 40.
-    if (steep && (c.values[n.d] < 3 || c.values[n.d] > 40)) return false;
-    const ops = c.events.map((e) => e.op);
-    if (!ops.includes("take") || !ops.includes("add")) return false;
-    if (c.values[c.values.length - 1] === c.values[0]) return false;
-    return predictOptions(c, steep).length === 4;
-  },
-};
 
 type TryRec = { v: number; fwd: number } | null;
 /** Steep: the right bundle is placed, and she works out the value on card j before the token moves on. */
@@ -162,7 +120,7 @@ export function Round({
       const afterV = values[open + 1];
       if (dir !== rightDir(ev.op)) {
         const w = wrongOf(ev, afterV);
-        k.setMood("thinking");
+        k.react("wrongPick");
         if (w.kind === "try") {
           setTry({ v: w.v, fwd: w.fwd });
           k.say(T.pWrong);
@@ -193,12 +151,12 @@ export function Round({
   const pickCalc = (g: number) => {
     if (!calc) return;
     k.cut();
-    if (g === calc.v) {
+    if (calcReply(g, calc.v) === "arrive") {
       arrive(calc.j);
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     setCalc({ ...calc, tried: [...calc.tried, g] });
     k.say(T.pCalcAgain);
   };
@@ -282,8 +240,8 @@ export function Round({
       </Scene>
       <Actions>
         {back}
-        {pick === null && <NumberChoices key="predict" options={options} onPick={choose} guide />}
-        {calc && <NumberChoices key={`calc${calc.j}`} options={calc.opts} onPick={pickCalc} tried={calc.tried} guide />}
+        {pick === null && <NumberChoices key="predict" options={options} onPick={choose} />}
+        {calc && <NumberChoices key={`calc${calc.j}`} options={calc.opts} onPick={pickCalc} tried={calc.tried} />}
         {phase === "morning" && (
           <BigButton tone="go" pop guide onClick={check}>
             <Txt line={T.checkBtn} />

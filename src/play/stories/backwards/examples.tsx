@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { BigButton, KIT, Txt } from "../../kit/index.ts";
+import { BigButton, KIT, MoreExamples, Txt } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { makeChain } from "./chain.ts";
 import type { Chain } from "./chain.ts";
 import { Round } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import type { K } from "./draws.ts";
 import { T } from "./text.ts";
 
-/** Three more days, each walked back the same way. With the main day, every family member appears. */
+/** Examples 1 to 3 after the school morning, each walked back the same way. With the main day, every family member appears. */
 export const EXAMPLES: readonly Chain[] = [
   // Mamas Geldbeutel: 15, 11, 21, 14.
   makeChain(1, 15, [
@@ -61,9 +61,7 @@ export function ExampleScene({
         done && (
           <>
             {onMore && (
-              <BigButton tone="sun" quiet guide onClick={onMore}>
-                <Txt line={T.exMore} /> ▶
-              </BigButton>
+              <MoreExamples line={T.exMore} onClick={onMore} quiet guide />
             )}
             <BigButton tone="go" quiet guide={!onMore} onClick={() => practice.next()}>
               <Txt line={KIT.practise} />

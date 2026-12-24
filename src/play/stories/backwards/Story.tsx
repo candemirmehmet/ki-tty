@@ -4,6 +4,7 @@ import {
   Actions,
   BigButton,
   Hint,
+  JudgeButtons,
   KIT,
   MathCard,
   NumberChoices,
@@ -12,6 +13,7 @@ import {
   PlateSvg,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -30,27 +32,28 @@ import { MAIN } from "./chain.ts";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
 import { Getup } from "./getup.tsx";
 import { BackPanel, BackwardsLook, BundlePic, DayStrip, Holder, Tap } from "./parts.tsx";
-import { Round, SPEC, chainOf } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import { SPEC, chainOf } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { Round } from "./practice.tsx";
 import { T } from "./text.ts";
 
 /**
  * The steps, in story order: the title, the slow way (guessing), the walk back to Mama's card, KI-tty's
- * claim and the WHY, the rest of the walk and the forward check, the idea, the school morning (what it is
- * good for), the examples, practice.
+ * claim and the WHY, the rest of the walk and the forward check, the idea, the examples (example 0 is the
+ * school morning, what it is good for; 1 to 3 the EXAMPLES), practice.
  */
-type Step = "intro" | "guess" | "walk" | "claim" | "why" | "walk2" | "idea" | "getup" | "examples" | "practice";
+type Step = "intro" | "guess" | "walk" | "claim" | "why" | "walk2" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "guess", help: T.helpGuess }, // onEnter: the scene, then the question
-  { id: "walk", line: T.walkGo, help: T.helpWalk },
-  { id: "claim", line: T.claimAsk, mood: "proud", help: T.helpClaim },
-  { id: "why", line: T.whyAsk, help: T.helpWhy },
-  { id: "walk2", line: T.walkOn, help: T.helpWalk2 },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea, then what comes next
-  { id: "getup", help: T.helpGetupPick }, // onEnter: the school morning, then the question
-  { id: "examples" }, // the round says its own lines and help
-  { id: "practice" },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "guess", kind: "show", help: T.helpGuess }, // onEnter: the scene, then the question
+  { id: "walk", kind: "show", line: T.walkGo, help: T.helpWalk },
+  { id: "claim", kind: "decide", line: T.claimAsk, mood: "proud", help: T.helpClaim },
+  { id: "why", kind: "why", line: T.whyAsk, help: T.helpWhy },
+  { id: "walk2", kind: "show", line: T.walkOn, help: T.helpWalk2 },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea, then what comes next
+  // onEnter: the school morning's scene and question when example 0 opens; each example says its own lines and help.
+  { id: "examples", kind: "examples" },
+  { id: "practice", kind: "practice" },
 ];
 
 const GUESSES = [10, 15, 20, 25] as const;
@@ -146,14 +149,15 @@ export function BackwardsStory() {
       setPos(id === "intro" || id === "guess" || id === "walk" ? 3 : id === "claim" || id === "why" || id === "walk2" ? 2 : 0);
       if (id === "guess") k.say(T.scene, { then: () => k.say(T.guessAsk) });
       if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.ideaNext) });
-      if (id === "getup") k.say(T.getupScene, { then: () => k.say(T.getupAsk) });
       if (id === "examples") {
-        setExIdx(exStart.current);
+        const i = exStart.current;
+        setExIdx(i);
         exStart.current = 0;
+        if (i === 0) k.say(T.getupScene, { then: () => k.say(T.getupAsk) });
       }
       if (id === "practice") {
         setFrom(nextFrom.current ?? "examples");
-        if (nextFrom.current === null) lastEx.current = EXAMPLES.length - 1;
+        if (nextFrom.current === null) lastEx.current = EXAMPLES.length;
         nextFrom.current = null;
         practice.next(nextBand.current);
         nextBand.current = undefined;
@@ -176,13 +180,13 @@ export function BackwardsStory() {
           : null,
   );
 
-  // The practice and example buttons on the school morning and the example screens open those steps.
+  // «Jetzt üben» on the school morning (example 0) and on the examples opens practice; back returns to that example.
   const toPractice: Practice<K> = {
     ...practice,
     next: (band) => {
       k.cut();
       nextBand.current = band;
-      nextFrom.current = s.step === "examples" ? "examples" : "getup";
+      nextFrom.current = exIdx === 0 ? "getup" : "examples";
       lastEx.current = exIdx;
       s.go("practice");
     },
@@ -200,11 +204,7 @@ export function BackwardsStory() {
     exStart.current = i;
     s.go("examples");
   };
-  const backFromPractice = () => {
-    k.cut();
-    if (from === "getup") s.go("getup");
-    else openExample(lastEx.current);
-  };
+  const backFromPractice = () => openExample(lastEx.current);
 
   const start = () => {
     sfx.meow();
@@ -273,7 +273,7 @@ export function BackwardsStory() {
       // Papa and Mama took Guetzli: they go back in. Oma added ten: they come out.
       const right = open === 1 ? piece === "out" : piece === "in";
       if (!right) {
-        k.setMood("thinking");
+        k.react("wrongPick");
         if (open === 2) {
           setTry({ v: 11, fwd: 8 });
           k.say(T.mamaWrong);
@@ -323,7 +323,7 @@ export function BackwardsStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(T.claimGentle, { then: () => recount(() => k.say(T.hintClaim)) });
   };
 
@@ -337,29 +337,24 @@ export function BackwardsStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <GuetzliSvg size={34} /> });
+    k.react("wrongPick");
     k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { then: () => recount(() => k.say(T.whyOnce)) });
   };
 
   const next = () => {
     k.cut();
-    s.go(step === "walk2" ? "idea" : "getup");
+    s.go(step === "walk2" ? "idea" : "examples");
   };
 
   if (step === "examples") {
-    const last = exIdx >= EXAMPLES.length - 1;
+    if (exIdx === 0) return <Getup key={`${s.visit}:0`} onMore={() => openExample(1)} practice={toPractice} />;
     return (
       <ExampleScene
         key={`${s.visit}:${exIdx}`}
-        ex={EXAMPLES[exIdx]}
-        backLine={exIdx === 0 ? T.toGetup : T.exPrev}
-        onBack={() => {
-          k.cut();
-          if (exIdx === 0) s.go("getup");
-          else openExample(exIdx - 1);
-        }}
-        onMore={last ? undefined : () => openExample(exIdx + 1)}
+        ex={EXAMPLES[exIdx - 1]}
+        backLine={exIdx === 1 ? T.toGetup : T.exPrev}
+        onBack={() => openExample(exIdx - 1)}
+        onMore={exIdx === EXAMPLES.length ? undefined : () => openExample(exIdx + 1)}
         practice={toPractice}
       />
     );
@@ -395,8 +390,6 @@ export function BackwardsStory() {
       </>
     );
   }
-
-  if (step === "getup") return <Getup key={s.visit} onMore={() => openExample(0)} practice={toPractice} />;
 
   const forward = step === "idea" || (step === "walk2" && checked);
   const tokenMode = walking && !checked ? (open === null && pos > 0 ? "piece" : "locked") : "still";
@@ -506,11 +499,9 @@ export function BackwardsStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton quiet onClick={start}>
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          <StartButton quiet onClick={start} />
         )}
-        {step === "guess" && mine === null && <NumberChoices options={GUESSES} onPick={pickGuess} guide />}
+        {step === "guess" && mine === null && <NumberChoices options={GUESSES} onPick={pickGuess} />}
         {step === "guess" && mine !== null && !showing && (
           <BigButton tone="sun" pop guide onClick={kittyTry}>
             <Txt line={T.kittyBtn} />
@@ -527,15 +518,14 @@ export function BackwardsStory() {
           </BigButton>
         )}
         {step === "claim" && (
-          <>
-            {/* Both plain: the colour must not give the answer away. */}
-            <BigButton tone="plain" onClick={() => pickClaim(true)}>
-              <Txt line={T.claimYes} />
-            </BigButton>
-            <BigButton tone="plain" onClick={() => pickClaim(false)}>
-              <Txt line={T.claimNo} />
-            </BigButton>
-          </>
+          <JudgeButtons
+            key={s.visit}
+            choices={[
+              { id: "yes", line: T.claimYes },
+              { id: "no", line: T.claimNo },
+            ]}
+            onPick={(id) => pickClaim(id === "yes")}
+          />
         )}
         {step === "why" && (
           // whyAsk is the question, so the chooser asks nothing on top of it.
@@ -548,6 +538,7 @@ export function BackwardsStory() {
             ]}
             onPick={why}
             prompt={null}
+            right="a"
           />
         )}
         {hint && <Hint key={`${step}${s.visit}`} line={hint} />}

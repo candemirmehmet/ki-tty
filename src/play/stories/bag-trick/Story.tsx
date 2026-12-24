@@ -5,6 +5,7 @@ import {
   BigButton,
   Hint,
   KIT,
+  MoreExamples,
   Person,
   PickPlace,
   Piece,
@@ -12,6 +13,7 @@ import {
   SameOrDifferent,
   Scene,
   Spot,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -27,8 +29,9 @@ import type { Band, Bi, Practice, StepDef } from "../../kit/index.ts";
 import { ClothBagSvg, TopHatSvg, WalnutSvg } from "./art.tsx";
 import { EXAMPLE_COUNT, ExampleScene } from "./examples.tsx";
 import { BagTrickLook, NutRow, PilePic, Table, TrickCards, Trails } from "./parts.tsx";
-import { Round, SPEC, specOf } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import { SPEC, specOf } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { Round } from "./practice.tsx";
 import { T } from "./text.ts";
 import { finished, move, numberTrail, pictureTrail, progress, start, unitsFor } from "./trick.ts";
 import type { Cfg, Ev, Play } from "./trick.ts";
@@ -40,14 +43,14 @@ import type { Cfg, Ev, Play } from "./trick.ts";
  */
 type Step = "intro" | "open" | "bag" | "decide" | "why" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "open", line: T.openScene, help: T.helpPick },
-  { id: "bag", help: T.helpFill }, // onEnter: the claim, then the bag
-  { id: "decide", line: T.decideQ, help: T.helpDecide },
-  { id: "why", line: KIT.whyPrompt, help: T.helpWhy },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea, then what it is good for
-  { id: "examples" }, // each example says its own opening line and help
-  { id: "practice" }, // the round says its own opening line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "open", kind: "show", line: T.openScene, help: T.helpPick },
+  { id: "bag", kind: "show", help: T.helpFill }, // onEnter: the claim, then the bag
+  { id: "decide", kind: "decide", line: T.decideQ, help: T.helpDecide },
+  { id: "why", kind: "why", line: KIT.whyPrompt, help: T.helpWhy },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea, then what it is good for
+  { id: "examples", kind: "examples" }, // each example says its own opening line and help
+  { id: "practice", kind: "practice" }, // the round says its own opening line and help
 ];
 
 const HAT = <TopHatSvg size={44} />;
@@ -273,7 +276,7 @@ export function BagTrickStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(T.decideDiff, { then: () => c.run("plate", 5, { speak: true, then: () => k.say(T.hintDecide) }) });
   };
 
@@ -294,7 +297,7 @@ export function BagTrickStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     if (id === "b") k.say(T.whyGentleB, { then: () => c.run("plate", 5, { speak: true, then: () => k.say(T.whyOnce) }) });
     else
       k.say(T.whyGentleC, {
@@ -444,9 +447,7 @@ export function BagTrickStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton quiet onClick={start0}>
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          <StartButton quiet onClick={start0} />
         )}
         {inBag && filling && b > 0 && (
           <BigButton tone="go" pop guide={b !== n} onClick={tie}>
@@ -471,15 +472,14 @@ export function BagTrickStory() {
               prompt={null}
               reasons={[{ id: "a", text: T.whyA }, ...(offerB ? [{ id: "b", text: T.whyB }] : []), { id: "c", text: T.whyC }]}
               onPick={why}
+              right="a"
             />
             <Hint key={`h${s.visit}`} line={T.hintWhy} />
           </>
         )}
         {step === "idea" && (
           <>
-            <BigButton tone="sun" quiet onClick={() => openExample(0)}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
+            <MoreExamples line={T.exMore} quiet onClick={() => openExample(0)} />
             <BigButton tone="go" quiet onClick={() => toPractice()}>
               <Txt line={KIT.practise} />
             </BigButton>
