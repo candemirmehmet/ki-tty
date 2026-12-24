@@ -1,12 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Actions,
   BigButton,
   Hint,
-  KIT,
+  JudgeButtons,
   MathCard,
-  NumberChoices,
+  MoreExamples,
+  PracticeBar,
+  PractiseButton,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -21,8 +24,9 @@ import {
 import type { OnPlace, StepDef } from "../../kit/index.ts";
 import { ChestnutSvg, SackSvg } from "./art.tsx";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
-import { AverageLook, Bar, LevelBoard, useLevel } from "./parts.tsx";
-import { Round, SPEC } from "./practice.tsx";
+import { SPEC } from "./draws.ts";
+import { AverageLook, LevelBoard, useLevel } from "./parts.tsx";
+import { Round } from "./practice.tsx";
 import { NOUN, PEOPLE, T } from "./text.ts";
 import type { Carrier } from "./text.ts";
 
@@ -32,28 +36,33 @@ import type { Carrier } from "./text.ts";
  */
 type Step = "intro" | "level" | "judge" | "why" | "ribbon" | "big" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "level", help: T.helpLevel }, // onEnter: the scene, the count of 20, then KI-tty's claim
-  { id: "judge", line: T.claimAgain, mood: "proud", help: T.helpJudge },
-  { id: "why", help: T.helpWhy }, // the WhyChooser asks "Warum?"
-  { id: "ribbon", help: T.helpRibbon }, // onEnter: set 2 and the ribbon offer
-  { id: "big", help: T.helpBig }, // onEnter: the big set
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea chain
-  { id: "examples" }, // the example scene says its own opening line and help
-  { id: "practice" }, // the round says its own opening line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "level", kind: "show", help: T.helpLevel }, // onEnter: the scene, the count of 20, then KI-tty's claim
+  { id: "judge", kind: "decide", line: T.claimAgain, mood: "proud", help: T.helpJudge },
+  { id: "why", kind: "why", help: T.helpWhy }, // the WhyChooser asks "Warum?"
+  { id: "ribbon", kind: "show", help: T.helpRibbon }, // onEnter: set 2 and the ribbon offer
+  { id: "big", kind: "show", help: T.helpBig }, // onEnter: the big set
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea chain
+  { id: "examples", kind: "examples" }, // the example scene says its own opening line and help
+  { id: "practice", kind: "practice" }, // the round says its own opening line and help
 ];
 
 const SET1: readonly number[] = [7, 3, 6, 4];
 const FIVES: readonly number[] = [5, 5, 5, 5];
 const SET2: readonly number[] = [8, 3, 6, 7];
 const BIG: readonly number[] = [38, 42, 41, 39];
+/** Set 1 counted by columns, a running total per pile (7, 3, 6, 4): four numbers to hear, not twenty. */
+const RUN1: readonly number[] = [7, 10, 16, 20];
+const FIVES_RUN: readonly number[] = [5, 10, 15, 20];
+/** A story timer, never shown: if a line drops the demo's `then`, set 2 still comes back unlocked. */
+const DEMO_MAX_MS = 30000;
 /** Set 1 has 8 rows: a pile of 7 leaves the top row free for the Piece. */
 const ROWS1 = 8;
 /** Judge and why show 5, 5, 5, 5 only: 6 rows keep the answers and the hint above the fold. */
 const ROWS_FIVES = 6;
 const FAMILY: readonly Carrier[] = PEOPLE.map((who) => ({ who }));
 const NUT = NOUN.nut;
-const fives = (i: number) => String(5 * i);
+const fives = (i: number) => String(FIVES_RUN[i - 1]);
 
 export function AverageStory() {
   const k = useKitty();
@@ -89,8 +98,8 @@ export function AverageStory() {
           then: () =>
             k.say(T.countFirst, {
               then: () =>
-                count.run("all", 20, {
-                  speak: true,
+                count.run("cols", 4, {
+                  say: (i) => String(RUN1[i - 1]),
                   then: () => {
                     setCounted(true);
                     k.say(T.total20, { then: sayClaim });
@@ -218,8 +227,7 @@ export function AverageStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
-    k.react("tumble", { item: <ChestnutSvg size={34} /> });
+    k.react("wrongPick");
     k.say(T.fetchGentle, { then: () => count.run("cols", 4, { say: fives, then: () => k.say(T.hintJudge) }) });
   };
 
@@ -232,7 +240,7 @@ export function AverageStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { then: () => count.run("cols", 4, { say: fives, then: () => k.say(T.whyOnce) }) });
     k.later(4000, () => k.setMood("curious"));
   };
@@ -261,15 +269,7 @@ export function AverageStory() {
 
   if (step === "practice") {
     const round = practice.round;
-    // A small back button, so it shares one row with the practice bar.
-    const bar = (
-      <>
-        <BigButton tone="plain" quiet label={from === "idea" ? T.toIdea : T.exBack} onClick={backFromPractice}>
-          ◀
-        </BigButton>
-        <Bar practice={practice} guide={doneRound === round} />
-      </>
-    );
+    const bar = <PracticeBar practice={practice} back={{ label: from === "idea" ? T.toIdea : T.exBack, onClick: backFromPractice }} guide={doneRound === round} />;
     return (
       <>
         {practice.nums ? (
@@ -311,7 +311,7 @@ export function AverageStory() {
               phase={step === "level" ? "free" : "done"}
               count={count}
               onPlace={placeLevel}
-              colsStep={5}
+              colsAt={step === "level" ? RUN1 : FIVES_RUN}
               still={!claimSaid}
             />
             <div className="average-aside">
@@ -333,17 +333,20 @@ export function AverageStory() {
       <Actions>
         {step === "intro" && (
           <>
-            <BigButton quiet onClick={start}>
-              {k.t(KIT.start)} ▶
-            </BigButton>
+            <StartButton quiet onClick={start} />
             <Hint key={s.visit} line={T.hintIntro} />
           </>
         )}
         {step === "level" && claimSaid && <Hint key={s.visit} line={T.hintLevel} />}
         {step === "judge" && (
           <>
-            {/* The kit's number row: one neutral colour for both, so only the board can decide. */}
-            <NumberChoices options={[5, 7]} text={(n) => (n === 5 ? T.enough : T.fetch)} size={56} onPick={(n) => judge(n === 5 ? "enough" : "fetch")} />
+            <JudgeButtons
+              choices={[
+                { id: "enough", line: T.enough },
+                { id: "fetch", line: T.fetch },
+              ]}
+              onPick={judge}
+            />
             <span className="average-recount">
               <BigButton tone="plain" pop onClick={recount}>
                 <Txt line={T.recount} />
@@ -362,6 +365,7 @@ export function AverageStory() {
                 { id: "c", text: T.whyC },
               ]}
               onPick={why}
+              right="a"
             />
             <span className="average-recount">
               <BigButton tone="plain" pop onClick={recount}>
@@ -373,12 +377,8 @@ export function AverageStory() {
         )}
         {step === "idea" && (
           <>
-            <BigButton tone="sun" quiet guide onClick={() => openExample(0)}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
-            <BigButton tone="go" quiet onClick={goPractice}>
-              <Txt line={KIT.practise} /> ▶
-            </BigButton>
+            <MoreExamples quiet guide line={T.exMore} onClick={() => openExample(0)} />
+            <PractiseButton onClick={goPractice} />
             <Hint key={s.visit} line={T.hintIdea} silent />
           </>
         )}
@@ -396,6 +396,8 @@ function Set2({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   const count = useCounting();
   const [demo, setDemo] = useState(false);
+  // True while the show runs: every step of its chain checks it, so a late callback never moves set 2.
+  const live = useRef(false);
   const lv = useLevel({ start: SET2, unit: 1, item: NUT, count, after: T.fillDo, onLevel: finish });
   useWatch(demo);
 
@@ -413,9 +415,27 @@ function Set2({ onNext }: { onNext: () => void }) {
     setDemo(false);
   };
 
+  /** The show is over: set 2 comes back unlocked. Runs once, from the chain's end or from the timer. */
+  const end = () => {
+    if (!live.current) return;
+    live.current = false;
+    k.cut();
+    sfx.whoosh();
+    restore();
+    k.say(T.nowYou, { mood: "curious" });
+  };
+  const endRef = useRef(end);
+  endRef.current = end;
+  useEffect(() => {
+    if (!demo) return;
+    const t = window.setTimeout(() => endRef.current(), DEMO_MAX_MS);
+    return () => window.clearTimeout(t);
+  }, [demo]);
+
   /** KI-tty lays the ribbon on set 1 at 6, then at 5, and hands set 2 back. Everything is locked meanwhile. */
   const showHow = () => {
     k.cut();
+    live.current = true;
     setDemo(true);
     lv.setPiles(SET1);
     lv.setRibbon(null);
@@ -424,22 +444,16 @@ function Set2({ onNext }: { onNext: () => void }) {
       mood: "proud",
       then: () =>
         k.later(300, () => {
+          if (!live.current) return;
           lv.setRibbon(6);
           k.say(T.demo6, {
             mood: "thinking",
             then: () =>
               k.later(400, () => {
+                if (!live.current) return;
                 lv.setRibbon(5);
                 sfx.group();
-                k.say(T.demo5, {
-                  mood: "happy",
-                  then: () =>
-                    k.later(1600, () => {
-                      sfx.whoosh();
-                      restore();
-                      k.say(T.nowYou, { mood: "curious" });
-                    }),
-                });
+                k.say(T.demo5, { mood: "happy", then: () => k.later(1600, end) });
               }),
           });
         }),

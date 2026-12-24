@@ -175,12 +175,14 @@ export function TerraceBoard(p: TerraceProps) {
     const t = s.L;
     const j = cardOf(s.cards, n / t, t);
     if (j < 0 && spot !== "page") {
-      k.say(T.toCardButNew, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.toCardButNew);
       return false;
     }
     if (j >= 0 && spot !== `card-${j}`) {
       set({ ...s, glow: j });
-      k.say(spot === "page" ? T.toNewButTwin : T.toWrongTwin, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(spot === "page" ? T.toNewButTwin : T.toWrongTwin);
       return false;
     }
     const f = fileShape(s, n, t);
@@ -295,8 +297,6 @@ export function TerraceBoard(p: TerraceProps) {
 
   const pending = pendingOf(st, n);
   const waiting = pending && st.readyL === st.L && st.show === null;
-  const j = waiting && st.L !== null ? cardOf(st.cards, n / st.L, st.L) : -2;
-  const right: "page" | number | null = !waiting ? null : j < 0 ? "page" : j;
 
   // The show-me hand: the waiting terrace first; then the marker to the lowest untested tick up to the stop;
   // then the flag onto the stop.
@@ -338,7 +338,7 @@ export function TerraceBoard(p: TerraceProps) {
             {p.ruler ?? (
               <Ruler n={n} tested={st.tested} at={st.at} flag={st.flag} wash={st.wash} active={!st.done} marked={!pending} guide={tickGuide} />
             )}
-            {book && <PlanBook cards={st.cards} waiting={waiting} right={right} glow={st.glow ?? p.glow ?? null} flown={`${uid}-file`} />}
+            {book && <PlanBook cards={st.cards} waiting={waiting} decision={!st.done} glow={st.glow ?? p.glow ?? null} flown={`${uid}-file`} />}
             <div className="rect-hint">
               {/* hintFile stays quiet: the fits line just said the same. */}
               <Hint line={hint} silent={pending || p.hintSilent === true} />

@@ -37,7 +37,8 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       return;
     }
     sfx.lookAgain();
-    k.say(id === "confirm" ? T.gentleConfirm : T.gentleSock, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(id === "confirm" ? T.gentleConfirm : T.gentleSock);
     c.run("nine", 3, { say: (i) => String(i * 3) });
   };
 
@@ -60,6 +61,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
           <WhyChooser
             prompt={T.whyAsk}
             onPick={pick}
+            right="oddRect"
             reasons={[
               { id: "oddRect", text: T.whyRight },
               { id: "confirm", text: T.whyConfirm },

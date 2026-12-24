@@ -218,12 +218,39 @@ export const STORIES: readonly StoryWalk[] = [
     drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
     why: {},
   },
+  // S7: no line in sharing, fractions, rectangles or average names a button by colour (text:check --colour, 2026-12-24).
+  {
+    id: "sharing", pkg: "S7", steep: "shown", practiceEntry: "exempt", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      practiceEntry: "FT47: helpChoose text.ts:179-181, the idea help (Story.tsx:69), names «Nochmal»",
+      backIntoExample: "back from practice reopens the example it came from, Story.tsx:237-241",
+    },
+  },
+  {
+    id: "fractions", pkg: "S7", steep: "shown", practiceEntry: "exempt", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      practiceEntry: "FT47: helpNext text.ts:88-90, the idea help (Story.tsx:42), names «Nochmal»",
+      backIntoExample: "back from practice reopens the example it came from, Story.tsx:322-326",
+    },
+  },
+  // rectangles: the claim step holds no JudgeButtons, so the judge spec reads its why step.
+  {
+    id: "rectangles", pkg: "S7", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "why", tightRow: false,
+    why: {},
+  },
+  {
+    id: "average", pkg: "S7", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { backIntoExample: "practice entered by the step bar goes back to the last example, Story.tsx:118-123, 162-165" },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
-  "average", "backwards", "bag-trick", "balance", "fractions", "machine", "pattern", "rectangles", "sharing", "stairs",
-  "word-patterns",
+  "backwards", "bag-trick", "balance", "machine", "pattern", "stairs", "word-patterns",
 ];
 
 export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {

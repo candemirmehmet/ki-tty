@@ -8,6 +8,7 @@ import {
   Person,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   sfx,
@@ -22,22 +23,23 @@ import { IdeaBoard } from "./idea.tsx";
 import { lengthsOf } from "./logic.ts";
 import { ChipRow, ProofShelf, RectLook } from "./parts.tsx";
 import type { PlanCardData } from "./parts.tsx";
-import { Round, SPEC, prepare, seen } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import { LONELY_RIGHT, LONELY_SLIPS, SPEC, lonelyOptions, prepare } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { Round, seen } from "./practice.tsx";
 import { T } from "./text.ts";
 import { WhyBoard } from "./why.tsx";
 
 /** The slow way with 12, the single row of 13, KI-tty's claim on 9 and 15, WHY, the flag on 36, the idea, practice. */
 type Step = "intro" | "twelve" | "thirteen" | "claim" | "why" | "thirtysix" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "twelve", line: T.twelve, help: T.helpTest },
-  { id: "thirteen", line: T.thirteen, help: T.helpTest },
-  { id: "claim", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then the 9
-  { id: "why", help: T.helpWhy }, // the WhyChooser asks
-  { id: "thirtysix", help: T.helpFlag }, // onEnter: 36, then the flag offer
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea lines
-  { id: "practice" }, // the round says its own line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "twelve", kind: "show", line: T.twelve, help: T.helpTest },
+  { id: "thirteen", kind: "show", line: T.thirteen, help: T.helpTest },
+  { id: "claim", kind: "decide", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then the 9
+  { id: "why", kind: "why", help: T.helpWhy }, // the WhyChooser asks
+  { id: "thirtysix", kind: "show", help: T.helpFlag }, // onEnter: 36, then the flag offer
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea lines
+  { id: "practice", kind: "practice" }, // the round says its own line
 ];
 
 type Phase = "test" | "ask" | "done";
@@ -52,6 +54,8 @@ export function RectanglesStory() {
   const [pick, setPick] = useState<number | null>(null);
   const [cards36, setCards36] = useState<readonly PlanCardData[]>([]);
   const [glow36, setGlow36] = useState<number | null>(null);
+  // Never shown as is: every way into thirtysix runs onEnter, which draws the options.
+  const [lonelyOpts, setLonelyOpts] = useState<readonly number[]>(() => [LONELY_SLIPS[1], LONELY_RIGHT]);
   const [doneRound, setDoneRound] = useState(-1);
 
   const s = useSteps(STEPS, {
@@ -68,6 +72,7 @@ export function RectanglesStory() {
         k.say(T.claimNine, { queue: true });
       }
       if (id === "thirtysix") {
+        setLonelyOpts(lonelyOptions());
         k.say(T.thirtysix, { mood: "curious" });
         k.say(T.flagOffer, { queue: true });
       }
@@ -79,10 +84,11 @@ export function RectanglesStory() {
         k.say(T.useful, { queue: true });
       }
       if (id === "practice") {
-        // Every way into practice (step bar, browser back, home and back again) starts a fresh visit.
+        // Every way into practice (step bar, browser back, home and back again) starts a fresh round in the band
+        // she left, so «Steiler» stays pressed.
         seen.practice = false;
-        prepare("normal", null);
-        practice.next("normal");
+        prepare(practice.band, null);
+        practice.next();
       }
     },
   });
@@ -123,16 +129,14 @@ export function RectanglesStory() {
           </TitleCard>
         </Scene>
         <Actions compact>
-          <BigButton
+          <StartButton
             pop
             quiet
             onClick={() => {
               sfx.meow();
               s.go("twelve");
             }}
-          >
-            <Txt line={KIT.start} /> ▶
-          </BigButton>
+          />
         </Actions>
         <RectLook />
       </>
@@ -165,7 +169,7 @@ export function RectanglesStory() {
     const lonely = (x: number) => {
       k.cut();
       setPick(x);
-      if (x === 9) {
+      if (x === LONELY_RIGHT) {
         sfx.done();
         k.react("cheer");
         setPhase("done");
@@ -174,8 +178,9 @@ export function RectanglesStory() {
         return;
       }
       sfx.lookAgain();
+      k.react("wrongPick");
       setGlow36(x === 10 ? cards36.findIndex((c) => c.a === c.b) : null);
-      k.say(x === 10 ? T.lonely10 : T.lonely5, { mood: "thinking" });
+      k.say(x === 10 ? T.lonely10 : T.lonely5);
     };
     return (
       <TerraceBoard
@@ -194,7 +199,7 @@ export function RectanglesStory() {
         }}
         actions={
           phase === "ask" ? (
-            <NumberChoices options={[5, 9, 10]} picked={pick} onPick={lonely} size={64} />
+            <NumberChoices options={lonelyOpts} picked={pick} onPick={lonely} size={64} />
           ) : phase === "done" ? (
             next("idea")
           ) : null

@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { BAR_PX, Grid, GridPiece, Person, Piece, Spot, Txt, fitPitch, useKitty } from "../../kit/index.ts";
+import { BAR_PX, Decision, Grid, GridPiece, Person, Piece, Spot, Txt, fitPitch, useKitty } from "../../kit/index.ts";
 import type { GridCell, GridFly } from "../../kit/index.ts";
 import { CardMarkSvg, FlagSvg, LeftMarkSvg, MarkerSvg, MiniRect, StoneSvg, TwinSvg } from "./art.tsx";
 import { TICKS, layoutOf } from "./logic.ts";
@@ -194,38 +194,41 @@ export function ProofShelf({ items }: { items: readonly { n: number; card: PlanC
 }
 
 /**
- * Papa's plan book: six slots, the cards first, then the one open page. While a terrace waits every slot is
- * marked alike, so the right one is found by thinking; the show-me hand alone points there (`guide`).
+ * Papa's plan book: six slots, the cards first, then the one open page. Where the waiting terrace goes is her
+ * decision: every slot is marked alike and the hand rings the book whole, never a slot.
  */
 export function PlanBook({
   cards,
   waiting,
-  right,
+  decision,
   glow,
   flown,
 }: {
   cards: readonly PlanCardData[];
   waiting: boolean;
-  /** Where the waiting terrace belongs: the open page or a card index. */
-  right: "page" | number | null;
+  /**
+   * False once the board is done: the slots stay buttons, so a Decision would keep counting as waiting and the hand
+   * would ring the book instead of the 36 question. The switch comes with the flag, focus is not in the book then.
+   */
+  decision: boolean;
   glow: number | null;
   /** The layoutId prefix of the last filing (its picture flies in). */
   flown: string | null;
 }) {
   const { lang } = useKitty();
-  return (
+  const slots = (
     <div className="rect-book" role="group" aria-label={T.bookLabel[lang]}>
       {Array.from({ length: 6 }, (_, i) => {
         const card = cards[i];
         if (card)
           return (
-            <Spot key={i} id={`card-${i}`} label={T.cardAria(card.a, card.b)} accepts={waiting} guide={waiting && right === i} className="rect-slot">
+            <Spot key={i} id={`card-${i}`} label={T.cardAria(card.a, card.b)} accepts={waiting} className="rect-slot">
               <PlanCard card={card} glow={glow === i} flown={flown} />
             </Spot>
           );
         if (i === cards.length)
           return (
-            <Spot key={i} id="page" label={T.pageLabel} accepts={waiting} guide={waiting && right === "page"} className="rect-slot rect-page">
+            <Spot key={i} id="page" label={T.pageLabel} accepts={waiting} className="rect-slot rect-page">
               <span className="rect-page-txt">
                 <span className="rect-page-plus" aria-hidden="true">
                   +
@@ -238,6 +241,7 @@ export function PlanBook({
       })}
     </div>
   );
+  return decision ? <Decision className="rect-bookdec">{slots}</Decision> : <div className="rect-bookdec">{slots}</div>;
 }
 
 /** The top strip: Papa, the stone count, something in the middle, the marker and the flag. */
@@ -343,6 +347,7 @@ const LOOK = `
 .pl-spot.rect-tick.is-wash { background: #e4e4e4; }
 .pl-spot.rect-tick.is-at { box-shadow: inset 0 0 0 3px var(--violet); }
 .rect-tick-icons { display: flex; align-items: center; gap: 1px; height: 20px; }
+.rect-bookdec { display: flex; justify-content: center; min-height: 0; }
 .rect-book { display: flex; justify-content: center; gap: 4px; }
 .rect-slot, .pl-spot.rect-slot { box-sizing: border-box; width: 100px; height: 88px; padding: 0; border-radius: 12px; }
 .rect-empty { border: 2px dashed #e6e1d4; opacity: 0.6; }

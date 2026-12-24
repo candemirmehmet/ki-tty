@@ -2,7 +2,7 @@
 // with 4 marks (fill it three quarters). No WHY round.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, CountBadge, Hint, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Decision, Hint, JudgeButtons, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChocoCell, Frac, GlassSvg, JugSvg, LOOK } from "./parts.tsx";
 import { T, fracKey } from "./text.ts";
 
@@ -92,7 +92,7 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(X.gentle, {
       then: () => count.run("t", 4, { speak: true, then: () => count.run("q", 3, { speak: true, then: () => k.say(X.gentleEnd, { mood: "curious", queue: true }) }) }),
     });
@@ -130,12 +130,13 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
         {third && quarter && !done && (
           <>
             <Hint line={X.doPick} silent />
-            <BigButton tone="plain" onClick={() => pick("third")}>
-              <Txt line={X.pickThird} />
-            </BigButton>
-            <BigButton tone="plain" onClick={() => pick("quarter")}>
-              <Txt line={X.pickQuarter} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "third", line: X.pickThird },
+                { id: "quarter", line: X.pickQuarter },
+              ]}
+              onPick={pick}
+            />
           </>
         )}
         {done && children}
@@ -186,7 +187,7 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(X.less, { then: () => count.run("m", full, { speak: true, then: () => k.say(X.lessEnd, { mood: "curious", queue: true }) }) });
   };
 
@@ -200,7 +201,9 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
               <Txt line={KIT.mama} />
             </span>
             <div className="fr-jug">
-              <Spot id="jug" label={X.jug(full)} accepts={!done && full < 4} className="fr-jugspot">
+              {/* At three quarters the jug still takes a fourth glass (X.over pours it back), but unmarked: no ring, and
+                  the hand rings «Genug» instead of showing that pour. */}
+              <Spot id="jug" label={X.jug(full)} accepts={!done && full < 4} unmarked={full === 3} className="fr-jugspot">
                 <span style={{ position: "relative", display: "inline-block" }}>
                   <JugSvg full={full} height={250} />
                   {Array.from({ length: count.shown("m") }, (_, i) => (
@@ -214,7 +217,7 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
             </div>
             <div className="fr-glasses">
               {GLASSES.slice(full).map((g, i) => (
-                <Piece key={g} id={g} label={X.glass} wiggle={i === 0 && !done} disabled={done} className="fr-glass">
+                <Piece key={g} id={g} label={X.glass} wiggle={i === 0 && !done && full < 3} disabled={done} className="fr-glass">
                   <GlassSvg size={56} />
                 </Piece>
               ))}
@@ -227,12 +230,12 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
         {!done && full === 0 && <Hint line={X.doPour} />}
         {!done && full > 0 && full < 4 && <Hint line={X.doMore} />}
         {!done && full > 0 && full < 4 && (
-          // At three quarters the right move is «Genug», not one more glass: the hand rings it.
-          <span data-guide={full === 3 ? "tap" : undefined} style={{ display: "inline-block" }}>
+          // «Genug» is her verdict on the jug: a Decision, so the hand never taps it; at three quarters it is ringed whole.
+          <Decision className="fr-enough">
             <BigButton tone="go" onClick={enough}>
               <Txt line={X.enough} />
             </BigButton>
-          </span>
+          </Decision>
         )}
         {done && children}
       </Actions>

@@ -47,8 +47,9 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
       return;
     }
     sfx.lookAgain();
+    k.react("wrongPick");
     const r = Math.sqrt(x);
-    k.say(Number.isInteger(r) ? pickLine(T.mostLonely, r) : T.mostWrong, { mood: "thinking" });
+    k.say(Number.isInteger(r) ? pickLine(T.mostLonely, r) : T.mostWrong);
   };
 
   const next = sacks.find((x) => !flagged.includes(x));

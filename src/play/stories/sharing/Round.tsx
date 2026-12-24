@@ -3,21 +3,11 @@
 // not enough for every plate are opened, then the single ones go round by round (long division by hand).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, Scene, Txt, joined, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, NumberChoices, Scene, Txt, answerOptions, joined, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import type { PracticeSpec } from "../../kit/index.ts";
 import { GuetzliSvg, Look, TenPackSvg } from "./art.tsx";
+import { ONES_COL, afterGuess, guessMistakes, onesCols, plateWidth, resultLead } from "./draws.ts";
 import { T } from "./text.ts";
-
-// Normal: up to 30, with and without a rest. Steep: 20 to 100 on 2 to 9 plates.
-export const PRACTICE: PracticeSpec<"g" | "q" | "r"> = {
-  normal: { g: [2, 5], q: [2, 6], r: [0, 4] },
-  steep: { g: [2, 9], q: [3, 12], r: [0, 8] },
-  where: (n, band) => {
-    const t = n.g * n.q + n.r;
-    return n.r < n.g && (band === "steep" ? t >= 20 && t <= 100 : t <= 30);
-  },
-};
 
 type Phase = "guess" | "tens" | "open" | "deal" | "done";
 interface Heap {
@@ -30,10 +20,6 @@ const value = (h: Heap) => h.tens * 10 + h.ones;
 const HINT: Record<Phase, Bi> = { guess: T.hPGuess, tens: T.pDoTens, open: T.pDoOpen, deal: T.pDoRound, done: T.hPDone };
 const HELP: Record<Phase, Bi> = { guess: T.helpPGuess, tens: T.helpTens, open: T.helpOpen, deal: T.helpRound, done: T.helpPDone };
 
-function guessOptions(q: number): number[] {
-  return shuffle(q > 1 ? [q - 1, q, q + 1] : [q, q + 1, q + 2]);
-}
-
 /** `back` is always there; `children` (the ways on) only when the round is done, so nothing else is marked. */
 export function SharingRound({ g, q, r, steep, back, children }: { g: number; q: number; r: number; steep: boolean; back: ReactNode; children: ReactNode }) {
   const k = useKitty();
@@ -42,7 +28,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
   const [guess, setGuess] = useState(0);
   const [pile, setPile] = useState<Heap>(() => (steep ? { tens: Math.floor(total / 10), ones: total % 10 } : { tens: 0, ones: total }));
   const [plates, setPlates] = useState<readonly Heap[]>(() => Array.from({ length: g }, () => ({ tens: 0, ones: 0 })));
-  const [options] = useState(() => guessOptions(q));
+  const [options] = useState(() => answerOptions(q, guessMistakes(g, q, r), { count: 3, key: "sharing-guess", min: 1 }));
   useHelp(HELP[phase]);
 
   useEffect(() => {
@@ -57,7 +43,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     sfx.done();
     k.react("cheer");
     // Each joined line ends on its number; the next piece follows as its own line.
-    const each = guess === q ? joined(T.pHit, T.pEach, q) : joined(T.pEach, q);
+    const each = joined(...resultLead(guess, q).map((key) => T[key]), q);
     const more = () => k.say(T.pMore, { mood: "curious" });
     const check = () => k.say(joined(T.pMulLead, g * q), { then: r > 0 ? () => k.say(joined(T.pMulRest, total), { then: more }) : more });
     const lines = () => k.say(each, { mood: "proud", then: () => k.say(joined(T.pRest, r), { then: check }) });
@@ -69,7 +55,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     sfx.pop();
     setGuess(n);
     setPhase(steep ? "tens" : "deal");
-    k.say(steep ? T.pTensFirst : T.pCheck, { mood: "happy", then: () => k.say(steep ? T.pDoTens : T.pDoRound) });
+    k.say(T[afterGuess(steep)], { mood: "happy", then: () => k.say(steep ? T.pDoTens : T.pDoRound) });
   };
 
   const dealTens = () => {
@@ -120,7 +106,8 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     else k.say(T.num(each));
   };
 
-  const width = Math.min(104, Math.floor(880 / g) - 8);
+  const width = plateWidth(g);
+  const cols = onesCols(width);
   const done = phase === "done";
 
   return (
@@ -147,7 +134,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
                   <TenPackSvg key={j} h={32} />
                 ))}
               </span>
-              <span className="sh-pones">
+              <span className="sh-pones" style={{ gridTemplateColumns: `repeat(${cols}, ${ONES_COL.size}px)` }}>
                 {Array.from({ length: p.ones }, (_, j) => (
                   <GuetzliSvg key={j} size={15} />
                 ))}
@@ -162,11 +149,7 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
               <p>
                 <Txt line={T.pAsk} />
               </p>
-              {options.map((n) => (
-                <BigButton key={n} tone="plain" onClick={() => pick(n)}>
-                  {n}
-                </BigButton>
-              ))}
+              <NumberChoices options={options} onPick={pick} />
             </>
           )}
           {phase === "tens" && (

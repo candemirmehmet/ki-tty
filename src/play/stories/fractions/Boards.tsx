@@ -1,6 +1,6 @@
 // The two hands-on boards of the main scene: cutting a pizza, and laying quarters on a half.
 import type { ReactNode } from "react";
-import { CountBadge, KIT, Person, PickPlace, Piece, Spot, Txt, useKitty } from "../../kit/index.ts";
+import { CountBadge, Decision, KIT, Person, PickPlace, Piece, Spot, Txt, useKitty } from "../../kit/index.ts";
 import type { OnPlace } from "../../kit/index.ts";
 import { Frac, HalfSvg, KnifeSvg, PizzaSvg, QuarterSvg } from "./parts.tsx";
 import type { Cut, Quarter } from "./parts.tsx";
@@ -14,7 +14,8 @@ export type CutSpot = "mid" | "side" | "across";
 
 /**
  * A pizza on a board with dashed cut lines to put a knife on. `people` stand beside it; `left` is
- * shown before it (the first pizza, already cut).
+ * shown before it (the first pizza, already cut). Where to cut is her fairness choice, so the board is a
+ * Decision and no line is marked; the knives stay outside it as the tool she carries.
  */
 export function CutBoard({
   cuts,
@@ -23,7 +24,6 @@ export function CutBoard({
   onPlace,
   people,
   left,
-  guideSpot = null,
   ghost = [],
 }: {
   cuts: readonly Cut[];
@@ -32,8 +32,6 @@ export function CutBoard({
   onPlace: OnPlace;
   people: readonly ("papa" | "mama" | "babaanne")[];
   left?: ReactNode;
-  /** The right line, ringed by the show-me hand (the side line comes first on the page). */
-  guideSpot?: CutSpot | null;
   /** KI-tty's demo: see-through knives lying on these lines. */
   ghost?: readonly CutSpot[];
 }) {
@@ -53,26 +51,27 @@ export function CutBoard({
           </div>
           {left}
         </div>
-        <div className="fr-board" role="group" aria-label={k.t(T.pizzaCut(n))}>
-          <PizzaSvg size={220} cuts={cuts} />
-          {spots.map((sp) => (
-            <Spot
-              key={sp}
-              id={sp}
-              label={sp === "mid" ? T.cutMid : sp === "side" ? T.cutSide : T.cutAcross}
-              className={`fr-cut fr-cut-${sp === "across" ? "h" : "v"}`}
-              style={sp === "across" ? undefined : { left: sp === "mid" ? 86 : 30 }}
-              guide={sp === guideSpot}
-            >
-              <span className="fr-line" />
-            </Spot>
-          ))}
-          {ghost.map((g) => (
-            <span key={g} className={`fr-ghost fr-ghost-${g === "across" ? "h" : "v"}${k.calm ? "" : " fr-ghost-move"}`} aria-hidden="true">
-              <KnifeSvg size={104} />
-            </span>
-          ))}
-        </div>
+        <Decision className="fr-cutdec">
+          <div className="fr-board" role="group" aria-label={k.t(T.pizzaCut(n))}>
+            <PizzaSvg size={220} cuts={cuts} />
+            {spots.map((sp) => (
+              <Spot
+                key={sp}
+                id={sp}
+                label={sp === "mid" ? T.cutMid : sp === "side" ? T.cutSide : T.cutAcross}
+                className={`fr-cut fr-cut-${sp === "across" ? "h" : "v"}`}
+                style={sp === "across" ? undefined : { left: sp === "mid" ? 86 : 30 }}
+              >
+                <span className="fr-line" />
+              </Spot>
+            ))}
+            {ghost.map((g) => (
+              <span key={g} className={`fr-ghost fr-ghost-${g === "across" ? "h" : "v"}${k.calm ? "" : " fr-ghost-move"}`} aria-hidden="true">
+                <KnifeSvg size={104} />
+              </span>
+            ))}
+          </div>
+        </Decision>
         <div className="fr-knives">
           {Array.from({ length: knives }, (_, i) => (
             <Piece key={`k${i}`} id={`knife-${i}`} label={T.knife} wiggle={i === 0} className="fr-knife">
