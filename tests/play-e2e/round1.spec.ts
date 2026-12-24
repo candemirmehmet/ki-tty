@@ -97,7 +97,9 @@ for (const id of ROUND1) {
       await page.evaluate(() => {
         const w = window as unknown as { __walkPointers: number };
         w.__walkPointers = 0;
-        for (const t of ["pointerdown", "mousedown", "touchstart"]) window.addEventListener(t, () => w.__walkPointers++, true);
+        // Only events from a real pointer: Motion's press gesture answers Enter on a BigButton with an untrusted
+        // pointerdown of its own (motion-dom gestures/press/utils/keyboard.mjs), which is still the keyboard.
+        for (const t of ["pointerdown", "mousedown", "touchstart"]) window.addEventListener(t, (e) => void (e.isTrusted && w.__walkPointers++), true);
       });
       await keys.reach(page, walk);
       expect(await page.evaluate(() => (window as unknown as { __walkPointers: number }).__walkPointers), "pointer events during the keys").toBe(0);
