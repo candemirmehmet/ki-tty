@@ -134,6 +134,15 @@ function notYetTap(lang: Lang): void {
   showMe();
 }
 
+/** True when the element shows the keyboard focus ring; false where the browser cannot tell. */
+function focusVisible(el: Element): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
 export function BigButton({
   tone = "go",
   onClick,
@@ -143,6 +152,7 @@ export function BigButton({
   pop = false,
   guide = false,
   notYet = false,
+  focusLine,
   children,
 }: {
   tone?: Tone;
@@ -158,6 +168,8 @@ export function BigButton({
   guide?: boolean;
   /** Not yet: it stays tappable, and a tap reads the help and shows the hand, like a locked piece. Use it, not `disabled`, for a choice she may not make yet. */
   notYet?: boolean;
+  /** Said as an aside when the button gets keyboard focus (`:focus-visible`), never on a tap. For a button that shows only a picture. */
+  focusLine?: Bi;
   children: ReactNode;
 }) {
   const { lang, calm } = useKitty();
@@ -174,6 +186,13 @@ export function BigButton({
       disabled={disabled}
       aria-disabled={locked || notYet || undefined}
       aria-label={label?.[lang]}
+      onFocus={
+        focusLine
+          ? (e) => {
+              if (focusVisible(e.currentTarget)) speakLine(focusLine, lang, { aside: true });
+            }
+          : undefined
+      }
       onClick={() => {
         if (locked) {
           nudgeWatch();
@@ -197,13 +216,21 @@ export function BigButton({
   );
 }
 
-/** One choice of a verdict: `line` is its label, `sign` a picture or sign before it, `tone` only where an existing line names its colour. */
+/**
+ * One choice of a verdict: `line` is its label, `sign` a picture or sign before it, `tone` only where an existing line
+ * names its colour. With `picture` the button shows only the picture: `line` is then its accessible name, said as an
+ * aside when the button gets keyboard focus (`:focus-visible`), never on a tap; `sign` is left out.
+ */
 export interface JudgeChoice<I extends string> {
   readonly id: I;
   readonly line: Bi;
   readonly sign?: ReactNode;
   readonly tone?: Tone;
+  readonly picture?: ReactNode;
 }
+
+/** How big verdict buttons are. "compact": 22 px text, 20 px side padding, 64 px high, so two labels of about 23 characters fit one row (UX C1). */
+export type JudgeSize = "big" | "compact";
 
 /**
  * One random order of n indices per mount. It holds indices, not objects, so a re-render with new choice
@@ -215,26 +242,33 @@ export function useMountOrder(n: number): readonly number[] {
 
 /**
  * Her verdict on a claim: 2 or 3 big buttons, shuffled once per mount, in one neutral tone, locked while KI-tty
- * shows something. `disabled`: not yet, a tap reads the help and shows the hand. Start `onPick` with `k.cut()`.
+ * shows something. `disabled`: not yet, a tap reads the help and shows the hand. `size="compact"`: smaller buttons
+ * whenever asked (see `JudgeSize`). Start `onPick` with `k.cut()`.
  */
 export function JudgeButtons<I extends string>({
   choices,
   onPick,
   label,
   disabled = false,
+  size = "big",
 }: {
   choices: readonly [JudgeChoice<I>, JudgeChoice<I>] | readonly [JudgeChoice<I>, JudgeChoice<I>, JudgeChoice<I>];
   onPick: (id: I) => void;
   label?: Bi;
   disabled?: boolean;
+  size?: JudgeSize;
 }) {
   const { lang } = useKitty();
   const order = useMountOrder(choices.length);
   return (
-    <div {...DECISION_ATTR} className="pl-decision" role="group" aria-label={label?.[lang]}>
+    <div {...DECISION_ATTR} className="pl-decision" role="group" aria-label={label?.[lang]} data-size={size === "compact" ? "compact" : undefined}>
       {order.map((i) => {
         const c = choices[i];
-        return (
+        return c.picture !== undefined ? (
+          <BigButton key={c.id} pop notYet={disabled} tone={c.tone ?? "plain"} label={c.line} focusLine={c.line} onClick={() => onPick(c.id)}>
+            {c.picture}
+          </BigButton>
+        ) : (
           <BigButton key={c.id} pop notYet={disabled} tone={c.tone ?? "plain"} onClick={() => onPick(c.id)}>
             {c.sign} <Txt line={c.line} />
           </BigButton>
@@ -244,8 +278,16 @@ export function JudgeButtons<I extends string>({
   );
 }
 
-/** The usual decision: "= gleich" and "≠ anders", in one order per mount and one neutral tone. `keepTone` keeps mint and coral where a line names the colour. */
-export function SameOrDifferent({ onPick, keepTone = false }: { onPick: (choice: "same" | "different") => void; keepTone?: boolean }) {
+/** The usual decision: "= gleich" and "≠ anders", in one order per mount and one neutral tone. `keepTone` keeps mint and coral where a line names the colour; `size` as in JudgeButtons. */
+export function SameOrDifferent({
+  onPick,
+  keepTone = false,
+  size = "big",
+}: {
+  onPick: (choice: "same" | "different") => void;
+  keepTone?: boolean;
+  size?: JudgeSize;
+}) {
   return (
     <JudgeButtons
       choices={[
@@ -253,6 +295,7 @@ export function SameOrDifferent({ onPick, keepTone = false }: { onPick: (choice:
         { id: "different", line: KIT.different, sign: "≠", tone: keepTone ? "diff" : undefined },
       ]}
       onPick={onPick}
+      size={size}
     />
   );
 }
@@ -360,10 +403,12 @@ export interface NumberChoicesProps {
   readonly guide?: boolean;
   /** Height and smallest width of a button in px, at least 48. Default 64. */
   readonly size?: number;
+  /** A picture above the face of one option (a coin, a note). The button grows to hold it; `size` is then its least height. */
+  readonly pic?: (n: number) => ReactNode;
 }
 
 /** A row of numbers to pick one from: a prediction, a guess, a number to try. The kit never judges the pick; the story does. */
-export function NumberChoices({ options, onPick, picked = null, tried, text, say, label, disabled = false, size = 64 }: NumberChoicesProps) {
+export function NumberChoices({ options, onPick, picked = null, tried, text, say, label, disabled = false, size = 64, pic }: NumberChoicesProps) {
   const { lang, calm } = useKitty();
   const watching = useWatching();
   const off = watching || disabled;
@@ -383,10 +428,11 @@ export function NumberChoices({ options, onPick, picked = null, tried, text, say
             lang={HTML_LANG[lang]}
             data-pop=""
             data-tried={tried?.includes(n) || undefined}
+            data-pic={pic ? "" : undefined}
             aria-pressed={picked === n}
             aria-disabled={off}
             aria-label={heard}
-            style={{ height: px, minWidth: px, fontSize: Math.round(px * 0.45) }}
+            style={pic ? { minHeight: px, minWidth: px, fontSize: Math.round(px * 0.45) } : { height: px, minWidth: px, fontSize: Math.round(px * 0.45) }}
             initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
             animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
             whileHover={calm || off ? undefined : { y: -3 }}
@@ -406,7 +452,16 @@ export function NumberChoices({ options, onPick, picked = null, tried, text, say
               onPick(n);
             }}
           >
-            {face}
+            {pic ? (
+              <>
+                <span className="pl-choice-pic" aria-hidden="true">
+                  {pic(n)}
+                </span>
+                <span>{face}</span>
+              </>
+            ) : (
+              face
+            )}
           </motion.button>
         );
       })}

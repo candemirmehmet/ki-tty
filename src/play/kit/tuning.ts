@@ -1,5 +1,5 @@
 // The one place for playtest-pending values (design 5.1). Each is one constant here, so a playtest verdict
-// is a one-line change. Here: K1, D7 hand timing, D6 step bar and D23 wrong-pick reaction.
+// is a one-line change. Here: K1, the claim-round chance, D7 hand timing, D6 step bar and D23 wrong-pick reaction.
 // Nothing here imports React, the DOM or import.meta at runtime: node tests read it.
 // Type-only imports are allowed. Tests never assert these values; they assert behaviour.
 
@@ -8,6 +8,9 @@ import type { Mood } from "./types.ts";
 
 /** How often KI-tty's claim is right, where a story lets her judge it (K1). */
 export const KITTY_RIGHT_P = 1 / 3;
+
+/** How often a practice round carries KI-tty's claim for her to judge (O-A4), one value for every story that has claim rounds. */
+export const KITTY_CLAIM_P = 1 / 3;
 
 /** When the show-me hand comes by itself (D7). */
 export interface HandTiming {

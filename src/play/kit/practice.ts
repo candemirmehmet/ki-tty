@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { KITTY_RIGHT_P } from "./tuning.ts";
+import { KITTY_CLAIM_P, KITTY_RIGHT_P } from "./tuning.ts";
 
 export type Band = "normal" | "steep";
 export type Ranges<K extends string> = Readonly<Record<K, readonly [min: number, max: number]>>;
@@ -117,7 +117,7 @@ export function answerOptions(right: number, mistakes: readonly number[], o: Ans
   return [right];
 }
 
-export { KITTY_RIGHT_P } from "./tuning.ts";
+export { KITTY_CLAIM_P, KITTY_RIGHT_P } from "./tuning.ts";
 
 /**
  * Whether KI-tty's claim is right this time: true with chance `p` (default `KITTY_RIGHT_P`). Use it only where
@@ -125,6 +125,14 @@ export { KITTY_RIGHT_P } from "./tuning.ts";
  */
 export function kittyRight(p: number = KITTY_RIGHT_P, rand: () => number = Math.random): boolean {
   return rand() < p;
+}
+
+/**
+ * Whether this practice round carries KI-tty's claim for her to judge: true with chance `KITTY_CLAIM_P` (O-A4).
+ * Draw it once per round, when the round starts, and keep it in the round's state.
+ */
+export function claimRound(rand: () => number = Math.random): boolean {
+  return rand() < KITTY_CLAIM_P;
 }
 
 function same<K extends string>(a: Draw<K>, b: Draw<K>): boolean {

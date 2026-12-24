@@ -2,7 +2,7 @@
 // any more is printed as stale: remove it.
 //   long-line: `file|lang|first 40 characters` of a de or tr value over 230 characters (FT7), file relative to src/play
 //   steps: a story folder with more than 9 steps (design 5.3 F)
-//   why-card: a story folder whose right WHY card stands out by length or digit (design K6); stale only once
+//   why-card: a story folder whose right WHY card stands out by length, digit or first word (design K6); stale only once
 //     the folder passes `right` to its WhyChooser
 export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: readonly string[]; readonly "why-card": readonly string[] } = {
   "long-line": [
@@ -51,9 +51,11 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "bag-trick",
     "calendar-jumps",
     "clock-hands",
+    "coins",
     "float-sink",
     "garden",
     "magic-square",
+    "make-ten",
     "odd-even",
     "pattern",
     "square-neighbours",

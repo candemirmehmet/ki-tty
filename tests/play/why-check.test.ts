@@ -20,4 +20,9 @@ describe("whyGiveaway", () => {
   it("ignores an unknown right id", () => {
     expect(whyGiveaway([card("a", "x"), card("b", "x".repeat(9))], "zz")).toBeNull();
   });
+  it("flags a right card that alone lacks the first word the others share", () => {
+    const c = (id: string, de: string, tr: string) => ({ id, text: { de, tr } });
+    expect(whyGiveaway([c("a", "Denn beide messen den Weg.", "Zira ikisi de yolu ölçer."), c("b", "Weil Opa lange arbeitet.", "Çünkü dede uzun çalışıyor."), c("c", "Weil drei und zehn rund sind.", "Çünkü üç ile on yuvarlak.")], "a")).toBe("first-word");
+    expect(whyGiveaway([c("a", "Weil beide den Weg messen.", "Çünkü ikisi de yolu ölçer."), c("b", "Weil Opa lange arbeitet.", "Çünkü dede uzun çalışıyor."), c("c", "Weil drei und zehn rund sind.", "Çünkü üç ile on yuvarlak.")], "a")).toBeNull();
+  });
 });

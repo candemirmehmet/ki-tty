@@ -57,22 +57,28 @@ something. `BigButton guide` makes the show-me hand point at it; inside a Decisi
 more example. Swap a hand-made button for either only where its visible and aria labels stay the same.
 
 **Decisions.** The right answer is never findable by colour or position.
-- `<JudgeButtons choices={[{ id, line, sign?, tone? }, ...]} onPick={id => ...} label? disabled? />` for every verdict
+- `<JudgeButtons choices={[{ id, line, sign?, tone?, picture? }, ...]} onPick={id => ...} label? disabled? size? />` for every verdict
   on a claim: 2 or 3 choices, shuffled once per mount (a language switch or a re-render keeps the order), one
   neutral tone, locked while KI-tty shows something; `disabled` answers a tap with the help and the hand. Give a choice
   `tone` only where an existing line names that button's colour. No `guide`: the hand never points at a verdict.
   Start `onPick` with `k.cut()`.
-- `<SameOrDifferent onPick keepTone? />` is JudgeButtons with "= gleich" and "≠ anders": order per mount, neutral.
-  `keepTone` keeps mint and coral where a line names the colour; that line goes to section 11 (FT8).
+  `size="compact"` (default `"big"`): 22 px text, 20 px side padding, 64 px high, whenever you ask for it, so two
+  labels of about 23 characters fit one row of the 660 px story area. A choice with `picture` shows only the picture;
+  its `line` is the button's accessible name and is said as an aside when the button gets keyboard focus
+  (`:focus-visible`, never on a tap). It keeps its shuffle, tone and Decision, and stays at least 64 px high.
+- `<SameOrDifferent onPick keepTone? size? />` is JudgeButtons with "= gleich" and "≠ anders": order per mount, neutral.
+  `keepTone` keeps mint and coral where a line names the colour; that line goes to section 11 (FT8). `size` as above.
 - `<Decision>` wraps any choice of your own (piles, sort targets, rule cards, a digit pad) so the kit knows it is
   a decision. Never write `data-decision` by hand.
 
-**A number to pick.** `<NumberChoices options={[4, 5, 6]} onPick={n => ...} picked? tried? text? say? label? disabled? guide? size? />`
+**A number to pick.** `<NumberChoices options={[4, 5, 6]} onPick={n => ...} picked? tried? text? say? label? disabled? guide? size? pic? />`
 shows 2 to 6 numbers, smallest first, for a prediction or a guess. The kit never judges: no right or wrong colour;
 `picked` gets a neutral outline. `text={(n) => ...}` changes what a button shows (a time goes in as minutes, money
 through your own helper). `tried` (paler, still tappable) is for exploring only, never in a prediction round. Never
 tell options apart by their position. Use it for every number she picks: no hand-rolled number buttons. It is a
-Decision by itself: `guide` has no effect, the hand rings the whole row once.
+Decision by itself: `guide` has no effect, the hand rings the whole row once. `pic={(n) => <MoneyPic ... />}` puts a
+picture above the face of each option; the button grows to hold it and `size` (at least 48) is then its least height.
+The picture is hidden from screen readers: the name stays `say` or the face.
 
 **Options with a right answer.** `answerOptions(right, mistakes, { count?, key?, min?, max?, rand? })` gives the
 `options` for every `NumberChoices` that has a right answer (count 2 to 4, default 3; `min` 0 and `max` unbounded by
@@ -89,7 +95,8 @@ mount and asks "Warum?" (`prompt={null}` for a guess). Each card has its own spe
 aloud and does not pick; it sits in the card's top right corner, and a float keeps the card's first two lines clear
 of it, so the lines below use the full width. A picked card keeps a quiet tried mark and stays tappable. All cards share one box size.
 Pass `right` (the right card's id): in development a warning names a right card that stands out, more than 25 %
-longer than the shortest card or the only card with a digit (`whyGiveaway` in `why-check.ts`). Keep the chooser
+longer than the shortest card, the only card with a digit, or the only card that lacks the first word all the other
+cards (at least two) share, "Denn" among "Weil" and "Weil" (`whyGiveaway` in `why-check.ts`). Keep the chooser
 mounted for the whole decision, so the order and the tried marks hold. Give every wrong reason its own gentle line
 plus a counting help; never "falsch".
 
@@ -105,7 +112,9 @@ then `const p = usePractice(SPEC)`. `p.next(band?)` draws numbers that repeat th
 `{p.nums && <Round key={p.round} {...p.nums} />}` and `<PracticeBar practice={p} />` ("Nochmal mit neuen Zahlen", "Steiler").
 Also `drawNumbers`, `randInt`, `shuffle`, and `kittyRight()`: true about a third of the time (`KITTY_RIGHT_P`,
 playtest pending), for a round where KI-tty makes a claim; use it only where the story's existing lines already hold
-a right claim and KI-tty's reaction to it. `drawNumbers` drops `previous` before it gives up and, when chance finds nothing,
+a right claim and KI-tty's reaction to it. `claimRound()` says whether a practice round carries KI-tty's claim at all:
+true about a third of the time (`KITTY_CLAIM_P` in `tuning.ts`, one value for every story, playtest pending). Draw it
+once when the round starts and keep it in the round's state. `drawNumbers` drops `previous` before it gives up and, when chance finds nothing,
 searches every draw (ranges of at most 100000 draws); it throws only when `where` itself has no draw
 (or, in a bigger space, when 2000 random draws miss it).
 

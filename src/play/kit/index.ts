@@ -105,7 +105,7 @@ export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps, StepsOptions } from "./steps.tsx";
 export type { StepKind } from "./limits.ts";
 export type { Kitty, Reaction, SayOptions } from "./kitty.tsx";
-export { KITTY_RIGHT_P, answerOptions, drawNumbers, kittyRight, randInt, shuffle, usePractice } from "./practice.ts";
+export { KITTY_CLAIM_P, KITTY_RIGHT_P, answerOptions, claimRound, drawNumbers, kittyRight, randInt, shuffle, usePractice } from "./practice.ts";
 export type { AnswerOptionsOpts, Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
 export { sfx } from "./sound.ts";
 export { NUMBERS, joined, pick, variants } from "./pieces.ts";
@@ -140,4 +140,4 @@ export {
   WhyChooser,
   useCounting,
 } from "./ui.tsx";
-export type { Counting, JudgeChoice, Reason, Tone } from "./ui.tsx";
+export type { Counting, JudgeChoice, JudgeSize, Reason, Tone } from "./ui.tsx";
