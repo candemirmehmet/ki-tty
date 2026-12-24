@@ -255,21 +255,19 @@ export function NeighboursStory() {
         )}
 
         {s.step === "idea" && (
-          <div className="nb-fit">
-            <div className="nb-wrap">
-              <div className="nb-idea" role="img" aria-label={k.t(T.ideaLabel)}>
-                {[0, 1, 2].map((p) => (
-                  <div key={p} className="nb-eq">
-                    <span style={{ display: "inline-flex", minWidth: 140, justifyContent: "center" }}>
-                      <Pieces place={p} n={10} s={0.9} />
-                    </span>
-                    <span>=</span>
-                    <PlaceSvg place={p + 1} s={1.3} />
-                  </div>
-                ))}
-              </div>
-              <Written sum={WRONG} res={SOLVED.res} marks={SOLVED.marks} />
+          <div className="nb-wrap">
+            <div className="nb-idea" role="img" aria-label={k.t(T.ideaLabel)}>
+              {[0, 1, 2].map((p) => (
+                <div key={p} className="nb-eq">
+                  <span style={{ display: "inline-flex", minWidth: 140, justifyContent: "center" }}>
+                    <Pieces place={p} n={10} s={0.9} />
+                  </span>
+                  <span>=</span>
+                  <PlaceSvg place={p + 1} s={1.3} />
+                </div>
+              ))}
             </div>
+            <Written sum={WRONG} res={SOLVED.res} marks={SOLVED.marks} />
           </div>
         )}
 
