@@ -158,13 +158,36 @@ export const STORIES: readonly StoryWalk[] = [
       drag: "no step with a free piece and an open spot; pieces are tapped in order and the knob drag is a person check",
     },
   },
+  // S2: no line in coins, sixty, year or calendar-jumps names a button by colour (text:check --colour, 2026-12-24).
+  {
+    id: "coins", pkg: "S2", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: true,
+    why: { backIntoExample: "practice entered from the examples goes back into the last example (Story.tsx:175-178, review S2 code row 7)" },
+  },
+  {
+    id: "sixty", pkg: "S2", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: false, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      drag: "no step with a free piece and an open spot; the hands turn by the nudge buttons (practice.tsx:170, 246, 355)",
+      backIntoExample: "back from practice entered from an example reopens that example in the idea step (Story.tsx:79-81)",
+    },
+  },
+  {
+    id: "year", pkg: "S2", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {},
+  },
+  {
+    id: "calendar-jumps", pkg: "S2", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: false, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { drag: "beads and dates are taps; no free piece onto an open spot" },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
-  "average", "backwards", "bag-trick", "balance", "calendar-jumps", "coins", "fractions", "halve-double", "machine",
-  "make-ten", "pattern", "rectangles", "rows", "sharing", "sixty", "square-neighbours", "stairs", "times-ten",
-  "word-patterns", "year",
+  "average", "backwards", "bag-trick", "balance", "fractions", "halve-double", "machine", "make-ten", "pattern",
+  "rectangles", "rows", "sharing", "square-neighbours", "stairs", "times-ten", "word-patterns",
 ];
 
 export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {

@@ -2,11 +2,11 @@
 // or turn a time word (kind 1, a = quarters 1 to 3: 15, 30, 45 minutes). Steep: turn 75 to 180 minutes with hour
 // tokens and pick the total (kind 2, a = quarters 5 to 12), or pick the seconds of 2 to 5 minutes (kind 3,
 // a = minutes: 120 to 300). Normal rounds have no options; steep picks place the answer smallest, middle or
-// largest in turn (slot).
+// largest as the kit draws it (draws.ts).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, ClockFace, DigitalClock, NumberChoices, PASSED_COLOR, Scene, Txt, clockDigits, crossings, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
-import type { Bi, ClockSlice, Draw, PracticeSpec } from "../../kit/index.ts";
+import type { Bi, ClockSlice, Draw } from "../../kit/index.ts";
 import { BookSvg, HammockSvg, LakeSvg, NotesSvg, PanSvg, RicePotSvg, ShoeSvg, TeapotSvg, ToothbrushSvg } from "./art.tsx";
 import {
   Board,
@@ -31,46 +31,9 @@ import {
 } from "./parts.tsx";
 import type { Tok } from "./parts.tsx";
 import { T } from "./text.ts";
+import { hoursOptions, secondsOptions } from "./draws.ts";
+import type { K } from "./draws.ts";
 
-export type K = "kind" | "a";
-export const SPEC: PracticeSpec<K> = {
-  normal: { kind: [0, 1], a: [1, 6] },
-  steep: { kind: [2, 3], a: [2, 12] },
-  where: (d) => (d.kind === 0 ? d.a >= 2 : d.kind === 1 ? d.a <= 3 : d.kind === 2 ? d.a >= 5 : d.a <= 5),
-};
-
-/** Where the right answer sits among three: 0 smallest, 1 middle, 2 largest. */
-export type Slot = 0 | 1 | 2;
-
-function build(answer: number, small: readonly number[], large: readonly number[], slot: Slot): number[] | null {
-  if (slot === 0) return large.length >= 2 ? [answer, large[0], large[1]] : null;
-  if (slot === 1) return small.length >= 1 && large.length >= 1 ? [small[0], answer, large[0]] : null;
-  return small.length >= 2 ? [small[0], small[1], answer] : null;
-}
-/** The slot asked for, or the next one that can be built. */
-function placeOptions(answer: number, small: readonly number[], large: readonly number[], slot: Slot): number[] {
-  for (let i = 0; i < 3; i++) {
-    const o = build(answer, small, large, ((slot + i) % 3) as Slot);
-    if (o) return o;
-  }
-  return [answer];
-}
-const uniq = (xs: readonly number[], not: readonly number[]): number[] => xs.filter((x, i) => x > 0 && !not.includes(x) && xs.indexOf(x) === i);
-
-export function hoursOptions(a: number, slot: Slot): number[] {
-  const t = 15 * a;
-  const h = Math.floor(a / 4);
-  const r = a % 4;
-  const small = uniq([r > 0 ? 60 * h : t - 60, t - 15, t - 30], [t]);
-  const large = uniq([100 * h + 25 * r, t + 15, t + 60], [t, ...small]);
-  return placeOptions(t, small, large, slot);
-}
-export function secondsOptions(m: number, slot: Slot): number[] {
-  const s = 60 * m;
-  const small = uniq([s - 60, s - 30], [s]);
-  const large = uniq([100 * m, s + 60], [s, ...small]);
-  return placeOptions(s, small, large, slot);
-}
 function missHours(x: number, a: number): Bi {
   const t = 15 * a;
   const h = Math.floor(a / 4);
@@ -94,11 +57,11 @@ interface RoundProps {
   readonly bar: ReactNode;
 }
 
-export function Round({ draw, slot, onDone, bar }: RoundProps & { draw: Draw<K>; slot: Slot }) {
+export function Round({ draw, onDone, bar }: RoundProps & { draw: Draw<K> }) {
   if (draw.kind === 0) return <ShareRound n={draw.a} onDone={onDone} bar={bar} />;
   if (draw.kind === 1) return <WordRound a={draw.a} onDone={onDone} bar={bar} />;
-  if (draw.kind === 2) return <HoursRound a={draw.a} slot={slot} onDone={onDone} bar={bar} />;
-  return <SecondsRound m={draw.a} slot={slot} onDone={onDone} bar={bar} />;
+  if (draw.kind === 2) return <HoursRound a={draw.a} onDone={onDone} bar={bar} />;
+  return <SecondsRound m={draw.a} onDone={onDone} bar={bar} />;
 }
 
 function Frame({ clock, under, answer, right, bar }: { clock: ReactNode; under?: ReactNode; answer: ReactNode; right: ReactNode; bar: ReactNode }) {
@@ -305,7 +268,7 @@ function WordRound({ a, onDone, bar }: RoundProps & { a: number }) {
   );
 }
 
-function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Slot }) {
+function HoursRound({ a, onDone, bar }: RoundProps & { a: number }) {
   const k = useKitty();
   const tok = useTokens(k.calm);
   const [start] = useState(() => randInt(8, 18) * 60);
@@ -336,7 +299,7 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
     k.cut();
     if (v - start === total) {
       sfx.group();
-      setOpts(hoursOptions(a, slot));
+      setOpts(hoursOptions(a));
       setPhase("pick");
       k.say(T.pHoursPick);
     } else k.say(pickLine(a % 4 > 0 ? T.pHoursAim : T.pHoursAimFull, a), { mood: "thinking" });
@@ -353,7 +316,8 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
       return;
     }
     sfx.lookAgain();
-    k.say(missHours(x, a), { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(missHours(x, a));
   };
 
   const cur = L.live - start;
@@ -398,7 +362,7 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
             <Txt line={T.btnDone} />
           </BigButton>
         ) : phase === "pick" ? (
-          <NumberChoices options={opts} picked={pick} guide size={60} onPick={choose} />
+          <NumberChoices options={opts} picked={pick} size={60} onPick={choose} />
         ) : null
       }
       right={
@@ -418,10 +382,10 @@ function HoursRound({ a, slot, onDone, bar }: RoundProps & { a: number; slot: Sl
   );
 }
 
-function SecondsRound({ m, slot, onDone, bar }: RoundProps & { m: number; slot: Slot }) {
+function SecondsRound({ m, onDone, bar }: RoundProps & { m: number }) {
   const k = useKitty();
   const c = useCounting();
-  const [opts] = useState(() => secondsOptions(m, slot));
+  const [opts] = useState(() => secondsOptions(m));
   const [pick, setPick] = useState<number | null>(null);
   const [wrong, setWrong] = useState(0);
   const [done, setDone] = useState(false);
@@ -444,9 +408,10 @@ function SecondsRound({ m, slot, onDone, bar }: RoundProps & { m: number; slot: 
       return;
     }
     sfx.lookAgain();
+    k.react("wrongPick");
     const w = wrong + 1;
     setWrong(w);
-    k.say(x === 100 * m ? T.pMissSec100 : T.pMissSecCount, { mood: "thinking" });
+    k.say(x === 100 * m ? T.pMissSec100 : T.pMissSecCount);
     if (w >= 2) c.run("sec", m, { say: (i) => String(60 * i) });
   };
 
@@ -455,7 +420,7 @@ function SecondsRound({ m, slot, onDone, bar }: RoundProps & { m: number; slot: 
       bar={bar}
       clock={<ClockFace size={FACE} margin={MARGIN} value={0} seconds={0} hands={{ short: false, long: false }} labels={LABELS60} />}
       under={<div className="sixty-under" />}
-      answer={done ? null : <NumberChoices options={opts} picked={pick} guide size={60} onPick={choose} />}
+      answer={done ? null : <NumberChoices options={opts} picked={pick} size={60} onPick={choose} />}
       right={
         <>
           <Shelf tokens={tokens} label={T.tokenMinute} lit={c.shown("sec")} />

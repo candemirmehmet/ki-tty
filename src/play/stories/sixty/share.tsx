@@ -173,7 +173,6 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
           <NumberChoices
             options={opts}
             picked={pick}
-            guide
             onPick={(x) => {
               k.cut();
               setPick(x);

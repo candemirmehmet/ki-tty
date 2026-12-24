@@ -446,6 +446,7 @@ export function YearLook() {
 .year-mini-name { font-size: 14px; font-weight: 800; color: #4a3a2e; text-align: center; height: 20px; }
 .year-lastday { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px #E0503F; font-size: 18px; font-weight: 800; color: #3b2a1f; }
 .year-judge { display: flex; flex-direction: column; align-items: stretch; }
+.year-judge .pl-decision { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .year-judge .pl-big { justify-content: center; min-height: 72px; padding: 10px 18px; font-size: 22px; line-height: 1.2; }
 .year-leap-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 0; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #0001; font-size: 20px; }
 .year-q-slot { display: grid; place-items: center; width: 64px; height: 64px; }

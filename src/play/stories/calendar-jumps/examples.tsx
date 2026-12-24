@@ -1,6 +1,6 @@
 // The three examples: KI-tty turns the whole weeks on the wheel, she taps the day the rest leads to.
 import { useEffect, useState } from "react";
-import { Actions, BackArrow, BigButton, Hint, KIT, Person, PractiseButton, Scene, Txt, WEEKDAYS, pick as pickLine, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, KIT, MoreExamples, Person, PractiseButton, Scene, WEEKDAYS, pick as pickLine, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { SunSvg } from "./art.tsx";
 import { BeadBar, Chip, WeekWheel, mod7, useWheel } from "./parts.tsx";
@@ -92,7 +92,8 @@ export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWhe
       const next = tried.includes(p) ? tried : [...tried, p];
       setTried(next);
       const miss = missFor(p, s, j, next.length);
-      k.say(miss.line, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(miss.line);
       if (!miss.count) return;
       if (opts.self) {
         setStepped(0);
@@ -148,16 +149,14 @@ export function ExampleBoard({ ex, first, last, onBack, onMore, onPractise }: { 
         <div className="cj-actions">
           <BackArrow label={first ? T.toIdea : T.exPrev} onClick={onBack} />
           {!last && (
-            <BigButton
-              tone="sun"
+            <MoreExamples
+              line={T.btnMore}
               guide={done}
               onClick={() => {
                 k.cut();
                 onMore();
               }}
-            >
-              <Txt line={T.btnMore} /> ▶
-            </BigButton>
+            />
           )}
           <PractiseButton guide={done && last} onClick={onPractise} />
         </div>

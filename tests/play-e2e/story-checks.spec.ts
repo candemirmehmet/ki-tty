@@ -2,15 +2,19 @@
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { KIT } from "../../src/play/kit/text.ts";
 import { T as APPLES } from "../../src/play/stories/apples/text.ts";
+import { T as CJ } from "../../src/play/stories/calendar-jumps/text.ts";
 import { T as DAY } from "../../src/play/stories/clock-day/text.ts";
 import { T as DUR } from "../../src/play/stories/clock-duration/text.ts";
 import { T as CM } from "../../src/play/stories/clock-minutes/text.ts";
+import { T as COINS, money as coinMoney } from "../../src/play/stories/coins/text.ts";
 import { T as FISH } from "../../src/play/stories/fish/text.ts";
 import { T as FLOAT } from "../../src/play/stories/float-sink/text.ts";
 import { T as HALVES } from "../../src/play/stories/halves/text.ts";
 import { T as NB } from "../../src/play/stories/neighbours/text.ts";
 import { T as RECIPE } from "../../src/play/stories/recipe/text.ts";
+import { T as SIXTY } from "../../src/play/stories/sixty/text.ts";
 import { T as SLANTED } from "../../src/play/stories/slanted-bed/text.ts";
+import { T as YEAR } from "../../src/play/stories/year/text.ts";
 import { FREE, OPEN, expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { overflows, ringMarksOneOption, undersized } from "./measure.ts";
@@ -809,4 +813,287 @@ test("walk:clock-duration-sum-place: the split's sum has 2 options with 95, and 
     places.add(at);
   }
   expect([...places].sort(), "95 on both places").toEqual([0, 1]);
+});
+
+// S2: coins, sixty, year, calendar-jumps.
+
+/** Like keysTo, with PageUp and PageDown (5 steps of `unit`) while far from the target. */
+async function keysToBy(page: Page, target: number, unit: number, tries = 60): Promise<number> {
+  const knob = knobOf(page);
+  for (let i = 0; i < tries; i++) {
+    const v = await knobAt(page);
+    if (v === target) return v;
+    const far = Math.abs(target - v) >= 5 * unit;
+    await expect(knob).not.toHaveAttribute("aria-disabled", "true", { timeout: 20_000 });
+    await knob.focus();
+    await page.keyboard.press(v < target ? (far ? "PageUp" : "ArrowRight") : far ? "PageDown" : "ArrowLeft");
+    await page.waitForTimeout(500);
+  }
+  return knobAt(page);
+}
+
+const COINS_PAY = 1;
+const COINS_KATZEN = 3;
+const COINS_DECIDE = 5;
+const coinsTray = (page: Page) => page.locator(".pl-story .coins-box[data-variant='tray']");
+const oneCoin = (page: Page, lang: "de" | "tr") => page.locator(`.pl-story .pl-piece[aria-label="${COINS.piece(1, "home", "fr")[lang]}"]:not([aria-disabled='true'])`);
+
+/** Pay: one-coins from the dish into the purse, one at a time, until `stop()` or `moves` are used. */
+async function coinsPay(page: Page, walk: Walk, stop: () => Promise<boolean>, moves = 12): Promise<boolean> {
+  for (let m = 0; m < moves; m++) {
+    if (await stop()) return true;
+    await expect(oneCoin(page, "de").first(), "a one-coin in the dish").toBeVisible({ timeout: 20_000 });
+    await walk.press(oneCoin(page, "de").first());
+    await page.waitForTimeout(300);
+    await walk.press(page.locator(OPEN).first());
+    await page.waitForTimeout(900);
+  }
+  return stop();
+}
+
+test("walk:coins-merged-phases: 9 dots; pay goes on to the swap on the same dot; back on the dot it starts at pay", { tag: storyTags(row("coins")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(180_000);
+  await walk.open("coins");
+  expect(await walk.stepCount(), "9 dots").toBe(9);
+  await walk.goStep(COINS_PAY);
+  expect(await coinsPay(page, walk, async () => (await coinsTray(page).count()) > 0), "8 Franken paid: the swap phase").toBe(true);
+  expect(await walk.currentStep(), "the swap keeps the dot").toBe(COINS_PAY);
+  await walk.goStep(COINS_PAY + 1);
+  await walk.goStep(COINS_PAY);
+  await expect(coinsTray(page), "back on the dot: the pay phase, no tray").toHaveCount(0, { timeout: 8000 });
+  await expect(oneCoin(page, "de").first(), "the dish again").toBeVisible({ timeout: 10_000 });
+});
+
+test("walk:coins-lang-mid-pay: DE to TR mid-pay shows Turkish money and the same price; the katzen verdict keeps its order", { tag: storyTags(row("coins")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(180_000);
+  await walk.open("coins");
+  await walk.goStep(COINS_PAY);
+  let moves = 0;
+  expect(await coinsPay(page, walk, async () => moves++ >= 2), "two coins paid").toBe(true);
+  const tag = page.locator(".pl-story .coins-tag").first();
+  await expect(tag).toHaveText(COINS.tag(coinMoney(8)).de);
+  await walk.setLang("tr");
+  await expect(tag, "the same price in lira").toHaveText(COINS.tag(coinMoney(8)).tr);
+  await expect(oneCoin(page, "tr").first(), "Turkish coins in the dish").toBeVisible({ timeout: 10_000 });
+  await walk.setLang("de");
+  await walk.goStep(COINS_KATZEN);
+  expect(await pressOpen(walk, actionsButton(page, COINS.payBtn.de)), "«Bezahl, KI-tty!»").toBe(true);
+  await expect(page.locator(".pl-story [data-decision]").first()).toBeVisible({ timeout: 30_000 });
+  const idOf = (n: string) => (n.includes(COINS.yesLightest.de) || n.includes(COINS.yesLightest.tr) ? "yes" : n.includes(COINS.noLighter.de) || n.includes(COINS.noLighter.tr) ? "no" : n);
+  const de = (await walk.decisionNames()).map(idOf);
+  await walk.setLang("tr");
+  const tr = (await walk.decisionNames()).map(idOf);
+  expect(tr, `the order after the switch (DE ${JSON.stringify(de)})`).toEqual(de);
+});
+
+test("walk:coins-merged-double-tap: a double tap on «Nein, nur manchmal» opens the WHY once, no line twice, the same dot", { tag: storyTags(row("coins")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("coins");
+  await walk.goStep(COINS_DECIDE);
+  const sometimes = page.locator(".pl-story [data-decision]").getByRole("button", { name: COINS.onlySometimes.de });
+  await expect(sometimes).toBeVisible({ timeout: 15_000 });
+  await expect(sometimes).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
+  const from = (await walk.heard()).length;
+  // While KI-tty still says the question (the step's line).
+  await sometimes.dblclick();
+  await page.waitForTimeout(8000);
+  expect(await walk.currentStep(), "the same dot").toBe(COINS_DECIDE);
+  await expect(page.locator(".pl-story .pl-why[data-decision]"), "one WHY").toHaveCount(1);
+  const after = (await walk.heard()).slice(from).map(lineOf);
+  expect(after.filter((l, i) => after.indexOf(l) !== i), `lines said twice in ${JSON.stringify(after)}`).toEqual([]);
+});
+
+const SIXTY_HIKE = 6;
+const HIKE_START = 14 * 60;
+
+test("walk:sixty-hike-three: «Opa», «KI-tty», «Beide» as three neutral buttons; the order changes over visits", { tag: storyTags(row("sixty")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(480_000);
+  await walk.open("sixty");
+  const orders = new Set<string>();
+  for (let v = 0; v < 8 && orders.size < 2; v++) {
+    await walk.goStep(SIXTY_HIKE - 1);
+    await walk.goStep(SIXTY_HIKE);
+    // Up 45 minutes to the top, «Fertig»; down 45 minutes, «Fertig»: then who is right.
+    for (const to of [HIKE_START + 45, HIKE_START + 90]) {
+      await expect.poll(() => knobOf(page).count(), { timeout: 15_000 }).toBeGreaterThan(0);
+      expect(await keysToBy(page, to, 1), `the hand to ${to}`).toBe(to);
+      expect(await pressOpen(walk, actionsButton(page, SIXTY.btnDone.de)), "«Fertig»").toBe(true);
+      await page.waitForTimeout(1200);
+    }
+    const names = await walk.decisionNames();
+    expect([...names].sort(), `visit ${v + 1}`).toEqual([SIXTY.btnBoth.de, SIXTY.btnKitty.de, SIXTY.btnOpa.de].sort());
+    const fills = new Set((await walk.decisionFills()).values());
+    expect(fills.size, `one tone for all three ${JSON.stringify([...fills])}`).toBe(1);
+    orders.add(names.join(" | "));
+  }
+  expect(orders.size, `orders seen: ${[...orders].join("; ")}`).toBeGreaterThanOrEqual(2);
+});
+
+const YEAR_SHEETS = 3;
+const yearStoneYears = (page: Page) => page.locator(".pl-story .year-stone-year").allTextContents();
+const yearHop = (page: Page) => page.locator(".pl-story").getByRole("button", { name: YEAR.btnHop.de });
+
+test("walk:year-leap-labels: steep leap round: after three hops only 2024 and the flag carry a year; after a miss the passed years return", { tag: storyTags(row("year")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(420_000);
+  await walk.open("year");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const flagYear = async () => Number(((await page.locator(".pl-story .year-flag").first().textContent({ timeout: 500 }).catch(() => "")) ?? "").trim() || 0);
+  // Three hops reach 2036, which must stay before the flag.
+  expect(await walk.seekRound({ steep: true, until: async () => (await flagYear()) >= 2037, rounds: 80 }), "a leap round with the flag after 2036").toBe(true);
+  const y = await flagYear();
+  for (let h = 1; h <= 3; h++) {
+    expect(await pressOpen(walk, yearHop(page)), `hop ${h}`).toBe(true);
+    await page.waitForTimeout(1500);
+  }
+  expect(await yearStoneYears(page), "only 2024 on the stones").toEqual(["2024"]);
+  await expect(page.locator(".pl-story .year-flag").first(), "the flag keeps its year").toHaveText(String(y));
+  for (let h = 0; h < 12 && (await page.locator(".pl-story .pl-choices").count()) === 0; h++) {
+    await pressOpen(walk, yearHop(page), 10_000);
+    await page.waitForTimeout(1500);
+  }
+  const leap = y + (4 - (y % 4));
+  const names = await walk.decisionNames();
+  const wrong = names.findIndex((n) => n.trim() !== String(leap));
+  expect(wrong, `a wrong year among ${JSON.stringify(names)}`).toBeGreaterThanOrEqual(0);
+  expect(await pressOpen(walk, page.locator(".pl-story .pl-choices .pl-choice").nth(wrong)), "a miss").toBe(true);
+  await expect.poll(() => yearStoneYears(page), { timeout: 8000 }).toContain("2028");
+  expect((await yearStoneYears(page)).length, "the passed years are back").toBeGreaterThan(3);
+});
+
+/** The sheets step up to its judge phase: open the glowing month, lay its last day on the ring, three times. */
+async function yearSheets(page: Page, walk: Walk): Promise<boolean> {
+  const judge = page.locator(".pl-story .year-judge [data-decision]");
+  for (let m = 0; m < 40; m++) {
+    if ((await judge.count()) > 0) return true;
+    const free = page.locator(FREE);
+    const live = page.locator(".pl-story .year-board button[data-guide]:not([aria-disabled='true'])");
+    if ((await free.count()) > 0 && (await page.locator(OPEN).count()) > 0) {
+      await walk.press(free.first());
+      await page.waitForTimeout(300);
+      await walk.press(page.locator(OPEN).first());
+    } else if ((await live.count()) > 0) await walk.press(live.first());
+    await page.waitForTimeout(1200);
+  }
+  return (await judge.count()) > 0;
+}
+
+test("walk:year-sheets-judge: two neutral verdicts in one column beside the ring, no overlap, DE and TR", { tag: storyTags(row("year")) }, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-upright");
+  test.setTimeout(240_000);
+  await walk.open("year");
+  await walk.goStep(YEAR_SHEETS);
+  expect(await yearSheets(page, walk), "the judge phase").toBe(true);
+  for (const lang of ["de", "tr"] as const) {
+    await walk.setLang(lang);
+    await page.waitForTimeout(500);
+    const bs = await boxesOf(page, ".pl-story .year-judge [data-decision] button");
+    expect(bs, `${lang}: two verdicts`).toHaveLength(2);
+    const [a, b] = bs as [Box, Box];
+    expect(Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) > 2, `${lang}: one column ${JSON.stringify(bs)}`).toBe(true);
+    expect(overlapPx(a, b), `${lang}: the verdicts overlap`).toBe(false);
+    const [ring] = await boxesOf(page, ".pl-story .year-board > .year-abs");
+    if (ring) for (const x of bs) expect(overlapPx(x, ring), `${lang}: a verdict over the ring ${JSON.stringify({ x, ring })}`).toBe(false);
+    const [board] = await boxesOf(page, ".pl-story .year-board");
+    if (board) for (const x of bs) expect(x.x + x.w <= board.x + board.w + 1 && x.y + x.h <= board.y + board.h + 1, `${lang}: inside the board`).toBe(true);
+    expect(undersized(await walk.boxes(".pl-story .year-judge button")), `${lang}: under 48 px`).toEqual([]);
+    await fits(walk, `sheets judge ${lang}`);
+    const fills = new Set((await walk.decisionFills()).values());
+    expect(fills.size, `${lang}: one tone`).toBe(1);
+  }
+});
+
+const cjSplit = (page: Page) => page.locator(".pl-story .cj-buttons[data-decision]");
+const cjLeft = async (page: Page): Promise<number> => {
+  const [filled = 0, total = 0] = ((await page.locator(".pl-story .cj-beads").first().getAttribute("aria-label")) ?? "").split("/").map((x) => Number(x.trim()));
+  return total - filled;
+};
+
+test("walk:calendar-jumps-split-no-hand: no hand inside the split buttons; after noWeek one help rings the whole decision", { tag: storyTags(row("calendar-jumps")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(300_000);
+  await walk.open("calendar-jumps");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const split = cjSplit(page);
+  let refused = false;
+  for (let r = 0; r < 8 && !refused; r++) {
+    await expect(split, "the split buttons").toBeVisible({ timeout: 20_000 });
+    expect(await split.locator("[data-guide]").count(), "no hand inside the decision").toBe(0);
+    expect(await split.getAttribute("data-guide"), "no hand on the decision").toBeNull();
+    for (let m = 0; m < 8 && (await split.count()) > 0 && (await cjLeft(page)) >= 7; m++) {
+      await walk.press(split.getByRole("button", { name: CJ.btnWeek.de }));
+      await page.waitForTimeout(900);
+    }
+    if ((await split.count()) > 0 && (await cjLeft(page)) > 0) {
+      const from = (await walk.heard()).length;
+      await walk.press(split.getByRole("button", { name: CJ.btnWeek.de }));
+      await expect.poll(async () => (await walk.heard()).slice(from).map(lineOf).includes(CJ.noWeek.de), { timeout: 10_000 }).toBe(true);
+      refused = true;
+    } else {
+      // A multiple of 7: no beads left over, so a fresh round.
+      await walk.press(page.locator(".pl-practice").getByRole("button", { name: KIT.again.de, exact: true }));
+      await page.waitForTimeout(1500);
+    }
+  }
+  expect(refused, "a «Woche» with fewer than 7 beads left").toBe(true);
+  await page.waitForTimeout(1500);
+  expect(await split.locator("[data-guide]").count(), "still no hand inside").toBe(0);
+  const ring = await helpRing(page, walk);
+  expect(ring, "a ring after help").not.toBeNull();
+  if (!ring) return;
+  expect((await ringAgainst(page, ring, ".pl-story .cj-buttons[data-decision]")).is, `ring ${JSON.stringify(ring)} round the whole decision`).toBe(true);
+});
+
+/** A steep round played to its date question: fill the beads, tap the weekdays in turn; the place of the right date, or -1. */
+async function cjRoundDatePlace(page: Page, walk: Walk): Promise<number> {
+  const split = cjSplit(page);
+  await expect(split).toBeVisible({ timeout: 20_000 });
+  for (let m = 0; m < 16 && (await split.count()) > 0; m++) {
+    const left = await cjLeft(page);
+    await walk.press(split.getByRole("button", { name: left >= 7 ? CJ.btnWeek.de : CJ.btnDay.de }));
+    await page.waitForTimeout(900);
+  }
+  const choices = page.locator(".pl-story .pl-choices");
+  const taps = page.locator(".pl-story .pl-dial-tap");
+  await expect.poll(() => taps.count(), { timeout: 20_000 }).toBeGreaterThanOrEqual(7);
+  for (let i = 0; i < 7; i++) {
+    if ((await choices.count()) > 0) break;
+    if (!(await pressOpen(walk, taps.nth(i), 15_000))) break;
+    await page.waitForTimeout(1500);
+  }
+  if (!(await choices.first().waitFor({ timeout: 40_000 }).then(() => true, () => false))) return -1;
+  const opts = page.locator(".pl-story .pl-choices .pl-choice");
+  const n = await opts.count();
+  for (let i = 0; i < n; i++) {
+    if (!(await pressOpen(walk, opts.nth(i), 15_000))) return -1;
+    await page.waitForTimeout(1500);
+    if ((await choices.count()) === 0) return i;
+  }
+  return -1;
+}
+
+test("walk:calendar-jumps-date-place: in steep rounds the right date sits in more than one place", { tag: storyTags(row("calendar-jumps")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(600_000);
+  await walk.open("calendar-jumps");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  await walk.seekRound({ steep: true, until: async () => true, rounds: 0 });
+  const places: number[] = [];
+  for (let r = 0; r < 8 && new Set(places).size < 2; r++) {
+    if (r > 0) {
+      await walk.press(page.locator(".pl-practice").getByRole("button", { name: KIT.again.de, exact: true }));
+      await page.waitForTimeout(1500);
+    }
+    const at = await cjRoundDatePlace(page, walk);
+    expect(at, `round ${r + 1}: a date question answered`).toBeGreaterThanOrEqual(0);
+    places.push(at);
+  }
+  expect(new Set(places).size, `places ${JSON.stringify(places)}`).toBeGreaterThanOrEqual(2);
 });

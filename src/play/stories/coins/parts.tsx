@@ -10,6 +10,7 @@ import {
   BigButton,
   CoinSvg,
   Hint,
+  JudgeButtons,
   MathCard,
   NoteSvg,
   Piece,
@@ -55,15 +56,6 @@ const rowsOf = <X,>(list: readonly X[], n = 5): X[][] => {
   for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n));
   return out;
 };
-
-/** The show-me hand clicks here (a PracticeBar cannot carry the mark itself). */
-export function Tap({ on, children }: { on: boolean; children: ReactNode }) {
-  return (
-    <span className="coins-tap" data-guide={on ? "tap" : undefined}>
-      {children}
-    </span>
-  );
-}
 
 export function PriceTag({ amt, pic }: { amt: Bi; pic?: ReactNode }) {
   return (
@@ -294,6 +286,9 @@ export interface HomePayProps {
   readonly showHow?: boolean;
   /** The hand rings the biggest piece that fits. False before she has found the recipe (step notes). */
   readonly guideBiggest?: boolean;
+  /** She has the recipe (practice, the market example): the hand rings the biggest piece after one try, not two
+   *  too-big pieces, so the help never drags the smallest coin as the way to pay. */
+  readonly afterRecipe?: boolean;
   readonly pic?: ReactNode;
   readonly help: Bi;
   readonly hint?: Bi;
@@ -486,12 +481,17 @@ export function HomePay(p: HomePayProps) {
   const hint = done || demo ? null : swapping ? T.hintSwap : (p.hint ?? T.hintFill);
   useHelp(done ? (p.doneHelp ?? null) : swapping ? (p.showHow && how ? T.helpNotMinimal : T.helpSwap) : p.help);
 
-  // The hand: while filling, the biggest piece that fits into the purse (or, before the recipe, the kit's
-  // first free piece, the smallest); while swapping, the smallest purse piece into the tray, and Tauschen
-  // once the tray would give fewer pieces.
+  // The hand: while filling, the kit's first free piece (the smallest) until her second too-big piece, then the
+  // biggest piece that fits; ringing it from the start would hand her the recipe before a try (K4). After the
+  // recipe (afterRecipe) one try is enough: a placed piece or one too-big piece. Never before the recipe
+  // (guideBiggest false). While swapping, the smallest purse piece into the tray, and Tauschen once the tray
+  // would give fewer pieces.
   const rest = p.amount - sum;
+  const tried = p.afterRecipe === true ? overs > 0 || purse.length > 0 : overs >= 2;
   const srcGuide =
-    swapping || p.guideBiggest === false ? null : (src.filter((x) => x.v <= rest).sort((a, b) => b.v - a.v)[0]?.uid ?? null);
+    swapping || p.guideBiggest === false || !tried
+      ? null
+      : (src.filter((x) => x.v <= rest).sort((a, b) => b.v - a.v)[0]?.uid ?? null);
   const purseGuide = swapping && !trayGain ? ([...purse].sort((a, b) => a.v - b.v)[0]?.uid ?? null) : null;
 
   return (
@@ -710,17 +710,19 @@ export function LandPay(p: LandPayProps) {
   );
 }
 
-/** The two answers to "is KI-tty's purse the lightest?". Neither is marked or guided. */
+/**
+ * The two answers to "is KI-tty's purse the lightest?": the kit's verdict, one order per mount, one tone (K1).
+ * No line names these buttons' colour. Keep it mounted for the whole question, or the order reshuffles.
+ */
 export function YesNo({ onPick }: { onPick: (a: "yes" | "no") => void }) {
   return (
-    <>
-      <BigButton tone="same" onClick={() => onPick("yes")}>
-        <Txt line={T.yesLightest} />
-      </BigButton>
-      <BigButton tone="diff" onClick={() => onPick("no")}>
-        <Txt line={T.noLighter} />
-      </BigButton>
-    </>
+    <JudgeButtons
+      choices={[
+        { id: "yes", line: T.yesLightest },
+        { id: "no", line: T.noLighter },
+      ]}
+      onPick={onPick}
+    />
   );
 }
 
@@ -752,7 +754,8 @@ const LOOK = `
 .coins-box[data-variant="tray"] { min-height: 130px; --coins-rim: #b9824a; --coins-in: #f6e6cc; }
 .coins-box[data-variant="envelope"] { --coins-rim: #c9a77a; --coins-in: #fffaf0; }
 .coins-box[data-small="true"] { min-height: 0; padding: 10px 8px; }
-.coins-hit, .pl-spot.coins-hit, .pl-spot.coins-hit:hover, .pl-spot.coins-hit.is-ready { position: absolute; inset: 0; box-sizing: border-box; background: var(--coins-in); border: 6px solid var(--coins-rim); border-radius: 22px 22px 40px 40px; }
+.coins-hit, .pl-spot.coins-hit, .pl-spot.coins-hit.is-ready { position: absolute; inset: 0; box-sizing: border-box; background: var(--coins-in); border: 6px solid var(--coins-rim); border-radius: 22px 22px 40px 40px; }
+@media (hover: hover) { .pl-spot.coins-hit:hover { background: var(--coins-in); } }
 .coins-box[data-variant="tray"] .coins-hit { border-radius: 18px; border-style: double; border-width: 8px; }
 .coins-box[data-variant="envelope"] .coins-hit { border-radius: 8px; border-width: 4px; }
 .coins-box[data-small="true"] .coins-hit { border-width: 4px; border-radius: 14px 14px 22px 22px; }
@@ -780,7 +783,6 @@ const LOOK = `
 .coins-landtag { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
 .coins-pair { display: flex; justify-content: center; align-items: flex-start; gap: 24px; }
 .coins-col { display: flex; flex-direction: column; align-items: center; }
-.coins-tap { display: inline-flex; }
 .coins-acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
 .coins-chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px; }
 .coins-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; }

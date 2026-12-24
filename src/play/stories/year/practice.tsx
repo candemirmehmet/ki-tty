@@ -19,53 +19,13 @@ import {
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
-import type { Bi, DialTurn, Draw, PracticeSpec } from "../../kit/index.ts";
+import type { Bi, DialTurn, Draw } from "../../kit/index.ts";
 import { FlagSvg, PawSvg, StoneSvg, SuitcaseSvg, UmbrellaSvg } from "./art.tsx";
 import { MonthCard, placeLine } from "./fists.tsx";
 import { Abs, CenterDisc, DayChip, FAMILY, FistsBoard, MiniFists, PLACE_X, SlotFace, StoneStrip, YearRing, len, mon, stepSlices } from "./parts.tsx";
+import { KEY, leapPool, leapYear, poolOptions, ringPool, runPool } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { T } from "./text.ts";
-
-export type K = "kind" | "a" | "d";
-
-/**
- * normal kind 0: month a 2..12 on the fists, asker d 1..4 (Papa, Mama, Opa, Oma).
- * normal kind 1: today a 1..11, d = m 1..6 months forward, a + d <= 12 (no wrap).
- * steep kind 2: a 9..11, m = d 5..11, the trip month a + d - 12 lands in 2..10 of the next year. a 12 is
- *   left out: there the trip month's number equals the answer, and "the month number" would win.
- * steep kind 3: d = 2 or 3 whole months from a (wrap allowed), 2026; total 59..92 days.
- * steep kind 4: year y = 2024 + a + 12 (d - 1), d 1..3, a not a multiple of 4: y 2025..2060, next leap year 2028..2064.
- */
-export const SPEC: PracticeSpec<K> = {
-  normal: { kind: [0, 1], a: [1, 12], d: [1, 6] },
-  steep: { kind: [2, 4], a: [1, 12], d: [1, 11] },
-  where: (n, band) =>
-    band === "normal"
-      ? n.kind === 0
-        ? n.a >= 2 && n.d <= 4
-        : n.a + n.d <= 12
-      : n.kind === 2
-        ? n.a >= 9 && n.a <= 11 && n.d >= 5
-        : n.kind === 3
-          ? n.d >= 2 && n.d <= 3
-          : n.d <= 3 && n.a % 4 !== 0,
-};
-
-/**
- * Three options with the answer at `slot` (0 smallest, 1 middle, 2 largest): smallest takes two candidates
- * above, middle one below and one above, largest two below; a slot that cannot be built passes to the next.
- */
-export function buildOptions(answer: number, candidates: readonly number[], slot: number): number[] {
-  const c = [...new Set(candidates)].filter((x) => x !== answer);
-  const lo = c.filter((x) => x < answer);
-  const hi = c.filter((x) => x > answer);
-  for (let t = 0; t < 3; t++) {
-    const s = (slot + t) % 3;
-    if (s === 0 && hi.length >= 2) return [answer, hi[0], hi[1]];
-    if (s === 1 && lo.length >= 1 && hi.length >= 1) return [lo[0], answer, hi[0]];
-    if (s === 2 && lo.length >= 2) return [lo[0], lo[1], answer];
-  }
-  return [answer, ...c.slice(0, 2)];
-}
 
 /** The round's question, said once per round (StrictMode runs mount effects twice). */
 function useAsk(lines: readonly Bi[]) {
@@ -82,6 +42,7 @@ function usePickRound(answer: number, miss: (n: number) => Bi, right: Bi, onDone
   const k = useKitty();
   const [picked, setPicked] = useState<number | null>(null);
   const [solved, setSolved] = useState(false);
+  const [missed, setMissed] = useState(false);
   const onPick = (n: number) => {
     k.cut();
     setPicked(n);
@@ -92,14 +53,17 @@ function usePickRound(answer: number, miss: (n: number) => Bi, right: Bi, onDone
       k.say(right, { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       onDone();
-    } else k.say(miss(n), { mood: "thinking" });
+    } else {
+      setMissed(true);
+      k.react("wrongPick");
+      k.say(miss(n));
+    }
   };
-  return { picked, solved, onPick };
+  return { picked, solved, missed, onPick };
 }
 
 interface RoundProps {
   readonly n: Draw<K>;
-  readonly slot: number;
   readonly onDone: () => void;
   readonly bar: ReactNode;
 }
@@ -178,7 +142,7 @@ function FistsRound({ n, onDone, bar }: RoundProps) {
 
 const RING_R = 190;
 
-function RingRound({ n, slot, onDone, bar }: RoundProps) {
+function RingRound({ n, onDone, bar }: RoundProps) {
   const k = useKitty();
   const a = n.a;
   const m = n.d;
@@ -188,7 +152,7 @@ function RingRound({ n, slot, onDone, bar }: RoundProps) {
   const [turn, setTurn] = useState<DialTurn | null>(null);
   const [reached, setReached] = useState(false);
   const keys = useRef(0);
-  const [options] = useState(() => buildOptions(m, [m + 1, m - 1, 12 - m, b, m + 2, m - 2].filter((x) => x >= 1 && x <= 12), slot));
+  const [options] = useState(() => poolOptions(m, ringPool(m, b), { key: KEY.ring }));
   const p = usePickRound(
     m,
     // b before 12 - m: where both are the same number, "the month number" is the likelier habit.
@@ -218,7 +182,7 @@ function RingRound({ n, slot, onDone, bar }: RoundProps) {
     <Frame
       hint={p.solved ? T.pNextDo : reached ? T.hintPPick : T.hintPRing}
       bar={bar}
-      choices={reached ? <NumberChoices options={options} picked={p.picked} onPick={p.onPick} guide={!p.solved} disabled={p.solved} /> : null}
+      choices={reached ? <NumberChoices options={options} picked={p.picked} onPick={p.onPick} disabled={p.solved} /> : null}
     >
       <Abs x={8} y={8}>
         <YearRing
@@ -251,7 +215,7 @@ function RingRound({ n, slot, onDone, bar }: RoundProps) {
 
 // ------------------------------------------------------------------------------------------------
 
-function RunRound({ n, slot, onDone, bar }: RoundProps) {
+function RunRound({ n, onDone, bar }: RoundProps) {
   const k = useKitty();
   const months = Array.from({ length: n.d }, (_, i) => mon(n.a + i));
   const days = months.map(len);
@@ -259,7 +223,7 @@ function RunRound({ n, slot, onDone, bar }: RoundProps) {
   const count = months.length;
   const [flipped, setFlipped] = useState<readonly number[]>([]);
   const all = flipped.length === count;
-  const [options] = useState(() => buildOptions(total, [30 * count, 31 * count, total - 1, total + 1, total - 2, total + 2], slot));
+  const [options] = useState(() => poolOptions(total, runPool(total, count), { key: KEY.run }));
   const all30 = months.includes(2) ? T.pMissAll30Feb : T.pMissAll30;
   const p = usePickRound(total, (x) => (x === 30 * count ? all30 : x === 31 * count ? T.pMissAll31 : T.pMissOne), T.pRunRight, onDone);
   useAsk([T.pRunAsk, T.pRunTap]);
@@ -279,7 +243,7 @@ function RunRound({ n, slot, onDone, bar }: RoundProps) {
     <Frame
       hint={p.solved ? T.pNextDo : all ? T.hintPPick : T.hintPRun}
       bar={bar}
-      choices={all ? <NumberChoices options={options} picked={p.picked} onPick={p.onPick} guide={!p.solved} disabled={p.solved} /> : null}
+      choices={all ? <NumberChoices options={options} picked={p.picked} onPick={p.onPick} disabled={p.solved} /> : null}
     >
       <Abs x={8} y={8}>
         <YearRing
@@ -315,16 +279,15 @@ function RunRound({ n, slot, onDone, bar }: RoundProps) {
 
 // ------------------------------------------------------------------------------------------------
 
-function LeapRound({ n, slot, onDone, bar }: RoundProps) {
+function LeapRound({ n, onDone, bar }: RoundProps) {
   const k = useKitty();
   const c = useCounting();
   const y = 2024 + n.a + 12 * (n.d - 1);
-  const L = y + (4 - (y % 4));
+  const L = leapYear(y);
   const years = Array.from({ length: (L + 4 - 2024) / 4 + 1 }, (_, i) => 2024 + 4 * i);
   const [paw, setPaw] = useState(0);
   const passed = years[paw] > y;
-  const cands = [L - 4, L + 4, ...(y + 4 > L && y + 4 < L + 4 ? [y + 4] : []), ...(y + 1 < L ? [y + 1] : []), L + 1, ...(L - 1 > y ? [L - 1] : [])];
-  const [options] = useState(() => buildOptions(L, cands, slot));
+  const [options] = useState(() => poolOptions(L, leapPool(y), { key: KEY.leap }));
   const p = usePickRound(L, (x) => (x === L - 4 ? T.pMissBefore : x === L + 4 ? T.pMissSkipped : T.pMissHop), T.pLeapRight, onDone);
   useAsk([T.pLeapAsk]);
   useHelp(p.solved ? T.pNextDo : passed ? T.helpPPick : T.helpPLeap);
@@ -335,7 +298,9 @@ function LeapRound({ n, slot, onDone, bar }: RoundProps) {
     const np = paw + 1;
     setPaw(np);
     const year = years[np];
-    c.run("hop", 1, { say: () => String(year), then: year > y ? () => k.say(T.pLeapPick) : undefined });
+    // The year is said only up to the flag: the hop past it plays its sound only, so the answer stays hers to find.
+    if (year > y) c.run("hop", 1, { then: () => k.say(T.pLeapPick) });
+    else c.run("hop", 1, { say: () => String(year) });
   };
 
   const stone = 48;
@@ -345,12 +310,13 @@ function LeapRound({ n, slot, onDone, bar }: RoundProps) {
     <Frame
       hint={p.solved ? T.pNextDo : passed ? T.hintPPick : T.hintPLeap}
       bar={bar}
-      choices={passed ? <NumberChoices options={options} picked={p.picked} onPick={p.onPick} guide={!p.solved} disabled={p.solved} /> : null}
+      choices={passed ? <NumberChoices options={options} picked={p.picked} onPick={p.onPick} disabled={p.solved} /> : null}
     >
       <Abs x={(660 - w) / 2} y={100}>
         <StoneStrip
           years={years}
-          labelled={(yr) => yr <= years[paw]}
+          // Passed stones lose their label (the answer would sit under the paw); after a miss they come back to help her count.
+          labelled={(yr) => (p.missed ? yr <= years[paw] : yr === 2024 || yr === y)}
           paw={paw}
           flagYear={y}
           flag={<FlagSvg size={22} />}

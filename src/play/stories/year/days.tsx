@@ -71,7 +71,6 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
   );
 
   const placedCount = Object.keys(pearlAt).length;
-  const firstFreeHill = HILL_MONTHS.find((m) => pearlAt[m] === undefined) ?? null;
   const usedPearls = new Set(Object.values(pearlAt));
   const freePearls = [0, 1, 2, 3, 4, 5, 6].filter((i) => !usedPearls.has(i));
 
@@ -81,9 +80,10 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
   const pick360 = (n: number) => {
     k.cut();
     setPick(n);
-    if (n === 36) k.say(T.miss36, { mood: "thinking" });
-    else if (n === 300) k.say(T.miss300, { mood: "thinking" });
-    else {
+    if (n === 36 || n === 300) {
+      k.react("wrongPick");
+      k.say(n === 36 ? T.miss36 : T.miss300);
+    } else {
       sfx.group();
       setPhase("pearls");
       k.say(T.right360, { mood: "happy" });
@@ -199,7 +199,6 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
                       kind: "spot",
                       accepts: phase === "pearls",
                       unmarked: true,
-                      guide: phase === "pearls" && m === firstFreeHill,
                       children: <SlotFace m={m} size={60} chip={chip(m)} />,
                     })}
                     center={
@@ -328,7 +327,8 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
             { p360: T.hint360, pearls: T.hintPearls, stack: T.hintPearlsRest, fly: T.hintPearlsRest, feb: T.hintFeb, leapBtn: T.hintBtnLeap, leap: T.hintLeap, leapDone: T.hintNext }[phase]
           }
         />
-        {phase === "p360" && <NumberChoices options={[36, 300, 360]} picked={pick} onPick={pick360} guide />}
+        {/* Both slips with a line (36, 300) lie below 360, so 360 stays last until a slip above it has a line (section 11). */}
+        {phase === "p360" && <NumberChoices options={[36, 300, 360]} picked={pick} onPick={pick360} />}
         {phase === "leapBtn" && (
           <BigButton tone="sun" guide onClick={toLeap}>
             <Txt line={T.btnLeap} />

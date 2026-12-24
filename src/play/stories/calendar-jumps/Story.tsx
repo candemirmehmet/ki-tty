@@ -4,7 +4,8 @@ import type { StepDef } from "../../kit/index.ts";
 import { ClaimBoard, HopBoard, IdeaBoard, IntroBoard, TenBoard, WeekBoard, WhyBoard } from "./boards.tsx";
 import { EXAMPLES, ExampleBoard } from "./examples.tsx";
 import { CalendarJumpsLook } from "./parts.tsx";
-import { PracticeStep, SPEC } from "./practice.tsx";
+import { SPEC } from "./draws.ts";
+import { PracticeStep } from "./practice.tsx";
 import { T } from "./text.ts";
 
 /**
@@ -13,15 +14,16 @@ import { T } from "./text.ts";
  */
 type Step = "intro" | "hop" | "week" | "ten" | "claim" | "why" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "hop", line: T.hopDo, help: T.helpHop },
-  { id: "week", line: T.weekAsk, help: T.helpWeek },
-  { id: "ten", line: T.tenDo, help: T.helpFill },
-  { id: "claim", mood: "proud", help: T.helpJudge }, // onEnter: the claim and its question
-  { id: "why", help: T.helpWhy }, // the WhyChooser asks whyAsk
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
-  { id: "examples", help: T.helpEx }, // onEnter or the example buttons say the example
-  { id: "practice" }, // every round says its own line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "hop", kind: "show", line: T.hopDo, help: T.helpHop },
+  // The week guess is a tap on the sheet, not a Decision, so the step stays `show` (B8 kind rule).
+  { id: "week", kind: "show", line: T.weekAsk, help: T.helpWeek },
+  { id: "ten", kind: "show", line: T.tenDo, help: T.helpFill },
+  { id: "claim", kind: "decide", mood: "proud", help: T.helpJudge }, // onEnter: the claim and its question
+  { id: "why", kind: "why", help: T.helpWhy }, // the WhyChooser asks whyAsk
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
+  { id: "examples", kind: "examples", help: T.helpEx }, // onEnter or the example buttons say the example
+  { id: "practice", kind: "practice" }, // every round says its own line
 ];
 
 export function CalendarJumpsStory() {

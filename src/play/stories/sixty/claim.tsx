@@ -1,8 +1,8 @@
 // Steps "claim" and "why": KI-tty's clock of 100 shares into 2 and 4, she tries 3 and judges the claim; then
 // the 60 and the 100 side by side, and the reason.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, GOLD, Scene, Txt, WhyChooser, shuffle, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, GOLD, JudgeButtons, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockLabels, ClockSlice, ClockSpoke } from "../../kit/index.ts";
 import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, SixtyLook, nextNum, useLive } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -18,8 +18,8 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
   const [cuts, setCuts] = useState<readonly number[]>([0]);
   const [v, setV] = useState(0);
   const L = useLive(0);
-  // The two judge buttons look the same and change places per visit.
-  const [order] = useState(() => shuffle(["works", "more"] as const));
+  // A double tap on «Mit 100 klappt es» says its line once: a repeat waits until the line is over.
+  const worksRun = useRef(false);
   const last = cuts[cuts.length - 1];
   const active = cuts.length - 1;
 
@@ -27,6 +27,7 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
     setCuts([0]);
     setV(0);
     L.setLive(0);
+    worksRun.current = false;
     setPhase("turn");
   };
 
@@ -146,19 +147,27 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
         )}
         {phase === "judge" && (
           <div className="sixty-act">
-            {order.map((o) => (
-              <BigButton
-                key={o}
-                tone="plain"
-                onClick={() => {
-                  k.cut();
-                  if (o === "works") k.say(T.judgeWorks, { mood: "curious" });
-                  else onProof();
-                }}
-              >
-                <Txt line={o === "works" ? T.btnWorks : T.btnMore} />
-              </BigButton>
-            ))}
+            <JudgeButtons
+              choices={[
+                { id: "works", line: T.btnWorks },
+                { id: "more", line: T.btnMore },
+              ]}
+              onPick={(o) => {
+                if (o === "works" && worksRun.current) return;
+                k.cut();
+                if (o === "more") {
+                  onProof();
+                  return;
+                }
+                worksRun.current = true;
+                k.react("wrongPick");
+                k.say(T.judgeWorks, {
+                  then: () => {
+                    worksRun.current = false;
+                  },
+                });
+              }}
+            />
           </div>
         )}
       </Actions>
@@ -175,6 +184,8 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
   const k = useKitty();
   const c = useCounting();
   const shown = c.shown("w");
+  // A double tap on a wrong card says its reaction once: a repeat of that card waits until its counting is over.
+  const whyRun = useRef<string | null>(null);
   const pieSlices = (sizes: readonly number[], lit: number): ClockSlice[] => {
     let at = 0;
     return sizes.map((s, i) => {
@@ -187,6 +198,7 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
   const rightLit = Math.max(0, shown - 3);
 
   const pick = (id: string) => {
+    if (id === whyRun.current) return;
     k.cut();
     if (id === "a") {
       sfx.done();
@@ -196,9 +208,14 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
     }
     // Count once the gentle line is over, so each outline lights with its spoken number; whyOnce waits behind them.
     const said = [...SIXTY3, ...HUNDRED3];
+    whyRun.current = id;
+    const over = () => {
+      whyRun.current = null;
+      k.say(T.whyOnce, { queue: true });
+    };
+    k.react("wrongPick");
     k.say(id === "b" ? T.whyGentleB : T.whyGentleC, {
-      mood: "thinking",
-      then: () => c.run("w", 6, { say: (i) => String(said[i - 1]), step: 1000, then: () => k.say(T.whyOnce, { queue: true }) }),
+      then: () => c.run("w", 6, { say: (i) => String(said[i - 1]), step: 1000, then: over }),
     });
   };
 
@@ -227,6 +244,7 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
           </div>
           <WhyChooser
             prompt={null}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },

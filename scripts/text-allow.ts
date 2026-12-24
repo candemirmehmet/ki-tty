@@ -40,7 +40,6 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
   ],
   steps: [
     "backwards",
-    "coins",
     "machine",
     "stairs",
   ],
@@ -48,11 +47,11 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "apples",
     "apples-away",
     "bag-trick",
-    "calendar-jumps",
     "clock-day",
     "clock-duration",
     "clock-hands",
     "clock-minutes",
+    "coins",
     "fish",
     "float-sink",
     "garden",
@@ -67,5 +66,6 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "square-neighbours",
     "twice-as-big",
     "word-patterns",
+    "year",
   ],
 };

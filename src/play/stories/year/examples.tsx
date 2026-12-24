@@ -11,6 +11,7 @@ import {
   Hint,
   MONTHS,
   MonthSheet,
+  MoreExamples,
   MountainIcon,
   NumberChoices,
   Person,
@@ -141,9 +142,7 @@ export function IdeaBoard({ you, sweep, onMore, onPractise }: { you: number | nu
       </Scene>
       <Actions>
         <Hint line={T.hintIdea} />
-        <BigButton tone="sun" quiet guide onClick={onMore}>
-          <Txt line={T.exMore} /> ▶
-        </BigButton>
+        <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         <PractiseButton onClick={onPractise} />
       </Actions>
     </>
@@ -274,7 +273,10 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
       setSolved(true);
       k.say(ex.done, { mood: "happy" });
       k.say(doneLine, { queue: true });
-    } else k.say(ex.miss[n] ?? T.helpEx, { mood: "thinking" });
+    } else {
+      k.react("wrongPick");
+      k.say(ex.miss[n] ?? T.helpEx);
+    }
   };
 
   return (
@@ -287,7 +289,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
             </Abs>
             {idx === 0 ? <OpaPicture /> : idx === 1 ? <PapaPicture /> : <OmaPicture />}
             <Abs x={0} y={384} w={616}>
-              <NumberChoices options={ex.options} picked={picked} onPick={onPick} guide={!solved} disabled={solved} />
+              <NumberChoices options={ex.options} picked={picked} onPick={onPick} disabled={solved} />
             </Abs>
             <Abs x={0} y={458} w={616}>
               <Hint line={solved ? doneLine : T.hintEx} silent={solved} />
@@ -298,9 +300,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
       <Actions compact>
         <BackArrow label={idx === 0 ? T.toIdea : T.exPrev} onClick={onBack} />
         {onMore && (
-          <BigButton tone="sun" quiet guide={solved} onClick={onMore}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          <MoreExamples line={T.exMore} quiet guide={solved} onClick={onMore} />
         )}
         <PractiseButton onClick={onPractise} guide={last && solved} />
       </Actions>

@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import { PracticeBar, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { useEffect, useState } from "react";
+import { PracticeBar, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { DaysBoard } from "./days.tsx";
 import { EXAMPLES, ExampleScene, IdeaBoard } from "./examples.tsx";
 import { FistsStepBoard, WhyBoard } from "./fists.tsx";
 import { YearLook } from "./parts.tsx";
-import { Round, SPEC } from "./practice.tsx";
+import { SPEC } from "./draws.ts";
+import { Round } from "./practice.tsx";
 import { BirthdaysBoard, RingBoard, WeekBoard } from "./rings.tsx";
 import { SheetsBoard } from "./sheets.tsx";
 import { T } from "./text.ts";
@@ -13,15 +14,15 @@ import { T } from "./text.ts";
 /** The week ring, the year ring, birthdays, month lengths and KI-tty's pattern, the fists, WHY, 365 and the leap day, the idea, practice. */
 type Step = "week" | "ring" | "birthdays" | "sheets" | "fists" | "why" | "year" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "week", mood: "curious", help: T.helpWeek }, // onEnter and mount: intro, then weekDo
-  { id: "ring", help: T.helpRing }, // onEnter: ringIntro, then ringDo
-  { id: "birthdays", line: T.bdIntro, help: T.helpBd },
-  { id: "sheets", line: T.sheetsIntro, help: T.helpSheetTap },
-  { id: "fists", line: T.fistsIntro, help: T.helpFists },
-  { id: "why", line: T.whyAsk, help: T.helpWhy },
-  { id: "year", line: T.yearIntro, help: T.help360 },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: idea, ideaHands, useful
-  { id: "practice", line: T.practice },
+  { id: "week", kind: "intro", mood: "curious", help: T.helpWeek }, // onEnter and mount: intro, then weekDo
+  { id: "ring", kind: "show", help: T.helpRing }, // onEnter: ringIntro, then ringDo
+  { id: "birthdays", kind: "show", line: T.bdIntro, help: T.helpBd },
+  { id: "sheets", kind: "decide", line: T.sheetsIntro, help: T.helpSheetTap },
+  { id: "fists", kind: "show", line: T.fistsIntro, help: T.helpFists },
+  { id: "why", kind: "why", line: T.whyAsk, help: T.helpWhy },
+  { id: "year", kind: "show", line: T.yearIntro, help: T.help360 },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: idea, ideaHands, useful
+  { id: "practice", kind: "practice", line: T.practice },
 ];
 
 export function YearStory() {
@@ -53,9 +54,6 @@ export function YearStory() {
   useEffect(() => {
     sayWeek();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Where the right answer sits in practice: a shuffled smallest, middle, largest per visit, one per round.
-  const cycle = useMemo(() => shuffle([0, 1, 2]), [s.visit]);
 
   const openEx = (i: number) => {
     k.cut();
@@ -126,7 +124,7 @@ export function YearStory() {
     case "practice": {
       const round = practice.round;
       const bar = <PracticeBar practice={practice} back={{ label: T.toIdea, onClick: () => s.go("idea") }} guide={doneRound === round} />;
-      body = practice.nums ? <Round key={round} n={practice.nums} slot={cycle[round % 3]} onDone={() => setDoneRound(round)} bar={bar} /> : null;
+      body = practice.nums ? <Round key={round} n={practice.nums} onDone={() => setDoneRound(round)} bar={bar} /> : null;
       break;
     }
   }

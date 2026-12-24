@@ -7,7 +7,7 @@
 // left after today, so today d0 = L - b is 21..31; j > b and the date in the next month t = j - b is 1..14.
 // s is not drawn in steep: it is the real weekday of d0 in 2026, like the December sheet. The strip shows
 // today's row to the target's row: at most floor((6 + 24) / 7) + 1 = 5 rows.
-// The right weekday (s + j) mod 7 moves with s; the date options rotate smallest, middle, largest.
+// The right weekday (s + j) mod 7 moves with s; the date's place among the options is drawn (draws.ts).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -26,43 +26,27 @@ import {
   daysIn,
   pick as pickLine,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
   useWatch,
 } from "../../kit/index.ts";
-import type { Band, Bi, Draw, GridCell, GridLine, Practice, PracticeSpec, Who } from "../../kit/index.ts";
+import type { Band, Bi, Draw, GridCell, GridLine, Practice, Who } from "../../kit/index.ts";
 import { PawSvg, SunSvg } from "./art.tsx";
 import { useFill } from "./boards.tsx";
+import { dateOptions } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { splitSegs, useDayPick } from "./examples.tsx";
 import { BeadBar, Chip, FillButtons, WeekWheel, YEAR, mod7, useWheel } from "./parts.tsx";
 import type { Seg } from "./parts.tsx";
 import { T } from "./text.ts";
 
-export type K = "s" | "j" | "m" | "b";
-export const SPEC: PracticeSpec<K> = {
-  normal: { s: [0, 6], j: [8, 27], m: [0, 0], b: [0, 0] },
-  steep: { s: [0, 0], j: [7, 24], m: [0, 10], b: [0, 9] },
-  where: (d, band) => band === "normal" || (d.j > d.b && d.j - d.b <= 14),
-};
 /** The months with 30 or 31 days. */
 const MONTHS_3031 = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 const WHO: readonly Who[] = ["babaanne", "dede", "mama", "papa"];
 
-/**
- * Three dates with the right one smallest (slot 0), middle (1) or largest (2): the near misses t - 1, t - 2,
- * t + 1 and the date without the month end, d0 + j. Null when the slot cannot be built.
- */
-function dateOptions(t: number, noWrap: number, L: number, slot: number): number[] | null {
-  if (slot === 0) return [t, t + 1, noWrap];
-  if (slot === 1) return t >= 2 ? [t - 1, t, L === 31 ? t + 1 : noWrap] : null;
-  return t >= 3 ? [t - 2, t - 1, t] : null;
-}
-
 export function PracticeStep({ practice, onBack }: { practice: Practice<K>; onBack: () => void }) {
   const [doneRound, setDoneRound] = useState(-1);
-  const [cycle] = useState(() => shuffle([0, 1, 2]));
   const p = practice;
   const bar = <PracticeBar practice={p} back={{ label: T.toIdea, onClick: onBack }} guide={doneRound === p.round} />;
   if (!p.nums) {
@@ -74,12 +58,12 @@ export function PracticeStep({ practice, onBack }: { practice: Practice<K>; onBa
     );
   }
   const round = p.round;
-  return <Round key={round} draw={p.nums} band={p.band} cycle={cycle} round={round} onDone={() => setDoneRound(round)} bar={bar} />;
+  return <Round key={round} draw={p.nums} band={p.band} round={round} onDone={() => setDoneRound(round)} bar={bar} />;
 }
 
 type Phase = "split" | "wheel" | "travel" | "date" | "done";
 
-function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band: Band; cycle: readonly number[]; round: number; onDone: () => void; bar: ReactNode }) {
+function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; round: number; onDone: () => void; bar: ReactNode }) {
   const k = useKitty();
   const c = useCounting();
   const steep = band === "steep";
@@ -98,13 +82,8 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
   const [datePicked, setDatePicked] = useState<number | null>(null);
   const [seamCount, setSeamCount] = useState(false);
   const [seamShown, setSeamShown] = useState(false);
-  const [options] = useState(() => {
-    for (let i = 0; i < 3; i++) {
-      const o = dateOptions(t, d0 + j, L, cycle[(round + i) % 3]);
-      if (o) return o;
-    }
-    return [t, t + 1, d0 + j];
-  });
+  // Drawn once per round, and only in steep, so normal rounds leave the place history under the key alone.
+  const [options] = useState(() => (steep ? dateOptions(t, d0 + j, L) : []));
 
   const scene: Bi = steep ? T.pSeam : T.pScene;
   useEffect(() => k.say(scene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -174,11 +153,12 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
       return;
     }
     sfx.lookAgain();
+    k.react("wrongPick");
     if (x === d0 + j) {
-      k.say(T.pDateNoWrap, { mood: "thinking" });
+      k.say(T.pDateNoWrap);
       return;
     }
-    k.say(T.pDateCount, { mood: "thinking" });
+    k.say(T.pDateCount);
     setSeamShown(false);
     setSeamCount(true);
     c.run("seam", t);
@@ -218,7 +198,7 @@ function Round({ draw, band, cycle, round, onDone, bar }: { draw: Draw<K>; band:
           </div>
           <BeadBar total={j} segs={f.segs} size={steep ? 16 : 18} />
           <div className="cj-buttons">
-            {phase === "split" && <FillButtons left={f.left} onWeek={f.week} onDay={f.day} />}
+            {phase === "split" && <FillButtons onWeek={f.week} onDay={f.day} />}
             {phase === "date" && <NumberChoices options={options} onPick={pickDate} picked={datePicked} label={T.datePick} />}
           </div>
           {steep ? (
@@ -346,7 +326,8 @@ function MonthStrip({
           <span>{MONTHS[next - 1].long[lang]}</span>
         </span>
       </GridAt>
-      <GridTap at={{ r: r1, c: c1 }} label={T.flag(next)} guide={flagGuide} onTap={onFlag} />
+      {/* On the month name, never on a date cell: the first cell of the new month is the answer when t is 1. */}
+      <GridTap at={{ r: r1, c: -FLAG_W / PITCH.x, cols: FLAG_W / PITCH.x }} label={T.flag(next)} guide={flagGuide} onTap={onFlag} />
     </Grid>
   );
 }

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   BigButton,
+  Decision,
   Dial,
   GOLD,
   GridAt,
@@ -132,17 +133,20 @@ export function DayPic({ size = 16 }: { size?: number }) {
   );
 }
 
-/** Woche and 1 Tag. The hand shows Woche while 7 or more beads are free, else 1 Tag. */
-export function FillButtons({ left, onWeek, onDay, guide = true }: { left: number; onWeek: () => void; onDay: () => void; guide?: boolean }) {
+/**
+ * Woche and 1 Tag as one decision: which to press is hers, so no hand points at either (the split into weeks and
+ * rest is the trick). After a help press the kit rings the whole box.
+ */
+export function FillButtons({ onWeek, onDay }: { onWeek: () => void; onDay: () => void }) {
   return (
-    <div className="cj-buttons">
-      <BigButton tone="plain" pop guide={guide && left >= 7} onClick={onWeek}>
+    <Decision className="cj-buttons">
+      <BigButton tone="plain" pop onClick={onWeek}>
         <WeekPic /> <Txt line={T.btnWeek} />
       </BigButton>
-      <BigButton tone="plain" pop guide={guide && left > 0 && left < 7} onClick={onDay}>
+      <BigButton tone="plain" pop onClick={onDay}>
         <DayPic /> <Txt line={T.btnDay} />
       </BigButton>
-    </div>
+    </Decision>
   );
 }
 

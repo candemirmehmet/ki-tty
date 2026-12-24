@@ -1,68 +1,79 @@
 import { useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import {
   Actions,
   BigButton,
   FishSvg,
   Hint,
+  JudgeButtons,
   KIT,
+  MoreExamples,
   NumberChoices,
   Person,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
   pick,
   sfx,
   useCounting,
+  useHelp,
   useKitty,
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { Band, Lang, Practice, StepDef } from "../../kit/index.ts";
-import { BusSvg, CatCoinSvg, PurseIcon } from "./art.tsx";
+import type { Band, Lang, StepDef } from "../../kit/index.ts";
+import { BusSvg, PurseIcon } from "./art.tsx";
+import { SPEC, huntLoses, huntOptions } from "./draws.ts";
 import { EX_COUNT, ExampleScene } from "./examples.tsx";
-import { Box, CoinsLook, HomePay, LandPay, Sum, Tap, YesNo } from "./parts.tsx";
+import { Box, CoinsLook, HomePay, LandPay, Sum, YesNo } from "./parts.tsx";
 import type { HomeDone, Item, Rel } from "./parts.tsx";
 import { KATZEN, SETS, greedy, prefix } from "./money.ts";
-import { Round, SPEC } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import { Round } from "./practice.tsx";
 import { T, money } from "./text.ts";
 
 /**
- * The steps: the title; paying 8 the slow way, then swapping to fewer pieces; 38 and 27 with notes;
- * Katzenland (KI-tty's claim and her purse), her own lighter purse, the hunt for another amount; the
- * decision, the WHY, the idea; the examples; practice.
+ * Nine steps (5.3 F): the title; paying 8 the slow way, then swapping to fewer pieces (phases pay, swap); 38
+ * and 27 with notes; Katzenland, KI-tty's claim and her own lighter purse (phases katzen, mine); the hunt for
+ * another amount; the decision, then the WHY (phases decide, why); the idea; the examples; practice. A dot
+ * restarts its step at the first phase; the later phases come only through her own flow.
  */
-type Step = "intro" | "pay" | "swap" | "notes" | "katzen" | "mine" | "hunt" | "decide" | "why" | "idea" | "examples" | "practice";
+type Step = "intro" | "pay" | "notes" | "katzen" | "hunt" | "decide" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "pay", line: T.pay8, help: T.helpPay8 },
-  { id: "swap", line: T.offerSwap, help: T.helpSwap },
-  { id: "notes", line: T.notes38, help: T.helpNotes },
-  { id: "katzen", help: T.helpKatzen }, // onEnter: the claim, then Katzenland
-  { id: "mine", help: T.helpBuild }, // onEnter: checkIt
-  { id: "hunt", line: T.huntAsk, help: T.helpHunt },
-  { id: "decide", line: T.decideQ, mood: "proud", help: T.helpDecide },
-  { id: "why", help: T.helpWhy }, // the WhyChooser asks "Warum?"
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: idea, idea2, useful
-  { id: "examples" }, // each example says its own opening line and help
-  { id: "practice" }, // each round says its own opening line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "pay", kind: "show", line: T.pay8, help: T.helpPay8 },
+  { id: "notes", kind: "show", line: T.notes38, help: T.helpNotes },
+  { id: "katzen", kind: "decide", help: T.helpKatzen }, // onEnter: the claim, then Katzenland
+  { id: "hunt", kind: "show", line: T.huntAsk, help: T.helpHunt },
+  { id: "decide", kind: "decide", line: T.decideQ, mood: "proud", help: T.helpDecide }, // phase why: the WhyChooser asks "Warum?"
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: idea, idea2, useful
+  { id: "examples", kind: "examples" }, // each example says its own opening line and help
+  { id: "practice", kind: "practice" }, // each round says its own opening line and help
 ];
 
-/** Her purse at the start of step swap when the step bar brings her there. */
+/** Her purse in the swap phase when the board mounts there (a language switch remounts it in that language's money). */
 const SWAP_START: Readonly<Record<Lang, readonly number[]>> = { de: [2, 2, 1, 1, 1, 1], tr: [1, 1, 1, 1, 1, 1, 1, 1] };
 const NOTES = [38, 27] as const;
 const K6 = [4, 1, 1];
 const M6 = [3, 3];
 const K10 = [4, 4, 1, 1];
 const M10 = [4, 3, 3];
+/**
+ * The second click of a double click on the verdict lands where the WHY cards now are. Clicks this soon after the
+ * WHY opens are dropped, so that click picks no card and skips no phase.
+ */
+const WHY_SETTLE_MS = 500;
 const items = (l: readonly number[], tag: string): Item[] => l.map((v, i) => ({ uid: `${tag}${i}`, v }));
 
 export function CoinsStory() {
   const k = useKitty();
   const c = useCounting();
   const practice = usePractice(SPEC);
+  const [payPhase, setPayPhase] = useState<"pay" | "swap">("pay");
+  const [katzenPhase, setKatzenPhase] = useState<"katzen" | "mine">("katzen");
+  const [decidePhase, setDecidePhase] = useState<"decide" | "why">("decide");
   const [swapDone, setSwapDone] = useState(false);
   const [round, setRound] = useState(0);
   const claimSaid = useRef(false);
@@ -72,6 +83,8 @@ export function CoinsStory() {
   const answer = useRef<"yes" | "no" | null>(null);
   const [mineDone, setMineDone] = useState(false);
   const [mineTries, setMineTries] = useState(0);
+  // The hunt's four amounts, drawn once per visit in onEnter.
+  const [hunt, setHunt] = useState<readonly number[]>([]);
   const [huntA, setHuntA] = useState<number | null>(null);
   const [huntKey, setHuntKey] = useState(0);
   // The rule won at huntA: both purses stay on screen until she taps the next amount.
@@ -79,6 +92,10 @@ export function CoinsStory() {
   const [tried, setTried] = useState<readonly number[]>([]);
   const [found, setFound] = useState(false);
   const [tries10, setTries10] = useState(0);
+  // A double tap says a reaction once: "Ja, immer" while its explanation runs, a WHY card while its own runs.
+  const gentle = useRef(false);
+  const whyRun = useRef<string | null>(null);
+  const whyAt = useRef(0);
   const [exIdx, setExIdx] = useState(0);
   const [from, setFrom] = useState<"idea" | "examples">("examples");
   const [doneRound, setDoneRound] = useState(-1);
@@ -90,7 +107,10 @@ export function CoinsStory() {
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
-      // As if every step before this one were done.
+      // As if every step before this one were done; a merged step starts at its first phase.
+      setPayPhase("pay");
+      setKatzenPhase("katzen");
+      setDecidePhase("decide");
       setSwapDone(false);
       setRound(0);
       setPaid(false);
@@ -101,13 +121,15 @@ export function CoinsStory() {
       setTried([]);
       setFound(false);
       setTries10(0);
+      gentle.current = false;
+      whyRun.current = null;
       answer.current = null;
       recipeSaid.current = true;
       if (id === "katzen") {
         claimSaid.current = false;
         sayClaim(() => k.say(T.katzenland));
       }
-      if (id === "mine") k.say(T.checkIt);
+      if (id === "hunt") setHunt(huntOptions());
       if (id === "idea") sayIdea();
       if (id === "examples") {
         setExIdx(exStart.current);
@@ -123,6 +145,8 @@ export function CoinsStory() {
     },
   });
   const step = s.step;
+  // The WHY phase has the help of the old why step; every other phase's board sets its own or keeps the step's.
+  useHelp(step === "decide" && decidePhase === "why" ? T.helpWhy : null);
 
   // Declarations, so `onEnter` above can use them whenever the steps call it.
   function sayClaim(then?: () => void) {
@@ -144,14 +168,6 @@ export function CoinsStory() {
     lastEx.current = exIdx;
     s.go("practice");
   };
-  // Inside practice: a new round must not hear the last round's pending lines.
-  const newRound: Practice<K> = {
-    ...practice,
-    next: (band) => {
-      k.cut();
-      practice.next(band);
-    },
-  };
   const openExample = (i: number) => {
     exStart.current = i;
     s.go("examples");
@@ -167,10 +183,10 @@ export function CoinsStory() {
     </BigButton>
   );
 
-  // Step pay: exactly 8 in many pieces. The tray comes at once (s.to); the lines only talk about it.
+  // Phase pay: exactly 8 in many pieces. The tray comes at once (the swap phase); the lines only talk about it.
   const payExact = (_list: number[], countPurse: (then: () => void) => void): boolean => {
     sfx.group();
-    s.to("swap");
+    setPayPhase("swap");
     countPurse(() => k.say(T.paid8, { then: () => k.say(T.offerSwap) }));
     return true;
   };
@@ -190,6 +206,7 @@ export function CoinsStory() {
       return;
     }
     setPaid(false);
+    setKatzenPhase("katzen");
     answer.current = null;
     claimSaid.current = false;
     recipeSaid.current = false;
@@ -224,11 +241,13 @@ export function CoinsStory() {
   };
 
   const answerKatzen = (a: "yes" | "no") => {
+    // A second tap after the answer opened her purse.
+    if (katzenPhase === "mine") return;
     k.cut();
     answer.current = a;
     setMineDone(false);
     setMineTries(0);
-    s.to("mine");
+    setKatzenPhase("mine");
     k.say(a === "no" ? T.showMe : T.checkIt);
   };
 
@@ -250,6 +269,8 @@ export function CoinsStory() {
   };
 
   const huntPick = (a: number) => {
+    // The amount already being paid: a double tap would restart the count and say every number twice.
+    if (a === huntA && !huntWon) return;
     k.cut();
     setHuntA(a);
     setHuntWon(false);
@@ -259,9 +280,12 @@ export function CoinsStory() {
     c.run("kitty", list.length, { say: (i) => String(run[i - 1]), then: () => k.say(T.huntPaid) });
   };
 
+  // Only 10 among the hunt's amounts loses (huntOptions), and huntFound names it.
+  const huntLost = huntA !== null && huntLoses(huntA);
+
   const huntExact = (_list: number[], rel: Rel): boolean => {
     if (huntA === null) return false;
-    if (huntA !== 10) {
+    if (!huntLost) {
       // The rule wins here: both purses stay side by side to compare, the amounts are open again, and
       // the next tap clears the board (huntPick).
       k.say(rel === "heavier" ? T.huntWinLighter : T.huntWinSame);
@@ -273,7 +297,7 @@ export function CoinsStory() {
       sfx.group();
       k.react("cheer");
       setFound(true);
-      setTried((t) => (t.includes(10) ? t : [...t, 10]));
+      setTried((t) => (t.includes(huntA) ? t : [...t, huntA]));
       k.say(T.huntFound);
       return true;
     }
@@ -289,18 +313,36 @@ export function CoinsStory() {
     });
 
   const decide = (a: "always" | "sometimes") => {
+    if (decidePhase === "why") return;
+    if (a === "always" && gentle.current) return;
     k.cut();
     if (a === "sometimes") {
       sfx.page();
-      s.to("why");
+      whyAt.current = performance.now();
+      setDecidePhase("why");
       return;
     }
+    gentle.current = true;
     sfx.lookAgain();
-    k.setMood("thinking");
-    k.say(T.decideGentle, { then: () => countBoth(() => k.say(T.hintDecide)) });
+    k.react("wrongPick");
+    k.say(T.decideGentle, {
+      then: () =>
+        countBoth(() => {
+          gentle.current = false;
+          k.say(T.hintDecide);
+        }),
+    });
+  };
+
+  const settleWhy = (e: MouseEvent) => {
+    if (performance.now() - whyAt.current < WHY_SETTLE_MS) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
   };
 
   const why = (id: string) => {
+    if (id === whyRun.current) return;
     k.cut();
     if (id === "a") {
       k.react("cheer");
@@ -308,14 +350,15 @@ export function CoinsStory() {
       k.say(T.right, { mood: "happy", then: sayIdea });
       return;
     }
+    whyRun.current = id;
+    const over = () => {
+      whyRun.current = null;
+      k.say(T.whyOnce);
+    };
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <CatCoinSvg value={3} size={34} /> });
-    if (id === "b")
-      k.say(T.whyGentleB, {
-        then: () => c.run("m6", 2, { say: (i) => String(prefix(M6)[i - 1]), then: () => k.say(T.whyOnce) }),
-      });
-    else k.say(T.whyGentleC, { then: () => countBoth(() => k.say(T.whyOnce)) });
+    k.react("wrongPick");
+    if (id === "b") k.say(T.whyGentleB, { then: () => c.run("m6", 2, { say: (i) => String(prefix(M6)[i - 1]), then: over }) });
+    else k.say(T.whyGentleC, { then: () => countBoth(over) });
     k.later(4000, () => k.setMood("curious"));
   };
 
@@ -335,14 +378,13 @@ export function CoinsStory() {
 
   if (step === "practice") {
     const r = practice.round;
+    // The "◀ ..." text button stays: BackArrow and PracticeBar back show only "◀" (FT47).
     const acts = (
       <div className="coins-acts">
         <BigButton tone="plain" quiet onClick={backFromPractice}>
           ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
         </BigButton>
-        <Tap on={doneRound === r}>
-          <PracticeBar practice={newRound} />
-        </Tap>
+        <PracticeBar practice={practice} guide={doneRound === r} />
       </div>
     );
     return practice.nums ? (
@@ -355,17 +397,20 @@ export function CoinsStory() {
     );
   }
 
-  if (step === "pay" || step === "swap") {
+  if (step === "pay") {
+    const swap = payPhase === "swap";
     return (
+      // Keyed by language: the dish, the bank and her purse hold that language's money (K8).
       <HomePay
-        key={`h${s.visit}`}
+        key={`h${s.visit}-${k.lang}`}
         amount={8}
         owner="kitty"
-        source={step === "pay" ? "dish" : "none"}
-        start={step === "swap" ? SWAP_START[k.lang] : undefined}
-        tray={step === "swap"}
+        source={swap ? "none" : "dish"}
+        start={swap ? SWAP_START[k.lang] : undefined}
+        tray={swap}
         pic={<BusSvg size={56} />}
-        help={step === "pay" ? T.helpPay8 : T.helpSwap}
+        help={swap ? T.helpSwap : T.helpPay8}
+        doneHelp={swap ? T.helpSwap : undefined}
         onExact={payExact}
         onDone={swapFinished}
         actions={swapDone && next("notes")}
@@ -377,7 +422,7 @@ export function CoinsStory() {
     const amt = NOTES[round];
     return (
       <HomePay
-        key={`n${s.visit}-${round}`}
+        key={`n${s.visit}-${round}-${k.lang}`}
         amount={amt}
         owner="kitty"
         source="bank"
@@ -390,8 +435,9 @@ export function CoinsStory() {
     );
   }
 
-  if (step === "katzen" || step === "mine") {
-    const mine = step === "mine";
+  if (step === "katzen") {
+    const mine = katzenPhase === "mine";
+    // Not keyed by language: Miau is the same in both, and a remount would reshuffle the verdict (Review Focus 1).
     return (
       <LandPay
         key={`l${s.visit}`}
@@ -404,7 +450,7 @@ export function CoinsStory() {
         onExact={mineExact}
         pic={<FishSvg size={48} />}
         hint={mine ? (mineDone ? null : T.hintFill) : paid ? T.hintLightest : T.hintPayKitty}
-        help={mine ? (mineDone ? null : mineTries >= 2 ? T.helpMine2 : T.helpBuild) : paid ? T.helpLightest : T.helpKatzen}
+        help={mine ? (!mineDone && mineTries >= 2 ? T.helpMine2 : T.helpBuild) : paid ? T.helpLightest : T.helpKatzen}
         guideValue={mine && mineTries >= 2 ? KATZEN.mid : undefined}
         actions={
           mine ? (
@@ -435,28 +481,27 @@ export function CoinsStory() {
         above={
           !found && (
             <NumberChoices
-              options={[7, 8, 9, 10]}
+              options={hunt}
               onPick={huntPick}
               picked={huntWon ? null : huntA}
               tried={tried}
               text={(n) => money(n, "miau")}
               label={T.hintHunt}
-              guide={huntA === null || huntWon}
             />
           )
         }
         side={<SixPair />}
         hint={found ? null : huntA === null || huntWon ? T.hintHunt : T.hintFill}
         help={
-          found ? null : huntA === null || huntWon ? T.helpHunt : huntA === 10 && tries10 >= 2 ? pick(T.helpMid, KATZEN.mid) : T.helpBuild
+          found ? null : huntA === null || huntWon ? T.helpHunt : huntLost && tries10 >= 2 ? pick(T.helpMid, KATZEN.mid) : T.helpBuild
         }
-        guideValue={huntA === 10 && tries10 >= 2 ? KATZEN.mid : undefined}
+        guideValue={huntLost && tries10 >= 2 ? KATZEN.mid : undefined}
         actions={found && next("decide")}
       />
     );
   }
 
-  if (step === "decide" || step === "why") {
+  if (step === "decide") {
     return (
       <>
         <Scene>
@@ -464,29 +509,31 @@ export function CoinsStory() {
           <CoinsLook />
         </Scene>
         <Actions>
-          {step === "decide" ? (
+          {decidePhase === "decide" ? (
             <>
               <Hint key={s.visit} line={T.hintDecide} />
-              <div className="coins-acts">
-                <BigButton tone="same" onClick={() => decide("always")}>
-                  <Txt line={T.yesAlways} />
-                </BigButton>
-                <BigButton tone="diff" onClick={() => decide("sometimes")}>
-                  <Txt line={T.onlySometimes} />
-                </BigButton>
-              </div>
+              <JudgeButtons
+                choices={[
+                  { id: "always", line: T.yesAlways },
+                  { id: "sometimes", line: T.onlySometimes },
+                ]}
+                onPick={decide}
+              />
             </>
           ) : (
             <>
-              <WhyChooser
-                key={s.visit}
-                reasons={[
-                  { id: "a", text: T.whyA },
-                  { id: "b", text: T.whyB },
-                  { id: "c", text: T.whyC },
-                ]}
-                onPick={why}
-              />
+              <div style={{ display: "contents" }} onClickCapture={settleWhy}>
+                <WhyChooser
+                  key={s.visit}
+                  reasons={[
+                    { id: "a", text: T.whyA },
+                    { id: "b", text: T.whyB },
+                    { id: "c", text: T.whyC },
+                  ]}
+                  right="a"
+                  onPick={why}
+                />
+              </div>
               <Hint key={`h${s.visit}`} line={T.hintWhy} />
             </>
           )}
@@ -495,6 +542,7 @@ export function CoinsStory() {
     );
   }
 
+  // Idea: the hand-made practice button without the arrow stays, PractiseButton would add it (FT47).
   if (step === "idea") {
     const home = greedy(38, SETS[k.lang]);
     return (
@@ -514,9 +562,7 @@ export function CoinsStory() {
         <Actions>
           <Hint key={s.visit} line={T.hintIdea} />
           <div className="coins-acts">
-            <BigButton tone="sun" quiet guide onClick={() => openExample(0)}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
+            <MoreExamples line={T.exMore} quiet guide onClick={() => openExample(0)} />
             <BigButton tone="go" quiet onClick={() => toPractice("idea")}>
               <Txt line={KIT.practise} />
             </BigButton>
@@ -537,15 +583,13 @@ export function CoinsStory() {
         <CoinsLook />
       </Scene>
       <Actions>
-        <BigButton
+        <StartButton
           quiet
           onClick={() => {
             sfx.meow();
             s.go("pay");
           }}
-        >
-          {k.t(KIT.start)} ▶
-        </BigButton>
+        />
       </Actions>
     </>
   );
@@ -567,7 +611,7 @@ function SixPair({ big = false }: { big?: boolean }) {
   );
 }
 
-/** Steps decide and why: the two 6 Miau purses large, then the 10 Miau pair and the Franken purse as small chips. */
+/** Step decide: the two 6 Miau purses large, then the 10 Miau pair and the Franken purse as small chips. */
 function Evidence({ k6, m6, lang }: { k6: number; m6: number; lang: Lang }) {
   return (
     <div className="coins-sky">
