@@ -24,6 +24,14 @@
     "secondaryText": "Hangi kapıyı açalım?"
   },
   {
+    "cueId": "kit.resume_ask",
+    "category": "kit",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Möchtest du weitermachen, wo du warst? Oder such dir eine Tür aus.",
+    "secondaryText": "Kaldığın yerden devam etmek ister misin? Ya da bir kapı seç."
+  },
+  {
     "cueId": "kit.door_plus",
     "category": "kit",
     "emotion": "warm",

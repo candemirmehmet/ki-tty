@@ -1,11 +1,25 @@
 {
  "summary": {
-  "files": 5,
-  "characters": 34,
-  "de": 2,
-  "tr": 3
+  "files": 7,
+  "characters": 160,
+  "de": 3,
+  "tr": 4
  },
  "files": [
+  {
+   "file": "public/audio/kitty/de/kit.resume_ask.mp3",
+   "lang": "de",
+   "cueId": "kit.resume_ask",
+   "why": "new",
+   "text": "Möchtest du weitermachen, wo du warst? Oder such dir eine Tür aus."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.resume_ask.mp3",
+   "lang": "tr",
+   "cueId": "kit.resume_ask",
+   "why": "new",
+   "text": "Kaldığın yerden devam etmek ister misin? Ya da bir kapı seç."
+  },
   {
    "file": "public/audio/kitty/de/kit.cell_ringed.mp3",
    "lang": "de",

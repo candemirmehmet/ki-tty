@@ -1,7 +1,12 @@
-// The shell around the stories: the start gate (K11) and the way Home after a real error (K10, Review Focus 1).
+// The shell around the stories: the start gate (K11), the way Home after a real error (K10, Review Focus 1) and
+// the resume tile (U01).
+import type { Page } from "@playwright/test";
+import { RESUME_KEY } from "../../src/play/kit/resume.ts";
 import { KIT } from "../../src/play/kit/text.ts";
 import { T as APPLES } from "../../src/play/stories/apples/text.ts";
 import { expect, lineOf, test } from "./fixtures.ts";
+import type { Walk } from "./fixtures.ts";
+import { overflows } from "./measure.ts";
 
 const START = `${KIT.start.de} ▶`;
 
@@ -89,3 +94,93 @@ for (const [name, benign] of [
     await expect(page.locator(".pl-step-dot").first()).toBeVisible();
   });
 }
+
+// U01: Home offers the story and step she left; only that one value is stored.
+const onStep = (page: Page, i: number) => expect(page.locator(".pl-step-dot").nth(i)).toHaveAttribute("aria-current", "step");
+const stored = (page: Page) => page.evaluate((k) => localStorage.getItem(k), RESUME_KEY);
+const storedKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage).sort());
+const setStored = (page: Page, v: string) => page.evaluate(([k, value]) => localStorage.setItem(k, value), [RESUME_KEY, v] as const);
+
+/** Past the start gate of a page just loaded, as `walk.open` does. */
+async function throughGate(page: Page, walk: Walk): Promise<void> {
+  await expect(page.locator(".pl-story, .pl-doors").first()).toBeAttached({ timeout: 30_000 });
+  const gate = page.locator(".pl-start button");
+  if (await gate.isVisible()) await walk.press(gate).catch(() => {});
+  await expect(page.locator(".pl-start")).toHaveCount(0, { timeout: 3000 });
+}
+
+/** From a story: Home leads to its door, Home again to the doors. */
+async function homeTwice(page: Page, walk: Walk): Promise<void> {
+  await walk.press(page.getByRole("button", { name: KIT.home.de }));
+  await expect(page.locator(".pl-door-head")).toBeVisible();
+  await walk.press(page.getByRole("button", { name: KIT.home.de }));
+  await expect(page.locator(".pl-doors")).toBeVisible();
+}
+
+test("walk:U01-resume: Home offers apples on step 3, its tap opens step 3, one key stored", async ({ page, walk }) => {
+  await walk.open("apples");
+  const before = (await storedKeys(page)).filter((k) => k !== RESUME_KEY);
+  await walk.goStep(2);
+  await homeTwice(page, walk);
+
+  const tile = page.locator(".pl-resume");
+  await expect(tile).toHaveCount(1);
+  await expect(tile).toHaveAccessibleName(`${KIT.next.de}: ${APPLES.title.de}`);
+  expect((await tile.boundingBox())?.height ?? 0, "the tile is at least 72 px high").toBeGreaterThanOrEqual(72);
+  await expect.poll(async () => (await walk.heard()).map(lineOf), { timeout: 10_000 }).toContain(KIT.resumeAsk.de);
+  expect((await walk.heard()).map(lineOf)).not.toContain(KIT.doorsAsk.de);
+  expect(overflows(await walk.scrollView("document")), "Home with the tile scrolls").toBe(false);
+
+  await walk.press(tile);
+  await onStep(page, 2);
+  expect(new URL(page.url()).hash).toBe("#apples");
+  expect(await stored(page)).toBe("apples:2");
+  expect((await storedKeys(page)).filter((k) => !before.includes(k)), "new keys").toEqual([RESUME_KEY]);
+
+  // O-A2: a reload on the stored story's address comes back to its stored step.
+  await walk.goStep(3);
+  expect(await stored(page)).toBe("apples:3");
+  await page.reload();
+  await throughGate(page, walk);
+  await onStep(page, 3);
+
+  // Its door opens step 1, and that is then what is stored.
+  await walk.press(page.getByRole("button", { name: KIT.home.de }));
+  await walk.press(page.locator(".pl-story .pl-tile").filter({ hasText: APPLES.title.de }));
+  await onStep(page, 0);
+  expect(await stored(page)).toBe("apples:0");
+});
+
+test("walk:U01-resume: a stored apples:99 opens step 1 and Home shows no tile", async ({ page, walk }) => {
+  await walk.open("apples");
+  await setStored(page, "apples:99");
+  await page.reload();
+  await throughGate(page, walk);
+  await onStep(page, 0);
+  await setStored(page, "apples:99");
+  await page.goto("about:blank");
+  await page.goto("/");
+  await throughGate(page, walk);
+  await expect(page.locator(".pl-doors")).toBeVisible();
+  await expect(page.locator(".pl-resume")).toHaveCount(0);
+});
+
+// The crash probe exists only on the dev server (playwright.play.config.ts DEV port); its storage is its own origin's.
+test("walk:U01-resume: after __kittyCrash(\"render\") Home shows no tile, now or later", async ({ page, walk }) => {
+  walk.allowErrors(/dev crash|\[shell\] story crashed|The above error occurred/);
+  await page.goto("http://localhost:4321/#apples");
+  await throughGate(page, walk);
+  await walk.goStep(2);
+  expect(await stored(page)).toBe("apples:2");
+  await page.evaluate(() => (window as unknown as { __kittyCrash?: (kind: string) => void }).__kittyCrash?.("render"));
+  await expect.poll(() => new URL(page.url()).hash, { timeout: 3000 }).toBe("");
+  await expect(page.locator(".pl-doors")).toBeVisible();
+  await expect(page.locator(".pl-bubble p")).toHaveText(KIT.homeAsk.de);
+  await expect(page.locator(".pl-resume")).toHaveCount(0);
+  expect(await stored(page)).toBe("");
+  await walk.press(page.locator(".pl-door").first());
+  await expect(page.locator(".pl-door-head")).toBeVisible();
+  await walk.press(page.getByRole("button", { name: KIT.home.de }));
+  await expect(page.locator(".pl-doors")).toBeVisible();
+  await expect(page.locator(".pl-resume")).toHaveCount(0);
+});

@@ -168,7 +168,7 @@
 .pl-frame .pl-big:focus-visible, .pl-frame .pl-choice:focus-visible, .pl-frame .pl-why-card:focus-visible,
 .pl-frame .pl-why-say:focus-visible, .pl-frame .pl-steep:focus-visible, .pl-frame .pl-steep[aria-pressed]:focus-visible,
 .pl-frame .pl-back:focus-visible, .pl-frame .pl-step-arrow:focus-visible, .pl-frame .pl-step-dot:focus-visible,
-.pl-frame .pl-nl-tick:focus-visible {
+.pl-frame .pl-nl-tick:focus-visible, .pl-frame .pl-resume:focus-visible {
   outline: 4px solid var(--violet); outline-offset: 3px;
 }
 .pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
@@ -321,6 +321,14 @@
 }
 @media (hover: hover) { .pl-tile:hover { background: #fff; } }
 .pl-tile-icon { display: grid; place-items: center; min-height: 110px; }
+/* U01: one wide tile above the doors. The story's icon is drawn for a 110 px tile, so it is scaled into the row. */
+.pl-tile.pl-resume {
+  flex-direction: row; align-self: center; width: min(100%, 640px); min-height: 72px; padding: 8px 28px; gap: 18px;
+  font-size: 24px; border-radius: 26px;
+}
+.pl-resume .pl-tile-icon { width: 64px; height: 64px; min-height: 0; }
+.pl-resume .pl-tile-icon > * { transform: scale(0.55); }
+.pl-resume-go { margin-left: auto; font-size: 28px; color: var(--violet); }
 
 /* Whose turn (turn.tsx): the badge, the dimmed board while she watches, the pop when her turn begins. */
 .pl-turn {

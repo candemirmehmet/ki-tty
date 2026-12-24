@@ -203,6 +203,16 @@ return <>{s.step === "build" && <Board key={s.visit} />}</>;
 mood goes to the step's `mood` (default curious), `onEnter(id)` runs, then the step's `line` is said.
 `s.to(id)` only changes the step, for the story's own flow. The hat stays: clear it in `onEnter` if needed.
 
+**Resume (U01, `resume.ts`).** The app keeps one value about where she was: `ki-tty.resume` =
+`"<story id>:<step index>"` (for example `apples:2`), written by `useSteps` on every step change while a story is
+open, and nothing else (no answers, numbers, times or counts). Home then shows one wide tile above the doors
+(icon, title, "▶", named "Weiter: <title>") and KI-tty asks `KIT.resumeAsk` instead of `KIT.doorsAsk`; its tap
+opens the stored step. A reload on the stored story's address (`#apples`) opens the stored step too; a door
+always opens step 1. A crash forgets the value, so Home never offers the story that just failed. A stored index
+the story lacks opens step 1. A resumed start runs the dot jump's path without the page sound: mood, `onEnter(id)`,
+the step's line. So every step must build its own screen in `onEnter`, as the dots already require; the walk's
+`walk:U01-every-step` checks it per story.
+
 `kind` (`StepKind` in `limits.ts`: intro, show, decide, why, examples, practice) says what a step is for. The kit
 uses it only for structure warnings and the D6 step bar; `currentStepKind()` gives the shown step's kind (null when
 it has none). In development the console warns, with a `[kit]` prefix, when a story has more than `MAX_STEPS` steps,

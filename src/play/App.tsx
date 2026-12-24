@@ -1,7 +1,7 @@
 import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { CategoryScreen, Home } from "./Home.tsx";
-import { CATEGORIES } from "./kit/index.ts";
+import { CATEGORIES, forgetResume, readResume, setOpenStory } from "./kit/index.ts";
 import type { CategoryId } from "./kit/index.ts";
 import { useKittyControl } from "./kit/kitty.tsx";
 import { sfx } from "./kit/sound.ts";
@@ -21,6 +21,9 @@ declare global {
 type Open = { story: string } | { door: CategoryId } | null;
 
 const DOORS = CATEGORIES.filter((c) => STORIES.some((s) => s.category === c.id));
+const STORY_IDS = STORIES.map((s) => s.id);
+
+const storyOf = (o: Open): string | null => (o && "story" in o ? o.story : null);
 
 function openFromHash(): Open {
   const id = decodeURIComponent(window.location.hash.slice(1));
@@ -90,7 +93,14 @@ class StoryBoundary extends Component<{ storyId: string; onHome: () => void; chi
 
 function Screens() {
   const kitty = useKittyControl();
-  const [open, setOpen] = useState<Open>(openFromHash);
+  const [open, setOpen] = useState<Open>(() => {
+    // U01, O-A2: a reload on the stored story's address comes back to its stored step; any other address starts at 1.
+    const o = openFromHash();
+    const at = readResume(STORY_IDS);
+    const id = storyOf(o);
+    setOpenStory(id, id !== null && at?.story === id ? at.step : 0);
+    return o;
+  });
   const [ask, setAsk] = useState(false);
   const openRef = useRef(open);
   openRef.current = open;
@@ -101,7 +111,9 @@ function Screens() {
       if (handleStepBack()) return;
       kitty.reset();
       setAsk(false);
-      setOpen(openFromHash());
+      const o = openFromHash();
+      setOpenStory(storyOf(o));
+      setOpen(o);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -112,6 +124,9 @@ function Screens() {
     if (openRef.current === null) return;
     // A second report of the same crash before the next render finds Home already chosen.
     openRef.current = null;
+    // Home never offers the story that just failed.
+    setOpenStory(null);
+    forgetResume();
     kitty.reset();
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     setOpen(null);
@@ -141,9 +156,10 @@ function Screens() {
   }, []);
 
   // Reset before the next screen mounts, so its first line is not cleared.
-  const go = (next: Open) => {
+  const go = (next: Open, start = 0) => {
     sfx.page();
     kitty.reset();
+    setOpenStory(storyOf(next), start);
     const hash = next === null ? null : "story" in next ? next.story : `door:${next.door}`;
     const url = hash ? `#${encodeURIComponent(hash)}` : window.location.pathname + window.location.search;
     window.history.pushState(null, "", url);
@@ -173,9 +189,12 @@ function Screens() {
       </Stage>
     );
   }
+  const at = ask ? null : readResume(STORY_IDS);
+  const last = at ? STORIES.find((s) => s.id === at.story) : undefined;
+  const resume = at && last ? { story: last, onResume: () => go({ story: at.story }, at.step) } : undefined;
   return (
     <Stage>
-      <Home categories={DOORS} ask={ask} onOpen={(id) => go({ door: id })} />
+      <Home categories={DOORS} ask={ask} resume={resume} onOpen={(id) => go({ door: id })} />
     </Stage>
   );
 }

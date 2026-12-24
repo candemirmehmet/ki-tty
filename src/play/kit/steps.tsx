@@ -8,6 +8,7 @@ import { setStepHelp, stepChanged } from "./guide.tsx";
 import { useKitty, useKittyControl } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { MAX_STEPS, dotDimmed, nextHidden } from "./limits.ts";
+import { noteStep, openStart, startIndex } from "./resume.ts";
 import type { StepKind } from "./limits.ts";
 import { KIT } from "./text.ts";
 import { STEP_BAR } from "./tuning.ts";
@@ -109,17 +110,29 @@ export function handleStepBack(): boolean {
 export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: StepsOptions<S> = {}): Steps<S> {
   const k = useKitty();
   const control = useKittyControl();
-  const [st, setSt] = useState({ index: 0, reached: 0, visit: 0 });
+  // U01: the shell may open the story on a later step (a resume); a step the story lacks opens step 1.
+  const [st, setSt] = useState(() => {
+    const i = startIndex(openStart(), steps.length);
+    return { index: i, reached: i, visit: 0 };
+  });
   const cur = useRef(st);
   cur.current = st;
   const live = useRef({ k, control, steps, onEnter: opts.onEnter });
   live.current = { k, control, steps, onEnter: opts.onEnter };
 
-  const fns = useRef<{ goIndex(i: number): void; toIndex(i: number): void } | null>(null);
+  const fns = useRef<{ goIndex(i: number): void; toIndex(i: number): void; enter(i: number): void } | null>(null);
   if (fns.current === null) {
     const set = (next: typeof st) => {
       cur.current = next;
       setSt(next);
+    };
+    const enter = (i: number) => {
+      const l = live.current;
+      set({ index: i, reached: Math.max(cur.current.reached, i), visit: cur.current.visit + 1 });
+      const def = l.steps[i];
+      l.k.setMood(def.mood ?? "curious");
+      l.onEnter?.(def.id);
+      if (def.line) l.k.say(def.line, def.mood ? { mood: def.mood } : undefined);
     };
     fns.current = {
       goIndex(i) {
@@ -127,12 +140,9 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
         if (i < 0 || i >= l.steps.length) return;
         l.control.interrupt();
         sfx.page();
-        set({ index: i, reached: Math.max(cur.current.reached, i), visit: cur.current.visit + 1 });
-        const def = l.steps[i];
-        l.k.setMood(def.mood ?? "curious");
-        l.onEnter?.(def.id);
-        if (def.line) l.k.say(def.line, def.mood ? { mood: def.mood } : undefined);
+        enter(i);
       },
+      enter,
       toIndex(i) {
         if (i < 0 || i >= live.current.steps.length) return;
         set({ index: i, reached: Math.max(cur.current.reached, i), visit: cur.current.visit });
@@ -149,9 +159,17 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
   }, []);
 
   useEffect(() => {
+    // A resumed start begins like a dot jump to it, without the page sound: onEnter builds the step's screen.
+    const i = cur.current.index;
+    if (i > 0) {
+      fns.current?.enter(i);
+      return;
+    }
     const first = live.current.steps[0];
     if (first?.line) live.current.k.say(first.line, first.mood ? { mood: first.mood } : undefined);
   }, []);
+
+  useEffect(() => noteStep(st.index), [st.index]);
 
   useEffect(() => {
     publish({ count: steps.length, index: st.index, reached: st.reached, kind: steps[st.index]?.kind ?? null, goIndex });

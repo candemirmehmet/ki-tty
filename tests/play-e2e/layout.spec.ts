@@ -2,7 +2,8 @@
 // bar fits (K9), the kit's colours and focus ring (K9), and the tablet both ways round (K11, Review Focus 5).
 import { readdirSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures.ts";
+import { RESUME_KEY } from "../../src/play/kit/resume.ts";
+import { expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { STORY_MIN, overflows, undersized } from "./measure.ts";
 import { PLAYTEST } from "./stories.ts";
@@ -187,3 +188,23 @@ test("the other stories' first screens (a 1b baseline, annotations only)", async
     if (notes.length > 0) info.annotations.push({ type: "baseline", description: `${id}: ${notes.join("; ")}` });
   }
 });
+
+// U01, Review Focus 3: every step entered fresh from a stored resume builds its own screen and says its line once.
+// Over PLAYTEST until Task 10 defines WALKED.
+for (const id of PLAYTEST) {
+  test(`walk:U01-every-step ${id}: a stored step opens there, its line heard once, no error`, async ({ page, walk }) => {
+    test.setTimeout(240_000);
+    await walk.open(id);
+    const n = await walk.stepCount();
+    for (let i = 0; i < n; i++) {
+      await page.evaluate(([k, v]) => localStorage.setItem(k, v), [RESUME_KEY, `${id}:${i}`] as const);
+      await page.goto("about:blank");
+      await walk.open(id);
+      await expect(page.locator(".pl-step-dot").nth(i), `step ${i + 1}`).toHaveAttribute("aria-current", "step");
+      await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: `step ${i + 1}: a line` }).toBeGreaterThan(0);
+      await page.waitForTimeout(1500);
+      const heard = (await walk.heard()).map(lineOf);
+      expect(heard.filter((l, j) => heard.indexOf(l) !== j), `step ${i + 1}: a line heard twice in ${JSON.stringify(heard)}`).toEqual([]);
+    }
+  });
+}

@@ -27,8 +27,48 @@ function Tile({ index, className, onClick, icon, label }: { index: number; class
   );
 }
 
-/** KI-tty greets her and shows one door per kind of story. With `ask` (a story went wrong) she only asks `KIT.homeAsk`. */
-export function Home({ categories, ask = false, onOpen }: { categories: readonly Category[]; ask?: boolean; onOpen: (id: Category["id"]) => void }) {
+/** U01: the story she left, as one wide tile above the doors; its tap opens the stored step. */
+function ResumeTile({ story, onResume }: { story: StoryDef; onResume: () => void }) {
+  const k = useKitty();
+  const title = story.title[k.lang];
+  return (
+    <motion.button
+      type="button"
+      className="pl-tile pl-resume"
+      lang={HTML_LANG[k.lang]}
+      aria-label={`${KIT.next[k.lang]}: ${title}`}
+      onClick={onResume}
+      initial={k.calm ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.9 }}
+      animate={k.calm ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      whileTap={k.calm ? undefined : { scale: 0.95 }}
+      transition={k.calm ? undefined : { type: "spring", stiffness: 300, damping: 16 }}
+    >
+      <span className="pl-tile-icon" aria-hidden="true">
+        {story.icon}
+      </span>
+      <span>{title}</span>
+      <span className="pl-resume-go" aria-hidden="true">
+        ▶
+      </span>
+    </motion.button>
+  );
+}
+
+/**
+ * KI-tty greets her and shows one door per kind of story. With `ask` (a story went wrong) she only asks `KIT.homeAsk`.
+ * With `resume` (U01) the story she left sits above the doors and she asks `KIT.resumeAsk` instead of `KIT.doorsAsk`.
+ */
+export function Home({
+  categories,
+  ask = false,
+  resume,
+  onOpen,
+}: {
+  categories: readonly Category[];
+  ask?: boolean;
+  resume?: { story: StoryDef; onResume(): void };
+  onOpen: (id: Category["id"]) => void;
+}) {
   const k = useKitty();
   useEffect(() => {
     // Home's own mount line, so no other effect has to run after it (StrictMode runs this one twice).
@@ -37,10 +77,12 @@ export function Home({ categories, ask = false, onOpen }: { categories: readonly
       return;
     }
     // Two lines, not one joined sentence: a recording is found by the exact text of a line.
-    k.say(KIT.greeting, { mood: "happy", then: () => k.say(KIT.doorsAsk, { mood: "happy" }) });
+    const next = resume ? KIT.resumeAsk : KIT.doorsAsk;
+    k.say(KIT.greeting, { mood: "happy", then: () => k.say(next, { mood: "happy" }) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="pl-scene">
+      {resume && !ask && <ResumeTile story={resume.story} onResume={resume.onResume} />}
       <div className="pl-tiles pl-doors">
         {categories.map((c, i) => (
           <Tile key={c.id} index={i} className="pl-door" onClick={() => onOpen(c.id)} icon={<DoorIcon category={c} />} label={c.title[k.lang]} />

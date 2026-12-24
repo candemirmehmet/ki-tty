@@ -6,6 +6,8 @@ export const KIT = {
   greeting: { de: "Miau! Schön, dass du da bist.", tr: "Miyav! İyi ki geldin." },
   homeAsk: { de: "Was wollen wir heute herausfinden? Such dir eine Geschichte aus.", tr: "Bugün neyi keşfedelim? Bir hikâye seç." }, // NEW
   doorsAsk: { de: "Welche Tür machen wir auf?", tr: "Hangi kapıyı açalım?" }, // NEW
+  // U01: said in place of doorsAsk when Home offers the story she left.
+  resumeAsk: { de: "Möchtest du weitermachen, wo du warst? Oder such dir eine Tür aus.", tr: "Kaldığın yerden devam etmek ister misin? Ya da bir kapı seç." }, // NEW
   // The names on the doors of the home screen (categories.tsx). KI-tty says the name when a door opens. NEW
   doorPlus: { de: "Plus", tr: "Toplama" },
   doorMinus: { de: "Minus", tr: "Çıkarma" },
