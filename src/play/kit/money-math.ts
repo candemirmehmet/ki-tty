@@ -94,6 +94,15 @@ function known(key: string): MoneyPiece {
   return p;
 }
 
+/** A MoneySource or MoneyTray piece id, "<owner>:<pieceKey>", split at its last colon: "purse:c10" gives
+ *  { owner: "purse", key: "c10" }. Null for an id without an owner or whose key names no piece. */
+export function splitPieceId(id: string): { readonly owner: string; readonly key: string } | null {
+  const at = id.lastIndexOf(":");
+  if (at <= 0) return null;
+  const key = id.slice(at + 1);
+  return pieceFromKey(key) ? { owner: id.slice(0, at), key } : null;
+}
+
 const NOUN = {
   coin: { de: ["Münze", "Münzen"], tr: "madeni para" },
   note: { de: ["Note", "Noten"], tr: "kâğıt para" },

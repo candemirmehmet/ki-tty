@@ -11,6 +11,7 @@ import {
   pieceName,
   price,
   splitAmount,
+  splitPieceId,
   stackName,
   stackOrder,
   stacksTotal,
@@ -97,5 +98,13 @@ describe("stacks", () => {
     expect(takePiece({}, "c10")).toEqual({});
     expect(stacksTotal(addPiece(addPiece({}, "c50"), "c20", 2))).toBe(90);
     expect(stackOrder({ c10: 1, c100: 2, c50: 1 })).toEqual(["c100", "c50", "c10"]);
+  });
+});
+
+describe("piece ids", () => {
+  it("split a source or tray piece id into its owner and piece key", () => {
+    expect(splitPieceId("purse:c10")).toEqual({ owner: "purse", key: "c10" });
+    expect(splitPieceId("tray:n1000")).toEqual({ owner: "tray", key: "n1000" });
+    expect(splitPieceId("c10")).toBeNull();
   });
 });

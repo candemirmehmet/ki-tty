@@ -1,5 +1,5 @@
 // Drag, click and keyboard as one (ADR-0010). A Piece can be dragged onto a Spot, or clicked (or Enter)
-// to pick it up and a Spot clicked to put it down. With exactly one Spot accepting, a click on a Piece
+// to pick it up and a Spot clicked to put it down (or, with `onTap`, a click does something else). With exactly one Spot accepting, a click on a Piece
 // puts it there at once. Escape drops what is held.
 import { motion } from "motion/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -74,6 +74,12 @@ export function PickPlace({ onPlace, children }: { onPlace: OnPlace; children: R
   );
 }
 
+/** For the kit's own parts (MoneySource, MoneyTray): what is held now, and a put-down as if a Spot were clicked. */
+export function usePickPlace(): { readonly held: string | null; place(piece: string, spot: string): void } {
+  const { held, place } = usePick();
+  return { held, place };
+}
+
 function spotAt(spots: Map<string, SpotEntry>, x: number, y: number): string | null {
   // Under the finger first (the smallest spot wins, so a spot inside another is reachable); else the nearest one within reach.
   let inside: string | null = null;
@@ -117,10 +123,13 @@ export interface PieceProps {
   readonly style?: CSSProperties;
   /** For the kit (GridPiece sets it on a large block): hover scale 1.03 without a turn, drag scale 1.05. Stories leave it out. */
   readonly subtle?: boolean;
+  /** A click or Enter without a drag calls this instead of picking the piece up (no one-click place, no sound: you
+   *  play it). A drag still drags. While she watches or when disabled, the tap is answered as on any Piece. */
+  readonly onTap?: () => void;
   readonly children: ReactNode;
 }
 
-export function Piece({ id, label, disabled = false, wiggle = false, layoutId, guide = false, className, style, subtle = false, children }: PieceProps) {
+export function Piece({ id, label, disabled = false, wiggle = false, layoutId, guide = false, className, style, subtle = false, onTap, children }: PieceProps) {
   const ctx = usePick();
   const { lang, calm } = useKitty();
   const watching = useWatching();
@@ -141,6 +150,10 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       const say = help ?? hint;
       if (say) speakLine(say, lang, { aside: true });
       showMe();
+      return;
+    }
+    if (onTap) {
+      onTap();
       return;
     }
     const open = [...ctx.spots].filter(([, s]) => s.accepts && s.marked);
@@ -185,7 +198,9 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
         const hit = spotAt(ctx.spots, p.x, p.y);
         if (hit) ctx.place(id, hit);
       }}
-      onClick={() => {
+      onClick={(e) => {
+        // A Piece may sit inside a Spot: its click is the Piece's alone, the Spot gets clicks on its own surface.
+        e.stopPropagation();
         if (clickIsDragTail(dragEnd.current, performance.now())) {
           dragEnd.current = null;
           return;

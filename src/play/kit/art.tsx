@@ -1,6 +1,9 @@
 // Shared pictures, drawn as SVG. A story brings its own the same way: any ReactNode works wherever the
 // kit takes a picture (Piece, Spot, Pile, ToKitty, tiles).
-import type { Bi } from "./types.ts";
+import type { CSSProperties } from "react";
+import { pieceCaption } from "./money-math.ts";
+import type { MoneyPiece } from "./money-math.ts";
+import type { Bi, Lang } from "./types.ts";
 import { KIT } from "./text.ts";
 
 export function AppleSvg({ size = 44 }: { size?: number }) {
@@ -109,6 +112,171 @@ export function NoteSvg({ value, width = 84 }: { value: number; width?: number }
       <text x="46" y="30" textAnchor="middle" fontSize={value >= 1000 ? 16 : 20} fontWeight="bold" fill="#3b2f2f" fontFamily="inherit">
         {value}
       </text>
+    </svg>
+  );
+}
+
+const INK_DARK = "#2B1D12";
+
+// Coin diameters in mm, after the issuers' published sizes (the Turkish 5 TL coin about 27.5): only the ratio to the
+// language's largest coin is used, and never below 0.7 of it, so a small coin stays a good target picture.
+const COIN_MM: PerLangTable = {
+  de: { 5: 17.15, 10: 19.15, 20: 21.05, 50: 18.2, 100: 23.2, 200: 27.4, 500: 31.45 },
+  tr: { 5: 17.5, 10: 18.5, 25: 20.5, 50: 23.85, 100: 26.15, 500: 27.5 },
+};
+type PerLangTable = Readonly<Record<Lang, Readonly<Record<number, number>>>>;
+
+type Metal = "silver" | "brass" | "bimetal";
+// The real metal, the same in every step: a colour names a piece, never an answer.
+const METAL: Readonly<Record<"silver" | "brass", { body: string; edge: string; ring: string; ink: string }>> = {
+  silver: { body: "#D5DADF", edge: "#98A1A9", ring: "#B3BBC2", ink: "#363D44" },
+  brass: { body: "#EBC55A", edge: "#B38A25", ring: "#CFA63E", ink: "#4F3B00" },
+};
+
+function metalOf(lang: Lang, p: MoneyPiece): Metal {
+  if (lang === "de") return p.value === 5 ? "brass" : "silver";
+  return p.value >= 100 ? "bimetal" : "brass";
+}
+
+/** What the real coin says: 5 to 20 Rappen the number only, 50 Rappen "½ Fr.", Franken "1 Fr."; Turkish number and unit. */
+function coinWords(lang: Lang, value: number): readonly string[] {
+  if (lang === "de") {
+    if (value < 50) return [String(value)];
+    return value === 50 ? ["½", "Fr."] : [String(value / 100), "Fr."];
+  }
+  return value < 100 ? [String(value), "kuruş"] : [String(value / 100), "TL"];
+}
+
+/** The drawn size of one coin or note: coins by their real diameter (at least 0.7 of `size`), a note as high as `size`. */
+function moneyBox(lang: Lang, p: MoneyPiece, size: number): { readonly w: number; readonly h: number } {
+  if (p.kind === "note") {
+    const w = Math.round(size * 1.75);
+    return { w, h: Math.round((w * 4) / 7) };
+  }
+  const mm = COIN_MM[lang];
+  const big = Math.max(...Object.values(mm));
+  const d = Math.round(size * Math.max(0.7, (mm[p.value] ?? big) / big));
+  return { w: d, h: d };
+}
+
+function CoinFace({ lang, piece, d }: { lang: Lang; piece: MoneyPiece; d: number }) {
+  const metal = metalOf(lang, piece);
+  const outer = METAL[metal === "silver" ? "silver" : "brass"];
+  const ink = metal === "brass" ? METAL.brass.ink : METAL.silver.ink;
+  const words = coinWords(lang, piece.value);
+  return (
+    <svg width={d} height={d} viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="21" r="18" fill={outer.edge} />
+      <circle cx="20" cy="19" r="18" fill={outer.body} />
+      {metal === "bimetal" ? (
+        <circle cx="20" cy="19" r="12" fill={METAL.silver.body} stroke={METAL.silver.ring} strokeWidth="1.5" />
+      ) : (
+        <circle cx="20" cy="19" r="14.5" fill="none" stroke={outer.ring} strokeWidth="1.5" />
+      )}
+      {words.length === 1 ? (
+        <text x="20" y="25" textAnchor="middle" fontSize={words[0].length > 1 ? 15 : 17} fontWeight="bold" fill={ink} fontFamily="inherit">
+          {words[0]}
+        </text>
+      ) : (
+        <>
+          <text x="20" y="20" textAnchor="middle" fontSize="14" fontWeight="bold" fill={ink} fontFamily="inherit">
+            {words[0]}
+          </text>
+          <text x="20" y="29.5" textAnchor="middle" fontSize={words[1].length > 3 ? 7 : 8.5} fontWeight="bold" fill={ink} fontFamily="inherit">
+            {words[1]}
+          </text>
+        </>
+      )}
+    </svg>
+  );
+}
+
+const MONEY_CAPTION: CSSProperties = { fontSize: 16, lineHeight: 1.15, fontWeight: 600, color: INK_DARK, whiteSpace: "nowrap" };
+
+function MoneyFace({ lang, piece, size }: { lang: Lang; piece: MoneyPiece; size: number }) {
+  const { w } = moneyBox(lang, piece, size);
+  return piece.kind === "note" ? <NoteSvg value={piece.value / 100} width={w} /> : <CoinFace lang={lang} piece={piece} d={w} />;
+}
+
+/** A coin or note of the language's money, drawn after the real piece. `size` is the diameter of the language's largest
+ *  coin (default 44); a note is as high as that. `caption` adds pieceCaption under it, only from size 36. aria-hidden:
+ *  the target around it carries the name. */
+export function MoneyPic({ lang, piece, size = 44, caption = false }: { lang: Lang; piece: MoneyPiece; size?: number; caption?: boolean }) {
+  const { w, h } = moneyBox(lang, piece, size);
+  return (
+    <span className="pl-money-pic" aria-hidden="true" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+      <span style={{ display: "block", width: w, height: h, lineHeight: 0 }}>
+        <MoneyFace lang={lang} piece={piece} size={size} />
+      </span>
+      {caption && size >= 36 && <span style={MONEY_CAPTION}>{pieceCaption(lang, piece)}</span>}
+    </span>
+  );
+}
+
+/** How far each piece of a stack lies from the one under it (right and up). */
+const STACK_STEP = 6;
+const STACK_MAX = 5;
+
+/** Pieces of one kind as one fanned stack, at most 5 drawn (the label carries the count); nothing for n 0.
+ *  `part` is for the kit's own stacks: "rest" leaves the top place empty, "top" draws only the top piece, both in the
+ *  box of the whole stack, so a taken top piece lies exactly over the rest. */
+export function MoneyStack({
+  lang,
+  piece,
+  n,
+  size = 44,
+  caption = false,
+  part = "all",
+}: {
+  lang: Lang;
+  piece: MoneyPiece;
+  n: number;
+  size?: number;
+  caption?: boolean;
+  part?: "all" | "rest" | "top";
+}) {
+  const k = Math.min(Math.max(Math.floor(n), 0), STACK_MAX);
+  if (k === 0) return null;
+  const { w, h } = moneyBox(lang, piece, size);
+  const drawn = Array.from({ length: k }, (_, i) => i).filter((i) => (part === "all" ? true : part === "top" ? i === k - 1 : i < k - 1));
+  return (
+    <span className="pl-money-stack" aria-hidden="true" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+      <span style={{ position: "relative", display: "block", width: w + (k - 1) * STACK_STEP, height: h + (k - 1) * STACK_STEP }}>
+        {drawn.map((i) => (
+          <span key={i} style={{ position: "absolute", left: i * STACK_STEP, top: (k - 1 - i) * STACK_STEP, lineHeight: 0 }}>
+            <MoneyFace lang={lang} piece={piece} size={size} />
+          </span>
+        ))}
+      </span>
+      {caption && size >= 36 && <span style={MONEY_CAPTION}>{pieceCaption(lang, piece)}</span>}
+    </span>
+  );
+}
+
+/** Several pieces drawn as one picture (B02's "27" bundle: note, 5, 2), at least 52 px high. */
+export function MoneyBundle({ lang, pieces, height = 56 }: { lang: Lang; pieces: readonly MoneyPiece[]; height?: number }) {
+  const h = Math.max(52, height);
+  return (
+    <span className="pl-money-bundle" aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", minHeight: h }}>
+      {pieces.map((p, i) => (
+        <span key={i} style={{ marginLeft: i === 0 ? 0 : -Math.round(h * 0.15), lineHeight: 0 }}>
+          <MoneyFace lang={lang} piece={p} size={h} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** KI-tty's paw, for her purse, her stand and the HundredBoard hop. */
+export function PawSvg({ size = 40 }: { size?: number }) {
+  const r = 10;
+  return (
+    <svg width={size} height={size} viewBox="-12 -12 24 24" aria-hidden="true">
+      <ellipse cx={0} cy={r * 0.3} rx={r * 0.62} ry={r * 0.52} fill="#fff" stroke={INK_DARK} strokeWidth={1.6} />
+      {[-0.62, -0.21, 0.21, 0.62].map((x, i) => (
+        <circle key={i} cx={x * r} cy={(i === 0 || i === 3 ? -0.18 : -0.48) * r} r={r * 0.36} fill="#fff" stroke={INK_DARK} strokeWidth={1.3} />
+      ))}
+      <ellipse cx={0} cy={r * 0.34} rx={r * 0.3} ry={r * 0.22} fill="#F7A8C4" />
     </svg>
   );
 }

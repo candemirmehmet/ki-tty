@@ -78,6 +78,7 @@ export {
   pieceName,
   price,
   splitAmount,
+  splitPieceId,
   stackName,
   stackOrder,
   stacksOf,
@@ -85,6 +86,8 @@ export {
   takePiece,
 } from "./money-math.ts";
 export type { Minor, MoneyForm, MoneyPiece, PerLang, Stacks } from "./money-math.ts";
+export { MoneySource, MoneyTray } from "./money.tsx";
+export type { MoneySourceProps, MoneyTrayProps } from "./money.tsx";
 export { Decision, showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
 export { rovingNext } from "./roving.ts";

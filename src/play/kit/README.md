@@ -39,6 +39,9 @@ leaves nothing lit, and a story's own hover rule goes there too.
 **Hands on.** `<PickPlace onPlace={(pieceId, spotId) => ...}>` around `<Piece id label={bi} disabled? wiggle? layoutId?>pic</Piece>`
 and `<Spot id label={bi} accepts? onClick?>contents</Spot>`. Drag, click-then-click and Enter all work; with one
 accepting Spot a click places at once. You decide in `onPlace`: return `true` to keep it, `false` to refuse (add a line); the kit plays the sound.
+`<Piece onTap>`: a click or Enter without a drag calls `onTap` instead of picking the piece up (no one-click place, no
+sound: you play it); a drag still drags, and a locked or watched piece answers as usual. A Piece's click never reaches a
+Spot around it, so the Spot gets clicks on its own surface only (no story nests one today).
 `<ToKitty label={bi} disabled? onArrive={fn}>pic</ToKitty>` feeds KI-tty (click, drag onto her, Enter).
 Give the placed copy the same `layoutId` and it flies. All targets are at least 48 px.
 Touch: a drop is read at the finger's client point (`dropPoint` in `pointer.ts`); the click that ends a mouse drag is
@@ -107,7 +110,8 @@ searches every draw (ranges of at most 100000 draws); it throws only when `where
 (or, in a bigger space, when 2000 random draws miss it).
 
 **Art.** `AppleSvg`, `PearSvg`, `BasketSvg`, `FishSvg ghost?`, `PlateSvg`, `CoinSvg value?`, `NoteSvg value width?` (a banknote; the story names the currency), `BlockSvg color?`
-(`BLOCK_COLORS`), `Person who="papa" | "mama" | "dede" | "babaanne"` (`WHO_NAME`), `HeartSvg`. Your own SVG: a
+(`BLOCK_COLORS`), `Person who="papa" | "mama" | "dede" | "babaanne"` (`WHO_NAME`), `HeartSvg`, `PawSvg size?` (KI-tty's
+paw), and the money pictures `MoneyPic`, `MoneyStack`, `MoneyBundle` (section Money). Your own SVG: a
 component in your folder; any ReactNode works as a picture. Names: `KIT.papa` and so on.
 
 **Sound.** `sfx.pickUp | place | group | done | lookAgain | page | tap` for the usual moments, and
@@ -408,7 +412,7 @@ const r = useRoving({ count: 100, cols: 10 });
 the watch badge; a target that is not yet hers plays the look-again sound, says the help (or hint) as an aside and shows
 the hand; otherwise the tap sound and `fn`. GridTap uses it; a new kit target uses it too, so every target answers alike.
 
-## Money (`money-math.ts`)
+## Money (`money-math.ts`, `money.tsx`, pictures in `art.tsx`)
 
 **Amounts.** An amount is a whole number of minor units (`Minor`): Rappen in German, kuruş in Turkish. The language
 decides the currency, so there is no currency argument: German is always Franken and Rappen, Turkish always lira and
@@ -442,6 +446,51 @@ import { PIECES, fewestPieces, money, pieceKey, price } from "../../kit/money-ma
 money("de", 1360);                                      // "Fr. 13.60"
 price({ de: 1360, tr: 13600 }, { trWhole: true });      // { de: "Fr. 13.60", tr: "136 TL" }
 fewestPieces(500, PIECES.tr).map(pieceKey);             // ["c500"]: the coin before the note
+```
+
+**Ids.** A `MoneySource` piece is `<sourceId>:<pieceKey>`, a `MoneyTray` piece `<trayId>:<pieceKey>`;
+`splitPieceId("purse:c10")` gives `{ owner: "purse", key: "c10" }`, null for an id without an owner or a real key.
+
+### Pictures (`art.tsx`)
+
+`<MoneyPic lang piece size? caption?>` draws a coin or note of the language after the real one: Swiss coins silver, the
+5 Rappen brass; Turkish kuruş brass, 1 TL and 5 TL bimetal. 5 to 20 Rappen show the number only, 50 Rappen "½ Fr.",
+Franken "1 Fr."; Turkish coins the number and "kuruş" or "TL"; notes are `NoteSvg`. `size` (default 44) is the diameter of
+the language's largest coin; smaller coins scale by their real diameter, never under 0.7 of it; a note is as high as
+`size`. `caption` adds `pieceCaption` under it in 16 px dark ink, only from size 36. A colour names a piece, never an
+answer. `<MoneyStack lang piece n size? caption?>` is one kind as a fanned stack, at most 5 drawn (the label carries the
+count). `<MoneyBundle lang pieces height?>` draws several pieces as one picture, at least 52 px high. All are
+`aria-hidden`: the target around them carries the name (`pieceName`, `stackName`).
+
+### Purse, Kasse and bowls (`money.tsx`)
+
+Both live inside your `PickPlace`; you decide in `onPlace` (use `splitPieceId`). Every stack is one kit `Piece` of at
+least 52 x 52 (drag, tap then tap, Enter then Enter); the rest of a stack lies still under it, so taking one leaves the
+others. Each part's Spot is a sibling behind its stacks (no button inside a button). Tab order is the DOM order: put
+the source before the trays. Captions show from size 36.
+- `<MoneySource id lang items label accepts? disabled? guide? size?>`: one stack per `items` entry. With `n` it is a
+  purse that runs out (n 0 draws nothing); without `n` a Kasse, where taking one leaves a copy. `accepts` lets a tray
+  piece come back: a drop on the source reaches `onPlace(trayPieceId, sourceId)`, and while one is held its ring shows
+  and a tap on it or a stack puts it back. A source piece dropped on its own source reaches `onPlace` too: ignore it.
+  `disabled` answers every tap with the help and the hand. `guide` is the pieceKey the show-me hand starts from.
+- `<MoneyTray id lang stacks label accepts? unmarked? onReturn? still? fly? focus? size?>{bowl picture}</MoneyTray>`:
+  one stack per kind in `stackOrder`, so at most four targets for four kinds. A tap or Enter on a stack returns its top
+  piece through `onReturn(pieceKey)` (the kit plays `tap`); a drag still drags it. With a piece held, a tap on a stack
+  puts the held piece into this tray, as a tap on the bowl does. `still`: read only, no targets, no PickPlace needed.
+  `fly={{ key, onDone }}`: each new key compares the stacks with the last key's; changed stacks pop in or fade out
+  under the watch, then `onDone` once (a new key fires the old one first; leaving the screen drops it). `focus={{ key,
+  pieceKey }}`: a new key moves focus to that stack, else to the tray's Spot. When the focused stack empties, focus
+  goes to the next stack, else the one before, else the Spot; it never falls to the page.
+- Calm mode and reduced motion: counts change at once, nothing pops or fades, no watch, and `onDone` comes on the next
+  frame.
+
+```tsx
+<PickPlace onPlace={(pieceId, spotId) => { const p = splitPieceId(pieceId); /* move p.key from p.owner to spotId */ }}>
+  <MoneySource id="purse" lang={k.lang} label={T.purse} items={[{ piece: c10, n: 4 }]} accepts />
+  <MoneyTray id="rappen" lang={k.lang} label={T.rappenBowl(total)} stacks={rappen} onReturn={giveBack} fly={swap}>
+    <BowlSvg />
+  </MoneyTray>
+</PickPlace>
 ```
 
 ## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
