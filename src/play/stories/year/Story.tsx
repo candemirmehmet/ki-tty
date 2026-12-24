@@ -48,7 +48,7 @@ export function YearStory() {
         k.say(T.ideaHands, { queue: true });
         k.say(T.useful, { queue: true });
       }
-      if (id === "practice") practice.next("normal");
+      if (id === "practice") practice.next();
     },
   });
   useEffect(() => {

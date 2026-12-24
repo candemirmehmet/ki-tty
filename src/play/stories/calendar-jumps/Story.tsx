@@ -43,7 +43,7 @@ export function CalendarJumpsStory() {
         setExIdx(0);
         k.say(EXAMPLES[0].line, { mood: "curious" });
       }
-      if (id === "practice") practice.next("normal");
+      if (id === "practice") practice.next();
     },
   });
   const openExample = (i: number) => {

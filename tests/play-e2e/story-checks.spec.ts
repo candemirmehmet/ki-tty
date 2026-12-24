@@ -984,11 +984,8 @@ async function yearSheets(page: Page, walk: Walk): Promise<boolean> {
     if ((await judge.count()) > 0) return true;
     const free = page.locator(FREE);
     const live = page.locator(".pl-story .year-board button[data-guide]:not([aria-disabled='true'])");
-    if ((await free.count()) > 0 && (await page.locator(OPEN).count()) > 0) {
-      await walk.press(free.first());
-      await page.waitForTimeout(300);
-      await walk.press(page.locator(OPEN).first());
-    } else if ((await live.count()) > 0) await walk.press(live.first());
+    if ((await free.count()) > 0 && (await page.locator(OPEN).count()) > 0) await placeFirst(page, walk);
+    else if ((await live.count()) > 0) await walk.press(live.first());
     await page.waitForTimeout(1200);
   }
   return (await judge.count()) > 0;

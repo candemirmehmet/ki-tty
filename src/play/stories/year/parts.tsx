@@ -425,7 +425,7 @@ export function YearLook() {
 .year-place-chip { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; line-height: 1; font-size: 13px; color: #3b2a1f; box-shadow: 0 3px 0 #0002; }
 .year-place-chip span { font-size: 17px; font-weight: 800; }
 .year-free { border-radius: 50%; background: #e6e6ea; color: #777; font-size: 15px; font-weight: 700; }
-.year-card { display: flex; align-items: center; gap: 10px; width: 184px; height: 72px; padding: 0 10px; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #0001; font-size: 18px; font-weight: 700; text-align: left; line-height: 1.15; }
+.year-card { box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 184px; height: 72px; padding: 0 10px; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #0001; font-size: 18px; font-weight: 700; text-align: left; line-height: 1.15; }
 .year-bead { display: grid; place-items: center; gap: 2px; width: 72px; height: 72px; border-radius: 50%; background: #FFFDF6; box-shadow: inset 0 0 0 3px #d8c7ad; font-size: 18px; font-weight: 800; line-height: 1; color: #3b2a1f; }
 .year-bead[data-weekend] { background: #FFE9D6; }
 .year-bead[data-lit] { box-shadow: inset 0 0 0 3px #d8c7ad, 0 0 0 5px #FFE68Acc; }

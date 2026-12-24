@@ -533,8 +533,9 @@ export function CoinsStory() {
                   right="a"
                   onPick={why}
                 />
+                {/* Inside the settle guard too: the second tap of a double tap may land on the hint. */}
+                <Hint key={`h${s.visit}`} line={T.hintWhy} />
               </div>
-              <Hint key={`h${s.visit}`} line={T.hintWhy} />
             </>
           )}
         </Actions>
