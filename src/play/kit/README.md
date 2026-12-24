@@ -10,7 +10,7 @@ Import only from `../../kit/index.ts`. Examples: `stories/apples/`, `stories/fis
 export default defineStory({ id: "coins", category: "zeit-geld", order: 30, title: T.title, icon: <CoinSvg size={90} />, Component: CoinsStory });
 ```
 
-`category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door.
+`category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door. A door with more than six stories shows smaller tiles in more columns (`.pl-tiles[data-many]` in `play.css`), so ten fit without scrolling at 1024 x 768 and on the tablet both ways round; the story icons are scaled to 0.64 there, so an icon drawn for the 110 px tile must stay within 126 px.
 
 **Screen.** KI-tty and her bubble sit left; your component fills the right. Return
 `<><Scene>pictures</Scene><Actions>buttons</Actions></>`. A home button is always in the bar. A story that throws goes Home;
