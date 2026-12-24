@@ -122,25 +122,68 @@ export const LEAVE_MID_SHOW: LeaveMidShow = {
   says: 1,
 };
 
-/** Review Focus 4: step 2 (pay Fr. 1.50) with keys only. A step dot and each stack and bowl get focus from the script
- *  (no pointer), Enter picks and places. */
+/** Where the focus is: "purse:<key>" (a purse stack or the purse), "bowl0" or "bowl1" (a bowl's Spot or one of its
+ *  stacks), "start", "next", "story" (anything else in the story) or "page". */
+const where = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement;
+    if (!el || el === document.body) return "page";
+    if (el.closest(".pl-story .mp-source")) return `purse:${el.closest("[data-stack]")?.getAttribute("data-stack") ?? ""}`;
+    const b = el.closest(".pl-story .mp-bowl");
+    if (b) return `bowl${[...document.querySelectorAll(".pl-story .mp-bowl")].indexOf(b)}`;
+    const text = (el.textContent ?? "").trim();
+    if (/^Los geht's!/.test(text)) return "start";
+    if (/^Weiter/.test(text)) return "next";
+    return el.closest(".pl-story") ? "story" : "page";
+  });
+
+/** Tab (or Shift+Tab) until the focus is at `want`; returns where it was on the way. */
+async function tabTo(page: Page, want: string, max: number, back = false): Promise<string[]> {
+  const seen: string[] = [];
+  for (let i = 0; i <= max; i++) {
+    const at = await where(page);
+    if (at === want) return seen;
+    seen.push(at);
+    if (i < max) await page.keyboard.press(back ? "Shift+Tab" : "Tab");
+  }
+  throw new Error(`walk: ${back ? "Shift+Tab" : "Tab"} never reached ${want} (${seen.join(" ")})`);
+}
+
+/** Review Focus 4: step 2 (pay Fr. 1.50) with keys only: Tab to "Los geht's!", Tab from the purse forward to the
+ *  Franken bowl, Shift+Tab back to the purse, Tab past the Franken bowl to the Rappen bowl, Enter then Enter for each
+ *  coin, Tab to Weiter. The DOM order purse, tag, bowls is checked too (UX B01-1). */
 export const KEYS_ONLY: MidStep = {
   name: "money-point:pay-keys",
   async reach(page) {
-    const enterOn = async (target: ReturnType<typeof stack>) => {
-      await target.focus();
-      await page.keyboard.press("Enter");
-    };
-    await page.locator(".pl-step-dot").nth(1).focus();
+    await tabTo(page, "start", 60);
     await page.keyboard.press("Enter");
     await expect(story(page).locator(".mp-counter")).toBeVisible();
     await noWatch(page);
-    await enterOn(stack(page, "c100"));
-    await enterOn(bowl(page, 0));
-    await page.waitForTimeout(500);
-    await enterOn(stack(page, "c50"));
-    await enterOn(bowl(page, 1));
+    const order = await story(page)
+      .locator(".mp-counter")
+      .evaluate((c) => {
+        const [src, tag, bowls] = [".mp-source", ".mp-tag", ".mp-bowls"].map((sel) => c.querySelector(sel));
+        const after = (a: Element | null, b: Element | null) => !!a && !!b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+        return after(src, tag) && after(tag, bowls);
+      });
+    expect(order, "DOM order purse, tag, bowls").toBe(true);
+
+    const toPurse = await tabTo(page, "purse:c100", 40);
+    expect(toPurse.filter((w) => w.startsWith("bowl")), "no bowl before the purse").toEqual([]);
+    await page.keyboard.press("Enter");
+    const toFranken = await tabTo(page, "bowl0", 12);
+    expect(toFranken.every((w) => w.startsWith("purse:")), `purse then Franken bowl: ${toFranken.join(" ")}`).toBe(true);
+    await page.keyboard.press("Enter");
+    await noWatch(page);
+
+    await tabTo(page, "purse:c50", 14, true);
+    await page.keyboard.press("Enter");
+    const toRappen = await tabTo(page, "bowl1", 16);
+    expect(toRappen, "the Franken bowl comes before the Rappen bowl").toContain("bowl0");
+    expect(toRappen.filter((w) => !w.startsWith("purse:") && w !== "bowl0"), `nothing between: ${toRappen.join(" ")}`).toEqual([]);
+    await page.keyboard.press("Enter");
     await expect(story(page).locator(".mp-tag[data-lit]")).toBeVisible();
-    await story(page).getByRole("button", { name: /^Weiter/ }).focus();
+    await noWatch(page);
+    await tabTo(page, "next", 20);
   },
 };

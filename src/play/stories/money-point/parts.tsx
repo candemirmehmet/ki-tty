@@ -1,5 +1,5 @@
 // Small shared parts: digit boxes, KI-tty's sign and card, the Weiter button, a line said once on mount.
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BigButton, KIT, Txt, money } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
 import { formValue, signAmount, signDecimals } from "./draws.ts";
@@ -15,6 +15,38 @@ export function useOnce(fn: () => void): void {
     fn();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
+
+/** Focuses the first `selector` in the story (the part that held focus may just have left the screen). */
+export function focusStory(selector: string): void {
+  document.querySelector(".pl-story")?.querySelector<HTMLElement>(selector)?.focus();
+}
+
+/** When `on` turns true, focus goes to the first `selector` in the story, before the browser paints (never the page). */
+export function useFocusWhen(on: boolean, selector: string): void {
+  const was = useRef(on);
+  useLayoutEffect(() => {
+    if (on && !was.current) focusStory(selector);
+    was.current = on;
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** `focusTo(selector)` moves focus to the first `selector` in the story once the change asked for with it is on screen. */
+export function useFocusTo(): (selector: string) => void {
+  const [ask, setAsk] = useState<{ readonly n: number; readonly sel: string } | null>(null);
+  useLayoutEffect(() => {
+    if (ask) focusStory(ask.sel);
+  }, [ask?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (sel) => setAsk((a) => ({ n: (a?.n ?? 0) + 1, sel }));
+}
+
+/** The first answer button of a NumberChoices row, the Weiter or Jetzt üben button, the round's Nochmal. */
+export const FOCUS = {
+  choice: ".pl-choices button",
+  big: ".pl-actions .pl-big",
+  again: ".pl-practice .pl-big",
+  plate: ".mp-plate-piece",
+  bowl: (i: 0 | 1) => `.mp-bowl:nth-child(${i + 1}) .pl-spot`,
+} as const;
 
 export function NextButton({ onClick }: { onClick: () => void }) {
   return (

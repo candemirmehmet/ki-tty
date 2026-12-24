@@ -32,11 +32,11 @@ import {
 } from "../../kit/index.ts";
 import type { MoneyPiece } from "../../kit/index.ts";
 import { GoodSvg, PlateMoney, PiggySvg, ShopSvg, StandSvg } from "./art.tsx";
-import { CounterView, PriceTag, useCounter } from "./Counter.tsx";
+import { CounterView, PriceTag, tagParts, useCounter } from "./Counter.tsx";
 import { bowlNumbers, swapOnce } from "./counter.ts";
 import { PLATES, PURSE, SIGN_A, TAG, TEN_COIN, plateAmount, tenOptions, tenPiece } from "./draws.ts";
 import type { PlateId } from "./draws.ts";
-import { DigitRow, NextButton, SignAndCard, useOnce } from "./parts.tsx";
+import { DigitRow, FOCUS, NextButton, SignAndCard, useFocusTo, useFocusWhen, useOnce } from "./parts.tsx";
 import { T } from "./text.ts";
 
 const both = (f: (lang: "de" | "tr") => string) => ({ de: f("de"), tr: f("tr") });
@@ -140,6 +140,8 @@ export function TenStep({ onNext }: { onNext: () => void }) {
     },
   });
   useHelp(part === "choice" ? T.ten.askHelp : part === "done" ? T.shared.next : null);
+  // The tenth coin empties the Kässeli and its stack leaves: focus goes to the first tag (UX C3), never to the page.
+  useFocusWhen(part === "choice", FOCUS.choice);
 
   const pick = (n: number) => {
     k.cut();
@@ -219,6 +221,7 @@ export function TagsStep({ onNext }: { onNext: () => void }) {
   const [placed, setPlaced] = useState<readonly PlateId[]>([]);
   const done = placed.length === 3;
   useHelp(done ? T.shared.next : null);
+  const focusTo = useFocusTo();
   const amountOf = (id: PlateId) => plateAmount(PLATES[lang].find((p) => p.id === id)!);
 
   const onPlace = (pieceId: string, spotId: string): boolean | void => {
@@ -232,6 +235,8 @@ export function TagsStep({ onNext }: { onNext: () => void }) {
     }
     const next = [...placed, plate];
     setPlaced(next);
+    // The placed tag leaves the row: focus goes to the next loose tag, at the end to Weiter.
+    focusTo(next.length === 3 ? FOCUS.big : ".mp-loose .pl-piece");
     if (next.length === 3) {
       sfx.done();
       k.say(T.tags.right, { mood: "happy", then: () => k.say(T.tags.zero, { then: () => k.say(T.tags.two) }) });
@@ -285,6 +290,11 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
   const [found, setFound] = useState(false);
   const [order] = useState(() => shuffle([50, 5] as const));
   const checks = useRef<HTMLDivElement>(null);
+  const signLabel = (decimals: 1 | 2) =>
+    T.label.sign({
+      de: money("de", SIGN_A.de * 100 + 50, { unit: false, decimals }),
+      tr: money("tr", SIGN_A.tr * 100 + 50, { unit: false, decimals }),
+    });
   useHelp(verdict === null ? null : found ? T.shared.next : T.claim.checkHelp);
   // The verdict buttons leave: focus goes to the first check tag (UX C3), never to the page.
   useEffect(() => {
@@ -325,9 +335,9 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
             <>
               <div className="mp-check-sign">
                 {found ? (
-                  <DigitRow lang={lang} minor={a * 100 + 50} label={T.label.sign({ de: money("de", 350, { unit: false }), tr: money("tr", 1350, { unit: false }) })} />
+                  <DigitRow lang={lang} minor={a * 100 + 50} label={signLabel(2)} />
                 ) : (
-                  <DigitRow lang={lang} minor={a * 100 + 50} decimals={1} label={T.label.sign({ de: "3.5", tr: "13,5" })} />
+                  <DigitRow lang={lang} minor={a * 100 + 50} decimals={1} label={signLabel(1)} />
                 )}
                 <SignAndCard lang={lang} a={a} form="a.5" card={found ? 50 : 5} fixed={found} noSign />
               </div>
@@ -398,6 +408,8 @@ export function WhyStep({ onNext }: { onNext: () => void }) {
   const [done, setDone] = useState(false);
   const [showC, setShowC] = useState(false);
   useHelp(done ? T.shared.next : null);
+  // The reason cards leave with the right one: focus goes to Weiter.
+  useFocusWhen(done, FOCUS.big);
   const why = (id: string) => {
     k.cut();
     setShowC(false);
@@ -446,25 +458,31 @@ export function IdeaStep({ onMore, onPractise }: { onMore: () => void; onPractis
   const k = useKitty();
   const lang = k.lang;
   const amount = SIGN_A[lang] * 100 + 50;
-  const shown = money(lang, amount);
-  const at = shown.lastIndexOf(lang === "de" ? "." : ",");
+  // Turkish keeps "TL" after both halves, so "kuruş" stands under ",50" alone.
+  const t = tagParts(lang, amount);
   return (
     <>
       <Scene>
         <div className="mp-idea">
           <div className="mp-idea-tag" role="img" aria-label={T.label.tag(amount, amount)[lang]}>
             <span className="mp-idea-part">
-              <b>{shown.slice(0, at)}</b>
+              <b>{t.major}</b>
               <small>
                 <Txt line={T.label.franken} />
               </small>
             </span>
             <span className="mp-idea-part">
-              <b>{shown.slice(at)}</b>
+              <b>{t.minor}</b>
               <small>
                 <Txt line={T.label.rappen} />
               </small>
             </span>
+            {t.unit && (
+              <span className="mp-idea-part mp-idea-unit">
+                <b>{t.unit}</b>
+                <small>&nbsp;</small>
+              </span>
+            )}
           </div>
           <div className="mp-idea-ten" aria-hidden="true">
             <span className="mp-idea-coins">

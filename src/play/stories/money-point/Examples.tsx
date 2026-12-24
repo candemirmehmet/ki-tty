@@ -9,6 +9,7 @@ import { GoodSvg, PiggySvg, PlateMoney } from "./art.tsx";
 import type { Good } from "./art.tsx";
 import { CounterView, PriceTag, addToBowls, useCounter } from "./Counter.tsx";
 import { EMPTY_BOWLS, SMALL, swapAll, tidyFranken } from "./counter.ts";
+import { FOCUS, useFocusTo } from "./parts.tsx";
 import { T } from "./text.ts";
 
 type Phase = "pick" | "pour" | "show" | "again" | "done";
@@ -41,6 +42,8 @@ export function usePourCheck({ plates, total, options, help, right, after, onDon
   const [poured, setPoured] = useState<readonly string[]>([]);
   const c = useCounter({ lang, source: "plates", swap: true });
   useHelp(phase === "done" ? (after ?? T.practice.doneHelp) : help);
+  // Every part change takes away what had focus (the picked tag, a poured plate): focus goes to the next live part.
+  const focusTo = useFocusTo();
 
   const finish = () => {
     setPhase("done");
@@ -53,6 +56,7 @@ export function usePourCheck({ plates, total, options, help, right, after, onDon
     setPicked(n);
     if (phase === "pick") {
       setPhase("pour");
+      focusTo(FOCUS.plate);
       k.say(T.examples.pour);
       return;
     }
@@ -72,12 +76,15 @@ export function usePourCheck({ plates, total, options, help, right, after, onDon
     setPoured(now);
     const last = now.length === plates.length;
     if (last) setPhase("show");
+    // The next plate; after the last one the Franken bowl, where the seller's swap lands (it then takes the focus).
+    focusTo(last ? FOCUS.bowl(0) : FOCUS.plate);
     c.lay(addToBowls(c.bowls, plate.pieces), () => {
       if (!last) return;
       if (picked === total) finish();
       else {
         setPhase("again");
         setPicked(null);
+        focusTo(FOCUS.choice);
         k.say(T.examples.look, { queue: true });
       }
     });
@@ -158,6 +165,7 @@ export function usePiggyCheck({ amount, options, help, right, after, onDone }: P
   const [picked, setPicked] = useState<number | null>(null);
   const c = useCounter({ lang, source: "piggy", swap: false });
   useHelp(phase === "done" ? (after ?? T.practice.doneHelp) : help);
+  const focusTo = useFocusTo();
 
   const finish = () => {
     setPhase("done");
@@ -170,6 +178,8 @@ export function usePiggyCheck({ amount, options, help, right, after, onDone }: P
     setPicked(n);
     if (phase === "pick") {
       setPhase("show");
+      // The tag row leaves: focus goes to the Rappen bowl, where the heap lands (the swap then takes it to the Franken).
+      focusTo(FOCUS.bowl(1));
       k.say(T.examples.ex2Check);
       const heap = { ...EMPTY_BOWLS, rappen: stacksOf(fewestPieces(amount, SMALL[lang])) };
       const swapped = swapAll(heap, lang);
@@ -184,6 +194,7 @@ export function usePiggyCheck({ amount, options, help, right, after, onDone }: P
               else {
                 setPhase("again");
                 setPicked(null);
+                focusTo(FOCUS.choice);
                 k.say(T.examples.look, { queue: true });
               }
             }),

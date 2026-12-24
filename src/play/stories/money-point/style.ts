@@ -12,6 +12,7 @@ export const MP_CSS = `
 .mp-tag[data-small] { font-size: 20px; padding: 2px 12px; }
 .mp-tag[data-lit] { background: #ffe27a; border-style: solid; }
 .mp-tag-r { color: #6C7BD9; }
+.mp-tag-u { margin-left: 0.3em; }
 .mp-tag-chip { display: inline-block; padding: 4px 12px; font-size: 20px; font-weight: 700; background: #fff8dd; border: 2px dashed #e0a800; border-radius: 10px; white-space: nowrap; }
 .mp-zero { color: #E4572E; font-weight: 900; }
 .mp-tag-chip[data-pulse="a"] .mp-zero, .mp-tag-chip[data-pulse="b"] .mp-zero { animation: mp-pulse 1.4s ease-in-out 2; }
@@ -21,16 +22,24 @@ export const MP_CSS = `
 .mp-intro { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .mp-intro-goods { display: flex; align-items: center; gap: 16px; }
 .mp-piggy-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.mp-piggy { display: inline-flex; flex-direction: column; align-items: center; }
+.mp-piggy-show { margin-top: -6px; padding: 2px 10px; font-size: 22px; font-weight: 800; white-space: nowrap; background: #fff; border: 2px solid #2B1D12; border-radius: 8px; }
 .mp-heap { display: flex; flex-wrap: wrap; max-width: 160px; gap: 2px; }
 .mp-plates { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
-.mp-plate-spot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 120px; min-height: 120px; padding: 8px; border-radius: 16px; }
+.mp-plate-spot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 180px; min-height: 120px; padding: 8px; border-radius: 16px; }
+.mp-plate-money { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
 .mp-loose { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 14px; min-height: 56px; }
 .mp-loose .pl-piece { min-width: 48px; min-height: 48px; }
 .mp-claim, .mp-why, .mp-idea { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .mp-signcard { display: flex; align-items: center; justify-content: center; gap: 16px; }
 .mp-sign { padding: 6px 18px; font-size: 34px; font-weight: 800; font-family: "Comic Sans MS", "Chalkboard SE", cursive; background: #fff; border: 3px solid #333; border-radius: 6px; transform: rotate(-3deg); }
-.mp-card { display: inline-flex; flex-direction: column; align-items: center; padding: 6px 14px; font-size: 18px; background: #fffaf0; border: 2px solid #c9a77a; border-radius: 8px; }
-.mp-card-top { font-size: 22px; font-weight: 800; }
+.mp-card { display: inline-flex; flex-direction: column; align-items: center; padding: 6px 14px; font-size: 28px; background: #fffaf0; border: 2px solid #c9a77a; border-radius: 8px; }
+.mp-card-top { font-size: 30px; font-weight: 800; }
+.mp-stand { display: inline-flex; flex-direction: column; align-items: center; min-width: 300px; background: #FFF8EE; border: 3px solid #2B1D12; border-radius: 14px 14px 6px 6px; overflow: hidden; }
+.mp-stand-awning { align-self: stretch; height: 22px; background: repeating-linear-gradient(90deg, #F7A8C4 0 26px, #FFF4E0 26px 52px); border-bottom: 3px solid #2B1D12; }
+.mp-stand-sign { padding: 14px 16px 8px; }
+.mp-stand-board { display: flex; justify-content: flex-end; align-self: stretch; min-height: 26px; padding: 0 16px; background: #C98B5A; border-top: 3px solid #2B1D12; }
+.mp-stand-paw { margin-top: -18px; }
 .mp-check-sign { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .mp-checks-in { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 .mp-check { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 120px; min-height: 96px; padding: 10px; background: #fff; border: 3px solid #b9824a; border-radius: 16px; cursor: pointer; font: inherit; }
@@ -45,6 +54,7 @@ export const MP_CSS = `
 .mp-idea-tag { display: flex; align-items: flex-end; gap: 4px; font-size: 44px; }
 .mp-idea-part { display: flex; flex-direction: column; align-items: center; }
 .mp-idea-part small { font-size: 18px; font-weight: 600; }
+.mp-idea-unit { margin-left: 0.3em; }
 .mp-idea-ten { display: flex; align-items: center; gap: 12px; font-size: 32px; }
 .mp-idea-coins { display: grid; grid-template-columns: repeat(5, auto); gap: 2px; }
 .mp-pour-plates { display: flex; justify-content: center; gap: 24px; min-height: 96px; }

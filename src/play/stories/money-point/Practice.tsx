@@ -24,7 +24,7 @@ import type { Bowls } from "./counter.ts";
 import { KASSE, claimTrue, newRound, relang, signAmount, signDecimals } from "./draws.ts";
 import type { Draws, Round } from "./draws.ts";
 import { usePiggyCheck, usePourCheck } from "./Examples.tsx";
-import { DigitRow, SignAndCard, otherReading, useOnce } from "./parts.tsx";
+import { DigitRow, FOCUS, SignAndCard, otherReading, useFocusWhen, useOnce } from "./parts.tsx";
 import { T } from "./text.ts";
 
 /** The PracticeBar's round counter: the story draws its own rounds, so this spec draws nothing it uses. */
@@ -174,7 +174,8 @@ function ClaimRound({ d, onDone }: { d: Extract<Draws, { kind: "claim" }>; onDon
   const over = useOver();
   const box = useFocusKasse(verdict !== null);
   useOnce(() => k.say(T.practice.claim, { mood: "proud" }));
-  useHelp(done ? T.practice.doneHelp : T.practice.claimHelp);
+  // After her verdict the Ja and Nein buttons are gone: the help names the laying for KI-tty's sign.
+  useHelp(done ? T.practice.doneHelp : verdict === null ? T.practice.claimHelp : T.practice.checkIt);
   const c = useCounter({
     lang,
     source: "kasse",
@@ -239,7 +240,7 @@ function ClaimRound({ d, onDone }: { d: Extract<Draws, { kind: "claim" }>; onDon
             locked={done}
             lit={done}
           />
-          <Hint line={done ? T.practice.doneHint : T.pay.hint} silent />
+          <Hint line={done ? T.practice.doneHint : T.practice.checkIt} silent />
         </>
       )}
     </div>
@@ -271,7 +272,10 @@ function PairRound({ d, onDone }: { d: Extract<Draws, { kind: "pair" }>; onDone:
   const over = useOver();
   const box = useFocusKasse(verdict !== null);
   useOnce(() => k.say(T.practice.pair, { mood: "proud" }));
-  useHelp(done ? T.practice.doneHelp : T.practice.pairHelp);
+  // After her verdict the gleich and anders buttons are gone: the help names the amount she lays now.
+  useHelp(done ? T.practice.doneHelp : verdict === null ? T.practice.pairHelp : slips.length === 0 ? T.practice.pairCheck : T.practice.pairSecond);
+  // At done the counter leaves with the focus in it: focus goes to Nochmal, never to the page.
+  useFocusWhen(done, FOCUS.again);
   const target = values[Math.min(slips.length, 1)];
   const c = useCounter({
     lang,
@@ -352,6 +356,8 @@ function BasketRound({ d, options, onDone }: { d: Extract<Draws, { kind: "basket
     right: T.examples.ex1Right,
     onDone,
   });
+  // A right pick takes the tag row away with the pressed tag: focus goes to Nochmal.
+  useFocusWhen(check.done, FOCUS.again);
   return (
     <>
       {check.scene}
@@ -364,6 +370,7 @@ function PiggyRound({ d, options, onDone }: { d: Extract<Draws, { kind: "piggy" 
   const k = useKitty();
   useOnce(() => k.say(T.examples.ex2Scene));
   const check = usePiggyCheck({ amount: d.amount[k.lang], options, help: T.examples.ex2Help, right: T.practice.piggyRight, onDone });
+  useFocusWhen(check.done, FOCUS.again);
   return (
     <>
       {check.scene}

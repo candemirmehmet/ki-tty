@@ -63,9 +63,14 @@ export function useCounter(o: CounterOptions): Counter {
     const key = ++flyKey.current;
     commit({ ...cur.current, bowls });
     setShowing(true);
+    // Both trays get this key and each calls onDone once: the beat ends when the slower one is done, so a beat where
+    // only the Rappen bowl changed lasts its whole pop (the Franken tray, unchanged, ends on the next frame).
+    let left = BOWLS.length;
     setFly({
       key,
       onDone: () => {
+        left -= 1;
+        if (left !== 0) return;
         setShowing(false);
         then?.();
       },
@@ -156,14 +161,24 @@ export function addToBowls(b: Bowls, pieces: readonly MoneyPiece[]): Bowls {
   }, b);
 }
 
+/** A shown amount in its parts: the Franken half ("Fr. 3", "13"), the Rappen half (".50", ",50") and a unit that
+ *  follows the number ("TL"), so the kuruş half never carries the lira unit. */
+export function tagParts(lang: Lang, amount: number): { readonly major: string; readonly minor: string; readonly unit: string } {
+  const shown = money(lang, amount);
+  const bare = money(lang, amount, { unit: false });
+  const at = shown.indexOf(bare);
+  const sep = bare.lastIndexOf(lang === "de" ? "." : ",");
+  return { major: shown.slice(0, at) + bare.slice(0, sep), minor: bare.slice(sep), unit: shown.slice(at + bare.length).trim() };
+}
+
 /** A price tag whose Franken sit over the left bowl and whose digits after the point sit over the right one. */
 export function PriceTag({ lang, amount, lit = false, small = false }: { lang: Lang; amount: number; lit?: boolean; small?: boolean }) {
-  const shown = money(lang, amount);
-  const at = shown.lastIndexOf(lang === "de" ? "." : ",");
+  const t = tagParts(lang, amount);
   return (
     <div className="mp-tag" data-lit={lit || undefined} data-small={small || undefined} role="img" aria-label={T.label.tag(amount, amount)[lang]}>
-      <span className="mp-tag-l">{shown.slice(0, at)}</span>
-      <span className="mp-tag-r">{shown.slice(at)}</span>
+      <span className="mp-tag-l">{t.major}</span>
+      <span className="mp-tag-r">{t.minor}</span>
+      {t.unit && <span className="mp-tag-u">{t.unit}</span>}
     </div>
   );
 }
@@ -194,6 +209,10 @@ export function CounterView(props: CounterViewProps) {
   const { c, lang, onPlace, source, top, tag, still = false, locked = false, lit = false, below } = props;
   const accepts = locked ? { franken: false, rappen: false } : (props.accepts ?? { franken: true, rappen: true });
   const nums = bowlNumbers(c.bowls);
+  // The show-me hand: from a coin that is there to take, to the bowl that coin belongs in (never a bowl that refuses it).
+  const live = source && !still && !locked && !source.disabled ? source.items.filter((it) => it.n === undefined || it.n > 0).map((it) => pieceKey(it.piece)) : [];
+  const guide = source?.guide !== undefined && live.includes(source.guide) ? source.guide : live[0];
+  const guideTo = guide !== undefined && accepts[bowlOf(guide)] ? bowlOf(guide) : null;
   const body = (
     <div className="mp-counter">
       {source && (
@@ -202,7 +221,7 @@ export function CounterView(props: CounterViewProps) {
           lang={lang}
           label={source.label}
           items={source.items}
-          guide={source.guide}
+          guide={guide}
           disabled={source.disabled || locked}
           accepts={!still && !locked}
           size={40}
@@ -213,7 +232,7 @@ export function CounterView(props: CounterViewProps) {
       {tag}
       <div className="mp-bowls">
         {BOWLS.map((id) => (
-          <div className="mp-bowl" key={id}>
+          <div className="mp-bowl" key={id} data-guide={guideTo === id ? "to" : undefined}>
             <MoneyTray
               id={id}
               lang={lang}
@@ -222,7 +241,7 @@ export function CounterView(props: CounterViewProps) {
               accepts={accepts[id]}
               onReturn={locked ? NOTHING : (key) => c.giveBack(id, key)}
               still={still}
-              fly={c.fly ? { key: c.fly.key, onDone: id === "franken" ? c.fly.onDone : undefined } : null}
+              fly={c.fly}
               focus={id === "franken" ? c.focus : null}
               size={36}
               className="mp-tray"

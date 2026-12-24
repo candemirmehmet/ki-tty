@@ -1,13 +1,13 @@
 // B01 Franken und Rappen (TR lira ve kuruş): nine steps, then practice. Each step is its own component, keyed by the
 // step's visit (a dot jump opens it fresh) and by the language (the purse, plates and tags are per language; KI-tty
 // reads her current line again in the new voice).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Actions, Hint, KIT, MoreExamples, PracticeBar, PractiseButton, Scene, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Practice, StepDef } from "../../kit/index.ts";
 import { usePiggyCheck, usePourCheck } from "./Examples.tsx";
 import type { CheckView } from "./Examples.tsx";
 import { EX1, EX1_TOTAL, PIGGY_EX, ex1Options, ex2Options } from "./draws.ts";
-import { useOnce } from "./parts.tsx";
+import { FOCUS, useFocusWhen, useOnce } from "./parts.tsx";
 import { PracticeRound, ROUND_SPEC } from "./Practice.tsx";
 import { ClaimStep, IdeaStep, IntroStep, PayStep, TagsStep, TenStep, WhyStep } from "./Steps.tsx";
 import { T } from "./text.ts";
@@ -34,10 +34,12 @@ export function MoneyPointStory() {
   const lastEx = useRef(0);
   const from = useRef<"idea" | "examples">("examples");
 
+  const sayClaim = () => k.say(T.claim.scene, { then: () => k.say(T.claim.claim, { mood: "proud" }) });
+  const sayIdea = () => k.say(T.idea.idea, { mood: "proud", then: () => k.say(T.idea.say, { then: () => k.say(T.idea.useful) }) });
   const s = useSteps(STEPS, {
     onEnter: (id) => {
-      if (id === "claim") k.say(T.claim.scene, { then: () => k.say(T.claim.claim, { mood: "proud" }) });
-      if (id === "idea") k.say(T.idea.idea, { mood: "proud", then: () => k.say(T.idea.say, { then: () => k.say(T.idea.useful) }) });
+      if (id === "claim") sayClaim();
+      if (id === "idea") sayIdea();
       if (id === "examples") {
         setExIdx(exStart.current);
         exStart.current = 0;
@@ -47,6 +49,27 @@ export function MoneyPointStory() {
   });
   const step = s.step;
   const key = `${s.visit}-${k.lang}`;
+
+  // A language switch opens the step fresh (its key) and restarts it with its first line: the cut drops every line of
+  // the old state (the kit would run their thens after its re-said line), and the first line comes after that re-said
+  // line. Practice cuts and restarts its own round (PracticeRound).
+  const seenLang = useRef(k.lang);
+  useEffect(() => {
+    if (seenLang.current === k.lang) return;
+    seenLang.current = k.lang;
+    if (step === "practice") return;
+    k.cut();
+    k.later(0, () => {
+      if (step === "intro") k.say(T.intro.intro, { mood: "curious", then: () => k.say(T.intro.wonder) });
+      else if (step === "claim") sayClaim();
+      else if (step === "idea") sayIdea();
+      else if (step === "examples") k.say(exIdx === 0 ? T.examples.ex1Scene : T.examples.ex2Scene);
+      else {
+        const def = STEPS.find((d) => d.id === step);
+        if (def?.line) k.say(def.line, def.mood ? { mood: def.mood } : undefined);
+      }
+    });
+  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openExample = (i: number) => {
     exStart.current = i;
@@ -73,7 +96,17 @@ export function MoneyPointStory() {
   else if (step === "why") body = <WhyStep key={key} onNext={() => s.go("idea")} />;
   else if (step === "idea") body = <IdeaStep key={key} onMore={() => openExample(0)} onPractise={() => toPractice("idea")} />;
   else if (step === "examples")
-    body = <Example key={`${key}-${exIdx}`} idx={exIdx} onMore={() => setExIdx(exIdx + 1)} onPractise={() => toPractice("examples")} />;
+    body = (
+      <Example
+        key={`${key}-${exIdx}`}
+        idx={exIdx}
+        onMore={() => {
+          k.cut();
+          setExIdx(exIdx + 1);
+        }}
+        onPractise={() => toPractice("examples")}
+      />
+    );
   else if (step === "practice")
     body =
       practice.round === 0 ? (
@@ -111,6 +144,8 @@ function Example({ idx, onMore, onPractise }: { idx: number; onMore: () => void;
 }
 
 function ExampleFrame({ v, last, onMore, onPractise }: { v: CheckView; last: boolean; onMore: () => void; onPractise: () => void }) {
+  // The tag row leaves with the pressed tag: focus goes to Noch ein Beispiel (example 1) or Jetzt üben (example 2).
+  useFocusWhen(v.done, FOCUS.big);
   return (
     <>
       <Scene>{v.scene}</Scene>

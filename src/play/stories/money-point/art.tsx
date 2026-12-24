@@ -80,9 +80,10 @@ export function BowlSvg({ tone }: { tone: "franken" | "rappen" }) {
   );
 }
 
-/** KI-tty's Kässeli (Turkish: kumbara), with a little display when `show` is given. */
+/** KI-tty's Kässeli (Turkish: kumbara). With `show`, its display hangs under it in page text at tag size (about
+ *  22 px), never SVG text scaled down with the picture: the number is the question of example 2 and the piggy rounds. */
 export function PiggySvg({ size = 90, show }: { size?: number; show?: string }) {
-  return (
+  const pig = (
     <svg width={size} height={size * 0.75} viewBox="0 0 120 90" aria-hidden="true">
       <ellipse cx={60} cy={50} rx={46} ry={32} fill="#F7A8C4" stroke={INK} strokeWidth={2} />
       <circle cx={102} cy={48} r={10} fill="#F48FB1" stroke={INK} strokeWidth={2} />
@@ -92,25 +93,28 @@ export function PiggySvg({ size = 90, show }: { size?: number; show?: string }) 
       {[30, 50, 72, 90].map((x) => (
         <rect key={x} x={x - 5} y={74} width={10} height={14} rx={3} fill="#F48FB1" stroke={INK} strokeWidth={1.5} />
       ))}
-      {show !== undefined && (
-        <>
-          <rect x={14} y={40} width={84} height={22} rx={4} fill="#FFFFFF" stroke={INK} strokeWidth={1.5} />
-          <text x={56} y={56} textAnchor="middle" fontSize={13} fontWeight={700} fill={INK}>
-            {show}
-          </text>
-        </>
-      )}
     </svg>
+  );
+  if (show === undefined) return pig;
+  return (
+    <span className="mp-piggy" aria-hidden="true">
+      {pig}
+      <span className="mp-piggy-show">{show}</span>
+    </span>
   );
 }
 
-/** KI-tty's stand (Sirup, limonata) with her paw on the counter. */
+/** KI-tty's stand (Sirup, limonata): an awning, her sign and card, the counter board with her paw on it. Only the
+ *  drawing is hidden from screen readers; the sign and the card keep their labels (the claim she judges). */
 export function StandSvg({ children }: { children?: ReactNode }) {
   return (
-    <span className="mp-stand" aria-hidden="true">
+    <span className="mp-stand">
+      <span className="mp-stand-awning" aria-hidden="true" />
       <span className="mp-stand-sign">{children}</span>
-      <span className="mp-stand-paw">
-        <PawSvg size={40} />
+      <span className="mp-stand-board" aria-hidden="true">
+        <span className="mp-stand-paw">
+          <PawSvg size={40} />
+        </span>
       </span>
     </span>
   );

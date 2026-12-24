@@ -253,12 +253,20 @@ describe("money-point options", () => {
     expect(places((r) => ex1Options("tr", r), 6025).size).toBeGreaterThanOrEqual(2);
     expect(places((r) => ex2Options(r), 705).size).toBeGreaterThanOrEqual(2);
   });
-  it("place sweep over every basket draw of each band", () => {
+  it("place sweep over every basket total the band can draw", () => {
+    // basketOptions depends only on x + y and the language: one call set per reachable total covers the band.
     for (const lang of ["de", "tr"] as const) {
-      for (const n of sample(BASKET[lang], "steep", 40)) {
-        const { x, y } = basketPrices(n, lang);
-        expect(places((r) => basketOptions(x, y, lang, r), x + y).size).toBeGreaterThanOrEqual(2);
+      const spec = BASKET[lang];
+      const totals = new Map<number, { x: number; y: number }>();
+      for (let x = spec.steep.x[0]; x <= spec.steep.x[1]; x++) {
+        for (let y = spec.steep.y[0]; y <= spec.steep.y[1]; y++) {
+          if (!spec.where!({ x, y }, "steep")) continue;
+          const p = basketPrices({ x, y }, lang);
+          totals.set(p.x + p.y, p);
+        }
       }
+      expect(totals.size).toBeGreaterThan(20);
+      for (const [total, { x, y }] of totals) expect(places((r) => basketOptions(x, y, lang, r), total).size).toBeGreaterThanOrEqual(2);
     }
   });
   it("place sweep over every piggy draw", () => {
