@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
 import { KIT } from "../../src/play/kit/text.ts";
 import { expect, lineOf, test } from "./fixtures.ts";
 import { overflows, undersized } from "./measure.ts";
+import * as change from "./mid/change.ts";
 import * as moneyPoint from "./mid/money-point.ts";
 import { TABLETS, checkScreen } from "./mid/types.ts";
 import type { LeaveMidShow, MidStep } from "./mid/types.ts";
@@ -14,6 +15,7 @@ import type { Round1Id } from "./stories.ts";
 
 const R1_CHECKS: Partial<Record<Round1Id, { langMidRound?: MidStep; leaveMidShow?: LeaveMidShow; keysOnly?: MidStep; rotateMid?: MidStep }>> = {
   "money-point": { langMidRound: moneyPoint.LANG_MID_ROUND, leaveMidShow: moneyPoint.LEAVE_MID_SHOW, keysOnly: moneyPoint.KEYS_ONLY },
+  change: { langMidRound: change.LANG_MID_ROUND, leaveMidShow: change.LEAVE_MID_SHOW, keysOnly: change.KEYS_ONLY, rotateMid: change.ROTATE_MID },
 };
 
 /** German-only lines (`tr: ""`, story rules "Lines"): the Turkish code path must never say one. */

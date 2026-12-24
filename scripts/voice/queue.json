@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 237,
-  "characters": 15104,
-  "de": 118,
-  "tr": 119
+  "files": 444,
+  "characters": 30804,
+  "de": 224,
+  "tr": 220
  },
  "files": [
   {
@@ -54,6 +54,1455 @@
    "cueId": "num.n10",
    "why": "new",
    "text": "on."
+  },
+  {
+   "file": "public/audio/kitty/de/change.title.mp3",
+   "lang": "de",
+   "cueId": "change.title",
+   "why": "new",
+   "text": "Rückgeld am Kiosk."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.title.mp3",
+   "lang": "tr",
+   "cueId": "change.title",
+   "why": "new",
+   "text": "Büfede para üstü."
+  },
+  {
+   "file": "public/audio/kitty/de/change.intro.line.mp3",
+   "lang": "de",
+   "cueId": "change.intro.line",
+   "why": "new",
+   "text": "Miau! Heute helfe ich Opa an seinem Kiosk am Bahnhof. Die Leute bezahlen oft mit Noten. Dann bekommen sie Rückgeld."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.intro.line.mp3",
+   "lang": "tr",
+   "cueId": "change.intro.line",
+   "why": "new",
+   "text": "Miyav! Bugün istasyondaki büfede dedeye yardım ediyorum. İnsanlar çoğu zaman kâğıt parayla ödüyor. Sonra para üstü alıyorlar."
+  },
+  {
+   "file": "public/audio/kitty/de/change.intro.help.mp3",
+   "lang": "de",
+   "cueId": "change.intro.help",
+   "why": "new",
+   "text": "Heute geben wir am Kiosk Rückgeld. Klick auf Los geht's, dann fangen wir an."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.intro.help.mp3",
+   "lang": "tr",
+   "cueId": "change.intro.help",
+   "why": "new",
+   "text": "Bugün büfede para üstü veriyoruz. Hadi başlayalım'a tıkla, sonra başlıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.scene.mp3",
+   "lang": "de",
+   "cueId": "change.claim.scene",
+   "why": "new",
+   "text": "Papa kauft ein Geschenk für Oma. Es kostet siebenunddreissig Franken. Papa bezahlt mit einer Fünfzigernote."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.scene.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.scene",
+   "why": "new",
+   "text": "Baba, babaanneye bir dergi alıyor. Dergi otuz yedi lira. Baba elli liralık kâğıt parayla ödüyor."
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.claim.mp3",
+   "lang": "de",
+   "cueId": "change.claim.claim",
+   "why": "new",
+   "text": "Das rechne ich im Kopf! fünf minus drei ist zwei, und die sieben bleibt. Papa bekommt siebenundzwanzig Franken zurück. Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.claim.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.claim",
+   "why": "new",
+   "text": "Bunu kafadan hesaplarım! beş eksi üç, iki eder, yedi de kalır. Baba yirmi yedi lira para üstü alır. Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.yes.mp3",
+   "lang": "de",
+   "cueId": "change.claim.yes",
+   "why": "new",
+   "text": "Ja, siebenundzwanzig Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.yes.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.yes",
+   "why": "new",
+   "text": "Evet, yirmi yedi lira."
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.no.mp3",
+   "lang": "de",
+   "cueId": "change.claim.no",
+   "why": "new",
+   "text": "Nein, es ist anders."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.no.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.no",
+   "why": "new",
+   "text": "Hayır, farklı."
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.hint.mp3",
+   "lang": "de",
+   "cueId": "change.claim.hint",
+   "why": "new",
+   "text": "Stimmen siebenundzwanzig Franken? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.hint",
+   "why": "new",
+   "text": "yirmi yedi lira doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.help.mp3",
+   "lang": "de",
+   "cueId": "change.claim.help",
+   "why": "new",
+   "text": "Das Geschenk kostet siebenunddreissig Franken. Papa gibt fünfzig Franken. Ich sage: siebenundzwanzig Franken zurück. Du entscheidest: Klick auf eine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.help.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.help",
+   "why": "new",
+   "text": "Dergi otuz yedi lira. Baba elli lira veriyor. Ben yirmi yedi lira para üstü diyorum. Sen karar ver: Bir cevaba tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.after_yes.mp3",
+   "lang": "de",
+   "cueId": "change.claim.after_yes",
+   "why": "new",
+   "text": "Prüfen wir es zusammen!"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.after_yes.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.after_yes",
+   "why": "new",
+   "text": "Hadi birlikte kontrol edelim!"
+  },
+  {
+   "file": "public/audio/kitty/de/change.claim.after_no.mp3",
+   "lang": "de",
+   "cueId": "change.claim.after_no",
+   "why": "new",
+   "text": "Du zweifelst? Prüfen wir es!"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.claim.after_no.mp3",
+   "lang": "tr",
+   "cueId": "change.claim.after_no",
+   "why": "new",
+   "text": "Bir şüphen mi var? Hadi kontrol edelim!"
+  },
+  {
+   "file": "public/audio/kitty/de/change.test.line.mp3",
+   "lang": "de",
+   "cueId": "change.test.line",
+   "why": "new",
+   "text": "Opa prüft so: Preis plus Rückgeld gibt genau die Note. Zieh meine siebenundzwanzig Franken auf den Preis."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.test.line.mp3",
+   "lang": "tr",
+   "cueId": "change.test.line",
+   "why": "new",
+   "text": "Dede şöyle kontrol ediyor: Fiyat artı para üstü, tam kâğıt parayı eder. yirmi yedi liramı fiyatın üstüne sürükle."
+  },
+  {
+   "file": "public/audio/kitty/de/change.test.hint.mp3",
+   "lang": "de",
+   "cueId": "change.test.hint",
+   "why": "new",
+   "text": "Zieh die siebenundzwanzig Franken auf den Preis."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.test.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.test.hint",
+   "why": "new",
+   "text": "yirmi yedi lirayı fiyatın üstüne sürükle."
+  },
+  {
+   "file": "public/audio/kitty/de/change.test.help.mp3",
+   "lang": "de",
+   "cueId": "change.test.help",
+   "why": "new",
+   "text": "Unten liegen meine siebenundzwanzig Franken. Zieh sie auf das Geschenk bei siebenunddreissig. Oder tipp sie an und dann das Geschenk. Dann springt der Bogen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.test.help.mp3",
+   "lang": "tr",
+   "cueId": "change.test.help",
+   "why": "new",
+   "text": "Aşağıda benim yirmi yedi liram var. Onu otuz yedideki derginin üstüne sürükle. Ya da önce paraya, sonra dergiye dokun. Sonra yay zıplar."
+  },
+  {
+   "file": "public/audio/kitty/de/change.test.land.mp3",
+   "lang": "de",
+   "cueId": "change.test.land",
+   "why": "new",
+   "text": "siebenunddreissig plus siebenundzwanzig gibt vierundsechzig. Papa hat nur fünfzig Franken gegeben. Oh! Da habe ich mich vertan."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.test.land.mp3",
+   "lang": "tr",
+   "cueId": "change.test.land",
+   "why": "new",
+   "text": "otuz yedi artı yirmi yedi, altmış dört eder. Baba sadece elli lira verdi. Aa! Yanılmışım."
+  },
+  {
+   "file": "public/audio/kitty/de/change.test.opa.mp3",
+   "lang": "de",
+   "cueId": "change.test.opa",
+   "why": "new",
+   "text": "Opa zählt das Rückgeld anders. Klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.test.opa.mp3",
+   "lang": "tr",
+   "cueId": "change.test.opa",
+   "why": "new",
+   "text": "Dede para üstünü başka türlü sayıyor. Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.line.mp3",
+   "lang": "de",
+   "cueId": "change.count.line",
+   "why": "new",
+   "text": "Opa zählt vom Preis aus hoch. Zuerst springt er zu einer runden Zahl. Welche runde Zahl kommt nach siebenunddreissig? Tipp darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.line.mp3",
+   "lang": "tr",
+   "cueId": "change.count.line",
+   "why": "new",
+   "text": "Dede fiyattan yukarı sayıyor. Önce yuvarlak bir sayıya zıplıyor. otuz yediden sonra hangi yuvarlak sayı geliyor? Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.hint.mp3",
+   "lang": "de",
+   "cueId": "change.count.hint",
+   "why": "new",
+   "text": "Tipp auf die nächste runde Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.count.hint",
+   "why": "new",
+   "text": "Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.help.mp3",
+   "lang": "de",
+   "cueId": "change.count.help",
+   "why": "new",
+   "text": "Der Preis steht bei siebenunddreissig. Geh auf dem Zahlenstrahl nach rechts. Die erste Zahl mit einer Null am Ende ist die runde Zahl. Tipp darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.help.mp3",
+   "lang": "tr",
+   "cueId": "change.count.help",
+   "why": "new",
+   "text": "Fiyat otuz yedide duruyor. Sayı doğrusunda sağa doğru git. Sonu sıfır olan ilk sayı yuvarlak sayıdır. Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.not_round.mp3",
+   "lang": "de",
+   "cueId": "change.count.not_round",
+   "why": "new",
+   "text": "Hmm, runde Zahlen enden mit einer Null. Schau ein Stück weiter rechts."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.not_round.mp3",
+   "lang": "tr",
+   "cueId": "change.count.not_round",
+   "why": "new",
+   "text": "Hmm, yuvarlak sayılar sıfırla biter. Biraz daha sağa bak."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.past.mp3",
+   "lang": "de",
+   "cueId": "change.count.past",
+   "why": "new",
+   "text": "Hmm, das ist schon hinter der runden Zahl. Schau ein Stück weiter links."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.past.mp3",
+   "lang": "tr",
+   "cueId": "change.count.past",
+   "why": "new",
+   "text": "Hmm, bu yuvarlak sayıyı geçti. Biraz sola bak."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.big.mp3",
+   "lang": "de",
+   "cueId": "change.count.big",
+   "why": "new",
+   "text": "Ein grosser Sprung bis zur Note! Opa macht zuerst einen kleinen Sprung. Tipp auf die runde Zahl davor."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.big.mp3",
+   "lang": "tr",
+   "cueId": "change.count.big",
+   "why": "new",
+   "text": "Kâğıt paraya kadar büyük bir zıplama! Dede önce küçük bir zıplama yapıyor. Ondan önceki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.back.mp3",
+   "lang": "de",
+   "cueId": "change.count.back",
+   "why": "new",
+   "text": "Hmm, Opa zählt vom Preis nach rechts, nach oben. Tipp rechts von siebenunddreissig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.back.mp3",
+   "lang": "tr",
+   "cueId": "change.count.back",
+   "why": "new",
+   "text": "Hmm, dede fiyattan sağa, yukarı doğru sayıyor. otuz yedinin sağına dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.to40.mp3",
+   "lang": "de",
+   "cueId": "change.count.to40",
+   "why": "new",
+   "text": "Genau, die vierzig! Von siebenunddreissig bis vierzig sind es drei Franken. Leg drei Franken in die Rückgeldschale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.to40.mp3",
+   "lang": "tr",
+   "cueId": "change.count.to40",
+   "why": "new",
+   "text": "Evet, kırk! otuz yediden kırka üç lira var. Para üstü tabağına üç lira koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.hint3.mp3",
+   "lang": "de",
+   "cueId": "change.count.hint3",
+   "why": "new",
+   "text": "Leg drei Franken in die Rückgeldschale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.hint3.mp3",
+   "lang": "tr",
+   "cueId": "change.count.hint3",
+   "why": "new",
+   "text": "Para üstü tabağına üç lira koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.help3.mp3",
+   "lang": "de",
+   "cueId": "change.count.help3",
+   "why": "new",
+   "text": "Oben liegen Münzen und Noten. Zieh Münzen in die Schale, bis es genau drei Franken sind. Oder tipp eine Münze an und dann die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.help3.mp3",
+   "lang": "tr",
+   "cueId": "change.count.help3",
+   "why": "new",
+   "text": "Yukarıda madeni paralar ve kâğıt paralar var. Tabağa para sürükle, tam üç lira olsun. Ya da önce bir paraya, sonra tabağa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.jump2.mp3",
+   "lang": "de",
+   "cueId": "change.count.jump2",
+   "why": "new",
+   "text": "drei Franken liegen in der Schale. Jetzt springt Opa bis zur Note. Tipp auf Papas Note bei fünfzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.jump2.mp3",
+   "lang": "tr",
+   "cueId": "change.count.jump2",
+   "why": "new",
+   "text": "Tabakta üç lira var. Şimdi dede kâğıt paraya kadar zıplıyor. ellideki kâğıt paraya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.hint_note.mp3",
+   "lang": "de",
+   "cueId": "change.count.hint_note",
+   "why": "new",
+   "text": "Tipp auf Papas Note bei fünfzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.hint_note.mp3",
+   "lang": "tr",
+   "cueId": "change.count.hint_note",
+   "why": "new",
+   "text": "ellideki kâğıt paraya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.help_note.mp3",
+   "lang": "de",
+   "cueId": "change.count.help_note",
+   "why": "new",
+   "text": "Die drei Franken liegen in der Schale. Jetzt springt Opa von vierzig bis zur Note. Papas Note steht bei fünfzig. Tipp darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.help_note.mp3",
+   "lang": "tr",
+   "cueId": "change.count.help_note",
+   "why": "new",
+   "text": "üç lira tabakta. Şimdi dede kırktan kâğıt paraya zıplıyor. Babanın kâğıt parası ellide. Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.to_note.mp3",
+   "lang": "de",
+   "cueId": "change.count.to_note",
+   "why": "new",
+   "text": "Hmm, Opa springt von der runden Zahl gleich bis zur Note. Tipp auf die fünfzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.to_note.mp3",
+   "lang": "tr",
+   "cueId": "change.count.to_note",
+   "why": "new",
+   "text": "Hmm, dede yuvarlak sayıdan doğrudan kâğıt paraya zıplıyor. elliye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.lay10.mp3",
+   "lang": "de",
+   "cueId": "change.count.lay10",
+   "why": "new",
+   "text": "Von vierzig bis fünfzig sind es zehn Franken. Leg sie in die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.lay10.mp3",
+   "lang": "tr",
+   "cueId": "change.count.lay10",
+   "why": "new",
+   "text": "kırktan elliye on lira var. Onları da tabağa koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.hint10.mp3",
+   "lang": "de",
+   "cueId": "change.count.hint10",
+   "why": "new",
+   "text": "Leg zehn Franken in die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.hint10.mp3",
+   "lang": "tr",
+   "cueId": "change.count.hint10",
+   "why": "new",
+   "text": "Tabağa on lira koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.help10.mp3",
+   "lang": "de",
+   "cueId": "change.count.help10",
+   "why": "new",
+   "text": "Oben liegen Münzen und Noten. Zieh sie in die Schale, bis es genau zehn Franken sind. Oder tipp ein Stück an und dann die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.help10.mp3",
+   "lang": "tr",
+   "cueId": "change.count.help10",
+   "why": "new",
+   "text": "Yukarıda madeni paralar ve kâğıt paralar var. Tabağa sürükle, tam on lira olsun. Ya da önce bir paraya, sonra tabağa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.count.done.mp3",
+   "lang": "de",
+   "cueId": "change.count.done",
+   "why": "new",
+   "text": "Opa zählt laut: siebenunddreissig, vierzig, fünfzig. Papa bekommt drei und zehn Franken zurück, zusammen dreizehn Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.count.done.mp3",
+   "lang": "tr",
+   "cueId": "change.count.done",
+   "why": "new",
+   "text": "Dede yüksek sesle sayıyor: otuz yedi, kırk, elli. Baba üç ve on lira para üstü alıyor, toplam on üç lira."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.line.mp3",
+   "lang": "de",
+   "cueId": "change.same.line",
+   "why": "new",
+   "text": "Jetzt rechnen wir fünfzig minus siebenunddreissig. Wir springen von der Note rückwärts bis zum Preis. Tipp zuerst auf die vierzig, dann auf das Geschenk bei siebenunddreissig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.line.mp3",
+   "lang": "tr",
+   "cueId": "change.same.line",
+   "why": "new",
+   "text": "Şimdi elli eksi otuz yedi yapalım. Kâğıt paradan fiyata geri zıplıyoruz. Önce kırka, sonra otuz yedideki dergiye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.hint.mp3",
+   "lang": "de",
+   "cueId": "change.same.hint",
+   "why": "new",
+   "text": "Tipp auf die vierzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.same.hint",
+   "why": "new",
+   "text": "kırka dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.hint37.mp3",
+   "lang": "de",
+   "cueId": "change.same.hint37",
+   "why": "new",
+   "text": "Tipp auf das Geschenk bei siebenunddreissig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.hint37.mp3",
+   "lang": "tr",
+   "cueId": "change.same.hint37",
+   "why": "new",
+   "text": "otuz yedideki dergiye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.help.mp3",
+   "lang": "de",
+   "cueId": "change.same.help",
+   "why": "new",
+   "text": "Oben sind Opas Sprünge vorwärts. Unten springen wir rückwärts, von fünfzig bis siebenunddreissig. Zuerst bis zur vierzig, dann bis zum Geschenk."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.help.mp3",
+   "lang": "tr",
+   "cueId": "change.same.help",
+   "why": "new",
+   "text": "Üstte dedenin ileri zıplamaları var. Altta elliden otuz yediye geri zıplıyoruz. Önce kırka, sonra dergiye."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.ask.mp3",
+   "lang": "de",
+   "cueId": "change.same.ask",
+   "why": "new",
+   "text": "Schau auf die Bogen oben und unten. Ist das Rückgeld gleich oder anders?"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.ask.mp3",
+   "lang": "tr",
+   "cueId": "change.same.ask",
+   "why": "new",
+   "text": "Üstteki ve alttaki yaylara bak. Para üstü aynı mı, farklı mı?"
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.hint_ask.mp3",
+   "lang": "de",
+   "cueId": "change.same.hint_ask",
+   "why": "new",
+   "text": "Gleich oder anders? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.hint_ask.mp3",
+   "lang": "tr",
+   "cueId": "change.same.hint_ask",
+   "why": "new",
+   "text": "Aynı mı, farklı mı? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.help_ask.mp3",
+   "lang": "de",
+   "cueId": "change.same.help_ask",
+   "why": "new",
+   "text": "Schau auf die Bogen oben und unten. Oben vorwärts von siebenunddreissig bis fünfzig, unten rückwärts von fünfzig bis siebenunddreissig. Vergleich die Zahlen auf den Bogen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.help_ask.mp3",
+   "lang": "tr",
+   "cueId": "change.same.help_ask",
+   "why": "new",
+   "text": "Üstteki ve alttaki yaylara bak. Üstte otuz yediden elliye ileri, altta elliden otuz yediye geri. Yaylardaki sayıları karşılaştır."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.right.mp3",
+   "lang": "de",
+   "cueId": "change.same.right",
+   "why": "new",
+   "text": "Schnurr! Gleich, beide Male dreizehn Franken. fünfzig minus siebenunddreissig ist dreizehn. Hochzählen und Abziehen messen den gleichen Weg."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.right.mp3",
+   "lang": "tr",
+   "cueId": "change.same.right",
+   "why": "new",
+   "text": "Mır mır! Aynı, ikisinde de on üç lira. elli eksi otuz yedi, on üç eder. Yukarı saymak ve çıkarmak aynı yolu ölçer."
+  },
+  {
+   "file": "public/audio/kitty/de/change.same.gentle.mp3",
+   "lang": "de",
+   "cueId": "change.same.gentle",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. Oben drei und zehn, das sind dreizehn. Unten zehn und drei. Wie viel ist das?"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.same.gentle.mp3",
+   "lang": "tr",
+   "cueId": "change.same.gentle",
+   "why": "new",
+   "text": "Hmm, birlikte sayalım. Üstte üç ve on, toplam on üç. Altta on ve üç. Bu kaç eder?"
+  },
+  {
+   "file": "public/audio/kitty/de/change.why.line.mp3",
+   "lang": "de",
+   "cueId": "change.why.line",
+   "why": "new",
+   "text": "Hochzählen und Abziehen geben beide dreizehn. Warum ist das so? Klick auf den Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why.line.mp3",
+   "lang": "tr",
+   "cueId": "change.why.line",
+   "why": "new",
+   "text": "Yukarı saymak da çıkarmak da on üç veriyor. Peki neden? Sebebe tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why.hint.mp3",
+   "lang": "de",
+   "cueId": "change.why.hint",
+   "why": "new",
+   "text": "Klick auf den Grund, der stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.why.hint",
+   "why": "new",
+   "text": "Doğru sebebe tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why.help.mp3",
+   "lang": "de",
+   "cueId": "change.why.help",
+   "why": "new",
+   "text": "Lies die drei Karten, jede hat einen Lautsprecher. Klick auf den Grund, warum beide Wege dreizehn geben."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why.help.mp3",
+   "lang": "tr",
+   "cueId": "change.why.help",
+   "why": "new",
+   "text": "Üç kartı oku, her kartın bir hoparlörü var. İki yolun neden on üç verdiğini gösteren sebebe tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why.gentle_b.mp3",
+   "lang": "de",
+   "cueId": "change.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, Opa kennt seinen Kiosk gut. Ich komme mit fünfzig minus siebenunddreissig auch auf dreizehn. Schau auf die zwei Bogen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why.gentle_b.mp3",
+   "lang": "tr",
+   "cueId": "change.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, dede büfesini iyi tanıyor. Ben de elli eksi otuz yedi ile on üç buluyorum. İki yaya bak."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why.gentle_c.mp3",
+   "lang": "de",
+   "cueId": "change.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, drei und zehn sind zusammen dreizehn. Runde Zahlen enden mit einer Null. Schau, wo die Bogen beginnen und enden."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why.gentle_c.mp3",
+   "lang": "tr",
+   "cueId": "change.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, üç ile on birlikte on üç eder. Yuvarlak sayılar sıfırla biter. Yayların nerede başlayıp bittiğine bak."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why.right.mp3",
+   "lang": "de",
+   "cueId": "change.why.right",
+   "why": "new",
+   "text": "Schnurr! Vorwärts oder rückwärts, der Weg von siebenunddreissig bis fünfzig ist gleich lang."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why.right.mp3",
+   "lang": "tr",
+   "cueId": "change.why.right",
+   "why": "new",
+   "text": "Mır mır! İleri ya da geri, otuz yedi ile elli arasındaki yol aynı uzunlukta."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why_a.mp3",
+   "lang": "de",
+   "cueId": "change.why_a",
+   "why": "new",
+   "text": "Weil beide den Weg von Preis bis Note messen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why_a.mp3",
+   "lang": "tr",
+   "cueId": "change.why_a",
+   "why": "new",
+   "text": "Çünkü ikisi de fiyatla kâğıt para arasındaki yolu ölçer."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why_b.mp3",
+   "lang": "de",
+   "cueId": "change.why_b",
+   "why": "new",
+   "text": "Weil Opa schon sehr lange am Kiosk arbeitet."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why_b.mp3",
+   "lang": "tr",
+   "cueId": "change.why_b",
+   "why": "new",
+   "text": "Çünkü dede çok uzun zamandır büfede çalışıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/change.why_c.mp3",
+   "lang": "de",
+   "cueId": "change.why_c",
+   "why": "new",
+   "text": "Weil drei und zehn zusammen eine runde Zahl sind."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.why_c.mp3",
+   "lang": "tr",
+   "cueId": "change.why_c",
+   "why": "new",
+   "text": "Çünkü üç ile on birlikte yuvarlak bir sayı eder."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.line.mp3",
+   "lang": "de",
+   "cueId": "change.comic.line",
+   "why": "new",
+   "text": "Jetzt kaufe ich mir ein Comicheft. Es kostet dreizehn Franken sechzig. Ich bezahle mit einer Zwanzigernote. Du bist die Verkäuferin: Tipp auf den nächsten ganzen Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.line.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.line",
+   "why": "new",
+   "text": "Şimdi kendime bir çizgi roman alıyorum. Fiyatı yüz otuz altı lira. iki yüz liralık kâğıt parayla ödüyorum. Satıcı sensin: Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.hint.mp3",
+   "lang": "de",
+   "cueId": "change.comic.hint",
+   "why": "new",
+   "text": "Tipp auf den nächsten ganzen Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.hint",
+   "why": "new",
+   "text": "Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.help.mp3",
+   "lang": "de",
+   "cueId": "change.comic.help",
+   "why": "new",
+   "text": "Das Comicheft kostet dreizehn Franken sechzig. Das liegt zwischen dreizehn und vierzehn. Der nächste ganze Franken liegt rechts davon. Tipp darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.help.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.help",
+   "why": "new",
+   "text": "Çizgi roman yüz otuz altı lira. Bu, yüz otuz ile yüz kırk arasında. Sonu sıfır olan bir sonraki sayı sağında. Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.left.mp3",
+   "lang": "de",
+   "cueId": "change.comic.left",
+   "why": "new",
+   "text": "Hmm, die dreizehn liegt links vom Preis. Wir zählen nach rechts, nach oben."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.left.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.left",
+   "why": "new",
+   "text": "Hmm, yüz otuz fiyatın solunda. Sağa, yukarı doğru sayıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.past.mp3",
+   "lang": "de",
+   "cueId": "change.comic.past",
+   "why": "new",
+   "text": "Hmm, das ist ein Stück zu weit. Welcher ganze Franken kommt gleich nach dem Preis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.past.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.past",
+   "why": "new",
+   "text": "Hmm, bu biraz fazla ileride. Fiyattan hemen sonra gelen yuvarlak sayı hangisi?"
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.big.mp3",
+   "lang": "de",
+   "cueId": "change.comic.big",
+   "why": "new",
+   "text": "Ein grosser Sprung! Zuerst ein kleiner Sprung bis zum nächsten ganzen Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.big.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.big",
+   "why": "new",
+   "text": "Büyük bir zıplama! Önce bir sonraki yuvarlak sayıya küçük bir zıplama."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.zoom.mp3",
+   "lang": "de",
+   "cueId": "change.comic.zoom",
+   "why": "new",
+   "text": "Genau, vierzehn Franken! Schau, ich schaue ganz nah hin. Von dreizehn Franken sechzig bis vierzehn Franken sind es vierzig Rappen. Leg vierzig Rappen in die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.zoom.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.zoom",
+   "why": "new",
+   "text": "Evet, yüz kırk! Bak, yakından bakıyorum. yüz otuz altıdan yüz kırka dört lira var. Tabağa dört lira koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.hint40.mp3",
+   "lang": "de",
+   "cueId": "change.comic.hint40",
+   "why": "new",
+   "text": "Leg vierzig Rappen in die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.hint40.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.hint40",
+   "why": "new",
+   "text": "Tabağa dört lira koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.help40.mp3",
+   "lang": "de",
+   "cueId": "change.comic.help40",
+   "why": "new",
+   "text": "Oben liegen Münzen. Zieh Münzen in die Schale, bis es genau vierzig Rappen sind. Oder tipp eine Münze an und dann die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.help40.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.help40",
+   "why": "new",
+   "text": "Yukarıda paralar var. Tabağa para sürükle, tam dört lira olsun. Ya da önce bir paraya, sonra tabağa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.jump2.mp3",
+   "lang": "de",
+   "cueId": "change.comic.jump2",
+   "why": "new",
+   "text": "vierzig Rappen liegen in der Schale. Jetzt springen wir von vierzehn bis zur Note. Tipp auf die Note bei zwanzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.jump2.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.jump2",
+   "why": "new",
+   "text": "Tabakta dört lira var. Şimdi yüz kırktan kâğıt paraya zıplıyoruz. iki yüzdeki kâğıt paraya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.hint_note.mp3",
+   "lang": "de",
+   "cueId": "change.comic.hint_note",
+   "why": "new",
+   "text": "Tipp auf meine Note bei zwanzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.hint_note.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.hint_note",
+   "why": "new",
+   "text": "iki yüzdeki kâğıt paraya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.help_note.mp3",
+   "lang": "de",
+   "cueId": "change.comic.help_note",
+   "why": "new",
+   "text": "Die vierzig Rappen liegen in der Schale. Jetzt springen wir von vierzehn bis zu meiner Zwanzigernote. Tipp auf die zwanzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.help_note.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.help_note",
+   "why": "new",
+   "text": "dört lira tabakta. Şimdi yüz kırktan benim iki yüz liralık kâğıt parama zıplıyoruz. iki yüze dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.lay6.mp3",
+   "lang": "de",
+   "cueId": "change.comic.lay6",
+   "why": "new",
+   "text": "Von vierzehn bis zwanzig sind es sechs Franken. Leg sechs Franken in die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.lay6.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.lay6",
+   "why": "new",
+   "text": "yüz kırktan iki yüze altmış lira var. Tabağa altmış lira koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.hint6.mp3",
+   "lang": "de",
+   "cueId": "change.comic.hint6",
+   "why": "new",
+   "text": "Leg sechs Franken in die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.hint6.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.hint6",
+   "why": "new",
+   "text": "Tabağa altmış lira koy."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.help6.mp3",
+   "lang": "de",
+   "cueId": "change.comic.help6",
+   "why": "new",
+   "text": "Oben liegen Münzen und Noten. Zieh sie in die Schale, bis es genau sechs Franken sind. Oder tipp ein Stück an und dann die Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.help6.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.help6",
+   "why": "new",
+   "text": "Yukarıda madeni paralar ve kâğıt paralar var. Tabağa sürükle, tam altmış lira olsun. Ya da önce bir paraya, sonra tabağa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.total.mp3",
+   "lang": "de",
+   "cueId": "change.comic.total",
+   "why": "new",
+   "text": "In der Schale liegen vierzig Rappen und sechs Franken. Wie viel Rückgeld ist das zusammen? Tipp auf den Betrag."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.total.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.total",
+   "why": "new",
+   "text": "Tabakta dört lira ve altmış lira var. Para üstü toplam kaç lira? Tutara dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.hint_total.mp3",
+   "lang": "de",
+   "cueId": "change.comic.hint_total",
+   "why": "new",
+   "text": "Tipp auf das ganze Rückgeld."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.hint_total.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.hint_total",
+   "why": "new",
+   "text": "Para üstünün tamamına dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.help_total.mp3",
+   "lang": "de",
+   "cueId": "change.comic.help_total",
+   "why": "new",
+   "text": "Zähl die zwei Sprünge zusammen: vierzig Rappen und sechs Franken. Such den Betrag, der beide zeigt."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.help_total.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.help_total",
+   "why": "new",
+   "text": "İki zıplamayı topla: dört lira ve altmış lira. İkisini birden gösteren tutarı bul."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.right.mp3",
+   "lang": "de",
+   "cueId": "change.comic.right",
+   "why": "new",
+   "text": "Schnurr! sechs Franken vierzig Rückgeld. Preis und Rückgeld geben zusammen genau zwanzig Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.right.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.right",
+   "why": "new",
+   "text": "Mır mır! altmış dört lira para üstü. Fiyatla para üstü birlikte tam iki yüz lira eder."
+  },
+  {
+   "file": "public/audio/kitty/de/change.comic.gentle.mp3",
+   "lang": "de",
+   "cueId": "change.comic.gentle",
+   "why": "new",
+   "text": "Hmm, schauen wir in die Schale. Da liegen vierzig Rappen und sechs Franken. Welcher Betrag zeigt genau das?"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.comic.gentle.mp3",
+   "lang": "tr",
+   "cueId": "change.comic.gentle",
+   "why": "new",
+   "text": "Hmm, tabağa bakalım. Orada dört lira ve altmış lira var. Hangi tutar tam bunu gösteriyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/change.idea.idea.mp3",
+   "lang": "de",
+   "cueId": "change.idea.idea",
+   "why": "new",
+   "text": "Opas Kiosk-Trick: Zähl vom Preis hoch bis zum nächsten runden Betrag. Dann spring bis zur Note. Alle Sprünge zusammen sind das Rückgeld."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.idea.idea.mp3",
+   "lang": "tr",
+   "cueId": "change.idea.idea",
+   "why": "new",
+   "text": "Dedenin büfe yöntemi: Fiyattan bir sonraki yuvarlak sayıya kadar yukarı say. Sonra kâğıt paraya zıpla. Bütün zıplamalar birlikte para üstüdür."
+  },
+  {
+   "file": "public/audio/kitty/de/change.idea.same.mp3",
+   "lang": "de",
+   "cueId": "change.idea.same",
+   "why": "new",
+   "text": "Hochzählen gibt immer das Gleiche wie Abziehen. Note minus Preis ist das Rückgeld."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.idea.same.mp3",
+   "lang": "tr",
+   "cueId": "change.idea.same",
+   "why": "new",
+   "text": "Yukarı saymak her zaman çıkarmayla aynı sonucu verir. Kâğıt para eksi fiyat, para üstüdür."
+  },
+  {
+   "file": "public/audio/kitty/de/change.idea.useful.mp3",
+   "lang": "de",
+   "cueId": "change.idea.useful",
+   "why": "new",
+   "text": "Das hilft dir am Kiosk: Du prüfst dein Rückgeld im Kopf. Und bei jeder Minusrechnung darfst du hochzählen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.idea.useful.mp3",
+   "lang": "tr",
+   "cueId": "change.idea.useful",
+   "why": "new",
+   "text": "Bu büfede işine yarar: Para üstünü kafadan kontrol edersin. Her çıkarma işleminde de yukarı sayabilirsin."
+  },
+  {
+   "file": "public/audio/kitty/de/change.idea.hint.mp3",
+   "lang": "de",
+   "cueId": "change.idea.hint",
+   "why": "new",
+   "text": "Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.idea.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.idea.hint",
+   "why": "new",
+   "text": "Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.idea.help.mp3",
+   "lang": "de",
+   "cueId": "change.idea.help",
+   "why": "new",
+   "text": "Du kennst jetzt Opas Trick: hochzählen bis zur runden Zahl, dann bis zur Note. Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.idea.help.mp3",
+   "lang": "tr",
+   "cueId": "change.idea.help",
+   "why": "new",
+   "text": "Artık dedenin yöntemini biliyorsun: Yuvarlak sayıya kadar yukarı say, sonra kâğıt paraya kadar. Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.shared.next.mp3",
+   "lang": "de",
+   "cueId": "change.shared.next",
+   "why": "new",
+   "text": "Klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.shared.next.mp3",
+   "lang": "tr",
+   "cueId": "change.shared.next",
+   "why": "new",
+   "text": "Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.shared.too_much.mp3",
+   "lang": "de",
+   "cueId": "change.shared.too_much",
+   "why": "new",
+   "text": "Hmm, das ist mehr als der Sprung. Nimm ein kleineres Stück."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.shared.too_much.mp3",
+   "lang": "tr",
+   "cueId": "change.shared.too_much",
+   "why": "new",
+   "text": "Hmm, bu zıplamadan fazla. Daha küçük bir para al."
+  },
+  {
+   "file": "public/audio/kitty/de/change.shared.looked.mp3",
+   "lang": "de",
+   "cueId": "change.shared.looked",
+   "why": "new",
+   "text": "Du hast genau hingeschaut!"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.shared.looked.mp3",
+   "lang": "tr",
+   "cueId": "change.shared.looked",
+   "why": "new",
+   "text": "Çok iyi baktın!"
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.scene.mp3",
+   "lang": "de",
+   "cueId": "change.practice.scene",
+   "why": "new",
+   "text": "Neue Kundschaft am Kiosk! Schau auf das Preisschild und die Note. Tipp auf die nächste runde Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.scene.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.scene",
+   "why": "new",
+   "text": "Büfeye yeni müşteri geldi! Etikete ve kâğıt paraya bak. Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.hint.mp3",
+   "lang": "de",
+   "cueId": "change.practice.hint",
+   "why": "new",
+   "text": "Tipp auf die nächste runde Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.hint.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.hint",
+   "why": "new",
+   "text": "Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.help.mp3",
+   "lang": "de",
+   "cueId": "change.practice.help",
+   "why": "new",
+   "text": "Der Preis hängt am Einkauf, die Note liegt am Ende. Spring zuerst zur nächsten runden Zahl, dann weiter bis zur Note. Tipp auf die Zahlen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.help.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.help",
+   "why": "new",
+   "text": "Fiyat alışverişin üstünde, kâğıt para sonda. Önce bir sonraki yuvarlak sayıya, sonra kâğıt paraya kadar zıpla. Sayılara dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.next.mp3",
+   "lang": "de",
+   "cueId": "change.practice.next",
+   "why": "new",
+   "text": "Gut gesprungen! Wohin jetzt? Tipp auf die nächste runde Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.next.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.next",
+   "why": "new",
+   "text": "Güzel zıpladın! Şimdi nereye? Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.next_note.mp3",
+   "lang": "de",
+   "cueId": "change.practice.next_note",
+   "why": "new",
+   "text": "Gut gesprungen! Jetzt springst du bis zur Note. Tipp auf die Note."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.next_note.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.next_note",
+   "why": "new",
+   "text": "Güzel zıpladın! Şimdi kâğıt paraya kadar zıpla. Kâğıt paraya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.hint_note.mp3",
+   "lang": "de",
+   "cueId": "change.practice.hint_note",
+   "why": "new",
+   "text": "Tipp auf die Note."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.hint_note.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.hint_note",
+   "why": "new",
+   "text": "Kâğıt paraya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.back.mp3",
+   "lang": "de",
+   "cueId": "change.practice.back",
+   "why": "new",
+   "text": "Hmm, wir zählen nach rechts, nach oben. Tipp rechts vom letzten Bogen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.back.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.back",
+   "why": "new",
+   "text": "Hmm, sağa, yukarı doğru sayıyoruz. Son yayın sağına dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.total.mp3",
+   "lang": "de",
+   "cueId": "change.practice.total",
+   "why": "new",
+   "text": "Alle Sprünge sind da. Wie viel Rückgeld ist das zusammen? Tipp auf den Betrag."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.total.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.total",
+   "why": "new",
+   "text": "Bütün zıplamalar tamam. Para üstü toplam kaç lira? Tutara dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.hint_total.mp3",
+   "lang": "de",
+   "cueId": "change.practice.hint_total",
+   "why": "new",
+   "text": "Tipp auf das ganze Rückgeld."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.hint_total.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.hint_total",
+   "why": "new",
+   "text": "Para üstünün tamamına dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.help_total.mp3",
+   "lang": "de",
+   "cueId": "change.practice.help_total",
+   "why": "new",
+   "text": "Auf jedem Bogen steht ein Sprung. Zähl alle Sprünge zusammen und tipp auf diesen Betrag."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.help_total.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.help_total",
+   "why": "new",
+   "text": "Her yayın üstünde bir zıplama yazıyor. Bütün zıplamaları topla ve o tutara dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.right.mp3",
+   "lang": "de",
+   "cueId": "change.practice.right",
+   "why": "new",
+   "text": "Schnurr! Genau dieses Rückgeld."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.right.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.right",
+   "why": "new",
+   "text": "Mır mır! Para üstü tam bu."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.gentle.mp3",
+   "lang": "de",
+   "cueId": "change.practice.gentle",
+   "why": "new",
+   "text": "Hmm, schau auf die Bogen. Zählen wir die Sprünge zusammen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.gentle.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.gentle",
+   "why": "new",
+   "text": "Hmm, yaylara bak. Zıplamaları birlikte toplayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.claim.mp3",
+   "lang": "de",
+   "cueId": "change.practice.claim",
+   "why": "new",
+   "text": "Ich habe schon im Kopf gerechnet! Mein Rückgeld steht auf dem Zettel. Stimmt es?"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.claim.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.claim",
+   "why": "new",
+   "text": "Ben kafadan hesapladım bile! Para üstüm kâğıtta yazıyor. Doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.yes.mp3",
+   "lang": "de",
+   "cueId": "change.practice.yes",
+   "why": "new",
+   "text": "Ja, das stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.yes.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.yes",
+   "why": "new",
+   "text": "Evet, doğru."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.no.mp3",
+   "lang": "de",
+   "cueId": "change.practice.no",
+   "why": "new",
+   "text": "Nein, es ist anders."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.no.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.no",
+   "why": "new",
+   "text": "Hayır, farklı."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.hint_judge.mp3",
+   "lang": "de",
+   "cueId": "change.practice.hint_judge",
+   "why": "new",
+   "text": "Stimmt mein Zettel? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.hint_judge.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.hint_judge",
+   "why": "new",
+   "text": "Kâğıdım doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.help_judge.mp3",
+   "lang": "de",
+   "cueId": "change.practice.help_judge",
+   "why": "new",
+   "text": "Auf meinem Zettel steht mein Rückgeld. Du entscheidest: Stimmt es? Danach zählen wir hoch und prüfen."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.help_judge.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.help_judge",
+   "why": "new",
+   "text": "Kâğıdımda benim para üstüm yazıyor. Sen karar ver: Doğru mu? Sonra yukarı sayıp kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.check.mp3",
+   "lang": "de",
+   "cueId": "change.practice.check",
+   "why": "new",
+   "text": "Prüfen wir es! Zähl vom Preis hoch. Tipp auf die nächste runde Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.check.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Fiyattan yukarı say. Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.claim_wrong.mp3",
+   "lang": "de",
+   "cueId": "change.practice.claim_wrong",
+   "why": "new",
+   "text": "Oh! Die Sprünge geben ein anderes Rückgeld als mein Zettel. Da habe ich mich vertan. Gut, dass du nachgezählt hast!"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.claim_wrong.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.claim_wrong",
+   "why": "new",
+   "text": "Aa! Zıplamalar kâğıdımdan farklı bir para üstü veriyor. Yanılmışım. İyi ki saydın!"
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.claim_right.mp3",
+   "lang": "de",
+   "cueId": "change.practice.claim_right",
+   "why": "new",
+   "text": "Die Sprünge geben genau mein Rückgeld. Diesmal stimmt mein Zettel!"
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.claim_right.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.claim_right",
+   "why": "new",
+   "text": "Zıplamalar tam benim para üstümü veriyor. Bu sefer kâğıdım doğru!"
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.done.mp3",
+   "lang": "de",
+   "cueId": "change.practice.done",
+   "why": "new",
+   "text": "Nochmal oder Steiler? Du wählst."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.done.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.done",
+   "why": "new",
+   "text": "Bir daha mı, daha zor mu? Sen seç."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.scene_r.mp3",
+   "lang": "de",
+   "cueId": "change.practice.scene_r",
+   "why": "new",
+   "text": "Neue Kundschaft am Kiosk! Schau auf das Preisschild und die Note. Tipp auf den nächsten ganzen Franken."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.hint_r.mp3",
+   "lang": "de",
+   "cueId": "change.practice.hint_r",
+   "why": "new",
+   "text": "Tipp auf den nächsten ganzen Franken."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.help_r.mp3",
+   "lang": "de",
+   "cueId": "change.practice.help_r",
+   "why": "new",
+   "text": "Der Preis hängt am Einkauf, die Note liegt am Ende. Spring zuerst zum nächsten ganzen Franken, dann weiter bis zur Note. Tipp auf die Zahlen."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.next_r.mp3",
+   "lang": "de",
+   "cueId": "change.practice.next_r",
+   "why": "new",
+   "text": "Gut gesprungen! Wohin jetzt? Tipp auf den nächsten ganzen Franken."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.check_r.mp3",
+   "lang": "de",
+   "cueId": "change.practice.check_r",
+   "why": "new",
+   "text": "Prüfen wir es! Zähl vom Preis hoch. Tipp auf den nächsten ganzen Franken."
   },
   {
    "file": "public/audio/kitty/de/money_point.title.mp3",
