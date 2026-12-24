@@ -30184,6 +30184,926 @@
     "secondaryText": "100 artı 100, 200 eder. Tam yüzleri saymak kolay!"
   },
   {
+    "cueId": "money_point.title",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Franken und Rappen",
+    "secondaryText": "Lira ve kuruş"
+  },
+  {
+    "cueId": "money_point.why_a",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Weil gleich nach dem Punkt die Zehnräppler zählen: 5 davon sind 50 Rappen.",
+    "secondaryText": "Çünkü virgülden hemen sonra 10 kuruşluklar sayılır: 5 tanesi 50 kuruş eder."
+  },
+  {
+    "cueId": "money_point.why_b",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Weil ein Becher Sirup sicher mehr als 3 Franken und 5 Rappen kostet.",
+    "secondaryText": "Çünkü bir bardak limonata kesin 13 lira 5 kuruştan fazla tutar."
+  },
+  {
+    "cueId": "money_point.why_c",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Weil eine Null immer null ist, ganz gleich, an welcher Stelle sie steht.",
+    "secondaryText": "Çünkü sıfır, hangi basamakta durursa dursun, hep sıfır değerindedir."
+  },
+  {
+    "cueId": "money_point.intro.intro",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Miau! Schau mal, ich bin in der Bäckerei. Ich möchte ein Gipfeli. Auf dem Preisschild steht 1, ein Punkt, dann 5 und 0.",
+    "secondaryText": "Miyav! Şuna bak, büfedeyim. Küçük bir şişe su alacağım. Etikette 17, bir virgül, sonra 5 ve 0 var."
+  },
+  {
+    "cueId": "money_point.intro.wonder",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Was heisst das wohl? Finden wir es zusammen heraus!",
+    "secondaryText": "Bu ne demek acaba? Hadi birlikte bulalım!"
+  },
+  {
+    "cueId": "money_point.intro.help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Auf dem Preisschild steht, was das Gipfeli kostet. Klick auf Los geht's, dann fangen wir an.",
+    "secondaryText": "Etikette suyun fiyatı yazıyor. Hadi başlayalım'a tıkla, sonra başlıyoruz."
+  },
+  {
+    "cueId": "money_point.pay.scene",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Ich lege das Geld auf die Theke. Links ist die Frankenschale, rechts die Rappenschale. Unter jeder Schale steht, wie viel drin ist. Mach es passend zum Preisschild.",
+    "secondaryText": "Parayı tezgâha koyuyorum. Solda lira kabı, sağda kuruş kabı var. Her kabın altında içindeki para yazıyor. Etiketle aynı olsun."
+  },
+  {
+    "cueId": "money_point.pay.hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg Münzen in die Schalen, bis es zum Preisschild passt.",
+    "secondaryText": "Paraları kaplara koy, etiketle aynı olsun."
+  },
+  {
+    "cueId": "money_point.pay.help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh eine Münze in eine Schale. Oder tipp zuerst auf die Münze, dann auf die Schale. Franken kommen nach links, Rappen nach rechts. Tippst du eine Münze in der Schale an, kommt sie zurück.",
+    "secondaryText": "Bir parayı kaba sürükle. Ya da önce paraya, sonra kaba dokun. Liralar sola, kuruşlar sağa gider. Kaptaki bir paraya dokunursan geri gelir."
+  },
+  {
+    "cueId": "money_point.pay.to_rappen",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, das ist eine Rappenmünze. Sie gehört in die Rappenschale.",
+    "secondaryText": "Hmm, bu bir kuruş parası. Onu kuruş kabına koyalım."
+  },
+  {
+    "cueId": "money_point.pay.half",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, auf dieser Münze steht ein halber Franken. Das sind 50 Rappen. Sie gehört in die Rappenschale.",
+    "secondaryText": "Hmm, bu 50 kuruş. Yarım lira eder. Onu kuruş kabına koyalım."
+  },
+  {
+    "cueId": "money_point.pay.to_franken",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, das ist eine Frankenmünze. Sie gehört in die Frankenschale.",
+    "secondaryText": "Hmm, bu bir lira parası. Onu lira kabına koyalım."
+  },
+  {
+    "cueId": "money_point.pay.over",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, vergleich die Schalen mit dem Preisschild. Tipp eine Münze in der Schale an, dann kommt sie zurück.",
+    "secondaryText": "Hmm, kapları etiketle karşılaştır. Kaptaki bir paraya dokun, geri gelir."
+  },
+  {
+    "cueId": "money_point.pay.right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Unter den Schalen steht 1 und 50. Genau wie auf dem Preisschild!",
+    "secondaryText": "Mır mır! Kapların altında 17 ve 50 yazıyor. Tıpkı etiketteki gibi!"
+  },
+  {
+    "cueId": "money_point.pay.see",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Vor dem Punkt stehen die Franken. Nach dem Punkt stehen die Rappen.",
+    "secondaryText": "Virgülden önce liralar yazılır. Virgülden sonra kuruşlar yazılır."
+  },
+  {
+    "cueId": "money_point.ten.scene",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Schau, mein Kässeli! Ich habe lauter Zehnräppler gespart. Leg sie alle in die Rappenschale.",
+    "secondaryText": "Bak, kumbaram! Hep 10 kuruşluk biriktirdim. Hepsini kuruş kabına koy."
+  },
+  {
+    "cueId": "money_point.ten.hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg alle Zehnräppler in die Rappenschale.",
+    "secondaryText": "Bütün 10 kuruşlukları kuruş kabına koy."
+  },
+  {
+    "cueId": "money_point.ten.help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh die Zehnräppler aus dem Kässeli in die Rappenschale. Oder tipp sie an. Unter der Schale siehst du, wie viele Rappen es sind.",
+    "secondaryText": "10 kuruşlukları kumbaradan kuruş kabına sürükle. Ya da üstlerine dokun. Kabın altında kaç kuruş olduğunu görürsün."
+  },
+  {
+    "cueId": "money_point.ten.ask",
+    "category": "money_point",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Hundert Rappen! Die Bäckerin tauscht sie mir gegen ein einziges Stück Geld. Welches wohl?",
+    "secondaryText": "Yüz kuruş! Büfeci bunları bana tek bir parayla değiştiriyor. Hangisiyle acaba?"
+  },
+  {
+    "cueId": "money_point.ten.choice_hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf das Geld, das gleich viel wert ist.",
+    "secondaryText": "Aynı değerdeki paraya dokun."
+  },
+  {
+    "cueId": "money_point.ten.ask_help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "In der Schale liegen hundert Rappen. Unten sind drei Stücke Geld. Welches ist gleich viel wert? Tipp es an.",
+    "secondaryText": "Kapta yüz kuruş var. Aşağıda üç para var. Hangisi aynı değerde? Ona dokun."
+  },
+  {
+    "cueId": "money_point.ten.right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Zehn Zehnräppler sind hundert Rappen. Und hundert Rappen sind ein Franken!",
+    "secondaryText": "Mır mır! On tane 10 kuruşluk yüz kuruş eder. Yüz kuruş da bir lira eder!"
+  },
+  {
+    "cueId": "money_point.ten.tag",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Auf dem Preisschild sieht das so aus: eine 1, ein Punkt und zwei Nullen.",
+    "secondaryText": "Etikette de böyle görünür: 1, virgül ve iki sıfır."
+  },
+  {
+    "cueId": "money_point.ten.gentle.10",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen. 10 Rappen sind ein Zehnräppler. In der Schale liegen zehn.",
+    "secondaryText": "Hmm, birlikte sayalım. 10 kuruş, bir tane 10 kuruşluk eder. Kapta on tane var."
+  },
+  {
+    "cueId": "money_point.ten.gentle.50",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen. 50 Rappen sind fünf Zehnräppler. In der Schale liegen zehn.",
+    "secondaryText": "Hmm, birlikte sayalım. 50 kuruş, beş tane 10 kuruşluk eder. Kapta on tane var."
+  },
+  {
+    "cueId": "money_point.ten.gentle.500",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen. 5 Franken sind fünfzig Zehnräppler. In der Schale liegen zehn.",
+    "secondaryText": "Hmm, birlikte sayalım. 5 lira, elli tane 10 kuruşluk eder. Kapta on tane var."
+  },
+  {
+    "cueId": "money_point.ten.gentle.1000",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen. 10 Franken sind hundert Zehnräppler. In der Schale liegen zehn.",
+    "secondaryText": "Hmm, birlikte sayalım. 10 lira, yüz tane 10 kuruşluk eder. Kapta on tane var."
+  },
+  {
+    "cueId": "money_point.tags.scene",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "In der Papeterie sind drei Preisschilder heruntergefallen. Auf jedem Teller liegt das Geld für eine Sache. Leg jedes Schild zu seinem Teller.",
+    "secondaryText": "Kırtasiyede üç etiket yere düşmüş. Her tabakta bir şeyin parası var. Her etiketi kendi tabağına koy."
+  },
+  {
+    "cueId": "money_point.tags.hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg jedes Preisschild zu seinem Teller.",
+    "secondaryText": "Her etiketi kendi tabağına koy."
+  },
+  {
+    "cueId": "money_point.tags.help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zähl die Franken und die Rappen auf einem Teller. Such das Schild mit den gleichen Ziffern. Zieh es auf den Teller, oder tipp zuerst auf das Schild, dann auf den Teller.",
+    "secondaryText": "Bir tabaktaki lirayı ve kuruşu say. Aynı rakamlı etiketi bul. Onu tabağa sürükle ya da önce etikete, sonra tabağa dokun."
+  },
+  {
+    "cueId": "money_point.tags.gentle",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zähl die Rappen auf diesem Teller. Passen sie zu den Ziffern nach dem Punkt?",
+    "secondaryText": "Hmm, bu tabaktaki kuruşları say. Virgülden sonraki rakamlara uyuyor mu?"
+  },
+  {
+    "cueId": "money_point.tags.right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Alle Schilder liegen beim richtigen Teller.",
+    "secondaryText": "Mır mır! Bütün etiketler doğru tabakta."
+  },
+  {
+    "cueId": "money_point.tags.zero",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schau die Null an. Bei 5 Rappen steht sie vor der 5. Bei 50 Rappen steht sie hinter der 5.",
+    "secondaryText": "Sıfıra bak. 5 kuruşta sıfır beşin önünde. 50 kuruşta sıfır beşin arkasında."
+  },
+  {
+    "cueId": "money_point.tags.two",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Auf dem Preisschild stehen nach dem Punkt zwei Ziffern.",
+    "secondaryText": "Etikette virgülden sonra iki rakam yazılır."
+  },
+  {
+    "cueId": "money_point.claim.scene",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Jetzt habe ich einen Sirupstand! Das Schild habe ich selbst geschrieben. Darauf steht 3 Punkt 5.",
+    "secondaryText": "Artık bir limonata tezgâhım var! Tabelayı kendim yazdım. Üstünde 13 virgül 5 yazıyor."
+  },
+  {
+    "cueId": "money_point.claim.claim",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Das heisst 3 Franken und 5 Rappen. Stimmt doch, oder?",
+    "secondaryText": "Bu, 13 lira 5 kuruş demek. Sence doğru mu?"
+  },
+  {
+    "cueId": "money_point.claim.yes",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, 5 Rappen",
+    "secondaryText": "Evet, 5 kuruş"
+  },
+  {
+    "cueId": "money_point.claim.no",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Nein, 50 Rappen",
+    "secondaryText": "Hayır, 50 kuruş"
+  },
+  {
+    "cueId": "money_point.claim.hint",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Stimmt das? Klick auf deine Antwort.",
+    "secondaryText": "Doğru mu? Cevabına tıkla."
+  },
+  {
+    "cueId": "money_point.claim.help",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Auf meinem Schild steht 3 Punkt 5. Ich sage: 3 Franken und 5 Rappen. Was meinst du? Klick auf eine der zwei Antworten.",
+    "secondaryText": "Tabelamda 13 virgül 5 yazıyor. Ben 13 lira 5 kuruş diyorum. Sen ne dersin? İki cevaptan birine tıkla."
+  },
+  {
+    "cueId": "money_point.claim.check",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir es! Hier sind zwei Schilder aus der Bäckerei. Welches sagt dasselbe wie mein Schild?",
+    "secondaryText": "Hadi kontrol edelim! İşte büfeden iki etiket. Hangisi benim tabelamla aynı şeyi söylüyor?"
+  },
+  {
+    "cueId": "money_point.claim.check_hint",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Tipp auf das Schild, das dasselbe sagt.",
+    "secondaryText": "Aynı şeyi söyleyen etikete dokun."
+  },
+  {
+    "cueId": "money_point.claim.check_help",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Schau, wo die 5 auf meinem Schild steht: gleich nach dem Punkt. Bei welchem Schild steht sie auch dort? Tipp es an.",
+    "secondaryText": "Tabelamda beş nerede duruyor, bak: virgülden hemen sonra. Hangi etikette de aynı yerde? Ona dokun."
+  },
+  {
+    "cueId": "money_point.claim.check_gentle",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Hmm, schauen wir noch einmal hin. Bei meinem Schild steht die 5 gleich nach dem Punkt. Und hier?",
+    "secondaryText": "Hmm, bir daha bakalım. Tabelamda beş virgülden hemen sonra. Peki burada?"
+  },
+  {
+    "cueId": "money_point.claim.oops",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Mein Schild ist wie das Schild mit der Null hinten. Das sind 3 Franken und 50 Rappen.",
+    "secondaryText": "Aa! Tabelam, sonunda sıfır olan etiket gibi. Yani 13 lira 50 kuruş."
+  },
+  {
+    "cueId": "money_point.claim.thanks",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Da habe ich mich vertan. Danke!",
+    "secondaryText": "Yanılmışım. Teşekkürler!"
+  },
+  {
+    "cueId": "money_point.claim.together",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Jetzt wissen wir es, weil wir es geprüft haben.",
+    "secondaryText": "Kontrol ettiğimiz için artık biliyoruz."
+  },
+  {
+    "cueId": "money_point.claim.fix",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich schreibe mein Schild neu, mit zwei Ziffern nach dem Punkt.",
+    "secondaryText": "Tabelamı yeniden yazıyorum, virgülden sonra iki rakamla."
+  },
+  {
+    "cueId": "money_point.why.ask",
+    "category": "money_point",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Warum ist 3 Punkt 5 dasselbe wie 3 Punkt 5 0? Wähl einen Grund.",
+    "secondaryText": "13 virgül 5 neden 13 virgül 5 0 ile aynı? Bir sebep seç."
+  },
+  {
+    "cueId": "money_point.why.hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Lies die Karten und wähl einen Grund.",
+    "secondaryText": "Kartları oku ve bir sebep seç."
+  },
+  {
+    "cueId": "money_point.why.help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Lies die drei Karten. Such den Grund, der stimmt, und klick auf seine Karte.",
+    "secondaryText": "Üç kartı oku. Doğru sebebi bul ve kartına tıkla."
+  },
+  {
+    "cueId": "money_point.why.right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau. Gleich nach dem Punkt kommen die Zehnräppler, dann die einzelnen Rappen.",
+    "secondaryText": "Mır mır! Bildin. Virgülden hemen sonra 10 kuruşluklar, sonra tek tek kuruşlar gelir."
+  },
+  {
+    "cueId": "money_point.why.gentle_b",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, mein Sirup darf kosten, was ich will. Es ist mein Stand! Schau, wo die 5 steht.",
+    "secondaryText": "Hmm, limonatam istediğim fiyatta olabilir. Tezgâh benim! Beşin nerede durduğuna bak."
+  },
+  {
+    "cueId": "money_point.why.gentle_c",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, denk an die Papeterie: 2 Franken 5 und 2 Franken 50. Dort zählt, wo die Null steht. Schau, wo die 5 steht.",
+    "secondaryText": "Hmm, kırtasiyeyi hatırla: 22 lira 5 kuruş ve 22 lira 50 kuruş. Orada sıfırın yeri önemli. Beşin nerede durduğuna bak."
+  },
+  {
+    "cueId": "money_point.why.why_once",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wähl noch einmal einen Grund.",
+    "secondaryText": "Bir sebep daha seç."
+  },
+  {
+    "cueId": "money_point.idea.idea",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Hundert Rappen sind ein Franken. Vor dem Punkt stehen die Franken. Nach dem Punkt stehen die Rappen, mit zwei Ziffern.",
+    "secondaryText": "Yüz kuruş bir lira eder. Virgülden önce liralar yazılır. Virgülden sonra kuruşlar yazılır, iki rakamla."
+  },
+  {
+    "cueId": "money_point.idea.say",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Man sagt es so: 3 Franken 50. Oder: 3 Franken und 50 Rappen.",
+    "secondaryText": "Şöyle söylenir: 13 lira 50 kuruş. Ya da: on üç buçuk lira."
+  },
+  {
+    "cueId": "money_point.idea.useful",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Das hilft dir in der Bäckerei und am Kiosk. Jetzt kannst du jedes Preisschild lesen.",
+    "secondaryText": "Bu, fırında ve büfede işine yarar. Artık her etiketi okuyabilirsin."
+  },
+  {
+    "cueId": "money_point.idea.hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "money_point.idea.help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Du weisst jetzt: Hundert Rappen sind ein Franken, und nach dem Punkt stehen die Rappen. Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Artık biliyorsun: Yüz kuruş bir lira eder, virgülden sonra kuruşlar yazılır. Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "money_point.idea.more",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Noch ein Beispiel",
+    "secondaryText": "Bir örnek daha"
+  },
+  {
+    "cueId": "money_point.examples.ex1_scene",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Papa kauft ein Gipfeli und ein Weggli. Auf den Tellern liegt das Geld dafür. Was kostet alles zusammen? Tipp auf ein Preisschild.",
+    "secondaryText": "Baba bir poğaça ve bir ayran alıyor. Tabaklarda onların parası var. Toplam ne kadar tutar? Bir etikete dokun."
+  },
+  {
+    "cueId": "money_point.examples.pick_hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf ein Preisschild.",
+    "secondaryText": "Bir etikete dokun."
+  },
+  {
+    "cueId": "money_point.examples.ex1_help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Auf zwei Tellern liegt Geld. Was kostet alles zusammen? Tipp auf ein Preisschild. Dann prüfen wir es auf der Theke.",
+    "secondaryText": "İki tabakta para var. Toplam ne kadar tutar? Bir etikete dokun. Sonra tezgâhta kontrol ederiz."
+  },
+  {
+    "cueId": "money_point.examples.pour",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Zieh beide Teller auf die Theke.",
+    "secondaryText": "Hadi kontrol edelim! İki tabağı da tezgâha sürükle."
+  },
+  {
+    "cueId": "money_point.examples.pour_hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh beide Teller auf die Theke.",
+    "secondaryText": "İki tabağı da tezgâha sürükle."
+  },
+  {
+    "cueId": "money_point.examples.ex1_right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau. Aus hundert Rappen ist ein Franken geworden.",
+    "secondaryText": "Mır mır! Bildin. Yüz kuruş bir lira oldu."
+  },
+  {
+    "cueId": "money_point.examples.look",
+    "category": "money_point",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Hmm, schau unter die Schalen. Welches Preisschild passt dazu?",
+    "secondaryText": "Hmm, kapların altına bak. Hangi etiket uyuyor?"
+  },
+  {
+    "cueId": "money_point.examples.ex2_scene",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Mein Kässeli zeigt, wie viele Rappen drin sind. Welches Preisschild sagt dasselbe? Tipp darauf.",
+    "secondaryText": "Kumbaram içinde kaç kuruş olduğunu gösteriyor. Hangi etiket aynı şeyi söylüyor? Ona dokun."
+  },
+  {
+    "cueId": "money_point.examples.ex2_help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Auf dem Kässeli steht, wie viele Rappen drin sind. Tipp auf das Preisschild, das gleich viel sagt. Dann tauschen wir und prüfen.",
+    "secondaryText": "Kumbaranın üstünde kaç kuruş olduğu yazıyor. Aynı parayı söyleyen etikete dokun. Sonra değiştirip kontrol ederiz."
+  },
+  {
+    "cueId": "money_point.examples.ex2_check",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Die Bäckerin tauscht je hundert Rappen gegen einen Franken.",
+    "secondaryText": "Hadi kontrol edelim! Büfeci her yüz kuruşu bir lirayla değiştiriyor."
+  },
+  {
+    "cueId": "money_point.examples.ex2_right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 7 Franken, und 5 Rappen bleiben übrig. Die stehen nach dem Punkt, mit einer Null davor.",
+    "secondaryText": "Mır mır! 7 lira oldu, 5 kuruş kaldı. Kuruşlar virgülden sonra yazılır, önünde bir sıfırla."
+  },
+  {
+    "cueId": "money_point.examples.done",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "money_point.examples.done_last",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Jetzt kannst du üben. Klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "money_point.practice.swap",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hundert Rappen! Die tausche ich gegen einen Franken.",
+    "secondaryText": "Yüz kuruş! Onları bir lirayla değiştiriyorum."
+  },
+  {
+    "cueId": "money_point.practice.pay",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Neues Preisschild! Leg genau so viel Geld in die Schalen.",
+    "secondaryText": "Yeni etiket! Kaplara tam o kadar para koy."
+  },
+  {
+    "cueId": "money_point.practice.pay_help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Oben ist das Preisschild. Franken kommen in die linke Schale, Rappen in die rechte. Unter den Schalen steht, wie viel drin ist. Tippst du eine Münze in der Schale an, kommt sie zurück.",
+    "secondaryText": "Yukarıda etiket var. Liralar sol kaba, kuruşlar sağ kaba gider. Kapların altında ne kadar olduğu yazıyor. Kaptaki bir paraya dokunursan geri gelir."
+  },
+  {
+    "cueId": "money_point.practice.paid",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schnurr! Die Schalen passen genau zum Preisschild.",
+    "secondaryText": "Mır mır! Kaplar etiketle tam aynı."
+  },
+  {
+    "cueId": "money_point.practice.claim",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich habe ein Schild geschrieben. Auf der Karte steht, was es heisst. Stimmt das?",
+    "secondaryText": "Bir tabela yazdım. Kartta ne demek olduğu yazıyor. Doğru mu?"
+  },
+  {
+    "cueId": "money_point.practice.yes",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, das stimmt",
+    "secondaryText": "Evet, doğru"
+  },
+  {
+    "cueId": "money_point.practice.no",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Nein, es ist anders",
+    "secondaryText": "Hayır, farklı"
+  },
+  {
+    "cueId": "money_point.practice.claim_hint",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Stimmt das? Klick auf Ja oder Nein.",
+    "secondaryText": "Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "money_point.practice.claim_help",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oben ist mein Schild, daneben meine Karte. Sagen beide gleich viel Geld? Klick auf Ja oder Nein. Dann prüfst du es auf der Theke.",
+    "secondaryText": "Yukarıda tabelam, yanında kartım var. İkisi aynı parayı mı söylüyor? Evet'e ya da Hayır'a tıkla. Sonra tezgâhta kontrol edersin."
+  },
+  {
+    "cueId": "money_point.practice.look5",
+    "category": "money_point",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Schau, mein Schild neben zwei Preisschildern. Wo steht die 5?",
+    "secondaryText": "Bak, tabelam iki etiketin yanında. Beş nerede duruyor?"
+  },
+  {
+    "cueId": "money_point.practice.check_it",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Leg das Geld für mein Schild in die Schalen.",
+    "secondaryText": "Hadi kontrol edelim! Tabelamdaki parayı kaplara koy."
+  },
+  {
+    "cueId": "money_point.practice.look_five",
+    "category": "money_point",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Hmm, vergleich die Schalen mit meinem Schild. Wo steht die 5?",
+    "secondaryText": "Hmm, kapları tabelamla karşılaştır. Beş nerede duruyor?"
+  },
+  {
+    "cueId": "money_point.practice.card_right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schau, die Schalen und meine Karte sagen dasselbe. Diesmal stimmt es!",
+    "secondaryText": "Bak, kaplar ve kartım aynı şeyi söylüyor. Bu sefer doğru!"
+  },
+  {
+    "cueId": "money_point.practice.card_oops",
+    "category": "money_point",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Die Schalen sagen etwas anderes als meine Karte. Da habe ich mich vertan. Danke!",
+    "secondaryText": "Aa! Kaplar kartımdan farklı bir şey söylüyor. Yanılmışım. Teşekkürler!"
+  },
+  {
+    "cueId": "money_point.practice.done_hint",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Nochmal oder Steiler? Du wählst.",
+    "secondaryText": "Bir daha mı, daha zor mu? Sen seç."
+  },
+  {
+    "cueId": "money_point.practice.done_help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Fertig! Klick auf Nochmal. Oder probier Steiler.",
+    "secondaryText": "Bitti! Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+    "cueId": "money_point.practice.basket",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Zwei Sachen auf den Tellern! Was kostet alles zusammen? Tipp auf ein Preisschild.",
+    "secondaryText": "Tabaklarda iki şeyin parası var! Toplam ne kadar tutar? Bir etikete dokun."
+  },
+  {
+    "cueId": "money_point.practice.pair",
+    "category": "money_point",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich finde, diese zwei Preisschilder sagen gleich viel. Was meinst du?",
+    "secondaryText": "Bence bu iki etiket aynı parayı söylüyor. Sen ne dersin?"
+  },
+  {
+    "cueId": "money_point.practice.pair_help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Oben sind zwei Preisschilder. Sagen sie gleich viel Geld? Klick auf gleich oder anders. Dann legst du das Geld für beide nacheinander auf die Theke.",
+    "secondaryText": "Yukarıda iki etiket var. Aynı parayı mı söylüyorlar? Aynı'ya ya da Farklı'ya tıkla. Sonra ikisinin parasını sırayla tezgâha koyarsın."
+  },
+  {
+    "cueId": "money_point.practice.pair_check",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Leg das Geld für das erste Schild auf die Theke.",
+    "secondaryText": "Hadi kontrol edelim! İlk etiketin parasını tezgâha koy."
+  },
+  {
+    "cueId": "money_point.practice.pair_second",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt das Geld für das zweite Schild.",
+    "secondaryText": "Şimdi ikinci etiketin parası."
+  },
+  {
+    "cueId": "money_point.practice.pair_same",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Auf beiden Zetteln steht gleich viel Geld. Diesmal stimmt es!",
+    "secondaryText": "İki fişte de aynı para yazıyor. Bu sefer doğru!"
+  },
+  {
+    "cueId": "money_point.practice.pair_diff",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oh! Ein Zettel zeigt mehr Geld. Da habe ich mich vertan. Danke!",
+    "secondaryText": "Aa! Bir fişte daha çok para var. Yanılmışım. Teşekkürler!"
+  },
+  {
+    "cueId": "money_point.practice.piggy_right",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Je hundert Rappen sind ein Franken. Der Rest steht nach dem Punkt.",
+    "secondaryText": "Mır mır! Her yüz kuruş bir lira eder. Kalan virgülden sonra yazılır."
+  },
+  {
+    "cueId": "money_point.practice.fewest",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Bezahl diesen Preis mit so wenigen Münzen wie möglich.",
+    "secondaryText": "Bu fiyatı olabildiğince az parayla öde."
+  },
+  {
+    "cueId": "money_point.practice.fewest_more",
+    "category": "money_point",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Der Preis stimmt! Passen ein paar Münzen zusammen in eine grössere?",
+    "secondaryText": "Fiyat tuttu! Birkaç para birleşip daha büyük bir para olur mu?"
+  },
+  {
+    "cueId": "money_point.practice.fewest_done",
+    "category": "money_point",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Genau, und mit ganz wenigen Münzen!",
+    "secondaryText": "Tam tuttu, hem de çok az parayla!"
+  },
+  {
+    "cueId": "money_point.practice.fewest_help",
+    "category": "money_point",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Nimm zuerst die grösste Münze, die noch passt. Dann wieder. Tippst du eine Münze in der Schale an, kommt sie zurück.",
+    "secondaryText": "Önce hâlâ sığan en büyük parayı al. Sonra yine. Kaptaki bir paraya dokunursan geri gelir."
+  },
+  {
+    "cueId": "money_point.shared.next",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Fertig! Du hast genau hingeschaut. Klick auf Weiter.",
+    "secondaryText": "Bitti! Çok iyi baktın. Devam'a tıkla."
+  },
+  {
+    "cueId": "money_point.shared.again",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wähl noch einmal.",
+    "secondaryText": "Bir daha seç."
+  },
+  {
+    "cueId": "money_point.shared.praise",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Du hast genau hingeschaut!",
+    "secondaryText": "Çok iyi baktın!"
+  },
+  {
+    "cueId": "money_point.label.purse",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Portemonnaie von KI-tty",
+    "secondaryText": "KI-tty'nin cüzdanı"
+  },
+  {
+    "cueId": "money_point.label.counter",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Theke",
+    "secondaryText": "Tezgâh"
+  },
+  {
+    "cueId": "money_point.label.kasse",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kasse",
+    "secondaryText": "Kasa"
+  },
+  {
+    "cueId": "money_point.label.tags",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Preisschilder",
+    "secondaryText": "Etiketler"
+  },
+  {
+    "cueId": "money_point.label.plates",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Teller",
+    "secondaryText": "Tabaklar"
+  },
+  {
+    "cueId": "money_point.label.piggy_box",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kässeli von KI-tty",
+    "secondaryText": "KI-tty'nin kumbarası"
+  },
+  {
+    "cueId": "money_point.label.theke",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Theke, hier ausleeren",
+    "secondaryText": "Tezgâh, buraya boşalt"
+  },
+  {
+    "cueId": "money_point.label.franken",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Franken",
+    "secondaryText": "lira"
+  },
+  {
+    "cueId": "money_point.label.rappen",
+    "category": "money_point",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Rappen",
+    "secondaryText": "kuruş"
+  },
+  {
     "cueId": "neighbours.title",
     "category": "neighbours",
     "emotion": "warm",

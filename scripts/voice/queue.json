@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 7,
-  "characters": 160,
-  "de": 3,
-  "tr": 4
+  "files": 237,
+  "characters": 15104,
+  "de": 118,
+  "tr": 119
  },
  "files": [
   {
@@ -54,6 +54,1616 @@
    "cueId": "num.n10",
    "why": "new",
    "text": "on."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.title.mp3",
+   "lang": "de",
+   "cueId": "money_point.title",
+   "why": "new",
+   "text": "Franken und Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.title.mp3",
+   "lang": "tr",
+   "cueId": "money_point.title",
+   "why": "new",
+   "text": "Lira ve kuruş."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why_a.mp3",
+   "lang": "de",
+   "cueId": "money_point.why_a",
+   "why": "new",
+   "text": "Weil gleich nach dem Punkt die Zehnräppler zählen: fünf davon sind fünfzig Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why_a.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why_a",
+   "why": "new",
+   "text": "Çünkü virgülden hemen sonra on kuruşluklar sayılır: beş tanesi elli kuruş eder."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why_b.mp3",
+   "lang": "de",
+   "cueId": "money_point.why_b",
+   "why": "new",
+   "text": "Weil ein Becher Sirup sicher mehr als drei Franken und fünf Rappen kostet."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why_b.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why_b",
+   "why": "new",
+   "text": "Çünkü bir bardak limonata kesin on üç lira beş kuruştan fazla tutar."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why_c.mp3",
+   "lang": "de",
+   "cueId": "money_point.why_c",
+   "why": "new",
+   "text": "Weil eine Null immer null ist, ganz gleich, an welcher Stelle sie steht."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why_c.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why_c",
+   "why": "new",
+   "text": "Çünkü sıfır, hangi basamakta durursa dursun, hep sıfır değerindedir."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.intro.intro.mp3",
+   "lang": "de",
+   "cueId": "money_point.intro.intro",
+   "why": "new",
+   "text": "Miau! Schau mal, ich bin in der Bäckerei. Ich möchte ein Gipfeli. Auf dem Preisschild steht eins, ein Punkt, dann fünf und null."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.intro.intro.mp3",
+   "lang": "tr",
+   "cueId": "money_point.intro.intro",
+   "why": "new",
+   "text": "Miyav! Şuna bak, büfedeyim. Küçük bir şişe su alacağım. Etikette on yedi, bir virgül, sonra beş ve sıfır var."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.intro.wonder.mp3",
+   "lang": "de",
+   "cueId": "money_point.intro.wonder",
+   "why": "new",
+   "text": "Was heisst das wohl? Finden wir es zusammen heraus!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.intro.wonder.mp3",
+   "lang": "tr",
+   "cueId": "money_point.intro.wonder",
+   "why": "new",
+   "text": "Bu ne demek acaba? Hadi birlikte bulalım!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.intro.help.mp3",
+   "lang": "de",
+   "cueId": "money_point.intro.help",
+   "why": "new",
+   "text": "Auf dem Preisschild steht, was das Gipfeli kostet. Klick auf Los geht's, dann fangen wir an."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.intro.help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.intro.help",
+   "why": "new",
+   "text": "Etikette suyun fiyatı yazıyor. Hadi başlayalım'a tıkla, sonra başlıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.scene.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.scene",
+   "why": "new",
+   "text": "Ich lege das Geld auf die Theke. Links ist die Frankenschale, rechts die Rappenschale. Unter jeder Schale steht, wie viel drin ist. Mach es passend zum Preisschild."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.scene.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.scene",
+   "why": "new",
+   "text": "Parayı tezgâha koyuyorum. Solda lira kabı, sağda kuruş kabı var. Her kabın altında içindeki para yazıyor. Etiketle aynı olsun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.hint",
+   "why": "new",
+   "text": "Leg Münzen in die Schalen, bis es zum Preisschild passt."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.hint",
+   "why": "new",
+   "text": "Paraları kaplara koy, etiketle aynı olsun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.help.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.help",
+   "why": "new",
+   "text": "Zieh eine Münze in eine Schale. Oder tipp zuerst auf die Münze, dann auf die Schale. Franken kommen nach links, Rappen nach rechts. Tippst du eine Münze in der Schale an, kommt sie zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.help",
+   "why": "new",
+   "text": "Bir parayı kaba sürükle. Ya da önce paraya, sonra kaba dokun. Liralar sola, kuruşlar sağa gider. Kaptaki bir paraya dokunursan geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.to_rappen.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.to_rappen",
+   "why": "new",
+   "text": "Hmm, das ist eine Rappenmünze. Sie gehört in die Rappenschale."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.to_rappen.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.to_rappen",
+   "why": "new",
+   "text": "Hmm, bu bir kuruş parası. Onu kuruş kabına koyalım."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.half.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.half",
+   "why": "new",
+   "text": "Hmm, auf dieser Münze steht ein halber Franken. Das sind fünfzig Rappen. Sie gehört in die Rappenschale."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.half.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.half",
+   "why": "new",
+   "text": "Hmm, bu elli kuruş. Yarım lira eder. Onu kuruş kabına koyalım."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.to_franken.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.to_franken",
+   "why": "new",
+   "text": "Hmm, das ist eine Frankenmünze. Sie gehört in die Frankenschale."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.to_franken.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.to_franken",
+   "why": "new",
+   "text": "Hmm, bu bir lira parası. Onu lira kabına koyalım."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.over.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.over",
+   "why": "new",
+   "text": "Hmm, vergleich die Schalen mit dem Preisschild. Tipp eine Münze in der Schale an, dann kommt sie zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.over.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.over",
+   "why": "new",
+   "text": "Hmm, kapları etiketle karşılaştır. Kaptaki bir paraya dokun, geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.right.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.right",
+   "why": "new",
+   "text": "Schnurr! Unter den Schalen steht eins und fünfzig. Genau wie auf dem Preisschild!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.right",
+   "why": "new",
+   "text": "Mır mır! Kapların altında on yedi ve elli yazıyor. Tıpkı etiketteki gibi!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.pay.see.mp3",
+   "lang": "de",
+   "cueId": "money_point.pay.see",
+   "why": "new",
+   "text": "Vor dem Punkt stehen die Franken. Nach dem Punkt stehen die Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.pay.see.mp3",
+   "lang": "tr",
+   "cueId": "money_point.pay.see",
+   "why": "new",
+   "text": "Virgülden önce liralar yazılır. Virgülden sonra kuruşlar yazılır."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.scene.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.scene",
+   "why": "new",
+   "text": "Schau, mein Kässeli! Ich habe lauter Zehnräppler gespart. Leg sie alle in die Rappenschale."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.scene.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.scene",
+   "why": "new",
+   "text": "Bak, kumbaram! Hep on kuruşluk biriktirdim. Hepsini kuruş kabına koy."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.hint",
+   "why": "new",
+   "text": "Leg alle Zehnräppler in die Rappenschale."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.hint",
+   "why": "new",
+   "text": "Bütün on kuruşlukları kuruş kabına koy."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.help.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.help",
+   "why": "new",
+   "text": "Zieh die Zehnräppler aus dem Kässeli in die Rappenschale. Oder tipp sie an. Unter der Schale siehst du, wie viele Rappen es sind."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.help",
+   "why": "new",
+   "text": "on kuruşlukları kumbaradan kuruş kabına sürükle. Ya da üstlerine dokun. Kabın altında kaç kuruş olduğunu görürsün."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.ask.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.ask",
+   "why": "new",
+   "text": "Hundert Rappen! Die Bäckerin tauscht sie mir gegen ein einziges Stück Geld. Welches wohl?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.ask.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.ask",
+   "why": "new",
+   "text": "Yüz kuruş! Büfeci bunları bana tek bir parayla değiştiriyor. Hangisiyle acaba?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.choice_hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.choice_hint",
+   "why": "new",
+   "text": "Tipp auf das Geld, das gleich viel wert ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.choice_hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.choice_hint",
+   "why": "new",
+   "text": "Aynı değerdeki paraya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.ask_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.ask_help",
+   "why": "new",
+   "text": "In der Schale liegen hundert Rappen. Unten sind drei Stücke Geld. Welches ist gleich viel wert? Tipp es an."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.ask_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.ask_help",
+   "why": "new",
+   "text": "Kapta yüz kuruş var. Aşağıda üç para var. Hangisi aynı değerde? Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.right.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.right",
+   "why": "new",
+   "text": "Schnurr! Zehn Zehnräppler sind hundert Rappen. Und hundert Rappen sind ein Franken!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.right",
+   "why": "new",
+   "text": "Mır mır! On tane on kuruşluk yüz kuruş eder. Yüz kuruş da bir lira eder!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.tag.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.tag",
+   "why": "new",
+   "text": "Auf dem Preisschild sieht das so aus: eine eins, ein Punkt und zwei Nullen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.tag.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.tag",
+   "why": "new",
+   "text": "Etikette de böyle görünür: bir, virgül ve iki sıfır."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.gentle.10.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.gentle.10",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. zehn Rappen sind ein Zehnräppler. In der Schale liegen zehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.gentle.10.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.gentle.10",
+   "why": "new",
+   "text": "Hmm, birlikte sayalım. on kuruş, bir tane on kuruşluk eder. Kapta on tane var."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.gentle.50.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.gentle.50",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. fünfzig Rappen sind fünf Zehnräppler. In der Schale liegen zehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.gentle.50.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.gentle.50",
+   "why": "new",
+   "text": "Hmm, birlikte sayalım. elli kuruş, beş tane on kuruşluk eder. Kapta on tane var."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.gentle.500.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.gentle.500",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. fünf Franken sind fünfzig Zehnräppler. In der Schale liegen zehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.gentle.500.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.gentle.500",
+   "why": "new",
+   "text": "Hmm, birlikte sayalım. beş lira, elli tane on kuruşluk eder. Kapta on tane var."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.ten.gentle.1000.mp3",
+   "lang": "de",
+   "cueId": "money_point.ten.gentle.1000",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. zehn Franken sind hundert Zehnräppler. In der Schale liegen zehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.ten.gentle.1000.mp3",
+   "lang": "tr",
+   "cueId": "money_point.ten.gentle.1000",
+   "why": "new",
+   "text": "Hmm, birlikte sayalım. on lira, yüz tane on kuruşluk eder. Kapta on tane var."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.tags.scene.mp3",
+   "lang": "de",
+   "cueId": "money_point.tags.scene",
+   "why": "new",
+   "text": "In der Papeterie sind drei Preisschilder heruntergefallen. Auf jedem Teller liegt das Geld für eine Sache. Leg jedes Schild zu seinem Teller."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.tags.scene.mp3",
+   "lang": "tr",
+   "cueId": "money_point.tags.scene",
+   "why": "new",
+   "text": "Kırtasiyede üç etiket yere düşmüş. Her tabakta bir şeyin parası var. Her etiketi kendi tabağına koy."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.tags.hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.tags.hint",
+   "why": "new",
+   "text": "Leg jedes Preisschild zu seinem Teller."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.tags.hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.tags.hint",
+   "why": "new",
+   "text": "Her etiketi kendi tabağına koy."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.tags.help.mp3",
+   "lang": "de",
+   "cueId": "money_point.tags.help",
+   "why": "new",
+   "text": "Zähl die Franken und die Rappen auf einem Teller. Such das Schild mit den gleichen Ziffern. Zieh es auf den Teller, oder tipp zuerst auf das Schild, dann auf den Teller."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.tags.help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.tags.help",
+   "why": "new",
+   "text": "Bir tabaktaki lirayı ve kuruşu say. Aynı rakamlı etiketi bul. Onu tabağa sürükle ya da önce etikete, sonra tabağa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.tags.gentle.mp3",
+   "lang": "de",
+   "cueId": "money_point.tags.gentle",
+   "why": "new",
+   "text": "Hmm, zähl die Rappen auf diesem Teller. Passen sie zu den Ziffern nach dem Punkt?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.tags.gentle.mp3",
+   "lang": "tr",
+   "cueId": "money_point.tags.gentle",
+   "why": "new",
+   "text": "Hmm, bu tabaktaki kuruşları say. Virgülden sonraki rakamlara uyuyor mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.tags.right.mp3",
+   "lang": "de",
+   "cueId": "money_point.tags.right",
+   "why": "new",
+   "text": "Schnurr! Alle Schilder liegen beim richtigen Teller."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.tags.right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.tags.right",
+   "why": "new",
+   "text": "Mır mır! Bütün etiketler doğru tabakta."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.tags.zero.mp3",
+   "lang": "de",
+   "cueId": "money_point.tags.zero",
+   "why": "new",
+   "text": "Schau die Null an. Bei fünf Rappen steht sie vor der fünf. Bei fünfzig Rappen steht sie hinter der fünf."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.tags.zero.mp3",
+   "lang": "tr",
+   "cueId": "money_point.tags.zero",
+   "why": "new",
+   "text": "Sıfıra bak. beş kuruşta sıfır beşin önünde. elli kuruşta sıfır beşin arkasında."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.tags.two.mp3",
+   "lang": "de",
+   "cueId": "money_point.tags.two",
+   "why": "new",
+   "text": "Auf dem Preisschild stehen nach dem Punkt zwei Ziffern."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.tags.two.mp3",
+   "lang": "tr",
+   "cueId": "money_point.tags.two",
+   "why": "new",
+   "text": "Etikette virgülden sonra iki rakam yazılır."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.scene.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.scene",
+   "why": "new",
+   "text": "Jetzt habe ich einen Sirupstand! Das Schild habe ich selbst geschrieben. Darauf steht drei Punkt fünf."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.scene.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.scene",
+   "why": "new",
+   "text": "Artık bir limonata tezgâhım var! Tabelayı kendim yazdım. Üstünde on üç virgül beş yazıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.claim.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.claim",
+   "why": "new",
+   "text": "Das heisst drei Franken und fünf Rappen. Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.claim.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.claim",
+   "why": "new",
+   "text": "Bu, on üç lira beş kuruş demek. Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.yes.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.yes",
+   "why": "new",
+   "text": "Ja, fünf Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.yes.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.yes",
+   "why": "new",
+   "text": "Evet, beş kuruş."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.no.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.no",
+   "why": "new",
+   "text": "Nein, fünfzig Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.no.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.no",
+   "why": "new",
+   "text": "Hayır, elli kuruş."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.hint",
+   "why": "new",
+   "text": "Stimmt das? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.hint",
+   "why": "new",
+   "text": "Doğru mu? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.help.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.help",
+   "why": "new",
+   "text": "Auf meinem Schild steht drei Punkt fünf. Ich sage: drei Franken und fünf Rappen. Was meinst du? Klick auf eine der zwei Antworten."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.help",
+   "why": "new",
+   "text": "Tabelamda on üç virgül beş yazıyor. Ben on üç lira beş kuruş diyorum. Sen ne dersin? İki cevaptan birine tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.check.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.check",
+   "why": "new",
+   "text": "Prüfen wir es! Hier sind zwei Schilder aus der Bäckerei. Welches sagt dasselbe wie mein Schild?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.check.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! İşte büfeden iki etiket. Hangisi benim tabelamla aynı şeyi söylüyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.check_hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.check_hint",
+   "why": "new",
+   "text": "Tipp auf das Schild, das dasselbe sagt."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.check_hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.check_hint",
+   "why": "new",
+   "text": "Aynı şeyi söyleyen etikete dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.check_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.check_help",
+   "why": "new",
+   "text": "Schau, wo die fünf auf meinem Schild steht: gleich nach dem Punkt. Bei welchem Schild steht sie auch dort? Tipp es an."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.check_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.check_help",
+   "why": "new",
+   "text": "Tabelamda beş nerede duruyor, bak: virgülden hemen sonra. Hangi etikette de aynı yerde? Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.check_gentle.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.check_gentle",
+   "why": "new",
+   "text": "Hmm, schauen wir noch einmal hin. Bei meinem Schild steht die fünf gleich nach dem Punkt. Und hier?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.check_gentle.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.check_gentle",
+   "why": "new",
+   "text": "Hmm, bir daha bakalım. Tabelamda beş virgülden hemen sonra. Peki burada?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.oops.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.oops",
+   "why": "new",
+   "text": "Oh! Mein Schild ist wie das Schild mit der Null hinten. Das sind drei Franken und fünfzig Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.oops.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.oops",
+   "why": "new",
+   "text": "Aa! Tabelam, sonunda sıfır olan etiket gibi. Yani on üç lira elli kuruş."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.thanks.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.thanks",
+   "why": "new",
+   "text": "Da habe ich mich vertan. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.thanks.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.thanks",
+   "why": "new",
+   "text": "Yanılmışım. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.together.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.together",
+   "why": "new",
+   "text": "Jetzt wissen wir es, weil wir es geprüft haben."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.together.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.together",
+   "why": "new",
+   "text": "Kontrol ettiğimiz için artık biliyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.claim.fix.mp3",
+   "lang": "de",
+   "cueId": "money_point.claim.fix",
+   "why": "new",
+   "text": "Ich schreibe mein Schild neu, mit zwei Ziffern nach dem Punkt."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.claim.fix.mp3",
+   "lang": "tr",
+   "cueId": "money_point.claim.fix",
+   "why": "new",
+   "text": "Tabelamı yeniden yazıyorum, virgülden sonra iki rakamla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why.ask.mp3",
+   "lang": "de",
+   "cueId": "money_point.why.ask",
+   "why": "new",
+   "text": "Warum ist drei Punkt fünf dasselbe wie drei Punkt fünf null? Wähl einen Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why.ask.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why.ask",
+   "why": "new",
+   "text": "on üç virgül beş neden on üç virgül beş sıfır ile aynı? Bir sebep seç."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why.hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.why.hint",
+   "why": "new",
+   "text": "Lies die Karten und wähl einen Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why.hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why.hint",
+   "why": "new",
+   "text": "Kartları oku ve bir sebep seç."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why.help.mp3",
+   "lang": "de",
+   "cueId": "money_point.why.help",
+   "why": "new",
+   "text": "Lies die drei Karten. Such den Grund, der stimmt, und klick auf seine Karte."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why.help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why.help",
+   "why": "new",
+   "text": "Üç kartı oku. Doğru sebebi bul ve kartına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why.right.mp3",
+   "lang": "de",
+   "cueId": "money_point.why.right",
+   "why": "new",
+   "text": "Schnurr! Genau. Gleich nach dem Punkt kommen die Zehnräppler, dann die einzelnen Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why.right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why.right",
+   "why": "new",
+   "text": "Mır mır! Bildin. Virgülden hemen sonra on kuruşluklar, sonra tek tek kuruşlar gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why.gentle_b.mp3",
+   "lang": "de",
+   "cueId": "money_point.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, mein Sirup darf kosten, was ich will. Es ist mein Stand! Schau, wo die fünf steht."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why.gentle_b.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, limonatam istediğim fiyatta olabilir. Tezgâh benim! Beşin nerede durduğuna bak."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why.gentle_c.mp3",
+   "lang": "de",
+   "cueId": "money_point.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, denk an die Papeterie: zwei Franken fünf und zwei Franken fünfzig. Dort zählt, wo die Null steht. Schau, wo die fünf steht."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why.gentle_c.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, kırtasiyeyi hatırla: yirmi iki lira beş kuruş ve yirmi iki lira elli kuruş. Orada sıfırın yeri önemli. Beşin nerede durduğuna bak."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.why.why_once.mp3",
+   "lang": "de",
+   "cueId": "money_point.why.why_once",
+   "why": "new",
+   "text": "Wähl noch einmal einen Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.why.why_once.mp3",
+   "lang": "tr",
+   "cueId": "money_point.why.why_once",
+   "why": "new",
+   "text": "Bir sebep daha seç."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.idea.idea.mp3",
+   "lang": "de",
+   "cueId": "money_point.idea.idea",
+   "why": "new",
+   "text": "Hundert Rappen sind ein Franken. Vor dem Punkt stehen die Franken. Nach dem Punkt stehen die Rappen, mit zwei Ziffern."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.idea.idea.mp3",
+   "lang": "tr",
+   "cueId": "money_point.idea.idea",
+   "why": "new",
+   "text": "Yüz kuruş bir lira eder. Virgülden önce liralar yazılır. Virgülden sonra kuruşlar yazılır, iki rakamla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.idea.say.mp3",
+   "lang": "de",
+   "cueId": "money_point.idea.say",
+   "why": "new",
+   "text": "Man sagt es so: drei Franken fünfzig. Oder: drei Franken und fünfzig Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.idea.say.mp3",
+   "lang": "tr",
+   "cueId": "money_point.idea.say",
+   "why": "new",
+   "text": "Şöyle söylenir: on üç lira elli kuruş. Ya da: on üç buçuk lira."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.idea.useful.mp3",
+   "lang": "de",
+   "cueId": "money_point.idea.useful",
+   "why": "new",
+   "text": "Das hilft dir in der Bäckerei und am Kiosk. Jetzt kannst du jedes Preisschild lesen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.idea.useful.mp3",
+   "lang": "tr",
+   "cueId": "money_point.idea.useful",
+   "why": "new",
+   "text": "Bu, fırında ve büfede işine yarar. Artık her etiketi okuyabilirsin."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.idea.hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.idea.hint",
+   "why": "new",
+   "text": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.idea.hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.idea.hint",
+   "why": "new",
+   "text": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.idea.help.mp3",
+   "lang": "de",
+   "cueId": "money_point.idea.help",
+   "why": "new",
+   "text": "Du weisst jetzt: Hundert Rappen sind ein Franken, und nach dem Punkt stehen die Rappen. Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.idea.help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.idea.help",
+   "why": "new",
+   "text": "Artık biliyorsun: Yüz kuruş bir lira eder, virgülden sonra kuruşlar yazılır. Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.idea.more.mp3",
+   "lang": "de",
+   "cueId": "money_point.idea.more",
+   "why": "new",
+   "text": "Noch ein Beispiel."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.idea.more.mp3",
+   "lang": "tr",
+   "cueId": "money_point.idea.more",
+   "why": "new",
+   "text": "Bir örnek daha."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.ex1_scene.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.ex1_scene",
+   "why": "new",
+   "text": "Papa kauft ein Gipfeli und ein Weggli. Auf den Tellern liegt das Geld dafür. Was kostet alles zusammen? Tipp auf ein Preisschild."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.ex1_scene.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.ex1_scene",
+   "why": "new",
+   "text": "Baba bir poğaça ve bir ayran alıyor. Tabaklarda onların parası var. Toplam ne kadar tutar? Bir etikete dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.pick_hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.pick_hint",
+   "why": "new",
+   "text": "Tipp auf ein Preisschild."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.pick_hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.pick_hint",
+   "why": "new",
+   "text": "Bir etikete dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.ex1_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.ex1_help",
+   "why": "new",
+   "text": "Auf zwei Tellern liegt Geld. Was kostet alles zusammen? Tipp auf ein Preisschild. Dann prüfen wir es auf der Theke."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.ex1_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.ex1_help",
+   "why": "new",
+   "text": "İki tabakta para var. Toplam ne kadar tutar? Bir etikete dokun. Sonra tezgâhta kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.pour.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.pour",
+   "why": "new",
+   "text": "Prüfen wir es! Zieh beide Teller auf die Theke."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.pour.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.pour",
+   "why": "new",
+   "text": "Hadi kontrol edelim! İki tabağı da tezgâha sürükle."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.pour_hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.pour_hint",
+   "why": "new",
+   "text": "Zieh beide Teller auf die Theke."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.pour_hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.pour_hint",
+   "why": "new",
+   "text": "İki tabağı da tezgâha sürükle."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.ex1_right.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.ex1_right",
+   "why": "new",
+   "text": "Schnurr! Genau. Aus hundert Rappen ist ein Franken geworden."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.ex1_right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.ex1_right",
+   "why": "new",
+   "text": "Mır mır! Bildin. Yüz kuruş bir lira oldu."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.look.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.look",
+   "why": "new",
+   "text": "Hmm, schau unter die Schalen. Welches Preisschild passt dazu?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.look.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.look",
+   "why": "new",
+   "text": "Hmm, kapların altına bak. Hangi etiket uyuyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.ex2_scene.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.ex2_scene",
+   "why": "new",
+   "text": "Mein Kässeli zeigt, wie viele Rappen drin sind. Welches Preisschild sagt dasselbe? Tipp darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.ex2_scene.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.ex2_scene",
+   "why": "new",
+   "text": "Kumbaram içinde kaç kuruş olduğunu gösteriyor. Hangi etiket aynı şeyi söylüyor? Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.ex2_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.ex2_help",
+   "why": "new",
+   "text": "Auf dem Kässeli steht, wie viele Rappen drin sind. Tipp auf das Preisschild, das gleich viel sagt. Dann tauschen wir und prüfen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.ex2_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.ex2_help",
+   "why": "new",
+   "text": "Kumbaranın üstünde kaç kuruş olduğu yazıyor. Aynı parayı söyleyen etikete dokun. Sonra değiştirip kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.ex2_check.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.ex2_check",
+   "why": "new",
+   "text": "Prüfen wir es! Die Bäckerin tauscht je hundert Rappen gegen einen Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.ex2_check.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.ex2_check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Büfeci her yüz kuruşu bir lirayla değiştiriyor."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.ex2_right.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.ex2_right",
+   "why": "new",
+   "text": "Schnurr! sieben Franken, und fünf Rappen bleiben übrig. Die stehen nach dem Punkt, mit einer Null davor."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.ex2_right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.ex2_right",
+   "why": "new",
+   "text": "Mır mır! yedi lira oldu, beş kuruş kaldı. Kuruşlar virgülden sonra yazılır, önünde bir sıfırla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.done.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.done",
+   "why": "new",
+   "text": "Fertig! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.done.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.done",
+   "why": "new",
+   "text": "Bitti! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.examples.done_last.mp3",
+   "lang": "de",
+   "cueId": "money_point.examples.done_last",
+   "why": "new",
+   "text": "Fertig! Jetzt kannst du üben. Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.examples.done_last.mp3",
+   "lang": "tr",
+   "cueId": "money_point.examples.done_last",
+   "why": "new",
+   "text": "Bitti! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.swap.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.swap",
+   "why": "new",
+   "text": "Hundert Rappen! Die tausche ich gegen einen Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.swap.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.swap",
+   "why": "new",
+   "text": "Yüz kuruş! Onları bir lirayla değiştiriyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pay.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pay",
+   "why": "new",
+   "text": "Neues Preisschild! Leg genau so viel Geld in die Schalen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pay.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pay",
+   "why": "new",
+   "text": "Yeni etiket! Kaplara tam o kadar para koy."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pay_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pay_help",
+   "why": "new",
+   "text": "Oben ist das Preisschild. Franken kommen in die linke Schale, Rappen in die rechte. Unter den Schalen steht, wie viel drin ist. Tippst du eine Münze in der Schale an, kommt sie zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pay_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pay_help",
+   "why": "new",
+   "text": "Yukarıda etiket var. Liralar sol kaba, kuruşlar sağ kaba gider. Kapların altında ne kadar olduğu yazıyor. Kaptaki bir paraya dokunursan geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.paid.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.paid",
+   "why": "new",
+   "text": "Schnurr! Die Schalen passen genau zum Preisschild."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.paid.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.paid",
+   "why": "new",
+   "text": "Mır mır! Kaplar etiketle tam aynı."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.claim.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.claim",
+   "why": "new",
+   "text": "Ich habe ein Schild geschrieben. Auf der Karte steht, was es heisst. Stimmt das?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.claim.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.claim",
+   "why": "new",
+   "text": "Bir tabela yazdım. Kartta ne demek olduğu yazıyor. Doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.yes.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.yes",
+   "why": "new",
+   "text": "Ja, das stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.yes.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.yes",
+   "why": "new",
+   "text": "Evet, doğru."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.no.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.no",
+   "why": "new",
+   "text": "Nein, es ist anders."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.no.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.no",
+   "why": "new",
+   "text": "Hayır, farklı."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.claim_hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.claim_hint",
+   "why": "new",
+   "text": "Stimmt das? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.claim_hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.claim_hint",
+   "why": "new",
+   "text": "Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.claim_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.claim_help",
+   "why": "new",
+   "text": "Oben ist mein Schild, daneben meine Karte. Sagen beide gleich viel Geld? Klick auf Ja oder Nein. Dann prüfst du es auf der Theke."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.claim_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.claim_help",
+   "why": "new",
+   "text": "Yukarıda tabelam, yanında kartım var. İkisi aynı parayı mı söylüyor? Evet'e ya da Hayır'a tıkla. Sonra tezgâhta kontrol edersin."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.look5.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.look5",
+   "why": "new",
+   "text": "Schau, mein Schild neben zwei Preisschildern. Wo steht die fünf?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.look5.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.look5",
+   "why": "new",
+   "text": "Bak, tabelam iki etiketin yanında. Beş nerede duruyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.check_it.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.check_it",
+   "why": "new",
+   "text": "Prüfen wir es! Leg das Geld für mein Schild in die Schalen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.check_it.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.check_it",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Tabelamdaki parayı kaplara koy."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.look_five.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.look_five",
+   "why": "new",
+   "text": "Hmm, vergleich die Schalen mit meinem Schild. Wo steht die fünf?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.look_five.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.look_five",
+   "why": "new",
+   "text": "Hmm, kapları tabelamla karşılaştır. Beş nerede duruyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.card_right.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.card_right",
+   "why": "new",
+   "text": "Schau, die Schalen und meine Karte sagen dasselbe. Diesmal stimmt es!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.card_right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.card_right",
+   "why": "new",
+   "text": "Bak, kaplar ve kartım aynı şeyi söylüyor. Bu sefer doğru!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.card_oops.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.card_oops",
+   "why": "new",
+   "text": "Oh! Die Schalen sagen etwas anderes als meine Karte. Da habe ich mich vertan. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.card_oops.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.card_oops",
+   "why": "new",
+   "text": "Aa! Kaplar kartımdan farklı bir şey söylüyor. Yanılmışım. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.done_hint.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.done_hint",
+   "why": "new",
+   "text": "Nochmal oder Steiler? Du wählst."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.done_hint.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.done_hint",
+   "why": "new",
+   "text": "Bir daha mı, daha zor mu? Sen seç."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.done_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.done_help",
+   "why": "new",
+   "text": "Fertig! Klick auf Nochmal. Oder probier Steiler."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.done_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.done_help",
+   "why": "new",
+   "text": "Bitti! Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.basket.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.basket",
+   "why": "new",
+   "text": "Zwei Sachen auf den Tellern! Was kostet alles zusammen? Tipp auf ein Preisschild."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.basket.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.basket",
+   "why": "new",
+   "text": "Tabaklarda iki şeyin parası var! Toplam ne kadar tutar? Bir etikete dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pair.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pair",
+   "why": "new",
+   "text": "Ich finde, diese zwei Preisschilder sagen gleich viel. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pair.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pair",
+   "why": "new",
+   "text": "Bence bu iki etiket aynı parayı söylüyor. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pair_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pair_help",
+   "why": "new",
+   "text": "Oben sind zwei Preisschilder. Sagen sie gleich viel Geld? Klick auf gleich oder anders. Dann legst du das Geld für beide nacheinander auf die Theke."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pair_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pair_help",
+   "why": "new",
+   "text": "Yukarıda iki etiket var. Aynı parayı mı söylüyorlar? Aynı'ya ya da Farklı'ya tıkla. Sonra ikisinin parasını sırayla tezgâha koyarsın."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pair_check.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pair_check",
+   "why": "new",
+   "text": "Prüfen wir es! Leg das Geld für das erste Schild auf die Theke."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pair_check.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pair_check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! İlk etiketin parasını tezgâha koy."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pair_second.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pair_second",
+   "why": "new",
+   "text": "Jetzt das Geld für das zweite Schild."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pair_second.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pair_second",
+   "why": "new",
+   "text": "Şimdi ikinci etiketin parası."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pair_same.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pair_same",
+   "why": "new",
+   "text": "Auf beiden Zetteln steht gleich viel Geld. Diesmal stimmt es!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pair_same.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pair_same",
+   "why": "new",
+   "text": "İki fişte de aynı para yazıyor. Bu sefer doğru!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.pair_diff.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.pair_diff",
+   "why": "new",
+   "text": "Oh! Ein Zettel zeigt mehr Geld. Da habe ich mich vertan. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.pair_diff.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.pair_diff",
+   "why": "new",
+   "text": "Aa! Bir fişte daha çok para var. Yanılmışım. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.piggy_right.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.piggy_right",
+   "why": "new",
+   "text": "Schnurr! Je hundert Rappen sind ein Franken. Der Rest steht nach dem Punkt."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.piggy_right.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.piggy_right",
+   "why": "new",
+   "text": "Mır mır! Her yüz kuruş bir lira eder. Kalan virgülden sonra yazılır."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.fewest.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.fewest",
+   "why": "new",
+   "text": "Bezahl diesen Preis mit so wenigen Münzen wie möglich."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.fewest.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.fewest",
+   "why": "new",
+   "text": "Bu fiyatı olabildiğince az parayla öde."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.fewest_more.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.fewest_more",
+   "why": "new",
+   "text": "Der Preis stimmt! Passen ein paar Münzen zusammen in eine grössere?"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.fewest_more.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.fewest_more",
+   "why": "new",
+   "text": "Fiyat tuttu! Birkaç para birleşip daha büyük bir para olur mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.fewest_done.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.fewest_done",
+   "why": "new",
+   "text": "Genau, und mit ganz wenigen Münzen!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.fewest_done.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.fewest_done",
+   "why": "new",
+   "text": "Tam tuttu, hem de çok az parayla!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.practice.fewest_help.mp3",
+   "lang": "de",
+   "cueId": "money_point.practice.fewest_help",
+   "why": "new",
+   "text": "Nimm zuerst die grösste Münze, die noch passt. Dann wieder. Tippst du eine Münze in der Schale an, kommt sie zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.practice.fewest_help.mp3",
+   "lang": "tr",
+   "cueId": "money_point.practice.fewest_help",
+   "why": "new",
+   "text": "Önce hâlâ sığan en büyük parayı al. Sonra yine. Kaptaki bir paraya dokunursan geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.shared.next.mp3",
+   "lang": "de",
+   "cueId": "money_point.shared.next",
+   "why": "new",
+   "text": "Fertig! Du hast genau hingeschaut. Klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.shared.next.mp3",
+   "lang": "tr",
+   "cueId": "money_point.shared.next",
+   "why": "new",
+   "text": "Bitti! Çok iyi baktın. Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.shared.again.mp3",
+   "lang": "de",
+   "cueId": "money_point.shared.again",
+   "why": "new",
+   "text": "Wähl noch einmal."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.shared.again.mp3",
+   "lang": "tr",
+   "cueId": "money_point.shared.again",
+   "why": "new",
+   "text": "Bir daha seç."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.shared.praise.mp3",
+   "lang": "de",
+   "cueId": "money_point.shared.praise",
+   "why": "new",
+   "text": "Du hast genau hingeschaut!"
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.shared.praise.mp3",
+   "lang": "tr",
+   "cueId": "money_point.shared.praise",
+   "why": "new",
+   "text": "Çok iyi baktın!"
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.purse.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.purse",
+   "why": "new",
+   "text": "Portemonnaie von Kitty."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.purse.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.purse",
+   "why": "new",
+   "text": "Kitty'nin cüzdanı."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.counter.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.counter",
+   "why": "new",
+   "text": "Theke."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.counter.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.counter",
+   "why": "new",
+   "text": "Tezgâh."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.kasse.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.kasse",
+   "why": "new",
+   "text": "Kasse."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.kasse.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.kasse",
+   "why": "new",
+   "text": "Kasa."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.tags.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.tags",
+   "why": "new",
+   "text": "Preisschilder."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.tags.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.tags",
+   "why": "new",
+   "text": "Etiketler."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.plates.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.plates",
+   "why": "new",
+   "text": "Teller."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.plates.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.plates",
+   "why": "new",
+   "text": "Tabaklar."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.piggy_box.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.piggy_box",
+   "why": "new",
+   "text": "Kässeli von Kitty."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.piggy_box.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.piggy_box",
+   "why": "new",
+   "text": "Kitty'nin kumbarası."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.theke.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.theke",
+   "why": "new",
+   "text": "Theke, hier ausleeren."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.theke.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.theke",
+   "why": "new",
+   "text": "Tezgâh, buraya boşalt."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.franken.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.franken",
+   "why": "new",
+   "text": "Franken."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.franken.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.franken",
+   "why": "new",
+   "text": "lira."
+  },
+  {
+   "file": "public/audio/kitty/de/money_point.label.rappen.mp3",
+   "lang": "de",
+   "cueId": "money_point.label.rappen",
+   "why": "new",
+   "text": "Rappen."
+  },
+  {
+   "file": "public/audio/kitty/tr/money_point.label.rappen.mp3",
+   "lang": "tr",
+   "cueId": "money_point.label.rappen",
+   "why": "new",
+   "text": "kuruş."
   }
  ]
 }
