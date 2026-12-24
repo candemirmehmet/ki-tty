@@ -228,10 +228,13 @@ export const LOOK = `
 .nb-tag { display: inline-flex; align-items: center; min-height: 56px; padding: 0 18px; font-size: 32px; font-weight: 700; background: #fff8dd; border: 3px solid #e8c766; border-radius: 14px 30px 30px 14px; }
 .nb-tag [data-lit="true"] { color: #c9483a; background: #ffd23f; border-radius: 6px; }
 .nb-kcard { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px; font-size: 26px; font-weight: 700; background: #fff; border: 3px dashed #6c7bd9; border-radius: 14px; }
+/* Under 860 px of story width the street, the idea and the chooser are drawn at 0.76; every target is 64 px before
+   the zoom, so 48 px after it. The .nb-wrap or .nb-menu prefix outranks the kit's .pl-piece and .pl-spot sizes. */
 @container (max-width: 859px) {
-  .nb-wrap { zoom: 0.76; }
+  .nb-wrap, .nb-menu { zoom: 0.76; }
   .nb-pad { grid-template-columns: repeat(4, 64px); }
-  .nb-frame .nb-pad button, .nb-pad button, .nb-act, .nb-grab, .nb-cart { min-width: 64px; min-height: 64px; }
-  .nb-frame button.nb-bag, .nb-bag, .nb-hintbox .pl-hint, .nb-right .pl-big { min-height: 64px; }
+  .nb-wrap .nb-pad button, .nb-wrap .nb-act, .nb-wrap .nb-grab, .nb-wrap .nb-cart { min-width: 64px; min-height: 64px; }
+  .nb-wrap .nb-bag { min-width: 76px; }
+  .nb-wrap .nb-bag, .nb-hintbox .pl-hint, .nb-right .pl-big, .nb-menu .nb-card, .nb-menu .pl-hint { min-height: 64px; }
 }
 `;
