@@ -408,6 +408,42 @@ const r = useRoving({ count: 100, cols: 10 });
 the watch badge; a target that is not yet hers plays the look-again sound, says the help (or hint) as an aside and shows
 the hand; otherwise the tap sound and `fn`. GridTap uses it; a new kit target uses it too, so every target answers alike.
 
+## Money (`money-math.ts`)
+
+**Amounts.** An amount is a whole number of minor units (`Minor`): Rappen in German, kuruş in Turkish. The language
+decides the currency, so there is no currency argument: German is always Franken and Rappen, Turkish always lira and
+kuruş. A value that is not a whole number >= 0 throws `RangeError`. A story whose amounts differ per language keeps a
+`PerLang<Minor>` (`{ de, tr }`). A `text.ts` or practice generator imports `money-math.ts` directly, not through this
+index (Node loads it for `voice:cues`, so it imports nothing with React or CSS).
+
+**On screen.** `money(lang, minor, form?)` is the one shop form: "Fr. 3.50" and "3,50 TL", a point in German and a
+comma in Turkish, never a thousands separator. `MoneyForm`: `unit: false` drops "Fr." and "TL" (KI-tty's hand-written
+sign, tick labels); `decimals: 1` gives "3.5" and throws unless the amount ends in 0; `trWhole: true` shows a whole lira
+amount as "136 TL" (German keeps two digits, "Fr. 37.00"). `price(minor, form?)` is the same as a `Bi`, from one amount
+or one per language. These are screen text only: a spoken line never says "Fr.", "TL" or a symbol.
+`moneyWords(lang, minor)` ("13 Franken 60", "40 Rappen", "13 lira 60 kuruş") is for labels and screen readers, never a
+line KI-tty speaks. `splitAmount(360)` is `{ major: 3, minor: 60 }`, for digit boxes and the two bowls.
+
+**Pieces.** `PIECES.de` and `PIECES.tr` are every coin and note a story may show, smallest first (no 1 or 2 Rappen, no
+2 lira coin, no 500 lira note; 5 TL is both a coin and a note). `pieceKey(p)` is the stable id ("c50", "n1000") for
+Piece and Spot ids and for `Stacks`; `pieceFromKey` turns it back, or null for a key of no real piece. Labels:
+`pieceName` ("Münze, 50 Rappen"), `stackName` ("3 Münzen, 20 Rappen"), `pieceCaption` ("10 Rp.", "1 Fr.", "10 kuruş",
+"1 TL") under a picture. `fewestPieces(minor, from)` goes biggest first, a coin before a note at the same value; both
+full sets are canonical (a test checks every amount to 1000 Franken and lira), so it is also the fewest pieces. It
+throws when `from` cannot make the amount that way (a partial set, an amount not a multiple of 5).
+
+**What lies in a bowl.** `Stacks` maps a piece key to a count. `addPiece`, `takePiece` (takes at most what is there; an
+emptied kind leaves the record) and `stacksOf(list)` return a new record; `stacksTotal` adds it up; `stackOrder` gives
+the kinds biggest first, the order of stacks on screen in every bowl. A key that names no piece throws in `addPiece`,
+`stacksTotal` and `stackOrder`.
+
+```ts
+import { PIECES, fewestPieces, money, pieceKey, price } from "../../kit/money-math.ts";
+money("de", 1360);                                      // "Fr. 13.60"
+price({ de: 1360, tr: 13600 }, { trWhole: true });      // { de: "Fr. 13.60", tr: "136 TL" }
+fewestPieces(500, PIECES.tr).map(pieceKey);             // ["c500"]: the coin before the note
+```
+
 ## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
 
 **The time model.** A clock value is a whole number of minutes since the story's midnight, unwrapped: it may pass

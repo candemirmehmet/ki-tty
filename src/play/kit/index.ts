@@ -66,6 +66,25 @@ export {
 export type { HandKind, Ring, Scale } from "./clock-math.ts";
 export { MONTHS, WEEKDAYS, addDays, daysIn, isLeap, monthLayout, spanLayout, weekdayOf } from "./calendar-math.ts";
 export type { YMD } from "./calendar-math.ts";
+export {
+  PIECES,
+  addPiece,
+  fewestPieces,
+  money,
+  moneyWords,
+  pieceCaption,
+  pieceFromKey,
+  pieceKey,
+  pieceName,
+  price,
+  splitAmount,
+  stackName,
+  stackOrder,
+  stacksOf,
+  stacksTotal,
+  takePiece,
+} from "./money-math.ts";
+export type { Minor, MoneyForm, MoneyPiece, PerLang, Stacks } from "./money-math.ts";
 export { Decision, showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
 export { rovingNext } from "./roving.ts";
