@@ -7,8 +7,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 if (!existsSync("dist/index.html")) throw new Error("Run npm run build first");
 
-const PREVIEW = 4320;
-const DEV = 4321;
+// WALK_PORT picks the preview port so walks in several worktrees run side by side; the dev server takes the next one.
+const PREVIEW = Number(process.env.WALK_PORT ?? 4320);
+const DEV = PREVIEW + 1;
 
 const EDGE_PATHS = [
   "/Applications/Microsoft Edge.app",
