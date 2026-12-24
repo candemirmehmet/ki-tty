@@ -7,11 +7,11 @@ import { KIT } from "../../src/play/kit/text.ts";
 import { expect, lineOf, test } from "./fixtures.ts";
 import { overflows, undersized } from "./measure.ts";
 import { TABLETS, checkScreen } from "./mid/types.ts";
-import type { MidStep } from "./mid/types.ts";
+import type { LeaveMidShow, MidStep } from "./mid/types.ts";
 import { ROUND1 } from "./stories.ts";
 import type { Round1Id } from "./stories.ts";
 
-const R1_CHECKS: Partial<Record<Round1Id, { langMidRound?: MidStep; leaveMidShow?: MidStep; keysOnly?: MidStep; rotateMid?: MidStep }>> = {};
+const R1_CHECKS: Partial<Record<Round1Id, { langMidRound?: MidStep; leaveMidShow?: LeaveMidShow; keysOnly?: MidStep; rotateMid?: MidStep }>> = {};
 
 /** German-only lines (`tr: ""`, story rules "Lines"): the Turkish code path must never say one. */
 const DE_ONLY = new Set(
@@ -53,19 +53,26 @@ for (const id of ROUND1) {
     });
   }
 
-  // Review Focus 2: the driver ends right after the press that leaves a running show. The watch ends, no line comes
-  // twice, and focus lands in the story (the new round's live part), never on the page.
+  // Review Focus 2: the driver stops with a show running and makes the leaving press itself. The watch ends; after the
+  // new round's first line nothing else comes (an old show's late line is a different line, so a duplicate check alone
+  // misses it); no line twice; focus lands in the story (the new round's live part), never on the page.
   const leave = c?.leaveMidShow;
   if (leave) {
     test(`walk:R1-leave-mid-show ${id}`, async ({ page, walk }, info) => {
       test.setTimeout(180_000);
       await walk.open(id);
       await leave.reach(page, walk);
+      const watch = page.locator(".pl-turn[data-turn='watch']");
+      await expect(watch, "a show runs when the driver stops").not.toHaveCount(0);
       const at = (await walk.heard()).length;
-      await expect(page.locator(".pl-turn[data-turn='watch']"), "the old show's watch ends").toHaveCount(0, { timeout: 3000 });
+      await leave.leave(page, walk);
+      await expect(watch, "the old show's watch ends").toHaveCount(0, { timeout: 3000 });
+      const says = leave.says ?? 1;
+      await expect.poll(async () => (await walk.heard()).length - at, { timeout: 5000, message: "the new round's first line" }).toBeGreaterThanOrEqual(says);
       await page.waitForTimeout(2500);
       const after = (await walk.heard()).slice(at).map(lineOf);
       expect(after.filter((l, j) => after.indexOf(l) !== j), `a line twice after leaving: ${JSON.stringify(after)}`).toEqual([]);
+      expect(after, `only the new round's ${says} line(s) after leaving, no old line: ${JSON.stringify(after)}`).toHaveLength(says);
       expect(await focusInStory(page), "focus on the new round's live part").toBe(true);
       await checkScreen(walk, `${leave.name} after leaving`, TABLETS.includes(info.project.name));
     });

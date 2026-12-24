@@ -1,6 +1,7 @@
 // The Round 1 walk's contract with the story engineers: each `tests/play-e2e/mid/<id>.ts` exports `MID` (the fullest
 // screens in the middle of a step) and, where its task names them, the Review Focus drivers `LANG_MID_ROUND`,
-// `LEAVE_MID_SHOW`, `KEYS_ONLY` and `ROTATE_MID`. A driver only reaches its moment; the specs check what they see there.
+// `LEAVE_MID_SHOW` (a `LeaveMidShow`), `KEYS_ONLY` and `ROTATE_MID`. A driver only reaches its moment; the specs check what they
+// see there.
 import type { Page } from "@playwright/test";
 import { expect } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
@@ -11,6 +12,15 @@ import { overflows, undersized } from "../measure.ts";
 export interface MidStep {
   readonly name: string;
   reach(page: Page, walk: Walk): Promise<void>;
+}
+
+/** Review Focus 2's driver: `reach` stops with a show running (the watch badge on), just before the press that leaves
+ *  it; `leave` makes that one press ("Nochmal", "Steiler", the back arrow or a step dot). The spec reads what was heard
+ *  between the two, so a line the old show says late is told apart from the new round's first line. `says` is how many
+ *  lines the new round says by itself after the press (default 1); nothing more may come in the next 2.5 s. */
+export interface LeaveMidShow extends MidStep {
+  leave(page: Page, walk: Walk): Promise<void>;
+  readonly says?: number;
 }
 
 /** What she can tap; the 48 px rule holds for each on the tablets. */
