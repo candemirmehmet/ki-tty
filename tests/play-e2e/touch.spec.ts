@@ -30,22 +30,87 @@ const piecesIn = (page: Page, b: Box) =>
 /** Held, or placed: with exactly one open spot a tap places the piece at once (drag.tsx `activate`). */
 const heldOrPlaced = async (page: Page, looseBefore: number) =>
   (await page.locator(".pl-story .pl-piece.is-held").count()) === 1 || (await loose(page)) === looseBefore - 1;
+const held = (page: Page) => page.locator(".pl-story .pl-piece.is-held").count().then((n) => n === 1);
+/** The names of the open spots: a landing that opens the next spot (fish's stairs, sorting's new row) shows here. */
+const openNames = (page: Page) => page.locator(OPEN).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? "").join("|"));
 
 interface Counts {
   readonly open: number;
   readonly loose: number;
   readonly inSpot: number;
+  readonly names: string;
 }
-/** A piece left its tray: a spot closed, a piece fewer is loose, or the spot holds one more. */
+const counts = async (page: Page, spot: Box): Promise<Counts> => ({
+  open: await openSpots(page),
+  loose: await loose(page),
+  inSpot: await piecesIn(page, spot),
+  names: await openNames(page),
+});
+/** A piece left its tray: a spot closed, a piece fewer is loose, the spot holds one more, or another spot opened. */
 const landed = async (page: Page, b: Counts, spot: Box) =>
-  (await openSpots(page)) === b.open - 1 || (await loose(page)) === b.loose - 1 || (await piecesIn(page, spot)) === b.inSpot + 1;
+  (await openSpots(page)) === b.open - 1 ||
+  (await loose(page)) === b.loose - 1 ||
+  (await piecesIn(page, spot)) === b.inSpot + 1 ||
+  (await openNames(page)) !== b.names;
+/** Judged after the piece has settled: a refused piece snapping back crosses the spot on its way home. */
+async function settledLanding(page: Page, b: Counts, spot: Box): Promise<boolean> {
+  await page.waitForTimeout(800);
+  return expect
+    .poll(() => landed(page, b, spot), { timeout: 1500 })
+    .toBe(true)
+    .then(() => true, () => false);
+}
 
-/** On the drag step: its first open spot, and the counts a landing changes. */
-async function atDrag(page: Page, walk: Walk): Promise<{ spot: Box; before: Counts }> {
+/**
+ * Indices into `sel`: shown, the one the show-me hand marks (`data-guide`) first, then in page order. A story
+ * may refuse a piece or a spot (choosing it is the task), so the place tests try the pairs until one lands.
+ */
+const ordered = (page: Page, sel: string, guide: "from" | "to", onScreen: boolean) =>
+  page.locator(sel).evaluateAll(
+    (els, [g, top]) =>
+      els
+        .map((e, i) => ({ i, g: e.getAttribute("data-guide") === g, r: e.getBoundingClientRect(), off: !!e.closest("[aria-hidden='true'], [inert]") }))
+        .filter((x) => x.r.width > 0 && x.r.height > 0 && !x.off && (!top || x.r.top >= 0))
+        .sort((a, b) => Number(b.g) - Number(a.g))
+        .map((x) => x.i),
+    [guide, onScreen] as const,
+  );
+async function boxOf(page: Page, sel: string, i: number): Promise<Box> {
+  const b = await page.locator(sel).nth(i).boundingBox();
+  if (!b) throw new Error(`walk: ${sel} #${i} has no box`);
+  return { x: b.x, y: b.y, w: b.width, h: b.height };
+}
+/** A free piece and an open spot are there (again): a refusal may keep the board busy for a moment. */
+const ready = (page: Page, walk: Walk) =>
+  expect
+    .poll(async () => (await visibleFree(walk)).length > 0 && (await openSpots(page)) > 0, { timeout: 8000 })
+    .toBe(true)
+    .then(() => true, () => false);
+
+/** On the drag step, after its opening line. */
+async function atDrag(page: Page, walk: Walk): Promise<void> {
   expect(await walk.findDragStep(), "a step with a free piece and an open spot").not.toBe(-1);
   await page.waitForTimeout(800);
-  const spot = ((await walk.boxes(OPEN))[0] as { box: Box }).box;
-  return { spot, before: { open: await openSpots(page), loose: await loose(page), inSpot: await piecesIn(page, spot) } };
+}
+
+/** Every free piece with every open spot, the marked ones first, until `act` lands one. */
+async function tryPairs(page: Page, walk: Walk, act: (piece: number, spot: number, spotBox: Box) => Promise<"next-piece" | void>): Promise<boolean> {
+  const pieces = await ordered(page, FREE, "from", true);
+  const spots = await ordered(page, OPEN, "to", false);
+  for (const p of pieces) {
+    for (const o of spots) {
+      if (!(await ready(page, walk))) return false;
+      await page.keyboard.press("Escape");
+      const spot = await boxOf(page, OPEN, o);
+      const before = await counts(page, spot);
+      if ((await act(p, o, spot)) === "next-piece") {
+        if (await settledLanding(page, before, spot)) return true;
+        break;
+      }
+      if (await settledLanding(page, before, spot)) return true;
+    }
+  }
+  return false;
 }
 
 for (const s of STORIES) {
@@ -56,17 +121,35 @@ for (const s of STORIES) {
       test.skip(!s.drag, s.why.drag ?? "");
       test.setTimeout(150_000);
       await walk.open(id);
-      const { spot, before } = await atDrag(page, walk);
-      const piece = (await visibleFree(walk))[0] as { box: Box };
-      await walk.touchDrag(piece.box, spot);
-      await expect.poll(() => landed(page, before, spot), { timeout: 2000, message: "walk:K11-drop-lands" }).toBe(true);
+      await atDrag(page, walk);
+      const dropped = await tryPairs(page, walk, async (p, _o, spot) => walk.touchDrag(await boxOf(page, FREE, p), spot));
+      expect(dropped, "walk:K11-drop-lands").toBe(true);
 
-      await page.waitForTimeout(800);
-      const next = (await visibleFree(walk))[0];
-      if (!next) return;
-      const looseNow = await loose(page);
-      await walk.touchTap(next.box, 3);
-      await expect.poll(() => heldOrPlaced(page, looseNow), { timeout: 2000, message: "a wobbly tap holds one piece" }).toBe(true);
+      // A fresh board on the drag step: after a landing the story may have moved on (fish's last stair locks KI-tty).
+      await page.goto("about:blank");
+      await walk.open(id);
+      await atDrag(page, walk);
+      const spot = await boxOf(page, OPEN, 0);
+      let tapped = false;
+      let refusedOnly = false;
+      for (const p of await ordered(page, FREE, "from", true)) {
+        if (!(await ready(page, walk))) break;
+        await page.keyboard.press("Escape");
+        const before = await counts(page, spot);
+        const heard = (await walk.heard()).length;
+        await walk.touchTap(await boxOf(page, FREE, p), 3);
+        const isHeld = await expect
+          .poll(() => held(page), { timeout: 1500 })
+          .toBe(true)
+          .then(() => true, () => false);
+        if (isHeld || (await settledLanding(page, before, spot))) {
+          tapped = true;
+          break;
+        }
+        // Refused (the piece stays, she says why): the tap registered, but only counts if no piece can be held.
+        if ((await walk.heard()).length > heard) refusedOnly = true;
+      }
+      expect(tapped || refusedOnly, "a wobbly tap holds one piece").toBe(true);
     });
 
     test(`walk:K11-place-by-click ${id}: click a piece, click the open spot: placed`, async ({ page, walk }, info) => {
@@ -74,12 +157,15 @@ for (const s of STORIES) {
       test.skip(!s.drag, s.why.drag ?? "");
       test.setTimeout(120_000);
       await walk.open(id);
-      const { spot, before } = await atDrag(page, walk);
-      await page.locator(FREE).filter({ visible: true }).first().click();
-      await page.waitForTimeout(300);
-      // With exactly one open spot the click on the piece places it at once (drag.tsx `activate`).
-      if (!(await landed(page, before, spot))) await page.locator(OPEN).first().click();
-      await expect.poll(() => landed(page, before, spot), { timeout: 3000, message: "walk:K11-place-by-click" }).toBe(true);
+      await atDrag(page, walk);
+      const placed = await tryPairs(page, walk, async (p, o) => {
+        await page.locator(FREE).nth(p).click();
+        await page.waitForTimeout(300);
+        // With exactly one open spot the click on the piece places it at once (drag.tsx `activate`), or refuses it.
+        if (!(await held(page))) return "next-piece";
+        await page.locator(OPEN).nth(o).click();
+      });
+      expect(placed, "walk:K11-place-by-click").toBe(true);
     });
 
     test(`walk:K11-place-by-keys ${id}: Enter on a piece, Tab to the open spot, Enter: placed`, async ({ page, walk }, info) => {
@@ -87,20 +173,24 @@ for (const s of STORIES) {
       test.skip(!s.drag, s.why.drag ?? "");
       test.setTimeout(120_000);
       await walk.open(id);
-      const { spot, before } = await atDrag(page, walk);
-      await page.locator(FREE).filter({ visible: true }).first().focus();
-      await page.keyboard.press("Enter");
-      await page.waitForTimeout(300);
-      if (!(await landed(page, before, spot))) {
+      await atDrag(page, walk);
+      let reached = false;
+      const placed = await tryPairs(page, walk, async (p, o) => {
+        await page.locator(FREE).nth(p).focus();
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(300);
+        if (!(await held(page))) return "next-piece";
         let onSpot = false;
         for (let t = 0; t < 80 && !onSpot; t++) {
           await page.keyboard.press("Tab");
-          onSpot = await page.evaluate((sel) => document.activeElement?.matches(sel) ?? false, OPEN);
+          onSpot = await page.evaluate(([sel, i]) => document.activeElement === document.querySelectorAll(sel)[i], [OPEN, o] as const);
         }
-        expect(onSpot, "Tab reaches an open spot").toBe(true);
+        if (!onSpot) return;
+        reached = true;
         await page.keyboard.press("Enter");
-      }
-      await expect.poll(() => landed(page, before, spot), { timeout: 3000, message: "walk:K11-place-by-keys" }).toBe(true);
+      });
+      expect(placed || reached, "Tab reaches an open spot").toBe(true);
+      expect(placed, "walk:K11-place-by-keys").toBe(true);
     });
   });
 }

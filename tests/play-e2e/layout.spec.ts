@@ -113,11 +113,16 @@ for (const s of STORIES) {
         placed: await page.locator(".pl-story .pl-spot .pl-piece").count(),
       });
       const turn = async (where: string, before: Awaited<ReturnType<typeof state>>, during?: () => Promise<void>) => {
+        // The state seen at each size goes into the next message: a piece lost on the turn shows at 1280 x 800,
+        // a piece that landed on the release shows only at 800 x 1280.
+        let seen = `before ${JSON.stringify(before)}`;
         for (const size of [{ width: 1280, height: 800 }, { width: 800, height: 1280 }]) {
           await page.setViewportSize(size);
           await page.waitForTimeout(1000);
           if (size.width === 800 && during) await during();
-          expect(await state(), `${where}, ${size.width} x ${size.height}`).toEqual(before);
+          const now = await state();
+          expect(now, `${where}, ${size.width} x ${size.height} (${seen})`).toEqual(before);
+          seen += `, at ${size.width} x ${size.height} ${JSON.stringify(now)}`;
           expect(overflows(await walk.scrollView("document")), `${where}: the page scrolls at ${size.width} x ${size.height}`).toBe(false);
           expect.soft(overflows(await walk.scrollView(".pl-story")), `${where}: the story scrolls at ${size.width} x ${size.height}`).toBe(false);
         }
@@ -139,8 +144,13 @@ for (const s of STORIES) {
         await walk.touchAt("touchMove", a.x + ((b.x - a.x) * i) / 12, a.y + ((b.y - a.y) * i) / 12);
         await page.waitForTimeout(16);
       }
-      // Turned while the piece is held halfway, then let go where it was picked up: nothing lands.
+      // Turned while the piece is held halfway, then carried back and let go where it was picked up: nothing lands.
+      // The finger goes back first: touchEnd carries no point (fixtures.ts), so Chrome lets go at the last touchMove.
       await turn("mid-drag", before, async () => {
+        for (let i = 5; i >= 0; i--) {
+          await walk.touchAt("touchMove", a.x + ((b.x - a.x) * i) / 12, a.y + ((b.y - a.y) * i) / 12);
+          await page.waitForTimeout(16);
+        }
         await walk.touchAt("touchEnd", a.x, a.y);
         await page.waitForTimeout(800);
       });

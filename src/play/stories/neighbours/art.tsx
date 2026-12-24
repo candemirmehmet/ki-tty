@@ -115,6 +115,12 @@ export const LOOK = `
 .nb-ten[data-on="true"] { border-color: #3b3b3b; background: #ffffffaa; }
 .nb-count { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; min-width: 34px; height: 34px; color: #fff; font-size: 20px; font-weight: 700; background: #6c7bd9; border-radius: 17px; }
 .nb-porch { display: grid; place-items: center; height: 58px; margin-top: 4px; }
+/* The claim board (decide and why): a low street, so the three WHY cards fit under it at 1024 x 768. Its porch is
+   empty, its bags are labels, and 1234's pieces need one 44 px stick row (body 136 -> 76, top 66 -> 44: 144 px). */
+.nb-wrap[data-low] .nb-top { height: 44px; }
+.nb-wrap[data-low] .nb-bag { min-height: 40px; }
+.nb-wrap[data-low] .nb-body { height: 76px; }
+.nb-wrap[data-low] .nb-porch { display: none; }
 .nb-act { display: inline-flex; align-items: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 4px 10px; font: inherit; font-size: 16px; font-weight: 700; background: #ffd23f; border: 0; border-radius: 14px; box-shadow: 0 4px 0 #0002; cursor: pointer; }
 .nb-act:focus-visible, .nb-grab:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .nb-grab { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 4px 8px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 14px; }
@@ -155,11 +161,16 @@ export const LOOK = `
 .nb-card:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .nb-ops { display: inline-flex; gap: 8px; }
 .nb-frame .nb-op, .nb-op { min-width: 64px; min-height: 64px; font: inherit; font-size: 30px; font-weight: 700; background: #fff; border: 3px solid #6c7bd9; border-radius: 999px; cursor: pointer; }
-.nb-op[aria-pressed="true"] { color: #fff; background: #6c7bd9; }
+/* Pressed: white on the kit's pressed violet #4b58b8 (about 6.2 to 1), as the pressed «Steiler». */
+.nb-op[aria-pressed="true"] { color: #fff; background: #4b58b8; border-color: #4b58b8; }
 .nb-tap { display: inline-flex; }
 .nb-act[aria-disabled="true"] { opacity: 0.5; cursor: default; box-shadow: none; }
 .pl-spot.nb-bag:not(.nb-on):not(.nb-paid) { opacity: 0.5; }
 .nb-frame .nb-card[data-seen="true"], .nb-card[data-seen="true"] { background: #fffcf0; box-shadow: 0 6px 0 #0001, inset 0 0 0 3px #e8d9bf; }
 .nb-frame .nb-card, .nb-card { border: 3px solid #e8c766; }
 .nb-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+/* Practice: the text back button wraps the row onto two lines, so the row gap and the written sum's padding give the
+   17 px the page scrolled by at 1024 x 768 (row gap 16 -> 8, padding 12 -> 5 top and bottom: 22 px). */
+.nb-prow { row-gap: 8px; }
+.pl-story:has(.nb-prow) .nb-written { padding-block: 5px; }
 `;

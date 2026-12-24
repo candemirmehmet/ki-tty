@@ -126,16 +126,19 @@ const boxesOf = (page: Page, sel: string): Promise<Box[]> =>
     }),
   );
 
-/** The visible buttons of the story's action row: on one row when some height crosses all of them; the row's width. */
-async function actionRow(page: Page): Promise<{ one: boolean; width: number; n: number }> {
-  return page.locator(".pl-story .pl-actions").first().evaluate((row) => {
-    const bs = [...row.querySelectorAll("button")].map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+/** The visible buttons of the story's action row (without those matching `skip`): on one row when some height crosses all of them; the row's width. */
+async function actionRow(page: Page, skip?: string): Promise<{ one: boolean; width: number; n: number }> {
+  return page.locator(".pl-story .pl-actions").first().evaluate((row, sk) => {
+    const bs = [...row.querySelectorAll("button")]
+      .filter((b) => !sk || !b.matches(sk))
+      .map((b) => b.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0);
     const top = Math.max(...bs.map((r) => r.top));
     const bottom = Math.min(...bs.map((r) => r.bottom));
     const left = Math.min(...bs.map((r) => r.left));
     const right = Math.max(...bs.map((r) => r.right));
     return { one: bs.length > 0 && top < bottom, width: Math.round(right - left), n: bs.length };
-  });
+  }, skip);
 }
 
 /** No page scroll and no story scroll. */
@@ -155,14 +158,21 @@ async function toPractice(walk: Walk): Promise<void> {
 const FISH_PIECE = ".fi-big-plate .pl-to-kitty";
 const fishNext = (page: Page) => page.locator(".pl-story .pl-actions").getByRole("button", { name: KIT.next.de });
 
+/** Presses a control that moves for ever by design (an endless wiggle): Playwright's stability wait would never end. */
+async function pressMoving(target: Locator, mobile: boolean): Promise<void> {
+  if (mobile) await target.tap({ force: true });
+  else await target.click({ force: true });
+}
+
 /** Steep part a: opens what part a asks to open, takes «Zeig es mir», else feeds the first edible piece, until `stop()`. */
-async function fishPartA(page: Page, walk: Walk, stop: () => Promise<boolean>): Promise<boolean> {
+async function fishPartA(page: Page, walk: Walk, mobile: boolean, stop: () => Promise<boolean>): Promise<boolean> {
   for (let m = 0; m < 120; m++) {
     if (await stop()) return true;
     const opener = page.locator(".fi-open:not(:disabled)");
     const show = page.locator(".pl-story .pl-actions").getByRole("button", { name: FISH.showMe.de });
     const piece = page.locator(`${FISH_PIECE}:not([aria-disabled='true'])`);
-    if ((await opener.count()) > 0) await walk.press(opener.first());
+    // The opener wiggles without end (BigRound.tsx `fi-open-wiggle ... infinite`, off in calm mode).
+    if ((await opener.count()) > 0) await pressMoving(opener.first(), mobile);
     else if ((await show.count()) > 0) await walk.press(show.first());
     else if ((await piece.count()) > 0) await walk.press(piece.first());
     await page.waitForTimeout(800);
@@ -170,15 +180,17 @@ async function fishPartA(page: Page, walk: Walk, stop: () => Promise<boolean>): 
   return stop();
 }
 
-test("walk:fish-steep-b-empties: part b eats every piece and the need panel reads have minus want", { tag: storyTags(row("fish")) }, async ({ page, walk }, info) => {
+test("walk:fish-steep-b-empties: part b eats every piece and the need panel reads have minus want", { tag: storyTags(row("fish")) }, async ({ page, walk, isMobile }, info) => {
   only(info, "chrome", "tablet-upright");
   test.setTimeout(300_000);
   await walk.open("fish");
   await toPractice(walk);
   await walk.seekRound({ steep: true, until: async () => (await page.locator(".fi-big").count()) > 0, rounds: 2 });
   await expect(page.locator(".fi-big")).toBeVisible();
-  expect(await fishPartA(page, walk, async () => (await fishNext(page).count()) > 0), "part a done").toBe(true);
-  // Review S5 second look: after the last opening of part a the board still fits.
+  expect(await fishPartA(page, walk, isMobile, async () => (await fishNext(page).count()) > 0), "part a done").toBe(true);
+  // Review S5 second look: after the last opening of part a the board still fits. Read at rest: «Weiter» enters with
+  // the kit's pop (scale about 1.05 for a moment), which overhangs the story by 2 px while it plays.
+  await page.waitForTimeout(1000);
   await fits(walk, "steep part a done");
   const [have = 0, want = 0] = ((await page.locator(".fi-eq").first().textContent()) ?? "").match(/\d+/g)?.map(Number) ?? [];
   expect(have, "the part a MathCard").toBeGreaterThan(want);
@@ -195,13 +207,14 @@ test("walk:fish-steep-b-empties: part b eats every piece and the need panel read
     await page.waitForTimeout(800);
   }
   await expect(page.locator(FISH_PIECE), "no piece left on the plate").toHaveCount(0);
-  const need = (await page.locator(".fi-need-row").allTextContents()).map((t) => Number(t.trim()));
+  // The crate and bundle icons carry their own "100" and "10" labels, so the count is the last number in a row.
+  const need = (await page.locator(".fi-need-row").allTextContents()).map((t) => Number(t.match(/\d+/g)?.pop()));
   expect(need, "three need rows").toHaveLength(3);
   const [nh = 0, nt = 0, no = 0] = need;
   expect(100 * nh + 10 * nt + no, `need ${need.join(", ")} against ${have} - ${want}`).toBe(have - want);
 });
 
-test("walk:fish-practice-one-row: the practice row is one row, normal and steep part a with «Zeig es mir», DE and TR", { tag: storyTags(row("fish")) }, async ({ page, walk }, info) => {
+test("walk:fish-practice-one-row: the practice row is one row, normal and steep part a with «Zeig es mir», DE and TR", { tag: storyTags(row("fish")) }, async ({ page, walk, isMobile }, info) => {
   only(info, "chrome", "tablet-upright");
   test.setTimeout(240_000);
   await walk.open("fish");
@@ -217,7 +230,7 @@ test("walk:fish-practice-one-row: the practice row is one row, normal and steep 
   await walk.setLang("de");
   await walk.seekRound({ steep: true, until: async () => (await page.locator(".fi-big").count()) > 0, rounds: 2 });
   const show = () => page.locator(".pl-story .pl-actions").getByRole("button", { name: FISH.showMe.de });
-  expect(await fishPartA(page, walk, async () => (await show().count()) > 0), "«Zeig es mir» shows").toBe(true);
+  expect(await fishPartA(page, walk, isMobile, async () => (await show().count()) > 0), "«Zeig es mir» shows").toBe(true);
   for (const lang of ["de", "tr"] as const) {
     await walk.setLang(lang);
     const r = await actionRow(page);
@@ -245,7 +258,8 @@ async function nbSolve(page: Page, walk: Walk, stop: () => Promise<boolean>, mov
     else if ((await page.locator(FREE).count()) > 0 && (await page.locator(OPEN).count()) > 0) {
       await walk.press(page.locator(FREE).first());
       await page.waitForTimeout(300);
-      await walk.press(page.locator(OPEN).first());
+      // With exactly one open spot the press on the piece places it at once (drag.tsx `activate`).
+      if ((await page.locator(OPEN).count()) > 0) await walk.press(page.locator(OPEN).first());
     }
     await page.waitForTimeout(900);
   }
@@ -342,16 +356,31 @@ const overlapPx = (a: Box, b: Box) => Math.min(a.x + a.w, b.x + b.w) - Math.max(
 
 test("walk:halves-no-middle-ring: in the game the hand goes from the fence to the first gap, never to the middle one", { tag: storyTags(row("halves")) }, async ({ page, walk }, info) => {
   only(info, "chrome");
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   await walk.open("halves");
   await walk.goStep(2);
+  // The game opens with «Zeig es mir» (T.fenceIntro), so the hand rightly taps it first. Her turn starts once
+  // KI-tty's first cut is done: T.nowYou, the fence back in its box, the gaps of the kept half on the row.
+  const from0 = (await walk.heard()).length;
+  const showBtn = page.locator(".pl-story .pl-actions").getByRole("button", { name: new RegExp(`^${HALVES.showBtn.de}`) });
+  await expect(showBtn.first()).toBeVisible({ timeout: 15_000 });
+  await walk.press(showBtn.first());
+  await expect
+    .poll(async () => (await walk.heard()).slice(from0).map(lineOf).includes(HALVES.nowYou.de), { timeout: 90_000, message: "KI-tty's demo ends with T.nowYou" })
+    .toBe(true);
+  await expect(page.locator(".hv-fencebox .pl-piece")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".hv-gap").first()).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1000);
   const rings = await helpRings(page, walk);
   expect(rings, "from and to").toHaveLength(2);
   const [from, to] = rings as [Box, Box];
   expect((await ringAgainst(page, from, ".hv-fencebox")).in, "the hand starts on the fence").toBe(true);
-  const [first] = await boxesOf(page, ".hv-gap");
+  const gaps = await boxesOf(page, ".hv-gap");
+  const [first] = gaps;
   expect(first && sameBox(to, first), `to ${JSON.stringify(to)} is the first gap ${JSON.stringify(first)}`).toBe(true);
+  // After the demo the gap between 8 and 9 is gone; the middle of the kept half is the gap to keep clear.
+  const mid = gaps[Math.floor(gaps.length / 2)];
+  if (mid && mid !== first) expect(sameBox(to, mid), `never the middle gap ${JSON.stringify(mid)}`).toBe(false);
   const middle = await boxesOf(page, `.hv-gap[aria-label="${HALVES.gap(8, 9).de}"]`);
   for (const m of middle) expect(sameBox(to, m), "never the gap between 8 and 9").toBe(false);
 });
@@ -376,6 +405,18 @@ test("walk:halves-32-fits: 32 sheds fit 640 px with no page scroll; every gap 48
 const SB_SCISSORS = ".slanted-bed-tool-hand .pl-piece";
 const sbChip = (page: Page, straight: boolean) => page.locator(`.slanted-bed-chip[aria-label="${SLANTED.ariaLine(straight).de}"]`);
 
+/** In the slide steps a cut only opens phase 'piece' (cut.tsx onPlace): moves the cut piece to the other end of the bed. */
+async function sbSlide(page: Page, walk: Walk): Promise<void> {
+  const piece = page.locator(".pl-story .slanted-bed-piece");
+  expect(await piece.first().waitFor({ timeout: 10_000 }).then(() => true, () => false), "the cut piece shows").toBe(true);
+  expect(await pressOpen(walk, piece.first()), "the cut piece opens").toBe(true);
+  await page.waitForTimeout(300);
+  // One open spot (the end): the press on the piece places it at once (drag.tsx `activate`).
+  const end = page.locator(`.pl-story .pl-spot[data-open='true'][aria-label="${SLANTED.ariaEnd.de}"]`);
+  if ((await end.count()) > 0) await walk.press(end.first());
+  await page.waitForTimeout(800);
+}
+
 /** Takes Opa's scissors and taps a cut line: the straight one or a slanted one. */
 async function sbCut(page: Page, walk: Walk, straight: boolean): Promise<void> {
   expect(await pressOpen(walk, page.locator(SB_SCISSORS).first()), "the scissors open").toBe(true);
@@ -394,12 +435,24 @@ test("walk:slanted-bed-no-line-ring: after a wrong cut the hand taps the scissor
     await walk.open("slanted-bed");
     await walk.goStep(step);
     if (!(await page.locator(SB_SCISSORS).first().waitFor({ timeout: 15_000 }).then(() => true, () => false))) continue;
+    // The lean step arms the scissors only after her prediction (Story.tsx LeanStep `armed`).
+    const guess = page.locator(".pl-story .pl-choices .pl-choice:not([disabled])");
+    if (await guess.first().waitFor({ timeout: 5000 }).then(() => true, () => false)) {
+      expect(await pressOpen(walk, guess.first()), `step ${step}: a prediction`).toBe(true);
+      await page.waitForTimeout(1500);
+    }
     await sbCut(page, walk, false);
+    if ((await page.locator(".pl-story .slanted-bed-piece").count()) > 0) await sbSlide(page, walk);
+    const retry = page.locator(".pl-story").getByRole("button", { name: new RegExp(`^${SLANTED.btnRetry.de}`) });
+    await expect(retry.first(), `step ${step}: the wrong cut shows`).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(2500);
     const ring = await helpRing(page, walk);
     expect(ring, `step ${step}: a ring after help`).not.toBeNull();
     if (!ring) continue;
-    expect((await ringAgainst(page, ring, ".slanted-bed-tool-hand")).in, `step ${step}: the hand on the scissors`).toBe(true);
+    const onAction = (await ringAgainst(page, ring, ".pl-story .pl-actions button")).is;
+    info.annotations.push({ type: "wrong-cut ring", description: `slanted-bed step ${step}: ring ${JSON.stringify(ring)}${onAction ? " round an action button" : ""}` });
+    // Soft, so the lean step and the cut-line check still run when this one fails (a story finding, not the harness).
+    expect.soft((await ringAgainst(page, ring, ".slanted-bed-tool-hand")).in, `step ${step}: the hand on the scissors`).toBe(true);
     const chip = await ringAgainst(page, ring, ".slanted-bed-chip");
     expect(chip.in || chip.is, `step ${step}: never a cut line`).toBe(false);
     checked++;
@@ -505,8 +558,11 @@ test("walk:recipe-tray-ring: on a part row the hand rings the tray, in tea and i
       await walk.press(page.locator(".pl-story .pl-actions").getByRole("button", { name: RECIPE.more.de }).first());
       await page.waitForTimeout(2000);
     }
+    // Two cards back: with one the tray holds one card and a ring round the tray is a ring round that card.
+    await rcTakeBack(page, walk);
     await rcTakeBack(page, walk);
     await expect(page.locator(RC_TRAY)).toBeVisible();
+    expect(await page.locator(`${RC_TRAY} .pl-piece`).count(), `${example}: cards in the tray`).toBeGreaterThanOrEqual(2);
     const ring = await helpRing(page, walk);
     expect(ring, `${example}: a ring after help`).not.toBeNull();
     if (!ring) continue;
@@ -520,7 +576,8 @@ test("walk:recipe-takeback-after-run: no hand on a placed card before «Los»; a
   test.setTimeout(180_000);
   await walk.open("recipe");
   await walk.goStep(RC_MORE);
-  const go = page.locator(".pl-story .pl-actions").getByRole("button", { name: RECIPE.go.de }).first();
+  // Anchored: the hint T.full ("Alle Plätze sind voll. Drück «Los»!") is a button too and comes first.
+  const go = page.locator(".pl-story .rc-row").getByRole("button", { name: new RegExp(`^${RECIPE.go.de}\\b`) }).first();
   await expect(go).toBeEnabled({ timeout: 15_000 });
   await expect(rcTaps(page), "before «Los»").toHaveCount(0);
   expect(await pressOpen(walk, go), "«Los»").toBe(true);
@@ -530,15 +587,21 @@ test("walk:recipe-takeback-after-run: no hand on a placed card before «Los»; a
 
 const SO_ASK = /(ist|sind) (grösser|dicker)\. Tauschen oder so lassen\?|daha (büyük|kalın)\. Yer değiştirelim mi/;
 const soCmp = (page: Page) => page.locator(".pl-story .so-cmp[data-decision]");
+/** The compare's buttons and its hint (Bubble.tsx: the Hint T.doCompare right after the decision). */
+const SO_CMP_PARTS = ".so-cmp button, .so-cmp + .pl-hint";
 
-/** Her compares on the shelf: the next magnifier, a few seconds of KI-tty, then the first of the two buttons. */
+/** Her compares on the shelf: the next magnifier when the compare is closed, a few seconds of KI-tty, then the
+ * first of the two buttons. Without magnifiers (the cards example, practice) the compare is open at once. */
 async function soCompares(page: Page, walk: Walk, n: number): Promise<number> {
   let done = 0;
   for (let i = 0; i < n; i++) {
     const pair = page.locator(".so-pair[data-next='true']:not(:disabled)");
-    if (!(await pair.first().waitFor({ timeout: 15_000 }).then(() => true, () => false))) break;
-    await walk.press(pair.first());
-    if (!(await soCmp(page).waitFor({ timeout: 8000 }).then(() => true, () => false))) break;
+    const either = await page.locator(`.pl-story .so-cmp[data-decision], .so-pair[data-next='true']:not(:disabled)`).first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    if (!either) break;
+    if (!(await soCmp(page).isVisible())) {
+      await walk.press(pair.first());
+      if (!(await soCmp(page).waitFor({ timeout: 8000 }).then(() => true, () => false))) break;
+    }
     await page.waitForTimeout(3000);
     if (!(await pressOpen(walk, soCmp(page).locator("button").first()))) break;
     done++;
@@ -582,23 +645,31 @@ test("walk:sorting-compare-ring: in her compare the hand rings both buttons as o
   expect(ringMarksOneOption(ring, await boxesOf(page, ".so-cmp[data-decision] button")), "never one button").toBe(false);
 });
 
-test("walk:sorting-practice-row: the practice row fits, one row before a compare, DE and TR", { tag: storyTags(row("sorting")) }, async ({ page, walk }, info) => {
+test("walk:sorting-practice-row: the practice row fits with no scroll, DE and TR", { tag: storyTags(row("sorting")) }, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-upright");
   test.setTimeout(180_000);
   await walk.open("sorting");
   await toPractice(walk);
   await page.waitForTimeout(1500);
   const notes: string[] = [];
+  // A practice round has no magnifiers: the compare is open from the start (Bubble.tsx `pick` false). Then the
+  // one-row check is on the bar without the compare, and the row with it is measured as the compare state.
+  const open = await soCmp(page).isVisible();
   for (const lang of ["de", "tr"] as const) {
     await walk.setLang(lang);
-    const r = await actionRow(page);
-    expect(r.one, `${lang}: one row of ${r.n} buttons`).toBe(true);
-    await fits(walk, `practice ${lang}`);
-    notes.push(`${lang} ${r.width} px`);
+    const r = await actionRow(page, open ? SO_CMP_PARTS : undefined);
+    // Task 20 Step 5: the row may wrap, a wrap into a scroll fails. Back, the bar and «Noch ein Beispiel» alone are
+    // about 811 px at the kit's sizes, wider than 660, so one row is noted, not required.
+    await fits(walk, `practice ${lang}${open ? " compare" : ""}`);
+    notes.push(`${lang} ${r.one ? "one row" : "wraps"} ${r.width} px`);
+    if (open) {
+      const c = await actionRow(page);
+      notes.push(`compare ${lang} ${c.one ? "one row" : "wraps"} ${c.width} px`);
+    }
   }
   // Review S3 code row 6: the compare adds «Tauschen», «So lassen» and the hint to the row; it must not scroll.
   const pair = page.locator(".so-pair[data-next='true']:not(:disabled)").first();
-  if (await pair.waitFor({ timeout: 10_000 }).then(() => true, () => false)) {
+  if (!open && (await pair.waitFor({ timeout: 10_000 }).then(() => true, () => false))) {
     await walk.press(pair);
     await expect(soCmp(page)).toBeVisible({ timeout: 8000 });
     for (const lang of ["tr", "de"] as const) {

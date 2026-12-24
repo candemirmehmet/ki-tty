@@ -20,6 +20,25 @@ const backOut = (page: Page): Locator =>
 /** Recipe's NavBtn back carries pl-steep too, so the switch is the one in the practice bar. */
 const steepIn = (page: Page) => page.locator(".pl-practice .pl-steep");
 
+/**
+ * A story may hide the practice bar while its own button waits (fish's steep part a while «Zeig es mir» or «Weiter»
+ * shows: plan Task 11 Step 5). Then she presses that button, as a child would, until the bar is back (at most 3
+ * times), so the switch is read at a moment it is on screen. No bar hidden: nothing is pressed. With no such
+ * button, a decision holds the bar back (coins' steep round asks her verdict first): she answers it.
+ */
+async function barBack(page: Page, walk: Walk): Promise<void> {
+  const tap = page.locator(".pl-story [data-guide='tap']").first();
+  const verdict = page.locator(".pl-story [data-decision] button").first();
+  for (let i = 0; i < 3 && (await page.locator(".pl-practice").count()) === 0; i++) {
+    if (await tap.isVisible()) await walk.press(tap);
+    else if (await verdict.isVisible()) {
+      await expect(verdict).not.toHaveAttribute("aria-disabled", "true", { timeout: 30_000 });
+      await walk.press(verdict);
+    }
+    await steepIn(page).waitFor({ timeout: 10_000 }).catch(() => {});
+  }
+}
+
 async function practiceStep(walk: Walk): Promise<number> {
   return (await walk.stepsOfKind("practice"))[0] ?? (await walk.stepCount()) - 1;
 }
@@ -75,6 +94,8 @@ for (const s of STORIES) {
         test.info().annotations.push({ type: "person check", description: `${id}: ${s.why.steep}; walk:K5-steep-pressed by hand` });
       } else {
         await walk.press(steep);
+        await page.waitForTimeout(1500);
+        await barBack(page, walk);
         await expect(steep, "walk:K5-steep-pressed").toHaveAttribute("aria-pressed", "true");
         await expect(steep).toHaveCSS("background-color", PRESSED);
         await walk.press(steep);
@@ -101,7 +122,12 @@ for (const s of STORIES) {
       await enterPractice(page, walk, s.practiceEntry === "button");
       await expect(steepIn(page)).toBeVisible({ timeout: 10_000 });
       let pressed = 0;
-      await walk.seekRound({ steep: true, until: async () => pressed++ >= 1, rounds: 1 });
+      // The bar comes back before each «Nochmal» and before the read (Review Focus 4: band and pressed look).
+      const until = async () => {
+        await barBack(page, walk);
+        return pressed++ >= 1;
+      };
+      await walk.seekRound({ steep: true, until, rounds: 1 });
       await expect(steepIn(page)).toHaveAttribute("aria-pressed", "true");
       await page.waitForTimeout(1500);
       const before = await boardNumbers(page);
@@ -112,6 +138,7 @@ for (const s of STORIES) {
       const viaButton = s.practiceEntry === "button" && (await practise(page).first().waitFor({ timeout: 5000 }).then(() => true, () => false));
       if (viaButton) await walk.press(practise(page).first());
       else await walk.goStep(await practiceStep(walk));
+      await barBack(page, walk);
 
       await expect(steepIn(page), "walk:K5-steep-kept: the band").toHaveAttribute("aria-pressed", "true", { timeout: 10_000 });
       await expect(steepIn(page), "walk:K5-steep-kept: the pressed look").toHaveCSS("background-color", PRESSED);

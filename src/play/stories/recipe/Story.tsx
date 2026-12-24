@@ -377,6 +377,7 @@ export function RecipeStory() {
             onPlace={place}
             onTakeBack={takeBack}
             move={move}
+            bare={s.step !== "build"}
           />
         )}
 

@@ -231,7 +231,7 @@ function Shop({ have, price, paid, over, kite }: { have: number; price: number; 
 
 const EX_LOOK = `
 .fi-stairs { position: relative; align-self: center; display: flex; align-items: flex-end; gap: ${STEP_GAP}px; height: ${stepHeight(TOP_STEP) + 70}px; }
-.pl-spot.fi-step { flex: none; width: ${STEP_W}px; border-radius: 12px 12px 0 0; background: #e8d3ad; box-shadow: inset 0 6px 0 #d4b98a; font-size: 24px; color: #7a5a2c; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+.pl-spot.fi-step { flex: none; width: ${STEP_W}px; border-radius: 12px 12px 0 0; background: #e8d3ad; box-shadow: inset 0 6px 0 #d4b98a; font-size: 24px; color: #5c4320; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
 .pl-spot.fi-step:first-child { background: #cfe3c4; box-shadow: none; }
 .fi-token { position: absolute; z-index: 3; }
 .fi-token-move { transition: left 0.4s ease, bottom 0.4s ease; }

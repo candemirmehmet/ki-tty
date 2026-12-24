@@ -231,6 +231,7 @@ export function Board({
   onPlace,
   onTakeBack,
   move = null,
+  bare = false,
 }: {
   routine: Routine;
   cards: readonly Card[];
@@ -246,6 +247,8 @@ export function Board({
   onTakeBack: (slot: number) => void;
   /** What the show-me hand may show: only a card to take back, after a failed run until the row is full again (`handTarget`). */
   move?: Move;
+  /** Past the build (claim, why, swap): an empty tray is left out, so the question under the board fits at 1024 x 768. */
+  bare?: boolean;
 }) {
   const k = useKitty();
   const byId = new Map(cards.map((c) => [c.id, c]));
@@ -274,7 +277,7 @@ export function Board({
       <div className="rc-board">
         <div className="rc-top">
           <Kitchen routine={routine} layers={layers} />
-          {left.length > 0 ? <Decision>{tray}</Decision> : tray}
+          {left.length > 0 ? <Decision>{tray}</Decision> : bare ? null : tray}
         </div>
         <div className="rc-slots">
           {slots.map((id, i) => {

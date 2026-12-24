@@ -16,7 +16,9 @@ export default defineStory({ id: "coins", category: "zeit-geld", order: 30, titl
 `<><Scene>pictures</Scene><Actions>buttons</Actions></>`. A home button is always in the bar. A story that throws goes Home;
 KI-tty asks `KIT.homeAsk`. Below 1100 px wide the top bar is compact: the logo and the word on the
 home button are hidden visually (screen readers still read them), and below 900 px the step bar takes its own row.
-Button fills carry dark ink (`--ink`) and every kit button shows a 4 px violet ring on keyboard focus (`play.css`).
+Button fills carry dark ink (`--ink`) and every button in the story and the step bar shows a 4 px violet ring on
+keyboard focus (`play.css`): kit buttons, `Piece`, `Spot`, `Hint` and a story's own buttons alike, so a story needs
+no focus rule of its own. A `TurnButton` draws it on its disc.
 On an upright tablet (portrait below 1100 px) KI-tty and her bubble sit in one row above the story, the bubble
 left of the cat with its tail pointing at her; the story gets the full width (about 768 x 870 at 800 x 1280). The
 switch is CSS only, so turning the tablet keeps the step and its state. Side by side, the story alone sets the
@@ -145,7 +147,10 @@ The show-me hand comes by itself once per step, 9 quiet seconds after KI-tty's l
 ended, and at the latest about 20 s after the step starts or after her last tap, even if the end of a line is
 lost; after that only on the help button or after a step change (values: `HAND_TIMING` in `kit/tuning.ts`).
 It shows the gesture or a free target, never the answer: ring 1 on what to take, ring 2 on where it goes. It
-finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button. When that
+finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button; while a
+Decision waits (one of its choices can be pressed now or after KI-tty's show) that big button is skipped and the
+Decision is ringed, so a way back or `PractiseButton` beside it is never tapped. A choice turned off by the story
+(`disabled` on `NumberChoices` or `JudgeButtons`) counts as answered: then the big button is tapped again. When that
 would show the wrong gesture (a custom button; an order), mark it: `<Piece guide>`, `<Spot guide>`, or
 `data-guide="from" | "to" | "tap"` on your own element (`tap` = click here, wins over the rest). Keep `accepts`
 false on spots where nothing can go and nothing needs saying, so no ring shows there. Where a wrong drop should

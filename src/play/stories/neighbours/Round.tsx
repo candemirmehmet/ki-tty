@@ -1,7 +1,7 @@
 // Practice: plus or minus with new numbers, done by her in the houses like the worked sums.
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { PracticeBar, sfx, usePractice, useKitty } from "../../kit/index.ts";
+import { BigButton, PracticeBar, Txt, sfx, usePractice, useKitty } from "../../kit/index.ts";
 import type { Practice } from "../../kit/index.ts";
 import { MINUS, PLUS } from "./logic.ts";
 import type { Op } from "./logic.ts";
@@ -35,8 +35,11 @@ export function useNbPractice(): NbPractice {
   };
 }
 
-/** With `done`, the show-me hand points at the new-round buttons instead of "Zur Auswahl". */
-export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: boolean }) {
+/**
+ * Back, plus and minus, and the kit's bar in one row. «◀ Zur Auswahl» stays a text button (task 12 Step 4, R-S2,
+ * FT47: `BackArrow` would drop its visible text). With `done`, the show-me hand points at «Nochmal».
+ */
+export function PracticeControls({ pr, done = false, onBack }: { pr: NbPractice; done?: boolean; onBack: () => void }) {
   const k = useKitty();
   // The kit's bar starts the new round; the old round's lines and laters must stop first.
   const fresh: Practice<"a" | "b"> = {
@@ -47,7 +50,10 @@ export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: 
     },
   };
   return (
-    <div className="nb-row">
+    <div className="nb-row nb-prow">
+      <BigButton tone="plain" onClick={onBack}>
+        ◀ <Txt line={T.back} />
+      </BigButton>
       <span className="nb-ops" role="group">
         <button type="button" className="nb-op" aria-pressed={pr.op === "+"} aria-label={k.t(T.opPlus)} onClick={() => pr.choose("+")}>
           +
@@ -56,9 +62,7 @@ export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: 
           −
         </button>
       </span>
-      <span className="nb-tap" data-guide={done ? "tap" : undefined}>
-        <PracticeBar practice={fresh} />
-      </span>
+      <PracticeBar practice={fresh} guide={done} />
     </div>
   );
 }

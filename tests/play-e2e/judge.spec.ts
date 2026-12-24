@@ -14,15 +14,54 @@ async function fresh(page: Page, walk: Walk, id: string): Promise<void> {
   await walk.open(id);
 }
 
+const choiceNames = (els: Element[]): string[] => els.map((e) => (e.getAttribute("aria-label") ?? e.textContent ?? "").replace(/\s+/g, " ").trim());
+
+const whyCardsShown = (page: Page, timeout: number): Promise<boolean> =>
+  expect(page.locator(".pl-why[data-decision] .pl-why-card").nth(1))
+    .toBeVisible({ timeout })
+    .then(() => true, () => false);
+
+/** A verdict on screen outside a why chooser: the first visible decision with two open choices. */
+const verdictIn = (page: Page): Locator =>
+  page.locator(".pl-story [data-decision]:visible:not(.pl-why)").filter({ has: page.locator(OPTION).nth(1) }).first();
+
+/**
+ * The why cards on step `step`. A why step may open with a verdict and show its cards only after it (slanted-bed,
+ * plan Task 8 kind rule): then each verdict choice is tried once, on the same page while the verdict stays, else
+ * on a fresh page.
+ */
+async function reachWhyCards(page: Page, walk: Walk, id: string, step: number, wait = 4000): Promise<boolean> {
+  if (await whyCardsShown(page, wait)) return true;
+  const pressed = new Set<string>();
+  for (let t = 0; t < 4; t++) {
+    if ((await walk.currentStep()) !== step || (await verdictIn(page).count()) === 0) {
+      if (t === 0) return false;
+      await fresh(page, walk, id);
+      await walk.goStep(step);
+      if (await whyCardsShown(page, wait)) return true;
+      if ((await verdictIn(page).count()) === 0) return false;
+    }
+    const names = await verdictIn(page).locator(OPTION).evaluateAll(choiceNames);
+    const c = names.findIndex((n) => !pressed.has(n));
+    if (c < 0) return false;
+    pressed.add(names[c]);
+    const choice = verdictIn(page).locator(OPTION).nth(c);
+    await expect(choice).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
+    await walk.press(choice);
+    if (await whyCardsShown(page, wait)) return true;
+  }
+  return false;
+}
+
 /** The first step whose decision is a set of why cards, or -1: the why steps first (KG3), then every step. */
-async function findWhyStep(page: Page, walk: Walk): Promise<number> {
+async function findWhyStep(page: Page, walk: Walk, id: string): Promise<number> {
   const n = await walk.stepCount();
-  const order = [...new Set([...(await walk.stepsOfKind("why")), ...Array.from({ length: n }, (_, i) => i)])];
+  const why = await walk.stepsOfKind("why");
+  const order = [...new Set([...why, ...Array.from({ length: n }, (_, i) => i)])];
   for (const i of order) {
     await walk.goStep(i);
-    const found = await expect(page.locator(".pl-why[data-decision] .pl-why-card").nth(1))
-      .toBeVisible({ timeout: 4000 })
-      .then(() => true, () => false);
+    // Only a step of kind why gets its verdict answered; elsewhere a verdict could move the story on.
+    const found = why.includes(i) ? await reachWhyCards(page, walk, id, i) : await whyCardsShown(page, 4000);
     if (found) return i;
   }
   return -1;
@@ -35,9 +74,12 @@ const triedNames = (page: Page) => page.locator(".pl-why-item[data-tried] .pl-wh
 const decisionIn = (page: Page): Locator =>
   page.locator(".pl-story [data-decision]:visible").filter({ has: page.locator(OPTION).nth(1) }).first();
 
+/** The why chooser on screen. */
+const whyIn = (page: Page): Locator => page.locator(".pl-story .pl-why[data-decision]:visible").first();
+
 /** Its choices in DOM order, and which of them carry a tried mark (on the choice or its why item). */
-const decisionState = (page: Page) =>
-  decisionIn(page)
+const decisionState = (page: Page, root: Locator = decisionIn(page)) =>
+  root
     .locator("button:not(.pl-why-say)")
     .evaluateAll((els) => ({
       names: els.map((e) => (e.getAttribute("aria-label") ?? e.textContent ?? "").replace(/\s+/g, " ").trim()),
@@ -48,6 +90,28 @@ const enabled = async (page: Page, i: number) =>
   expect(decisionIn(page).locator("button:not(.pl-why-say)").nth(i)).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
 
 const firstChoice = (page: Page): Locator => decisionIn(page).locator("button:not(.pl-why-say)").first();
+
+/**
+ * On why step `step` (cards on screen): presses card after card, a fresh page each, until a card keeps the chooser
+ * with one tried mark. The right card may move the story on.
+ */
+async function wrongWhyCard(page: Page, walk: Walk, id: string, step: number): Promise<boolean> {
+  const count = await page.locator(".pl-why-card").count();
+  for (let c = 0; c < count; c++) {
+    if (c > 0) {
+      await fresh(page, walk, id);
+      await walk.goStep(step);
+      expect(await reachWhyCards(page, walk, id, step, 8000), "the why cards again on a fresh page").toBe(true);
+    }
+    const card = page.locator(".pl-why-card").nth(c);
+    await expect(card).toBeVisible();
+    await expect(card).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
+    await walk.press(card);
+    await page.waitForTimeout(1500);
+    if ((await page.locator(".pl-why-card").count()) === count && (await triedNames(page)).length === 1) return true;
+  }
+  return false;
+}
 
 /** Double-clicks the first choice and checks that no line is heard twice and the step moves at most once. */
 async function doubleTap(page: Page, walk: Walk, step: number): Promise<void> {
@@ -114,13 +178,13 @@ for (const s of STORIES) {
       test.setTimeout(240_000);
       await walk.open(id);
       if (s.decision === "why") {
-        const step = await findWhyStep(page, walk);
+        const step = await findWhyStep(page, walk, id);
         expect(step, "a step with why cards").not.toBe(-1);
         const orders = [await cardNames(page)];
         for (let v = 0; v < 20 && !hasOrderVariation(orders); v++) {
           await fresh(page, walk, id);
           await walk.goStep(step);
-          await expect(page.locator(".pl-why-card").nth(1)).toBeVisible({ timeout: 8000 });
+          expect(await reachWhyCards(page, walk, id, step, 8000), "the why cards on a fresh page").toBe(true);
           orders.push(await cardNames(page));
         }
         expect(hasOrderVariation(orders), `card orders seen: ${orders.map((o) => o.join(" | ")).join(" ; ")}`).toBe(true);
@@ -142,28 +206,14 @@ for (const s of STORIES) {
       test.setTimeout(180_000);
       await walk.open(id);
       const kinds = await walk.stepsOfKind("why");
-      const step = await findWhyStep(page, walk);
+      const step = await findWhyStep(page, walk, id);
       if (step < 0 && kinds.length === 0) {
         test.info().annotations.push({ type: "no why step", description: `${id}: no step of kind why and no why cards` });
         return;
       }
       expect(step, "a step with why cards").not.toBe(-1);
-      const count = await page.locator(".pl-why-card").count();
       // The right card may move the story on; then a fresh page tries the next card.
-      let marked = false;
-      for (let c = 0; c < count && !marked; c++) {
-        if (c > 0) {
-          await fresh(page, walk, id);
-          await walk.goStep(step);
-        }
-        const card = page.locator(".pl-why-card").nth(c);
-        await expect(card).toBeVisible();
-        await expect(card).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
-        await walk.press(card);
-        await page.waitForTimeout(1500);
-        marked = (await page.locator(".pl-why-card").count()) === count && (await triedNames(page)).length === 1;
-      }
-      expect(marked, "a card that keeps the chooser on screen").toBe(true);
+      expect(await wrongWhyCard(page, walk, id, step), "a card that keeps the chooser on screen").toBe(true);
       if (id === "apples") {
         await expect(page.locator(".pl-kitty-col .kt-kitty"), "walk:K7-wrong-pick").toHaveAttribute("data-mood", "thinking");
         await expect(page.locator(".pl-tumble")).toHaveCount(0);
@@ -177,7 +227,7 @@ for (const s of STORIES) {
     });
 
     test(`walk:K1-lang-holds ${id}: a wrong pick and a practice round hold through DE to TR`, async ({ page, walk }) => {
-      test.setTimeout(240_000);
+      test.setTimeout(300_000);
       await walk.open(id);
       if (s.decision !== "none") {
         const step = await walk.findDecisionStep();
@@ -198,19 +248,31 @@ for (const s of STORIES) {
           const after = onStep && (await decisionIn(page).count()) > 0 ? await decisionState(page) : null;
           if (after && JSON.stringify(after.names) === JSON.stringify(before.names)) kept = after;
         }
-        expect(kept, "a pick that keeps the decision on screen").not.toBeNull();
+        // A one-shot claim moves on after any verdict and has no tried state; walk:K1-order-holds pins its order.
+        // Then the wrong pick runs on the why step, whose chooser keeps its cards after a wrong one.
+        let scope = decisionIn;
+        if (!kept) {
+          await fresh(page, walk, id);
+          const why = await findWhyStep(page, walk, id);
+          if (why >= 0 && (await wrongWhyCard(page, walk, id, why))) {
+            kept = await decisionState(page, whyIn(page));
+            scope = whyIn;
+            test.info().annotations.push({ type: "one-shot claim", description: `${id}: one-shot claim, checked on the why step` });
+          }
+        }
+        expect(kept, "a pick that keeps the decision on screen, or a wrong why card").not.toBeNull();
         if (kept) {
           // Only the why chooser marks every tried choice; JudgeButtons and BigButton carry no mark to compare.
-          if ((await decisionIn(page).locator(".pl-why-item").count()) > 0)
+          if ((await scope(page).locator(".pl-why-item").count()) > 0)
             expect(kept.tried.length, "walk:K1-lang-holds: the picked why card carries the tried mark").toBeGreaterThan(0);
           else if (kept.tried.length === 0)
             test.info().annotations.push({ type: "no tried mark", description: `${id}: the decision marks no tried choice; only its order is checked` });
           await walk.setLang("tr");
-          const tr = await decisionState(page);
+          const tr = await decisionState(page, scope(page));
           expect(tr.names, "the choices in Turkish").toHaveLength(kept.names.length);
           expect(tr.tried, "walk:K1-lang-holds: the tried mark").toEqual(kept.tried);
           await walk.setLang("de");
-          expect(await decisionState(page), "walk:K1-lang-holds: the order").toEqual(kept);
+          expect(await decisionState(page, scope(page)), "walk:K1-lang-holds: the order").toEqual(kept);
         }
       }
 
@@ -234,6 +296,8 @@ for (const s of STORIES) {
       await fresh(page, walk, id);
       await walk.press(page.locator(".pl-step-dot").nth(step));
       await expect.poll(() => decisionIn(page).locator(OPTION).count(), { timeout: 6000 }).toBeGreaterThanOrEqual(2);
+      // A choice pops in from scale 0 (NumberChoices), so it has no box at first; the forced tap needs one.
+      await expect.poll(async () => (await firstChoice(page).boundingBox())?.width ?? 0, { timeout: 3000 }).toBeGreaterThan(0);
       if ((await firstChoice(page).getAttribute("aria-disabled")) !== "true")
         test.info().annotations.push({ type: "open at once", description: `${id}: the first choice was open when it appeared, so no tap landed while KI-tty spoke` });
       await doubleTap(page, walk, step);

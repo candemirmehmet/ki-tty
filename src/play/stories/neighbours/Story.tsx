@@ -169,7 +169,7 @@ export function NeighboursStory() {
     </BigButton>
   );
   const backBtn = (
-    <BigButton tone="plain" onClick={s.step === "practice" ? () => s.go("extras") : toChooser}>
+    <BigButton tone="plain" onClick={toChooser}>
       ◀ <Txt line={T.back} />
     </BigButton>
   );
@@ -241,12 +241,7 @@ export function NeighboursStory() {
   if (s.step === "practice" && pr.p.nums)
     return (
       <NbRound key={`${pr.op}${pr.p.round}-${s.visit}`} a={pr.p.nums.a} b={pr.p.nums.b} op={pr.op}>
-        {(done) => (
-          <>
-            {backBtn}
-            <PracticeControls pr={pr} done={done} />
-          </>
-        )}
+        {(done) => <PracticeControls pr={pr} done={done} onBack={() => s.go("extras")} />}
       </NbRound>
     );
 
@@ -263,7 +258,7 @@ export function NeighboursStory() {
 
         {showStreet && (
           <PickPlace onPlace={noPlace}>
-            <div className="nb-wrap">
+            <div className="nb-wrap" data-low={s.step === "street" ? undefined : ""}>
               <Street
                 h={STREET}
                 onHouse={
