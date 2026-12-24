@@ -1,6 +1,6 @@
 // Shared parts of the steps: the Weiter button of a finished step, the change tray she fills from the Kasse, and focus
 // helpers, so focus never falls to the page when the part under it goes.
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { BigButton, KIT, Txt, addPiece, pieceFromKey, splitPieceId, stacksTotal, takePiece, useKitty } from "../../kit/index.ts";
 import type { MoneyPiece, Stacks } from "../../kit/index.ts";
@@ -31,6 +31,14 @@ export function useFocusWhen(on: boolean, ref: RefObject<HTMLElement | null>, se
     if (on && !was.current) focusIn(ref, selector);
     was.current = on;
   }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** A step part's live part on mount: the tick at `v` on its number line, through the line's `focus` (which acts only
+ *  when its key changes after mount). A step remount (Weiter, the claim verdict, a step dot) never leaves focus on the page. */
+export function useLineFocusOnMount(v: number) {
+  const [focus, setFocus] = useState<{ key: number; v: number } | null>(null);
+  useEffect(() => setFocus({ key: -1, v }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  return [focus, setFocus] as const;
 }
 
 /**

@@ -1,6 +1,6 @@
 // Practice: a customer pays with a note, she counts up from the price to the note on the number line, the change for
 // each jump appears in the tray by itself. Some rounds carry KI-tty's slip with her quick answer for her to judge first.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Actions,
   Hint,
@@ -19,11 +19,12 @@ import {
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
+import type { RefObject } from "react";
 import type { Bi, NlArc, NlMark, NlView, Practice } from "../../kit/index.ts";
 import { BagSvg, NotePic, Slip, Tagged } from "./art.tsx";
 import { atOf, drawRound, land, relang, slipOf, totalOptions } from "./draws.ts";
 import type { RoundState } from "./draws.ts";
-import { hintFor, jumpName, jumpText, lineFor, openers, standAt, stops, viewFor } from "./jumps.ts";
+import { hintFor, jumpName, jumpText, lineFor, openers, skipsToNote, standAt, stops, viewFor } from "./jumps.ts";
 import { inView, tickName, tickText } from "./look.ts";
 import { focusIn, useFocusWhen } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -36,6 +37,7 @@ export function ChangePractice({ onBack }: { onBack: () => void }) {
   const k = useKitty();
   const [st, setSt] = useState(() => ({ rs: drawRound("normal", k.lang, null, true), round: 0 }));
   const lastLang = useRef(k.lang);
+  const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (lastLang.current === k.lang) return;
     lastLang.current = k.lang;
@@ -59,9 +61,11 @@ export function ChangePractice({ onBack }: { onBack: () => void }) {
   };
   return (
     <>
-      <PracticeRound key={st.round} start={st.rs} />
+      <PracticeRound key={st.round} start={st.rs} bar={bar} />
       <Actions compact>
-        <PracticeBar practice={practice} back={{ label: KIT.back, onClick: onBack }} />
+        <div ref={bar} style={{ display: "contents" }}>
+          <PracticeBar practice={practice} back={{ label: KIT.back, onClick: onBack }} />
+        </div>
       </Actions>
     </>
   );
@@ -70,7 +74,7 @@ export function ChangePractice({ onBack }: { onBack: () => void }) {
 type Phase = "judge" | "count" | "total" | "done";
 type Show = { key: number; ids: string[]; onDone: () => void } | null;
 
-function PracticeRound({ start }: { start: RoundState }) {
+function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLDivElement | null> }) {
   const k = useKitty();
   const { round } = start;
   const { price, note, band, lang, claim } = round;
@@ -100,9 +104,13 @@ function PracticeRound({ start }: { start: RoundState }) {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const help: Bi | null = phase === "judge" ? T.practice.helpJudge : phase === "count" ? T.practice[op.help] : phase === "total" ? T.practice.helpTotal : null;
+  const help: Bi = phase === "judge" ? T.practice.helpJudge : phase === "count" ? T.practice[op.help] : phase === "total" ? T.practice.helpTotal : T.practice.done;
   useHelp(help);
   useFocusWhen(phase === "total", box, ".ch-answer button");
+  // A finished round: the options (plain) or the line (claim) are no longer live, so focus goes to Nochmal.
+  useLayoutEffect(() => {
+    if (phase === "done") bar.current?.querySelector<HTMLElement>(".pl-practice .pl-big")?.focus();
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const hint: Bi =
     phase === "judge"
       ? T.practice.hintJudge
@@ -147,6 +155,12 @@ function PracticeRound({ start }: { start: RoundState }) {
       k.say(T.practice.back, { mood: "thinking" });
       return;
     }
+    if (skipsToNote(s.reached.length, v, note)) {
+      // One jump to the note would carry the whole change on its arc: a stop short of it comes first.
+      sfx.lookAgain();
+      k.say(T.practice[op.big], { mood: "thinking" });
+      return;
+    }
     sfx.place();
     const ns = land(s, v);
     setS(ns);
@@ -172,6 +186,7 @@ function PracticeRound({ start }: { start: RoundState }) {
       k.say(T.practice.right, { mood: "proud", then: () => k.say(T.practice.done) });
     } else {
       sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.practice.gentle, { mood: "thinking" });
     }
   };
@@ -242,7 +257,7 @@ function PracticeRound({ start }: { start: RoundState }) {
               options={options}
               onPick={pick}
               text={(n) => money(lang, n, { trWhole: true })}
-              say={(n) => ({ de: moneyWords(lang, n), tr: moneyWords(lang, n) })}
+              say={(n) => ({ de: moneyWords("de", n), tr: moneyWords("tr", n) })}
               label={T.label.change()}
               size={56}
             />

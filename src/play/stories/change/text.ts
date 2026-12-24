@@ -119,6 +119,7 @@ export const T = {
     nextNote: { de: "Gut gesprungen! Jetzt springst du bis zur Note. Tipp auf die Note.", tr: "Güzel zıpladın! Şimdi kâğıt paraya kadar zıpla. Kâğıt paraya dokun." }, // NEW
     hintNote: { de: "Tipp auf die Note.", tr: "Kâğıt paraya dokun." }, // NEW
     back: { de: "Hmm, wir zählen nach rechts, nach oben. Tipp rechts vom letzten Bogen.", tr: "Hmm, sağa, yukarı doğru sayıyoruz. Son yayın sağına dokun." }, // NEW
+    big: { de: "Ein grosser Sprung bis zur Note! Zuerst springst du ein kleines Stück. Tipp auf die nächste runde Zahl.", tr: "Kâğıt paraya kadar büyük bir zıplama! Önce küçük bir zıplama yap. Bir sonraki yuvarlak sayıya dokun." }, // NEW
     total: { de: "Alle Sprünge sind da. Wie viel Rückgeld ist das zusammen? Tipp auf den Betrag.", tr: "Bütün zıplamalar tamam. Para üstü toplam kaç lira? Tutara dokun." }, // NEW
     hintTotal: { de: "Tipp auf das ganze Rückgeld.", tr: "Para üstünün tamamına dokun." }, // NEW
     helpTotal: { de: "Auf jedem Bogen steht ein Sprung. Zähl alle Sprünge zusammen und tipp auf diesen Betrag.", tr: "Her yayın üstünde bir zıplama yazıyor. Bütün zıplamaları topla ve o tutara dokun." }, // NEW
@@ -139,6 +140,7 @@ export const T = {
     helpR: { de: "Der Preis hängt am Einkauf, die Note liegt am Ende. Spring zuerst zum nächsten ganzen Franken, dann weiter bis zur Note. Tipp auf die Zahlen.", tr: "" }, // NEW, DE only
     nextR: { de: "Gut gesprungen! Wohin jetzt? Tipp auf den nächsten ganzen Franken.", tr: "" }, // NEW, DE only
     checkR: { de: "Prüfen wir es! Zähl vom Preis hoch. Tipp auf den nächsten ganzen Franken.", tr: "" }, // NEW, DE only
+    bigR: { de: "Ein grosser Sprung bis zur Note! Zuerst springst du ein kleines Stück. Tipp auf den nächsten ganzen Franken.", tr: "" }, // NEW, DE only
   },
   // Screen and screen-reader labels, never spoken: functions, so voice:cues skips them.
   label: {

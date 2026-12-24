@@ -121,15 +121,20 @@ export function hintFor(stand: Stand, lang: Lang): PracticeKey {
 }
 
 /** The round's opening lines: the German "ganzer Franken" forms when the price has Rappen (teacher M3). */
-export function openers(price: number, lang: Lang): { readonly scene: PracticeKey; readonly check: PracticeKey; readonly help: PracticeKey; readonly hint: PracticeKey } {
+export function openers(price: number, lang: Lang): { readonly scene: PracticeKey; readonly check: PracticeKey; readonly help: PracticeKey; readonly hint: PracticeKey; readonly big: PracticeKey } {
   const r = lang === "de" && hasRest(price);
-  return r ? { scene: "sceneR", check: "checkR", help: "helpR", hint: "hintR" } : { scene: "scene", check: "check", help: "help", hint: "hint" };
+  return r ? { scene: "sceneR", check: "checkR", help: "helpR", hint: "hintR", big: "bigR" } : { scene: "scene", check: "check", help: "help", hint: "hint", big: "big" };
 }
 
-/** The text on a jump's arc and trail chip: "40 Rp", "6 Fr.", "Fr. 3.50"; "4 TL", "60 TL". Screen text only. */
+/** A first tap straight on the note: one jump would carry the whole change and give the total away. The note counts
+ *  only after at least one landing short of it (every round has at least two stops, `validRound`). */
+export const skipsToNote = (landings: number, v: number, note: number): boolean => landings === 0 && v === note;
+
+/** The text on a jump's arc and trail chip: "40 Rp.", "6 Fr.", "Fr. 3.50"; "4 TL", "60 TL". Screen text only; the
+ *  same "Rp." form as the kit's coin caption beside it (architect O-A5). */
 export function jumpText(lang: Lang, amount: number): string {
   if (lang === "tr") return `${amount / WHOLE} TL`;
-  if (amount < WHOLE) return `${amount} Rp`;
+  if (amount < WHOLE) return `${amount} Rp.`;
   return hasRest(amount) ? money("de", amount) : `${amount / WHOLE} Fr.`;
 }
 

@@ -1,6 +1,6 @@
 // Steps 3 to 5 on the scene's number line (37 to 50): KI-tty's 27 lands past the note, Opa counts up with her change,
 // then the same way backwards. One live part at a time: ticks locked while she lays money, the Kasse while a tick is asked.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Actions,
   Hint,
@@ -22,7 +22,7 @@ import type { Bi, Lang, NlArc, NlMark, NlView } from "../../kit/index.ts";
 import { GiftFor, NotePic, Tagged } from "./art.tsx";
 import { changePieces, jumpName, jumpText } from "./jumps.ts";
 import { inView, tickName, tickText } from "./look.ts";
-import { NextButton, focusIn, pieces, useFocusWhen, useTray } from "./parts.tsx";
+import { NextButton, focusIn, pieces, useFocusWhen, useLineFocusOnMount, useTray } from "./parts.tsx";
 import { T } from "./text.ts";
 
 /** Papa's present (TR magazine) at 37, his 50 note: the same minor units in both languages. */
@@ -58,8 +58,12 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
   const [landed, setLanded] = useState(false);
   const [done, setDone] = useState(false);
   const next = useRef<HTMLDivElement>(null);
-  useHelp(landed ? null : T.test.help);
+  const bundle = useRef<HTMLDivElement>(null);
+  // The help names what is on screen: the bundle, then the landing, then Weiter.
+  useHelp(done ? T.shared.next : landed ? T.test.land : T.test.help);
   useFocusWhen(done, next, "button");
+  // On mount the live part is KI-tty's bundle.
+  useEffect(() => focusIn(bundle, ".pl-piece"), []);
 
   const onPlace = (piece: string, spot: string): boolean => {
     if (piece !== "bundle" || spot !== "present" || landed) return false;
@@ -93,7 +97,7 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
               arcs={landed ? [arc(lang, "kitty", PRICE, KITTY)] : []}
               draw={landed ? { key: 1, ids: ["kitty"], onDone: () => setDone(true) } : null}
             />
-            <div className="ch-row">
+            <div className="ch-row" ref={bundle}>
               {!landed && (
                 <Piece id="bundle" label={T.label.bundle(2700)} guide>
                   <MoneyBundle lang={lang} pieces={changePieces(2700, lang)} height={56} />
@@ -117,7 +121,7 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
 }
 
 type CountStage = "tick40" | "lay3" | "tickNote" | "lay10" | "done";
-const COUNT_HELP: Readonly<Record<CountStage, Bi | null>> = { tick40: T.count.help, lay3: T.count.help3, tickNote: T.count.helpNote, lay10: T.count.help10, done: null };
+const COUNT_HELP: Readonly<Record<CountStage, Bi | null>> = { tick40: T.count.help, lay3: T.count.help3, tickNote: T.count.helpNote, lay10: T.count.help10, done: T.shared.next };
 const COUNT_HINT: Readonly<Record<CountStage, Bi>> = { tick40: T.count.hint, lay3: T.count.hint3, tickNote: T.count.hintNote, lay10: T.count.hint10, done: T.shared.next };
 
 /** Step 4: tap the round number, lay 3, tap the note, lay 10; then the two cards. */
@@ -127,7 +131,8 @@ export function CountPart({ onNext }: { onNext: () => void }) {
   const [stage, setStage] = useState<CountStage>("tick40");
   const [reached, setReached] = useState<readonly number[]>([]);
   const [draw, setDraw] = useState<{ key: number; ids: string[]; onDone: () => void } | null>(null);
-  const [focus, setFocus] = useState<{ key: number; v: number } | null>(null);
+  // On mount focus goes to the price on the line, where Opa starts counting.
+  const [focus, setFocus] = useLineFocusOnMount(PRICE);
   const keys = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLDivElement>(null);
@@ -142,7 +147,7 @@ export function CountPart({ onNext }: { onNext: () => void }) {
       setFocus({ key: ++keys.current, v: ROUND });
     } else {
       sfx.group();
-      k.say(T.count.done, { mood: "proud" });
+      k.say(T.count.done, { mood: "proud", then: () => k.say(T.shared.next) });
       setStage("done");
     }
   });
@@ -187,7 +192,7 @@ export function CountPart({ onNext }: { onNext: () => void }) {
                 </MathCard>
               </div>
             ) : (
-              <MoneySource id="kasse" className="ch-kasse" lang={lang} items={pieces(KASSE[lang])} label={T.label.kasse()} disabled={!laying} size={40} />
+              <MoneySource id="kasse" className="ch-kasse" lang={lang} items={pieces(KASSE[lang])} label={T.label.kasse()} disabled={!laying} guide={stage === "lay10" ? "n1000" : "c100"} size={40} />
             )}
             <NumberLine
               view={COUNT_VIEW}
@@ -232,8 +237,12 @@ export function SamePart({ onNext }: { onNext: () => void }) {
   const [stage, setStage] = useState<SameStage>("tap40");
   const [draw, setDraw] = useState<{ key: number; ids: string[]; onDone?: () => void } | null>(null);
   const actions = useRef<HTMLDivElement>(null);
-  useHelp(stage === "ask" ? T.same.helpAsk : stage === "done" ? null : T.same.help);
-  useFocusWhen(stage === "ask" || stage === "done", actions, "button");
+  // On mount focus goes to the note on the line, where the backward jumps start.
+  const [focus] = useLineFocusOnMount(NOTE);
+  useHelp(stage === "ask" ? T.same.helpAsk : stage === "done" ? T.shared.next : T.same.help);
+  // Two calls: SameOrDifferent leaves on "done" and Weiter comes, so each change of the live part moves focus.
+  useFocusWhen(stage === "ask", actions, "button");
+  useFocusWhen(stage === "done", actions, "button");
 
   const onTick = (v: number) => {
     k.cut();
@@ -255,7 +264,7 @@ export function SamePart({ onNext }: { onNext: () => void }) {
     k.cut();
     if (choice === "same") {
       k.react("cheer");
-      k.say(T.same.right, { mood: "happy" });
+      k.say(T.same.right, { mood: "happy", then: () => k.say(T.shared.next) });
       setStage("done");
     } else {
       sfx.lookAgain();
@@ -283,12 +292,13 @@ export function SamePart({ onNext }: { onNext: () => void }) {
             marks={sceneMarks(lang)}
             arcs={[...forward(lang), ...back]}
             draw={draw}
+            focus={focus}
           />
-          {(stage === "ask" || stage === "done") && (
-            <div className="ch-row">
-              <MathCard>50 − 37 = {stage === "done" ? "13" : "?"}</MathCard>
-            </div>
-          )}
+          {/* The subtraction stands under the line from the start; the right answer puts the addition beside it. */}
+          <div className="ch-row">
+            <MathCard>50 − 37 = {stage === "done" ? "13" : "?"}</MathCard>
+            {stage === "done" && <MathCard delay={0.4}>37 + 13 = 50</MathCard>}
+          </div>
         </div>
       </Scene>
       <Actions compact>

@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 942,
-  "characters": 63381,
-  "de": 473,
-  "tr": 469
+  "files": 945,
+  "characters": 63692,
+  "de": 475,
+  "tr": 470
  },
  "files": [
   {
@@ -1274,6 +1274,20 @@
    "text": "Hmm, sağa, yukarı doğru sayıyoruz. Son yayın sağına dokun."
   },
   {
+   "file": "public/audio/kitty/de/change.practice.big.mp3",
+   "lang": "de",
+   "cueId": "change.practice.big",
+   "why": "new",
+   "text": "Ein grosser Sprung bis zur Note! Zuerst springst du ein kleines Stück. Tipp auf die nächste runde Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/change.practice.big.mp3",
+   "lang": "tr",
+   "cueId": "change.practice.big",
+   "why": "new",
+   "text": "Kâğıt paraya kadar büyük bir zıplama! Önce küçük bir zıplama yap. Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
    "file": "public/audio/kitty/de/change.practice.total.mp3",
    "lang": "de",
    "cueId": "change.practice.total",
@@ -1503,6 +1517,13 @@
    "cueId": "change.practice.check_r",
    "why": "new",
    "text": "Prüfen wir es! Zähl vom Preis hoch. Tipp auf den nächsten ganzen Franken."
+  },
+  {
+   "file": "public/audio/kitty/de/change.practice.big_r.mp3",
+   "lang": "de",
+   "cueId": "change.practice.big_r",
+   "why": "new",
+   "text": "Ein grosser Sprung bis zur Note! Zuerst springst du ein kleines Stück. Tipp auf den nächsten ganzen Franken."
   },
   {
    "file": "public/audio/kitty/de/money_point.title.mp3",

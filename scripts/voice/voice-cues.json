@@ -15832,6 +15832,14 @@
     "secondaryText": "Hmm, sağa, yukarı doğru sayıyoruz. Son yayın sağına dokun."
   },
   {
+    "cueId": "change.practice.big",
+    "category": "change",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ein grosser Sprung bis zur Note! Zuerst springst du ein kleines Stück. Tipp auf die nächste runde Zahl.",
+    "secondaryText": "Kâğıt paraya kadar büyük bir zıplama! Önce küçük bir zıplama yap. Bir sonraki yuvarlak sayıya dokun."
+  },
+  {
     "cueId": "change.practice.total",
     "category": "change",
     "emotion": "warm",
@@ -15981,6 +15989,14 @@
     "emotion": "warm",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
     "primaryText": "Prüfen wir es! Zähl vom Preis hoch. Tipp auf den nächsten ganzen Franken.",
+    "secondaryText": ""
+  },
+  {
+    "cueId": "change.practice.big_r",
+    "category": "change",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ein grosser Sprung bis zur Note! Zuerst springst du ein kleines Stück. Tipp auf den nächsten ganzen Franken.",
     "secondaryText": ""
   },
   {

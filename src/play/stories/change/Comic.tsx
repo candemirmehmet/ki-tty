@@ -21,7 +21,7 @@ import { ComicSvg, KittyPays, NotePic, SellerTag, Tagged } from "./art.tsx";
 import { comicOptions } from "./draws.ts";
 import { jumpName, jumpText } from "./jumps.ts";
 import { inView, tickName, tickText } from "./look.ts";
-import { NextButton, focusIn, pieces, useFocusWhen, useTray } from "./parts.tsx";
+import { NextButton, focusIn, pieces, useFocusWhen, useLineFocusOnMount, useTray } from "./parts.tsx";
 import { T } from "./text.ts";
 
 const PRICE = { de: 1360, tr: 13600 } as const;
@@ -32,7 +32,7 @@ const FINE: Readonly<Record<Lang, NlView>> = { de: { from: 1360, to: 1400, step:
 const KASSE: Readonly<Record<Lang, readonly string[]>> = { de: ["c10", "c20", "c50", "c100", "c200", "c500"], tr: ["c100", "c500", "n1000", "n2000", "n5000"] };
 
 type Stage = "tick14" | "lay40" | "tickNote" | "lay6" | "total" | "done";
-const HELP: Readonly<Record<Stage, Bi | null>> = { tick14: T.comic.help, lay40: T.comic.help40, tickNote: T.comic.helpNote, lay6: T.comic.help6, total: T.comic.helpTotal, done: null };
+const HELP: Readonly<Record<Stage, Bi | null>> = { tick14: T.comic.help, lay40: T.comic.help40, tickNote: T.comic.helpNote, lay6: T.comic.help6, total: T.comic.helpTotal, done: T.shared.next };
 const HINT: Readonly<Record<Stage, Bi>> = { tick14: T.comic.hint, lay40: T.comic.hint40, tickNote: T.comic.hintNote, lay6: T.comic.hint6, total: T.comic.hintTotal, done: T.shared.next };
 
 export function ComicPart({ onNext }: { onNext: () => void }) {
@@ -44,15 +44,20 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
   const [stage, setStage] = useState<Stage>("tick14");
   const [view, setView] = useState<NlView>(COARSE[lang]);
   const [reached, setReached] = useState<readonly number[]>([]);
+  // Arcs on the line: j1 joins only when its draw starts after the zoom, so it never shows whole during the zoom.
+  const [arcN, setArcN] = useState(0);
   const [zoom, setZoom] = useState<{ key: number; from: NlView; onDone: () => void } | null>(null);
   const [draw, setDraw] = useState<{ key: number; ids: string[]; onDone: () => void } | null>(null);
-  const [focus, setFocus] = useState<{ key: number; v: number } | null>(null);
+  // On mount focus goes to the line's first tick, left of the price; she arrows right from there.
+  const [focus, setFocus] = useLineFocusOnMount(COARSE[lang].from);
   const [options, setOptions] = useState<readonly number[]>([]);
   const keys = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   useHelp(HELP[stage]);
-  useFocusWhen(stage === "total" || stage === "done", actions, "button");
+  // Two calls: the options leave on "done" and Weiter comes, so each change of the live part moves focus.
+  useFocusWhen(stage === "total", actions, "button");
+  useFocusWhen(stage === "done", actions, "button");
   const toKasse = () => focusIn(box, ".ch-kasse .pl-piece");
 
   const tray = useTray(stage === "lay40" ? whole - price : stage === "lay6" ? note - whole : null, stage === "lay6" ? whole - price : 0, () => {
@@ -81,7 +86,14 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
         setReached([whole]);
         setStage("lay40");
         setView(FINE[lang]);
-        setZoom({ key: ++keys.current, from: COARSE[lang], onDone: () => setDraw({ key: ++keys.current, ids: ["j1"], onDone: toKasse }) });
+        setZoom({
+          key: ++keys.current,
+          from: COARSE[lang],
+          onDone: () => {
+            setArcN(1);
+            setDraw({ key: ++keys.current, ids: ["j1"], onDone: toKasse });
+          },
+        });
         k.say(T.comic.zoom, { mood: "happy" });
       } else if (v < price) miss(T.comic.left);
       else if (v < note) miss(T.comic.past);
@@ -90,6 +102,7 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
       if (v === note) {
         sfx.place();
         setReached([whole, note]);
+        setArcN(2);
         setStage("lay6");
         setDraw({ key: ++keys.current, ids: ["j2"], onDone: toKasse });
         k.say(T.comic.lay6, { mood: "happy" });
@@ -100,10 +113,11 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
     k.cut();
     if (n === note - price) {
       k.react("cheer");
-      k.say(T.comic.right, { mood: "proud" });
+      k.say(T.comic.right, { mood: "proud", then: () => k.say(T.shared.next) });
       setStage("done");
     } else {
       sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.comic.gentle, { mood: "thinking" });
     }
   };
@@ -111,7 +125,7 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
   const arcs: NlArc[] = [
     { id: "j1", from: price, to: whole, text: jumpText(lang, whole - price), name: jumpName(whole - price) },
     { id: "j2", from: whole, to: note, text: jumpText(lang, note - whole), name: jumpName(note - whole) },
-  ].slice(0, reached.length);
+  ].slice(0, arcN);
   const marks: NlMark[] = [
     { id: "price", at: price, kind: "pin", label: T.label.pin(price), pic: <Tagged pic={<ComicSvg size={30} />} tag={money(lang, price, { trWhole: true })} /> },
     { id: "note", at: note, kind: "flag", label: T.label.flag(note), pic: <NotePic lang={lang} value={note} size={44} /> },
@@ -126,7 +140,16 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
             <div className="ch-row" data-nowrap>
               <KittyPays lang={lang} value={note} />
               <SellerTag />
-              <MoneySource id="kasse" className="ch-kasse" lang={lang} items={pieces(KASSE[lang])} label={T.label.kasse()} disabled={!laying} size={40} />
+              <MoneySource
+                id="kasse"
+                className="ch-kasse"
+                lang={lang}
+                items={pieces(KASSE[lang])}
+                label={T.label.kasse()}
+                disabled={!laying}
+                guide={stage === "lay6" ? (lang === "de" ? "c500" : "n5000") : lang === "de" ? "c20" : "c100"}
+                size={40}
+              />
             </div>
             <NumberLine
               view={view}

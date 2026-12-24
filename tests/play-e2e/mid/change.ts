@@ -114,7 +114,8 @@ export const KEYS_ONLY: MidStep = {
     await page.keyboard.press("Enter");
     await expect(story(page).locator(".change-count")).toBeVisible();
     await noWatch(page);
-    await story(page).locator(".pl-nl-tick[tabindex='0']").focus();
+    // No script focus on the line: the step's mount puts focus on the price tick, so a missing mount focus fails here.
+    await expect.poll(focused).toBe("37 Franken, Preis");
     await arrowTo(/^40 Franken$/);
     await page.keyboard.press("Enter");
     await noWatch(page);

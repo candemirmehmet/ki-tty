@@ -14,6 +14,7 @@ import {
   WhyChooser,
   money,
   sfx,
+  useHelp,
   useKitty,
   useSteps,
 } from "../../kit/index.ts";
@@ -52,6 +53,8 @@ export function ChangeStory() {
   const whyNext = useRef<HTMLDivElement>(null);
   // The picked card leaves with WhyChooser: focus goes to Weiter, not to the page.
   useFocusWhen(whyDone, whyNext, "button");
+  // After the right card the cards are gone: the help says what is on screen, Weiter.
+  useHelp(whyDone ? T.shared.next : null);
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
@@ -140,7 +143,7 @@ export function ChangeStory() {
     k.cut();
     if (id === "a") {
       k.react("cheer");
-      k.say(T.why.right, { mood: "happy" });
+      k.say(T.why.right, { mood: "happy", then: () => k.say(T.shared.next) });
       setWhyDone(true);
       return;
     }

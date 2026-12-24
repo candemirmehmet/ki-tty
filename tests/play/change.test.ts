@@ -6,7 +6,7 @@ import type { Lang } from "../../src/play/kit/types.ts";
 import { whyGiveaway } from "../../src/play/kit/why-check.ts";
 import { PRACTICE, claimKind, comicOptions, drawRound, land, relang, roundOf, slipOf, totalOptions, validRound } from "../../src/play/stories/change/draws.ts";
 import type { Round, RoundState } from "../../src/play/stories/change/draws.ts";
-import { changePieces, digitByDigit, digitCount, hintFor, lineFor, mistakeFor, openers, restStays, standAt, stops, viewFor } from "../../src/play/stories/change/jumps.ts";
+import { changePieces, digitByDigit, digitCount, hintFor, jumpText, lineFor, mistakeFor, openers, restStays, skipsToNote, standAt, stops, viewFor } from "../../src/play/stories/change/jumps.ts";
 import type { Stand } from "../../src/play/stories/change/jumps.ts";
 import { T } from "../../src/play/stories/change/text.ts";
 import { mulberry32 } from "./rng.ts";
@@ -158,6 +158,24 @@ describe("change: lines by language", () => {
     expect(lineFor("rappen", "de")).toBe("nextR");
     expect(openers(1350, "de").scene).toBe("sceneR");
     expect(openers(1300, "de").scene).toBe("scene");
+  });
+
+  it("a first tap on the note waits for a stop short of it, in every band", () => {
+    for (const lang of LANGS)
+      for (const band of BANDS)
+        for (const round of rounds(lang, band, 100)) {
+          expect(skipsToNote(0, round.note, round.note)).toBe(true);
+          expect(skipsToNote(1, round.note, round.note)).toBe(false);
+          expect(skipsToNote(0, stops(round.price, round.note, band, lang)[0], round.note)).toBe(false);
+        }
+    expect(openers(1350, "de").big).toBe("bigR");
+    expect(openers(13500, "tr").big).toBe("big");
+  });
+
+  it("arc text uses the coin caption form", () => {
+    expect(jumpText("de", 40)).toBe("40 Rp.");
+    expect(jumpText("de", 600)).toBe("6 Fr.");
+    expect(jumpText("tr", 400)).toBe("4 TL");
   });
 
   it("names the note when it is the next stop", () => {
