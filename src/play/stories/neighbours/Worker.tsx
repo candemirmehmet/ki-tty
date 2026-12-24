@@ -1,40 +1,59 @@
 // One written sum done by her in the houses, column by column: bring or pay, bundle and carry,
-// borrow and open, then the digit. Used by the worked scenes and by practice.
+// borrow and open, then the digit. Used by the worked scenes and by practice. In practice (X01) the same
+// round can be seen as blocks or money and, with `head`, worked "Nur im Kopf": these are views over one state.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, nudgeWatch, sfx, useCounting, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { LOOK, PlaceSvg, Pieces } from "./art.tsx";
-import { advance, get, makeSum, startState } from "./logic.ts";
-import type { Op, State } from "./logic.ts";
+import { pick } from "../../kit/index.ts";
+import { LOOK, MoneyAt, MoneyPieces, PlaceSvg, Pieces } from "./art.tsx";
+import { linesFor } from "./lines.ts";
+import type { Lines, StreetKind } from "./lines.ts";
+import { advance, get, makeSum, settle, startState } from "./logic.ts";
+import type { Op, State, Sum } from "./logic.ts";
 import { DigitPad, Street, Written } from "./Street.tsx";
 import { T, join } from "./text.ts";
 
+/** How long the exchange show runs in the money street (the new pieces pop in under the watch). */
+const SWAP_MS = 1400;
+
 /** What she hears on arriving at a step; skipped leading zeros are said first. */
-function enterLine(s: State): Bi {
-  const lead = s.skipped.map((c) => pick(T.leadZero, c));
-  const cur = s.cur;
+function enterLine(L: Lines, s: State, head = false): Bi {
   const ph = s.phase;
+  if (head) return ph.k === "done" ? T.money.head.done : T.money.head.ask;
+  const lead = s.skipped.map((c) => L.leadZero(c));
+  const cur = s.cur;
   let line: Bi;
-  if (ph.k === "bring") line = pick(T.bring, cur);
-  else if (ph.k === "bundle") line = pick(T.over, cur);
+  if (ph.k === "bring") line = L.bring(cur);
+  else if (ph.k === "bundle") line = L.over(cur);
   else if (ph.k === "borrow")
-    line =
-      ph.from === cur + 1
-        ? join(pick(T.need, cur), pick(T.borrowGo, ph.from))
-        : join(pick(T.need, cur), pick(T.empty, cur * 10 + ph.from), pick(T.borrowGo, ph.from));
-  else if (ph.k === "pay") line = pick(T.payGo, cur);
+    line = ph.from === cur + 1 ? join(L.need(cur), L.borrowGo(ph.from)) : join(L.need(cur), L.empty(cur * 10 + ph.from), L.borrowGo(ph.from));
+  else if (ph.k === "pay") line = L.payGo(cur);
   else if (ph.k === "done") line = T.done;
-  else line = pick(T.digitAsk, cur);
+  else line = L.digitAsk(cur);
   return join(...lead, line);
 }
 
 /** What comes after a bundle was opened: the next borrow, the payment, or the next step. */
-function afterOpen(next: State): Bi {
+function afterOpen(L: Lines, next: State): Bi {
   const np = next.phase;
-  if (np.k === "borrow") return pick(T.borrowGo, np.from);
-  if (np.k === "pay") return pick(T.payGo, next.cur);
-  return enterLine(next);
+  if (np.k === "borrow") return L.borrowGo(np.from);
+  if (np.k === "pay") return L.payGo(next.cur);
+  return enterLine(L, next);
+}
+
+/** "Nur im Kopf": the moves run silently in the model up to her next digit. */
+function toDigit(sum: Sum, s: State): State {
+  let n = s;
+  for (let i = 0; i < 50 && n.phase.k !== "digit" && n.phase.k !== "done"; i++) n = advance(sum, n);
+  return n;
+}
+
+const parts = (l: Bi): number => l.parts?.de.length ?? 1;
+
+/** The live part of a fresh round, for focus after "Nochmal" or a verdict: the piece, the button or the pad. */
+function liveTarget(root: HTMLElement | null): HTMLElement | null {
+  return root?.querySelector<HTMLElement>(".nb-top .pl-piece, .nb-porch .pl-piece, .nb-act, .nb-pad button, .nb-house[data-cur='true'] .nb-body") ?? null;
 }
 
 export function Worker({
@@ -46,6 +65,16 @@ export function Worker({
   doneHelp = null,
   onDone,
   children,
+  street = "blocks",
+  head = false,
+  modes,
+  side,
+  chain = false,
+  grab = false,
+  lit = null,
+  marker,
+  firstOpen,
+  cutFirst = false,
 }: {
   a: number;
   b: number;
@@ -57,30 +86,92 @@ export function Worker({
   doneHelp?: Bi | null;
   onDone?: () => void;
   children?: ReactNode;
+  street?: StreetKind;
+  /** "Nur im Kopf": the houses sleep, she writes the digits only. */
+  head?: boolean;
+  /** Above the written sum: the street and head buttons. */
+  modes?: ReactNode;
+  /** Under the written sum: KI-tty's card. */
+  side?: ReactNode;
+  /** The steep claim round: after the second exchange in a row KI-tty asks her to count the Zehnerhaus. */
+  chain?: boolean;
+  /** Focus the round's live part once it is on screen (a new round, a closed claim). */
+  grab?: boolean;
+  /** A column of the written sum lit for a moment. */
+  lit?: number | null;
+  /** The round kind's class, for the walk (`neighbours-round-<kind>`). */
+  marker?: string;
+  /** Asked at each money exchange: true the first time in a practice visit, when KI-tty says why the money is the same. */
+  firstOpen?: () => boolean;
+  /** Remounted by a language switch: the old language's lines stop before the opening is said again. */
+  cutFirst?: boolean;
 }) {
   const k = useKitty();
   const count = useCounting();
-  const sum = useMemo(() => makeSum(a, b, op), [a, b, op]);
-  const [s, setS] = useState<State>(() => startState(sum));
+  const watching = useWatching();
+  const money = street === "money";
+  const L = linesFor(street);
+  const sum = useMemo(() => makeSum(a, b, op, money ? 2 : 1), [a, b, op, money]);
+  const [s, setS] = useState<State>(() => (head ? toDigit(sum, startState(sum)) : startState(sum)));
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(false);
+  const [swap, setSwap] = useState<{ readonly at: number; readonly focus: string } | null>(null);
+  const [awake, setAwake] = useState<number | null>(null);
+  // "Nur im Kopf": the written marks as of her last digit, so an exchange shows only once she wrote its column.
+  const [snap, setSnap] = useState<{ readonly marks: State["marks"]; readonly carry: State["carry"] } | null>(() => {
+    const st = startState(sum);
+    return head ? { marks: st.marks, carry: st.carry } : null;
+  });
+  const [chainAsk, setChainAsk] = useState(false);
+  const opens = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+
+  const first = useMemo(() => startState(sum), [sum]);
+  const opening = join(
+    ...(intro ? [intro] : []),
+    ...(head ? [T.money.head.start, T.money.head.ask] : [op === "+" ? L.startPlus : L.startMinus, enterLine(L, first)]),
+  );
 
   useEffect(() => {
-    const first = startState(sum);
-    k.say(join(...(intro ? [intro] : []), op === "+" ? T.startPlus : T.startMinus, enterLine(first)), { mood: "curious" });
+    if (cutFirst) k.cut();
+    k.say(opening, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (grab) liveTarget(root.current)?.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The other street keeps the state; only the Franken digit's rule differs, so a waiting digit is placed again.
+  const seenSum = useRef(sum);
+  useEffect(() => {
+    if (seenSum.current === sum) return;
+    seenSum.current = sum;
+    setS((st) => (st.phase.k === "digit" ? settle(sum, { ...st, cur: Math.min(st.cur, Math.max(0, st.res.findIndex((r) => r === null))) }) : st));
+  }, [sum]);
 
   const ph = s.phase;
   const cur = s.cur;
   const give = get(sum.bd, cur);
+  const swapping = swap !== null;
 
-  useWatch(busy);
-  useHelp(ph.k === "done" ? doneHelp : T.help[ph.k]);
+  useWatch(busy || swapping);
+  useHelp(ph.k === "done" ? doneHelp : head ? T.money.head.help : L.help[ph.k]);
+
+  // The exchange show ends in the round's own timer; focus goes to the house (or piece) that received the new pieces.
+  useEffect(() => {
+    if (!swap) return;
+    const t = window.setTimeout(() => {
+      setSwap(null);
+      const el = root.current?.querySelector<HTMLElement>(swap.focus) ?? liveTarget(root.current);
+      el?.focus();
+    }, SWAP_MS);
+    return () => window.clearTimeout(t);
+  }, [swap]);
 
   const handOver = (next: State, said: Bi) => {
     setS(next);
     setBusy(false);
-    k.say(join(said, T.yourTurn, next.phase.k === "pay" || next.phase.k === "borrow" ? afterOpen(next) : enterLine(next)), { mood: "happy" });
+    k.say(join(said, T.yourTurn, next.phase.k === "pay" || next.phase.k === "borrow" ? afterOpen(L, next) : enterLine(L, next)), { mood: "happy" });
   };
 
   // Each demo move runs after its line, or after a fallback wait: any other line (the help button,
@@ -158,16 +249,39 @@ export function Worker({
     } else k.say(line, { mood: "happy" });
   };
 
+  // "Nur im Kopf" on: the houses fall asleep at the state they are in; off: they wake at the model's state.
+  const headSeen = useRef(head);
+  useEffect(() => {
+    if (headSeen.current === head) return;
+    headSeen.current = head;
+    setAwake(null);
+    if (ph.k === "done") return;
+    if (head) {
+      setSnap({ marks: s.marks, carry: s.carry });
+      k.say(join(T.money.head.start, T.money.head.ask), { mood: "curious" });
+    } else k.say(enterLine(L, s), { mood: "curious" });
+  }, [head]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // In "Nur im Kopf" the moves between two digits run in the model without a word.
+  useEffect(() => {
+    if (!head || ph.k === "digit" || ph.k === "done" || swapping || busy) return;
+    const next = toDigit(sum, s);
+    if (next.phase.k === "done") go(next, T.money.head.done);
+    else setS(next);
+  }, [head, s]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const locked = busy || swapping;
+
   /** The instruction again, after a move to the wrong place. */
   const doNow = (): Bi => {
-    if (ph.k === "bring") return pick(T.bring, cur);
-    if (ph.k === "carry") return pick(T.carryTo, cur);
-    if (ph.k === "borrow") return pick(T.borrowGo, ph.from);
+    if (ph.k === "bring") return L.bring(cur);
+    if (ph.k === "carry") return L.carryTo(cur);
+    if (ph.k === "borrow") return L.borrowGo(ph.from);
     return T.payTo;
   };
 
   const place = (piece: string, spot: string): boolean => {
-    if (busy) return false;
+    if (locked) return false;
     const ok =
       (ph.k === "bring" && piece === "cart" && spot === `house${cur}`) ||
       (ph.k === "carry" && piece === "bundle" && spot === `house${cur + 1}`) ||
@@ -177,26 +291,47 @@ export function Worker({
       k.say(join(T.notThere, doNow()), { mood: "thinking" });
       return false;
     }
+    setChainAsk(false);
     const next = advance(sum, s);
-    if (ph.k === "borrow") go(next, pick(T.openGo, ph.from - 1));
-    else if (ph.k === "carry") go(next, join(T.carried, enterLine(next)));
-    else go(next, enterLine(next));
+    if (ph.k === "borrow") go(next, L.openGo(ph.from - 1));
+    else if (ph.k === "carry") go(next, join(L.carried, enterLine(L, next)));
+    else go(next, enterLine(L, next));
     return true;
   };
 
   const bundle = () => {
     if (ph.k !== "bundle" || busy) return;
+    if (watching) {
+      nudgeWatch();
+      return;
+    }
     sfx.group();
     k.react("hop");
-    go(advance(sum, s), pick(T.carryGo, cur));
+    setChainAsk(false);
+    if (money && !k.calm) setSwap({ at: cur, focus: `.nb-house[data-place="${cur}"] .nb-porch .pl-piece` });
+    go(advance(sum, s), L.carryGo(cur));
   };
 
   const open = () => {
     if (ph.k !== "open" || busy) return;
+    if (watching) {
+      nudgeWatch();
+      return;
+    }
     sfx.snip();
     const at = ph.at;
     const next = advance(sum, s);
-    go(next, join(pick(T.opened, at), afterOpen(next)));
+    opens.current += 1;
+    if (money && !k.calm) setSwap({ at, focus: `.nb-house[data-place="${at}"] .nb-body` });
+    const firstSwap = money && firstOpen?.() === true;
+    const extra = firstSwap ? [T.money.work.firstSwap] : [];
+    if (chain && opens.current === 2) {
+      setChainAsk(true);
+      go(next, join(L.opened(at), ...extra, T.money.steep.chain));
+      return;
+    }
+    setChainAsk(false);
+    go(next, join(L.opened(at), ...extra, afterOpen(L, next)));
   };
 
   const body = s.h.map((n, p) => {
@@ -206,29 +341,61 @@ export function Worker({
   });
 
   const countHouse = (p: number) => {
-    if (busy) return;
+    if (locked) return;
     count.clear();
+    if (chainAsk && p === 2) {
+      setChainAsk(false);
+      const n = get(body, p);
+      k.cut();
+      count.run(`h${p}`, n, {
+        speak: true,
+        then: () => k.say(join(pick(T.counted, n), T.money.steep.chainSaid, afterOpen(L, s)), { mood: "happy" }),
+      });
+      return;
+    }
     count.run(`h${p}`, get(body, p), { speak: true });
   };
 
   const digit = (d: number) => {
     if (ph.k !== "digit") return;
+    if (watching) {
+      nudgeWatch();
+      return;
+    }
     // Stops the counting help of an earlier wrong digit, so it never runs into the next house.
     k.cut();
+    setChainAsk(false);
     const n = get(s.h, cur);
     if (d !== n) {
       sfx.lookAgain();
       k.setMood("thinking");
-      k.say(pick(T.digitGentle, cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(pick(T.counted, n), { mood: "curious" }) }) });
+      if (head) {
+        // That one house wakes at its state after the exchanges and the payment; the column's marks show.
+        setAwake(cur);
+        setSnap({ marks: s.marks, carry: s.carry });
+        k.say(T.money.head.wake, {
+          then: () =>
+            count.run(`h${cur}`, n, { speak: true, then: () => k.say(join(pick(T.counted, n), T.money.head.again), { mood: "curious" }) }),
+        });
+        return;
+      }
+      k.say(L.digitGentle(cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(pick(T.counted, n), { mood: "curious" }) }) });
       return;
     }
     sfx.group();
     const next = advance(sum, s);
-    go(next, join(T.digitRight, enterLine(next)));
+    if (head) {
+      setAwake(null);
+      setSnap({ marks: next.marks, carry: next.carry });
+    }
+    go(next, join(T.digitRight, enterLine(L, next, head)));
   };
 
   const accepts = (p: number): boolean =>
-    !busy && ((ph.k === "bring" && p === cur) || (ph.k === "carry" && p === cur + 1) || (ph.k === "borrow" && p === ph.from - 1));
+    !locked && ((ph.k === "bring" && p === cur) || (ph.k === "carry" && p === cur + 1) || (ph.k === "borrow" && p === ph.from - 1));
+
+  const many = (p: number, n: number, sc: number) => (money ? <MoneyPieces lang={k.lang} place={p} n={n} s={sc} /> : <Pieces place={p} n={n} s={sc} />);
+  const one = (p: number, sc = 1) => (money ? <MoneyAt lang={k.lang} place={p} s={sc} /> : <PlaceSvg place={p} s={sc} />);
 
   const top = (p: number): ReactNode => {
     const g = get(sum.bd, p);
@@ -237,90 +404,105 @@ export function Worker({
       if (s.brought[p]) return <span className="nb-cart" data-empty="true" />;
       if (ph.k === "bring" && p === cur)
         return (
-          <Piece id="cart" label={T.cartLabel(p, g)} wiggle className="nb-cart">
-            <Pieces place={p} n={g} s={0.7} />
+          <Piece id="cart" label={L.cartLabel(p, g)} wiggle className="nb-cart">
+            {many(p, g, 0.7)}
           </Piece>
         );
       return (
         <span className="nb-cart" data-off="true">
-          <Pieces place={p} n={g} s={0.7} />
+          {many(p, g, 0.7)}
         </span>
       );
     }
-    const on = ph.k === "pay" && p === cur && !busy;
+    const on = ph.k === "pay" && p === cur && !locked;
     return (
-      <Spot id={`bag${p}`} label={T.bagLabel(p, g)} accepts={on} className={`nb-bag${on ? " nb-on" : ""}${s.paid[p] ? " nb-paid" : ""}`}>
+      <Spot id={`bag${p}`} label={L.bagLabel(p, g)} accepts={on} className={`nb-bag${on ? " nb-on" : ""}${s.paid[p] ? " nb-paid" : ""}`}>
         <span>− {g}</span>
-        {s.paid[p] && (
-          <span style={{ display: "flex" }}>
-            <Pieces place={p} n={g} s={0.6} />
-          </span>
-        )}
+        {s.paid[p] && <span style={{ display: "flex" }}>{many(p, g, 0.6)}</span>}
       </Spot>
     );
   };
 
-  const tap = busy ? undefined : "tap";
+  const tap = locked ? undefined : "tap";
   const porch = (p: number): ReactNode => {
     if (ph.k === "bundle" && p === cur)
       return (
-        <button type="button" className="nb-act" data-pop disabled={busy} data-guide={tap} onClick={bundle}>
-          <PlaceSvg place={cur + 1} s={0.7} /> <Txt line={T.bundleBtn} />
+        <button type="button" className="nb-act" data-pop disabled={busy} aria-disabled={swapping || undefined} data-guide={tap} onClick={bundle}>
+          {one(cur + 1, 0.7)} <Txt line={L.bundleBtn} />
         </button>
       );
     if (ph.k === "carry" && p === cur)
       return (
-        <Piece id="bundle" label={T.bundleLabel(cur + 1)} wiggle className="nb-grab">
-          <PlaceSvg place={cur + 1} />
+        <Piece id="bundle" label={L.passLabel(cur + 1)} wiggle className="nb-grab">
+          {one(cur + 1)}
         </Piece>
       );
     if (ph.k === "borrow" && p === ph.from)
       return (
-        <Piece id="loan" label={T.bundleLabel(p)} wiggle className="nb-grab">
-          <PlaceSvg place={p} />
+        <Piece id="loan" label={L.passLabel(p)} wiggle className="nb-grab">
+          {one(p)}
         </Piece>
       );
     if (ph.k === "open" && p === ph.at)
       return (
-        <button type="button" className="nb-act" data-pop disabled={busy} data-guide={tap} onClick={open}>
-          <PlaceSvg place={p + 1} s={0.7} /> <Txt line={T.openBtn} />
+        <button type="button" className="nb-act" data-pop disabled={busy} aria-disabled={swapping || undefined} data-guide={tap} onClick={open}>
+          {one(p + 1, 0.7)} <Txt line={L.openBtn} />
         </button>
       );
     if (ph.k === "pay" && p === cur)
       return (
-        <Piece id="pay" label={T.payLabel(p, give)} wiggle className="nb-grab">
-          <Pieces place={p} n={give} s={0.6} />
+        <Piece id="pay" label={L.payLabel(p, give)} wiggle className="nb-grab">
+          {many(p, give, 0.6)}
         </Piece>
       );
     return null;
   };
 
-  const hint = ph.k === "done" || busy ? null : T.hint[ph.k];
+  const hint = ph.k === "done" || locked ? null : head ? T.money.head.hint : L.hint[ph.k];
+  const asleep = (p: number) => head && ph.k !== "done" && awake !== p;
+  const written = head && snap && ph.k !== "done" ? snap : { marks: s.marks, carry: s.carry };
+  // How many recorded pieces the opening says, the hint included: the walk's leave-mid-show count.
+  const says = parts(opening) + (hint ? 1 : 0);
 
   return (
     <>
       <Scene>
         <PickPlace onPlace={place}>
-          <div className="nb-wrap">
-            <Street
-              h={s.h}
-              body={body}
-              cur={ph.k === "done" ? null : cur}
-              ten={(p) => ph.k === "bundle" && p === cur}
-              accepts={accepts}
-              onHouse={countHouse}
-              shown={(p) => count.shown(`h${p}`)}
-              top={top}
-              porch={porch}
-            />
-            <div className="nb-right">
-              <Written sum={sum} res={s.res} carry={s.carry} marks={s.marks} cur={ph.k === "done" ? null : cur} />
-              {ph.k === "digit" && <DigitPad onPick={digit} mark={get(s.h, cur)} />}
-              {hint && (
-                <div className="nb-hintbox">
-                  <Hint key={`${cur}${ph.k}`} line={hint} />
-                </div>
-              )}
+          <div className="nb-fit">
+            <div ref={root} className={`nb-wrap${marker ? ` ${marker}` : ""}`} data-calm={k.calm} data-says={says}>
+              <Street
+                h={s.h}
+                body={body}
+                cur={ph.k === "done" ? null : cur}
+                ten={(p) => ph.k === "bundle" && p === cur}
+                accepts={accepts}
+                onHouse={countHouse}
+                shown={(p) => count.shown(`h${p}`)}
+                top={head ? undefined : top}
+                porch={head ? undefined : porch}
+                street={street}
+                asleep={asleep}
+                swap={swap?.at ?? null}
+                tap={chainAsk ? 2 : null}
+              />
+              <div className="nb-right">
+                {modes}
+                <Written sum={sum} res={s.res} carry={written.carry} marks={written.marks} cur={ph.k === "done" ? null : cur} money={money} lit={lit} />
+                {side}
+                {ph.k === "digit" &&
+                  (head ? (
+                    <Decision>
+                      <DigitPad onPick={digit} disabled={watching} />
+                    </Decision>
+                  ) : (
+                    <DigitPad onPick={digit} mark={get(s.h, cur)} disabled={watching} />
+                  ))}
+                {hint && (
+                  <div className="nb-hintbox">
+                    <Hint key={`${cur}${ph.k}${head}`} line={hint} />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </PickPlace>

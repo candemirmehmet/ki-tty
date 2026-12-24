@@ -8,7 +8,7 @@ export type PlaytestId = (typeof PLAYTEST)[number];
 export const ROUND1_ALL = ["money-point", "change", "times-board", "neighbours"] as const;
 export type Round1Id = (typeof ROUND1_ALL)[number];
 /** The Round 1 items the walk plays: each story's integration step appends its id once the story is built. */
-export const ROUND1: readonly Round1Id[] = ["money-point", "change", "times-board"];
+export const ROUND1: readonly Round1Id[] = ["money-point", "change", "times-board", "neighbours"];
 
 /** Every story the walk plays screen by screen. */
 export const WALKED: readonly WalkedId[] = [...PLAYTEST, ...ROUND1];

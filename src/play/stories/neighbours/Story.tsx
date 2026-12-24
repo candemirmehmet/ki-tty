@@ -4,7 +4,7 @@ import type { Bi, StepDef } from "../../kit/index.ts";
 import { LOOK, PlaceSvg, Pieces, StreetIcon } from "./art.tsx";
 import { digits, makeSum, solve } from "./logic.ts";
 import type { Op } from "./logic.ts";
-import { NbRound, PracticeControls, useNbPractice } from "./Round.tsx";
+import { NbPracticeRound, useNbPractice } from "./Round.tsx";
 import { Street, Written } from "./Street.tsx";
 import { T, join } from "./text.ts";
 import { Worker } from "./Worker.tsx";
@@ -23,7 +23,7 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "right", mood: "happy", help: T.help.next },
   { id: "idea", line: join(T.idea, T.useful, T.clickNext), mood: "proud", help: T.help.idea },
   { id: "extras", line: T.menu, help: T.help.menu },
-  { id: "practice", help: T.help.practice },
+  { id: "practice", help: T.money.choose.help },
 ];
 
 const STREET = digits(1234);
@@ -77,7 +77,7 @@ export function NeighboursStory() {
       setExtra(null);
       if (id === "street") setVisited([]);
       if (id === "decide") claim();
-      if (id === "practice") pr.p.next();
+      if (id === "practice") pr.enter();
     },
   });
 
@@ -203,17 +203,7 @@ export function NeighboursStory() {
     }
   }
 
-  if (s.step === "practice" && pr.p.nums)
-    return (
-      <NbRound key={`${pr.op}${pr.p.round}-${s.visit}`} a={pr.p.nums.a} b={pr.p.nums.b} op={pr.op}>
-        {(done) => (
-          <>
-            {backBtn}
-            <PracticeControls pr={pr} done={done} />
-          </>
-        )}
-      </NbRound>
-    );
+  if (s.step === "practice" && pr.cfg) return <NbPracticeRound key={s.visit} pr={pr} back={backBtn} />;
 
   const showStreet = s.step === "street" || s.step === "decide" || s.step === "why";
 
@@ -316,7 +306,7 @@ export function NeighboursStory() {
           </div>
         )}
 
-        {s.step === "practice" && <Txt line={T.pChoose} />}
+        {s.step === "practice" && <Txt line={T.money.choose.ask} />}
       </Scene>
       <Actions>
         {s.step === "intro" && (

@@ -1,5 +1,6 @@
 // The neighbours story without pictures: digits, the column steps and the practice rules.
-import type { PracticeSpec } from "../../kit/index.ts";
+import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
+import { drawNumbers } from "../../kit/practice.ts";
 
 export type Op = "+" | "−";
 export const HOUSES = 4;
@@ -38,9 +39,10 @@ export interface Sum {
   readonly resLen: number;
 }
 
-export function makeSum(a: number, b: number, op: Op): Sum {
+/** `minLen` 2 in the money street: the Franken digit is always written (Fr. 0.20). */
+export function makeSum(a: number, b: number, op: Op, minLen = 1): Sum {
   const result = op === "+" ? a + b : a - b;
-  const resLen = width(result);
+  const resLen = Math.max(minLen, width(result));
   return { a, b, op, bd: digits(b), result, resLen, ncols: op === "+" ? resLen : width(a) };
 }
 
@@ -196,3 +198,32 @@ export const MINUS: PracticeSpec<"a" | "b"> = {
     return r.acrossZero || r.n >= 3;
   },
 };
+
+// X01, the money street, in units of 10 Rappen (10 kuruş). Minus normal: Fr. 20.00 to 99.90, one or two exchanges,
+// at least Fr. 1.00 left; steep: Fr. 100.00 to 999.90, two or more exchanges, one through an empty house.
+export const MONEY_MINUS: PracticeSpec<"a" | "b"> = {
+  normal: { a: [200, 999], b: [11, 989] },
+  steep: { a: [1000, 9999], b: [100, 9998] },
+  where: (n, band) => {
+    const r = borrowInfo(n.a, n.b);
+    if (band === "normal") return n.a - n.b >= 10 && r.n >= 1 && r.n <= 2;
+    return n.a > n.b && r.acrossZero && r.n >= 2;
+  },
+};
+
+/** Plus in the money street keeps the block street's rule. */
+export const MONEY_PLUS: PracticeSpec<"a" | "b"> = { normal: PLUS.normal, steep: PLUS.steep, where: PLUS.where };
+
+/**
+ * One money round. Minus normal flips a coin first: an exchange through the empty Franken house comes in about half
+ * the rounds, where the rule alone gives it in about one in sixteen.
+ */
+export function drawMoney(op: Op, band: Band, previous: Draw<"a" | "b"> | null, rand: () => number = Math.random): Draw<"a" | "b"> {
+  const spec = op === "+" ? MONEY_PLUS : MONEY_MINUS;
+  const where = spec.where ?? (() => true);
+  if (op === "−" && band === "normal") {
+    const across = rand() < 0.5;
+    return drawNumbers(spec.normal, (n) => where(n, band) && borrowInfo(n.a, n.b).acrossZero === across, previous);
+  }
+  return drawNumbers(spec[band], (n) => where(n, band), previous);
+}

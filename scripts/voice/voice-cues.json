@@ -33168,6 +33168,678 @@
     "secondaryText": "Rakamlar"
   },
   {
+    "cueId": "neighbours.money.choose.blocks",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Würfel",
+    "secondaryText": "Küpler"
+  },
+  {
+    "cueId": "neighbours.money.choose.money",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Geld",
+    "secondaryText": "Para"
+  },
+  {
+    "cueId": "neighbours.money.choose.head",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Nur im Kopf",
+    "secondaryText": "Kafadan"
+  },
+  {
+    "cueId": "neighbours.money.choose.ask",
+    "category": "neighbours",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Würfel oder Geld? Plus oder Minus? Du wählst.",
+    "secondaryText": "Küp mü, para mı? Artı mı, eksi mi? Sen seç."
+  },
+  {
+    "cueId": "neighbours.money.choose.help",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Rechne in den Häusern, wie vorher. Über der Rechnung wählst du Würfel oder Geld. Mit Nur im Kopf rechnest du in Gedanken. Unten wählst du Plus oder Minus.",
+    "secondaryText": "Evlerde hesapla, önceki gibi. İşlemin üstünde küp mü para mı seçersin. Kafadan düğmesiyle aklından hesaplarsın. Aşağıda artı mı eksi mi seçersin."
+  },
+  {
+    "cueId": "neighbours.money.look.intro",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Schau mal! Das ist meine Geldstrasse. Hier wohnt das Geld, das ich gespart habe: 30 Franken 50.",
+    "secondaryText": "Şuna bak! Bu benim para sokağım. Kumbaramdaki para burada oturuyor: 30 lira 50 kuruş."
+  },
+  {
+    "cueId": "neighbours.money.look.houses",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ganz rechts wohnen Zehnräppler. Dann Frankenstücke, dann Zehnernoten, dann Hunderternoten. Klick auf ein Haus, dann zählen wir.",
+    "secondaryText": "En sağda on kuruşluklar oturuyor. Sonra bir liralıklar, sonra on liralıklar, sonra yüz liralıklar. Bir eve tıkla, birlikte sayalım."
+  },
+  {
+    "cueId": "neighbours.money.look.point",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Der Punkt steht zwischen Frankenhaus und Rappenhaus.",
+    "secondaryText": "Virgül, lira evi ile kuruş evi arasında duruyor."
+  },
+  {
+    "cueId": "neighbours.money.look.hint",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf ein Haus. Oder klick auf Weiter.",
+    "secondaryText": "Bir eve tıkla. Ya da Devam'a tıkla."
+  },
+  {
+    "cueId": "neighbours.money.look.help",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Das ist meine Geldstrasse. Klick auf ein Haus, dann zählen wir das Geld darin. Bist du bereit, klick auf Weiter.",
+    "secondaryText": "Bu benim para sokağım. Bir eve tıkla, içindeki parayı birlikte sayalım. Hazır olunca Devam'a tıkla."
+  },
+  {
+    "cueId": "neighbours.money.claim.say",
+    "category": "neighbours",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich kaufe ein Buch für 17 Franken 80. Im Kopf gerechnet bleiben mir 22 Franken 70. Meine drei Zehnernoten bleiben alle im Haus.",
+    "secondaryText": "17 lira 80 kuruşa bir paket çıkartma alıyorum. Kafadan hesapladım: Bana 22 lira 70 kuruş kalıyor. Üç on liralığım da evde kalıyor."
+  },
+  {
+    "cueId": "neighbours.money.claim.no_btn",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Nein, es ist anders",
+    "secondaryText": "Hayır, farklı"
+  },
+  {
+    "cueId": "neighbours.money.claim.hint",
+    "category": "neighbours",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Stimmt 22 Franken 70? Klick auf Ja oder Nein.",
+    "secondaryText": "22 lira 70 kuruş doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "neighbours.money.claim.help",
+    "category": "neighbours",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich habe 22 Franken 70 gerechnet. Stimmt das? Du entscheidest. Danach rechnen wir in den Häusern nach.",
+    "secondaryText": "Ben 22 lira 70 kuruş buldum. Doğru mu? Sen karar ver. Sonra evlerde birlikte kontrol ederiz."
+  },
+  {
+    "cueId": "neighbours.money.claim.yes",
+    "category": "neighbours",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Gut, dann rechnen wir es zusammen nach. Ich bin gespannt!",
+    "secondaryText": "Peki, o zaman birlikte kontrol edelim. Çok merak ediyorum!"
+  },
+  {
+    "cueId": "neighbours.money.claim.no",
+    "category": "neighbours",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Hmm, dann rechnen wir in den Häusern nach. Die Häuser zeigen es uns.",
+    "secondaryText": "Hmm, o zaman evlerde kontrol edelim. Evler bize gösterecek."
+  },
+  {
+    "cueId": "neighbours.money.work.start_minus",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Wir bezahlen mit dem Geld aus den Häusern. Oben steht, was jedes Haus hergeben muss. Wir fangen rechts an, beim Rappenhaus.",
+    "secondaryText": "Evlerdeki parayla ödüyoruz. Yukarıda her evin ne vermesi gerektiği yazıyor. Sağdan, kuruş evinden başlıyoruz."
+  },
+  {
+    "cueId": "neighbours.money.work.start_plus",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Neues Geld kommt dazu! Es wartet oben im Wagen. Wir fangen rechts an, beim Rappenhaus.",
+    "secondaryText": "Yeni para geliyor! Yukarıda arabada bekliyor. Sağdan, kuruş evinden başlıyoruz."
+  },
+  {
+    "cueId": "neighbours.money.work.bring.0",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Fahr den Wagen ins Rappenhaus.",
+    "secondaryText": "Arabayı kuruş evine taşı."
+  },
+  {
+    "cueId": "neighbours.money.work.bring.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Fahr den Wagen ins Frankenhaus.",
+    "secondaryText": "Arabayı lira evine taşı."
+  },
+  {
+    "cueId": "neighbours.money.work.over.0",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt wohnen 10 oder mehr im Rappenhaus. Höchstens 9 passen hinein. Tausch 10 davon um!",
+    "secondaryText": "Şimdi kuruş evinde 10 ya da daha fazla var. En çok 9 sığar. 10 tanesini değiştir!"
+  },
+  {
+    "cueId": "neighbours.money.work.over.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt wohnen 10 oder mehr im Frankenhaus. Höchstens 9 passen hinein. Tausch 10 davon um!",
+    "secondaryText": "Şimdi lira evinde 10 ya da daha fazla var. En çok 9 sığar. 10 tanesini değiştir!"
+  },
+  {
+    "cueId": "neighbours.money.work.over.2",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt wohnen 10 oder mehr im Zehnerhaus. Höchstens 9 passen hinein. Tausch 10 davon um!",
+    "secondaryText": "Şimdi onlar evinde 10 ya da daha fazla var. En çok 9 sığar. 10 tanesini değiştir!"
+  },
+  {
+    "cueId": "neighbours.money.work.carry_go.0",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Aus 10 Zehnräpplern wird ein Frankenstück. Bring es zum Nachbarn links, ins Frankenhaus.",
+    "secondaryText": "10 tane on kuruşluk, bir liralık oldu. Onu soldaki komşuya, lira evine götür."
+  },
+  {
+    "cueId": "neighbours.money.work.carry_go.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Aus 10 Frankenstücken wird eine Zehnernote. Bring sie zum Nachbarn links, ins Zehnerhaus.",
+    "secondaryText": "10 tane bir liralık, bir on liralık oldu. Onu soldaki komşuya, onlar evine götür."
+  },
+  {
+    "cueId": "neighbours.money.work.carry_go.2",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Aus 10 Zehnernoten wird eine Hunderternote. Bring sie zum Nachbarn links, ins Hunderterhaus.",
+    "secondaryText": "10 tane on liralık, bir yüz liralık oldu. Onu soldaki komşuya, yüzler evine götür."
+  },
+  {
+    "cueId": "neighbours.money.work.carry_to.0",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Frankenstück gehört ins Frankenhaus, links daneben.",
+    "secondaryText": "Bir liralık soldaki lira evine gidiyor."
+  },
+  {
+    "cueId": "neighbours.money.work.carry_to.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Zehnernote gehört ins Zehnerhaus, links daneben.",
+    "secondaryText": "On liralık soldaki onlar evine gidiyor."
+  },
+  {
+    "cueId": "neighbours.money.work.carry_to.2",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Hunderternote gehört ins Hunderterhaus, links daneben.",
+    "secondaryText": "Yüz liralık soldaki yüzler evine gidiyor."
+  },
+  {
+    "cueId": "neighbours.money.work.carried",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Der Nachbar hat das Geld. Seine kleine 1 steht jetzt in der Rechnung.",
+    "secondaryText": "Komşu parayı aldı. Onun küçük 1'i şimdi işlemde yazıyor."
+  },
+  {
+    "cueId": "neighbours.money.work.digit_ask.0",
+    "category": "neighbours",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Schau ins Rappenhaus. Welche Ziffer schreibst du?",
+    "secondaryText": "Kuruş evine bak. Hangi rakamı yazarsın?"
+  },
+  {
+    "cueId": "neighbours.money.work.digit_ask.1",
+    "category": "neighbours",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Schau ins Frankenhaus. Welche Ziffer schreibst du?",
+    "secondaryText": "Lira evine bak. Hangi rakamı yazarsın?"
+  },
+  {
+    "cueId": "neighbours.money.work.digit_gentle.0",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen, was im Rappenhaus wohnt.",
+    "secondaryText": "Hmm, kuruş evinde ne var, birlikte sayalım."
+  },
+  {
+    "cueId": "neighbours.money.work.digit_gentle.1",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen, was im Frankenhaus wohnt.",
+    "secondaryText": "Hmm, lira evinde ne var, birlikte sayalım."
+  },
+  {
+    "cueId": "neighbours.money.work.need.0",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Rappenhaus hat weniger, als es hergeben muss. Es fragt den Nachbarn links.",
+    "secondaryText": "Kuruş evinde vermesi gerekenden az var. Soldaki komşusuna soruyor."
+  },
+  {
+    "cueId": "neighbours.money.work.need.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Frankenhaus hat weniger, als es hergeben muss. Es fragt den Nachbarn links.",
+    "secondaryText": "Lira evinde vermesi gerekenden az var. Soldaki komşusuna soruyor."
+  },
+  {
+    "cueId": "neighbours.money.work.empty.2",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oh, das Frankenhaus ist leer! Es muss zuerst seinen eigenen Nachbarn fragen: das Zehnerhaus.",
+    "secondaryText": "Aa, lira evi boş! Önce o da kendi komşusuna sormalı: onlar evi."
+  },
+  {
+    "cueId": "neighbours.money.work.empty.3",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oh, das Frankenhaus ist leer! Das Zehnerhaus auch! Es muss zuerst seinen eigenen Nachbarn fragen: das Hunderterhaus.",
+    "secondaryText": "Aa, lira evi boş! Onlar evi de boş! Önce o da kendi komşusuna sormalı: yüzler evi."
+  },
+  {
+    "cueId": "neighbours.money.work.borrow_go.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Bring ein Frankenstück aus dem Frankenhaus ins Rappenhaus.",
+    "secondaryText": "Lira evinden kuruş evine bir liralık getir."
+  },
+  {
+    "cueId": "neighbours.money.work.borrow_go.2",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Bring eine Zehnernote aus dem Zehnerhaus ins Frankenhaus.",
+    "secondaryText": "Onlar evinden lira evine bir on liralık getir."
+  },
+  {
+    "cueId": "neighbours.money.work.borrow_go.3",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Bring eine Hunderternote aus dem Hunderterhaus ins Zehnerhaus.",
+    "secondaryText": "Yüzler evinden onlar evine bir yüz liralık getir."
+  },
+  {
+    "cueId": "neighbours.money.work.open_go.0",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Wechsle das Frankenstück im Rappenhaus!",
+    "secondaryText": "Kuruş evindeki bir liralığı boz!"
+  },
+  {
+    "cueId": "neighbours.money.work.open_go.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Wechsle die Zehnernote im Frankenhaus!",
+    "secondaryText": "Lira evindeki on liralığı boz!"
+  },
+  {
+    "cueId": "neighbours.money.work.open_go.2",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Wechsle die Hunderternote im Zehnerhaus!",
+    "secondaryText": "Onlar evindeki yüz liralığı boz!"
+  },
+  {
+    "cueId": "neighbours.money.work.opened.0",
+    "category": "neighbours",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Das Frankenstück ist gewechselt: 10 Zehnräppler!",
+    "secondaryText": "Bir liralık bozuldu: 10 tane on kuruşluk!"
+  },
+  {
+    "cueId": "neighbours.money.work.opened.1",
+    "category": "neighbours",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Die Zehnernote ist gewechselt: 10 Frankenstücke!",
+    "secondaryText": "On liralık bozuldu: 10 tane bir liralık!"
+  },
+  {
+    "cueId": "neighbours.money.work.opened.2",
+    "category": "neighbours",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Die Hunderternote ist gewechselt: 10 Zehnernoten!",
+    "secondaryText": "Yüz liralık bozuldu: 10 tane on liralık!"
+  },
+  {
+    "cueId": "neighbours.money.work.first_swap",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Gleich viel Geld, nur in kleineren Stücken. Ein Stück in jedem Haus ist zehnmal so viel wert wie ein Stück rechts daneben.",
+    "secondaryText": "Para aynı, sadece daha küçük paralar hâlinde. Her evdeki bir parça, sağdaki evin bir parçasının 10 katı değerindedir."
+  },
+  {
+    "cueId": "neighbours.money.work.pay_go.0",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Rappenhaus hat genug. Gib das Geld in die Tasche oben.",
+    "secondaryText": "Kuruş evinde yeterince var. Paraları yukarıdaki keseye koy."
+  },
+  {
+    "cueId": "neighbours.money.work.pay_go.1",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Frankenhaus hat genug. Gib das Geld in die Tasche oben.",
+    "secondaryText": "Lira evinde yeterince var. Paraları yukarıdaki keseye koy."
+  },
+  {
+    "cueId": "neighbours.money.work.hint_swap",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf «10 umtauschen» unter dem Haus.",
+    "secondaryText": "Evin altındaki «10'unu değiştir» düğmesine tıkla."
+  },
+  {
+    "cueId": "neighbours.money.work.hint_open",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf «wechseln» unter dem Haus.",
+    "secondaryText": "Evin altındaki «boz» düğmesine tıkla."
+  },
+  {
+    "cueId": "neighbours.money.work.hint_carry",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh das Geld ins Haus links. Oder klick es an.",
+    "secondaryText": "Parayı soldaki eve sürükle. Ya da üstüne tıkla."
+  },
+  {
+    "cueId": "neighbours.money.work.hint_borrow",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh das Geld ins Haus rechts daneben. Oder klick es an.",
+    "secondaryText": "Parayı sağdaki eve sürükle. Ya da üstüne tıkla."
+  },
+  {
+    "cueId": "neighbours.money.work.help_swap",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Im Haus mit dem gelben Rand wohnen jetzt 10 oder mehr. Klick auf den gelben Knopf «10 umtauschen» unter dem Haus. Dann werden zehn Stücke zu einem grösseren.",
+    "secondaryText": "Sarı çerçeveli evde şimdi 10 ya da daha fazla var. Evin altındaki sarı «10'unu değiştir» düğmesine tıkla. O zaman on parça tek bir büyük paraya döner."
+  },
+  {
+    "cueId": "neighbours.money.work.help_open",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Das Geld ist angekommen. Klick auf den gelben Knopf «wechseln» unter dem Haus. Dann wird es zu 10 kleineren Stücken.",
+    "secondaryText": "Para geldi. Evin altındaki sarı «boz» düğmesine tıkla. O zaman 10 küçük paraya dönüşür."
+  },
+  {
+    "cueId": "neighbours.money.work.help_carry",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Unter dem Haus liegt jetzt eine grössere Münze oder Note. Zieh sie ins Haus links daneben. Oder klick einfach darauf.",
+    "secondaryText": "Evin altında şimdi daha büyük bir para var. Onu soldaki eve sürükle. Ya da sadece üstüne tıkla."
+  },
+  {
+    "cueId": "neighbours.money.work.help_borrow",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ein Nachbarhaus gibt Geld her. Es liegt unter dem Nachbarhaus. Zieh es ins Haus rechts daneben, oder klick einfach darauf.",
+    "secondaryText": "Bir komşu ev para veriyor. Para komşu evin altında. Onu sağdaki eve sürükle ya da sadece üstüne tıkla."
+  },
+  {
+    "cueId": "neighbours.money.work.btn_swap",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "10 umtauschen",
+    "secondaryText": "10'unu değiştir"
+  },
+  {
+    "cueId": "neighbours.money.work.btn_open",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "wechseln",
+    "secondaryText": "boz"
+  },
+  {
+    "cueId": "neighbours.money.check.caught",
+    "category": "neighbours",
+    "emotion": "surprised",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Happily caught out: she laughs at her own mistake and is glad the child found it.",
+    "primaryText": "Schnurr! Du hast recht. Die Häuser sagen 12 Franken 70. Das Zehnerhaus hat eine Note zum Wechseln hergegeben. Da habe ich mich vertan!",
+    "secondaryText": "Mır mır! Haklısın. Evler 12 lira 70 kuruş diyor. Onlar evi bozdurmak için bir on liralık verdi. Yanılmışım!"
+  },
+  {
+    "cueId": "neighbours.money.check.found",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, die Häuser sagen 12 Franken 70. Wo ist meine dritte Zehnernote? Das Zehnerhaus hat sie zum Wechseln hergegeben. Da habe ich mich vertan!",
+    "secondaryText": "Hmm, evler 12 lira 70 kuruş diyor. Üçüncü on liralığım nerede? Onlar evi onu bozdurmak için verdi. Yanılmışım!"
+  },
+  {
+    "cueId": "neighbours.money.again.guess",
+    "category": "neighbours",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich habe im Kopf gerechnet. Mein Ergebnis steht auf der Karte. Stimmt es? Klick auf Ja oder Nein.",
+    "secondaryText": "Kafadan hesapladım. Sonucum kartta yazıyor. Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "neighbours.money.again.hint",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Stimmt meine Karte? Klick auf Ja oder Nein.",
+    "secondaryText": "Kartım doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "neighbours.money.again.help",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Auf meiner Karte steht mein Ergebnis aus dem Kopf. Stimmt es? Klick auf Ja oder Nein. Danach rechnen wir in den Häusern nach.",
+    "secondaryText": "Kartımda kafadan bulduğum sonuç yazıyor. Doğru mu? Evet'e ya da Hayır'a tıkla. Sonra evlerde kontrol ederiz."
+  },
+  {
+    "cueId": "neighbours.money.again.picked",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Rechnen wir es in den Häusern nach!",
+    "secondaryText": "Evlerde kontrol edelim!"
+  },
+  {
+    "cueId": "neighbours.money.again.caught",
+    "category": "neighbours",
+    "emotion": "surprised",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Happily caught out: she laughs at her own mistake and is glad the child found it.",
+    "primaryText": "Du hast recht! Die Häuser sagen etwas anderes als meine Karte. Da habe ich mich vertan.",
+    "secondaryText": "Haklısın! Evler kartımdan başka bir sonuç söylüyor. Yanılmışım."
+  },
+  {
+    "cueId": "neighbours.money.again.found",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, die Häuser sagen etwas anderes als meine Karte. Gut, dass wir nachgerechnet haben. Da habe ich mich vertan!",
+    "secondaryText": "Hmm, evler kartımdan başka bir sonuç söylüyor. İyi ki kontrol ettik. Yanılmışım!"
+  },
+  {
+    "cueId": "neighbours.money.again.agree",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schnurr! Die Häuser und meine Karte sagen dasselbe. Du hast genau hingeschaut!",
+    "secondaryText": "Mır mır! Evler ve kartım aynı şeyi söylüyor. Çok iyi baktın!"
+  },
+  {
+    "cueId": "neighbours.money.again.surprise",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau: Die Häuser und meine Karte sagen dasselbe. Diesmal stimmt meine Karte. Nachrechnen hilft immer!",
+    "secondaryText": "Hmm, bak: Evler ve kartım aynı şeyi söylüyor. Bu sefer kartım doğru. Kontrol etmek hep işe yarar!"
+  },
+  {
+    "cueId": "neighbours.money.steep.claim",
+    "category": "neighbours",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Papa hat 100 Franken 10. Ein Velohelm kostet 99 Franken 90. Ich weiss es: Die leeren Häuser bekommen zehn und behalten alle. Also bleiben 11 Franken 20!",
+    "secondaryText": "Babamın 100 lira 10 kuruşu var. Bir kitap 99 lira 90 kuruş. Biliyorum: Boş evler on tane alır ve hepsini tutar. Yani 11 lira 20 kuruş kalır!"
+  },
+  {
+    "cueId": "neighbours.money.steep.hint",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Stimmt 11 Franken 20? Klick auf Ja oder Nein.",
+    "secondaryText": "11 lira 20 kuruş doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "neighbours.money.steep.help",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich habe 11 Franken 20 gerechnet. Stimmt das? Du entscheidest. Danach rechnen wir in den Häusern nach.",
+    "secondaryText": "Ben 11 lira 20 kuruş buldum. Doğru mu? Sen karar ver. Sonra evlerde birlikte kontrol ederiz."
+  },
+  {
+    "cueId": "neighbours.money.steep.chain",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Siehst du? Wie viele Zehnernoten wohnen jetzt im Zehnerhaus? Klick auf das Haus.",
+    "secondaryText": "Gördün mü? Onlar evinde şimdi kaç on liralık var? Eve tıkla."
+  },
+  {
+    "cueId": "neighbours.money.steep.chain_said",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "9! Es hat zehn bekommen und eine weitergegeben.",
+    "secondaryText": "9! On tane aldı ve birini verdi."
+  },
+  {
+    "cueId": "neighbours.money.steep.caught",
+    "category": "neighbours",
+    "emotion": "surprised",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Happily caught out: she laughs at her own mistake and is glad the child found it.",
+    "primaryText": "Schnurr! Du hast recht. Die Häuser sagen 20 Rappen. Jedes leere Haus gibt ein Stück weiter und behält 9. Da habe ich mich vertan!",
+    "secondaryText": "Mır mır! Haklısın. Evler 20 kuruş diyor. Her boş ev birini veriyor ve 9 tanesini tutuyor. Yanılmışım!"
+  },
+  {
+    "cueId": "neighbours.money.steep.found",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, die Häuser sagen 20 Rappen. Schau oben in die Rechnung: Aus der 10 im Zehnerhaus wurde 9. Es hat eine weitergegeben. Da habe ich mich vertan!",
+    "secondaryText": "Hmm, evler 20 kuruş diyor. İşlemin üstüne bak: Onlar evindeki 10, 9 oldu. Birini komşusuna verdi. Yanılmışım!"
+  },
+  {
+    "cueId": "neighbours.money.head.start",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Nur im Kopf! Die Häuser schlafen. Du rechnest in Gedanken und klickst nur auf die Ziffern.",
+    "secondaryText": "Kafadan! Evler uyuyor. Aklından hesapla, sadece rakamlara tıkla."
+  },
+  {
+    "cueId": "neighbours.money.head.ask",
+    "category": "neighbours",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Welche Ziffer kommt hier hin?",
+    "secondaryText": "Buraya hangi rakam gelir?"
+  },
+  {
+    "cueId": "neighbours.money.head.wake",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Hmm, wecken wir das Haus auf. Zählen wir zusammen!",
+    "secondaryText": "Hmm, evi uyandıralım. Birlikte sayalım!"
+  },
+  {
+    "cueId": "neighbours.money.head.again",
+    "category": "neighbours",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Klick auf die Ziffer. Dann schläft das Haus wieder.",
+    "secondaryText": "Rakama tıkla. Sonra ev yine uyur."
+  },
+  {
+    "cueId": "neighbours.money.head.hint",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Rechne im Kopf. Dann klick auf die Ziffer.",
+    "secondaryText": "Aklından hesapla. Sonra rakama tıkla."
+  },
+  {
+    "cueId": "neighbours.money.head.help",
+    "category": "neighbours",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die Häuser schlafen. Oben in der Rechnung leuchtet die Stelle, um die es geht. Rechne in Gedanken und klick auf die Ziffer. Brauchst du die Häuser, klick noch einmal auf Nur im Kopf.",
+    "secondaryText": "Evler uyuyor. Yukarıda işlemde sıradaki basamak parlıyor. Aklından hesapla ve rakama tıkla. Evlere ihtiyacın olursa Kafadan'a bir daha tıkla."
+  },
+  {
+    "cueId": "neighbours.money.head.done",
+    "category": "neighbours",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Die Häuser wachen auf. Sie sagen dasselbe wie deine Rechnung.",
+    "secondaryText": "Bitti! Evler uyanıyor. Senin işleminle aynı şeyi söylüyorlar."
+  },
+  {
     "cueId": "odd_even.title",
     "category": "odd_even",
     "emotion": "warm",

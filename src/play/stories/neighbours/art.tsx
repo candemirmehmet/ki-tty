@@ -1,4 +1,7 @@
 // Pictures for the neighbours story: the four kinds of pieces, a group of them, and the look.
+import { MoneyPic } from "../../kit/index.ts";
+import type { Lang } from "../../kit/index.ts";
+import { HOUSES, MONEY_PER_ROW, PIC_SIZE } from "./money.ts";
 
 export const COLORS = ["#FF7A6B", "#2EC4B6", "#6C7BD9", "#F4B942"] as const;
 const DARK = ["#C9483A", "#1C8C82", "#4652A8", "#B9831A"] as const;
@@ -71,6 +74,54 @@ export function Pieces({ place, n, s = 1, ten = false }: { place: number; n: num
       </span>
       {n > 10 && grid(n - 10, "rest")}
     </>
+  );
+}
+
+/** X01: one coin or note of money place p, at house size (`s` scales it for the cart, bag and buttons). */
+export function MoneyAt({ lang, place, s = 1 }: { lang: Lang; place: number; s?: number }) {
+  const piece = HOUSES[lang][place] ?? HOUSES[lang][0];
+  if (!piece) return null;
+  return <MoneyPic lang={lang} piece={piece} size={Math.round((PIC_SIZE[lang][place] ?? 26) * s)} />;
+}
+
+/** X01: n pieces of money place p, rows of MONEY_PER_ROW (fitsHouse in money.ts holds 19 in a house). */
+export function MoneyPieces({ lang, place, n, s = 1, ten = false }: { lang: Lang; place: number; n: number; s?: number; ten?: boolean }) {
+  const cols = MONEY_PER_ROW[place] ?? 5;
+  const grid = (count: number, key: string) => (
+    <span key={key} className="nb-pieces" style={{ gridTemplateColumns: `repeat(${Math.min(cols, Math.max(1, count))}, auto)` }}>
+      {Array.from({ length: count }, (_, i) => (
+        <MoneyAt key={i} lang={lang} place={place} s={s} />
+      ))}
+    </span>
+  );
+  if (n <= 0) return null;
+  if (n < 10) return grid(n, "all");
+  return (
+    <>
+      <span className="nb-ten" data-on={ten}>
+        {grid(10, "ten")}
+      </span>
+      {n > 10 && grid(n - 10, "rest")}
+    </>
+  );
+}
+
+/** The three street buttons' icons: a cube, a coin, a sleeping house. */
+export function ModeIcon({ mode }: { mode: "blocks" | "money" | "head" }) {
+  if (mode === "blocks") return <PlaceSvg place={0} s={1.6} />;
+  if (mode === "money")
+    return (
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="13" cy="14" r="11" fill="#B38A25" />
+        <circle cx="13" cy="12.5" r="11" fill="#EBC55A" />
+        <circle cx="13" cy="12.5" r="7.5" fill="none" stroke="#CFA63E" strokeWidth="1.5" />
+      </svg>
+    );
+  return (
+    <svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true">
+      <path d="M3 13 L14 4 L25 13 L25 25 L3 25 Z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M17 6 a4 4 0 1 0 5 5 a5 5 0 0 1 -5 -5 Z" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -159,4 +210,28 @@ export const LOOK = `
 .nb-frame .nb-card[data-seen="true"], .nb-card[data-seen="true"] { background: #fffcf0; box-shadow: 0 6px 0 #0001, inset 0 0 0 3px #e8d9bf; }
 .nb-frame .nb-card, .nb-card { border: 3px solid #e8c766; }
 .nb-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.nb-fit { container-type: inline-size; width: 100%; }
+.nb-house[data-asleep="true"] :is(.nb-roof, .nb-head, .nb-body) { opacity: 0.15; transition: opacity 0.4s; }
+.nb-house[data-asleep="true"] :is(.nb-pieces, .nb-ten, .nb-digit, .nb-count) { visibility: hidden; }
+.nb-house[data-asleep="true"] :is(.nb-top, .nb-porch) > * { visibility: hidden; }
+.nb-wrap[data-calm="true"] .nb-house * { transition: none; animation: none; }
+@keyframes nb-swap { from { transform: scale(0.6); opacity: 0.2; } to { transform: none; opacity: 1; } }
+.nb-house[data-swap="true"] .nb-body .nb-pieces { animation: nb-swap 0.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .nb-house * { transition: none; animation: none; } }
+.nb-modes { display: flex; gap: 8px; }
+.nb-frame .nb-mode, .nb-mode { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 64px; min-height: 64px; padding: 4px 6px; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.1; color: #3b3b3b; background: #fff; border: 3px solid #6c7bd9; border-radius: 16px; cursor: pointer; }
+.nb-mode[aria-pressed="true"] { color: #fff; background: #4652a8; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #4652a8; }
+.nb-mode:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 6px; }
+.nb-sep { display: grid; justify-items: center; width: 12px; }
+.nb-wrow .nb-grey { color: #a0a0a0; }
+.nb-wcell[data-lit="true"] { background: #ffd23f; border-radius: 8px; }
+.nb-tag { display: inline-flex; align-items: center; min-height: 56px; padding: 0 18px; font-size: 32px; font-weight: 700; background: #fff8dd; border: 3px solid #e8c766; border-radius: 14px 30px 30px 14px; }
+.nb-tag [data-lit="true"] { color: #c9483a; background: #ffd23f; border-radius: 6px; }
+.nb-kcard { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px; font-size: 26px; font-weight: 700; background: #fff; border: 3px dashed #6c7bd9; border-radius: 14px; }
+@container (max-width: 859px) {
+  .nb-wrap { zoom: 0.76; }
+  .nb-pad { grid-template-columns: repeat(4, 64px); }
+  .nb-frame .nb-pad button, .nb-pad button, .nb-act, .nb-grab, .nb-cart { min-width: 64px; min-height: 64px; }
+  .nb-frame button.nb-bag, .nb-bag, .nb-hintbox .pl-hint, .nb-right .pl-big { min-height: 64px; }
+}
 `;

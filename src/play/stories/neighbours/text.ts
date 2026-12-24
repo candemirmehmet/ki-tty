@@ -3,6 +3,9 @@
 import { joined, variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { sein } from "../../kit/numbers.ts";
+// X01: added below the existing imports, so no existing line changes (Phase 1 text freeze).
+import { moneyWords } from "../../kit/money-math.ts";
+import { count } from "../../kit/numbers.ts";
 import type { Op } from "./logic.ts";
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -48,6 +51,30 @@ const OPENED = [
   { de: "Die Hunderterplatte geht auf: 10 Zehnerstäbe!", tr: "Yüzlük plaka açıldı: 10 onluk çubuk!" }, // NEW
   { de: "Der Tausenderblock geht auf: 10 Hunderterplatten!", tr: "Binlik blok açıldı: 10 yüzlük plaka!" }, // NEW
 ] as const;
+
+// X01 money street, place 0 to 3. Shown and read by screen readers only, never spoken.
+const M_HOUSE = [
+  { de: "Rappenhaus", tr: "kuruş evi" }, // NEW
+  { de: "Frankenhaus", tr: "lira evi" }, // NEW
+  { de: "Zehnerhaus", tr: "onlar evi" }, // NEW
+  { de: "Hunderterhaus", tr: "yüzler evi" }, // NEW
+] as const;
+const M_NAME = [
+  { de: "Rappen", tr: "kuruş" }, // NEW
+  { de: "Franken", tr: "lira" }, // NEW
+  { de: "Zehner", tr: "onluk" }, // NEW
+  { de: "Hunderter", tr: "yüzlük" }, // NEW
+] as const;
+const M_PIECE = [
+  { de: ["Zehnräppler", "Zehnräppler"], tr: "on kuruşluk" }, // NEW
+  { de: ["Frankenstück", "Frankenstücke"], tr: "bir liralık" }, // NEW
+  { de: ["Zehnernote", "Zehnernoten"], tr: "on liralık" }, // NEW
+  { de: ["Hunderternote", "Hunderternoten"], tr: "yüz liralık" }, // NEW
+] as const;
+const M_ONE = ["ein Zehnräppler", "ein Frankenstück", "eine Zehnernote", "eine Hunderternote"] as const;
+const mPieces = (p: number, n: number): Bi => count(n, pick(M_PIECE, p));
+/** Amounts are in units of 10 Rappen (10 kuruş). */
+const mWords = (n: number): Bi => ({ de: moneyWords("de", n * 10), tr: moneyWords("tr", n * 10) });
 
 const U = (p: number): Bi => pick(UNIT, p);
 const H = (p: number): Bi => pick(HOUSE, p);
@@ -419,4 +446,218 @@ export const T = {
     de: `Rechnung: ${a} ${opDe(op)} ${b}`,
     tr: `İşlem: ${a} ${opTr(op)} ${b}`,
   }), // NEW
+
+  // X01: the money street in the practice step (script-X01, cue ids x01.<moment>.<name>). Reused keys stay above.
+  money: {
+    choose: {
+      blocks: { de: "Würfel", tr: "Küpler" }, // NEW
+      money: { de: "Geld", tr: "Para" }, // NEW
+      head: { de: "Nur im Kopf", tr: "Kafadan" }, // NEW
+      ask: { de: "Würfel oder Geld? Plus oder Minus? Du wählst.", tr: "Küp mü, para mı? Artı mı, eksi mi? Sen seç." }, // NEW
+      help: {
+        de: "Rechne in den Häusern, wie vorher. Über der Rechnung wählst du Würfel oder Geld. Mit Nur im Kopf rechnest du in Gedanken. Unten wählst du Plus oder Minus.",
+        tr: "Evlerde hesapla, önceki gibi. İşlemin üstünde küp mü para mı seçersin. Kafadan düğmesiyle aklından hesaplarsın. Aşağıda artı mı eksi mi seçersin.",
+      }, // NEW
+    },
+    look: {
+      intro: {
+        de: "Schau mal! Das ist meine Geldstrasse. Hier wohnt das Geld, das ich gespart habe: 30 Franken 50.",
+        tr: "Şuna bak! Bu benim para sokağım. Kumbaramdaki para burada oturuyor: 30 lira 50 kuruş.",
+      }, // NEW
+      houses: {
+        de: "Ganz rechts wohnen Zehnräppler. Dann Frankenstücke, dann Zehnernoten, dann Hunderternoten. Klick auf ein Haus, dann zählen wir.",
+        tr: "En sağda on kuruşluklar oturuyor. Sonra bir liralıklar, sonra on liralıklar, sonra yüz liralıklar. Bir eve tıkla, birlikte sayalım.",
+      }, // NEW
+      point: { de: "Der Punkt steht zwischen Frankenhaus und Rappenhaus.", tr: "Virgül, lira evi ile kuruş evi arasında duruyor." }, // NEW
+      hint: { de: "Klick auf ein Haus. Oder klick auf Weiter.", tr: "Bir eve tıkla. Ya da Devam'a tıkla." }, // NEW
+      help: {
+        de: "Das ist meine Geldstrasse. Klick auf ein Haus, dann zählen wir das Geld darin. Bist du bereit, klick auf Weiter.",
+        tr: "Bu benim para sokağım. Bir eve tıkla, içindeki parayı birlikte sayalım. Hazır olunca Devam'a tıkla.",
+      }, // NEW
+    },
+    claim: {
+      say: {
+        de: "Ich kaufe ein Buch für 17 Franken 80. Im Kopf gerechnet bleiben mir 22 Franken 70. Meine drei Zehnernoten bleiben alle im Haus.",
+        tr: "17 lira 80 kuruşa bir paket çıkartma alıyorum. Kafadan hesapladım: Bana 22 lira 70 kuruş kalıyor. Üç on liralığım da evde kalıyor.",
+      }, // NEW
+      noBtn: { de: "Nein, es ist anders", tr: "Hayır, farklı" }, // NEW
+      hint: { de: "Stimmt 22 Franken 70? Klick auf Ja oder Nein.", tr: "22 lira 70 kuruş doğru mu? Evet'e ya da Hayır'a tıkla." }, // NEW
+      help: {
+        de: "Ich habe 22 Franken 70 gerechnet. Stimmt das? Du entscheidest. Danach rechnen wir in den Häusern nach.",
+        tr: "Ben 22 lira 70 kuruş buldum. Doğru mu? Sen karar ver. Sonra evlerde birlikte kontrol ederiz.",
+      }, // NEW
+      yes: { de: "Gut, dann rechnen wir es zusammen nach. Ich bin gespannt!", tr: "Peki, o zaman birlikte kontrol edelim. Çok merak ediyorum!" }, // NEW
+      no: { de: "Hmm, dann rechnen wir in den Häusern nach. Die Häuser zeigen es uns.", tr: "Hmm, o zaman evlerde kontrol edelim. Evler bize gösterecek." }, // NEW
+    },
+    work: {
+      startMinus: {
+        de: "Wir bezahlen mit dem Geld aus den Häusern. Oben steht, was jedes Haus hergeben muss. Wir fangen rechts an, beim Rappenhaus.",
+        tr: "Evlerdeki parayla ödüyoruz. Yukarıda her evin ne vermesi gerektiği yazıyor. Sağdan, kuruş evinden başlıyoruz.",
+      }, // NEW
+      startPlus: {
+        de: "Neues Geld kommt dazu! Es wartet oben im Wagen. Wir fangen rechts an, beim Rappenhaus.",
+        tr: "Yeni para geliyor! Yukarıda arabada bekliyor. Sağdan, kuruş evinden başlıyoruz.",
+      }, // NEW
+      bring: {
+        0: { de: "Fahr den Wagen ins Rappenhaus.", tr: "Arabayı kuruş evine taşı." }, // NEW
+        1: { de: "Fahr den Wagen ins Frankenhaus.", tr: "Arabayı lira evine taşı." }, // NEW
+      },
+      over: {
+        0: { de: "Jetzt wohnen 10 oder mehr im Rappenhaus. Höchstens 9 passen hinein. Tausch 10 davon um!", tr: "Şimdi kuruş evinde 10 ya da daha fazla var. En çok 9 sığar. 10 tanesini değiştir!" }, // NEW
+        1: { de: "Jetzt wohnen 10 oder mehr im Frankenhaus. Höchstens 9 passen hinein. Tausch 10 davon um!", tr: "Şimdi lira evinde 10 ya da daha fazla var. En çok 9 sığar. 10 tanesini değiştir!" }, // NEW
+        2: { de: "Jetzt wohnen 10 oder mehr im Zehnerhaus. Höchstens 9 passen hinein. Tausch 10 davon um!", tr: "Şimdi onlar evinde 10 ya da daha fazla var. En çok 9 sığar. 10 tanesini değiştir!" }, // NEW
+      },
+      carryGo: {
+        0: { de: "Aus 10 Zehnräpplern wird ein Frankenstück. Bring es zum Nachbarn links, ins Frankenhaus.", tr: "10 tane on kuruşluk, bir liralık oldu. Onu soldaki komşuya, lira evine götür." }, // NEW
+        1: { de: "Aus 10 Frankenstücken wird eine Zehnernote. Bring sie zum Nachbarn links, ins Zehnerhaus.", tr: "10 tane bir liralık, bir on liralık oldu. Onu soldaki komşuya, onlar evine götür." }, // NEW
+        2: { de: "Aus 10 Zehnernoten wird eine Hunderternote. Bring sie zum Nachbarn links, ins Hunderterhaus.", tr: "10 tane on liralık, bir yüz liralık oldu. Onu soldaki komşuya, yüzler evine götür." }, // NEW
+      },
+      carryTo: {
+        0: { de: "Das Frankenstück gehört ins Frankenhaus, links daneben.", tr: "Bir liralık soldaki lira evine gidiyor." }, // NEW
+        1: { de: "Die Zehnernote gehört ins Zehnerhaus, links daneben.", tr: "On liralık soldaki onlar evine gidiyor." }, // NEW
+        2: { de: "Die Hunderternote gehört ins Hunderterhaus, links daneben.", tr: "Yüz liralık soldaki yüzler evine gidiyor." }, // NEW
+      },
+      carried: { de: "Der Nachbar hat das Geld. Seine kleine 1 steht jetzt in der Rechnung.", tr: "Komşu parayı aldı. Onun küçük 1'i şimdi işlemde yazıyor." }, // NEW
+      digitAsk: {
+        0: { de: "Schau ins Rappenhaus. Welche Ziffer schreibst du?", tr: "Kuruş evine bak. Hangi rakamı yazarsın?" }, // NEW
+        1: { de: "Schau ins Frankenhaus. Welche Ziffer schreibst du?", tr: "Lira evine bak. Hangi rakamı yazarsın?" }, // NEW
+      },
+      digitGentle: {
+        0: { de: "Hmm, zählen wir zusammen, was im Rappenhaus wohnt.", tr: "Hmm, kuruş evinde ne var, birlikte sayalım." }, // NEW
+        1: { de: "Hmm, zählen wir zusammen, was im Frankenhaus wohnt.", tr: "Hmm, lira evinde ne var, birlikte sayalım." }, // NEW
+      },
+      need: {
+        0: { de: "Das Rappenhaus hat weniger, als es hergeben muss. Es fragt den Nachbarn links.", tr: "Kuruş evinde vermesi gerekenden az var. Soldaki komşusuna soruyor." }, // NEW
+        1: { de: "Das Frankenhaus hat weniger, als es hergeben muss. Es fragt den Nachbarn links.", tr: "Lira evinde vermesi gerekenden az var. Soldaki komşusuna soruyor." }, // NEW
+      },
+      // Keyed house * 10 + lender, as the block street's `empty`; key 13 reuses the block street's `empty` 2.
+      empty: {
+        2: { de: "Oh, das Frankenhaus ist leer! Es muss zuerst seinen eigenen Nachbarn fragen: das Zehnerhaus.", tr: "Aa, lira evi boş! Önce o da kendi komşusuna sormalı: onlar evi." }, // NEW
+        3: { de: "Oh, das Frankenhaus ist leer! Das Zehnerhaus auch! Es muss zuerst seinen eigenen Nachbarn fragen: das Hunderterhaus.", tr: "Aa, lira evi boş! Onlar evi de boş! Önce o da kendi komşusuna sormalı: yüzler evi." }, // NEW
+      },
+      borrowGo: {
+        1: { de: "Bring ein Frankenstück aus dem Frankenhaus ins Rappenhaus.", tr: "Lira evinden kuruş evine bir liralık getir." }, // NEW
+        2: { de: "Bring eine Zehnernote aus dem Zehnerhaus ins Frankenhaus.", tr: "Onlar evinden lira evine bir on liralık getir." }, // NEW
+        3: { de: "Bring eine Hunderternote aus dem Hunderterhaus ins Zehnerhaus.", tr: "Yüzler evinden onlar evine bir yüz liralık getir." }, // NEW
+      },
+      openGo: {
+        0: { de: "Wechsle das Frankenstück im Rappenhaus!", tr: "Kuruş evindeki bir liralığı boz!" }, // NEW
+        1: { de: "Wechsle die Zehnernote im Frankenhaus!", tr: "Lira evindeki on liralığı boz!" }, // NEW
+        2: { de: "Wechsle die Hunderternote im Zehnerhaus!", tr: "Onlar evindeki yüz liralığı boz!" }, // NEW
+      },
+      opened: {
+        0: { de: "Das Frankenstück ist gewechselt: 10 Zehnräppler!", tr: "Bir liralık bozuldu: 10 tane on kuruşluk!" }, // NEW
+        1: { de: "Die Zehnernote ist gewechselt: 10 Frankenstücke!", tr: "On liralık bozuldu: 10 tane bir liralık!" }, // NEW
+        2: { de: "Die Hunderternote ist gewechselt: 10 Zehnernoten!", tr: "Yüz liralık bozuldu: 10 tane on liralık!" }, // NEW
+      },
+      firstSwap: {
+        de: "Gleich viel Geld, nur in kleineren Stücken. Ein Stück in jedem Haus ist zehnmal so viel wert wie ein Stück rechts daneben.",
+        tr: "Para aynı, sadece daha küçük paralar hâlinde. Her evdeki bir parça, sağdaki evin bir parçasının 10 katı değerindedir.",
+      }, // NEW
+      payGo: {
+        0: { de: "Das Rappenhaus hat genug. Gib das Geld in die Tasche oben.", tr: "Kuruş evinde yeterince var. Paraları yukarıdaki keseye koy." }, // NEW
+        1: { de: "Das Frankenhaus hat genug. Gib das Geld in die Tasche oben.", tr: "Lira evinde yeterince var. Paraları yukarıdaki keseye koy." }, // NEW
+      },
+      hintSwap: { de: "Klick auf «10 umtauschen» unter dem Haus.", tr: "Evin altındaki «10'unu değiştir» düğmesine tıkla." }, // NEW
+      hintOpen: { de: "Klick auf «wechseln» unter dem Haus.", tr: "Evin altındaki «boz» düğmesine tıkla." }, // NEW
+      hintCarry: { de: "Zieh das Geld ins Haus links. Oder klick es an.", tr: "Parayı soldaki eve sürükle. Ya da üstüne tıkla." }, // NEW
+      hintBorrow: { de: "Zieh das Geld ins Haus rechts daneben. Oder klick es an.", tr: "Parayı sağdaki eve sürükle. Ya da üstüne tıkla." }, // NEW
+      helpSwap: {
+        de: "Im Haus mit dem gelben Rand wohnen jetzt 10 oder mehr. Klick auf den gelben Knopf «10 umtauschen» unter dem Haus. Dann werden zehn Stücke zu einem grösseren.",
+        tr: "Sarı çerçeveli evde şimdi 10 ya da daha fazla var. Evin altındaki sarı «10'unu değiştir» düğmesine tıkla. O zaman on parça tek bir büyük paraya döner.",
+      }, // NEW
+      helpOpen: {
+        de: "Das Geld ist angekommen. Klick auf den gelben Knopf «wechseln» unter dem Haus. Dann wird es zu 10 kleineren Stücken.",
+        tr: "Para geldi. Evin altındaki sarı «boz» düğmesine tıkla. O zaman 10 küçük paraya dönüşür.",
+      }, // NEW
+      helpCarry: {
+        de: "Unter dem Haus liegt jetzt eine grössere Münze oder Note. Zieh sie ins Haus links daneben. Oder klick einfach darauf.",
+        tr: "Evin altında şimdi daha büyük bir para var. Onu soldaki eve sürükle. Ya da sadece üstüne tıkla.",
+      }, // NEW
+      helpBorrow: {
+        de: "Ein Nachbarhaus gibt Geld her. Es liegt unter dem Nachbarhaus. Zieh es ins Haus rechts daneben, oder klick einfach darauf.",
+        tr: "Bir komşu ev para veriyor. Para komşu evin altında. Onu sağdaki eve sürükle ya da sadece üstüne tıkla.",
+      }, // NEW
+      btnSwap: { de: "10 umtauschen", tr: "10'unu değiştir" }, // NEW
+      btnOpen: { de: "wechseln", tr: "boz" }, // NEW
+    },
+    check: {
+      caught: {
+        de: "Schnurr! Du hast recht. Die Häuser sagen 12 Franken 70. Das Zehnerhaus hat eine Note zum Wechseln hergegeben. Da habe ich mich vertan!",
+        tr: "Mır mır! Haklısın. Evler 12 lira 70 kuruş diyor. Onlar evi bozdurmak için bir on liralık verdi. Yanılmışım!",
+      }, // NEW
+      found: {
+        de: "Hmm, die Häuser sagen 12 Franken 70. Wo ist meine dritte Zehnernote? Das Zehnerhaus hat sie zum Wechseln hergegeben. Da habe ich mich vertan!",
+        tr: "Hmm, evler 12 lira 70 kuruş diyor. Üçüncü on liralığım nerede? Onlar evi onu bozdurmak için verdi. Yanılmışım!",
+      }, // NEW
+    },
+    again: {
+      guess: { de: "Ich habe im Kopf gerechnet. Mein Ergebnis steht auf der Karte. Stimmt es? Klick auf Ja oder Nein.", tr: "Kafadan hesapladım. Sonucum kartta yazıyor. Doğru mu? Evet'e ya da Hayır'a tıkla." }, // NEW
+      hint: { de: "Stimmt meine Karte? Klick auf Ja oder Nein.", tr: "Kartım doğru mu? Evet'e ya da Hayır'a tıkla." }, // NEW
+      help: {
+        de: "Auf meiner Karte steht mein Ergebnis aus dem Kopf. Stimmt es? Klick auf Ja oder Nein. Danach rechnen wir in den Häusern nach.",
+        tr: "Kartımda kafadan bulduğum sonuç yazıyor. Doğru mu? Evet'e ya da Hayır'a tıkla. Sonra evlerde kontrol ederiz.",
+      }, // NEW
+      picked: { de: "Rechnen wir es in den Häusern nach!", tr: "Evlerde kontrol edelim!" }, // NEW
+      caught: { de: "Du hast recht! Die Häuser sagen etwas anderes als meine Karte. Da habe ich mich vertan.", tr: "Haklısın! Evler kartımdan başka bir sonuç söylüyor. Yanılmışım." }, // NEW
+      found: { de: "Hmm, die Häuser sagen etwas anderes als meine Karte. Gut, dass wir nachgerechnet haben. Da habe ich mich vertan!", tr: "Hmm, evler kartımdan başka bir sonuç söylüyor. İyi ki kontrol ettik. Yanılmışım!" }, // NEW
+      agree: { de: "Schnurr! Die Häuser und meine Karte sagen dasselbe. Du hast genau hingeschaut!", tr: "Mır mır! Evler ve kartım aynı şeyi söylüyor. Çok iyi baktın!" }, // NEW
+      surprise: {
+        de: "Hmm, schau: Die Häuser und meine Karte sagen dasselbe. Diesmal stimmt meine Karte. Nachrechnen hilft immer!",
+        tr: "Hmm, bak: Evler ve kartım aynı şeyi söylüyor. Bu sefer kartım doğru. Kontrol etmek hep işe yarar!",
+      }, // NEW
+    },
+    steep: {
+      claim: {
+        de: "Papa hat 100 Franken 10. Ein Velohelm kostet 99 Franken 90. Ich weiss es: Die leeren Häuser bekommen zehn und behalten alle. Also bleiben 11 Franken 20!",
+        tr: "Babamın 100 lira 10 kuruşu var. Bir kitap 99 lira 90 kuruş. Biliyorum: Boş evler on tane alır ve hepsini tutar. Yani 11 lira 20 kuruş kalır!",
+      }, // NEW
+      hint: { de: "Stimmt 11 Franken 20? Klick auf Ja oder Nein.", tr: "11 lira 20 kuruş doğru mu? Evet'e ya da Hayır'a tıkla." }, // NEW
+      help: {
+        de: "Ich habe 11 Franken 20 gerechnet. Stimmt das? Du entscheidest. Danach rechnen wir in den Häusern nach.",
+        tr: "Ben 11 lira 20 kuruş buldum. Doğru mu? Sen karar ver. Sonra evlerde birlikte kontrol ederiz.",
+      }, // NEW
+      chain: { de: "Siehst du? Wie viele Zehnernoten wohnen jetzt im Zehnerhaus? Klick auf das Haus.", tr: "Gördün mü? Onlar evinde şimdi kaç on liralık var? Eve tıkla." }, // NEW
+      chainSaid: { de: "9! Es hat zehn bekommen und eine weitergegeben.", tr: "9! On tane aldı ve birini verdi." }, // NEW
+      caught: {
+        de: "Schnurr! Du hast recht. Die Häuser sagen 20 Rappen. Jedes leere Haus gibt ein Stück weiter und behält 9. Da habe ich mich vertan!",
+        tr: "Mır mır! Haklısın. Evler 20 kuruş diyor. Her boş ev birini veriyor ve 9 tanesini tutuyor. Yanılmışım!",
+      }, // NEW
+      found: {
+        de: "Hmm, die Häuser sagen 20 Rappen. Schau oben in die Rechnung: Aus der 10 im Zehnerhaus wurde 9. Es hat eine weitergegeben. Da habe ich mich vertan!",
+        tr: "Hmm, evler 20 kuruş diyor. İşlemin üstüne bak: Onlar evindeki 10, 9 oldu. Birini komşusuna verdi. Yanılmışım!",
+      }, // NEW
+    },
+    head: {
+      start: { de: "Nur im Kopf! Die Häuser schlafen. Du rechnest in Gedanken und klickst nur auf die Ziffern.", tr: "Kafadan! Evler uyuyor. Aklından hesapla, sadece rakamlara tıkla." }, // NEW
+      ask: { de: "Welche Ziffer kommt hier hin?", tr: "Buraya hangi rakam gelir?" }, // NEW
+      wake: { de: "Hmm, wecken wir das Haus auf. Zählen wir zusammen!", tr: "Hmm, evi uyandıralım. Birlikte sayalım!" }, // NEW
+      again: { de: "Klick auf die Ziffer. Dann schläft das Haus wieder.", tr: "Rakama tıkla. Sonra ev yine uyur." }, // NEW
+      hint: { de: "Rechne im Kopf. Dann klick auf die Ziffer.", tr: "Aklından hesapla. Sonra rakama tıkla." }, // NEW
+      help: {
+        de: "Die Häuser schlafen. Oben in der Rechnung leuchtet die Stelle, um die es geht. Rechne in Gedanken und klick auf die Ziffer. Brauchst du die Häuser, klick noch einmal auf Nur im Kopf.",
+        tr: "Evler uyuyor. Yukarıda işlemde sıradaki basamak parlıyor. Aklından hesapla ve rakama tıkla. Evlere ihtiyacın olursa Kafadan'a bir daha tıkla.",
+      }, // NEW
+      done: { de: "Fertig! Die Häuser wachen auf. Sie sagen dasselbe wie deine Rechnung.", tr: "Bitti! Evler uyanıyor. Senin işleminle aynı şeyi söylüyorlar." }, // NEW
+    },
+    // Read by screen readers and shown, never spoken: functions, so voice:cues skips them.
+    label: {
+      name: (p: number): Bi => pick(M_NAME, p),
+      houseName: (p: number): Bi => pick(M_HOUSE, p),
+      house: (p: number, n: number): Bi => ({
+        de: `${pick(M_HOUSE, p).de}: ${mPieces(p, n).de}. Klick zum Zählen.`,
+        tr: `${cap(pick(M_HOUSE, p).tr)}: ${mPieces(p, n).tr}. Saymak için tıkla.`,
+      }), // NEW
+      cart: (p: number, n: number): Bi => ({ de: `Wagen mit ${mPieces(p, n).de}`, tr: `Arabada ${mPieces(p, n).tr}` }), // NEW
+      bag: (p: number, n: number): Bi => ({ de: `Tasche: ${mPieces(p, n).de} hergeben`, tr: `Kese: ${mPieces(p, n).tr} verilecek` }), // NEW
+      pass: (p: number): Bi => ({ de: `Zum Weitergeben: ${pick(M_ONE, p)}`, tr: `Verilecek: ${pick(M_PIECE, p).tr}` }), // NEW
+      pay: (p: number, n: number): Bi => ({ de: `${mPieces(p, n).de} zum Hergeben`, tr: `Verilecek ${mPieces(p, n).tr}` }), // NEW
+      sum: (a: number, b: number, op: Op): Bi => ({
+        de: `Rechnung: ${mWords(a).de} ${opDe(op)} ${mWords(b).de}`,
+        tr: `İşlem: ${mWords(a).tr} ${opTr(op)} ${mWords(b).tr}`,
+      }), // NEW
+      card: (n: number): Bi => ({ de: `KI-ttys Karte: ${mWords(n).de}`, tr: `KI-tty'nin kartı: ${mWords(n).tr}` }), // NEW
+      price: (n: number): Bi => ({ de: `Preis: ${mWords(n).de}`, tr: `Fiyat: ${mWords(n).tr}` }), // NEW
+    },
+  },
 };

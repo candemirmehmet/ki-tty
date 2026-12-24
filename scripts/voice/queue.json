@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 774,
-  "characters": 51512,
-  "de": 389,
-  "tr": 385
+  "files": 942,
+  "characters": 63381,
+  "de": 473,
+  "tr": 469
  },
  "files": [
   {
@@ -3113,6 +3113,1182 @@
    "cueId": "money_point.label.rappen",
    "why": "new",
    "text": "kuruş."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.choose.blocks.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.choose.blocks",
+   "why": "new",
+   "text": "Würfel."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.choose.blocks.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.choose.blocks",
+   "why": "new",
+   "text": "Küpler."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.choose.money.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.choose.money",
+   "why": "new",
+   "text": "Geld."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.choose.money.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.choose.money",
+   "why": "new",
+   "text": "Para."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.choose.head.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.choose.head",
+   "why": "new",
+   "text": "Nur im Kopf."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.choose.head.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.choose.head",
+   "why": "new",
+   "text": "Kafadan."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.choose.ask.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.choose.ask",
+   "why": "new",
+   "text": "Würfel oder Geld? Plus oder Minus? Du wählst."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.choose.ask.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.choose.ask",
+   "why": "new",
+   "text": "Küp mü, para mı? Artı mı, eksi mi? Sen seç."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.choose.help.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.choose.help",
+   "why": "new",
+   "text": "Rechne in den Häusern, wie vorher. Über der Rechnung wählst du Würfel oder Geld. Mit Nur im Kopf rechnest du in Gedanken. Unten wählst du Plus oder Minus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.choose.help.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.choose.help",
+   "why": "new",
+   "text": "Evlerde hesapla, önceki gibi. İşlemin üstünde küp mü para mı seçersin. Kafadan düğmesiyle aklından hesaplarsın. Aşağıda artı mı eksi mi seçersin."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.look.intro.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.look.intro",
+   "why": "new",
+   "text": "Schau mal! Das ist meine Geldstrasse. Hier wohnt das Geld, das ich gespart habe: dreissig Franken fünfzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.look.intro.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.look.intro",
+   "why": "new",
+   "text": "Şuna bak! Bu benim para sokağım. Kumbaramdaki para burada oturuyor: otuz lira elli kuruş."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.look.houses.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.look.houses",
+   "why": "new",
+   "text": "Ganz rechts wohnen Zehnräppler. Dann Frankenstücke, dann Zehnernoten, dann Hunderternoten. Klick auf ein Haus, dann zählen wir."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.look.houses.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.look.houses",
+   "why": "new",
+   "text": "En sağda on kuruşluklar oturuyor. Sonra bir liralıklar, sonra on liralıklar, sonra yüz liralıklar. Bir eve tıkla, birlikte sayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.look.point.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.look.point",
+   "why": "new",
+   "text": "Der Punkt steht zwischen Frankenhaus und Rappenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.look.point.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.look.point",
+   "why": "new",
+   "text": "Virgül, lira evi ile kuruş evi arasında duruyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.look.hint.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.look.hint",
+   "why": "new",
+   "text": "Klick auf ein Haus. Oder klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.look.hint.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.look.hint",
+   "why": "new",
+   "text": "Bir eve tıkla. Ya da Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.look.help.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.look.help",
+   "why": "new",
+   "text": "Das ist meine Geldstrasse. Klick auf ein Haus, dann zählen wir das Geld darin. Bist du bereit, klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.look.help.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.look.help",
+   "why": "new",
+   "text": "Bu benim para sokağım. Bir eve tıkla, içindeki parayı birlikte sayalım. Hazır olunca Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.claim.say.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.claim.say",
+   "why": "new",
+   "text": "Ich kaufe ein Buch für siebzehn Franken achtzig. Im Kopf gerechnet bleiben mir zweiundzwanzig Franken siebzig. Meine drei Zehnernoten bleiben alle im Haus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.claim.say.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.claim.say",
+   "why": "new",
+   "text": "on yedi lira seksen kuruşa bir paket çıkartma alıyorum. Kafadan hesapladım: Bana yirmi iki lira yetmiş kuruş kalıyor. Üç on liralığım da evde kalıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.claim.no_btn.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.claim.no_btn",
+   "why": "new",
+   "text": "Nein, es ist anders."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.claim.no_btn.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.claim.no_btn",
+   "why": "new",
+   "text": "Hayır, farklı."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.claim.hint.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.claim.hint",
+   "why": "new",
+   "text": "Stimmt zweiundzwanzig Franken siebzig? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.claim.hint.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.claim.hint",
+   "why": "new",
+   "text": "yirmi iki lira yetmiş kuruş doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.claim.help.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.claim.help",
+   "why": "new",
+   "text": "Ich habe zweiundzwanzig Franken siebzig gerechnet. Stimmt das? Du entscheidest. Danach rechnen wir in den Häusern nach."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.claim.help.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.claim.help",
+   "why": "new",
+   "text": "Ben yirmi iki lira yetmiş kuruş buldum. Doğru mu? Sen karar ver. Sonra evlerde birlikte kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.claim.yes.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.claim.yes",
+   "why": "new",
+   "text": "Gut, dann rechnen wir es zusammen nach. Ich bin gespannt!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.claim.yes.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.claim.yes",
+   "why": "new",
+   "text": "Peki, o zaman birlikte kontrol edelim. Çok merak ediyorum!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.claim.no.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.claim.no",
+   "why": "new",
+   "text": "Hmm, dann rechnen wir in den Häusern nach. Die Häuser zeigen es uns."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.claim.no.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.claim.no",
+   "why": "new",
+   "text": "Hmm, o zaman evlerde kontrol edelim. Evler bize gösterecek."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.start_minus.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.start_minus",
+   "why": "new",
+   "text": "Wir bezahlen mit dem Geld aus den Häusern. Oben steht, was jedes Haus hergeben muss. Wir fangen rechts an, beim Rappenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.start_minus.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.start_minus",
+   "why": "new",
+   "text": "Evlerdeki parayla ödüyoruz. Yukarıda her evin ne vermesi gerektiği yazıyor. Sağdan, kuruş evinden başlıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.start_plus.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.start_plus",
+   "why": "new",
+   "text": "Neues Geld kommt dazu! Es wartet oben im Wagen. Wir fangen rechts an, beim Rappenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.start_plus.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.start_plus",
+   "why": "new",
+   "text": "Yeni para geliyor! Yukarıda arabada bekliyor. Sağdan, kuruş evinden başlıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.bring.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.bring.0",
+   "why": "new",
+   "text": "Fahr den Wagen ins Rappenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.bring.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.bring.0",
+   "why": "new",
+   "text": "Arabayı kuruş evine taşı."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.bring.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.bring.1",
+   "why": "new",
+   "text": "Fahr den Wagen ins Frankenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.bring.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.bring.1",
+   "why": "new",
+   "text": "Arabayı lira evine taşı."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.over.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.over.0",
+   "why": "new",
+   "text": "Jetzt wohnen zehn oder mehr im Rappenhaus. Höchstens neun passen hinein. Tausch zehn davon um!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.over.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.over.0",
+   "why": "new",
+   "text": "Şimdi kuruş evinde on ya da daha fazla var. En çok dokuz sığar. on tanesini değiştir!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.over.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.over.1",
+   "why": "new",
+   "text": "Jetzt wohnen zehn oder mehr im Frankenhaus. Höchstens neun passen hinein. Tausch zehn davon um!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.over.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.over.1",
+   "why": "new",
+   "text": "Şimdi lira evinde on ya da daha fazla var. En çok dokuz sığar. on tanesini değiştir!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.over.2.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.over.2",
+   "why": "new",
+   "text": "Jetzt wohnen zehn oder mehr im Zehnerhaus. Höchstens neun passen hinein. Tausch zehn davon um!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.over.2.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.over.2",
+   "why": "new",
+   "text": "Şimdi onlar evinde on ya da daha fazla var. En çok dokuz sığar. on tanesini değiştir!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.carry_go.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.carry_go.0",
+   "why": "new",
+   "text": "Aus zehn Zehnräpplern wird ein Frankenstück. Bring es zum Nachbarn links, ins Frankenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.carry_go.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.carry_go.0",
+   "why": "new",
+   "text": "on tane on kuruşluk, bir liralık oldu. Onu soldaki komşuya, lira evine götür."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.carry_go.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.carry_go.1",
+   "why": "new",
+   "text": "Aus zehn Frankenstücken wird eine Zehnernote. Bring sie zum Nachbarn links, ins Zehnerhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.carry_go.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.carry_go.1",
+   "why": "new",
+   "text": "on tane bir liralık, bir on liralık oldu. Onu soldaki komşuya, onlar evine götür."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.carry_go.2.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.carry_go.2",
+   "why": "new",
+   "text": "Aus zehn Zehnernoten wird eine Hunderternote. Bring sie zum Nachbarn links, ins Hunderterhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.carry_go.2.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.carry_go.2",
+   "why": "new",
+   "text": "on tane on liralık, bir yüz liralık oldu. Onu soldaki komşuya, yüzler evine götür."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.carry_to.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.carry_to.0",
+   "why": "new",
+   "text": "Das Frankenstück gehört ins Frankenhaus, links daneben."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.carry_to.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.carry_to.0",
+   "why": "new",
+   "text": "Bir liralık soldaki lira evine gidiyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.carry_to.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.carry_to.1",
+   "why": "new",
+   "text": "Die Zehnernote gehört ins Zehnerhaus, links daneben."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.carry_to.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.carry_to.1",
+   "why": "new",
+   "text": "On liralık soldaki onlar evine gidiyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.carry_to.2.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.carry_to.2",
+   "why": "new",
+   "text": "Die Hunderternote gehört ins Hunderterhaus, links daneben."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.carry_to.2.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.carry_to.2",
+   "why": "new",
+   "text": "Yüz liralık soldaki yüzler evine gidiyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.carried.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.carried",
+   "why": "new",
+   "text": "Der Nachbar hat das Geld. Seine kleine eins steht jetzt in der Rechnung."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.carried.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.carried",
+   "why": "new",
+   "text": "Komşu parayı aldı. Onun küçük biri şimdi işlemde yazıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.digit_ask.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.digit_ask.0",
+   "why": "new",
+   "text": "Schau ins Rappenhaus. Welche Ziffer schreibst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.digit_ask.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.digit_ask.0",
+   "why": "new",
+   "text": "Kuruş evine bak. Hangi rakamı yazarsın?"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.digit_ask.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.digit_ask.1",
+   "why": "new",
+   "text": "Schau ins Frankenhaus. Welche Ziffer schreibst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.digit_ask.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.digit_ask.1",
+   "why": "new",
+   "text": "Lira evine bak. Hangi rakamı yazarsın?"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.digit_gentle.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.digit_gentle.0",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen, was im Rappenhaus wohnt."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.digit_gentle.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.digit_gentle.0",
+   "why": "new",
+   "text": "Hmm, kuruş evinde ne var, birlikte sayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.digit_gentle.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.digit_gentle.1",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen, was im Frankenhaus wohnt."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.digit_gentle.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.digit_gentle.1",
+   "why": "new",
+   "text": "Hmm, lira evinde ne var, birlikte sayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.need.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.need.0",
+   "why": "new",
+   "text": "Das Rappenhaus hat weniger, als es hergeben muss. Es fragt den Nachbarn links."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.need.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.need.0",
+   "why": "new",
+   "text": "Kuruş evinde vermesi gerekenden az var. Soldaki komşusuna soruyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.need.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.need.1",
+   "why": "new",
+   "text": "Das Frankenhaus hat weniger, als es hergeben muss. Es fragt den Nachbarn links."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.need.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.need.1",
+   "why": "new",
+   "text": "Lira evinde vermesi gerekenden az var. Soldaki komşusuna soruyor."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.empty.2.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.empty.2",
+   "why": "new",
+   "text": "Oh, das Frankenhaus ist leer! Es muss zuerst seinen eigenen Nachbarn fragen: das Zehnerhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.empty.2.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.empty.2",
+   "why": "new",
+   "text": "Aa, lira evi boş! Önce o da kendi komşusuna sormalı: onlar evi."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.empty.3.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.empty.3",
+   "why": "new",
+   "text": "Oh, das Frankenhaus ist leer! Das Zehnerhaus auch! Es muss zuerst seinen eigenen Nachbarn fragen: das Hunderterhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.empty.3.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.empty.3",
+   "why": "new",
+   "text": "Aa, lira evi boş! Onlar evi de boş! Önce o da kendi komşusuna sormalı: yüzler evi."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.borrow_go.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.borrow_go.1",
+   "why": "new",
+   "text": "Bring ein Frankenstück aus dem Frankenhaus ins Rappenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.borrow_go.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.borrow_go.1",
+   "why": "new",
+   "text": "Lira evinden kuruş evine bir liralık getir."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.borrow_go.2.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.borrow_go.2",
+   "why": "new",
+   "text": "Bring eine Zehnernote aus dem Zehnerhaus ins Frankenhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.borrow_go.2.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.borrow_go.2",
+   "why": "new",
+   "text": "Onlar evinden lira evine bir on liralık getir."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.borrow_go.3.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.borrow_go.3",
+   "why": "new",
+   "text": "Bring eine Hunderternote aus dem Hunderterhaus ins Zehnerhaus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.borrow_go.3.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.borrow_go.3",
+   "why": "new",
+   "text": "Yüzler evinden onlar evine bir yüz liralık getir."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.open_go.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.open_go.0",
+   "why": "new",
+   "text": "Wechsle das Frankenstück im Rappenhaus!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.open_go.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.open_go.0",
+   "why": "new",
+   "text": "Kuruş evindeki bir liralığı boz!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.open_go.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.open_go.1",
+   "why": "new",
+   "text": "Wechsle die Zehnernote im Frankenhaus!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.open_go.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.open_go.1",
+   "why": "new",
+   "text": "Lira evindeki on liralığı boz!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.open_go.2.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.open_go.2",
+   "why": "new",
+   "text": "Wechsle die Hunderternote im Zehnerhaus!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.open_go.2.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.open_go.2",
+   "why": "new",
+   "text": "Onlar evindeki yüz liralığı boz!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.opened.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.opened.0",
+   "why": "new",
+   "text": "Das Frankenstück ist gewechselt: zehn Zehnräppler!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.opened.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.opened.0",
+   "why": "new",
+   "text": "Bir liralık bozuldu: on tane on kuruşluk!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.opened.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.opened.1",
+   "why": "new",
+   "text": "Die Zehnernote ist gewechselt: zehn Frankenstücke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.opened.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.opened.1",
+   "why": "new",
+   "text": "On liralık bozuldu: on tane bir liralık!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.opened.2.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.opened.2",
+   "why": "new",
+   "text": "Die Hunderternote ist gewechselt: zehn Zehnernoten!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.opened.2.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.opened.2",
+   "why": "new",
+   "text": "Yüz liralık bozuldu: on tane on liralık!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.first_swap.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.first_swap",
+   "why": "new",
+   "text": "Gleich viel Geld, nur in kleineren Stücken. Ein Stück in jedem Haus ist zehnmal so viel wert wie ein Stück rechts daneben."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.first_swap.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.first_swap",
+   "why": "new",
+   "text": "Para aynı, sadece daha küçük paralar hâlinde. Her evdeki bir parça, sağdaki evin bir parçasının on katı değerindedir."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.pay_go.0.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.pay_go.0",
+   "why": "new",
+   "text": "Das Rappenhaus hat genug. Gib das Geld in die Tasche oben."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.pay_go.0.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.pay_go.0",
+   "why": "new",
+   "text": "Kuruş evinde yeterince var. Paraları yukarıdaki keseye koy."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.pay_go.1.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.pay_go.1",
+   "why": "new",
+   "text": "Das Frankenhaus hat genug. Gib das Geld in die Tasche oben."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.pay_go.1.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.pay_go.1",
+   "why": "new",
+   "text": "Lira evinde yeterince var. Paraları yukarıdaki keseye koy."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.hint_swap.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.hint_swap",
+   "why": "new",
+   "text": "Klick auf zehn umtauschen unter dem Haus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.hint_swap.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.hint_swap",
+   "why": "new",
+   "text": "Evin altındaki onunu değiştir düğmesine tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.hint_open.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.hint_open",
+   "why": "new",
+   "text": "Klick auf wechseln unter dem Haus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.hint_open.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.hint_open",
+   "why": "new",
+   "text": "Evin altındaki boz düğmesine tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.hint_carry.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.hint_carry",
+   "why": "new",
+   "text": "Zieh das Geld ins Haus links. Oder klick es an."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.hint_carry.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.hint_carry",
+   "why": "new",
+   "text": "Parayı soldaki eve sürükle. Ya da üstüne tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.hint_borrow.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.hint_borrow",
+   "why": "new",
+   "text": "Zieh das Geld ins Haus rechts daneben. Oder klick es an."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.hint_borrow.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.hint_borrow",
+   "why": "new",
+   "text": "Parayı sağdaki eve sürükle. Ya da üstüne tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.help_swap.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.help_swap",
+   "why": "new",
+   "text": "Im Haus mit dem gelben Rand wohnen jetzt zehn oder mehr. Klick auf den gelben Knopf zehn umtauschen unter dem Haus. Dann werden zehn Stücke zu einem grösseren."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.help_swap.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.help_swap",
+   "why": "new",
+   "text": "Sarı çerçeveli evde şimdi on ya da daha fazla var. Evin altındaki sarı onunu değiştir düğmesine tıkla. O zaman on parça tek bir büyük paraya döner."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.help_open.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.help_open",
+   "why": "new",
+   "text": "Das Geld ist angekommen. Klick auf den gelben Knopf wechseln unter dem Haus. Dann wird es zu zehn kleineren Stücken."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.help_open.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.help_open",
+   "why": "new",
+   "text": "Para geldi. Evin altındaki sarı boz düğmesine tıkla. O zaman on küçük paraya dönüşür."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.help_carry.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.help_carry",
+   "why": "new",
+   "text": "Unter dem Haus liegt jetzt eine grössere Münze oder Note. Zieh sie ins Haus links daneben. Oder klick einfach darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.help_carry.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.help_carry",
+   "why": "new",
+   "text": "Evin altında şimdi daha büyük bir para var. Onu soldaki eve sürükle. Ya da sadece üstüne tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.help_borrow.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.help_borrow",
+   "why": "new",
+   "text": "Ein Nachbarhaus gibt Geld her. Es liegt unter dem Nachbarhaus. Zieh es ins Haus rechts daneben, oder klick einfach darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.help_borrow.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.help_borrow",
+   "why": "new",
+   "text": "Bir komşu ev para veriyor. Para komşu evin altında. Onu sağdaki eve sürükle ya da sadece üstüne tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.btn_swap.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.btn_swap",
+   "why": "new",
+   "text": "zehn umtauschen."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.btn_swap.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.btn_swap",
+   "why": "new",
+   "text": "onunu değiştir."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.work.btn_open.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.work.btn_open",
+   "why": "new",
+   "text": "wechseln."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.work.btn_open.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.work.btn_open",
+   "why": "new",
+   "text": "boz."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.check.caught.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.check.caught",
+   "why": "new",
+   "text": "Schnurr! Du hast recht. Die Häuser sagen zwölf Franken siebzig. Das Zehnerhaus hat eine Note zum Wechseln hergegeben. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.check.caught.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.check.caught",
+   "why": "new",
+   "text": "Mır mır! Haklısın. Evler on iki lira yetmiş kuruş diyor. Onlar evi bozdurmak için bir on liralık verdi. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.check.found.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.check.found",
+   "why": "new",
+   "text": "Hmm, die Häuser sagen zwölf Franken siebzig. Wo ist meine dritte Zehnernote? Das Zehnerhaus hat sie zum Wechseln hergegeben. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.check.found.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.check.found",
+   "why": "new",
+   "text": "Hmm, evler on iki lira yetmiş kuruş diyor. Üçüncü on liralığım nerede? Onlar evi onu bozdurmak için verdi. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.guess.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.guess",
+   "why": "new",
+   "text": "Ich habe im Kopf gerechnet. Mein Ergebnis steht auf der Karte. Stimmt es? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.guess.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.guess",
+   "why": "new",
+   "text": "Kafadan hesapladım. Sonucum kartta yazıyor. Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.hint.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.hint",
+   "why": "new",
+   "text": "Stimmt meine Karte? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.hint.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.hint",
+   "why": "new",
+   "text": "Kartım doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.help.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.help",
+   "why": "new",
+   "text": "Auf meiner Karte steht mein Ergebnis aus dem Kopf. Stimmt es? Klick auf Ja oder Nein. Danach rechnen wir in den Häusern nach."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.help.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.help",
+   "why": "new",
+   "text": "Kartımda kafadan bulduğum sonuç yazıyor. Doğru mu? Evet'e ya da Hayır'a tıkla. Sonra evlerde kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.picked.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.picked",
+   "why": "new",
+   "text": "Rechnen wir es in den Häusern nach!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.picked.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.picked",
+   "why": "new",
+   "text": "Evlerde kontrol edelim!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.caught.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.caught",
+   "why": "new",
+   "text": "Du hast recht! Die Häuser sagen etwas anderes als meine Karte. Da habe ich mich vertan."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.caught.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.caught",
+   "why": "new",
+   "text": "Haklısın! Evler kartımdan başka bir sonuç söylüyor. Yanılmışım."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.found.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.found",
+   "why": "new",
+   "text": "Hmm, die Häuser sagen etwas anderes als meine Karte. Gut, dass wir nachgerechnet haben. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.found.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.found",
+   "why": "new",
+   "text": "Hmm, evler kartımdan başka bir sonuç söylüyor. İyi ki kontrol ettik. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.agree.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.agree",
+   "why": "new",
+   "text": "Schnurr! Die Häuser und meine Karte sagen dasselbe. Du hast genau hingeschaut!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.agree.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.agree",
+   "why": "new",
+   "text": "Mır mır! Evler ve kartım aynı şeyi söylüyor. Çok iyi baktın!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.again.surprise.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.again.surprise",
+   "why": "new",
+   "text": "Hmm, schau: Die Häuser und meine Karte sagen dasselbe. Diesmal stimmt meine Karte. Nachrechnen hilft immer!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.again.surprise.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.again.surprise",
+   "why": "new",
+   "text": "Hmm, bak: Evler ve kartım aynı şeyi söylüyor. Bu sefer kartım doğru. Kontrol etmek hep işe yarar!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.steep.claim.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.steep.claim",
+   "why": "new",
+   "text": "Papa hat hundert Franken zehn. Ein Velohelm kostet neunundneunzig Franken neunzig. Ich weiss es: Die leeren Häuser bekommen zehn und behalten alle. Also bleiben elf Franken zwanzig!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.steep.claim.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.steep.claim",
+   "why": "new",
+   "text": "Babamın yüz lira on kuruşu var. Bir kitap doksan dokuz lira doksan kuruş. Biliyorum: Boş evler on tane alır ve hepsini tutar. Yani on bir lira yirmi kuruş kalır!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.steep.hint.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.steep.hint",
+   "why": "new",
+   "text": "Stimmt elf Franken zwanzig? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.steep.hint.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.steep.hint",
+   "why": "new",
+   "text": "on bir lira yirmi kuruş doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.steep.help.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.steep.help",
+   "why": "new",
+   "text": "Ich habe elf Franken zwanzig gerechnet. Stimmt das? Du entscheidest. Danach rechnen wir in den Häusern nach."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.steep.help.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.steep.help",
+   "why": "new",
+   "text": "Ben on bir lira yirmi kuruş buldum. Doğru mu? Sen karar ver. Sonra evlerde birlikte kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.steep.chain.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.steep.chain",
+   "why": "new",
+   "text": "Siehst du? Wie viele Zehnernoten wohnen jetzt im Zehnerhaus? Klick auf das Haus."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.steep.chain.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.steep.chain",
+   "why": "new",
+   "text": "Gördün mü? Onlar evinde şimdi kaç on liralık var? Eve tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.steep.chain_said.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.steep.chain_said",
+   "why": "new",
+   "text": "neun! Es hat zehn bekommen und eine weitergegeben."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.steep.chain_said.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.steep.chain_said",
+   "why": "new",
+   "text": "dokuz! On tane aldı ve birini verdi."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.steep.caught.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.steep.caught",
+   "why": "new",
+   "text": "Schnurr! Du hast recht. Die Häuser sagen zwanzig Rappen. Jedes leere Haus gibt ein Stück weiter und behält neun. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.steep.caught.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.steep.caught",
+   "why": "new",
+   "text": "Mır mır! Haklısın. Evler yirmi kuruş diyor. Her boş ev birini veriyor ve dokuz tanesini tutuyor. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.steep.found.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.steep.found",
+   "why": "new",
+   "text": "Hmm, die Häuser sagen zwanzig Rappen. Schau oben in die Rechnung: Aus der zehn im Zehnerhaus wurde neun. Es hat eine weitergegeben. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.steep.found.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.steep.found",
+   "why": "new",
+   "text": "Hmm, evler yirmi kuruş diyor. İşlemin üstüne bak: Onlar evindeki on, dokuz oldu. Birini komşusuna verdi. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.head.start.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.head.start",
+   "why": "new",
+   "text": "Nur im Kopf! Die Häuser schlafen. Du rechnest in Gedanken und klickst nur auf die Ziffern."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.head.start.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.head.start",
+   "why": "new",
+   "text": "Kafadan! Evler uyuyor. Aklından hesapla, sadece rakamlara tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.head.ask.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.head.ask",
+   "why": "new",
+   "text": "Welche Ziffer kommt hier hin?"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.head.ask.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.head.ask",
+   "why": "new",
+   "text": "Buraya hangi rakam gelir?"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.head.wake.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.head.wake",
+   "why": "new",
+   "text": "Hmm, wecken wir das Haus auf. Zählen wir zusammen!"
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.head.wake.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.head.wake",
+   "why": "new",
+   "text": "Hmm, evi uyandıralım. Birlikte sayalım!"
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.head.again.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.head.again",
+   "why": "new",
+   "text": "Klick auf die Ziffer. Dann schläft das Haus wieder."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.head.again.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.head.again",
+   "why": "new",
+   "text": "Rakama tıkla. Sonra ev yine uyur."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.head.hint.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.head.hint",
+   "why": "new",
+   "text": "Rechne im Kopf. Dann klick auf die Ziffer."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.head.hint.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.head.hint",
+   "why": "new",
+   "text": "Aklından hesapla. Sonra rakama tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.head.help.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.head.help",
+   "why": "new",
+   "text": "Die Häuser schlafen. Oben in der Rechnung leuchtet die Stelle, um die es geht. Rechne in Gedanken und klick auf die Ziffer. Brauchst du die Häuser, klick noch einmal auf Nur im Kopf."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.head.help.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.head.help",
+   "why": "new",
+   "text": "Evler uyuyor. Yukarıda işlemde sıradaki basamak parlıyor. Aklından hesapla ve rakama tıkla. Evlere ihtiyacın olursa Kafadan'a bir daha tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/neighbours.money.head.done.mp3",
+   "lang": "de",
+   "cueId": "neighbours.money.head.done",
+   "why": "new",
+   "text": "Fertig! Die Häuser wachen auf. Sie sagen dasselbe wie deine Rechnung."
+  },
+  {
+   "file": "public/audio/kitty/tr/neighbours.money.head.done.mp3",
+   "lang": "tr",
+   "cueId": "neighbours.money.head.done",
+   "why": "new",
+   "text": "Bitti! Evler uyanıyor. Senin işleminle aynı şeyi söylüyorlar."
   },
   {
    "file": "public/audio/kitty/de/times_board.title.mp3",
