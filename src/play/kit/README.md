@@ -86,7 +86,8 @@ mount and asks "Warum?" (`prompt={null}` for a guess). Each card has its own spe
 aloud and does not pick; it sits in the card's top right corner, and a float keeps the card's first two lines clear
 of it, so the lines below use the full width. A picked card keeps a quiet tried mark and stays tappable. All cards share one box size.
 Pass `right` (the right card's id): in development a warning names a right card that stands out, more than 25 %
-longer than the shortest card or the only card with a digit (`whyGiveaway` in `why-check.ts`). Keep the chooser
+longer than the shortest card, so short that every other card is more than 25 % longer than it, or the only card with
+a digit (`whyGiveaway` in `why-check.ts` gives `"length"`, `"short"` or `"digit"`). Keep the chooser
 mounted for the whole decision, so the order and the tried marks hold. Give every wrong reason its own gentle line
 plus a counting help; never "falsch".
 
