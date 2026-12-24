@@ -617,6 +617,8 @@ const knobAt = async (page: Page): Promise<number> => Number(await knobOf(page).
 async function keysTo(page: Page, target: number, tries = 40): Promise<number> {
   const knob = knobOf(page);
   for (let i = 0; i < tries; i++) {
+    // The knob leaves when the hand lands on a phase's end (clock-duration's split): the key before it got there.
+    if ((await knob.count()) === 0) return target;
     const v = await knobAt(page);
     if (v === target) return v;
     await expect(knob).not.toHaveAttribute("aria-disabled", "true", { timeout: 20_000 });
@@ -641,7 +643,16 @@ async function placeOf(walk: Walk, name: RegExp): Promise<{ at: number; names: s
   return { at: names.findIndex((n) => name.test(n)), names };
 }
 
-const actionsButton = (page: Page, name: string) => page.locator(".pl-story .pl-actions").getByRole("button", { name });
+// Not the hint: its line often names the button too («… dann Fertig.»).
+const actionsButton = (page: Page, name: string) =>
+  page.locator(".pl-story .pl-actions").getByRole("button", { name }).and(page.locator(":not(.pl-hint)"));
+
+/** Takes the first free piece and places it; a lone open spot takes it on the tap already. */
+async function placeFirst(page: Page, walk: Walk): Promise<void> {
+  await walk.press(page.locator(FREE).first());
+  await page.waitForTimeout(300);
+  if ((await page.locator(OPEN).count()) > 0) await walk.press(page.locator(OPEN).first());
+}
 
 const CM_CLAIM = 2;
 const CM_MINUTE = 6;
@@ -673,7 +684,9 @@ test("walk:clock-minutes-claim-count: «Ich zähle nach», then the ? chip count
   const count = page.locator(".pl-story [data-decision]").getByRole("button", { name: CM.btnCount.de });
   expect(await pressOpen(walk, count), "«Ich zähle nach»").toBe(true);
   const chip = page.locator(`.pl-story .pl-clock-around-tap[aria-label="${CM.qLabel.de}"]`);
-  expect(await pressOpen(walk, chip), "the ? chip").toBe(true);
+  // The chip pulses while it waits, so it is never still: a forced click, after it is open.
+  await expect(chip).not.toHaveAttribute("aria-disabled", "true", { timeout: 20_000 });
+  await chip.click({ force: true });
   const next = actionsButton(page, KIT.next.de);
   const seen = new Set<string>();
   for (let t = 0; t < 160 && (await next.count()) === 0; t++) {
@@ -748,9 +761,7 @@ test("walk:clock-day-gap-place: the fold's gap question has 2 options with 12, a
     await walk.goStep(CD_FOLD - 1);
     await walk.goStep(CD_FOLD);
     await expect(page.locator(FREE).first(), "the afternoon half").toBeVisible({ timeout: 20_000 });
-    await walk.press(page.locator(FREE).first());
-    await page.waitForTimeout(300);
-    await walk.press(page.locator(OPEN).first());
+    await placeFirst(page, walk);
     const { at, names } = await placeOf(walk, /^12$/);
     expect(names, `visit ${v + 1}: two options`).toHaveLength(2);
     expect(at, `visit ${v + 1}: 12 among ${JSON.stringify(names)}`).toBeGreaterThanOrEqual(0);

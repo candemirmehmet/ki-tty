@@ -76,7 +76,7 @@ export const EXAMPLES: readonly Example[] = [
 ];
 
 /** The idea: the chips light in a wave on the big clock, three small clocks show the quarters. */
-export function IdeaScreen({ onExamples }: { onExamples: () => void }) {
+export function IdeaScreen({ onExamples, onPractise }: { onExamples: () => void; onPractise: () => void }) {
   const k = useKitty();
   useHelp(T.helpIdea);
   useEffect(() => {
@@ -117,6 +117,8 @@ export function IdeaScreen({ onExamples }: { onExamples: () => void }) {
         <BigButton tone="sun" guide onClick={onExamples}>
           <Txt line={T.btnExamples} /> ▶
         </BigButton>
+        {/* A way into practice before the examples, as in clock-day and clock-duration (walk:K5). */}
+        <PractiseButton onClick={onPractise} />
       </Actions>
       <Look />
     </>

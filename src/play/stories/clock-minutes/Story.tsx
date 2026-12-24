@@ -90,7 +90,7 @@ export function ClockMinutesStory() {
     case "minute":
       return <Minute key={s.visit} onNext={() => s.go("examples")} />;
     case "examples": {
-      if (exIdx === 0) return <IdeaScreen key={`${s.visit}:0`} onExamples={() => openEx(1)} />;
+      if (exIdx === 0) return <IdeaScreen key={`${s.visit}:0`} onExamples={() => openEx(1)} onPractise={() => s.go("practice")} />;
       const i = exIdx - 1;
       return (
         <ExampleScreen

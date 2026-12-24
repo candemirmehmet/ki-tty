@@ -313,7 +313,7 @@ export function SumStrip({ parts, total }: { parts: readonly SumPart[]; total: n
   parts.forEach((p, i) => {
     if (i > 0)
       items.push(
-        <span key={`p${i}`} className="cd-sum-op">
+        <span key={`op${i}`} className="cd-sum-op">
           +
         </span>,
       );
