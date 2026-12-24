@@ -14,6 +14,7 @@ import { T as NB } from "../../src/play/stories/neighbours/text.ts";
 import { T as RECIPE } from "../../src/play/stories/recipe/text.ts";
 import { T as SIXTY } from "../../src/play/stories/sixty/text.ts";
 import { T as SLANTED } from "../../src/play/stories/slanted-bed/text.ts";
+import { T as TT } from "../../src/play/stories/times-ten/text.ts";
 import { T as YEAR } from "../../src/play/stories/year/text.ts";
 import { FREE, OPEN, expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
@@ -1179,4 +1180,130 @@ test("walk:make-ten-steep-fit: a steep round of four heaps with a ten stick fits
   expect(await walk.seekRound({ steep: true, until: four, rounds: 40 }), "four heaps with a ten stick").toBe(true);
   await page.waitForTimeout(1000);
   await fits(walk, "steep four heaps");
+});
+
+// S6: times-ten, rows, halve-double, square-neighbours.
+
+const ttPieces = (page: Page) => page.locator(".pl-story .tt-shift > .tt-srow:first-child .pl-piece");
+const ttAfter = (page: Page) => page.locator(".pl-story .tt-srow[data-decision]");
+
+/** The «Nachher» spots run left to right over houses 3 to 0. `right` is the index of the house the leftmost digit
+ * goes to; `wrong` one that no digit of this round goes to (house 0 when the digits move left, house 3 for : 10). */
+async function ttTargets(page: Page): Promise<{ right: number; wrong: number }> {
+  const card = (await page.locator(".pl-story .tt-head .pl-math").first().textContent()) ?? "";
+  const m = /(\d+)\s*([×:])\s*(\d+)/.exec(card);
+  if (!m) throw new Error(`walk: no times-ten card in "${card}"`);
+  const shift = m[2] === ":" ? -1 : m[3] === "100" ? 2 : 1;
+  const target = String(m[1]).length - 1 + shift;
+  return { right: 3 - target, wrong: shift > 0 ? 3 : 0 };
+}
+
+test("walk:times-ten-free-houses: in practice every empty Nachher house is open and no hand rings a house; a wrong house leaves the digit up and says notThere", { tag: storyTags(row("times-ten")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(180_000);
+  await walk.open("times-ten");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const after = ttAfter(page);
+  await expect(after, "the Nachher row is a decision").toHaveCount(1, { timeout: 15_000 });
+  const spots = after.locator(".tt-tspot");
+  await expect(spots).toHaveCount(4);
+  expect(await after.locator(".pl-spot[data-open='true']").count(), "every empty house is open").toBe(4);
+  expect(await page.locator(".pl-story [data-decision] [data-guide], .pl-story [data-decision][data-guide]").count(), "no hand on a house").toBe(0);
+  for (const r of await helpRings(page, walk))
+    expect((await ringAgainst(page, r, ".pl-story .tt-tspot")).is, `a ring on one house ${JSON.stringify(r)}`).toBe(false);
+  await page.waitForTimeout(1500);
+  const { wrong } = await ttTargets(page);
+  const up = await ttPieces(page).count();
+  // The next digit wiggles for ever, so Playwright's stability wait would never end.
+  await ttPieces(page).first().click({ force: true });
+  await page.waitForTimeout(300);
+  await walk.press(spots.nth(wrong));
+  await page.waitForTimeout(1500);
+  expect(await ttPieces(page).count(), "the digit stays up").toBe(up);
+  const notThere = Object.values(TT.notThere).map((l) => l.de);
+  const heard = (await walk.heard()).map(lineOf);
+  expect(heard.some((h) => notThere.includes(h)), `a notThere line in ${JSON.stringify(heard.slice(-4))}`).toBe(true);
+});
+
+test("walk:times-ten-plates-48: every live piece on the street is at least 48 px", { tag: storyTags(row("times-ten")) }, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-upright");
+  test.setTimeout(120_000);
+  await walk.open("times-ten");
+  // Steps 1 and 2 are the street and the again street (Story.tsx STEPS).
+  for (const step of [1, 2]) {
+    await walk.goStep(step);
+    await expect(page.locator(".pl-story .tt-street .pl-piece").first()).toBeVisible({ timeout: 15_000 });
+    const live = await walk.boxes(".pl-story .tt-street .pl-piece");
+    expect(live.length, `step ${step}: live pieces`).toBeGreaterThan(0);
+    expect(undersized(live), `step ${step}: pieces under 48 px`).toEqual([]);
+  }
+});
+
+test("walk:times-ten-keys: one practice move by keyboard only: Enter on the digit, Tab to its house, Enter", { tag: storyTags(row("times-ten")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("times-ten");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  await expect(ttAfter(page)).toHaveCount(1, { timeout: 15_000 });
+  const { right } = await ttTargets(page);
+  const up = await ttPieces(page).count();
+  await ttPieces(page).first().focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  const spot = ttAfter(page).locator(".tt-tspot").nth(right);
+  let on = false;
+  for (let t = 0; t < 40 && !on; t++) {
+    await page.keyboard.press("Tab");
+    on = await spot.evaluate((e) => document.activeElement === e);
+  }
+  expect(on, "Tab reaches the house").toBe(true);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1200);
+  expect(await ttPieces(page).count(), "the digit moved").toBe(up - 1);
+  await expect(spot.locator(".tt-digit"), "the digit stands in its new house").toHaveCount(1);
+});
+
+test("walk:rows-known-card: a practice round shows the known card and the asked one with ? before she decides", { tag: storyTags(row("rows")) }, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-upright");
+  test.setTimeout(120_000);
+  await walk.open("rows");
+  await toPractice(walk);
+  const cards = page.locator(".pl-story .rw-cards .pl-math");
+  await expect(cards).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.locator(".pl-story [data-decision]").first(), "the prediction waits beside the cards").toBeVisible();
+  const [known = "", asked = ""] = (await cards.allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+  const k = /^(\d+) × (\d+) = (\d+)$/.exec(known);
+  const a = /^(\d+) × (\d+) = \?$/.exec(asked);
+  expect(k, `known card "${known}"`).not.toBeNull();
+  expect(a, `asked card "${asked}"`).not.toBeNull();
+  if (!k || !a) return;
+  expect([a[1], a[2]], "the asked card turns the known one").toEqual([k[2], k[1]]);
+  expect(Number(k[3])).toBe(Number(k[1]) * Number(k[2]));
+});
+
+test("walk:halve-double-no-handle-hand: in the first practice round no handle carries the hand before a try", { tag: storyTags(row("halve-double")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("halve-double");
+  await toPractice(walk);
+  await expect(page.locator(".pl-story .hd-handle").first()).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(2000);
+  expect(await page.locator(".pl-story .hd-handle[data-guide]").count(), "no data-guide on a handle").toBe(0);
+  for (const r of await helpRings(page, walk))
+    expect((await ringAgainst(page, r, ".pl-story .hd-handle")).is, `a ring on one handle ${JSON.stringify(r)}`).toBe(false);
+});
+
+test("walk:square-neighbours-wide-centre: normal practice reaches an 11 x 13 or 14 x 16 board within 12 rounds and it fits", { tag: storyTags(row("square-neighbours")) }, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-upright");
+  test.setTimeout(300_000);
+  await walk.open("square-neighbours");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const wide = async () =>
+    (await page.locator(".pl-story .pl-math").allTextContents()).some((t) => /^(11 × 13|13 × 11|14 × 16|16 × 14)$/.test(t.replace(/\s+/g, " ").trim()));
+  expect(await walk.seekRound({ steep: false, until: wide, rounds: 12 }), "a 12 or 15 centre").toBe(true);
+  await page.waitForTimeout(1000);
+  await fits(walk, "wide centre");
 });

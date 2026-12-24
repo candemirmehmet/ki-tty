@@ -426,12 +426,11 @@ const LOOK = `
 .square-neighbours-mid { position: absolute; left: 0; top: 230px; width: 660px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .square-neighbours-pile { position: absolute; z-index: 2; }
 .square-neighbours-pilespot.pl-spot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; background: #fff8dd; }
-.square-neighbours-pilespot.pl-spot:hover { background: #fff1b8; }
 .square-neighbours-tip.pl-piece { position: absolute; width: 52px; height: 52px; min-width: 52px; min-height: 52px; padding: 0; }
 .square-neighbours-tip-on { position: absolute; display: grid; place-items: center; pointer-events: none; }
 .square-neighbours-tip-still { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; opacity: 0.4; }
 .square-neighbours-plate.pl-spot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 18px; background: transparent; }
-.square-neighbours-plate.pl-spot:hover, .square-neighbours-plate.pl-spot.is-ready { background: #fff7d166; }
+.square-neighbours-plate.pl-spot.is-ready { background: #fff7d166; }
 .square-neighbours-tiprow { position: absolute; z-index: 2; display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 10px; font-size: 18px; font-weight: 700; white-space: nowrap; background: #fff; border: 3px dashed #C98A2B; border-radius: 999px; }
 .square-neighbours-hint .pl-hint { max-width: 420px; padding: 6px 16px; font-size: 19px; line-height: 1.25; }
 .square-neighbours-row .square-neighbours-hint .pl-hint { max-width: 300px; }
@@ -442,8 +441,13 @@ const LOOK = `
 .square-neighbours-idea .pl-math { padding: 4px 22px; font-size: 32px; }
 .square-neighbours-excards { position: absolute; left: 0; top: 250px; width: 660px; display: flex; justify-content: center; gap: 16px; }
 .square-neighbours-excard { box-sizing: border-box; width: 180px; height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; font: inherit; font-size: 19px; font-weight: 700; background: #fff8dd; border: 0; border-radius: 24px; box-shadow: 0 6px 0 #0001; cursor: pointer; }
-.square-neighbours-excard:hover { background: #fff1b8; }
 .square-neighbours-excard:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
 .square-neighbours-expics { display: flex; align-items: flex-end; gap: 6px; }
 .square-neighbours-claim { display: flex; gap: 16px; }
+/* Ready looks without hover: the pile spot's and the cards' cream fill, the plate's kit outline (data-open). */
+@media (hover: hover) {
+  .square-neighbours-pilespot.pl-spot:hover { background: #fff1b8; }
+  .square-neighbours-plate.pl-spot:hover { background: #fff7d166; }
+  .square-neighbours-excard:hover { background: #fff1b8; }
+}
 `;

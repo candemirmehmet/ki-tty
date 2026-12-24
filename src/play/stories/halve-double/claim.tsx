@@ -1,18 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Actions,
   BigButton,
   Card,
   Hint,
+  JudgeButtons,
   KIT,
   MathCard,
   Person,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
@@ -42,9 +43,7 @@ export function IntroScene({ onStart }: { onStart: () => void }) {
         </TitleCard>
       </Scene>
       <Actions>
-        <BigButton pop onClick={onStart}>
-          <Txt line={KIT.start} /> ▶
-        </BigButton>
+        <StartButton pop onClick={onStart} />
       </Actions>
       <HdLook />
     </>
@@ -57,7 +56,6 @@ type Judge = "same" | "fewer";
 export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
   const k = useKitty();
   const c = useCounting();
-  const [order] = useState<Judge[]>(() => shuffle(["same", "fewer"]));
   const [shown, setShown] = useState(false);
   // KI-tty's trick fades three quarters of the tray: her show, so the judge buttons wait for it.
   const [fading, setFading] = useState(false);
@@ -68,6 +66,8 @@ export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
     return () => window.clearTimeout(t);
   }, [fading]);
   useHelp(shown ? T.helpJudge : null);
+  // «gleich viele» while its reaction and count still run: a second tap changes nothing (no line said twice).
+  const wrongRun = useRef(false);
 
   const show = () => {
     k.cut();
@@ -76,17 +76,23 @@ export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
     k.say(T.claimDone, { mood: "proud" });
   };
   const judge = (j: Judge) => {
+    if (j === "same" && wrongRun.current) return;
     k.cut();
+    wrongRun.current = false;
     if (j === "fewer") {
       sfx.group();
       k.setMood("happy");
       onFewer();
       return;
     }
+    k.react("wrongPick");
+    wrongRun.current = true;
+    const over = () => {
+      wrongRun.current = false;
+    };
     // The count starts when the line is over: a line said by the count's `then` would cut it.
     k.say(T.claimCount, {
-      mood: "curious",
-      then: () => c.run("bright", 2, { say: (i) => String(15 * i), then: () => k.say(T.claimAgreeAsk) }),
+      then: () => c.run("bright", 2, { say: (i) => String(15 * i), then: () => k.say(T.claimAgreeAsk, { then: over }) }),
     });
   };
 
@@ -119,13 +125,13 @@ export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
       </Scene>
       <Actions>
         {shown ? (
-          <div className="hd-judge">
-            {order.map((j) => (
-              <BigButton key={j} tone="plain" pop onClick={() => judge(j)}>
-                <Txt line={j === "same" ? T.btnSame : T.btnFewer} />
-              </BigButton>
-            ))}
-          </div>
+          <JudgeButtons<Judge>
+            choices={[
+              { id: "same", line: T.btnSame },
+              { id: "fewer", line: T.btnFewer },
+            ]}
+            onPick={judge}
+          />
         ) : (
           <BigButton pop guide onClick={show}>
             <Txt line={T.btnShow} />
@@ -149,9 +155,13 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
   const c = useCounting();
   const [solved, setSolved] = useState(false);
   const pitch = { x: TRAY_W / 30, y: TRAY_W / 30 };
+  // A wrong card whose reaction and count still run: a second tap on it changes nothing (no line said twice).
+  const wrongRun = useRef<string | null>(null);
 
   const pick = (id: string) => {
+    if (id === wrongRun.current) return;
     k.cut();
+    wrongRun.current = null;
     if (id === "halfDouble") {
       k.react("cheer");
       setSolved(true);
@@ -159,16 +169,19 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       k.say(T.goOn, { queue: true });
       return;
     }
+    k.react("wrongPick");
+    wrongRun.current = id;
+    const over = () => {
+      if (wrongRun.current === id) wrongRun.current = null;
+    };
     if (id === "smaller") {
       k.say(T.gentleSmaller, {
-        mood: "curious",
-        then: () => c.run("bottom", 2, { say: (i) => String(15 * i), then: () => k.say(T.gentleFind) }),
+        then: () => c.run("bottom", 2, { say: (i) => String(15 * i), then: () => k.say(T.gentleFind, { then: over }) }),
       });
       return;
     }
     k.say(T.gentleAlways, {
-      mood: "curious",
-      then: () => c.run("top", 4, { say: (i) => String(30 * i), then: () => k.say(T.gentleFind) }),
+      then: () => c.run("top", 4, { say: (i) => String(30 * i), then: () => k.say(T.gentleFind, { then: over }) }),
     });
   };
 
@@ -191,7 +204,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
               decorate={(p) => ({ ghost: faded(p), glow: !faded(p) && p.r < c.shown("bottom") })}
             />
           </Card>
-          <WhyChooser reasons={REASONS} onPick={pick} prompt={null} />
+          <WhyChooser reasons={REASONS} onPick={pick} prompt={null} right="halfDouble" />
         </div>
       </Scene>
       <Actions>

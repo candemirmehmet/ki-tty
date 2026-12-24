@@ -191,12 +191,39 @@ export const STORIES: readonly StoryWalk[] = [
       backIntoExample: "back from practice reopens the last example (Story.tsx:148-151)",
     },
   },
+  // S6: times-ten text.ts:55, :166, :171 and :239 name the yellow button; rows text.ts:12, :121, :125, :176, :206 the
+  // green and :47, :53, :117, :214 the yellow one; no line in halve-double or square-neighbours names a colour
+  // (text:check --colour, 2026-12-24).
+  {
+    id: "times-ten", pkg: "S6", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: ["SUN"], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {},
+  },
+  // rows: the build step and every example fill a row with free chairs and open spots (review S6 code row 4); the
+  // practice row holds five controls, so the layout also runs in Turkish.
+  {
+    id: "rows", pkg: "S6", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: ["SUN", "GO"], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: true,
+    why: {},
+  },
+  {
+    id: "halve-double", pkg: "S6", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      backIntoExample: "practice back is s.go(\"idea\") (Story.tsx:78): Oma's Guetzli starts fresh and shows «Jetzt üben» only once it is solved (examples.tsx:111)",
+    },
+  },
+  {
+    id: "square-neighbours", pkg: "S6", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {},
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
-  "average", "backwards", "bag-trick", "balance", "fractions", "halve-double", "machine", "pattern", "rectangles",
-  "rows", "sharing", "square-neighbours", "stairs", "times-ten", "word-patterns",
+  "average", "backwards", "bag-trick", "balance", "fractions", "machine", "pattern", "rectangles", "sharing", "stairs",
+  "word-patterns",
 ];
 
 export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {
