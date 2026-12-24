@@ -339,7 +339,7 @@ const LOOK = `
 .average-side { position: relative; flex: none; width: 64px; }
 .average-ladder { position: relative; box-sizing: border-box; width: 64px; border-left: 5px solid #c8a27a; border-right: 5px solid #c8a27a; }
 .average-ladder .pl-spot.average-rung { position: absolute; left: 0; width: 100%; height: 48px; min-height: 48px; min-width: 48px; border-radius: 0; box-shadow: inset 0 4px 0 #c8a27a; }
-.average-ladder .pl-spot.average-rung[data-open="true"]:not(.is-ready) { outline: none; }
+.average-ladder .pl-spot.average-rung[data-open="true"]:not(.is-ready):not(:focus-visible) { outline: none; }
 .average-rung-n { position: absolute; right: 4px; top: 5px; font-size: 16px; font-weight: 700; color: #4a4a5a; }
 .average-tray { height: 48px; }
 /* Left of the rung numbers, so the chosen rung's number stays readable. */

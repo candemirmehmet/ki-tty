@@ -326,7 +326,7 @@ export function TerraceBoard(p: TerraceProps) {
             <StoneField
               n={n}
               L={st.L}
-              box={book ? { w: 660, h: 288 } : { w: 660, h: 216 }}
+              box={book ? { w: 660, h: 268 } : { w: 660, h: 216 }}
               scope={`rect-${uid}`}
               flyKey={flyKey}
               stagger={st.stagger}

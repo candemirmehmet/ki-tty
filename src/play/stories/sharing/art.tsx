@@ -162,10 +162,11 @@ export function Look() {
 }
 
 const LOOK = `
-.sh-row2 { display: flex; align-items: center; justify-content: center; gap: 22px; }
+/* 232 + 14 + 3 x 132 + 2 x 6 = 654: the tray and three plates fit the 660 px story without a sideways scroll. */
+.sh-row2 { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .sh-tray { display: grid; grid-template-columns: repeat(4, 50px); grid-auto-rows: 50px; gap: 4px; min-width: 216px; min-height: 162px; align-content: center; justify-content: center; padding: 8px; background: #f3ede3; border-radius: 22px; }
 .sh-cookie { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; }
-.sh-plates { display: flex; gap: 12px; align-items: flex-end; justify-content: center; }
+.sh-plates { display: flex; gap: 6px; align-items: flex-end; justify-content: center; }
 .sh-seat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sh-who { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; }
 .sh-you { display: grid; place-items: center; background: #ffe3ea; border-radius: 50%; }

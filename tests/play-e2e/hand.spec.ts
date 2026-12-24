@@ -3,7 +3,7 @@
 import type { Page } from "@playwright/test";
 import { KIT } from "../../src/play/kit/text.ts";
 import { T as APPLES } from "../../src/play/stories/apples/text.ts";
-import { OPTION, expect, test } from "./fixtures.ts";
+import { FREE, OPEN, OPTION, expect, test } from "./fixtures.ts";
 import { ringMarksOneOption } from "./measure.ts";
 import type { Box } from "./measure.ts";
 import { DEEP, KIT_TAGS, STORIES, runsOn, storyTags } from "./stories.ts";
@@ -52,8 +52,22 @@ for (const s of STORIES) {
     test.skip(s.decision === "none", s.why.decision ?? "");
     test.setTimeout(150_000);
     await walk.open(id);
-    const step = await walk.findDecisionStep();
+    let step = await walk.findDecisionStep();
     expect(step).not.toBe(-1);
+    // A move still to make outranks a decision in the hand's order (guide.tsx: what to take before a decision), so
+    // a step with both (rectangles' claim: the ruler, then the book) gives way to a later decide or why step.
+    const movePending = async () => (await page.locator(FREE).count()) > 0 && (await page.locator(OPEN).count()) > 0;
+    if (await movePending()) {
+      const later = [...(await walk.stepsOfKind("decide")), ...(await walk.stepsOfKind("why"))].filter((i) => i > step).sort((a, b) => a - b);
+      for (const i of later) {
+        await walk.goStep(i);
+        await page.waitForTimeout(1500);
+        if ((await page.locator(`.pl-story [data-decision] ${OPTION}`).count()) >= 2 && !(await movePending())) {
+          step = i;
+          break;
+        }
+      }
+    }
     // A story may act sleepy on purpose (clock-day's claim in its nightcap); only falling asleep counts.
     const acted = (await mood(page).getAttribute("data-mood")) === "sleepy";
     await watchRings(page);

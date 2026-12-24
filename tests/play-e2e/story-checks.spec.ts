@@ -1389,8 +1389,6 @@ test("walk:sharing-steep-plates-fit: steep plates never overflow their row and t
   only(info, "chrome");
   test.setTimeout(300_000);
   await walk.open("sharing");
-  await toPractice(walk);
-  await page.waitForTimeout(1500);
   let most = 0;
   const bad: string[] = [];
   const look = async (): Promise<boolean> => {
@@ -1404,7 +1402,26 @@ test("walk:sharing-steep-plates-fit: steep plates never overflow their row and t
     if (overflows(doc)) bad.push(`${n} plates: the page scrolls ${JSON.stringify(doc)}`);
     return n >= 9;
   };
-  await walk.seekRound({ steep: true, until: look, rounds: 20 });
+  // In practice «Steiler» and «Nochmal» show once a round is solved. The examples step (6) shows the same bar once
+  // its marbles are dealt (four taps on «Eine Runde austeilen», Example.tsx): «Steiler» there starts a steep round, and its
+  // «Nochmal» another in the same band.
+  const exampleBar = async () => {
+    await walk.goStep(6);
+    await page.waitForTimeout(1200);
+    const deal = page.locator(".pl-story [data-guide='tap']").first();
+    for (let t = 0; t < 8 && !(await page.locator(".pl-practice .pl-steep").isVisible()); t++) {
+      if (await deal.isVisible()) await deal.click({ force: true });
+      await page.waitForTimeout(1200);
+    }
+  };
+  await exampleBar();
+  await walk.press(page.locator(".pl-practice .pl-steep"));
+  await page.waitForTimeout(1500);
+  for (let i = 0; i < 20 && !(await look()); i++) {
+    await exampleBar();
+    await walk.press(page.locator(".pl-practice").getByRole("button", { name: KIT.again.de, exact: true }));
+    await page.waitForTimeout(1500);
+  }
   info.annotations.push({ type: "largest plate count", description: String(most) });
   expect(most, "plates seen").toBeGreaterThan(0);
   expect(bad, `overflows (largest plate count ${most})`).toEqual([]);
@@ -1468,7 +1485,7 @@ test("walk:fractions-juice-help-rings: at three quarters help rings «Genug» wh
   await walk.open("fractions");
   // Step 7 is the examples step (Story.tsx STEPS); the first example is the chocolate bar.
   await walk.goStep(7);
-  const third = page.locator(".pl-story").getByRole("button", { name: FR.ex.choco.pickThird.de });
+  const third = page.locator(".pl-story").getByRole("button", { name: FR.ex.choco.pickThird.de, exact: true }).filter({ visible: true }).first();
   for (let i = 0; i < 20 && !(await third.isVisible()); i++) {
     const bar = page.locator(".pl-story .fr-tap:not(:disabled)").first();
     if (await bar.count()) await walk.press(bar);
@@ -1511,7 +1528,7 @@ test("walk:average-demo-ends: after two wrong rungs, «Zeig es mir» and help tw
     await walk.press(rung(r));
     await page.waitForTimeout(1000);
   }
-  const show = page.locator(".pl-story .pl-actions").getByRole("button", { name: AVG.showBtn.de });
+  const show = page.locator(".pl-story .pl-actions").getByRole("button", { name: AVG.showBtn.de, exact: true }).filter({ visible: true }).first();
   await expect(show).toBeVisible({ timeout: 60_000 });
   await show.click({ force: true });
   const shown = Date.now();

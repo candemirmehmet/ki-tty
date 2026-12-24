@@ -105,6 +105,22 @@ async function atDrag(page: Page, walk: Walk): Promise<void> {
   await page.waitForTimeout(800);
 }
 
+/** Clicks an open spot where nothing else lies over it: average lays each pile's top piece over its column's spot. */
+async function clickOpen(page: Page, o: number): Promise<void> {
+  const at = await page.locator(OPEN).nth(o).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    for (const fy of [0.5, 0.15, 0.85, 0.05, 0.95])
+      for (const fx of [0.5, 0.25, 0.75]) {
+        const [x, y] = [r.left + r.width * fx, r.top + r.height * fy];
+        const hit = document.elementFromPoint(x, y);
+        if (hit && el.contains(hit)) return { x, y };
+      }
+    return null;
+  });
+  if (at) await page.mouse.click(at.x, at.y);
+  else await page.locator(OPEN).nth(o).click();
+}
+
 /** Every free piece with every open spot, the marked ones first, until `act` lands one. */
 async function tryPairs(page: Page, walk: Walk, act: (piece: number, spot: number, spotBox: Box) => Promise<"next-piece" | void>): Promise<boolean> {
   const pieces = await ordered(page, FREE, "from", true);
@@ -176,7 +192,7 @@ for (const s of STORIES) {
         await page.waitForTimeout(300);
         // With exactly one open spot the click on the piece places it at once (drag.tsx `activate`), or refuses it.
         if (!(await held(page))) return "next-piece";
-        await page.locator(OPEN).nth(o).click();
+        await clickOpen(page, o);
       });
       expect(placed, "walk:K11-place-by-click").toBe(true);
     });

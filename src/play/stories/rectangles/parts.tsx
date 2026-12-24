@@ -311,7 +311,8 @@ export function RectLook() {
 }
 
 const LOOK = `
-.rect-board { display: grid; grid-template-rows: 52px 288px 56px 88px 48px; gap: 4px; width: 100%; max-width: 664px; margin: 0 auto; }
+/* The book sits 20 px lower in a 108 px row: the hand's ring round a ruler tick then ends above its cards. */
+.rect-board { display: grid; grid-template-rows: 52px 268px 56px 108px 48px; gap: 4px; width: 100%; max-width: 664px; margin: 0 auto; }
 .rect-board[data-c] { grid-template-rows: 52px 128px 216px 56px 48px; }
 .rect-board[data-hunt] { grid-template-rows: 52px 228px 56px 96px 48px; }
 .rect-board[data-sieve] { grid-template-rows: 52px auto 72px; justify-items: center; gap: 10px; }
@@ -347,7 +348,7 @@ const LOOK = `
 .pl-spot.rect-tick.is-wash { background: #e4e4e4; }
 .pl-spot.rect-tick.is-at { box-shadow: inset 0 0 0 3px var(--violet); }
 .rect-tick-icons { display: flex; align-items: center; gap: 1px; height: 20px; }
-.rect-bookdec { display: flex; justify-content: center; min-height: 0; }
+.rect-board .rect-bookdec { display: flex; justify-content: center; align-items: flex-end; min-height: 0; }
 .rect-book { display: flex; justify-content: center; gap: 4px; }
 .rect-slot, .pl-spot.rect-slot { box-sizing: border-box; width: 100px; height: 88px; padding: 0; border-radius: 12px; }
 .rect-empty { border: 2px dashed #e6e1d4; opacity: 0.6; }
@@ -369,7 +370,8 @@ const LOOK = `
 .rect-chip[data-ring] { outline: 3px solid var(--violet); outline-offset: 1px; }
 .rect-shelf { display: flex; gap: 6px; }
 .rect-shelf-item { display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 700; }
-.rect-col { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 664px; margin: 0 auto; }
+/* border-box: the card's padding stays inside the 660 px story (it scrolled sideways by 44 px). */
+.rect-col { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 664px; margin: 0 auto; }
 .rect-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .rect-numchip { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; font-size: 22px; font-weight: 700; background: #fff; border: 3px solid #c9cde8; border-radius: 12px; }
 `;

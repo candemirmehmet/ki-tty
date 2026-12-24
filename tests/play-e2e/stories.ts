@@ -221,11 +221,12 @@ export const STORIES: readonly StoryWalk[] = [
   },
   // S7: no line in sharing, fractions, rectangles or average names a button by colour (text:check --colour, 2026-12-24).
   {
-    id: "sharing", pkg: "S7", steep: "shown", practiceEntry: "exempt", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    id: "sharing", pkg: "S7", steep: "afterRound", practiceEntry: "exempt", backIntoExample: true, colourNamed: [], fixedOrder: null,
     drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false,
     why: {
       practiceEntry: "FT47: helpChoose text.ts:179-181, the idea help (Story.tsx:69), names «Nochmal»",
       backIntoExample: "back from practice reopens the example it came from, Story.tsx:237-241",
+      steep: "«Steiler» shows in practice only once a round is done (Round.tsx `phase === \"done\" && children`); the walk does not solve a round, walk:sharing-steep-plates-fit starts steep rounds from the examples step",
     },
   },
   {

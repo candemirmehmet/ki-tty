@@ -75,6 +75,8 @@ export function AverageStory() {
   // True once the claim has been said to its end: a move before that would leave her judging a claim she never heard.
   // Until then nothing invites a move: no hint, no wiggle.
   const [claimSaid, setClaimSaid] = useState(false);
+  // Her plan restarted by an early move is on its way: a second early move leaves it to finish.
+  const planOn = useRef(false);
   // The idea's check "20 : 4 = 5" shows from T.ideaCheck on, so the division reads as a check, not as the method.
   const [sumShown, setSumShown] = useState(false);
   const [exIdx, setExIdx] = useState(0);
@@ -94,6 +96,7 @@ export function AverageStory() {
         moves.current = 0;
         nudged.current = false;
         setClaimSaid(false);
+        planOn.current = false;
         k.say(T.scene, {
           then: () =>
             k.say(T.countFirst, {
@@ -119,7 +122,7 @@ export function AverageStory() {
         setFrom(nextFrom.current ?? "examples");
         if (nextFrom.current === null) lastEx.current = EXAMPLES.length - 1;
         nextFrom.current = null;
-        practice.next("normal");
+        practice.next();
       }
     },
   });
@@ -173,6 +176,8 @@ export function AverageStory() {
   const placeLevel: OnPlace = (piece, spot) => {
     if (s.step !== "level") return false;
     if (!claimSaid) {
+      if (planOn.current) return false;
+      planOn.current = true;
       // The sack shows the 20 at once; KI-tty says her plan before the first move.
       k.cut();
       count.clear();

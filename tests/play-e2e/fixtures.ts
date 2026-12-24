@@ -65,6 +65,7 @@ function makeWalk(page: Page, mobile: boolean, allowed: RegExp[]): Walk {
     await cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
   };
   const mid = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+  let tapStep = -1;
 
   const walk: Walk = {
     async open(id) {
@@ -176,15 +177,27 @@ function makeWalk(page: Page, mobile: boolean, allowed: RegExp[]): Walk {
     touchAt: (type, x, y) => touch(type, x, y),
     async findDragStep() {
       const n = await walk.stepCount();
-      for (let i = 0; i < n; i++) {
-        await walk.goStep(i);
-        const ok = await expect
-          .poll(async () => (await walk.boxes(FREE).then((b) => b.filter((x) => x.box.y >= 0))).length > 0 && (await page.locator(OPEN).count()) > 0, {
-            timeout: 8000,
-          })
+      const dragReady = (timeout: number) =>
+        expect
+          .poll(async () => (await walk.boxes(FREE).then((b) => b.filter((x) => x.box.y >= 0))).length > 0 && (await page.locator(OPEN).count()) > 0, { timeout })
           .toBe(true)
           .then(() => true, () => false);
-        if (ok) return i;
+      const tapThen = async (i: number) => {
+        await walk.goStep(i);
+        const tap = page.locator(".pl-story .pl-actions [data-guide='tap']").first();
+        if (!(await tap.isVisible())) return false;
+        await tap.click({ force: true });
+        return dragReady(20_000);
+      };
+      // A second call in the same test (a fresh board) goes straight to the step the first one found.
+      if (tapStep >= 0 && (await tapThen(tapStep))) return tapStep;
+      for (let i = 0; i < n; i++) {
+        await walk.goStep(i);
+        if (await dragReady(8000)) return i;
+      }
+      // Second pass: a step may free its pieces only after a guided tap (sharing: «Zeig es mir» deals first).
+      for (let i = 0; i < n; i++) {
+        if (await tapThen(i)) return (tapStep = i);
       }
       return -1;
     },
