@@ -150,8 +150,6 @@ export const test = base.extend<{ walk: Walk }>({
     const errors: string[] = [];
     const allowed: RegExp[] = [];
     const keep = (text: string) => {
-      // The browser asks for /favicon.ico by itself; the app has none (reported for Task 37, not an app error).
-      if (/ at https?:\/\/[^/]+\/favicon\.ico$/.test(text)) return;
       // WebKit prefixes the error's name ("Error: walk: ...").
       if (/^(\w+: )?walk:/.test(text) || allowed.some((re) => re.test(text))) return;
       errors.push(text);
