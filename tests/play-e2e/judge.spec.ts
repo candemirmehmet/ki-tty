@@ -1,10 +1,10 @@
 // Decisions (K1, K6): the choices come in more than one order, share one neutral fill, and keep their order
 // and tried marks through a language switch (Review Focus 3).
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures.ts";
+import { OPTION, expect, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { hasOrderVariation } from "./measure.ts";
-import { COLOUR_NAMED, PLAYTEST } from "./stories.ts";
+import { COLOUR_NAMED, FIXED_ORDER, PLAYTEST } from "./stories.ts";
 
 /** A fresh page on story `id`: the page reloads, so every decision draws its order anew (R-36 seeds). */
 async function fresh(page: Page, walk: Walk, id: string): Promise<void> {
@@ -47,11 +47,25 @@ for (const id of PLAYTEST) {
       await walk.setLang("de");
       expect(await walk.decisionNames(), "walk:K1-order-holds").toEqual(before);
 
+      // R-W7: a decision fixed on purpose is skipped; the order check takes the next decision with two choices.
+      let orderStep = step;
+      const fixed = FIXED_ORDER[id];
+      if (fixed && (await page.locator(`.pl-story ${fixed}[data-decision]:visible`).count()) > 0) {
+        orderStep = -1;
+        const n = await walk.stepCount();
+        for (let i = step + 1; i < n && orderStep < 0; i++) {
+          await walk.goStep(i);
+          const other = page.locator(`.pl-story [data-decision]:visible:not(${fixed})`).filter({ has: page.locator(OPTION).nth(1) });
+          if (await other.first().waitFor({ timeout: 6000 }).then(() => true, () => false)) orderStep = i;
+        }
+        expect(orderStep, `a decision after the fixed ${fixed}`).not.toBe(-1);
+      }
+
       // R-36: up to 20 fresh visits until two orders differ.
-      const orders = [before];
+      const orders = [await walk.decisionNames()];
       for (let v = 0; v < 20 && !hasOrderVariation(orders); v++) {
         await fresh(page, walk, id);
-        await walk.goStep(step);
+        await walk.goStep(orderStep);
         orders.push(await walk.decisionNames());
       }
       expect(hasOrderVariation(orders), `orders seen: ${orders.map((o) => o.join(" | ")).join(" ; ")}`).toBe(true);

@@ -22,6 +22,13 @@ export const COLOUR_NAMED: Readonly<Partial<Record<PlaytestId, readonly string[]
   garden: [SUN],
 };
 
+/**
+ * R-W7: decisions whose order stays fixed on purpose, by selector. float-sink's guess pair "schwimmt | sinkt" is a
+ * prediction pair like yes or no: the right answer changes with the drawn thing, not with the position, and a
+ * two-word pair reordered on every visit confuses more than it guards. The order check uses the story's next decision.
+ */
+export const FIXED_ORDER: Readonly<Partial<Record<PlaytestId, string>>> = { "float-sink": ".fs-guess" };
+
 /** Stories entered into practice without "Jetzt üben": float-sink uses PracticeBar there (FT47, Task 33). */
 export const PRACTICE_ENTRY_EXEMPT: readonly PlaytestId[] = ["float-sink"];
 
