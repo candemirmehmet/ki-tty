@@ -5,8 +5,8 @@ import { motion } from "motion/react";
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
-import { GOLD, HAND_INK, angleAt, clockDigits, crossings, forwardTo, handGap, mod, pointerDeg, polar, snapValue, spanDeg, unwrapDelta, wedgePath } from "./clock-math.ts";
-import type { HandKind, Ring, Scale } from "./clock-math.ts";
+import { GOLD, HAND_INK, angleAt, bandAt, chooserAbove, clockDigits, crossings, forwardTo, handGap, mod, numberUnderKnob, pointerDeg, polar, snapValue, spanDeg, unwrapDelta, wedgePath } from "./clock-math.ts";
+import type { HandBand, HandKind, Ring, Scale } from "./clock-math.ts";
 import { helpNow, showMe } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
@@ -669,17 +669,6 @@ function SliceView({ s, R, cx, cy, ring, shown, calm, hatchId }: { s: ClockSlice
   return body;
 }
 
-function handBandHit(px: number, py: number, cx: number, cy: number, deg: number, r0: number, r1: number, w: number): number | null {
-  const a = (deg * Math.PI) / 180;
-  const ux = Math.sin(a);
-  const uy = -Math.cos(a);
-  const dx = px - cx;
-  const dy = py - cy;
-  const along = dx * ux + dy * uy;
-  const across = Math.abs(dx * uy - dy * ux);
-  return along >= r0 && along <= r1 && across <= w / 2 ? across : null;
-}
-
 /** The clock she turns with her own hand. The story owns `value`; see the README for the sweep pattern. */
 export function ClockFace(props: ClockFaceProps) {
   const {
@@ -817,6 +806,25 @@ export function ClockFace(props: ClockFaceProps) {
     else t.nudge(snapValue(value, snap) + snap, "tap", 200);
   };
 
+  // The shared overlap rule: a tappable number under the knob's circle is covered (inert as a number).
+  const numberAt = (deg: number) => polar(cx, cy, 0.7 * R, deg);
+  const isCovered = (p: { x: number; y: number }) => knobOn && Math.hypot(p.x - knob.x, p.y - knob.y) < numPx / 2 + KNOB_HIT / 2;
+  const facePoint = (e: { clientX: number; clientY: number }) => {
+    const r = root.current?.getBoundingClientRect();
+    return r ? { x: e.clientX - r.left, y: e.clientY - r.top } : null;
+  };
+  // A pointer tap on the knob's circle that lands in a covered number's ring, outside the knob's core: she tapped
+  // where the long hand already points, so the kit's snap stays away (no sound, no lookAgain). A story's own
+  // onKnobTap keeps the whole circle: it may be the step's only prompt (clock-duration's split, phase "find").
+  const inCoveredRing = (e: { clientX: number; clientY: number }): boolean => {
+    const pt = tapNumbers && !onKnobTap ? facePoint(e) : null;
+    if (!pt) return false;
+    return dialNums.some(({ n, deg }) => {
+      const p = numberAt(deg);
+      return numberState?.(n) !== "off" && isCovered(p) && numberUnderKnob(pt, p, knob, numPx, KNOB_HIT);
+    });
+  };
+
   const numberTapped = (n: number) => {
     if (!tapGate(numberState?.(n) === "notYet")) return;
     sfx.tap();
@@ -826,7 +834,7 @@ export function ClockFace(props: ClockFaceProps) {
   };
 
   // Hand bands: [hand, r0, r1, width, angle].
-  const bands: [HandKind, number, number, number, number][] = [];
+  const bands: HandBand[] = [];
   // Close hands on a face too small to split them into two 48 px parts: one band over both opens the chooser.
   let chooser = false;
   if (onHandTap) {
@@ -878,19 +886,8 @@ export function ClockFace(props: ClockFaceProps) {
   };
   const handTapped = (e: ReactMouseEvent, own: HandKind) => {
     if (!tapGate()) return;
-    let pick = own;
-    const el = root.current;
-    if (el && e.detail > 0) {
-      const r = el.getBoundingClientRect();
-      let best = Infinity;
-      for (const [h, r0, r1, w, deg] of bands) {
-        const d = handBandHit(e.clientX - r.left, e.clientY - r.top, cx, cy, deg, r0, r1, w);
-        if (d !== null && d < best) {
-          best = d;
-          pick = h;
-        }
-      }
-    }
+    const pt = e.detail > 0 ? facePoint(e) : null;
+    const pick = (pt && bandAt(pt.x, pt.y, cx, cy, bands)) ?? own;
     sfx.tap();
     if (chooser && pick !== "second") setChoosing(true);
     else onHandTap?.(pick);
@@ -1126,16 +1123,16 @@ export function ClockFace(props: ClockFaceProps) {
               />
             );
           })}
-          {open && <HandChooser x={cx} y={cy + 0.3 * R} hands={["short", "long"]} labels={labels} lang={lang} onPick={handPicked} />}
+          {open && <HandChooser x={cx} y={cy + (chooserAbove(longDeg) ? -0.3 : 0.3) * R} hands={["short", "long"]} labels={labels} lang={lang} onPick={handPicked} />}
 
           {tapNumbers &&
             dialNums.map(({ n, deg }) => {
               const state = numberState?.(n) ?? "open";
-              const p = polar(cx, cy, 0.7 * R, deg);
+              const p = numberAt(deg);
               if (state === "off") return null;
-              // The shared overlap rule: a number under the knob is inert (the knob takes the tap). The button
-              // stays, so a focused number keeps its focus while the hand walks over it.
-              const covered = knobOn && Math.hypot(p.x - knob.x, p.y - knob.y) < numPx / 2 + KNOB_HIT / 2;
+              // A covered number is inert; the button stays, so a focused number keeps its focus while the hand
+              // walks over it. The long hand's band runs under it up to the knob: a tap there is the hand's.
+              const covered = isCovered(p);
               const off = locked || disabled || state === "notYet" || covered;
               return (
                 <button
@@ -1147,8 +1144,11 @@ export function ClockFace(props: ClockFaceProps) {
                   data-covered={covered || undefined}
                   data-guide={guide?.number?.n === n && !disabled && !covered && state === "open" ? guide.number.kind : undefined}
                   style={{ left: p.x - numPx / 2, top: p.y - numPx / 2, width: numPx, height: numPx }}
-                  onClick={() => {
-                    if (!covered) numberTapped(n);
+                  onClick={(e) => {
+                    if (!covered) return numberTapped(n);
+                    const pt = e.detail > 0 ? facePoint(e) : null;
+                    const hand = pt && bandAt(pt.x, pt.y, cx, cy, bands);
+                    if (hand) handTapped(e, hand);
                     else if (locked) nudgeWatch();
                   }}
                 />
@@ -1183,13 +1183,14 @@ export function ClockFace(props: ClockFaceProps) {
               }}
               onPointerMove={t.move}
               onPointerUp={(e) => {
-                if (t.end(e)) knobTap();
+                if (t.end(e) && !inCoveredRing(e)) knobTap();
               }}
               onPointerCancel={(e) => void t.end(e)}
               onClick={(e) => {
                 // A pointer tap was answered on pointer up; this is Enter, Space, or a locked knob.
                 if (e.detail > 0 && drive === "long" && !locked && !disabled) return;
                 if (!tapGate()) return;
+                if (e.detail > 0 && inCoveredRing(e)) return;
                 knobTap();
               }}
               onKeyDown={(e) => {

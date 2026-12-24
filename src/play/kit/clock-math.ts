@@ -55,6 +55,52 @@ export function polar(cx: number, cy: number, r: number, deg: number): { x: numb
   return { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) };
 }
 
+/**
+ * The covered number's ring: true where a tap at p lies inside the number's circle (numPx wide, centre num) and
+ * outside the knob's core, 0.45 of its hit radius (knobHit / 2) round the knob's centre: about the drawn knob.
+ * There a ClockFace's knob tap without moving leaves the hands where they are (she tapped where the hand already
+ * points, which is not wrong); the core still takes the knob tap.
+ */
+export function numberUnderKnob(
+  p: { readonly x: number; readonly y: number },
+  num: { readonly x: number; readonly y: number },
+  knob: { readonly x: number; readonly y: number },
+  numPx: number,
+  knobHit: number,
+): boolean {
+  return Math.hypot(p.x - num.x, p.y - num.y) <= numPx / 2 && Math.hypot(p.x - knob.x, p.y - knob.y) > (0.45 * knobHit) / 2;
+}
+
+/** A hand's tap band on a ClockFace: [hand, r0, r1, width, angle], r0 and r1 along the hand from the centre. */
+export type HandBand = readonly [HandKind, number, number, number, number];
+
+/** The hand whose band holds (px, py), the one nearest its middle line when bands overlap; null for none. */
+export function bandAt(px: number, py: number, cx: number, cy: number, bands: readonly HandBand[]): HandKind | null {
+  let best = Infinity;
+  let pick: HandKind | null = null;
+  for (const [h, r0, r1, w, deg] of bands) {
+    const a = (deg * Math.PI) / 180;
+    const ux = Math.sin(a);
+    const uy = -Math.cos(a);
+    const along = (px - cx) * ux + (py - cy) * uy;
+    const across = Math.abs((px - cx) * uy - (py - cy) * ux);
+    if (along >= r0 && along <= r1 && across <= w / 2 && across < best) {
+      best = across;
+      pick = h;
+    }
+  }
+  return pick;
+}
+
+/**
+ * The hand chooser sits 0.3 R above the centre while the long hand points into the lower half (strictly between
+ * 3 and 9, so 6:30 has it clear of both hands), else 0.3 R below. A plain compare, no cosine, so 3 and 9 stay below.
+ */
+export function chooserAbove(longDeg: number): boolean {
+  const d = mod(longDeg, 360);
+  return d > 90 && d < 270;
+}
+
 /** The pointer's angle round (cx, cy): 0..360 from 12, clockwise. */
 export function pointerDeg(cx: number, cy: number, x: number, y: number): number {
   return mod((Math.atan2(x - cx, cy - y) * 180) / Math.PI, 360);

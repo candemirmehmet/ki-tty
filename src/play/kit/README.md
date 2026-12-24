@@ -440,14 +440,23 @@ Sizes: `size` is the face, `margin` the room for chips and the arrow; the box is
 against the 556 px Scene). `frame="watch"` adds a strap and a crown: its box is at least `1.1 * size` wide and
 `1.75 * size` high (a larger margin wins; `useClock().boxH` is the height). Numbers are tappable from `size` 280 (48 px
 circles, 52 from 304); below that `numberTap` is off and the console says so. **The overlap rule:** a number under the
-knob's 56 px circle is inert while it lies there (its button stays, `aria-disabled`, so focus stays), and the knob
-takes the tap; a knob tap without moving goes one `snap` forward (or calls `onKnobTap`).
+knob's 56 px circle is covered and inert while it lies there (its button stays, `aria-disabled`, so focus stays). A
+knob tap without moving goes one `snap` forward, or calls `onKnobTap`. Without `onKnobTap`, a tap without moving
+that lands in a covered number's circle outside the knob's core (0.45 of its hit radius, about the drawn knob)
+leaves the hands where they are, with no sound and no `lookAgain`: she tapped where the hand already points
+(`numberUnderKnob`, `clock-math.ts`). A story's `onKnobTap` keeps the knob's whole circle; a drag starts anywhere on
+it, and Enter or Space still tap the knob. **Bands and numbers:** a number's circle lies over a hand's band and
+wins the tap; where the number is covered, a tap on the long hand's band under it is the hand's (`bandAt`, `clock-math.ts`).
+At 280, 304 and 344 the short band reaches 3, 3 and 0 px into the number it points at; the long band with the knob
+18, 22 and 26 px into its covered number; without the knob the long band (0.74 R) and the outer part of split close
+hands (to 0.8 R) reach 30 to 43 px into an uncovered number, which keeps that tap (no story pairs them today).
 **Hand taps.** `onHandTap(hand)` makes each drawn hand a button; give `labels.short` and `labels.long` (and
 `labels.second` with `seconds`), the console warns otherwise. Where the hands lie within 20 degrees of each other
 (12:00, about 1:05, 3:16, 6:33) the two buttons split along the hand, the short one inside, the long one outside, while
 each part can be 48 px (from about size 330 with a knob and 280 without). On a smaller face one button lies over both
 hands, named by `labels.face` with `aria-expanded`; her tap opens the **hand chooser**: two `.pl-clock-choose` buttons
-(48 px or more, one under the other, at 0.3 R below the centre) that show `labels.short` and `labels.long`, and her pick
+(48 px or more, one under the other, at 0.3 R below the centre, or 0.3 R above it while the long hand points into the
+lower half, so 6:30 leaves both hands clear; `chooserAbove`) that show `labels.short` and `labels.long`, and her pick
 calls `onHandTap`. The chooser closes on a pick, a new `value`, the watch or `disabled`, and a tap anywhere else.
 Without both labels the split stays. `handsApart(v)` (`clock-math.ts`) is true while the hands stand 20 degrees or
 more apart at value `v`; `handGap(aDeg, bDeg)` is the angle between two hands, 0 to 180.
