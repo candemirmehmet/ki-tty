@@ -127,7 +127,8 @@ export function ChairGrid({
               </span>
             );
           })}
-          <span className="rw-total" data-on={rowsShown > r} style={{ fontSize: Math.max(13, Math.min(18, cell * 0.5)) }}>
+          {/* No taller than a chair: at 30 px each of the 9 steep rows grew to 30 px and practice scrolled at 1024 x 768. */}
+          <span className="rw-total" data-on={rowsShown > r} style={{ height: Math.min(30, Math.round(cell * 1.1)), fontSize: Math.max(13, Math.min(18, cell * 0.5)), lineHeight: 1 }}>
             {(r + 1) * cols}
           </span>
         </div>
