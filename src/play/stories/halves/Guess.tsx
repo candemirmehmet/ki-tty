@@ -1,20 +1,46 @@
-// Worked example (b): KI-tty thinks of a number from 1 to 100; she guesses, KI-tty says bigger or smaller.
+// Worked example (b), and the steep practice round: KI-tty thinks of a number from 1 to 100; she guesses,
+// KI-tty says bigger or smaller.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, Scene, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { nextKnob } from "./draws.ts";
+import type { Knob } from "./draws.ts";
 import { LOOK, NumberLine, Strip, Tap, last } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
 
 const TOTAL = 100;
-const mid = (s: Span) => Math.floor((s.lo + s.hi) / 2);
 
-/** `back` is always in the bar; `menu` and `after` (her next line) come once the number is found. */
-export function GuessExample({ back, menu, after }: { back: ReactNode; menu: ReactNode; after: Bi }) {
+/**
+ * `back` is always in the bar, and `bar` (practice: new numbers, steeper) too, so «Steiler» keeps its pressed
+ * look in every round. `menu` and `after` (her next line) come once the number is found. `secret` defaults to a
+ * random number, never 50 (the knob's start, so the first guess always teaches something). `knob`: after a
+ * wrong guess the knob jumps to the middle (the example) or stays next to her last guess (practice: the halving
+ * is hers to do, and the hint stays «Schieb den Knopf», since «steht wieder in der Mitte» would be false).
+ */
+export function GuessExample({
+  back,
+  menu,
+  after,
+  secret: given,
+  knob = "middle",
+  bar,
+  doneHint = T.menuHint,
+  doneHelp = T.helpMenu,
+}: {
+  back: ReactNode;
+  menu?: ReactNode;
+  after?: Bi;
+  secret?: number;
+  knob?: Knob;
+  bar?: ReactNode;
+  doneHint?: Bi;
+  doneHelp?: Bi;
+}) {
   const k = useKitty();
-  // Never the starting value of the slider, so the first guess always teaches something.
   const [secret] = useState(() => {
+    if (given !== undefined) return given;
     let s = randInt(1, TOTAL);
     while (s === 50) s = randInt(1, TOTAL);
     return s;
@@ -24,7 +50,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
   const [pick, setPick] = useState(50);
   const [found, setFound] = useState(false);
   const span = last(steps);
-  useHelp(found ? T.helpMenu : T.xHelp);
+  useHelp(found ? doneHelp : T.xHelp);
 
   useEffect(() => {
     k.setHat(null);
@@ -42,7 +68,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
       k.react("cheer");
       k.say(T.xFound, {
         mood: "proud",
-        then: () => k.say(after, { mood: "happy" }),
+        then: after ? () => k.say(after, { mood: "happy" }) : undefined,
       });
       return;
     }
@@ -51,7 +77,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
     sfx.pop();
     setSteps([...steps, next]);
     setMarks([...marks, { v: g, dir: up ? "up" : "down" }]);
-    setPick(mid(next));
+    setPick(nextKnob(next, g, knob));
     k.say(up ? T.xBigger : T.xSmaller, {
       mood: "curious",
     });
@@ -62,6 +88,7 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
     setPick(Math.min(span.hi, Math.max(span.lo, pick + d)));
   };
 
+  const stay = knob === "stay";
   return (
     <>
       <Scene>
@@ -96,20 +123,22 @@ export function GuessExample({ back, menu, after }: { back: ReactNode; menu: Rea
         {back}
         {!found && (
           <>
-            <Tap>
+            {/* The wrapper stays mounted when the hand leaves «Raten», so a keyboard press keeps its focus. */}
+            <Tap on={!stay || marks.length === 0}>
               <BigButton tone="sun" onClick={guess}>
                 <Txt line={T.xGuessBtn} />
               </BigButton>
             </Tap>
-            <Hint line={marks.length === 0 ? T.xPick : T.xPickAgain} />
+            <Hint line={stay || marks.length === 0 ? T.xPick : T.xPickAgain} />
           </>
         )}
         {found && (
           <>
             {menu}
-            <Hint line={T.menuHint} />
+            <Hint line={doneHint} />
           </>
         )}
+        {bar}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Hint, NumberChoices, PracticeBar, PractiseButton, Scene, Txt, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, MoreExamples, NumberChoices, PracticeBar, PractiseButton, Scene, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Practice, StepDef } from "../../kit/index.ts";
 import { ClaimBoard, IdeaPics, IntroBoard, StraightBoard, WhyBoard, parFence } from "./boards.tsx";
 import { CornerBoard } from "./corner.tsx";
@@ -8,23 +8,27 @@ import { CutBoard } from "./cut.tsx";
 import { EXAMPLES, ExampleBoard } from "./examples.tsx";
 import type { CutLine } from "./geom.ts";
 import { COLS, Column, LEAN, NextButton, PITCH, RefBed, SLANT, SlantedBedLook, Top } from "./parts.tsx";
-import { Round, SPEC, roundPlanner } from "./practice.tsx";
-import type { K, RoundInfo } from "./practice.tsx";
+import { PRACTICE } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { Round, roundPlanner } from "./practice.tsx";
+import type { RoundInfo } from "./practice.tsx";
 import { T } from "./text.ts";
 
 /** Steps in story order: the title, the straight bed, KI-tty's claim and the slow count, Opa's scissors, the lean
  * with a prediction, judge and WHY, the corner bed, the idea with three examples, practice. */
 type Step = "intro" | "straight" | "claim" | "cut" | "lean" | "why" | "corner" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "straight", line: T.straight, help: T.helpStraight },
-  { id: "claim", mood: "proud", help: T.helpCount }, // onEnter: the claim, then Opa's check
-  { id: "cut", line: T.cutOffer, help: T.helpCut },
-  { id: "lean", line: T.lean, mood: "curious", help: T.helpLean },
-  { id: "why", line: T.judgeAsk, mood: "curious", help: T.helpJudge },
-  { id: "corner", line: T.corner, help: T.helpCorner },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and what it is good for
-  { id: "practice" }, // every round says its own line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "straight", kind: "show", line: T.straight, help: T.helpStraight },
+  { id: "claim", kind: "show", mood: "proud", help: T.helpCount }, // onEnter: the claim, then Opa's check
+  { id: "cut", kind: "show", line: T.cutOffer, help: T.helpCut },
+  // The lean prediction has no right answer (the count shows who was right), so it stays show.
+  { id: "lean", kind: "show", line: T.lean, mood: "curious", help: T.helpLean },
+  // why even though the verdict opens it: the step is built around the WhyChooser (Task 8 kind rule).
+  { id: "why", kind: "why", line: T.judgeAsk, mood: "curious", help: T.helpJudge },
+  { id: "corner", kind: "show", line: T.corner, help: T.helpCorner },
+  { id: "idea", kind: "examples", mood: "proud", help: T.helpIdea }, // onEnter: the idea and what it is good for
+  { id: "practice", kind: "practice" }, // every round says its own line and help
 ];
 
 // The cut step: straight up through the top-left corner (leftmost), a slanted line, one as slanted as the fence.
@@ -139,7 +143,8 @@ function CornerStep({ onNext }: { onNext: () => void }) {
       return;
     }
     const line = n === 24 ? T.wFull : n === 18 ? T.wRowLess : n === 8 ? T.wWhole : T.wSides;
-    k.say(line, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(line);
     k.say(T.pickAgain, { queue: true });
   };
   return (
@@ -162,7 +167,7 @@ function CornerStep({ onNext }: { onNext: () => void }) {
 
 export function SlantedBedStory() {
   const k = useKitty();
-  const practice = usePractice(SPEC);
+  const practice = usePractice(PRACTICE);
   const [plan] = useState(roundPlanner);
   const [info, setInfo] = useState<RoundInfo | null>(null);
   const [doneRound, setDoneRound] = useState(-1);
@@ -249,15 +254,13 @@ export function SlantedBedStory() {
                 />
               )}
               {more && (
-                <BigButton
-                  tone="sun"
+                <MoreExamples
+                  line={T.exMore}
                   onClick={() => {
                     k.cut();
                     setExIdx(exIdx === null ? 0 : exIdx + 1);
                   }}
-                >
-                  <Txt line={T.exMore} /> ▶
-                </BigButton>
+                />
               )}
               <PractiseButton onClick={() => s.go("practice")} />
             </>

@@ -102,14 +102,34 @@ export const STORIES: readonly StoryWalk[] = [
     drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: true,
     why: { practiceEntry: "FT47: helpMore text.ts:177-180, the idea help (Story.tsx:42), names «Nochmal»" },
   },
+  // halves text.ts:292, :350, :387 and :419 name the green button; :304, :313, :334 and :395 the yellow one.
+  // tightRow (review S10 code row 4): a steep guess round puts back, «Raten», the hint and the bar in one row.
+  {
+    id: "halves", pkg: "S10", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: ["GO", "SUN"], fixedOrder: ".hv-swap",
+    drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: true,
+    why: {
+      backIntoExample: "practice back opens the examples she came from",
+      fixedOrder: "R-W7: Kleiner, Getroffen, Grösser in number order; the book halves .hv-halves stay in reading order too",
+    },
+  },
+  {
+    id: "slanted-bed", pkg: "S10", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {},
+  },
+  {
+    id: "twice-as-big", pkg: "S10", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { steep: "«Steiler» comes with «Nochmal» once a round is done (practice.tsx:323)" },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
   "average", "backwards", "bag-trick", "balance", "calendar-jumps", "clock-day", "clock-duration", "clock-minutes", "coins",
-  "fractions", "halve-double", "halves", "machine", "make-ten", "pattern", "recipe",
-  "rectangles", "rows", "sharing", "sixty", "slanted-bed", "sorting", "square-neighbours", "stairs", "times-ten",
-  "twice-as-big", "word-patterns", "year",
+  "fractions", "halve-double", "machine", "make-ten", "pattern", "recipe",
+  "rectangles", "rows", "sharing", "sixty", "sorting", "square-neighbours", "stairs", "times-ten",
+  "word-patterns", "year",
 ];
 
 export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {

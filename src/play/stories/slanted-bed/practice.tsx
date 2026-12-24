@@ -3,33 +3,18 @@
 // corner beds. She always picks the count from three numbers; the right one changes its place.
 import { useEffect, useState } from "react";
 import { NumberChoices, drawNumbers, randInt, sfx, shuffle, useKitty } from "../../kit/index.ts";
-import type { Band, Bi, Draw, PracticeSpec } from "../../kit/index.ts";
+import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { CornerBoard } from "./corner.tsx";
 import { CutBoard } from "./cut.tsx";
-import { allSlanted, apexTri, buildOptions, ccw, cutApart, fanLines, parFits, parLines, parallelogram, rightTrap } from "./geom.ts";
+import { allSlanted, apexTri, buildOptions, ccw, cutApart, fanLines, parLines, parallelogram, rightTrap } from "./geom.ts";
 import type { CutLine, Orient, Poly, Slot } from "./geom.ts";
 import { parFence } from "./boards.tsx";
 import { COLS, PITCH } from "./parts.tsx";
+import { TRAP, TRI, trapOk, triOk } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { apexPool, parPool, trapPool, triPool } from "./pools.ts";
 import type { Pool } from "./pools.ts";
 import { T } from "./text.ts";
-
-export type K = "b" | "h" | "o";
-
-export const SPEC: PracticeSpec<K> = {
-  // Parallelogram: base 3..8, height 2..5, offset 1..b-1, b + o <= 13 (one straight cut is enough, the slid piece stays on the board).
-  normal: { b: [3, 8], h: [2, 5], o: [1, 7] },
-  // Apex triangle: base 2b = 4..10 (even), height 2..6, top over column o = 1..2b-1; 2b + h != b x h, so adding the sides never gives the count.
-  steep: { b: [2, 5], h: [2, 6], o: [1, 9] },
-  where: (n, band) => (band === "normal" ? n.o <= n.b - 1 && n.b + n.o <= COLS && parFits(n.b, n.o, COLS) : n.o <= 2 * n.b - 1 && 2 * n.b + n.h !== n.b * n.h),
-};
-
-// Right triangle: a along 2..8, d deep 2..6; a x d even, a + d != a x d / 2 (drops 4 x 4, 3 x 6, 6 x 3).
-const TRI = { a: [2, 8], d: [2, 6] } as const;
-const triOk = (n: Draw<"a" | "d">) => (n.a * n.d) % 2 === 0 && n.a + n.d !== (n.a * n.d) / 2;
-// Right trapezoid: top t 2..6, bottom t + w up to 10, height 2..5; w x h even, so half the triangle is whole.
-const TRAP = { t: [2, 6], w: [2, 8], h: [2, 5] } as const;
-const trapOk = (n: Draw<"t" | "w" | "h">) => n.t + n.w <= 10 && (n.w * n.h) % 2 === 0;
 
 export type Kind = "par" | "tri" | "apex" | "trap";
 
@@ -126,7 +111,8 @@ export function Round({ draw, info, round, onDone }: { draw: Draw<K>; info: Roun
       onDone();
       return;
     }
-    k.say(opts.why.get(n) ?? T.pickAgain, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(opts.why.get(n) ?? T.pickAgain);
     k.say(T.pickAgain, { queue: true });
   };
   const countHelp = info.kind === "par" ? T.helpPCount : info.kind === "tri" ? T.helpPTriCount : T.helpPSteepCount;

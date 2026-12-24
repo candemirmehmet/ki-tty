@@ -1,7 +1,7 @@
 // Worked example (a): find page 37 of 64 by opening in the middle and keeping the front or the back half.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, KIT, Person, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, KIT, Person, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { LOOK, NumberLine, OpenBookSvg, Strip, Tap, last, size } from "./parts.tsx";
 import type { Bi } from "../../kit/index.ts";
 import type { Mark, Span } from "./parts.tsx";
@@ -53,9 +53,8 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
     k.cut();
     if (back !== PAGE > page) {
       sfx.lookAgain();
-      k.say(back ? pick(T.bGentleBack, page) : T.bGentleFront, {
-        mood: "thinking",
-      });
+      k.react("wrongPick");
+      k.say(back ? pick(T.bGentleBack, page) : T.bGentleFront);
       return;
     }
     sfx.pop();
@@ -100,12 +99,15 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
         )}
         {phase === "choose" && (
           <>
-            <BigButton tone="plain" onClick={() => choose(false)}>
-              ‹ <Txt line={T.bFront} />
-            </BigButton>
-            <BigButton tone="plain" onClick={() => choose(true)}>
-              <Txt line={T.bBack} /> ›
-            </BigButton>
+            {/* Reading order on purpose: the front half is the left of the open book. */}
+            <Decision className="pl-decision hv-halves">
+              <BigButton tone="plain" onClick={() => choose(false)}>
+                ‹ <Txt line={T.bFront} />
+              </BigButton>
+              <BigButton tone="plain" onClick={() => choose(true)}>
+                <Txt line={T.bBack} /> ›
+              </BigButton>
+            </Decision>
             <Hint line={T.bChooseHint} />
           </>
         )}

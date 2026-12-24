@@ -82,7 +82,6 @@ export function CutBoard(p: CutBoardProps) {
   const [phase, setPhase] = useState<Phase>("choose");
   const [line, setLine] = useState<CutLine | null>(null);
   const [tried, setTried] = useState<readonly string[]>([]);
-  const [wrongOnce, setWrongOnce] = useState(false);
   const [morphing, setMorphing] = useState(() => p.morphFrom !== undefined && !k.calm);
   // KI-tty moves the bed herself: the kit locks pieces, chips and numbers until the lean stands.
   useWatch(morphing);
@@ -124,7 +123,8 @@ export function CutBoard(p: CutBoardProps) {
   };
   const wrong = (l: CutLine) => {
     setPhase("wrong");
-    k.say(p.wrongLine(l), { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(p.wrongLine(l));
   };
 
   const onPlace = (piece: string, spot: string): boolean | void => {
@@ -154,7 +154,6 @@ export function CutBoard(p: CutBoardProps) {
     k.cut();
     if (line) setTried((t) => (t.includes(line.id) ? t : [...t, line.id]));
     setLine(null);
-    setWrongOnce(true);
     setPhase("choose");
     k.say(T.hintCut);
   };
@@ -230,8 +229,9 @@ export function CutBoard(p: CutBoardProps) {
     showMe();
   };
   const tool = (
-    <div ref={toolRef} className="slanted-bed-tool-hand" data-guide={canCut && !wrongOnce && !held ? "tap" : undefined}>
-      <Piece id="scissors" label={T.ariaScissors} disabled={!canCut} guide={canCut && wrongOnce}>
+    // The hand only ever taps the scissors: after a wrong cut it must not ring the straight line (the answer).
+    <div ref={toolRef} className="slanted-bed-tool-hand" data-guide={canCut && !held ? "tap" : undefined}>
+      <Piece id="scissors" label={T.ariaScissors} disabled={!canCut}>
         <ScissorsSvg size={56} />
       </Piece>
     </div>
@@ -262,7 +262,6 @@ export function CutBoard(p: CutBoardProps) {
             label={T.ariaLine(l.straight)}
             accepts={canCut}
             unmarked
-            guide={canCut && wrongOnce && l.straight}
             onClick={() => tapChip(l)}
             at={{ r: H + CHIP_GAP / p.pitch, c: (xs[i] - CHIP / 2) / p.pitch, rows: CHIP / p.pitch, cols: CHIP / p.pitch }}
             className={`slanted-bed-chip${tried.includes(l.id) ? " is-tried" : ""}${line?.id === l.id ? " is-cut" : ""}`}

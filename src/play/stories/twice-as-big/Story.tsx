@@ -3,9 +3,9 @@ import { Actions, KIT, PracticeBar, Scene, shuffle, useKitty, usePractice, useSt
 import type { StepDef } from "../../kit/index.ts";
 import { DoubleBoard } from "./double.tsx";
 import { IdeaScene } from "./examples.tsx";
-import { claimOptions, threeOptions } from "./parts.tsx";
+import { SPEC, claimOptions, threeOptions } from "./draws.ts";
 import { PizzaBoard } from "./pizza.tsx";
-import { Round, SPEC } from "./practice.tsx";
+import { Round } from "./practice.tsx";
 import { ThreeBoard } from "./three.tsx";
 import { T } from "./text.ts";
 
@@ -16,15 +16,16 @@ import { T } from "./text.ts";
  */
 type Step = "intro" | "small" | "claim" | "fill" | "why" | "three" | "pizza" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "small", line: T.smallGo, help: T.helpSmall },
-  { id: "claim", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then the question
-  { id: "fill", line: T.fillGo, help: T.helpFill },
-  { id: "why", line: KIT.whyPrompt, help: T.helpWhy },
-  { id: "three", line: T.threeIntro, mood: "curious", help: T.helpThreePredict },
-  { id: "pizza", line: T.pizzaIntro, help: T.helpPizza },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea, the cube box and what it is good for
-  { id: "practice", help: T.helpP }, // each round says its own line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "small", kind: "show", line: T.smallGo, help: T.helpSmall },
+  { id: "claim", kind: "decide", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then the question
+  { id: "fill", kind: "show", line: T.fillGo, help: T.helpFill },
+  { id: "why", kind: "why", line: KIT.whyPrompt, help: T.helpWhy },
+  // three and pizza open with a pick, but the step is the strings or the pizzas laid out: show (B8 kind rule).
+  { id: "three", kind: "show", line: T.threeIntro, mood: "curious", help: T.helpThreePredict },
+  { id: "pizza", kind: "show", line: T.pizzaIntro, help: T.helpPizza },
+  { id: "idea", kind: "examples", mood: "proud", help: T.helpIdea }, // onEnter: the idea, the cube box and what it is good for
+  { id: "practice", kind: "practice", help: T.helpP }, // each round says its own line
 ];
 
 export function TwiceStory() {
@@ -51,7 +52,8 @@ export function TwiceStory() {
         k.say(T.idea, { queue: true });
         k.say(T.useful, { queue: true });
       }
-      if (id === "practice") practice.next("normal");
+      // No band given: back from a steep round, she gets a fresh round of the same band (Review Focus 4).
+      if (id === "practice") practice.next();
     },
   });
   const step = s.step;

@@ -264,19 +264,23 @@ export const LOOK = `
 .hv-row { position: relative; display: flex; align-items: flex-end; }
 .hv-shed { display: flex; flex-direction: column; align-items: center; padding: 0; font: inherit; color: inherit; background: none; border: 0; transition: opacity 0.5s; }
 .hv-shed[data-out="true"] { opacity: 0.12; }
-button.hv-shed { min-height: 48px; cursor: pointer; border-radius: 10px; background: #fff3c4; box-shadow: 0 0 0 3px #f4b942; }
+button.hv-shed { position: relative; z-index: 1; min-height: 48px; cursor: pointer; border-radius: 10px; background: #fff3c4; box-shadow: 0 0 0 3px #f4b942; }
 button.hv-shed:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .hv-num { color: #6b5f4f; line-height: 1.1; }
 .hv-grass { height: 8px; background: #9BD17A; border-radius: 4px; }
 .hv-track { position: relative; margin-top: 4px; }
 .hv-gap { display: grid; place-items: center; padding: 0; border-radius: 12px; }
+.hv-lead { position: absolute; width: 2px; margin-left: -1px; background: #c9bfae; pointer-events: none; }
+.hv-lead::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 12px; background: #6b5f4f; }
+.hv-gap:focus-visible + .hv-lead, .hv-gap.is-ready + .hv-lead, .hv-lead.is-over { width: 4px; margin-left: -2px; background: var(--violet, #6c7bd9); }
+.hv-gap:focus-visible + .hv-lead::before, .hv-gap.is-ready + .hv-lead::before, .hv-lead.is-over::before { background: var(--violet, #6c7bd9); }
 .hv-placed { position: absolute; bottom: 14px; pointer-events: none; }
 .hv-board { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .hv-line-row { display: flex; align-items: center; gap: 14px; width: 100%; justify-content: center; }
 .hv-label { display: flex; align-items: center; gap: 6px; min-width: 130px; font-size: 18px; font-weight: 700; }
 .hv-claim { padding: 8px 18px; font-size: 24px; font-weight: 800; background: #fff3c4; border: 3px solid #f4b942; border-radius: 18px; }
 .hv-idea { padding: 10px 22px; font-size: 24px; font-weight: 800; text-align: center; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 20px; }
-.hv-uses { display: flex; justify-content: center; gap: 16px; }
+.hv-uses { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .hv-use { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; padding: 8px; font-size: 16px; text-align: center; background: #fff; border-radius: 16px; box-shadow: 0 2px 0 #0000001a; }
 .hv-million { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; max-width: 820px; font-size: 14px; color: #4d4538; }
 .hv-million b { font-size: 16px; }
@@ -293,14 +297,17 @@ button.hv-shed:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; 
 .hv-slider::-webkit-slider-runnable-track { height: 14px; background: #e9e2d6; border-radius: 7px; }
 .hv-slider::-webkit-slider-thumb { width: 48px; height: 48px; margin-top: -17px; background: #6C7BD9; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 2px 0 #0003; -webkit-appearance: none; appearance: none; }
 .hv-slider::-moz-range-track { height: 14px; background: #e9e2d6; border-radius: 7px; }
-.hv-slider::-moz-range-thumb { width: 40px; height: 40px; background: #6C7BD9; border: 4px solid #fff; border-radius: 50%; }
+.hv-slider::-moz-range-thumb { box-sizing: border-box; width: 48px; height: 48px; background: #6C7BD9; border: 4px solid #fff; border-radius: 50%; }
 .hv-guess { display: flex; align-items: center; gap: 12px; padding: 6px 18px; font-size: 20px; background: #fff; border-radius: 18px; box-shadow: 0 2px 0 #0000001a; }
 `;
 
-/** Marks the one button to click next for the show-me hand (BigButton takes no data attributes). */
-export function Tap({ children }: { children: ReactNode }) {
+/**
+ * Marks the one button to click next for the show-me hand (BigButton takes no data attributes). `on={false}`
+ * keeps the wrapper but drops the mark, so the button inside is not remounted and keeps her focus.
+ */
+export function Tap({ children, on = true }: { children: ReactNode; on?: boolean }) {
   return (
-    <span className="hv-tap" data-guide="tap">
+    <span className="hv-tap" data-guide={on ? "tap" : undefined}>
       {children}
     </span>
   );

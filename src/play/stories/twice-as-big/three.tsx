@@ -122,7 +122,7 @@ export function ThreeBoard({ options, onNext }: { options: readonly number[]; on
         <Hint line={pick === null ? T.hintPredict : done ? T.hintNext : T.hintString} />
       </Scene>
       <Actions compact>
-        {pick === null && <NumberChoices options={options} onPick={choose} guide />}
+        {pick === null && <NumberChoices options={options} onPick={choose} />}
         {done && <NextButton onClick={onNext} />}
       </Actions>
       <TwiceLook />

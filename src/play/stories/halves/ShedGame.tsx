@@ -1,15 +1,13 @@
 // The sheds in a row, and the fence game played on them: place the fence, ask, the empty half fades.
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, Person, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
+import { gapTracks, pitchFor, shedButton } from "./draws.ts";
 import { FenceSvg, KeySvg, LOOK, ShedSvg, Strip, Tap, halving, last, size } from "./parts.tsx";
 import type { ShedState, Span } from "./parts.tsx";
 import { T } from "./text.ts";
-
-/** Room per shed: 16 sheds get 52 px (a 48 px button), 32 get 26 px. */
-export const pitchFor = (n: number): number => Math.min(56, Math.floor(832 / n));
 
 /** Opa with his key, the way into the garden. */
 export function Opa() {
@@ -52,6 +50,7 @@ export function ShedRow({
 }) {
   const k = useKitty();
   const p = pitchFor(n);
+  const b = shedButton(p);
   return (
     <div className="hv-yard">
       <div className="hv-row" style={{ width: n * p }}>
@@ -68,7 +67,15 @@ export function ShedRow({
             </>
           );
           return i === next && onOpen ? (
-            <button key={i} type="button" className="hv-shed" data-guide="tap" style={{ width: p }} aria-label={k.t(label)} onClick={() => onOpen(i)}>
+            <button
+              key={i}
+              type="button"
+              className="hv-shed"
+              data-guide="tap"
+              style={{ width: b.width, marginLeft: b.margin, marginRight: b.margin }}
+              aria-label={k.t(label)}
+              onClick={() => onOpen(i)}
+            >
               {body}
             </button>
           ) : (
@@ -130,9 +137,39 @@ export function ShedGame({
   useWatch(showing);
   useHelp(phase === "found" ? doneHelp : phase === "ask" ? T.helpAsk : phase === "open" ? T.helpOpen : canShow ? T.helpShow : T.helpFence);
   const p = pitchFor(n);
-  // Below 50 px two neighbouring 48 px gaps would overlap, so they alternate between two tracks.
-  const two = p < 50;
+  // Gaps closer than 48 px would overlap, so they take turns on 2 (16 sheds) or 3 (32 sheds) tracks.
+  const tracks = gapTracks(p);
   const best = Math.ceil(Math.log2(n));
+  const trackRef = useRef<HTMLDivElement>(null);
+  const gapsRef = useRef<readonly number[]>([]);
+  // The gap under the finger or the mouse while the fence is dragged: its leader and tick light up.
+  const [dragging, setDragging] = useState(false);
+  const [over, setOver] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!dragging) return;
+    const move = (e: PointerEvent) => {
+      const els = trackRef.current?.querySelectorAll<HTMLElement>(".hv-gap") ?? [];
+      let hit: number | null = null;
+      for (let i = 0; i < els.length; i++) {
+        const r = els[i].getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) hit = gapsRef.current[i] ?? null;
+      }
+      setOver(hit);
+    };
+    const end = () => {
+      setDragging(false);
+      setOver(null);
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
+    return () => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", end);
+      document.removeEventListener("pointercancel", end);
+    };
+  }, [dragging]);
 
   useEffect(() => {
     k.setHat(null);
@@ -220,6 +257,7 @@ export function ShedGame({
   };
 
   const gaps = phase === "place" ? Array.from({ length: size(span) - 1 }, (_, i) => span.lo + i) : [];
+  gapsRef.current = gaps;
   const fenceId = `fence-${cuts}`;
 
   return (
@@ -229,7 +267,7 @@ export function ShedGame({
           <div className="hv-board">
             <div className="hv-top">
               <Opa />
-              <div className="hv-fencebox">
+              <div className="hv-fencebox" onPointerDownCapture={() => setDragging(phase === "place")}>
                 {phase === "place" && (
                   <Piece id={fenceId} label={T.fence} layoutId={k.calm ? undefined : fenceId} wiggle={cuts === 0} className="hv-piece">
                     <FenceSvg h={64} />
@@ -258,25 +296,29 @@ export function ShedGame({
                 )
               }
               track={
-                <div className="hv-track" style={{ width: n * p, height: two ? 100 : 52 }}>
-                  {gaps.map((g) => (
-                    <Spot
-                      key={g}
-                      id={`gap-${g}`}
-                      label={T.gap(g, g + 1)}
-                      className="hv-gap"
-                      guide={g === mid}
-                      style={{
-                        position: "absolute",
-                        left: g * p - 24,
-                        top: two && g % 2 === 1 ? 50 : 2,
-                        width: 48,
-                        height: 48,
-                      }}
-                    >
-                      <FenceSvg h={36} ghost />
-                    </Spot>
-                  ))}
+                <div ref={trackRef} className="hv-track" style={{ width: n * p, height: tracks * 50 + 2 }}>
+                  {gaps.map((g) => {
+                    const top = (g % tracks) * 50 + 2;
+                    return [
+                      <Spot
+                        key={g}
+                        id={`gap-${g}`}
+                        label={T.gap(g, g + 1)}
+                        className="hv-gap"
+                        style={{
+                          position: "absolute",
+                          left: g * p - 24,
+                          top,
+                          width: 48,
+                          height: 48,
+                        }}
+                      >
+                        <FenceSvg h={36} ghost />
+                      </Spot>,
+                      // Right after its Spot, so `.hv-gap:focus-visible + .hv-lead` finds it. From the grass down to the target.
+                      <span key={`lead-${g}`} className={`hv-lead${over === g ? " is-over" : ""}`} aria-hidden="true" style={{ left: g * p, top: -12, height: top + 12 }} />,
+                    ];
+                  })}
                 </div>
               }
             />

@@ -1,7 +1,7 @@
-// Steep practice: the roles turn. She thinks of a number, KI-tty guesses in the middle every time.
+// Steep practice, one round in three: the roles turn. She thinks of a number, KI-tty guesses in the middle every time.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { LOOK, NumberLine, Strip, Tap, last } from "./parts.tsx";
 import type { Mark, Span } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -94,15 +94,18 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
         )}
         {phase === "guess" && (
           <>
-            <BigButton tone="plain" onClick={() => answer("down")}>
-              ‹ <Txt line={T.gSmaller} />
-            </BigButton>
-            <BigButton tone="sun" onClick={() => answer("hit")}>
-              <Txt line={T.gHit} />
-            </BigButton>
-            <BigButton tone="plain" onClick={() => answer("up")}>
-              <Txt line={T.gBigger} /> ›
-            </BigButton>
+            {/* Number-line order on purpose (R-W7): smaller left, bigger right. No line names a colour. */}
+            <Decision className="pl-decision hv-swap">
+              <BigButton tone="plain" onClick={() => answer("down")}>
+                ‹ <Txt line={T.gSmaller} />
+              </BigButton>
+              <BigButton tone="plain" onClick={() => answer("hit")}>
+                <Txt line={T.gHit} />
+              </BigButton>
+              <BigButton tone="plain" onClick={() => answer("up")}>
+                <Txt line={T.gBigger} /> ›
+              </BigButton>
+            </Decision>
             <Hint line={T.gAnswerHint} />
           </>
         )}

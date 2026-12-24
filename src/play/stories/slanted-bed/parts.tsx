@@ -10,8 +10,7 @@ import type { CutLine, Poly, Pt } from "./geom.ts";
 export const STRAIGHT = rect(0, 5, 3);
 export const SLANT = parallelogram(5, 3, 2);
 export const LEAN = parallelogram(5, 3, 4);
-/** The main grid: 13 columns at 48 px. */
-export const COLS = 13;
+export { COLS } from "./draws.ts";
 export const PITCH = 48;
 
 let boards = 0;

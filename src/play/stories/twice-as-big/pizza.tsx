@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions, BigButton, Grid, GridSpot, Hint, PickPlace, Person, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Grid, GridSpot, Hint, PickPlace, Person, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { GridOutline } from "../../kit/index.ts";
 import { PizzaSliceSvg } from "./art.tsx";
 import { Chip, GridCarry, NextButton, TwiceLook, cakeCells, slotsOf } from "./parts.tsx";
@@ -123,7 +123,7 @@ export function PizzaBoard({ bigFirst, scope, onNext }: { bigFirst: boolean; sco
         <Hint line={choice === null ? T.hintPizza : done ? T.hintNext : T.hintPizzaLay} />
       </Scene>
       <Actions compact>
-        {choice === null && (bigFirst ? [buttons[1], buttons[0]] : buttons)}
+        {choice === null && <Decision>{bigFirst ? [buttons[1], buttons[0]] : buttons}</Decision>}
         {done && <NextButton onClick={onNext} />}
       </Actions>
       <TwiceLook />

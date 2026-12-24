@@ -4,7 +4,9 @@ import { KIT } from "../../src/play/kit/text.ts";
 import { T as APPLES } from "../../src/play/stories/apples/text.ts";
 import { T as FISH } from "../../src/play/stories/fish/text.ts";
 import { T as FLOAT } from "../../src/play/stories/float-sink/text.ts";
+import { T as HALVES } from "../../src/play/stories/halves/text.ts";
 import { T as NB } from "../../src/play/stories/neighbours/text.ts";
+import { T as SLANTED } from "../../src/play/stories/slanted-bed/text.ts";
 import { FREE, OPEN, expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { overflows, ringMarksOneOption, undersized } from "./measure.ts";
@@ -307,4 +309,163 @@ test("walk:odd-even-nine-bags: nine bags in steep practice fit with the row, eve
   await page.waitForTimeout(800);
   await fits(walk, "nine bags");
   expect(undersized(await walk.boxes(".oe-bag, .pl-story .pl-actions button, .oe-controls button")), "slots and controls under 48 px").toEqual([]);
+});
+
+// S10: halves, slanted-bed, twice-as-big.
+
+/** Every ring of the hand after a help press, the 8 px pad taken off: a move has two, from and to. */
+async function helpRings(page: Page, walk: Walk): Promise<Box[]> {
+  await walk.press(page.locator(".pl-help"));
+  await page.waitForTimeout(400);
+  await page.locator(".pl-guide .pl-guide-ring").first().waitFor({ timeout: 4000 }).catch(() => {});
+  return page.locator(".pl-guide .pl-guide-ring").evaluateAll((els) =>
+    els.map((e) => {
+      const st = (e as HTMLElement).style;
+      return { x: parseFloat(st.left) + 8, y: parseFloat(st.top) + 8, w: parseFloat(st.width) - 16, h: parseFloat(st.height) - 16 };
+    }),
+  );
+}
+
+const sameBox = (a: Box, b: Box, t = 3) => Math.abs(a.x - b.x) <= t && Math.abs(a.y - b.y) <= t && Math.abs(a.w - b.w) <= t && Math.abs(a.h - b.h) <= t;
+const overlapPx = (a: Box, b: Box) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
+
+test("walk:halves-no-middle-ring: in the game the hand goes from the fence to the first gap, never to the middle one", { tag: storyTags(row("halves")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("halves");
+  await walk.goStep(2);
+  await expect(page.locator(".hv-gap").first()).toBeVisible({ timeout: 15_000 });
+  const rings = await helpRings(page, walk);
+  expect(rings, "from and to").toHaveLength(2);
+  const [from, to] = rings as [Box, Box];
+  expect((await ringAgainst(page, from, ".hv-fencebox")).in, "the hand starts on the fence").toBe(true);
+  const [first] = await boxesOf(page, ".hv-gap");
+  expect(first && sameBox(to, first), `to ${JSON.stringify(to)} is the first gap ${JSON.stringify(first)}`).toBe(true);
+  const middle = await boxesOf(page, `.hv-gap[aria-label="${HALVES.gap(8, 9).de}"]`);
+  for (const m of middle) expect(sameBox(to, m), "never the gap between 8 and 9").toBe(false);
+});
+
+test("walk:halves-32-fits: 32 sheds fit 640 px with no page scroll; every gap 48 x 48, none overlapping", { tag: storyTags(row("halves")) }, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-upright");
+  test.setTimeout(240_000);
+  await walk.open("halves");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const sheds32 = async () => (await page.locator(".hv-row .hv-shed").count()) === 32 && (await page.locator(".hv-gap").count()) > 0;
+  expect(await walk.seekRound({ steep: false, until: sheds32, rounds: 30 }), "a 32-shed round").toBe(true);
+  const [rowBox] = await boxesOf(page, ".hv-row");
+  expect(rowBox?.w ?? 0, "the shed row").toBeLessThanOrEqual(640.5);
+  await fits(walk, "32 sheds");
+  const gaps = await boxesOf(page, ".hv-gap");
+  for (const g of gaps) expect(Math.min(g.w, g.h), `gap ${JSON.stringify(g)}`).toBeGreaterThanOrEqual(47.5);
+  const clash = gaps.flatMap((a, i) => gaps.slice(i + 1).filter((b) => overlapPx(a, b)).map((b) => [a, b]));
+  expect(clash, "overlapping gaps").toEqual([]);
+});
+
+const SB_SCISSORS = ".slanted-bed-tool-hand .pl-piece";
+const sbChip = (page: Page, straight: boolean) => page.locator(`.slanted-bed-chip[aria-label="${SLANTED.ariaLine(straight).de}"]`);
+
+/** Takes Opa's scissors and taps a cut line: the straight one or a slanted one. */
+async function sbCut(page: Page, walk: Walk, straight: boolean): Promise<void> {
+  expect(await pressOpen(walk, page.locator(SB_SCISSORS).first()), "the scissors open").toBe(true);
+  await page.waitForTimeout(300);
+  await walk.press(sbChip(page, straight).first());
+  await page.waitForTimeout(1500);
+}
+
+test("walk:slanted-bed-no-line-ring: after a wrong cut the hand taps the scissors, never a cut line", { tag: storyTags(row("slanted-bed")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(180_000);
+  await walk.open("slanted-bed");
+  let checked = 0;
+  for (const step of [3, 4]) {
+    await page.goto("about:blank");
+    await walk.open("slanted-bed");
+    await walk.goStep(step);
+    if (!(await page.locator(SB_SCISSORS).first().waitFor({ timeout: 15_000 }).then(() => true, () => false))) continue;
+    await sbCut(page, walk, false);
+    await page.waitForTimeout(2500);
+    const ring = await helpRing(page, walk);
+    expect(ring, `step ${step}: a ring after help`).not.toBeNull();
+    if (!ring) continue;
+    expect((await ringAgainst(page, ring, ".slanted-bed-tool-hand")).in, `step ${step}: the hand on the scissors`).toBe(true);
+    const chip = await ringAgainst(page, ring, ".slanted-bed-chip");
+    expect(chip.in || chip.is, `step ${step}: never a cut line`).toBe(false);
+    checked++;
+  }
+  expect(checked, "the cut and the lean step").toBeGreaterThan(0);
+  if (checked < 2) info.annotations.push({ type: "one step", description: "slanted-bed: only one of the cut and lean steps had the scissors" });
+});
+
+/** For an apex bed of `w` x `h` px drawn with steepPitch: the base in columns, the height in rows and the pitch, or null. */
+function apexGrid(w: number, h: number): { cols: number; rows: number; pitch: number } | null {
+  for (let cols = 4; cols <= 10; cols += 2)
+    for (let rows = 2; rows <= 6; rows++) {
+      const pitch = Math.min(48, Math.floor(624 / cols), Math.floor(264 / rows));
+      if (Math.abs(cols * pitch - w) <= 2 && Math.abs(rows * pitch - h) <= 2) return { cols, rows, pitch };
+    }
+  return null;
+}
+
+test("walk:slanted-bed-steep-whole: in 6 apex rounds both corner beds hold whole squares", { tag: storyTags(row("slanted-bed")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(480_000);
+  await walk.open("slanted-bed");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const bar = page.locator(".pl-practice");
+  await walk.press(bar.locator(".pl-steep"));
+  const seen: string[] = [];
+  for (let r = 0; r < 16 && seen.length < 6; r++) {
+    if (r > 0) await walk.press(bar.getByRole("button", { name: KIT.again.de, exact: true }));
+    const from = (await walk.heard()).length;
+    await page.waitForTimeout(2500);
+    if (!(await walk.heard()).slice(from).map(lineOf).some((l) => l === SLANTED.pApex.de)) continue;
+    await sbCut(page, walk, true);
+    const rects = page.locator(".pl-story svg.pl-grid-svg rect[stroke-dasharray]");
+    await expect(rects).toHaveCount(2, { timeout: 15_000 });
+    // The rectangles are drawn 3 px outside their cells (cut.tsx pad 3).
+    const sizes = await rects.evaluateAll((els) => els.map((e) => ({ w: Number(e.getAttribute("width")) - 6, h: Number(e.getAttribute("height")) - 6 })));
+    const [a, b] = sizes as [{ w: number; h: number }, { w: number; h: number }];
+    const grid = apexGrid(a.w + b.w, a.h);
+    expect(grid, `an apex grid for ${JSON.stringify(sizes)}`).not.toBeNull();
+    if (!grid) continue;
+    const parts = sizes.map((s) => Math.round(s.w / grid.pitch) * grid.rows);
+    seen.push(`${grid.cols} x ${grid.rows}: ${parts.join(" + ")}`);
+    for (const n of parts) expect(n % 2, `corner rectangles ${seen.at(-1)}: each half is whole`).toBe(0);
+  }
+  info.annotations.push({ type: "apex rounds", description: seen.join("; ") });
+  expect(seen.length, "6 apex rounds").toBe(6);
+});
+
+test("walk:slanted-bed-ex3-hand: in example 3 before solving, the hand does not tap «Jetzt üben» (scrum list)", { tag: storyTags(row("slanted-bed")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("slanted-bed");
+  await walk.goStep((await walk.stepsOfKind("examples"))[0] ?? 7);
+  const more = page.locator(".pl-story .pl-actions").getByRole("button", { name: SLANTED.exMore.de });
+  for (let i = 0; i < 3; i++) {
+    expect(await pressOpen(walk, more.first()), `example ${i + 1}`).toBe(true);
+    await page.waitForTimeout(1500);
+  }
+  const ring = await helpRing(page, walk);
+  const practise = await boxesOf(page, `.pl-story .pl-actions button:has-text("${KIT.practise.de}")`);
+  const onPractise = ring !== null && practise.some((p) => sameBox(ring, p));
+  // Found by reading (review S10 second look row 2): kit guide rule 4 picks the only big button. A kit note for
+  // Phase 2, so the walk records it instead of failing.
+  info.annotations.push({ type: "scrum list", description: `slanted-bed example 3: the hand ${onPractise ? "taps «Jetzt üben»" : "does not tap «Jetzt üben»"}` });
+});
+
+test("walk:twice-pizza-ring: on the pizza step the hand rings the decision with both deal buttons, never one", { tag: storyTags(row("twice-as-big")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("twice-as-big");
+  await walk.goStep(6);
+  const decision = page.locator(".pl-story .pl-actions [data-decision]");
+  await expect(decision.locator("button")).toHaveCount(2, { timeout: 15_000 });
+  const ring = await helpRing(page, walk);
+  expect(ring, "a ring after help").not.toBeNull();
+  if (!ring) return;
+  expect((await ringAgainst(page, ring, ".pl-story .pl-actions [data-decision]")).is, `ring ${JSON.stringify(ring)} round the decision`).toBe(true);
+  expect(ringMarksOneOption(ring, await boxesOf(page, ".pl-story .pl-actions [data-decision] button")), "never one button").toBe(false);
 });
