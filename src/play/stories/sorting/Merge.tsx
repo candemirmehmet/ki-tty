@@ -1,11 +1,11 @@
 // Merging sorted rows: of the two front items always the smaller goes into the new row.
 // Groups are merged smallest first (pairs, then fours...), so 8 singles become one row in 7 merges.
 import { motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { CELL_W, ThingSvg, maxH } from "./parts.tsx";
-import type { Item } from "./parts.tsx";
+import type { Item } from "./draws.ts";
 import { T, kindKey } from "./text.ts";
 import type { Kind } from "./text.ts";
 
@@ -69,7 +69,9 @@ export function MergeTree({
     const other = fromA ? fb : fa;
     if (!chosen) return false;
     if (other && chosen.v > other.v) {
-      k.say(pickLine(T.takeSmaller, kindKey(kind)), { mood: "thinking" });
+      // Her wrong pick; no sfx.lookAgain, as today (Task 8: add none).
+      k.react("wrongPick");
+      k.say(pickLine(T.takeSmaller, kindKey(kind)));
       return false;
     }
     if (fa && fb) setComps([...comps, [fa.v, fb.v]]);
@@ -105,9 +107,24 @@ export function MergeTree({
 
   const pic = (it: Item) => <ThingSvg kind={kind} v={it.v} scale={scale} />;
 
-  // The right front item: the smaller of the two, or the only one left. The hand points at it.
+  // The right front item: the smaller of the two, or the only one left. The hand points at it only in
+  // KI-tty's show and when one front is left (nothing to choose); her choice of two fronts is a Decision.
   const right = fa && fb ? (fa.v < fb.v ? fa : fb) : (fa ?? fb);
   const rest = !(fa && fb);
+  const choosing = !demoing && !done && !rest;
+
+  // The groups row switches between Decision and a plain div, which remounts its buttons: when that drops
+  // her focus (it falls to the body), the front she had is found again by its label, else the first front.
+  const box = useRef<HTMLDivElement>(null);
+  const focused = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const want = focused.current;
+    const el = box.current;
+    const now = document.activeElement;
+    if (want === null || !el || (now !== null && now !== document.body)) return;
+    const again = [...el.querySelectorAll<HTMLElement>(".so-groups button")];
+    (again.find((b) => b.getAttribute("aria-label") === want) ?? again[0])?.focus();
+  }, [choosing]);
   useWatch(demoing);
   useHelp(done ? null : rest ? T.helpRest : T.helpMerge);
 
@@ -135,6 +152,8 @@ export function MergeTree({
     });
   };
   const fresh = out.length === 0 && groups.length === start.length;
+  const groupsRow = (children: ReactNode) =>
+    choosing ? <Decision className="pl-decision so-groups">{children}</Decision> : <div className="so-groups">{children}</div>;
 
   return (
     <>
@@ -142,9 +161,18 @@ export function MergeTree({
         <PickPlace onPlace={place}>
           <div className="so-board">
             {side}
-            <div>
-              <div className="so-groups">
-                {groups.map((g, gi) => {
+            <div
+              ref={box}
+              onFocusCapture={(e) => {
+                focused.current = e.target.closest(".so-groups") ? e.target.getAttribute("aria-label") : null;
+              }}
+              onBlurCapture={(e) => {
+                // Focus she moved elsewhere herself is not restored; a removed button blurs with no relatedTarget.
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) focused.current = null;
+              }}
+            >
+              {groupsRow(
+                groups.map((g, gi) => {
                   const active = !done && (gi === a || gi === a + 1);
                   const taken = gi === a ? ta : gi === a + 1 ? tb : 0;
                   return (
@@ -158,7 +186,7 @@ export function MergeTree({
                               label={T.thing(kind, it.v)}
                               className="so-cellbtn"
                               layoutId={k.calm ? undefined : it.id}
-                              guide={it.id === right?.id}
+                              guide={!choosing && it.id === right?.id}
                             >
                               {pic(it)}
                             </Piece>
@@ -171,8 +199,8 @@ export function MergeTree({
                       </div>
                     </div>
                   );
-                })}
-              </div>
+                }),
+              )}
               {!done && (
                 <div className="so-out">
                   <h3>

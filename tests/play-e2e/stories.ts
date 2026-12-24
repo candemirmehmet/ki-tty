@@ -122,13 +122,27 @@ export const STORIES: readonly StoryWalk[] = [
     drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
     why: { steep: "«Steiler» comes with «Nochmal» once a round is done (practice.tsx:323)" },
   },
+  // recipe text.ts:52 and :85 name the yellow «Los», :62 the green «Los geht's!».
+  {
+    id: "recipe", pkg: "S3", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: ["GO", "SUN"], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: true,
+    why: {},
+  },
+  {
+    id: "sorting", pkg: "S3", steep: "shown", practiceEntry: "exempt", backIntoExample: false, colourNamed: [], fixedOrder: ".so-cmp",
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: true,
+    why: {
+      practiceEntry: "FT47: T.helpChoose text.ts:154-157, said on idea and examples, names «Nochmal»",
+      fixedOrder: "R-W7: Tauschen, So lassen; the right one follows the pair",
+    },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
   "average", "backwards", "bag-trick", "balance", "calendar-jumps", "clock-day", "clock-duration", "clock-minutes", "coins",
-  "fractions", "halve-double", "machine", "make-ten", "pattern", "recipe",
-  "rectangles", "rows", "sharing", "sixty", "sorting", "square-neighbours", "stairs", "times-ten",
+  "fractions", "halve-double", "machine", "make-ten", "pattern",
+  "rectangles", "rows", "sharing", "sixty", "square-neighbours", "stairs", "times-ten",
   "word-patterns", "year",
 ];
 

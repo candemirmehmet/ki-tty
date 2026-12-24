@@ -4,10 +4,15 @@ import {
   BigButton,
   Card as Panel,
   Hint,
+  JudgeButtons,
   KIT,
   MathCard,
+  MoreExamples,
+  PracticeBar,
+  PractiseButton,
   SameOrDifferent,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -19,10 +24,11 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Bi, PracticeSpec, StepDef } from "../../kit/index.ts";
-import { Board, Kitchen, LOOK, NavBtn, RecipeBar, simulate, useRunner } from "./Board.tsx";
+import type { Bi, StepDef } from "../../kit/index.ts";
+import { Board, Kitchen, LOOK, NavBtn, simulate, useRunner } from "./Board.tsx";
 import type { Card, Layer } from "./Board.tsx";
-import { nextMove, stepLines } from "./coach.ts";
+import { handTarget, stepLines } from "./coach.ts";
+import { practiceSpec } from "./draws.ts";
 import { OMA_TEA, PRACTICE_ROUTINES, SANDWICH, SNOW, SandwichSvg } from "./routines.tsx";
 import { RecipeExample, RecipeRound } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -32,14 +38,14 @@ type Step = "intro" | "build" | "claim" | "why" | "swap" | "idea" | "more" | "pr
 type Sub = "edit" | "show" | "run" | "ask" | "demo" | "fixed" | "swap" | "swapGo" | "swapRun" | "compare" | "tea" | "snow";
 
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpStart },
-  { id: "build", line: T.scene1, help: T.helpBuild },
-  { id: "claim", help: T.helpClaim },
-  { id: "why", help: T.helpWhy }, // the WhyChooser says the prompt itself
-  { id: "swap", line: T.swapIntro, help: T.helpSwap },
-  { id: "idea", help: T.helpNext },
-  { id: "more" }, // each example says its own opening
-  { id: "practice" }, // each round says its own opening
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpStart },
+  { id: "build", kind: "show", line: T.scene1, help: T.helpBuild },
+  { id: "claim", kind: "decide", help: T.helpClaim },
+  { id: "why", kind: "why", help: T.helpWhy }, // the WhyChooser says the prompt itself
+  { id: "swap", kind: "show", line: T.swapIntro, help: T.helpSwap },
+  { id: "idea", kind: "show", help: T.helpNext },
+  { id: "more", kind: "examples" }, // each example says its own opening
+  { id: "practice", kind: "practice" }, // each round says its own opening
 ];
 
 const START: Record<Step, Sub> = {
@@ -66,11 +72,7 @@ interface Good {
 const CORRECT = CARDS.map((c) => c.id);
 const GOOD: Good = { slots: CORRECT, layers: simulate(SANDWICH, byIds(CORRECT)).final };
 
-// One number: which practice routine. The kit never draws the same one twice in a row.
-export const PRACTICE: PracticeSpec<"r"> = {
-  normal: { r: [0, PRACTICE_ROUTINES.length - 1] },
-  steep: { r: [0, PRACTICE_ROUTINES.length - 1] },
-};
+export const PRACTICE = practiceSpec(PRACTICE_ROUTINES.length);
 
 export function RecipeStory() {
   const k = useKitty();
@@ -81,6 +83,7 @@ export function RecipeStory() {
   const [slots, setSlots] = useState<readonly (string | null)[]>(EMPTY);
   const [good, setGood] = useState<Good | null>(null);
   const [practiceFrom, setPracticeFrom] = useState<Step>("more");
+  // A run failed and the row has not been full since: the hand helps her take cards back until it is.
   const [failed, setFailed] = useState(false);
   // Her show: KI-tty lays the first card, turns the row round, or the robot runs the cards.
   useWatch(sub === "show" || sub === "demo" || runner.running);
@@ -127,8 +130,8 @@ export function RecipeStory() {
     }
     const next = slots.map((x, i) => (i === slot ? cardId : x));
     setSlots(next);
-    setFailed(false);
     if (next.every((x) => x !== null)) {
+      setFailed(false);
       sfx.group();
       k.say(T.full, { mood: "happy" });
     }
@@ -138,7 +141,6 @@ export function RecipeStory() {
   const takeBack = (slot: number) => {
     if (s.step !== "build" || sub !== "edit") return;
     sfx.whoosh();
-    setFailed(false);
     setSlots(slots.map((x, i) => (i === slot ? null : x)));
   };
 
@@ -219,7 +221,7 @@ export function RecipeStory() {
 
   const replay = (ids: readonly string[], intro: Bi, end: Bi, pause: number) => {
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     k.say(intro, {
       then: () => runner.run(simulate(SANDWICH, byIds(ids)), () => k.say(end, { mood: "curious" }), pause),
     });
@@ -265,7 +267,7 @@ export function RecipeStory() {
     k.cut();
     if (choice === "different") {
       sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
       k.say(T.compareGentle, { then: () => k.say(T.compareAsk, { mood: "curious" }) });
       return;
     }
@@ -290,15 +292,19 @@ export function RecipeStory() {
   const empty = slots.every((x) => x === null);
   const view = stepLines(s.step, sub, slots, failed);
   useHelp(view?.help ?? null);
-  const move = s.step === "build" && sub === "edit" ? nextMove(SANDWICH, CARDS, slots, failed) : null;
+  const move = s.step === "build" && sub === "edit" ? handTarget(SANDWICH, CARDS, slots, failed) : null;
 
   if (s.step === "practice") {
     const routine = practice.nums ? (PRACTICE_ROUTINES[practice.nums.r] ?? PRACTICE_ROUTINES[0]) : undefined;
     if (routine)
       return (
         <RecipeRound key={practice.round} routine={routine} steep={practice.band === "steep"}>
-          <NavBtn back line={KIT.back} onClick={() => s.go(practiceFrom)} />
-          <RecipeBar practice={practice} />
+          {(done) => (
+            <>
+              <NavBtn back line={KIT.back} onClick={() => s.go(practiceFrom)} />
+              <PracticeBar practice={practice} guide={done} />
+            </>
+          )}
         </RecipeRound>
       );
   }
@@ -311,30 +317,37 @@ export function RecipeStory() {
         routine={snow ? SNOW : OMA_TEA}
         wrong={snow ? ["jacket", "hat", "sweater"] : ["bag", "cup", "cookie", "pour"]}
       >
-        {snow ? (
-          <NavBtn
-            back
-            line={KIT.back}
-            onClick={() => {
-              k.cut();
-              sfx.page();
-              setSub("tea");
-            }}
-          />
-        ) : (
-          <NavBtn back line={KIT.back} onClick={() => s.go("idea")} />
+        {(done) => (
+          <>
+            {snow ? (
+              <NavBtn
+                back
+                line={KIT.back}
+                onClick={() => {
+                  k.cut();
+                  sfx.page();
+                  setSub("tea");
+                }}
+              />
+            ) : (
+              <NavBtn back line={KIT.back} onClick={() => s.go("idea")} />
+            )}
+            {/* Ways on, inside .pl-practice: on a part row the hand rings the tray, not «Jetzt üben» (kit guide rule 4). */}
+            <span className="pl-practice">
+              {!snow && (
+                <MoreExamples
+                  line={T.more}
+                  onClick={() => {
+                    k.cut();
+                    sfx.page();
+                    setSub("snow");
+                  }}
+                />
+              )}
+              <PractiseButton guide={done} onClick={() => toPractice("more")} />
+            </span>
+          </>
         )}
-        {!snow && (
-          <NavBtn
-            line={T.more}
-            onClick={() => {
-              k.cut();
-              sfx.page();
-              setSub("snow");
-            }}
-          />
-        )}
-        <NavBtn line={KIT.practise} onClick={() => toPractice("more")} />
       </RecipeExample>
     );
   }
@@ -397,7 +410,7 @@ export function RecipeStory() {
         <div className="rc-col">
           {view && <Hint key={s.visit} line={view.hint} silent={!view.spoken} />}
           <div className="rc-row">
-            {s.step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+            {s.step === "intro" && <StartButton onClick={start} />}
             {s.step === "build" && sub === "edit" && empty && (
               <span className="rc-show" data-guide="tap">
                 <BigButton tone="plain" onClick={showFirst}>
@@ -410,20 +423,24 @@ export function RecipeStory() {
                 <Txt line={T.go} /> ▶
               </BigButton>
             )}
-            {s.step === "claim" && sub === "ask" && (
+            {/* Mounted through KI-tty's reversed run ("demo", her show locks it), so the order holds for the second ask. */}
+            {s.step === "claim" && (sub === "ask" || sub === "demo") && (
               <div className="rc-sum">
                 <MathCard>2 + 3 = 3 + 2</MathCard>
-                <BigButton tone="same" onClick={() => decide(true)}>
-                  <Txt line={T.yes} />
-                </BigButton>
-                <BigButton tone="diff" onClick={() => decide(false)}>
-                  <Txt line={T.no} />
-                </BigButton>
+                <JudgeButtons
+                  key={s.visit}
+                  choices={[
+                    { id: "yes", line: T.yes },
+                    { id: "no", line: T.no },
+                  ]}
+                  onPick={(id) => decide(id === "yes")}
+                />
               </div>
             )}
             {s.step === "why" && (
               <WhyChooser
                 key={s.visit}
+                right="a"
                 reasons={[
                   { id: "a", text: T.whyA },
                   { id: "b", text: T.whyB },
@@ -445,8 +462,8 @@ export function RecipeStory() {
             {compareView && <SameOrDifferent onPick={compare} />}
             {s.step === "idea" && (
               <>
-                <NavBtn line={T.more} onClick={() => s.go("more")} />
-                <NavBtn line={KIT.practise} onClick={() => toPractice("idea")} />
+                <MoreExamples line={T.more} onClick={() => s.go("more")} />
+                <PractiseButton onClick={() => toPractice("idea")} />
               </>
             )}
           </div>

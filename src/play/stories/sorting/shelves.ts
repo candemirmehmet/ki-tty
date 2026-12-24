@@ -1,6 +1,6 @@
 // The fixed shelves of the main scene, and one walk of bubble sort for the replay.
-import { toItems } from "./parts.tsx";
-import type { Item } from "./parts.tsx";
+import { toItems } from "./draws.ts";
+import type { Item } from "./draws.ts";
 
 /** One walk along the shelf: every neighbour pair in order, swapped when the left one is bigger. */
 export function onePass(row: readonly Item[], frames?: { row: Item[]; pair: number }[]): Item[] {

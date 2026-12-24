@@ -6,6 +6,7 @@ import { T as FISH } from "../../src/play/stories/fish/text.ts";
 import { T as FLOAT } from "../../src/play/stories/float-sink/text.ts";
 import { T as HALVES } from "../../src/play/stories/halves/text.ts";
 import { T as NB } from "../../src/play/stories/neighbours/text.ts";
+import { T as RECIPE } from "../../src/play/stories/recipe/text.ts";
 import { T as SLANTED } from "../../src/play/stories/slanted-bed/text.ts";
 import { FREE, OPEN, expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
@@ -468,4 +469,134 @@ test("walk:twice-pizza-ring: on the pizza step the hand rings the decision with 
   if (!ring) return;
   expect((await ringAgainst(page, ring, ".pl-story .pl-actions [data-decision]")).is, `ring ${JSON.stringify(ring)} round the decision`).toBe(true);
   expect(ringMarksOneOption(ring, await boxesOf(page, ".pl-story .pl-actions [data-decision] button")), "never one button").toBe(false);
+});
+
+// S3: recipe, sorting.
+
+const RC_MORE = 6;
+const RC_TRAY = ".rc-top [data-decision]";
+const rcTaps = (page: Page) => page.locator(".rc-slots [data-guide='tap']");
+
+/** Takes the first card in the row back to the tray, once the row is open. */
+async function rcTakeBack(page: Page, walk: Walk): Promise<void> {
+  const filled = page.locator(".rc-slot.is-filled").first();
+  await expect(filled).toBeVisible({ timeout: 15_000 });
+  expect(await pressOpen(walk, filled), "a card comes back").toBe(true);
+  await page.waitForTimeout(1200);
+}
+
+test("walk:recipe-tray-ring: on a part row the hand rings the tray, in tea and in snow", { tag: storyTags(row("recipe")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(180_000);
+  await walk.open("recipe");
+  await walk.goStep(RC_MORE);
+  for (const example of ["tea", "snow"]) {
+    if (example === "snow") {
+      await walk.press(page.locator(".pl-story .pl-actions").getByRole("button", { name: RECIPE.more.de }).first());
+      await page.waitForTimeout(2000);
+    }
+    await rcTakeBack(page, walk);
+    await expect(page.locator(RC_TRAY)).toBeVisible();
+    const ring = await helpRing(page, walk);
+    expect(ring, `${example}: a ring after help`).not.toBeNull();
+    if (!ring) continue;
+    expect((await ringAgainst(page, ring, RC_TRAY)).is, `${example}: ring ${JSON.stringify(ring)} round the tray`).toBe(true);
+    expect(ringMarksOneOption(ring, await boxesOf(page, `${RC_TRAY} .pl-piece`)), `${example}: never one card`).toBe(false);
+  }
+});
+
+test("walk:recipe-takeback-after-run: no hand on a placed card before «Los»; after the failed run one card", { tag: storyTags(row("recipe")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(180_000);
+  await walk.open("recipe");
+  await walk.goStep(RC_MORE);
+  const go = page.locator(".pl-story .pl-actions").getByRole("button", { name: RECIPE.go.de }).first();
+  await expect(go).toBeEnabled({ timeout: 15_000 });
+  await expect(rcTaps(page), "before «Los»").toHaveCount(0);
+  expect(await pressOpen(walk, go), "«Los»").toBe(true);
+  await expect(rcTaps(page), "after the failed run").toHaveCount(1, { timeout: 40_000 });
+  await expect(page.locator(".rc-slots .rc-placed[data-guide='tap']")).toHaveCount(1);
+});
+
+const SO_ASK = /(ist|sind) (grösser|dicker)\. Tauschen oder so lassen\?|daha (büyük|kalın)\. Yer değiştirelim mi/;
+const soCmp = (page: Page) => page.locator(".pl-story .so-cmp[data-decision]");
+
+/** Her compares on the shelf: the next magnifier, a few seconds of KI-tty, then the first of the two buttons. */
+async function soCompares(page: Page, walk: Walk, n: number): Promise<number> {
+  let done = 0;
+  for (let i = 0; i < n; i++) {
+    const pair = page.locator(".so-pair[data-next='true']:not(:disabled)");
+    if (!(await pair.first().waitFor({ timeout: 15_000 }).then(() => true, () => false))) break;
+    await walk.press(pair.first());
+    if (!(await soCmp(page).waitFor({ timeout: 8000 }).then(() => true, () => false))) break;
+    await page.waitForTimeout(3000);
+    if (!(await pressOpen(walk, soCmp(page).locator("button").first()))) break;
+    done++;
+    await page.waitForTimeout(2500);
+  }
+  return done;
+}
+
+test("walk:sorting-no-cmp-line: no compare line names the bigger side in her turn, DE and TR", { tag: storyTags(row("sorting")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(360_000);
+  await walk.open("sorting");
+  const from = (await walk.heard()).length;
+  const places: string[] = [];
+  for (const [step, lang] of [[1, "de"], [7, "de"], [8, "de"], [8, "tr"]] as const) {
+    await walk.goStep(step);
+    await walk.setLang(lang);
+    await page.waitForTimeout(1500);
+    places.push(`step ${step} ${lang}: ${await soCompares(page, walk, 2)}`);
+  }
+  info.annotations.push({ type: "compares", description: places.join("; ") });
+  const heard = (await walk.heard()).slice(from).map(lineOf);
+  expect(heard.filter((l) => SO_ASK.test(l)), "no T.cmpAsk").toEqual([]);
+  expect(places.every((p) => !p.endsWith(": 0")), `a compare on every screen: ${places.join("; ")}`).toBe(true);
+});
+
+test("walk:sorting-compare-ring: in her compare the hand rings both buttons as one", { tag: storyTags(row("sorting")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("sorting");
+  await walk.goStep(1);
+  const pair = page.locator(".so-pair[data-next='true']:not(:disabled)").first();
+  await expect(pair).toBeVisible({ timeout: 15_000 });
+  await walk.press(pair);
+  await expect(soCmp(page)).toBeVisible({ timeout: 8000 });
+  await page.waitForTimeout(1500);
+  const ring = await helpRing(page, walk);
+  expect(ring, "a ring after help").not.toBeNull();
+  if (!ring) return;
+  expect((await ringAgainst(page, ring, ".so-cmp[data-decision]")).is, `ring ${JSON.stringify(ring)} round the two buttons`).toBe(true);
+  expect(ringMarksOneOption(ring, await boxesOf(page, ".so-cmp[data-decision] button")), "never one button").toBe(false);
+});
+
+test("walk:sorting-practice-row: the practice row fits, one row before a compare, DE and TR", { tag: storyTags(row("sorting")) }, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-upright");
+  test.setTimeout(180_000);
+  await walk.open("sorting");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const notes: string[] = [];
+  for (const lang of ["de", "tr"] as const) {
+    await walk.setLang(lang);
+    const r = await actionRow(page);
+    expect(r.one, `${lang}: one row of ${r.n} buttons`).toBe(true);
+    await fits(walk, `practice ${lang}`);
+    notes.push(`${lang} ${r.width} px`);
+  }
+  // Review S3 code row 6: the compare adds «Tauschen», «So lassen» and the hint to the row; it must not scroll.
+  const pair = page.locator(".so-pair[data-next='true']:not(:disabled)").first();
+  if (await pair.waitFor({ timeout: 10_000 }).then(() => true, () => false)) {
+    await walk.press(pair);
+    await expect(soCmp(page)).toBeVisible({ timeout: 8000 });
+    for (const lang of ["tr", "de"] as const) {
+      await walk.setLang(lang);
+      await fits(walk, `practice compare ${lang}`);
+      const r = await actionRow(page);
+      notes.push(`compare ${lang} ${r.one ? "one row" : "wraps"} ${r.width} px`);
+    }
+  }
+  info.annotations.push({ type: "row", description: `sorting ${info.project.name}: ${notes.join("; ")}` });
 });
