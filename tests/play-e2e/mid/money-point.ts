@@ -5,7 +5,6 @@ import type { Page } from "@playwright/test";
 import { T } from "../../../src/play/stories/money-point/text.ts";
 import { expect, lineOf } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
-import { untilRound } from "./types.ts";
 import type { LeaveMidShow, MidStep } from "./types.ts";
 
 const story = (page: Page) => page.locator(".pl-story");
@@ -39,6 +38,20 @@ function coins(amount: number): string[] {
     }
   }
   return out;
+}
+
+/** Presses Nochmal until a round of `marker` shows, at most 12 times (plan Task 10, as untilRound in types.ts), each
+ *  round given up to 3 s to show. The walk's seeded draws bring the first steep pair round only at about the 12th
+ *  press, so one look 900 ms after a press is too tight there on a busy tablet. */
+async function untilRound(page: Page, walk: Walk, marker: string, max = 12): Promise<void> {
+  const shown = story(page).locator(marker).first();
+  const seen = () => expect(shown).toBeVisible({ timeout: 3000 }).then(() => true, () => false);
+  if (await seen()) return;
+  for (let i = 0; i < max; i++) {
+    await walk.press(page.locator(".pl-practice .pl-big").first());
+    if (await seen()) return;
+  }
+  throw new Error(`walk: no ${marker} round after ${max} presses of Nochmal`);
 }
 
 async function toPractice(page: Page, walk: Walk): Promise<void> {
