@@ -1,11 +1,12 @@
 // A practice round: she predicts gerade or ungerade first, then checks with the pairs.
 // Normal: a + b up to 20. Steep (a > 99): a + b where only the last digits matter, or k = 2: g bags of
-// a socks (a odd, g in 3, 5, 7, 9), where each bag leaves one lonely sock.
+// a socks (a odd, 2 to 9 bags), where each bag leaves one lonely sock.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { LOOK, LastDigit, LonelySock, OddEvenButtons, SockPile, SockSvg } from "./art.tsx";
+import { bagsOf } from "./draws.ts";
 import { Baskets } from "./hands.tsx";
 import { T } from "./text.ts";
 
@@ -16,7 +17,7 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
   const count = useCounting();
   const steep = a > 99;
   const times = steep && kind === 2;
-  const g = 3 + 2 * (b % 4);
+  const g = bagsOf(b);
   const da = steep ? a % 10 : a;
   const db = steep ? b % 10 : b;
   const result = times ? a * g : a + b;
@@ -50,7 +51,7 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
       k.say(T.pSame, { mood: "happy", then: () => k.say(res, { mood: "proud", then: end }) });
     } else {
       sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
       k.say(T.pOther, { then: () => count.run("pairs", pairs, { speak: true, then: () => k.say(res, { mood: "curious", then: end }) }) });
     }
   };

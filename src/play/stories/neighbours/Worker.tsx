@@ -2,7 +2,7 @@
 // borrow and open, then the digit. Used by the worked scenes and by practice.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, nudgeWatch, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LOOK, PlaceSvg, Pieces } from "./art.tsx";
 import { advance, get, makeSum, startState } from "./logic.ts";
@@ -218,7 +218,7 @@ export function Worker({
     const n = get(s.h, cur);
     if (d !== n) {
       sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
       k.say(pick(T.digitGentle, cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(pick(T.counted, n), { mood: "curious" }) }) });
       return;
     }
@@ -264,7 +264,7 @@ export function Worker({
   const porch = (p: number): ReactNode => {
     if (ph.k === "bundle" && p === cur)
       return (
-        <button type="button" className="nb-act" data-pop disabled={busy} data-guide={tap} onClick={bundle}>
+        <button type="button" className="nb-act" data-pop aria-disabled={busy} data-guide={tap} onClick={busy ? nudgeWatch : bundle}>
           <PlaceSvg place={cur + 1} s={0.7} /> <Txt line={T.bundleBtn} />
         </button>
       );
@@ -282,7 +282,7 @@ export function Worker({
       );
     if (ph.k === "open" && p === ph.at)
       return (
-        <button type="button" className="nb-act" data-pop disabled={busy} data-guide={tap} onClick={open}>
+        <button type="button" className="nb-act" data-pop aria-disabled={busy} data-guide={tap} onClick={busy ? nudgeWatch : open}>
           <PlaceSvg place={p + 1} s={0.7} /> <Txt line={T.openBtn} />
         </button>
       );
@@ -312,15 +312,18 @@ export function Worker({
               shown={(p) => count.shown(`h${p}`)}
               top={top}
               porch={porch}
+              tap={ph.k === "digit" ? cur : null}
             />
             <div className="nb-right">
               <Written sum={sum} res={s.res} carry={s.carry} marks={s.marks} cur={ph.k === "done" ? null : cur} />
-              {ph.k === "digit" && <DigitPad onPick={digit} mark={get(s.h, cur)} />}
-              {hint && (
-                <div className="nb-hintbox">
-                  <Hint key={`${cur}${ph.k}`} line={hint} />
-                </div>
-              )}
+              <div className="nb-side">
+                {ph.k === "digit" && <DigitPad onPick={digit} />}
+                {hint && (
+                  <div className="nb-hintbox">
+                    <Hint key={`${cur}${ph.k}`} line={hint} />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </PickPlace>

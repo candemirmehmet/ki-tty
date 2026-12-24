@@ -109,22 +109,41 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
 
   const resolve = () => {
     setPhase("result");
-    if (outcome === "short") {
+    const choose = () => k.say(T.pNext, { mood: "curious" });
+    // Her guess reaction first; KI-tty's own plate show (short) on its own beat, just before the result line
+    // (script fish.md, decision 4). Only leaving the round drops this `then`, and that unmounts the plate anyway.
+    const show = () => {
+      if (outcome !== "short") return;
       setHatOn(true);
       k.setHat(<PlateSvg />);
       k.react("squash");
-    }
-    const choose = () => k.say(T.pNext, { mood: "curious" });
+    };
     if (guessRef.current === outcome) {
       k.react("cheer");
-      k.say(T.pYes, { mood: "happy", then: () => k.say(result, { mood: outcome === "short" ? "confused" : "happy", then: choose }) });
+      k.say(T.pYes, {
+        mood: "happy",
+        then: () => {
+          show();
+          k.say(result, { mood: outcome === "short" ? "confused" : "happy", then: choose });
+        },
+      });
     } else {
       sfx.lookAgain();
+      k.react("wrongPick");
       setHelp({ kind: "compare", have, want });
       k.say(T.pLook, {
-        mood: "thinking",
         then: () =>
-          count.run("help", have, { speak: true, then: () => count.run("want", want, { speak: true, then: () => k.say(result, { then: choose }) }) }),
+          count.run("help", have, {
+            speak: true,
+            then: () =>
+              count.run("want", want, {
+                speak: true,
+                then: () => {
+                  show();
+                  k.say(result, { then: choose });
+                },
+              }),
+          }),
       });
     }
   };
@@ -143,9 +162,16 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
     <>
       <Scene>
         <Plate total={have} eaten={eaten} hatOn={hatOn} canEat={(n) => phase === "feed" && n < stop} onArrive={arrive} />
+        {/* The want is on the board from the start; the result only after feeding, never before her guess. */}
+        <div className="fi-eq">
+          <MathCard>
+            {have} − {want} = {phase === "result" && outcome !== "short" ? have - want : <span className="fi-q">?</span>}
+          </MathCard>
+        </div>
         {phase === "guess" && (
           <WhyChooser
             prompt={null}
+            right={outcome}
             reasons={[
               { id: "left", text: T.guessLeft },
               { id: "exact", text: T.guessExact },
@@ -161,16 +187,9 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
           />
         )}
         <Hint key={phase} line={phase === "guess" ? T.guessHint : phase === "feed" ? T.doIt : T.afterHint} silent />
-        {phase === "result" && (
-          <div className="fi-eq">
-            <MathCard>
-              {have} − {want} = {outcome === "short" ? <span className="fi-q">?</span> : have - want}
-            </MathCard>
-          </div>
-        )}
         {help && <HelpCard help={help} count={count} />}
       </Scene>
-      <Actions>
+      <Actions compact>
         <BackButton onClick={onBack} />
         {bar}
       </Actions>

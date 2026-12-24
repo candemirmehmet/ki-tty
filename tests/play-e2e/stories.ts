@@ -85,12 +85,29 @@ export const STORIES: readonly StoryWalk[] = [
       decision: JUDGE_1A,
     },
   },
+  // neighbours text.ts:381 and :393 name the yellow «10 bündeln» and «aufmachen» buttons, which sit in no decision.
+  {
+    id: "fish", pkg: "S5", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: true,
+    why: {},
+  },
+  {
+    id: "neighbours", pkg: "S5", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: true,
+    why: {},
+  },
+  // odd-even text.ts:294 names the yellow «Zusammenlegen», which sits in no decision.
+  {
+    id: "odd-even", pkg: "S5", steep: "shown", practiceEntry: "exempt", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: true,
+    why: { practiceEntry: "FT47: helpMore text.ts:177-180, the idea help (Story.tsx:42), names «Nochmal»" },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
   "average", "backwards", "bag-trick", "balance", "calendar-jumps", "clock-day", "clock-duration", "clock-minutes", "coins",
-  "fish", "fractions", "halve-double", "halves", "machine", "make-ten", "neighbours", "odd-even", "pattern", "recipe",
+  "fractions", "halve-double", "halves", "machine", "make-ten", "pattern", "recipe",
   "rectangles", "rows", "sharing", "sixty", "slanted-bed", "sorting", "square-neighbours", "stairs", "times-ten",
   "twice-as-big", "word-patterns", "year",
 ];

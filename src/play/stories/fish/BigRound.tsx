@@ -6,43 +6,16 @@ import type { MutableRefObject, ReactNode } from "react";
 import { Actions, BigButton, FishSvg, Hint, KIT, MathCard, PlateSvg, Scene, ToKitty, Txt, WhyChooser, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { BundleSvg, CrateSvg } from "./art.tsx";
+import { canEat, eat as eatPiece, open as openPiece, opening, over, split } from "./draws.ts";
+import type { Col, Part, Pv } from "./draws.ts";
 import { BackButton, TapHere } from "./Examples.tsx";
 import { T } from "./text.ts";
 
-type Col = "h" | "t" | "o";
 /** KI-tty's show: from "Schau zu" to the opening, and from the opening to "Jetzt du" (guessed line lengths). */
 const SHOW_MS = 4000;
 const OPENED_MS = 2500;
-/** Piece ids on the plate per column, and how many of each column KI-tty still wants. */
-interface Pv {
-  readonly h: readonly string[];
-  readonly t: readonly string[];
-  readonly o: readonly string[];
-  readonly nh: number;
-  readonly nt: number;
-  readonly no: number;
-}
 type Outcome = "left" | "exact" | "short";
-
-const ids = (p: string, n: number) => Array.from({ length: n }, (_, i) => `${p}${i}`);
-function split(have: number, want: number, tag: string): Pv {
-  return {
-    h: ids(`${tag}h`, Math.floor(have / 100)),
-    t: ids(`${tag}t`, Math.floor(have / 10) % 10),
-    o: ids(`${tag}o`, have % 10),
-    nh: Math.floor(want / 100),
-    nt: Math.floor(want / 10) % 10,
-    no: want % 10,
-  };
-}
-// An opener shows only when it is the next thing to do: the column she needs is empty.
-const needTen = (p: Pv) => p.no > 0 && p.o.length === 0 && p.t.length > 0;
-const needHundred = (p: Pv) => p.h.length > 0 && p.t.length === 0 && (p.nt > 0 || (p.no > 0 && p.o.length === 0));
-const finished = (p: Pv) => p.nh + p.nt + p.no === 0;
-const canEat = (p: Pv, c: Col) => (c === "h" ? p.nh > 0 : c === "t" ? p.nt > 0 : p.no > 0) && p[c].length > 0;
-const stuck = (p: Pv) => !finished(p) && !canEat(p, "h") && !canEat(p, "t") && !canEat(p, "o") && !needTen(p) && !needHundred(p);
-
-/** `have` > `want`. Part a: eat `want` of `have`. Part b: the other order, guessed first, and she runs out. */
+/** `have` > `want`. Part a: eat `want` of `have`. Part b: the other order, guessed first; she feeds every piece and the plate runs empty. */
 export function BigRound({
   have,
   want,
@@ -58,7 +31,7 @@ export function BigRound({
   taught: MutableRefObject<boolean>;
 }) {
   const k = useKitty();
-  const [part, setPart] = useState<"a" | "b">("a");
+  const [part, setPart] = useState<Part>("a");
   const [phase, setPhase] = useState<"guess" | "feed" | "result">("feed");
   const [pv, setPvState] = useState<Pv>(() => split(have, want, "a"));
   const pvRef = useRef(pv);
@@ -72,7 +45,7 @@ export function BigRound({
 
   /** Part a's first lines; when an opening is needed at once and is still new, she is asked to watch first. */
   const sayStart = (p: Pv) => {
-    const ask = !taught.current && (needTen(p) || needHundred(p));
+    const ask = !taught.current && opening(p, "a") !== null;
     k.say(T.bigA, { mood: "thinking", then: () => k.say(ask ? T.showAsk : T.bigDo) });
   };
   useEffect(() => {
@@ -85,7 +58,7 @@ export function BigRound({
     setPvState(p);
   };
 
-  const resolve = (g: number, which: "a" | "b") => {
+  const resolve = (g: number, which: Part) => {
     if (g !== gen.current) return;
     setPhase("result");
     if (which === "a") {
@@ -95,43 +68,41 @@ export function BigRound({
       k.say(T.bigLeft, { mood: "happy", then: () => k.say(T.toNext) });
       return;
     }
-    const p = pvRef.current;
-    const left = p.h.length * 100 + p.t.length * 10 + p.o.length;
-    // The plate goes on her head only when it is really empty; often a bundle or a few fish are still on it.
-    if (left === 0) {
+    // Part b always ends on the empty plate. Her guess reaction comes first, KI-tty's plate show on its own beat
+    // after it, so she can tell the two apart (script fish.md, decision 2).
+    const end = () => {
       k.setHat(<PlateSvg />);
       k.react("squash");
-    }
-    const end = () =>
-      k.say(left === 0 ? T.bigShortEmpty : T.bigShortLeft, {
+      k.say(T.bigShortEmpty, {
         mood: "confused",
         then: () => k.say(T.bigEnd, { mood: "proud", then: () => k.say(T.pNextBig, { mood: "curious" }) }),
       });
+    };
     if (guessRef.current === "short") {
-      k.later(900, () => k.react("cheer"));
+      k.react("cheer");
       k.say(T.pYes, { mood: "happy", then: end });
     } else {
       sfx.lookAgain();
-      k.say(T.bigLook, { mood: "thinking", then: end });
+      k.react("wrongPick");
+      k.say(T.bigLook, { then: end });
     }
   };
 
-  /** After every move: finish, run out, or tell her which bundle or box to open (the first time, show it). */
+  /** After every move: finish, or tell her which bundle or box to open (the first time, show it). */
   const after = (p: Pv, queue: boolean) => {
     const g = gen.current;
-    if (finished(p) || stuck(p)) {
+    if (over(p, part)) {
       k.later(700, () => resolve(g, part));
       return;
     }
-    const c = needHundred(p) ? "h" : needTen(p) ? "t" : null;
+    const c = opening(p, part);
     if (!c) return;
     k.say(!taught.current ? T.showAsk : c === "h" ? T.openHundred : T.openTen, { mood: "thinking", queue });
   };
 
   /** "Zeig es mir": KI-tty opens the next box or bundle herself, once. */
   const showMe = () => {
-    const p = pvRef.current;
-    const c = needHundred(p) ? "h" : needTen(p) ? "t" : null;
+    const c = opening(pvRef.current, part);
     if (!c) return;
     const g = gen.current;
     taught.current = true;
@@ -146,29 +117,18 @@ export function BigRound({
     sfx.chomp();
     k.setMood("happy");
     k.later(500, () => k.setMood("curious"));
-    const p = pvRef.current;
-    const next: Pv = {
-      ...p,
-      [c]: p[c].filter((x) => x !== id),
-      nh: c === "h" ? p.nh - 1 : p.nh,
-      nt: c === "t" ? p.nt - 1 : p.nt,
-      no: c === "o" ? p.no - 1 : p.no,
-    };
+    const next = eatPiece(pvRef.current, c, id, part);
     setPv(next);
+    // Only part a counts by column, so only there does a column reaching 0 mean a group is done.
     const col = c === "h" ? next.nh : c === "t" ? next.nt : next.no;
-    if (col === 0 && !finished(next)) sfx.group();
+    if (part === "a" && col === 0 && !over(next, "a")) sfx.group();
     after(next, false);
   };
 
   /** Open a box or a bundle; `byKitty` when she shows it: then "Jetzt du" and the next instruction. */
   const open = (c: "h" | "t", byKitty = false) => {
-    const p = pvRef.current;
-    const n = seq.current++;
     sfx.snip();
-    const next: Pv =
-      c === "t"
-        ? { ...p, t: p.t.slice(0, -1), o: [...p.o, ...ids(`x${n}o`, 10)] }
-        : { ...p, h: p.h.slice(0, -1), t: [...p.t, ...ids(`x${n}t`, 10)] };
+    const next = openPiece(pvRef.current, c, seq.current++);
     setPv(next);
     k.react("hop");
     if (!byKitty) {
@@ -186,7 +146,7 @@ export function BigRound({
     });
   };
 
-  const toPart = (which: "a" | "b") => {
+  const toPart = (which: Part) => {
     k.cut();
     sfx.page();
     gen.current++;
@@ -209,8 +169,8 @@ export function BigRound({
   };
 
   const feed = phase === "feed" && !demo;
-  const opening = feed ? (needHundred(pv) ? "h" : needTen(pv) ? "t" : null) : null;
-  const ask = opening !== null && !shown;
+  const toOpen = feed ? opening(pv, part) : null;
+  const ask = toOpen !== null && !shown;
   const [help, hint]: [Bi, Bi] =
     phase === "guess"
       ? [T.helpGuess, T.guessHint]
@@ -220,16 +180,16 @@ export function BigRound({
           ? part === "a"
             ? [T.helpNext, T.toNext]
             : [T.helpAfterBig, T.afterHint]
-          : opening === "h"
+          : toOpen === "h"
             ? [T.helpOpenHundred, T.hintOpenHundred]
-            : opening === "t"
+            : toOpen === "t"
               ? [T.helpOpenTen, T.hintOpenTen]
               : [T.helpBigEat, T.bigDo];
   useHelp(help);
   useWatch(demo);
 
   const piece = (c: Col, id: string, label: Bi, pic: ReactNode) => (
-    <ToKitty key={id} label={label} bob={false} disabled={!feed || ask || !canEat(pv, c)} onArrive={() => eat(c, id)}>
+    <ToKitty key={id} label={label} bob={false} disabled={!feed || ask || !canEat(pv, c, part)} onArrive={() => eat(c, id)}>
       {pic}
     </ToKitty>
   );
@@ -249,7 +209,7 @@ export function BigRound({
       <Txt line={label} />
     </button>
   );
-  const showOpener = (c: "h" | "t") => (demo || feed) && (c === "h" ? needHundred(pv) : needTen(pv) && !needHundred(pv));
+  const showOpener = (c: "h" | "t") => (demo || feed) && opening(pv, part) === c;
 
   return (
     <>
@@ -297,6 +257,7 @@ export function BigRound({
           <WhyChooser
             key={`g${gen.current}`}
             prompt={null}
+            right="short"
             reasons={[
               { id: "left", text: T.guessLeft },
               { id: "exact", text: T.guessExact },
@@ -308,16 +269,12 @@ export function BigRound({
               guessRef.current = id as Outcome;
               setPhase("feed");
               k.say(T.pFeed, { mood: "curious" });
-              if (stuck(pvRef.current)) {
-                const g = gen.current;
-                k.later(1500, () => resolve(g, "b"));
-              }
             }}
           />
         )}
         {!demo && <Hint key={`${part}-${hint.de}`} line={hint} silent />}
       </Scene>
-      <Actions>
+      <Actions compact>
         <BackButton onClick={part === "b" ? () => toPart("a") : onBack} />
         {ask && (
           <TapHere>
@@ -333,7 +290,8 @@ export function BigRound({
             </BigButton>
           </TapHere>
         )}
-        {bar}
+        {/* One row: while «Zeig es mir» or «Weiter» waits, Nochmal and Steiler step aside. */}
+        {!(ask || (part === "a" && aDone)) && bar}
       </Actions>
       <style href="ki-tty-fish-big" precedence="default">
         {BIG_LOOK}
@@ -343,8 +301,8 @@ export function BigRound({
 }
 
 const BIG_LOOK = `
-.fi-big { align-self: center; display: flex; gap: 16px; align-items: stretch; width: min(100%, 860px); }
-.fi-big-plate { flex: 1; display: grid; gap: 6px; align-content: center; min-height: 150px; padding: 12px 18px; background: radial-gradient(ellipse at center, #fff 55%, #eef3f7 100%); border: 4px solid #d6e2ea; border-radius: 60px; }
+.fi-big { align-self: center; display: flex; flex-wrap: nowrap; gap: 16px; align-items: stretch; width: min(100%, 660px); }
+.fi-big-plate { flex: 1; min-width: 0; display: grid; gap: 6px; align-content: center; min-height: 150px; padding: 12px 18px; background: radial-gradient(ellipse at center, #fff 55%, #eef3f7 100%); border: 4px solid #d6e2ea; border-radius: 60px; }
 .fi-big-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 4px; }
 .fi-open { display: inline-flex; align-items: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 4px 12px; font: inherit; font-size: 18px; color: #7a4a1e; background: #fff7d1; border: 3px solid #e0a800; border-radius: 16px; box-shadow: 0 4px 0 #e0a800; cursor: pointer; }
 .fi-open:disabled { cursor: default; opacity: 0.7; box-shadow: none; }

@@ -1,7 +1,7 @@
 // Pictures, the sock piles and the shared bits of the odd-even story.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { BigButton, CountBadge, KIT, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { CountBadge, JudgeButtons, KIT, sfx, useKitty } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export const SOCK = "#2EC4B6";
@@ -100,27 +100,36 @@ export function SockPile({ n, size = 28, offset = 0, shown = 0, lonely = true, e
   );
 }
 
-/** "gerade" and "ungerade", each with its little picture. */
+/** "gerade" and "ungerade", each with its little picture: a verdict, so the kit shuffles them per mount. */
 export function OddEvenButtons({ onPick }: { onPick: (c: "even" | "odd") => void }) {
   return (
-    <>
-      <BigButton tone="plain" onClick={() => onPick("even")}>
-        <span className="oe-icon" aria-hidden="true">
-          <SockSvg size={18} />
-          <SockSvg size={18} flip />
-        </span>
-        <Txt line={T.even} />
-      </BigButton>
-      <BigButton tone="plain" onClick={() => onPick("odd")}>
-        <span className="oe-icon" aria-hidden="true">
-          <SockSvg size={18} />
-          <SockSvg size={18} flip />
-          <span className="oe-icon-gap" />
-          <SockSvg size={18} />
-        </span>
-        <Txt line={T.odd} />
-      </BigButton>
-    </>
+    <JudgeButtons
+      choices={[
+        {
+          id: "even",
+          line: T.even,
+          sign: (
+            <span className="oe-icon" aria-hidden="true">
+              <SockSvg size={18} />
+              <SockSvg size={18} flip />
+            </span>
+          ),
+        },
+        {
+          id: "odd",
+          line: T.odd,
+          sign: (
+            <span className="oe-icon" aria-hidden="true">
+              <SockSvg size={18} />
+              <SockSvg size={18} flip />
+              <span className="oe-icon-gap" />
+              <SockSvg size={18} />
+            </span>
+          ),
+        },
+      ]}
+      onPick={onPick}
+    />
   );
 }
 

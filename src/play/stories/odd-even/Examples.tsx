@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { Actions, BigButton, CountBadge, Hint, KIT, Person, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, JudgeButtons, KIT, Person, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChildSvg, LOOK, OddEvenButtons, ShoeSvg } from "./art.tsx";
 import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
@@ -43,8 +43,12 @@ function WalkExample({ back, children }: ExProps) {
           if (pick === "one") {
             k.react("cheer");
             sfx.done();
-          } else sfx.group();
-          sayThen(k, pick === "one" ? T.walk.resRight : T.walk.resOther, { mood: "happy" }, () =>
+          } else {
+            sfx.group();
+            k.react("wrongPick");
+          }
+          // After her wrong pick the line keeps the wrongPick mood (B8 rule: her wrong pick).
+          sayThen(k, pick === "one" ? T.walk.resRight : T.walk.resOther, pick === "one" ? { mood: "happy" } : {}, () =>
             sayThen(k, T.walk.tip, { mood: "proud" }, () => {
               setDone(true);
               k.say(T.moreOrPractice, { mood: "curious" });
@@ -84,14 +88,13 @@ function WalkExample({ back, children }: ExProps) {
       <Actions>
         {back}
         {!pick && (
-          <>
-            <BigButton tone="plain" onClick={() => choose("all")}>
-              <Txt line={T.walk.all} />
-            </BigButton>
-            <BigButton tone="plain" onClick={() => choose("one")}>
-              <Txt line={T.walk.one} />
-            </BigButton>
-          </>
+          <JudgeButtons
+            choices={[
+              { id: "all", line: T.walk.all },
+              { id: "one", line: T.walk.one },
+            ]}
+            onPick={choose}
+          />
         )}
         {pick && !lined && (
           <BigButton tone="sun" onClick={line}>
@@ -139,8 +142,11 @@ function ShoesExample({ back, children }: ExProps) {
         speak: true,
         then: () => {
           if (c === "even") k.react("cheer");
-          else sfx.group();
-          sayThen(k, T.shoes.counted, { mood: "happy" }, () => {
+          else {
+            sfx.group();
+            k.react("wrongPick");
+          }
+          sayThen(k, T.shoes.counted, c === "even" ? { mood: "happy" } : {}, () => {
             count.clear();
             sfx.page();
             setPhase("shop");
@@ -154,7 +160,8 @@ function ShoesExample({ back, children }: ExProps) {
     k.cut();
     setPhase("shopCount");
     if (c === "even") k.react("hop");
-    sayThen(k, c === "even" ? T.shoes.hundredRight : T.shoes.hundredOther, { mood: c === "even" ? "happy" : "thinking" }, () =>
+    else k.react("wrongPick");
+    sayThen(k, c === "even" ? T.shoes.hundredRight : T.shoes.hundredOther, c === "even" ? { mood: "happy" } : {}, () =>
       count.run("tens", 10, {
         step: 800,
         say: (i) => String(i * 10),
