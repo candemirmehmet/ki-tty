@@ -565,7 +565,8 @@ thumbnails).
   one (60 ms default, "Fertig malen"); `hop={{ key, layer, path }}` does the same with KI-tty's paw arcing from cell to
   cell inside the board, half a second a hop, the cell colouring as the paw lands ("Schau zu"); `ringSeq={{ key, cells }}`
   rings cells one after the other (4, 14, 24) and they stay ringed. A new key fires the old `onDone` first; leaving the
-  screen drops it; a board that mounts with one set plays it.
+  screen drops it; a board that mounts with one set plays it. These rules live in one hook, `useShow` in `show.ts`,
+  which the number line's draw and zoom use as well.
 - `focus={{ key, n? }}`: on mount and on a new key the focus goes to the board's stop, on cell `n` if given (every step
   entry). `children` is scenery through `GridAt`.
 - Calm mode and reduced motion: no paw, no arc, no stagger; painted and hopped cells colour at once, rings come

@@ -1,7 +1,7 @@
 // The hundred board on the kit Grid: coloured layers, rings and glow drawn as Grid outlines, the digits on top in each
 // cell's target, one tab stop for all 100 cells. Paint, hop and ring shows run under KI-tty's watch.
 import { motion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { PawSvg } from "./art.tsx";
 import { Grid, GridAt, GridTap } from "./grid.tsx";
@@ -9,9 +9,9 @@ import type { GridOutline } from "./grid.tsx";
 import { Decision } from "./guide.tsx";
 import { cellOf, numberAt } from "./hundred-math.ts";
 import { useKitty } from "./kitty.tsx";
+import { useShow } from "./show.ts";
 import { useRoving } from "./targets.tsx";
 import { KIT } from "./text.ts";
-import { useWatch } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 
 export interface BoardLayer {
@@ -83,59 +83,6 @@ function HbStyle() {
       {CSS}
     </style>
   );
-}
-
-/**
- * A show of `steps` parts of `perMs` each, started by each new key: the watch while it runs, then onDone once.
- * Quick (calm, or nothing to show): no watch, onDone next frame. A new key fires the old onDone first; unmount drops it.
- */
-function useShow(key: number | null, steps: number, perMs: number, quick: boolean, onDone: (() => void) | undefined): { running: number | null; at: number } {
-  const [running, setRunning] = useState<number | null>(null);
-  const [at, setAt] = useState(0);
-  const seen = useRef<number | null>(null);
-  const pending = useRef<{ ids: number[]; frame: boolean; done?: () => void } | null>(null);
-  const cancel = (p: { ids: number[]; frame: boolean }) => {
-    for (const id of p.ids) {
-      if (p.frame) cancelAnimationFrame(id);
-      else window.clearTimeout(id);
-    }
-  };
-  useLayoutEffect(() => {
-    if (key === null || key === seen.current) return;
-    seen.current = key;
-    const prev = pending.current;
-    if (prev) {
-      cancel(prev);
-      pending.current = null;
-      prev.done?.();
-    }
-    const entry: { ids: number[]; frame: boolean; done?: () => void } = { ids: [], frame: quick, done: onDone };
-    const finish = () => {
-      if (pending.current === entry) pending.current = null;
-      setRunning((r) => (r === key ? null : r));
-      entry.done?.();
-    };
-    if (quick) entry.ids.push(requestAnimationFrame(finish));
-    else {
-      for (let i = 1; i < steps; i++) entry.ids.push(window.setTimeout(() => setAt(i), i * perMs));
-      entry.ids.push(window.setTimeout(finish, steps * perMs));
-    }
-    pending.current = entry;
-    setAt(0);
-    setRunning(quick ? null : key);
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(
-    () => () => {
-      const p = pending.current;
-      if (p) cancel(p);
-      pending.current = null;
-      // StrictMode mounts twice: the second mount starts the show again instead of waiting for a cancelled one.
-      seen.current = null;
-    },
-    [],
-  );
-  useWatch(running !== null);
-  return { running, at };
 }
 
 const onBoard = (n: number | undefined, start: 0 | 1): n is number => n !== undefined && Number.isInteger(n) && n >= start && n <= start + SIDE * SIDE - 1;
