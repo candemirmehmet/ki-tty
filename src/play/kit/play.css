@@ -308,6 +308,13 @@
   .pl-tiles .pl-tile { min-height: 170px; padding: 12px; gap: 8px; font-size: 18px; border-radius: 26px; }
   .pl-tiles .pl-tile-icon { min-height: 76px; transform: scale(0.8); }
 }
+/* A door with more than six stories (Home.tsx `data-many`): narrower, lower tiles, so ten fit on every screen. */
+.pl-tiles[data-many] { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.pl-tiles[data-many] .pl-tile {
+  min-height: 160px; padding: 10px; gap: 6px; font-size: 18px; border-radius: 26px; hyphens: auto; overflow-wrap: anywhere;
+}
+/* Story icons are drawn up to 126 px high (the cuckoo clock); at 0.64 the tallest and its pendulum stay clear of the label. */
+.pl-tiles[data-many] .pl-tile-icon { height: 86px; min-height: 0; transform: scale(0.64); }
 /* The doors: eleven fit in two rows. */
 .pl-doors { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (max-width: 900px) { .pl-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
