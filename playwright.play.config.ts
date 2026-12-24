@@ -1,4 +1,4 @@
-// The automated screen walk (`npm run walk`): the six playtest stories in Chrome, WebKit (standing in for
+// The automated screen walk (`npm run walk`): every story in tests/play-e2e/stories.ts in Chrome, WebKit (standing in for
 // Safari), Edge when installed, and an Android-sized tablet both ways round. It walks a fresh build through
 // `vite preview`; only the dev-warnings project uses the dev server, because DEV warnings and the crash probe
 // exist only there. Run `npm run build` first: the walk never builds, so it checks exactly what was built.
@@ -39,6 +39,8 @@ const tablet = {
 export default defineConfig({
   testDir: "tests/play-e2e",
   fullyParallel: true,
+  // 3 suits a laptop on battery; WALK_WORKERS raises it on AC (Task 1 run-on-AC rule).
+  workers: Number(process.env.WALK_WORKERS ?? 3),
   forbidOnly: true,
   reporter: "list",
   use: { baseURL: `http://localhost:${PREVIEW}` },

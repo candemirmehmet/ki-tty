@@ -6,15 +6,13 @@ import { T as APPLES } from "../../src/play/stories/apples/text.ts";
 import { OPTION, expect, test } from "./fixtures.ts";
 import { ringMarksOneOption } from "./measure.ts";
 import type { Box } from "./measure.ts";
-import { PLAYTEST } from "./stories.ts";
+import { DEEP, KIT_TAGS, STORIES, runsOn, storyTags } from "./stories.ts";
 
 declare global {
   interface Window {
     __walkRings?: Box[];
   }
 }
-
-const HAND_PROJECTS = ["chrome", "webkit", "tablet-upright"];
 
 /** Counts every ring the guide layer adds from now on, with its box once it is laid out. */
 async function watchRings(page: Page): Promise<void> {
@@ -47,9 +45,11 @@ const optionBoxes = (page: Page) =>
   );
 const mood = (page: Page) => page.locator(".pl-kitty-col .kt-kitty").first();
 
-for (const id of PLAYTEST) {
-  test(`${id}: the hand rings the decision whole, once; walk:K7-awake-deciding`, async ({ page, walk }, info) => {
-    test.skip(!HAND_PROJECTS.includes(info.project.name), "chrome, webkit and the upright tablet");
+for (const s of STORIES) {
+  const id = s.id;
+  test(`${id}: the hand rings the decision whole, once; walk:K7-awake-deciding`, { tag: storyTags(s) }, async ({ page, walk }, info) => {
+    test.skip(!runsOn("hand", info.project.name, s, DEEP), "matrix");
+    test.skip(s.decision === "none", s.why.decision ?? "");
     test.setTimeout(150_000);
     await walk.open(id);
     const step = await walk.findDecisionStep();
@@ -69,7 +69,7 @@ for (const id of PLAYTEST) {
   });
 }
 
-test("walk:K7-sleep-elsewhere and walk:K7-wake-help: asleep on the title step, the help button wakes her with the help line", async ({ page, walk }, info) => {
+test("walk:K7-sleep-elsewhere and walk:K7-wake-help: asleep on the title step, the help button wakes her with the help line", { tag: [...KIT_TAGS] }, async ({ page, walk }, info) => {
   test.skip(info.project.name !== "chrome", "chrome");
   test.setTimeout(120_000);
   await walk.open("apples");

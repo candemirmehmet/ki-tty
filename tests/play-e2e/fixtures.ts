@@ -3,6 +3,8 @@
 import { test as base, expect } from "@playwright/test";
 import type { CDPSession, Locator, Page } from "@playwright/test";
 import type { Box, ScrollView } from "./measure.ts";
+import type { StepKind } from "../../src/play/kit/limits.ts";
+import { KIT } from "../../src/play/kit/text.ts";
 import { VOICE_INDEX } from "../../src/play/kit/voice-index.ts";
 import { quietBrowser } from "./quiet.ts";
 
@@ -12,6 +14,9 @@ const NAMES = { de: "Deutsch", tr: "Türkçe" } as const;
 const HTML_LANG = { de: "de-CH", tr: "tr" } as const;
 /** The choices of a decision: its buttons, without the speakers beside the why cards. */
 export const OPTION = "button:not(.pl-why-say):not([disabled])";
+/** A piece she can take now, and a spot that takes one. */
+export const FREE = ".pl-story .pl-piece:not(.pl-to-kitty):not([aria-disabled='true'])";
+export const OPEN = ".pl-story .pl-spot[data-open='true']";
 /** A decision; `optionsIn` takes the first visible one with two choices. */
 const DECISION = "[data-decision]";
 
@@ -20,7 +25,14 @@ export interface Walk {
   press(target: Locator): Promise<void>;
   stepCount(): Promise<number>;
   goStep(i: number): Promise<void>;
+  /** The index of the step on screen (its dot has aria-current), or -1. */
+  currentStep(): Promise<number>;
+  /** Indices of the dots with `data-kind=kind` (KG3); [] when no step has that kind. */
+  stepsOfKind(kind: StepKind): Promise<number[]>;
+  /** The decide steps first, then the why steps, then every step: the first with a decision of two choices, or -1. */
   findDecisionStep(): Promise<number>;
+  /** In practice: «Steiler» on first when `steep`, then «Nochmal» until `until()` holds or `rounds` are used. */
+  seekRound(o: { steep: boolean; until: () => Promise<boolean>; rounds: number }): Promise<boolean>;
   decisionNames(): Promise<string[]>;
   decisionFills(): Promise<Map<string, string>>;
   setLang(lang: "de" | "tr"): Promise<void>;
@@ -29,6 +41,10 @@ export interface Walk {
   heard(): Promise<string[]>;
   touchDrag(from: Box, to: Box, steps?: number): Promise<void>;
   touchTap(at: Box, jitterPx?: number): Promise<void>;
+  /** One raw touch event at a point, for a drag held open across another move (a turn of the tablet). */
+  touchAt(type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number): Promise<void>;
+  /** The first step with a free piece and an open spot, or -1. */
+  findDragStep(): Promise<number>;
   /** Lets errors matching `re` pass the guard: for the checks that make the app fail on purpose. */
   allowErrors(re: RegExp): void;
 }
@@ -70,9 +86,14 @@ function makeWalk(page: Page, mobile: boolean, allowed: RegExp[]): Walk {
       await walk.press(page.locator(".pl-step-dot").nth(i));
       await page.waitForTimeout(800);
     },
+    currentStep: () => page.locator(".pl-step-dot").evaluateAll((els) => els.findIndex((e) => e.getAttribute("aria-current") === "step")),
+    stepsOfKind: (kind) =>
+      page.locator(".pl-step-dot").evaluateAll((els, k) => els.flatMap((e, i) => (e.getAttribute("data-kind") === k ? [i] : [])), kind),
     async findDecisionStep() {
       const n = await walk.stepCount();
-      for (let i = 0; i < n; i++) {
+      const first = [...(await walk.stepsOfKind("decide")), ...(await walk.stepsOfKind("why"))];
+      const order = [...new Set([...first, ...Array.from({ length: n }, (_, i) => i)])];
+      for (const i of order) {
         await walk.goStep(i);
         // A decision may pop in after KI-tty's line, so each step gets a few seconds.
         const found = await expect
@@ -82,6 +103,20 @@ function makeWalk(page: Page, mobile: boolean, allowed: RegExp[]): Walk {
         if (found) return i;
       }
       return -1;
+    },
+    async seekRound({ steep, until, rounds }) {
+      const bar = page.locator(".pl-practice");
+      const steepBtn = bar.locator(".pl-steep");
+      if (steep && (await steepBtn.getAttribute("aria-pressed")) !== "true") {
+        await walk.press(steepBtn);
+        await page.waitForTimeout(1500);
+      }
+      for (let r = 0; ; r++) {
+        if (await until()) return true;
+        if (r >= rounds) return false;
+        await walk.press(bar.getByRole("button", { name: KIT.again.de, exact: true }));
+        await page.waitForTimeout(1500);
+      }
     },
     async decisionNames() {
       await expect.poll(() => optionsIn(page).count(), { timeout: 8000 }).toBeGreaterThanOrEqual(2);
@@ -138,6 +173,21 @@ function makeWalk(page: Page, mobile: boolean, allowed: RegExp[]): Walk {
       await page.waitForTimeout(60);
       await touch("touchEnd", a.x + jitterPx, a.y + jitterPx);
     },
+    touchAt: (type, x, y) => touch(type, x, y),
+    async findDragStep() {
+      const n = await walk.stepCount();
+      for (let i = 0; i < n; i++) {
+        await walk.goStep(i);
+        const ok = await expect
+          .poll(async () => (await walk.boxes(FREE).then((b) => b.filter((x) => x.box.y >= 0))).length > 0 && (await page.locator(OPEN).count()) > 0, {
+            timeout: 8000,
+          })
+          .toBe(true)
+          .then(() => true, () => false);
+        if (ok) return i;
+      }
+      return -1;
+    },
     allowErrors(re) {
       allowed.push(re);
     },
@@ -163,6 +213,15 @@ export const test = base.extend<{ walk: Walk }>({
     expect(errors, "console errors and page errors").toEqual([]);
   },
 });
+
+/** The numbers on the board, sorted: what a round is made of, the same in either language. */
+export function boardNumbers(page: Page): Promise<string[]> {
+  return page.locator(".pl-story").evaluate((root) => {
+    const clone = root.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll(".pl-practice, .pl-bubble, [aria-hidden='true']").forEach((e) => e.remove());
+    return (clone.textContent ?? "").match(/\d+/g)?.sort() ?? [];
+  });
+}
 
 const CUE_TEXT = new Map<string, string>();
 for (const lang of ["de", "tr"] as const) for (const [text, cue] of Object.entries(VOICE_INDEX[lang])) CUE_TEXT.set(`${lang}/${cue}`, text);

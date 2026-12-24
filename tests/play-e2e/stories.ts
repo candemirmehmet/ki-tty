@@ -1,39 +1,142 @@
-// Which stories the walk plays, and what each one is allowed to do differently.
+// Which stories the walk plays, what each one may do differently (each exemption with its reason), and on
+// which browsers each spec runs. No Playwright import: tests/play/walk-stories.test.ts checks this file in Vitest.
 
-/** The six playtest stories of Phase 1a, in the order she meets them. */
-export const PLAYTEST = ["apples", "apples-away", "clock-hands", "garden", "magic-square", "float-sink"] as const;
-export type PlaytestId = (typeof PLAYTEST)[number];
+export type PackageId = "A1" | "A2" | "A3" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7" | "S8" | "S9" | "S10";
+export type ShardId = "A" | "B" | "C";
+export type SpecName = "flow" | "judge" | "hand" | "layout" | "touch" | "place" | "focus" | "warnings";
+export type Colour = "GO" | "SUN";
+/** What judge.spec checks on the first decide (else why) step. */
+export type DecisionKind = "judge" | "numbers" | "why" | "none";
+export type WhyKey = "steep" | "practiceEntry" | "backIntoExample" | "fixedOrder" | "drag" | "uprightArea" | "decision";
 
-/** Stories whose practice has the "Steiler" switch. R-14b: every playtest story uses PracticeBar. */
-export const STEEP_STORIES: readonly PlaytestId[] = PLAYTEST;
+export interface StoryWalk {
+  readonly id: string;
+  readonly pkg: PackageId;
+  readonly steep: "shown" | "afterRound" | "none";
+  readonly practiceEntry: "button" | "exempt";
+  readonly backIntoExample: boolean;
+  /** As `npm run text:check -- --colour` prints it (R-13b); each row cites the naming text.ts lines. */
+  readonly colourNamed: readonly Colour[];
+  /** Selector of a decision kept in order on purpose (R-W7). */
+  readonly fixedOrder: string | null;
+  /** A step has a free piece and an open spot. */
+  readonly drag: boolean;
+  /** One of WIDE_BOARDS. */
+  readonly wide: boolean;
+  /** KI-tty above a story of at least 660 x 640 on the upright tablet. */
+  readonly uprightArea: boolean;
+  readonly decision: DecisionKind;
+  /** A one-row practice budget: layout also in Turkish. */
+  readonly tightRow: boolean;
+  readonly why: Readonly<Partial<Record<WhyKey, string>>>;
+}
 
-// The tones a line names (play.css): "grün" is the go tone, "gelb" the sun tone.
-const GO = "rgb(46, 196, 182)";
-const SUN = "rgb(255, 210, 63)";
+/** The tones a line names (play.css): "grün" is the go tone, "gelb" the sun tone. */
+export const FILL: Readonly<Record<Colour, string>> = { GO: "rgb(46, 196, 182)", SUN: "rgb(255, 210, 63)" };
 
-/**
- * Button fills a line names by colour, per story (`npm run text:check -- --colour`, R-13b): apples
- * text.ts:155 and :274 name the green button, float-sink :94, :264, :266, :267 and garden :280, :281 the
- * yellow one. A decision may show these fills beside its one neutral fill.
- */
-export const COLOUR_NAMED: Readonly<Partial<Record<PlaytestId, readonly string[]>>> = {
-  apples: [GO],
-  "float-sink": [SUN],
-  garden: [SUN],
+/** Boards that need the landscape tablet too (design 5.3 G, closed). */
+export const WIDE_BOARDS: readonly string[] = ["fish", "neighbours", "balance", "halves", "sharing", "garden", "float-sink"];
+
+const BACK_INTO_EXAMPLE = "the way back out of practice leads into an example, which shows «Jetzt üben» again only once it is done";
+const NO_DRAG = "no step with a free piece and an open spot (1a walk annotation)";
+const JUDGE_1A = "judge: the 1a order and one-fill check, which this story passed in Phase 1a";
+
+export const STORIES: readonly StoryWalk[] = [
+  // apples text.ts:155 and :274 name the green button.
+  {
+    id: "apples", pkg: "A1", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: ["GO"], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { backIntoExample: BACK_INTO_EXAMPLE, decision: JUDGE_1A },
+  },
+  {
+    id: "apples-away", pkg: "A1", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { backIntoExample: BACK_INTO_EXAMPLE, decision: JUDGE_1A },
+  },
+  {
+    id: "clock-hands", pkg: "A2", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: false, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { drag: `${NO_DRAG}: the hands turn on the clock face`, decision: JUDGE_1A },
+  },
+  {
+    id: "magic-square", pkg: "A2", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { decision: JUDGE_1A },
+  },
+  // garden text.ts:280 and :281 name the yellow button.
+  {
+    id: "garden", pkg: "A3", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: ["SUN"], fixedOrder: null,
+    drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      steep: "«Steiler» shows only once a round is done (Round.tsx `phase === \"done\"`); the walk does not solve a round",
+      drag: `${NO_DRAG}: the string cuts by tap`,
+      decision: JUDGE_1A,
+    },
+  },
+  // float-sink text.ts:94, :264, :266 and :267 name the yellow button.
+  {
+    id: "float-sink", pkg: "A3", steep: "shown", practiceEntry: "exempt", backIntoExample: false, colourNamed: ["SUN"], fixedOrder: ".fs-guess",
+    drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      practiceEntry: "entered without «Jetzt üben»: float-sink uses PracticeBar there (FT47, Task 33)",
+      fixedOrder:
+        "R-W7: the guess pair «schwimmt | sinkt» is a prediction pair like yes or no; the right answer changes with the drawn thing, not the place, so the order check takes the next decision",
+      drag: `${NO_DRAG}: things go into the water by tap`,
+      decision: JUDGE_1A,
+    },
+  },
+];
+
+/** Folders not walked yet; each group commit moves its ids into STORIES. */
+export const NOT_YET: readonly string[] = [
+  "average", "backwards", "bag-trick", "balance", "calendar-jumps", "clock-day", "clock-duration", "clock-minutes", "coins",
+  "fish", "fractions", "halve-double", "halves", "machine", "make-ten", "neighbours", "odd-even", "pattern", "recipe",
+  "rectangles", "rows", "sharing", "sixty", "slanted-bed", "sorting", "square-neighbours", "stairs", "times-ten",
+  "twice-as-big", "word-patterns", "year",
+];
+
+export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {
+  A1: "A", A2: "A", A3: "A", S1: "A", S4: "A",
+  S2: "B", S3: "B", S5: "B", S6: "B",
+  S7: "C", S8: "C", S9: "C", S10: "C",
 };
 
-/**
- * R-W7: decisions whose order stays fixed on purpose, by selector. float-sink's guess pair "schwimmt | sinkt" is a
- * prediction pair like yes or no: the right answer changes with the drawn thing, not with the position, and a
- * two-word pair reordered on every visit confuses more than it guards. The order check uses the story's next decision.
- */
-export const FIXED_ORDER: Readonly<Partial<Record<PlaytestId, string>>> = { "float-sink": ".fs-guess" };
+/** The core matrix: what runs per story on every package walk. */
+export const MATRIX: Readonly<Record<SpecName, readonly string[]>> = {
+  flow: ["chrome", "msedge"],
+  judge: ["chrome"],
+  hand: ["chrome"],
+  layout: ["chrome", "webkit", "tablet-upright"],
+  touch: ["tablet-upright"],
+  place: ["chrome"],
+  focus: ["chrome"],
+  warnings: ["dev-warnings"],
+};
 
-/** Stories entered into practice without "Jetzt üben": float-sink uses PracticeBar there (FT47, Task 33). */
-export const PRACTICE_ENTRY_EXEMPT: readonly PlaytestId[] = ["float-sink"];
+/** The 1a matrix, for the six after a kit change (WALK_DEEP=1). */
+export const DEEP_MATRIX: Readonly<Record<SpecName, readonly string[]>> = {
+  flow: ["chrome", "webkit", "msedge", "tablet-upright", "tablet-landscape"],
+  judge: ["chrome", "webkit", "msedge", "tablet-upright", "tablet-landscape"],
+  layout: ["chrome", "webkit", "msedge", "tablet-upright", "tablet-landscape"],
+  hand: ["chrome", "webkit", "tablet-upright"],
+  touch: ["tablet-upright", "tablet-landscape"],
+  place: ["chrome"],
+  focus: ["chrome"],
+  warnings: ["dev-warnings"],
+};
 
-/** Stories whose "Steiler" shows only once a round is done (garden: Round.tsx `phase === "done"`); the walk does not solve a round. */
-export const STEEP_AFTER_ROUND: readonly PlaytestId[] = ["garden"];
+/** `--grep "@s:<id>( |$)"` picks one story: the tags close the title string, so apples never matches apples-away. */
+export function storyTags(s: StoryWalk): string[] {
+  return [`@s:${s.id}`, `@pkg:${s.pkg}`, `@shard:${SHARD_OF[s.pkg]}`];
+}
 
-/** Stories whose way back out of practice leads into an example, which shows "Jetzt üben" again only once it is done. */
-export const BACK_INTO_EXAMPLE: readonly PlaytestId[] = ["apples", "apples-away"];
+export function runsOn(spec: SpecName, project: string, s: Pick<StoryWalk, "wide">, deep: boolean): boolean {
+  const m = deep ? DEEP_MATRIX[spec] : s.wide && spec === "layout" ? DEEP_MATRIX.layout : MATRIX[spec];
+  return m.includes(project);
+}
+
+/** Kit and shell tests: one story stands in for the kit, so they run with shard A. */
+export const KIT_TAGS: readonly string[] = ["@kit", "@shard:A"];
+
+/** The deep matrix is asked for by WALK_DEEP=1. */
+export const DEEP = typeof process !== "undefined" && process.env.WALK_DEEP === "1";
