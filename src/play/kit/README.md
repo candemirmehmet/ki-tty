@@ -490,14 +490,14 @@ the source before the trays. Captions show from size 36.
 - `<MoneySource id lang items label accepts? disabled? guide? size?>`: one stack per `items` entry. With `n` it is a
   purse that runs out (n 0 draws nothing); without `n` a Kasse, where taking one leaves a copy. `accepts` lets a tray
   piece come back: a drop on the source reaches `onPlace(trayPieceId, sourceId)`, and while one is held its ring shows
-  and a tap on it or a stack puts it back. A source piece dropped on its own source reaches `onPlace` too: ignore it.
+  and a tap on it or a stack puts it back. A piece dropped on its own source or its own tray reaches `onPlace` too: return nothing there (`false` plays the refusal sound).
   `disabled` answers every tap with the help and the hand. `guide` is the pieceKey the show-me hand starts from.
 - `<MoneyTray id lang stacks label accepts? unmarked? onReturn? still? fly? focus? size?>{bowl picture}</MoneyTray>`:
   one stack per kind in `stackOrder`, so at most four targets for four kinds. A tap or Enter on a stack returns its top
   piece through `onReturn(pieceKey)` (the kit plays `tap`); a drag still drags it. With a piece held, a tap on a stack
   puts the held piece into this tray, as a tap on the bowl does. `still`: read only, no targets, no PickPlace needed.
   `fly={{ key, onDone }}`: each new key compares the stacks with the last key's; changed stacks pop in or fade out
-  under the watch, then `onDone` once (a new key fires the old one first; leaving the screen drops it). `focus={{ key,
+  under the watch, then `onDone` once (a new key fires the old one first; `fly={null}` or leaving the screen ends it without its `onDone`). `focus={{ key,
   pieceKey }}`: a new key moves focus to that stack, else to the tray's Spot. When the focused stack empties, focus
   goes to the next stack, else the one before, else the Spot; it never falls to the page.
 - Calm mode and reduced motion: counts change at once, nothing pops or fades, no watch, and `onDone` comes on the next
@@ -545,7 +545,8 @@ changes the pitch and the staggering but keeps the view, the landed ticks and th
 - `draw={{ key, ids, onDone }}`: a new key draws the listed arcs one after the other under the watch, then `onDone`
   once. `zoom={{ key, from, onDone }}`, set with the new `view` in the same update: the old line's span grows to full
   width and fades while the new ticks fade in, under the watch, then `onDone` once. Keys come from a counter; a new
-  key fires the old `onDone` first; leaving the screen drops it; a line that mounts with one set plays it.
+  key fires the old `onDone` first; a key set to `null` (in `onEnter`, for a new round) or leaving the screen ends it
+  without its `onDone`; a line that mounts with one set plays it.
   `focus={{ key, v }}`: a new key moves the stop and the focus to tick `v` (after a zoom back, the landing tick).
 - Calm mode and reduced motion: arcs appear whole, the zoom is an instant swap, no tick pulses, no watch, and `onDone`
   comes on the next frame.
@@ -583,8 +584,8 @@ thumbnails).
   `paint={{ key, layer, cells, stagger? }}`, set in the same update as the cells joining the layer, shows them one by
   one (60 ms default, "Fertig malen"); `hop={{ key, layer, path }}` does the same with KI-tty's paw arcing from cell to
   cell inside the board, half a second a hop, the cell colouring as the paw lands ("Schau zu"); `ringSeq={{ key, cells }}`
-  rings cells one after the other (4, 14, 24) and they stay ringed. A new key fires the old `onDone` first; leaving the
-  screen drops it; a board that mounts with one set plays it. These rules live in one hook, `useShow` in `show.ts`,
+  rings cells one after the other (4, 14, 24) and they stay ringed. A new key fires the old `onDone` first; `null` (in `onEnter`, for
+  a new round) or leaving the screen ends it without its `onDone`; a board that mounts with one set plays it. These rules live in one hook, `useShow` in `show.ts`,
   which the number line's draw and zoom use as well.
 - `focus={{ key, n? }}`: on mount and on a new key the focus goes to the board's stop, on cell `n` if given (every step
   entry). `children` is scenery through `GridAt`.

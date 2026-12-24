@@ -5,7 +5,8 @@ import { useWatch } from "./turn.tsx";
 
 /**
  * A show of `steps` parts of `perMs` each, started by each new key: the watch while it runs, then onDone once.
- * Quick (calm, or nothing to show): no watch, onDone next frame. A new key fires the old onDone first; unmount drops it.
+ * Quick (calm, or nothing to show): no watch, onDone next frame. A new key fires the old onDone first; a key that goes
+ * to null (the story left the round or the step) ends a running show at once without its onDone; unmount drops it.
  */
 export function useShow(key: number | null, steps: number, perMs: number, quick: boolean, onDone: (() => void) | undefined): { running: number | null; at: number } {
   const [running, setRunning] = useState<number | null>(null);
@@ -19,7 +20,17 @@ export function useShow(key: number | null, steps: number, perMs: number, quick:
     }
   };
   useLayoutEffect(() => {
-    if (key === null || key === seen.current) return;
+    if (key === null) {
+      // Cleared in onEnter or for a new round: the old show stops here, and no line of it comes after the new one.
+      const p = pending.current;
+      if (p) {
+        cancel(p);
+        pending.current = null;
+        setRunning(null);
+      }
+      return;
+    }
+    if (key === seen.current) return;
     seen.current = key;
     const prev = pending.current;
     if (prev) {

@@ -209,7 +209,8 @@ function kindsChanged(from: Stacks, to: Stacks): { changed: Set<string>; born: S
 }
 
 /** The tray's flight: a new fly key compares the stacks with the last key's, pops the changed ones under the watch and
- *  calls onDone once. A new key fires the old onDone at once first; unmount drops it (the old round is gone). */
+ *  calls onDone once. A new key fires the old onDone at once first; fly null ends a running flight without its onDone,
+ *  and unmount drops it (the old round is gone). */
 function useTrayFlight(fly: MoneyTrayProps["fly"], stacks: Stacks, calm: boolean): { readonly popping: boolean; readonly flight: Flight } {
   const [flight, setFlight] = useState<Flight>({ key: null, base: stacks, changed: new Set(), born: new Set() });
   const [settled, setSettled] = useState<number | null>(null);
@@ -239,6 +240,17 @@ function useTrayFlight(fly: MoneyTrayProps["fly"], stacks: Stacks, calm: boolean
     pending.current = entry;
     setFlying(!quick);
   }, [flight.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const flyKey = fly?.key ?? null;
+  useEffect(() => {
+    // Cleared for a new round or a step left: the old flight stops here, and its onDone never comes.
+    const p = pending.current;
+    if (flyKey !== null || !p) return;
+    if (p.quick) cancelAnimationFrame(p.id);
+    else window.clearTimeout(p.id);
+    pending.current = null;
+    setFlying(false);
+    setSettled(flight.key);
+  }, [flyKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(
     () => () => {
       const p = pending.current;
