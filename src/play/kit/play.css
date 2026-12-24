@@ -161,7 +161,8 @@
    Steiler selector (0,4,0) beats its own sun ring rule below, so a pressed Steiler shows the violet ring too. */
 .pl-frame .pl-big:focus-visible, .pl-frame .pl-choice:focus-visible, .pl-frame .pl-why-card:focus-visible,
 .pl-frame .pl-why-say:focus-visible, .pl-frame .pl-steep:focus-visible, .pl-frame .pl-steep[aria-pressed]:focus-visible,
-.pl-frame .pl-back:focus-visible, .pl-frame .pl-step-arrow:focus-visible, .pl-frame .pl-step-dot:focus-visible {
+.pl-frame .pl-back:focus-visible, .pl-frame .pl-step-arrow:focus-visible, .pl-frame .pl-step-dot:focus-visible,
+.pl-frame .pl-nl-tick:focus-visible {
   outline: 4px solid var(--violet); outline-offset: 3px;
 }
 .pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }

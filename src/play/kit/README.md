@@ -493,6 +493,52 @@ the source before the trays. Captions show from size 36.
 </PickPlace>
 ```
 
+## Number line (`number-line-math.ts`, `number-line.tsx`)
+
+**Views.** A view is `{ from, to, step }` in whole numbers of the story's unit: 13.60 to 14.00 Franken is
+`{ from: 1360, to: 1400, step: 10 }`, 130 to 200 lira is `{ from: 130, to: 200, step: 10 }`. `nlTicks(view)` lists every
+tick, ends included, and throws `RangeError` for a view that is no whole-number line. `nlLong(view, v)` is the default
+long tick, every 10 steps counted from 0. `nlLayout(view, width)` puts the first and last tick 24 px in, gives the
+`pitch`, `stagger` (under 48 px the targets alternate, even ticks above the line, odd below) and `x(v)`; it throws when
+the pitch is under 24 px (more than 26 ticks at 660 px). On screen the line keeps drawing at 24 px per tick, wider than
+its box, and warns in development: pick a view that fits the narrowest box (the upright tablet). `nlZoomSpan(old, next,
+width)` is where `next` lies on the old line. `nlHeight({ stagger, arcsAbove, arcsBelow, marks, trail })` is the line's
+height for a step's budget: 110 staggered or 80, plus 56 per arc band, 64 for marks, 40 for the trail. A pure module:
+a `text.ts` or a test imports it directly.
+
+**`<NumberLine view label name ...>`** fills its box's width (a ResizeObserver; `width` fixes it), so turning the tablet
+changes the pitch and the staggering but keeps the view, the landed ticks and the roving stop.
+- `name(v, state)` is each tick's accessible name with its state (`"plain"` or `"landed"`): "40 Franken, gelandet".
+  `format` writes tick text (default the number), only where `labelAt` says (default long ticks and marks); `long`
+  replaces `nlLong`.
+- `onTick(v)` makes the ticks targets (start it with `k.cut()`); without it the line is scenery. All ticks are one tab
+  stop: Left and Right step tick by tick, Home and End go to the ends, Enter or Space taps, the violet focus ring shows
+  where the keyboard is. Each target is 48 px; staggered, a row has one every two pitches.
+- `landed` draws a dot on those ticks. `live(v)` says which ticks are hers now; the rest and every tick while `locked`
+  stay in the walk, `aria-disabled`, and answer with the help and the hand (the tap rule). `guide` is the tick the
+  show-me hand points at (never in a decision). `decision` wraps the row in `<Decision>`, so the hand rings the row.
+- `marks`: a pin (the bought thing with its tag) or a flag (the note) in a row under the line, on a stem from its
+  tick. The tick's target covers its mark, so the present and its tick are one target. A mark with `spot` is a kit
+  Spot of 60 px instead (the line must sit in your `PickPlace`).
+- `arcs`: jumps with their text, forward above the line (default), `side: "below"` for backward. A band appears when an
+  arc of its side is listed, so budget it with `nlHeight` from the step's start. `trail`: finished jumps of earlier
+  views as small arcs in a row above the line.
+- `draw={{ key, ids, onDone }}`: a new key draws the listed arcs one after the other under the watch, then `onDone`
+  once. `zoom={{ key, from, onDone }}`, set with the new `view` in the same update: the old line's span grows to full
+  width and fades while the new ticks fade in, under the watch, then `onDone` once. Keys come from a counter; a new
+  key fires the old `onDone` first; leaving the screen drops it; a line that mounts with one set plays it.
+  `focus={{ key, v }}`: a new key moves the stop and the focus to tick `v` (after a zoom back, the landing tick).
+- Calm mode and reduced motion: arcs appear whole, the zoom is an instant swap, no tick pulses, no watch, and `onDone`
+  comes on the next frame.
+
+```tsx
+const [zoom, setZoom] = useState<NumberLineProps["zoom"]>(null);
+<NumberLine view={view} label={T.line} name={(v, s) => T.tick(v, s)} onTick={(v) => { k.cut(); land(v); }}
+  landed={landed} live={(v) => v === 40} marks={[{ id: "price", at: 37, kind: "pin", pic: <Present />, label: T.price }]}
+  arcs={jumps} draw={draw} zoom={zoom} focus={focus} />
+// Into the Rappen: setView(fine); setZoom({ key: ++n, from: coarse, onDone: () => setZoom(null) });
+```
+
 ## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
 
 **The time model.** A clock value is a whole number of minutes since the story's midnight, unwrapped: it may pass

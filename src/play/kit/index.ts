@@ -88,6 +88,10 @@ export {
 export type { Minor, MoneyForm, MoneyPiece, PerLang, Stacks } from "./money-math.ts";
 export { MoneySource, MoneyTray } from "./money.tsx";
 export type { MoneySourceProps, MoneyTrayProps } from "./money.tsx";
+export { NumberLine } from "./number-line.tsx";
+export type { NlArc, NlMark, NlTickState, NumberLineProps } from "./number-line.tsx";
+export { nlHeight, nlLayout, nlLong, nlTicks, nlZoomSpan } from "./number-line-math.ts";
+export type { NlLayout, NlView } from "./number-line-math.ts";
 export { Decision, showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
 export { rovingNext } from "./roving.ts";
