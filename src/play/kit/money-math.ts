@@ -168,6 +168,13 @@ export function stacksOf(list: readonly MoneyPiece[]): Stacks {
   return list.reduce<Stacks>((s, p) => addPiece(s, pieceKey(p)), {});
 }
 
+/** The kinds in `before` that `after` no longer holds, with their counts: the stacks a tray shows leaving. */
+export function leavingStacks(before: Stacks, after: Stacks): Stacks {
+  const out: Record<string, number> = {};
+  for (const [k, n] of Object.entries(before)) if (n > 0 && !((after[k] ?? 0) > 0)) out[k] = n;
+  return out;
+}
+
 /** The kinds in a fixed order, biggest first: the order of stacks on screen, the same in every bowl. Empty kinds are left out. */
 export function stackOrder(s: Stacks): readonly string[] {
   return Object.keys(s)
