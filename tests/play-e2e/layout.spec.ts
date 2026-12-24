@@ -18,13 +18,13 @@ const box = async (page: Page, sel: string) => {
   return b;
 };
 
-async function checkScreen(page: Page, walk: Walk, where: string, tablet: boolean): Promise<void> {
+async function checkScreen(walk: Walk, where: string, tablet: boolean): Promise<void> {
   const doc = await walk.scrollView("document");
   const story = await walk.scrollView(".pl-story");
-  expect(overflows(doc), `${where}: the page scrolls ${JSON.stringify(doc)}`).toBe(false);
-  expect(overflows(story), `${where}: the story scrolls ${JSON.stringify(story)}`).toBe(false);
-  if (tablet) expect(undersized(await walk.boxes(TARGETS)), `${where}: targets under 48 px`).toEqual([]);
-  void page;
+  // Soft: one screen that scrolls does not hide the screens after it.
+  expect.soft(overflows(doc), `${where}: the page scrolls ${JSON.stringify(doc)}`).toBe(false);
+  expect.soft(overflows(story), `${where}: the story scrolls ${JSON.stringify(story)}`).toBe(false);
+  if (tablet) expect.soft(undersized(await walk.boxes(TARGETS)), `${where}: targets under 48 px`).toEqual([]);
 }
 
 for (const id of PLAYTEST) {
@@ -41,13 +41,13 @@ for (const id of PLAYTEST) {
     for (let i = 0; i < n; i++) {
       await walk.goStep(i);
       await page.waitForTimeout(700);
-      await checkScreen(page, walk, `step ${i + 1}`, tablet);
+      await checkScreen(walk, `step ${i + 1}`, tablet);
     }
     const steep = page.locator(".pl-steep");
     if (await steep.isVisible()) {
       await walk.press(steep);
       await page.waitForTimeout(1500);
-      await checkScreen(page, walk, "steep practice", tablet);
+      await checkScreen(walk, "steep practice", tablet);
     }
   });
 }

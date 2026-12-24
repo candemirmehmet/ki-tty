@@ -5,8 +5,12 @@ import { ALLOW } from "../../scripts/text-allow.ts";
 import { expect, test } from "./fixtures.ts";
 import { PLAYTEST } from "./stories.ts";
 
-/** Enforced by `npm run text:check` with its allowlist, so here only noted. */
-const NOTED = [/^\[voice\] no recording/, /^\[kit\] line over/, /^\[kit\] WhyChooser: the right card stands out/];
+/** Enforced by `npm run text:check` with its allowlist, so here only noted, each with the allowlist it belongs to. */
+const NOTED: readonly (readonly [RegExp, keyof typeof ALLOW | null])[] = [
+  [/^\[voice\] no recording/, null],
+  [/^\[kit\] line over/, "long-line"],
+  [/^\[kit\] WhyChooser: the right card stands out/, "why-card"],
+];
 
 for (const id of PLAYTEST) {
   test(`${id}: no DEV warning on any step or during 10 s of deciding (walk:K5-console)`, async ({ page, walk }) => {
@@ -15,8 +19,10 @@ for (const id of PLAYTEST) {
     page.on("console", (m) => {
       if (m.type() !== "warning" && m.type() !== "error") return;
       const text = m.text();
-      if (NOTED.some((re) => re.test(text))) {
-        const allowed = ALLOW["why-card"].includes(id) ? " (allowlisted)" : "";
+      const noted = NOTED.find(([re]) => re.test(text));
+      if (noted) {
+        const list = noted[1];
+        const allowed = list && ALLOW[list].includes(id) ? " (allowlisted)" : "";
         if (!test.info().annotations.some((a) => a.description === text)) test.info().annotations.push({ type: `noted${allowed}`, description: text });
       } else if (m.type() === "warning") warnings.push(text);
     });

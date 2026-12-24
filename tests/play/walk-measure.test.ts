@@ -12,6 +12,7 @@ describe("walk measure", () => {
   });
   it("48 px with half a pixel of rounding", () => {
     expect(undersized([{ name: "ok", box: { x: 0, y: 0, w: 47.6, h: 60 } }])).toEqual([]);
+    expect(undersized([{ name: "half a pixel", box: { x: 0, y: 0, w: 47.5, h: 60 } }])).toEqual([]);
     expect(undersized([{ name: "small", box: { x: 0, y: 0, w: 47, h: 60 } }])).toEqual(["small"]);
   });
   it("overflow with 1 px slack", () => {

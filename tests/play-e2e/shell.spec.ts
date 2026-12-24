@@ -33,10 +33,11 @@ test("walk:K11-first-line-deeplink: after the gate the story's first line is the
   expect(lineOf((await walk.heard())[0] as string)).toBe(APPLES.intro.de);
 });
 
-test("walk:K11-first-line-deeplink by touch: the tap on the gate presses nothing under it", async ({ page, hasTouch }, info) => {
+// The walk fixture brings the quiet browser and the error guard; the gate is tapped here, not through `walk.open`.
+test("walk:K11-first-line-deeplink by touch: the tap on the gate presses nothing under it", async ({ page, walk, hasTouch }, info) => {
   test.skip(info.project.name !== "tablet-upright" || !hasTouch, "touch, upright tablet");
   await page.goto("/#apples");
-  await page.locator(".pl-start button").tap();
+  await walk.press(page.locator(".pl-start button"));
   await expect(page.locator(".pl-start")).toHaveCount(0, { timeout: 2000 });
   await page.waitForTimeout(500);
   await expect(page.locator(".pl-story [data-tried], .pl-story [aria-pressed='true']")).toHaveCount(0);
@@ -45,7 +46,7 @@ test("walk:K11-first-line-deeplink by touch: the tap on the gate presses nothing
 
   await page.goto("about:blank");
   await page.goto("/");
-  await page.locator(".pl-start button").tap();
+  await walk.press(page.locator(".pl-start button"));
   await expect(page.locator(".pl-start")).toHaveCount(0, { timeout: 2000 });
   await page.waitForTimeout(500);
   await expect(page.locator(".pl-doors")).toBeVisible();
