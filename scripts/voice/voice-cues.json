@@ -44840,6 +44840,1326 @@
     "secondaryText": "Dedenin kuralıyla bizim kuralımızdan daha az yol var. Başka bir kural, başka bir sayı verir!"
   },
   {
+    "cueId": "times_board.title",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Einmaleins-Strassen",
+    "secondaryText": "Yüzlük tabloda çarpım yolları"
+  },
+  {
+    "cueId": "times_board.board.label",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Hundertertafel",
+    "secondaryText": "Yüzlük tablo"
+  },
+  {
+    "cueId": "times_board.cell.painted",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "bunt",
+    "secondaryText": "boyalı"
+  },
+  {
+    "cueId": "times_board.cell.dots",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "hellblau mit Punkten",
+    "secondaryText": "açık mavi ve noktalı"
+  },
+  {
+    "cueId": "times_board.cell.rim",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "mit Rand",
+    "secondaryText": "kenarlı"
+  },
+  {
+    "cueId": "times_board.sign.painted",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "bunt",
+    "secondaryText": "renkli"
+  },
+  {
+    "cueId": "times_board.sign.sought",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "gesucht",
+    "secondaryText": "aranan"
+  },
+  {
+    "cueId": "times_board.intro.line",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Miau! Oma hat eine Hundertertafel und Farbstifte. Sie will die Viererreihe malen. Zuerst üben wir mit anderen Reihen, malst du mit?",
+    "secondaryText": "Miyav! Babaannenin yüzlük tablosu ve boya kalemleri var. Dörder saymayı boyamak istiyor. Önce başka saymalarla deneyelim, sen de boyar mısın?"
+  },
+  {
+    "cueId": "times_board.intro.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Das ist Omas Hundertertafel mit den Zahlen von 1 bis 100. Klick auf Los geht's, dann malen wir.",
+    "secondaryText": "Bu, babaannenin yüzlük tablosu. Üstünde birden yüze kadar sayılar var. Hadi başlayalım'a tıkla, sonra boyarız."
+  },
+  {
+    "cueId": "times_board.any.predict_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp ein Feld in der letzten Zeile an.",
+    "secondaryText": "En alt satırdan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.any.predict_right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau dort kommt sie an. Klick auf Fertig malen.",
+    "secondaryText": "Mır mır! Tam oraya varıyoruz. Hepsini boya'ya tıkla."
+  },
+  {
+    "cueId": "times_board.any.fill_btn",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Fertig malen",
+    "secondaryText": "Hepsini boya"
+  },
+  {
+    "cueId": "times_board.any.fill_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Fertig malen.",
+    "secondaryText": "Hepsini boya'ya tıkla."
+  },
+  {
+    "cueId": "times_board.any.next",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Klick auf Weiter.",
+    "secondaryText": "Devam'a tıkla."
+  },
+  {
+    "cueId": "times_board.two.watch",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schau zu! Ich hüpfe immer 2 weiter. Das ist die Zweierreihe: 2, 4, 6. Jedes Feld, auf dem ich lande, male ich an.",
+    "secondaryText": "İzle! Hep 2 ileri zıplıyorum. Buna ikişer sayma denir: 2, 4, 6. Konduğum her kareyi boyuyorum."
+  },
+  {
+    "cueId": "times_board.two.do",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Jetzt du! Hüpf weiter bis 20. Tipp jedes Feld an, auf dem du landest.",
+    "secondaryText": "Şimdi sen! Yirmiye kadar zıpla. Konduğun her kareye dokun."
+  },
+  {
+    "cueId": "times_board.two.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp das nächste Feld an: immer 2 weiter.",
+    "secondaryText": "Sıradaki kareye dokun: hep 2 ileri."
+  },
+  {
+    "cueId": "times_board.two.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die bunten Felder sind schon gemalt. Zähl vom letzten bunten Feld 2 weiter und tipp dort. So geht es bis 20.",
+    "secondaryText": "Renkli kareler boyandı. Son renkli kareden 2 say ve oraya dokun. Yirmiye kadar böyle devam et."
+  },
+  {
+    "cueId": "times_board.two.gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen. Vom letzten bunten Feld: eins, zwei.",
+    "secondaryText": "Hmm, hadi birlikte sayalım. Son renkli kareden: bir, iki."
+  },
+  {
+    "cueId": "times_board.two.predict",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Zwei Zeilen sind bunt. Wo kommt die Zweierreihe ganz unten an? Tipp ein Feld in der letzten Zeile.",
+    "secondaryText": "İki satır renklendi. İkişer sayınca en alt satırda nereye varırız? En alt satırdan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.two.predict_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Oben sind zwei Zeilen bunt. Die Zweierreihe hüpft weiter bis ganz unten. Wo landet sie in der letzten Zeile? Tipp dort ein Feld an.",
+    "secondaryText": "Üstte iki satır renkli. İkişer sayma en alta kadar devam ediyor. En alt satırda nereye konar? Oradan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.two.predict_gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, schau, wo die bunten Felder in den zwei Zeilen stehen. Wo geht es ganz unten weiter?",
+    "secondaryText": "Hmm, iki satırdaki renkli karelere bak. En altta nerede devam eder?"
+  },
+  {
+    "cueId": "times_board.two.see",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schau! Gerade Strassen von ganz oben bis ganz unten. Die Zweierreihe malt fünf Strassen.",
+    "secondaryText": "Bak! Yukarıdan en aşağıya düz yollar. İkişer sayınca beş yol çıkıyor."
+  },
+  {
+    "cueId": "times_board.five.do",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Jetzt die Fünferreihe. Diesmal hüpfst du allein, immer 5 weiter. Fang bei der 5 an. Tipp jedes Feld an, auf dem du landest, bis 30.",
+    "secondaryText": "Şimdi beşer sayalım. Bu sefer sen zıpla, hep 5 ileri. Beşten başla. Otuza kadar konduğun her kareye dokun."
+  },
+  {
+    "cueId": "times_board.five.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp das nächste Feld an: immer 5 weiter.",
+    "secondaryText": "Sıradaki kareye dokun: hep 5 ileri."
+  },
+  {
+    "cueId": "times_board.five.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Fang bei der 5 an. Von jedem bunten Feld zählst du 5 weiter und tippst dort. So geht es bis 30.",
+    "secondaryText": "Beşten başla. Her renkli kareden 5 say ve oraya dokun. Otuza kadar böyle devam et."
+  },
+  {
+    "cueId": "times_board.five.gentle_start",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die Fünferreihe fängt bei der 5 an. Such die 5.",
+    "secondaryText": "Hmm, beşer saymaya beşten başlıyoruz. Beşi bul."
+  },
+  {
+    "cueId": "times_board.five.gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen. Vom letzten bunten Feld: eins, zwei, drei, vier, fünf.",
+    "secondaryText": "Hmm, hadi birlikte sayalım. Son renkli kareden: bir, iki, üç, dört, beş."
+  },
+  {
+    "cueId": "times_board.five.predict",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wo kommt die Fünferreihe ganz unten an? Tipp ein Feld in der letzten Zeile.",
+    "secondaryText": "Beşer sayınca en alt satırda nereye varırız? En alt satırdan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.five.predict_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Oben sind drei Zeilen bunt. Die Fünferreihe hüpft weiter bis ganz unten. Wo landet sie in der letzten Zeile? Tipp dort ein Feld an.",
+    "secondaryText": "Üstte üç satır renkli. Beşer sayma en alta kadar devam ediyor. En alt satırda nereye konar? Oradan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.five.predict_gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, fang bei einem bunten Feld an. Fahr mit dem Finger gerade nach unten. Wo kommst du an?",
+    "secondaryText": "Hmm, parmağını renkli bir kareden dümdüz aşağı kaydır. Nereye varıyorsun?"
+  },
+  {
+    "cueId": "times_board.five.see",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Zwei gerade Strassen! Auf der einen enden die Zahlen mit 5. Auf der anderen enden sie mit 0.",
+    "secondaryText": "İki düz yol! Birindeki sayılar 5 ile bitiyor, öbüründekiler 0 ile."
+  },
+  {
+    "cueId": "times_board.five.ten",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Und die Zehnerreihe? Schau zu! Sie fährt ganz rechts hinunter, auf der Strasse mit der 0.",
+    "secondaryText": "Peki onar sayınca? İzle! En sağdan aşağı iniyor, 0 ile biten yoldan."
+  },
+  {
+    "cueId": "times_board.nine.watch",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt die Neunerreihe. Schau zu, ich fange an: 9, dann 18.",
+    "secondaryText": "Şimdi dokuzar sayalım. İzle, ben başlıyorum: 9, sonra 18."
+  },
+  {
+    "cueId": "times_board.nine.do",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Jetzt du! Hüpf immer 9 weiter, bis 45. Tipp jedes Feld an, auf dem du landest.",
+    "secondaryText": "Şimdi sen! Hep 9 ileri zıpla, kırk beşe kadar. Konduğun her kareye dokun."
+  },
+  {
+    "cueId": "times_board.nine.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp das nächste Feld an: immer 9 weiter.",
+    "secondaryText": "Sıradaki kareye dokun: hep 9 ileri."
+  },
+  {
+    "cueId": "times_board.nine.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Vom letzten bunten Feld zählst du 9 weiter und tippst dort. Schau auch, wo die bunten Felder liegen. Vielleicht siehst du einen Weg.",
+    "secondaryText": "Son renkli kareden 9 say ve oraya dokun. Renkli karelerin yerine de bak. Belki bir yol görürsün."
+  },
+  {
+    "cueId": "times_board.nine.gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir die neun Felder zusammen.",
+    "secondaryText": "Hmm, dokuz kareyi birlikte sayalım."
+  },
+  {
+    "cueId": "times_board.nine.ask_way",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Schau, wo die bunten Felder liegen. Wie kommst du mit einem Blick 9 weiter?",
+    "secondaryText": "Renkli karelerin yerine bak. Tek bakışta 9 ileriye nasıl gidersin?"
+  },
+  {
+    "cueId": "times_board.nine.way_left",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Eine Zeile hinunter, ein Feld nach links",
+    "secondaryText": "Bir satır aşağı, bir kare sola"
+  },
+  {
+    "cueId": "times_board.nine.way_right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Eine Zeile hinunter, ein Feld nach rechts",
+    "secondaryText": "Bir satır aşağı, bir kare sağa"
+  },
+  {
+    "cueId": "times_board.nine.way_two",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Zwei Zeilen hinunter, gerade nach unten",
+    "secondaryText": "İki satır aşağı, dümdüz"
+  },
+  {
+    "cueId": "times_board.nine.way_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Wie kommst du 9 weiter? Klick auf ein Bild.",
+    "secondaryText": "9 ileriye nasıl gidersin? Bir resme tıkla."
+  },
+  {
+    "cueId": "times_board.nine.way_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau von der 18 zur 27, dann zur 36. Wohin geht der Weg auf der Tafel? Klick auf das Bild, das passt.",
+    "secondaryText": "On sekizden yirmi yediye, yirmi yediden otuz altıya bak. Yol tabloda nereye gidiyor? Uygun resme tıkla."
+  },
+  {
+    "cueId": "times_board.nine.way_right_ans",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Eine Zeile hinunter sind 10. Eins zurück macht 9. So entsteht eine schräge Strasse!",
+    "secondaryText": "Mır mır! Bir satır aşağı 10 eder. Bir geri gelince 9 olur. Böylece eğik bir yol çıkıyor!"
+  },
+  {
+    "cueId": "times_board.nine.way_gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, fahr mit dem Finger von der 18 zur 27. Wohin geht es?",
+    "secondaryText": "Hmm, parmağınla on sekizden yirmi yediye git. Yol nereye gidiyor?"
+  },
+  {
+    "cueId": "times_board.nine.digits",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Lies die Zahlen der Neunerreihe. Die Zehner werden grösser: 0, 1, 2, 3. Und die Einer?",
+    "secondaryText": "Dokuzar sayınca çıkan sayıları oku. Onlar basamağı büyüyor: 0, 1, 2, 3. Peki birler basamağı?"
+  },
+  {
+    "cueId": "times_board.nine.ones_down",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Sie werden kleiner",
+    "secondaryText": "Birler küçülüyor"
+  },
+  {
+    "cueId": "times_board.nine.ones_up",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Sie werden grösser",
+    "secondaryText": "Birler büyüyor"
+  },
+  {
+    "cueId": "times_board.nine.ones_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Was machen die Einer? Klick auf deine Antwort.",
+    "secondaryText": "Birler ne yapıyor? Cevabına tıkla."
+  },
+  {
+    "cueId": "times_board.nine.ones_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Auf dem Streifen stehen die Zahlen der Neunerreihe. Lies nur die Einer, eine nach der anderen. Klick auf die Antwort, die passt.",
+    "secondaryText": "Şeritte dokuzar saymanın sayıları var. Sadece birleri sırayla oku. Uygun cevaba tıkla."
+  },
+  {
+    "cueId": "times_board.nine.ones_right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Genau! 9, 8, 7, 6. Die Zehner werden grösser, die Einer kleiner.",
+    "secondaryText": "Bildin! 9, 8, 7, 6. Onlar basamağı büyüyor, birler küçülüyor."
+  },
+  {
+    "cueId": "times_board.nine.ones_gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, lies nur die Einer: 9, 8, 7. Werden sie grösser oder kleiner?",
+    "secondaryText": "Hmm, sadece birlere bak: 9, 8, 7. Büyüyor mu, küçülüyor mu?"
+  },
+  {
+    "cueId": "times_board.nine.ninety",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Und die 90 steht ganz rechts. Dort fängt eine neue schräge Strasse an: 90, 99.",
+    "secondaryText": "90 da en sağda duruyor. Orada yeni bir eğik yol başlıyor: 90, 99."
+  },
+  {
+    "cueId": "times_board.four.claim",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Miau! Jetzt malt Oma die Viererreihe. Ich weiss schon, wie sie aussieht: gerade Strassen von oben bis unten, wie bei der Zweierreihe. Stimmt doch, oder?",
+    "secondaryText": "Miyav! Şimdi babaanne dörder saymayı boyuyor. Neye benzeyeceğini biliyorum: ikişer saymadaki gibi düz yollar, yukarıdan aşağıya. Sence doğru mu?"
+  },
+  {
+    "cueId": "times_board.four.yes",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ja, wie die Zweierreihe",
+    "secondaryText": "Evet, ikişerdeki gibi"
+  },
+  {
+    "cueId": "times_board.four.no",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Nein, ein anderes Bild",
+    "secondaryText": "Hayır, başka bir resim"
+  },
+  {
+    "cueId": "times_board.four.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Stimmt das? Klick auf deine Antwort.",
+    "secondaryText": "Doğru mu? Cevabına tıkla."
+  },
+  {
+    "cueId": "times_board.four.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich sage: Die Viererreihe macht gerade Strassen wie die Zweierreihe. Was meinst du? Klick auf eine Antwort. Dann malen wir und prüfen.",
+    "secondaryText": "Diyorum ki: Dörder sayınca da ikişerdeki gibi düz yollar çıkıyor. Sen ne dersin? Bir cevaba tıkla. Sonra boyayıp kontrol ederiz."
+  },
+  {
+    "cueId": "times_board.four.check_yes",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Hüpf in Viererschritten bis 40 und tipp jedes Feld an, auf dem du landest.",
+    "secondaryText": "Hadi kontrol edelim! Dörder zıpla, kırka kadar konduğun her kareye dokun."
+  },
+  {
+    "cueId": "times_board.four.check_no",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ein anderes Bild? Prüfen wir es! Hüpf in Viererschritten bis 40 und tipp jedes Feld an, auf dem du landest.",
+    "secondaryText": "Başka bir resim mi? Hadi kontrol edelim! Dörder zıpla, kırka kadar konduğun her kareye dokun."
+  },
+  {
+    "cueId": "times_board.four.tap_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp das nächste Feld an: immer 4 weiter.",
+    "secondaryText": "Sıradaki kareye dokun: hep 4 ileri."
+  },
+  {
+    "cueId": "times_board.four.tap_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Fang bei der 4 an. Von jedem bunten Feld zählst du 4 weiter und tippst dort. So geht es bis 40.",
+    "secondaryText": "Dörtten başla. Her renkli kareden 4 say ve oraya dokun. Kırka kadar böyle devam et."
+  },
+  {
+    "cueId": "times_board.four.gentle_start",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die Viererreihe fängt bei der 4 an. Such die 4.",
+    "secondaryText": "Hmm, dörder saymaya dörtten başlıyoruz. Dördü bul."
+  },
+  {
+    "cueId": "times_board.four.gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir zusammen. Vom letzten bunten Feld: eins, zwei, drei, vier.",
+    "secondaryText": "Hmm, hadi birlikte sayalım. Son renkli kareden: bir, iki, üç, dört."
+  },
+  {
+    "cueId": "times_board.four.oops",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Schau: die 4, die 14, die 24. Die 14 bleibt weiss, meine Strassen haben Lücken. Da habe ich mich vertan!",
+    "secondaryText": "Aa! Bak: 4, 14, 24. On dört beyaz kalıyor, yollarımda boşluk var. Yanılmışım!"
+  },
+  {
+    "cueId": "times_board.four.you_right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Du hattest recht. Gut, dass du es geprüft hast!",
+    "secondaryText": "Haklıymışsın. İyi ki kontrol ettin!"
+  },
+  {
+    "cueId": "times_board.four.we_both",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wir haben es beide geglaubt. Gut, dass wir es geprüft haben!",
+    "secondaryText": "İkimiz de öyle sandık. İyi ki kontrol ettik!"
+  },
+  {
+    "cueId": "times_board.four.picture",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Viererreihe malt ihr eigenes Bild: ein Muster wie ein Schachbrett, mit Lücken.",
+    "secondaryText": "Dörder sayınca kendi resmi çıkıyor: dama tahtası gibi boşluklu bir desen."
+  },
+  {
+    "cueId": "times_board.both.look",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Jetzt male ich die Zweierreihe dazu, hellblau mit Punkten. Schau genau: Wo liegen die Felder der Viererreihe?",
+    "secondaryText": "Şimdi ikişer saymayı da açık mavi ve noktalı boyuyorum. İyi bak: Dörder saymanın kareleri nerede?"
+  },
+  {
+    "cueId": "times_board.both.judge",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Liegt jedes Feld der Viererreihe auch auf einer hellblauen Strasse?",
+    "secondaryText": "Dörder saymanın her karesi açık mavi bir yolda mı?"
+  },
+  {
+    "cueId": "times_board.both.judge_yes",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, jedes",
+    "secondaryText": "Evet, hepsi"
+  },
+  {
+    "cueId": "times_board.both.judge_no",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Nein, nur manche",
+    "secondaryText": "Hayır, bazıları"
+  },
+  {
+    "cueId": "times_board.both.judge_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Liegt jedes Feld auf einer hellblauen Strasse? Klick auf deine Antwort.",
+    "secondaryText": "Her kare açık mavi bir yolda mı? Cevabına tıkla."
+  },
+  {
+    "cueId": "times_board.both.judge_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hellblau mit Punkten ist die Zweierreihe. Schau auf jedes kräftige Feld der Viererreihe. Liegt es auf einer hellblauen Strasse? Klick auf deine Antwort.",
+    "secondaryText": "Açık mavi ve noktalı olan ikişer sayma. Dörder saymanın her koyu karesine bak. Açık mavi bir yolda mı? Cevabına tıkla."
+  },
+  {
+    "cueId": "times_board.both.judge_right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Genau! Jedes Feld der Viererreihe liegt auf einer hellblauen Strasse.",
+    "secondaryText": "Bildin! Dörder saymanın her karesi açık mavi bir yolda."
+  },
+  {
+    "cueId": "times_board.both.judge_look",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau, wie sie leuchten: Jedes Feld der Viererreihe liegt auf einer hellblauen Strasse.",
+    "secondaryText": "Hmm, parlayan karelere bak: Dörder saymanın her karesi açık mavi bir yolda."
+  },
+  {
+    "cueId": "times_board.both.ask",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Die Zweierreihe hat noch mehr Felder. Tipp eines an, das nur hellblau mit Punkten ist.",
+    "secondaryText": "İkişer saymada daha çok kare var. Sadece açık mavi ve noktalı olan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.both.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp ein Feld an, das nur hellblau mit Punkten ist.",
+    "secondaryText": "Sadece açık mavi ve noktalı olan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.both.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hellblau mit Punkten ist die Zweierreihe, kräftig die Viererreihe. Manche Felder haben beides. Such eines, das nur hellblau mit Punkten ist, und tipp es an.",
+    "secondaryText": "Açık mavi ve noktalı olan ikişer sayma, koyu renk dörder sayma. Bazı karelerde ikisi de var. Sadece açık mavi ve noktalı olan birini bul ve ona dokun."
+  },
+  {
+    "cueId": "times_board.both.right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Genau! Dieses Feld ist nur in der Zweierreihe. Die Viererreihe hüpft darüber.",
+    "secondaryText": "Bildin! Bu kare sadece ikişer saymada var. Dörder sayınca üstünden atlıyoruz."
+  },
+  {
+    "cueId": "times_board.both.gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, dieses Feld hat beides. Such ein Feld, das nur hellblau mit Punkten ist.",
+    "secondaryText": "Hmm, bu karede ikisi de var. Sadece açık mavi ve noktalı olan bir kare ara."
+  },
+  {
+    "cueId": "times_board.both.gentle_white",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, dieses Feld ist weiss. Such ein hellblaues Feld mit Punkten.",
+    "secondaryText": "Hmm, bu kare beyaz. Açık mavi ve noktalı bir kare ara."
+  },
+  {
+    "cueId": "times_board.both.sum",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jede Zahl der Viererreihe ist auch in der Zweierreihe. Und die Zweierreihe hat noch mehr: 6, 10, 14.",
+    "secondaryText": "Dörder sayınca bulduğumuz her sayı, ikişer saymada da var. İkişer saymada daha çoğu var: 6, 10, 14."
+  },
+  {
+    "cueId": "times_board.why.a",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil ein Viererschritt zwei Zweierschritte sind.",
+    "secondaryText": "Çünkü 4 ileri, iki kere 2 ileri demektir."
+  },
+  {
+    "cueId": "times_board.why.b",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil 4 eine viel grössere Zahl ist als 2.",
+    "secondaryText": "Çünkü 4, ikiden çok daha büyük bir sayıdır."
+  },
+  {
+    "cueId": "times_board.why.c",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil die Viererreihe bei der 4 anfängt.",
+    "secondaryText": "Çünkü dörder saymaya dörtten başlıyoruz."
+  },
+  {
+    "cueId": "times_board.why.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf den Grund, der stimmt.",
+    "secondaryText": "Doğru sebebe tıkla."
+  },
+  {
+    "cueId": "times_board.why.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau dir die drei Karten an. Warum ist jede Zahl der Viererreihe auch in der Zweierreihe? Klick auf den Grund.",
+    "secondaryText": "Üç karta bak. Dörder saymadaki sayılar neden ikişer saymada da var? Sebebin kartına tıkla."
+  },
+  {
+    "cueId": "times_board.why.gentle_b",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die 9 ist auch viel grösser als 2. Und die 9 bleibt weiss. Schau auf die Sprünge.",
+    "secondaryText": "Hmm, 9 da ikiden çok daha büyük. 9 ise beyaz kalıyor. Zıplamalara bak."
+  },
+  {
+    "cueId": "times_board.why.gentle_c",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die Dreierreihe fängt bei der 3 an. Und die 3 bleibt weiss. Schau auf die Sprünge.",
+    "secondaryText": "Hmm, üçer saymaya üçten başlıyoruz. 3 ise beyaz kalıyor. Zıplamalara bak."
+  },
+  {
+    "cueId": "times_board.why.once",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wähl noch einmal einen Grund.",
+    "secondaryText": "Bir sebep daha seç."
+  },
+  {
+    "cueId": "times_board.why.right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Zwei Zweierschritte sind ein Viererschritt. So landet die Viererreihe immer auf der Zweierreihe.",
+    "secondaryText": "Mır mır! İki kere 2 zıplamak, bir kere 4 zıplamaktır. Bu yüzden dörder sayınca hep ikişer saymanın karelerine konuyoruz."
+  },
+  {
+    "cueId": "times_board.idea.idea",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Jede Reihe malt ihr eigenes Bild. Die Zweier, Fünfer und Zehner machen gerade Strassen. Die Neuner machen eine schräge Strasse.",
+    "secondaryText": "Her sayma kendi resmini çiziyor. İkişer, beşer ve onar sayınca düz yollar çıkıyor. Dokuzar sayınca eğik bir yol çıkıyor."
+  },
+  {
+    "cueId": "times_board.idea.idea2",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Und jede Zahl der Viererreihe ist auch in der Zweierreihe.",
+    "secondaryText": "Dörder saymadaki her sayı, ikişer saymada da var."
+  },
+  {
+    "cueId": "times_board.idea.useful",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Das hilft dir: Endet eine Zahl auf 0 oder 5? Dann ist sie in der Fünferreihe. Das siehst du an den Strassen.",
+    "secondaryText": "Bu işine yarar: Sayı 0 ya da 5 ile mi bitiyor? O zaman beşer sayınca ona varırız. Bunu yollardan görürsün."
+  },
+  {
+    "cueId": "times_board.idea.card",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Endet auf 0 oder 5: Fünferreihe",
+    "secondaryText": "0 ya da 5 ile biter: beşer sayma"
+  },
+  {
+    "cueId": "times_board.idea.board.2",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zweierreihe",
+    "secondaryText": "İkişer sayma"
+  },
+  {
+    "cueId": "times_board.idea.board.4",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Viererreihe und Zweierreihe",
+    "secondaryText": "Dörder ve ikişer sayma"
+  },
+  {
+    "cueId": "times_board.idea.board.5",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Fünferreihe und Zehnerreihe",
+    "secondaryText": "Beşer ve onar sayma"
+  },
+  {
+    "cueId": "times_board.idea.board.9",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Neunerreihe",
+    "secondaryText": "Dokuzar sayma"
+  },
+  {
+    "cueId": "times_board.idea.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Jetzt üben.",
+    "secondaryText": "Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "times_board.idea.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hier sind die Bilder der Reihen. Schau sie dir in Ruhe an. Dann klick auf Jetzt üben.",
+    "secondaryText": "Burada saymaların resimleri var. Onlara rahatça bak. Sonra Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "times_board.practice.scene",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Jetzt du! Ich zeige dir eine Reihe und eine Zahl im Kreis.",
+    "secondaryText": "Şimdi sen! Sana bir sayma ve halka içinde bir sayı gösteriyorum."
+  },
+  {
+    "cueId": "times_board.practice.ask.2",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Zweierreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "İkişer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.ask.3",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Dreierreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "Üçer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.ask.4",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Viererreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "Dörder zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.ask.5",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Fünferreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "Beşer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.ask.6",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Sechserreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "Altışar zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.ask.7",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Siebnerreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "Yedişer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.ask.8",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Achterreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "Sekizer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.ask.9",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wir hüpfen die Neunerreihe. Landen wir auf der Zahl im Kreis?",
+    "secondaryText": "Dokuzar zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+    "cueId": "times_board.practice.yes",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, landen darauf",
+    "secondaryText": "Evet, konarız"
+  },
+  {
+    "cueId": "times_board.practice.no",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Nein, hüpfen darüber",
+    "secondaryText": "Hayır, atlarız"
+  },
+  {
+    "cueId": "times_board.practice.hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Landen wir auf der Zahl im Kreis? Klick auf deine Antwort.",
+    "secondaryText": "Halkadaki sayıya konar mıyız? Cevabına tıkla."
+  },
+  {
+    "cueId": "times_board.practice.help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die ersten drei Felder der Reihe sind bunt. Landen wir auf der Zahl im Kreis? Klick auf deine Antwort. Dann malen wir die Reihe fertig.",
+    "secondaryText": "Saymanın ilk üç karesi renkli. Halkadaki sayıya konar mıyız? Cevabına tıkla. Sonra saymayı boyayıp bitiririz."
+  },
+  {
+    "cueId": "times_board.practice.kitty_in",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich glaube, wir landen auf der Zahl im Kreis. Was meinst du?",
+    "secondaryText": "Bence halkadaki sayıya konarız. Sen ne dersin?"
+  },
+  {
+    "cueId": "times_board.practice.kitty_out",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich glaube, wir hüpfen über die Zahl im Kreis. Was meinst du?",
+    "secondaryText": "Bence halkadaki sayının üstünden atlarız. Sen ne dersin?"
+  },
+  {
+    "cueId": "times_board.practice.right_in",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Die Reihe landet genau auf der Zahl im Kreis.",
+    "secondaryText": "Mır mır! Tam halkadaki sayıya konduk."
+  },
+  {
+    "cueId": "times_board.practice.right_out",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Die Reihe hüpft über die Zahl im Kreis.",
+    "secondaryText": "Mır mır! Halkadaki sayının üstünden atladık."
+  },
+  {
+    "cueId": "times_board.practice.look_in",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau: Die Reihe landet auf der Zahl im Kreis. Die Zahl ist in der Reihe.",
+    "secondaryText": "Hmm, bak: Halkadaki sayıya konduk. Bu sayı bu saymada var."
+  },
+  {
+    "cueId": "times_board.practice.look_out",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau: Die Reihe hüpft über die Zahl im Kreis. Die Zahl wohnt woanders.",
+    "secondaryText": "Hmm, bak: Halkadaki sayının üstünden atladık. Bu sayı başka bir saymada."
+  },
+  {
+    "cueId": "times_board.practice.kitty_oops",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Da habe ich mich vertan. Gut, dass du hingeschaut hast!",
+    "secondaryText": "Aa! Yanılmışım. İyi ki baktın!"
+  },
+  {
+    "cueId": "times_board.practice.kitty_good",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Diesmal hatte ich recht. Du hast gut geprüft!",
+    "secondaryText": "Bu sefer haklıymışım. İyi kontrol ettin!"
+  },
+  {
+    "cueId": "times_board.practice.next",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Noch eine Zahl? Klick auf Nochmal. Oder probier Steiler.",
+    "secondaryText": "Bir sayı daha mı? Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+    "cueId": "times_board.practice.row_label.2",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zweierreihe",
+    "secondaryText": "İkişer sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.3",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Dreierreihe",
+    "secondaryText": "Üçer sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.4",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Viererreihe",
+    "secondaryText": "Dörder sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.5",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Fünferreihe",
+    "secondaryText": "Beşer sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.6",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Sechserreihe",
+    "secondaryText": "Altışar sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.7",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Siebnerreihe",
+    "secondaryText": "Yedişer sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.8",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Achterreihe",
+    "secondaryText": "Sekizer sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.9",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Neunerreihe",
+    "secondaryText": "Dokuzar sayma"
+  },
+  {
+    "cueId": "times_board.practice.row_label.10",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zehnerreihe",
+    "secondaryText": "Onar sayma"
+  },
+  {
+    "cueId": "times_board.steep.both.3_2",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Dreierreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an.",
+    "secondaryText": "Üçer sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.5_2",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Fünferreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an.",
+    "secondaryText": "Beşer sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.7_2",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Siebnerreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an.",
+    "secondaryText": "Yedişer sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.9_2",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Neunerreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an.",
+    "secondaryText": "Dokuzar sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.4_3",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Viererreihe ist bunt. Welche Felder sind auch in der Dreierreihe? Tipp drei davon an.",
+    "secondaryText": "Dörder sayınca boyadık. Hangi karelere üçer sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.5_3",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Fünferreihe ist bunt. Welche Felder sind auch in der Dreierreihe? Tipp drei davon an.",
+    "secondaryText": "Beşer sayınca boyadık. Hangi karelere üçer sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.7_3",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Siebnerreihe ist bunt. Welche Felder sind auch in der Dreierreihe? Tipp drei davon an.",
+    "secondaryText": "Yedişer sayınca boyadık. Hangi karelere üçer sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.5_4",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Fünferreihe ist bunt. Welche Felder sind auch in der Viererreihe? Tipp drei davon an.",
+    "secondaryText": "Beşer sayınca boyadık. Hangi karelere dörder sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.6_4",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Sechserreihe ist bunt. Welche Felder sind auch in der Viererreihe? Tipp drei davon an.",
+    "secondaryText": "Altışar sayınca boyadık. Hangi karelere dörder sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both.9_6",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Neunerreihe ist bunt. Welche Felder sind auch in der Sechserreihe? Tipp drei davon an.",
+    "secondaryText": "Dokuzar sayınca boyadık. Hangi karelere altışar sayınca da varırız? Üçüne dokun."
+  },
+  {
+    "cueId": "times_board.steep.both_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp ein Feld an, das in beiden Reihen ist.",
+    "secondaryText": "İki saymada da olan bir kareye dokun."
+  },
+  {
+    "cueId": "times_board.steep.both_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die bunten Felder sind die erste Reihe. Hüpf in Gedanken die zweite Reihe. Wo landest du auf einem bunten Feld? Tipp drei solche Felder an.",
+    "secondaryText": "Renkli kareler birinci sayma. İkinci saymayı aklından zıpla. Renkli bir kareye konduğun yeri bul. Böyle üç kareye dokun."
+  },
+  {
+    "cueId": "times_board.steep.both_gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, hüpfen wir die zweite Reihe zusammen, bis zu deinem Feld.",
+    "secondaryText": "Hmm, ikinci saymayı birlikte zıplayalım, senin karene kadar."
+  },
+  {
+    "cueId": "times_board.steep.both_white",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, such ein buntes Feld. Die Zahl ist in beiden Reihen.",
+    "secondaryText": "Hmm, renkli bir kare ara. Sayı iki saymada da olmalı."
+  },
+  {
+    "cueId": "times_board.steep.next",
+    "category": "times_board",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Welche Zahl ist als Nächstes in beiden Reihen?",
+    "secondaryText": "İki saymada da olan sıradaki sayı hangisi?"
+  },
+  {
+    "cueId": "times_board.steep.next_hint",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Welche Zahl kommt als Nächstes? Klick auf deine Antwort.",
+    "secondaryText": "Sıradaki sayı hangisi? Cevabına tıkla."
+  },
+  {
+    "cueId": "times_board.steep.next_help",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau, wie weit die drei Zahlen auseinander liegen. Spring noch einmal so weit. Klick auf deine Antwort.",
+    "secondaryText": "Üç sayı arasındaki aralığa bak. Bir kere daha o kadar zıpla. Cevabına tıkla."
+  },
+  {
+    "cueId": "times_board.steep.next_right",
+    "category": "times_board",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Die Felder in beiden Reihen kommen in gleichen Sprüngen.",
+    "secondaryText": "Mır mır! İki saymada da olan kareler hep aynı aralıkla geliyor."
+  },
+  {
+    "cueId": "times_board.steep.next_gentle",
+    "category": "times_board",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, schau die drei Zahlen an. Wie gross ist der Sprung von einer zur nächsten?",
+    "secondaryText": "Hmm, üç sayıya bak. Birinden ötekine ne kadar zıplıyoruz?"
+  },
+  {
+    "cueId": "times_board.steep.both_see",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schau: Wo beide Farben sind, treffen sich die zwei Reihen.",
+    "secondaryText": "Bak: İki rengin olduğu yerde iki sayma buluşuyor."
+  },
+  {
+    "cueId": "times_board.steep.claim",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Die Viererreihe hat nur gerade Zahlen. Also ist jede gerade Zahl in der Viererreihe: 6, 10, 14! Stimmt doch, oder?",
+    "secondaryText": "Dörder sayınca hep çift sayılar çıkıyor. O zaman her çift sayı dörder saymada var: 6, 10, 14! Sence doğru mu?"
+  },
+  {
+    "cueId": "times_board.steep.claim_true",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Jede Zahl der Achterreihe ist auch in der Viererreihe: 8, 16, 24! Stimmt doch, oder?",
+    "secondaryText": "Sekizer sayınca çıkan her sayı dörder saymada da var: 8, 16, 24! Sence doğru mu?"
+  },
+  {
+    "cueId": "times_board.steep.claim_yes",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, jede Zahl",
+    "secondaryText": "Evet, her sayı"
+  },
+  {
+    "cueId": "times_board.steep.claim_no",
+    "category": "times_board",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Nein, nur manche",
+    "secondaryText": "Hayır, bazıları"
+  },
+  {
+    "cueId": "times_board.steep.claim_help",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Jede gerade Zahl ist in der Viererreihe. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es auf der Tafel.",
+    "secondaryText": "Diyorum ki: Her çift sayıya dörder sayınca varırız. Sen ne dersin? Bir cevaba tıkla. Sonra tabloda kontrol ederiz."
+  },
+  {
+    "cueId": "times_board.steep.claim_true_help",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Jede Zahl der Achterreihe ist in der Viererreihe. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es auf der Tafel.",
+    "secondaryText": "Diyorum ki: Sekizer saymadaki her sayı dörder saymada da var. Sen ne dersin? Bir cevaba tıkla. Sonra tabloda kontrol ederiz."
+  },
+  {
+    "cueId": "times_board.steep.claim_check",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir es! Tipp auf die 6.",
+    "secondaryText": "Hadi kontrol edelim! Altıya dokun."
+  },
+  {
+    "cueId": "times_board.steep.claim_check_true",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir es! Tipp auf die 8.",
+    "secondaryText": "Hadi kontrol edelim! Sekize dokun."
+  },
+  {
+    "cueId": "times_board.steep.claim_oops",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Die 6 ist gerade, und sie bleibt weiss. Die Viererreihe hüpft von 4 auf 8. Da habe ich mich vertan!",
+    "secondaryText": "6 çift bir sayı. Yine de beyaz kalıyor. Dörder sayınca dörtten sekize zıplıyoruz. Yanılmışım!"
+  },
+  {
+    "cueId": "times_board.steep.claim_fix",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Die geraden Zahlen sind die Zweierreihe. Die Viererreihe ist ein Teil davon.",
+    "secondaryText": "Çift sayılar ikişer saymada. Dörder sayma onun bir parçası."
+  },
+  {
+    "cueId": "times_board.steep.claim_true_see",
+    "category": "times_board",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Die 8 ist bunt. Ein Achterschritt sind zwei Viererschritte.",
+    "secondaryText": "8 renkli. 8 ileri, iki kere 4 ileri demektir."
+  },
+  {
     "cueId": "times_ten.title",
     "category": "times_ten",
     "emotion": "warm",

@@ -3,6 +3,7 @@
 import { readdirSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { RESUME_KEY } from "../../src/play/kit/resume.ts";
+import { COLOR } from "../../src/play/stories/times-board/art.tsx";
 import { expect, lineOf, test } from "./fixtures.ts";
 import { STORY_MIN, overflows, undersized } from "./measure.ts";
 import { TABLETS, TARGETS, checkScreen } from "./mid/types.ts";
@@ -88,6 +89,39 @@ test("walk:K9-contrast: go, same and diff buttons read at 4.5 to 1", async ({ pa
     });
   });
   for (const r of ratios) expect(r.ratio, r.tone).toBeGreaterThanOrEqual(4.5);
+});
+
+test("walk:K9-contrast times-board: the board's digits read at 4.5 to 1 on every board colour", async ({ page, walk }, info) => {
+  test.skip(info.project.name !== "chrome", "chrome");
+  await walk.open("times-board");
+  // Fills and dots sit under the digits; the rim colours sit beside them.
+  const fills = [COLOR.row, COLOR.dots, COLOR.second, COLOR.dotsRim];
+  const ratios = await page.evaluate((list) => {
+    const lum = (c: string) => {
+      const [r, g, b] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+        const s = Number(v) / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+    };
+    const host = document.querySelector(".pl-story");
+    if (!host) throw new Error("walk: no story");
+    const num = document.createElement("span");
+    num.className = "pl-hb-num";
+    host.append(num);
+    const ink = lum(getComputedStyle(num).color);
+    num.remove();
+    return list.map((fill) => {
+      const probe = document.createElement("span");
+      probe.style.color = fill;
+      host.append(probe);
+      const l = lum(getComputedStyle(probe).color);
+      probe.remove();
+      const [l1, l2] = [ink, l].sort((x, y) => y - x);
+      return { fill, ratio: ((l1 ?? 0) + 0.05) / ((l2 ?? 0) + 0.05) };
+    });
+  }, fills);
+  for (const r of ratios) expect(r.ratio, r.fill).toBeGreaterThanOrEqual(4.5);
 });
 
 for (const id of WALKED) {

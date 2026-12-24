@@ -1,0 +1,395 @@
+// P01 practice: in or out (normal and steep A), in both rows (steep B), KI-tty's even-number claim (steep C, the first
+// round after each "Steiler"). One control group in Actions at a time: the verdict, then "Fertig malen", then the bar.
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
+import {
+  Actions,
+  HundredBoard,
+  Hint,
+  JudgeButtons,
+  KIT,
+  NumberChoices,
+  PracticeBar,
+  Scene,
+  multiplesOf,
+  sfx,
+  useCounting,
+  useHelp,
+  useKitty,
+} from "../../kit/index.ts";
+import type { Band, BoardLayer, HundredBoardProps, Kitty, Practice } from "../../kit/index.ts";
+import { COLOR, PencilSvg, RowSign } from "./art.tsx";
+import { claimC, guessOf, nextNormal, nextSteep, pairOptions } from "./draws.ts";
+import type { Round } from "./draws.ts";
+import { PAIRS } from "./rows.ts";
+import { FillButton, Stage, useKeys } from "./stage.tsx";
+import { T } from "./text.ts";
+
+type Paint = NonNullable<HundredBoardProps["paint"]>;
+type Rings = NonNullable<HundredBoardProps["ringSeq"]>;
+type Focus = NonNullable<HundredBoardProps["focus"]>;
+
+interface PState {
+  readonly round: Round;
+  readonly guess: "in" | "out" | null;
+  readonly band: Band;
+  /** Goes up with every round: the round's key. */
+  readonly n: number;
+}
+
+export interface TimesPractice {
+  readonly st: PState | null;
+  /** The first round after "Jetzt üben", with the scene line. */
+  start(): void;
+  /** For PracticeBar: "Nochmal" keeps the band, "Steiler" switches it. */
+  readonly bar: Practice<"n">;
+}
+
+const rowName = (r: number) => T.practice.rowLabel[r] ?? T.practice.rowLabel[2];
+
+/** Says a new round's first part: the ask (and KI-tty's guess), the pair line, or the claim. */
+function sayRound(k: Kitty, st: PState, first: boolean): void {
+  const { round, guess } = st;
+  if (round.kind === "B") {
+    const p = PAIRS[round.pair ?? 0];
+    k.say(T.steep.both[`${p.b}_${p.a}`] ?? T.steep.bothHint);
+    return;
+  }
+  if (round.kind === "C") {
+    k.say(round.n === 8 ? T.steep.claimTrue : T.steep.claim, { mood: "proud" });
+    return;
+  }
+  const ask = () => k.say(T.practice.ask[round.r] ?? T.practice.hint, guess ? { then: () => k.say(guess === "in" ? T.practice.kittyIn : T.practice.kittyOut, { mood: "proud" }) } : undefined);
+  if (first) k.say(T.practice.scene, { then: ask });
+  else ask();
+}
+
+export function useTimesPractice(): TimesPractice {
+  const k = useKitty();
+  const [st, setSt] = useState<PState | null>(null);
+  const cur = useRef(st);
+  cur.current = st;
+  const begin = (next: PState, first: boolean) => {
+    cur.current = next;
+    setSt(next);
+    sayRound(k, next, first);
+  };
+  const next = (band?: Band) => {
+    const was = cur.current;
+    const b = band ?? was?.band ?? "normal";
+    const prev = was?.round ?? null;
+    // "Steiler" from the normal band always opens with the claim round.
+    const round = b === "steep" ? (was?.band !== "steep" ? claimC() : nextSteep(prev)) : nextNormal(prev);
+    begin({ round, guess: guessOf(round), band: b, n: (was?.n ?? 0) + 1 }, false);
+  };
+  return {
+    st,
+    start() {
+      const round = nextNormal(cur.current?.round ?? null);
+      begin({ round, guess: guessOf(round), band: "normal", n: (cur.current?.n ?? 0) + 1 }, true);
+    },
+    bar: { nums: null, band: st?.band ?? "normal", round: st?.n ?? 0, next },
+  };
+}
+
+/** Focus never falls to the page: when the group in Actions changes and focus fell, it goes to the new group's first button. */
+function useActionsFocus(ref: RefObject<HTMLDivElement | null>, group: string): void {
+  useLayoutEffect(() => {
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return;
+    ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
+  }, [group]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+export function PracticeView({ p, onBack }: { p: TimesPractice; onBack: () => void }) {
+  const st = p.st;
+  if (!st) return null;
+  const bar = (guide: boolean) => <PracticeBar practice={p.bar} back={{ label: KIT.back, onClick: onBack }} guide={guide} />;
+  if (st.round.kind === "B") return <BothRound key={st.n} round={st.round} bar={bar} />;
+  if (st.round.kind === "C") return <ClaimRound key={st.n} round={st.round} bar={bar} />;
+  return <InOutRound key={st.n} round={st.round} guess={st.guess} bar={bar} />;
+}
+
+type Bar = (guide: boolean) => ReactNode;
+
+const rowLayer = (id: string, cells: readonly number[]): BoardLayer => ({ id, cells, look: "fill", color: COLOR.row, state: T.cell.painted });
+
+function InOutRound({ round, guess, bar }: { round: Round; guess: "in" | "out" | null; bar: Bar }) {
+  const k = useKitty();
+  const key = useKeys();
+  const act = useRef<HTMLDivElement>(null);
+  const { r, n } = round;
+  const [phase, setPhase] = useState<"verdict" | "fill" | "paint" | "done">("verdict");
+  const [picked, setPicked] = useState<"in" | "out" | null>(null);
+  const [painted, setPainted] = useState<readonly number[]>([r, 2 * r, 3 * r]);
+  const [paint, setPaint] = useState<Paint | null>(null);
+  useActionsFocus(act, phase);
+  useHelp(phase === "verdict" ? T.practice.help : phase === "fill" ? T.any.fillHint : null);
+
+  const pick = (id: "in" | "out") => {
+    k.cut();
+    setPicked(id);
+    setPhase("fill");
+    k.say(T.any.fillHint);
+  };
+  const fill = () => {
+    k.cut();
+    const all = multiplesOf(r);
+    const rest = all.filter((x) => x > 3 * r);
+    setPainted(all);
+    // At least 1.5 s of painting, so the Schau zu reads as a show for every row (and "Nochmal" can meet it).
+    setPaint({
+      key: key(),
+      layer: "row",
+      cells: rest,
+      stagger: Math.max(60, Math.round(1500 / Math.max(rest.length, 1))),
+      onDone: () => {
+        setPhase("done");
+        const right = picked === round.verdict;
+        const line = round.verdict === "in" ? (right ? T.practice.rightIn : T.practice.lookIn) : right ? T.practice.rightOut : T.practice.lookOut;
+        const after = () => k.say(T.practice.next);
+        k.say(line, { then: guess ? () => k.say(guess === round.verdict ? T.practice.kittyGood : T.practice.kittyOops, { then: after }) : after });
+      },
+    });
+    setPhase("paint");
+  };
+
+  return (
+    <>
+      <Scene>
+        <Stage
+          className={`times-board-round-${round.kind}${guess ? " times-board-claim" : ""}`}
+          sign={<RowSign name={rowName(r)} nums={[r, 2 * r, 3 * r]} />}
+          col={phase === "verdict" ? <Hint line={T.practice.hint} silent /> : phase === "fill" ? <Hint line={T.any.fillHint} silent /> : null}
+        >
+          {(pitch) => <HundredBoard pitch={pitch} label={T.board.label} layers={[rowLayer("row", painted)]} rings={[{ n, strong: true }]} paint={paint} />}
+        </Stage>
+      </Scene>
+      <Actions compact>
+        <div ref={act} className="tb-act">
+          {phase === "verdict" && (
+            <JudgeButtons
+              size="compact"
+              choices={[
+                { id: "in", line: T.practice.yes },
+                { id: "out", line: T.practice.no },
+              ]}
+              onPick={pick}
+            />
+          )}
+          {phase === "fill" && <FillButton onClick={fill} />}
+          {(phase === "paint" || phase === "done") && bar(phase === "done")}
+        </div>
+      </Actions>
+    </>
+  );
+}
+
+function BothRound({ round, bar }: { round: Round; bar: Bar }) {
+  const k = useKitty();
+  const count = useCounting();
+  const key = useKeys();
+  const act = useRef<HTMLDivElement>(null);
+  const P = PAIRS[round.pair ?? 0];
+  const { a, b } = P;
+  const [phase, setPhase] = useState<"hunt" | "next" | "fill" | "paint" | "done">("hunt");
+  const [big, setBig] = useState<readonly number[]>(() => multiplesOf(b, P.open));
+  const [found, setFound] = useState<readonly number[]>([]);
+  const [opts, setOpts] = useState<readonly number[]>([]);
+  const [paint, setPaint] = useState<Paint | null>(() => ({ key: key(), layer: "big", cells: multiplesOf(b, P.open) }));
+  const [rings, setRings] = useState<Rings | null>(null);
+  const [focus] = useState<Focus>(() => ({ key: key() }));
+  useActionsFocus(act, phase);
+  useHelp(phase === "hunt" ? T.steep.bothHelp : phase === "next" ? T.steep.nextHelp : phase === "fill" ? T.any.fillHint : null);
+
+  const counted = count.shown("hop");
+  const glow = Array.from({ length: counted }, (_, i) => (i + 1) * a).filter((x) => x <= 100);
+
+  const tap = (n: number) => {
+    if (phase !== "hunt" || found.includes(n)) return;
+    k.cut();
+    if (n % a === 0 && n % b === 0) {
+      sfx.place();
+      const next = [...found, n];
+      setFound(next);
+      if (next.length === 3) {
+        setOpts(pairOptions(round.pair ?? 0));
+        setPhase("next");
+        k.say(T.steep.next);
+      }
+      return;
+    }
+    sfx.lookAgain();
+    k.react("wrongPick");
+    if (n % b === 0) {
+      k.say(T.steep.bothGentle);
+      // The smaller row hopped from 0 to just past her cell, each landing said.
+      count.run("hop", Math.floor(n / a) + 1, { say: (i) => String(i * a) });
+    } else k.say(T.steep.bothWhite);
+  };
+  const choose = (n: number) => {
+    k.cut();
+    if (n === P.right) {
+      setPhase("fill");
+      k.say(T.steep.nextRight);
+      return;
+    }
+    sfx.lookAgain();
+    k.react("wrongPick");
+    setRings({ key: key(), cells: P.both });
+    k.say(T.steep.nextGentle);
+  };
+  const fill = () => {
+    k.cut();
+    const allB = multiplesOf(b);
+    const allA = multiplesOf(a);
+    setBig(allB);
+    setPhase("paint");
+    setPaint({
+      key: key(),
+      layer: "big",
+      cells: allB.filter((x) => x > P.open),
+      onDone: () => {
+        setFound(allA);
+        setPaint({
+          key: key(),
+          layer: "found",
+          cells: allA.filter((x) => !P.both.includes(x)),
+          stagger: 40,
+          onDone: () => {
+            setPhase("done");
+            k.say(T.steep.bothSee, { then: () => k.say(T.practice.next) });
+          },
+        });
+      },
+    });
+  };
+
+  const closed = phase === "hunt" || phase === "next" || phase === "fill";
+  return (
+    <>
+      <Scene>
+        <Stage
+          className={`times-board-round-${round.kind}`}
+          sign={<RowSign name={rowName(b)} sought={{ painted: T.sign.painted, sought: T.sign.sought, row: rowName(a) }} />}
+          col={phase === "hunt" ? <Hint line={T.steep.bothHint} /> : phase === "next" ? <Hint line={T.steep.nextHint} silent /> : phase === "fill" ? <Hint line={T.any.fillHint} /> : null}
+        >
+          {(pitch) => (
+            <div data-l={P.L} className="tb-pair">
+              <HundredBoard
+                pitch={pitch}
+                label={T.board.label}
+                layers={[rowLayer("big", big), { id: "found", cells: found, look: "rim", color: COLOR.second, state: T.cell.rim }]}
+                glow={glow}
+                ringSeq={rings}
+                open={closed ? (x) => x <= P.open : undefined}
+                onTap={tap}
+                paint={paint}
+                focus={focus}
+              />
+            </div>
+          )}
+        </Stage>
+      </Scene>
+      <Actions compact>
+        <div ref={act} className="tb-act">
+          {phase === "next" && <NumberChoices options={opts} onPick={choose} />}
+          {phase === "fill" && <FillButton onClick={fill} />}
+          {(phase === "paint" || phase === "done") && bar(phase === "done")}
+        </div>
+      </Actions>
+    </>
+  );
+}
+
+function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
+  const k = useKitty();
+  const key = useKeys();
+  const act = useRef<HTMLDivElement>(null);
+  const right = round.n === 8;
+  const four = multiplesOf(4);
+  const [phase, setPhase] = useState<"verdict" | "tap" | "done" | "shown">("verdict");
+  const said = useRef<"yes" | "no">("yes");
+  const [dots, setDots] = useState<readonly number[]>([]);
+  const [eight, setEight] = useState<readonly number[]>([]);
+  const [paint, setPaint] = useState<Paint | null>(null);
+  // No board focus until her verdict: the verdict buttons are the round's live part.
+  const [focus, setFocus] = useState<Focus | null>(null);
+  useActionsFocus(act, phase === "shown" ? "done" : phase);
+  const check = right ? T.steep.claimCheckTrue : T.steep.claimCheck;
+  useHelp(phase === "verdict" ? (right ? T.steep.claimTrueHelp : T.steep.claimHelp) : phase === "tap" ? check : null);
+
+  const pick = (id: "yes" | "no") => {
+    k.cut();
+    said.current = id;
+    setPhase("tap");
+    setFocus({ key: key(), n: round.n });
+    k.say(check);
+  };
+  const tap = (n: number) => {
+    if (phase !== "tap" || n !== round.n) return;
+    k.cut();
+    sfx.place();
+    setPhase("done");
+    if (right) {
+      const cells = multiplesOf(8);
+      setEight(cells);
+      setPaint({ key: key(), layer: "eight", cells, onDone: () => setPhase("shown") });
+      k.say(T.steep.claimTrueSee, { then: () => k.say(T.practice.kittyGood, { then: () => k.say(T.practice.next) }) });
+      return;
+    }
+    // 6 comes last and slowly, so it is still white while KI-tty says so (calm: all at once).
+    const cells = [...multiplesOf(2).filter((x) => x % 4 !== 0 && x !== 6), 6];
+    setDots(multiplesOf(2));
+    setPaint({ key: key(), layer: "dots", cells, stagger: 120, onDone: () => setPhase("shown") });
+    k.react("tumble", { item: <PencilSvg size={40} /> });
+    k.say(T.steep.claimOops, {
+      mood: "confused",
+      then: () => k.say(said.current === "no" ? T.four.youRight : T.four.weBoth, { mood: "happy", then: () => k.say(T.steep.claimFix, { then: () => k.say(T.practice.next) }) }),
+    });
+  };
+
+  return (
+    <>
+      <Scene>
+        <Stage
+          className={`times-board-round-${round.kind}`}
+          sign={<RowSign name={rowName(4)} nums={[4, 8, 12]} />}
+          col={phase === "verdict" ? <Hint line={T.four.hint} /> : phase === "tap" ? <Hint line={check} silent /> : null}
+        >
+          {(pitch) => (
+            <HundredBoard
+              pitch={pitch}
+              label={T.board.label}
+              layers={[
+                { id: "dots", cells: dots, look: "dots", color: COLOR.dots, state: T.cell.dots },
+                rowLayer("four", four),
+                { id: "eight", cells: eight, look: "rim", color: COLOR.second, state: T.cell.rim },
+              ]}
+              rings={phase === "verdict" || phase === "tap" ? [] : [{ n: round.n, strong: true }]}
+              open={phase === "verdict" ? () => false : phase === "tap" ? (x) => x === round.n : undefined}
+              onTap={tap}
+              paint={paint}
+              focus={focus}
+            />
+          )}
+        </Stage>
+      </Scene>
+      <Actions compact>
+        <div ref={act} className="tb-act">
+          {phase === "verdict" && (
+            <JudgeButtons
+              size="compact"
+              choices={[
+                { id: "yes", line: T.steep.claimYes },
+                { id: "no", line: T.steep.claimNo },
+              ]}
+              onPick={pick}
+            />
+          )}
+          {(phase === "done" || phase === "shown") && bar(phase === "shown")}
+        </div>
+      </Actions>
+    </>
+  );
+}

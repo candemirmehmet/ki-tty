@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 444,
-  "characters": 30804,
-  "de": 224,
-  "tr": 220
+  "files": 774,
+  "characters": 51512,
+  "de": 389,
+  "tr": 385
  },
  "files": [
   {
@@ -3113,6 +3113,2316 @@
    "cueId": "money_point.label.rappen",
    "why": "new",
    "text": "kuruş."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.title.mp3",
+   "lang": "de",
+   "cueId": "times_board.title",
+   "why": "new",
+   "text": "Einmaleins-Strassen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.title.mp3",
+   "lang": "tr",
+   "cueId": "times_board.title",
+   "why": "new",
+   "text": "Yüzlük tabloda çarpım yolları."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.board.label.mp3",
+   "lang": "de",
+   "cueId": "times_board.board.label",
+   "why": "new",
+   "text": "Hundertertafel."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.board.label.mp3",
+   "lang": "tr",
+   "cueId": "times_board.board.label",
+   "why": "new",
+   "text": "Yüzlük tablo."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.cell.painted.mp3",
+   "lang": "de",
+   "cueId": "times_board.cell.painted",
+   "why": "new",
+   "text": "bunt."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.cell.painted.mp3",
+   "lang": "tr",
+   "cueId": "times_board.cell.painted",
+   "why": "new",
+   "text": "boyalı."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.cell.dots.mp3",
+   "lang": "de",
+   "cueId": "times_board.cell.dots",
+   "why": "new",
+   "text": "hellblau mit Punkten."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.cell.dots.mp3",
+   "lang": "tr",
+   "cueId": "times_board.cell.dots",
+   "why": "new",
+   "text": "açık mavi ve noktalı."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.cell.rim.mp3",
+   "lang": "de",
+   "cueId": "times_board.cell.rim",
+   "why": "new",
+   "text": "mit Rand."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.cell.rim.mp3",
+   "lang": "tr",
+   "cueId": "times_board.cell.rim",
+   "why": "new",
+   "text": "kenarlı."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.sign.painted.mp3",
+   "lang": "de",
+   "cueId": "times_board.sign.painted",
+   "why": "new",
+   "text": "bunt."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.sign.painted.mp3",
+   "lang": "tr",
+   "cueId": "times_board.sign.painted",
+   "why": "new",
+   "text": "renkli."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.sign.sought.mp3",
+   "lang": "de",
+   "cueId": "times_board.sign.sought",
+   "why": "new",
+   "text": "gesucht."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.sign.sought.mp3",
+   "lang": "tr",
+   "cueId": "times_board.sign.sought",
+   "why": "new",
+   "text": "aranan."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.intro.line.mp3",
+   "lang": "de",
+   "cueId": "times_board.intro.line",
+   "why": "new",
+   "text": "Miau! Oma hat eine Hundertertafel und Farbstifte. Sie will die Viererreihe malen. Zuerst üben wir mit anderen Reihen, malst du mit?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.intro.line.mp3",
+   "lang": "tr",
+   "cueId": "times_board.intro.line",
+   "why": "new",
+   "text": "Miyav! Babaannenin yüzlük tablosu ve boya kalemleri var. Dörder saymayı boyamak istiyor. Önce başka saymalarla deneyelim, sen de boyar mısın?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.intro.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.intro.help",
+   "why": "new",
+   "text": "Das ist Omas Hundertertafel mit den Zahlen von eins bis hundert. Klick auf Los geht's, dann malen wir."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.intro.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.intro.help",
+   "why": "new",
+   "text": "Bu, babaannenin yüzlük tablosu. Üstünde birden yüze kadar sayılar var. Hadi başlayalım'a tıkla, sonra boyarız."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.any.predict_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.any.predict_hint",
+   "why": "new",
+   "text": "Tipp ein Feld in der letzten Zeile an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.any.predict_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.any.predict_hint",
+   "why": "new",
+   "text": "En alt satırdan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.any.predict_right.mp3",
+   "lang": "de",
+   "cueId": "times_board.any.predict_right",
+   "why": "new",
+   "text": "Schnurr! Genau dort kommt sie an. Klick auf Fertig malen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.any.predict_right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.any.predict_right",
+   "why": "new",
+   "text": "Mır mır! Tam oraya varıyoruz. Hepsini boya'ya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.any.fill_btn.mp3",
+   "lang": "de",
+   "cueId": "times_board.any.fill_btn",
+   "why": "new",
+   "text": "Fertig malen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.any.fill_btn.mp3",
+   "lang": "tr",
+   "cueId": "times_board.any.fill_btn",
+   "why": "new",
+   "text": "Hepsini boya."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.any.fill_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.any.fill_hint",
+   "why": "new",
+   "text": "Klick auf Fertig malen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.any.fill_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.any.fill_hint",
+   "why": "new",
+   "text": "Hepsini boya'ya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.any.next.mp3",
+   "lang": "de",
+   "cueId": "times_board.any.next",
+   "why": "new",
+   "text": "Klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.any.next.mp3",
+   "lang": "tr",
+   "cueId": "times_board.any.next",
+   "why": "new",
+   "text": "Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.watch.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.watch",
+   "why": "new",
+   "text": "Schau zu! Ich hüpfe immer zwei weiter. Das ist die Zweierreihe: zwei, vier, sechs. Jedes Feld, auf dem ich lande, male ich an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.watch.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.watch",
+   "why": "new",
+   "text": "İzle! Hep iki ileri zıplıyorum. Buna ikişer sayma denir: iki, dört, altı. Konduğum her kareyi boyuyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.do.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.do",
+   "why": "new",
+   "text": "Jetzt du! Hüpf weiter bis zwanzig. Tipp jedes Feld an, auf dem du landest."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.do.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.do",
+   "why": "new",
+   "text": "Şimdi sen! Yirmiye kadar zıpla. Konduğun her kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.hint",
+   "why": "new",
+   "text": "Tipp das nächste Feld an: immer zwei weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.hint",
+   "why": "new",
+   "text": "Sıradaki kareye dokun: hep iki ileri."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.help",
+   "why": "new",
+   "text": "Die bunten Felder sind schon gemalt. Zähl vom letzten bunten Feld zwei weiter und tipp dort. So geht es bis zwanzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.help",
+   "why": "new",
+   "text": "Renkli kareler boyandı. Son renkli kareden iki say ve oraya dokun. Yirmiye kadar böyle devam et."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.gentle",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. Vom letzten bunten Feld: eins, zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.gentle",
+   "why": "new",
+   "text": "Hmm, hadi birlikte sayalım. Son renkli kareden: bir, iki."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.predict.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.predict",
+   "why": "new",
+   "text": "Zwei Zeilen sind bunt. Wo kommt die Zweierreihe ganz unten an? Tipp ein Feld in der letzten Zeile."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.predict.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.predict",
+   "why": "new",
+   "text": "İki satır renklendi. İkişer sayınca en alt satırda nereye varırız? En alt satırdan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.predict_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.predict_help",
+   "why": "new",
+   "text": "Oben sind zwei Zeilen bunt. Die Zweierreihe hüpft weiter bis ganz unten. Wo landet sie in der letzten Zeile? Tipp dort ein Feld an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.predict_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.predict_help",
+   "why": "new",
+   "text": "Üstte iki satır renkli. İkişer sayma en alta kadar devam ediyor. En alt satırda nereye konar? Oradan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.predict_gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.predict_gentle",
+   "why": "new",
+   "text": "Hmm, schau, wo die bunten Felder in den zwei Zeilen stehen. Wo geht es ganz unten weiter?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.predict_gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.predict_gentle",
+   "why": "new",
+   "text": "Hmm, iki satırdaki renkli karelere bak. En altta nerede devam eder?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.two.see.mp3",
+   "lang": "de",
+   "cueId": "times_board.two.see",
+   "why": "new",
+   "text": "Schau! Gerade Strassen von ganz oben bis ganz unten. Die Zweierreihe malt fünf Strassen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.two.see.mp3",
+   "lang": "tr",
+   "cueId": "times_board.two.see",
+   "why": "new",
+   "text": "Bak! Yukarıdan en aşağıya düz yollar. İkişer sayınca beş yol çıkıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.do.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.do",
+   "why": "new",
+   "text": "Jetzt die Fünferreihe. Diesmal hüpfst du allein, immer fünf weiter. Fang bei der fünf an. Tipp jedes Feld an, auf dem du landest, bis dreissig."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.do.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.do",
+   "why": "new",
+   "text": "Şimdi beşer sayalım. Bu sefer sen zıpla, hep beş ileri. Beşten başla. Otuza kadar konduğun her kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.hint",
+   "why": "new",
+   "text": "Tipp das nächste Feld an: immer fünf weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.hint",
+   "why": "new",
+   "text": "Sıradaki kareye dokun: hep beş ileri."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.help",
+   "why": "new",
+   "text": "Fang bei der fünf an. Von jedem bunten Feld zählst du fünf weiter und tippst dort. So geht es bis dreissig."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.help",
+   "why": "new",
+   "text": "Beşten başla. Her renkli kareden beş say ve oraya dokun. Otuza kadar böyle devam et."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.gentle_start.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.gentle_start",
+   "why": "new",
+   "text": "Hmm, die Fünferreihe fängt bei der fünf an. Such die fünf."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.gentle_start.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.gentle_start",
+   "why": "new",
+   "text": "Hmm, beşer saymaya beşten başlıyoruz. Beşi bul."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.gentle",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. Vom letzten bunten Feld: eins, zwei, drei, vier, fünf."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.gentle",
+   "why": "new",
+   "text": "Hmm, hadi birlikte sayalım. Son renkli kareden: bir, iki, üç, dört, beş."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.predict.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.predict",
+   "why": "new",
+   "text": "Wo kommt die Fünferreihe ganz unten an? Tipp ein Feld in der letzten Zeile."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.predict.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.predict",
+   "why": "new",
+   "text": "Beşer sayınca en alt satırda nereye varırız? En alt satırdan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.predict_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.predict_help",
+   "why": "new",
+   "text": "Oben sind drei Zeilen bunt. Die Fünferreihe hüpft weiter bis ganz unten. Wo landet sie in der letzten Zeile? Tipp dort ein Feld an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.predict_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.predict_help",
+   "why": "new",
+   "text": "Üstte üç satır renkli. Beşer sayma en alta kadar devam ediyor. En alt satırda nereye konar? Oradan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.predict_gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.predict_gentle",
+   "why": "new",
+   "text": "Hmm, fang bei einem bunten Feld an. Fahr mit dem Finger gerade nach unten. Wo kommst du an?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.predict_gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.predict_gentle",
+   "why": "new",
+   "text": "Hmm, parmağını renkli bir kareden dümdüz aşağı kaydır. Nereye varıyorsun?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.see.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.see",
+   "why": "new",
+   "text": "Zwei gerade Strassen! Auf der einen enden die Zahlen mit fünf. Auf der anderen enden sie mit null."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.see.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.see",
+   "why": "new",
+   "text": "İki düz yol! Birindeki sayılar beş ile bitiyor, öbüründekiler sıfır ile."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.five.ten.mp3",
+   "lang": "de",
+   "cueId": "times_board.five.ten",
+   "why": "new",
+   "text": "Und die Zehnerreihe? Schau zu! Sie fährt ganz rechts hinunter, auf der Strasse mit der null."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.five.ten.mp3",
+   "lang": "tr",
+   "cueId": "times_board.five.ten",
+   "why": "new",
+   "text": "Peki onar sayınca? İzle! En sağdan aşağı iniyor, sıfır ile biten yoldan."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.watch.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.watch",
+   "why": "new",
+   "text": "Jetzt die Neunerreihe. Schau zu, ich fange an: neun, dann achtzehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.watch.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.watch",
+   "why": "new",
+   "text": "Şimdi dokuzar sayalım. İzle, ben başlıyorum: dokuz, sonra on sekiz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.do.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.do",
+   "why": "new",
+   "text": "Jetzt du! Hüpf immer neun weiter, bis fünfundvierzig. Tipp jedes Feld an, auf dem du landest."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.do.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.do",
+   "why": "new",
+   "text": "Şimdi sen! Hep dokuz ileri zıpla, kırk beşe kadar. Konduğun her kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.hint",
+   "why": "new",
+   "text": "Tipp das nächste Feld an: immer neun weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.hint",
+   "why": "new",
+   "text": "Sıradaki kareye dokun: hep dokuz ileri."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.help",
+   "why": "new",
+   "text": "Vom letzten bunten Feld zählst du neun weiter und tippst dort. Schau auch, wo die bunten Felder liegen. Vielleicht siehst du einen Weg."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.help",
+   "why": "new",
+   "text": "Son renkli kareden dokuz say ve oraya dokun. Renkli karelerin yerine de bak. Belki bir yol görürsün."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.gentle",
+   "why": "new",
+   "text": "Hmm, zählen wir die neun Felder zusammen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.gentle",
+   "why": "new",
+   "text": "Hmm, dokuz kareyi birlikte sayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ask_way.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ask_way",
+   "why": "new",
+   "text": "Schau, wo die bunten Felder liegen. Wie kommst du mit einem Blick neun weiter?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ask_way.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ask_way",
+   "why": "new",
+   "text": "Renkli karelerin yerine bak. Tek bakışta dokuz ileriye nasıl gidersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.way_left.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.way_left",
+   "why": "new",
+   "text": "Eine Zeile hinunter, ein Feld nach links."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.way_left.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.way_left",
+   "why": "new",
+   "text": "Bir satır aşağı, bir kare sola."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.way_right.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.way_right",
+   "why": "new",
+   "text": "Eine Zeile hinunter, ein Feld nach rechts."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.way_right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.way_right",
+   "why": "new",
+   "text": "Bir satır aşağı, bir kare sağa."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.way_two.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.way_two",
+   "why": "new",
+   "text": "Zwei Zeilen hinunter, gerade nach unten."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.way_two.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.way_two",
+   "why": "new",
+   "text": "İki satır aşağı, dümdüz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.way_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.way_hint",
+   "why": "new",
+   "text": "Wie kommst du neun weiter? Klick auf ein Bild."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.way_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.way_hint",
+   "why": "new",
+   "text": "dokuz ileriye nasıl gidersin? Bir resme tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.way_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.way_help",
+   "why": "new",
+   "text": "Schau von der achtzehn zur siebenundzwanzig, dann zur sechsunddreissig. Wohin geht der Weg auf der Tafel? Klick auf das Bild, das passt."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.way_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.way_help",
+   "why": "new",
+   "text": "On sekizden yirmi yediye, yirmi yediden otuz altıya bak. Yol tabloda nereye gidiyor? Uygun resme tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.way_right_ans.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.way_right_ans",
+   "why": "new",
+   "text": "Schnurr! Eine Zeile hinunter sind zehn. Eins zurück macht neun. So entsteht eine schräge Strasse!"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.way_right_ans.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.way_right_ans",
+   "why": "new",
+   "text": "Mır mır! Bir satır aşağı on eder. Bir geri gelince dokuz olur. Böylece eğik bir yol çıkıyor!"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.way_gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.way_gentle",
+   "why": "new",
+   "text": "Hmm, fahr mit dem Finger von der achtzehn zur siebenundzwanzig. Wohin geht es?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.way_gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.way_gentle",
+   "why": "new",
+   "text": "Hmm, parmağınla on sekizden yirmi yediye git. Yol nereye gidiyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.digits.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.digits",
+   "why": "new",
+   "text": "Lies die Zahlen der Neunerreihe. Die Zehner werden grösser: null, eins, zwei, drei. Und die Einer?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.digits.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.digits",
+   "why": "new",
+   "text": "Dokuzar sayınca çıkan sayıları oku. Onlar basamağı büyüyor: sıfır, bir, iki, üç. Peki birler basamağı?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ones_down.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ones_down",
+   "why": "new",
+   "text": "Sie werden kleiner."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ones_down.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ones_down",
+   "why": "new",
+   "text": "Birler küçülüyor."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ones_up.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ones_up",
+   "why": "new",
+   "text": "Sie werden grösser."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ones_up.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ones_up",
+   "why": "new",
+   "text": "Birler büyüyor."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ones_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ones_hint",
+   "why": "new",
+   "text": "Was machen die Einer? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ones_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ones_hint",
+   "why": "new",
+   "text": "Birler ne yapıyor? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ones_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ones_help",
+   "why": "new",
+   "text": "Auf dem Streifen stehen die Zahlen der Neunerreihe. Lies nur die Einer, eine nach der anderen. Klick auf die Antwort, die passt."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ones_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ones_help",
+   "why": "new",
+   "text": "Şeritte dokuzar saymanın sayıları var. Sadece birleri sırayla oku. Uygun cevaba tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ones_right.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ones_right",
+   "why": "new",
+   "text": "Genau! neun, acht, sieben, sechs. Die Zehner werden grösser, die Einer kleiner."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ones_right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ones_right",
+   "why": "new",
+   "text": "Bildin! dokuz, sekiz, yedi, altı. Onlar basamağı büyüyor, birler küçülüyor."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ones_gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ones_gentle",
+   "why": "new",
+   "text": "Hmm, lies nur die Einer: neun, acht, sieben. Werden sie grösser oder kleiner?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ones_gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ones_gentle",
+   "why": "new",
+   "text": "Hmm, sadece birlere bak: dokuz, sekiz, yedi. Büyüyor mu, küçülüyor mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.nine.ninety.mp3",
+   "lang": "de",
+   "cueId": "times_board.nine.ninety",
+   "why": "new",
+   "text": "Und die neunzig steht ganz rechts. Dort fängt eine neue schräge Strasse an: neunzig, neunundneunzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.nine.ninety.mp3",
+   "lang": "tr",
+   "cueId": "times_board.nine.ninety",
+   "why": "new",
+   "text": "doksan da en sağda duruyor. Orada yeni bir eğik yol başlıyor: doksan, doksan dokuz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.claim.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.claim",
+   "why": "new",
+   "text": "Miau! Jetzt malt Oma die Viererreihe. Ich weiss schon, wie sie aussieht: gerade Strassen von oben bis unten, wie bei der Zweierreihe. Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.claim.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.claim",
+   "why": "new",
+   "text": "Miyav! Şimdi babaanne dörder saymayı boyuyor. Neye benzeyeceğini biliyorum: ikişer saymadaki gibi düz yollar, yukarıdan aşağıya. Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.yes.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.yes",
+   "why": "new",
+   "text": "Ja, wie die Zweierreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.yes.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.yes",
+   "why": "new",
+   "text": "Evet, ikişerdeki gibi."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.no.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.no",
+   "why": "new",
+   "text": "Nein, ein anderes Bild."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.no.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.no",
+   "why": "new",
+   "text": "Hayır, başka bir resim."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.hint",
+   "why": "new",
+   "text": "Stimmt das? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.hint",
+   "why": "new",
+   "text": "Doğru mu? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.help",
+   "why": "new",
+   "text": "Ich sage: Die Viererreihe macht gerade Strassen wie die Zweierreihe. Was meinst du? Klick auf eine Antwort. Dann malen wir und prüfen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.help",
+   "why": "new",
+   "text": "Diyorum ki: Dörder sayınca da ikişerdeki gibi düz yollar çıkıyor. Sen ne dersin? Bir cevaba tıkla. Sonra boyayıp kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.check_yes.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.check_yes",
+   "why": "new",
+   "text": "Prüfen wir es! Hüpf in Viererschritten bis vierzig und tipp jedes Feld an, auf dem du landest."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.check_yes.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.check_yes",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Dörder zıpla, kırka kadar konduğun her kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.check_no.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.check_no",
+   "why": "new",
+   "text": "Ein anderes Bild? Prüfen wir es! Hüpf in Viererschritten bis vierzig und tipp jedes Feld an, auf dem du landest."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.check_no.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.check_no",
+   "why": "new",
+   "text": "Başka bir resim mi? Hadi kontrol edelim! Dörder zıpla, kırka kadar konduğun her kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.tap_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.tap_hint",
+   "why": "new",
+   "text": "Tipp das nächste Feld an: immer vier weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.tap_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.tap_hint",
+   "why": "new",
+   "text": "Sıradaki kareye dokun: hep dört ileri."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.tap_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.tap_help",
+   "why": "new",
+   "text": "Fang bei der vier an. Von jedem bunten Feld zählst du vier weiter und tippst dort. So geht es bis vierzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.tap_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.tap_help",
+   "why": "new",
+   "text": "Dörtten başla. Her renkli kareden dört say ve oraya dokun. Kırka kadar böyle devam et."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.gentle_start.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.gentle_start",
+   "why": "new",
+   "text": "Hmm, die Viererreihe fängt bei der vier an. Such die vier."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.gentle_start.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.gentle_start",
+   "why": "new",
+   "text": "Hmm, dörder saymaya dörtten başlıyoruz. Dördü bul."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.gentle",
+   "why": "new",
+   "text": "Hmm, zählen wir zusammen. Vom letzten bunten Feld: eins, zwei, drei, vier."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.gentle",
+   "why": "new",
+   "text": "Hmm, hadi birlikte sayalım. Son renkli kareden: bir, iki, üç, dört."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.oops.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.oops",
+   "why": "new",
+   "text": "Oh! Schau: die vier, die vierzehn, die vierundzwanzig. Die vierzehn bleibt weiss, meine Strassen haben Lücken. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.oops.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.oops",
+   "why": "new",
+   "text": "Aa! Bak: dört, on dört, yirmi dört. On dört beyaz kalıyor, yollarımda boşluk var. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.you_right.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.you_right",
+   "why": "new",
+   "text": "Du hattest recht. Gut, dass du es geprüft hast!"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.you_right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.you_right",
+   "why": "new",
+   "text": "Haklıymışsın. İyi ki kontrol ettin!"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.we_both.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.we_both",
+   "why": "new",
+   "text": "Wir haben es beide geglaubt. Gut, dass wir es geprüft haben!"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.we_both.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.we_both",
+   "why": "new",
+   "text": "İkimiz de öyle sandık. İyi ki kontrol ettik!"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.four.picture.mp3",
+   "lang": "de",
+   "cueId": "times_board.four.picture",
+   "why": "new",
+   "text": "Die Viererreihe malt ihr eigenes Bild: ein Muster wie ein Schachbrett, mit Lücken."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.four.picture.mp3",
+   "lang": "tr",
+   "cueId": "times_board.four.picture",
+   "why": "new",
+   "text": "Dörder sayınca kendi resmi çıkıyor: dama tahtası gibi boşluklu bir desen."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.look.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.look",
+   "why": "new",
+   "text": "Jetzt male ich die Zweierreihe dazu, hellblau mit Punkten. Schau genau: Wo liegen die Felder der Viererreihe?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.look.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.look",
+   "why": "new",
+   "text": "Şimdi ikişer saymayı da açık mavi ve noktalı boyuyorum. İyi bak: Dörder saymanın kareleri nerede?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.judge.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.judge",
+   "why": "new",
+   "text": "Liegt jedes Feld der Viererreihe auch auf einer hellblauen Strasse?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.judge.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.judge",
+   "why": "new",
+   "text": "Dörder saymanın her karesi açık mavi bir yolda mı?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.judge_yes.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.judge_yes",
+   "why": "new",
+   "text": "Ja, jedes."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.judge_yes.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.judge_yes",
+   "why": "new",
+   "text": "Evet, hepsi."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.judge_no.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.judge_no",
+   "why": "new",
+   "text": "Nein, nur manche."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.judge_no.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.judge_no",
+   "why": "new",
+   "text": "Hayır, bazıları."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.judge_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.judge_hint",
+   "why": "new",
+   "text": "Liegt jedes Feld auf einer hellblauen Strasse? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.judge_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.judge_hint",
+   "why": "new",
+   "text": "Her kare açık mavi bir yolda mı? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.judge_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.judge_help",
+   "why": "new",
+   "text": "Hellblau mit Punkten ist die Zweierreihe. Schau auf jedes kräftige Feld der Viererreihe. Liegt es auf einer hellblauen Strasse? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.judge_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.judge_help",
+   "why": "new",
+   "text": "Açık mavi ve noktalı olan ikişer sayma. Dörder saymanın her koyu karesine bak. Açık mavi bir yolda mı? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.judge_right.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.judge_right",
+   "why": "new",
+   "text": "Genau! Jedes Feld der Viererreihe liegt auf einer hellblauen Strasse."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.judge_right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.judge_right",
+   "why": "new",
+   "text": "Bildin! Dörder saymanın her karesi açık mavi bir yolda."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.judge_look.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.judge_look",
+   "why": "new",
+   "text": "Hmm, schau, wie sie leuchten: Jedes Feld der Viererreihe liegt auf einer hellblauen Strasse."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.judge_look.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.judge_look",
+   "why": "new",
+   "text": "Hmm, parlayan karelere bak: Dörder saymanın her karesi açık mavi bir yolda."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.ask.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.ask",
+   "why": "new",
+   "text": "Die Zweierreihe hat noch mehr Felder. Tipp eines an, das nur hellblau mit Punkten ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.ask.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.ask",
+   "why": "new",
+   "text": "İkişer saymada daha çok kare var. Sadece açık mavi ve noktalı olan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.hint",
+   "why": "new",
+   "text": "Tipp ein Feld an, das nur hellblau mit Punkten ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.hint",
+   "why": "new",
+   "text": "Sadece açık mavi ve noktalı olan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.help",
+   "why": "new",
+   "text": "Hellblau mit Punkten ist die Zweierreihe, kräftig die Viererreihe. Manche Felder haben beides. Such eines, das nur hellblau mit Punkten ist, und tipp es an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.help",
+   "why": "new",
+   "text": "Açık mavi ve noktalı olan ikişer sayma, koyu renk dörder sayma. Bazı karelerde ikisi de var. Sadece açık mavi ve noktalı olan birini bul ve ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.right.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.right",
+   "why": "new",
+   "text": "Genau! Dieses Feld ist nur in der Zweierreihe. Die Viererreihe hüpft darüber."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.right",
+   "why": "new",
+   "text": "Bildin! Bu kare sadece ikişer saymada var. Dörder sayınca üstünden atlıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.gentle",
+   "why": "new",
+   "text": "Hmm, dieses Feld hat beides. Such ein Feld, das nur hellblau mit Punkten ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.gentle",
+   "why": "new",
+   "text": "Hmm, bu karede ikisi de var. Sadece açık mavi ve noktalı olan bir kare ara."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.gentle_white.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.gentle_white",
+   "why": "new",
+   "text": "Hmm, dieses Feld ist weiss. Such ein hellblaues Feld mit Punkten."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.gentle_white.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.gentle_white",
+   "why": "new",
+   "text": "Hmm, bu kare beyaz. Açık mavi ve noktalı bir kare ara."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.both.sum.mp3",
+   "lang": "de",
+   "cueId": "times_board.both.sum",
+   "why": "new",
+   "text": "Jede Zahl der Viererreihe ist auch in der Zweierreihe. Und die Zweierreihe hat noch mehr: sechs, zehn, vierzehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.both.sum.mp3",
+   "lang": "tr",
+   "cueId": "times_board.both.sum",
+   "why": "new",
+   "text": "Dörder sayınca bulduğumuz her sayı, ikişer saymada da var. İkişer saymada daha çoğu var: altı, on, on dört."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.a.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.a",
+   "why": "new",
+   "text": "Weil ein Viererschritt zwei Zweierschritte sind."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.a.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.a",
+   "why": "new",
+   "text": "Çünkü dört ileri, iki kere iki ileri demektir."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.b.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.b",
+   "why": "new",
+   "text": "Weil vier eine viel grössere Zahl ist als zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.b.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.b",
+   "why": "new",
+   "text": "Çünkü dört, ikiden çok daha büyük bir sayıdır."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.c.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.c",
+   "why": "new",
+   "text": "Weil die Viererreihe bei der vier anfängt."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.c.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.c",
+   "why": "new",
+   "text": "Çünkü dörder saymaya dörtten başlıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.hint",
+   "why": "new",
+   "text": "Klick auf den Grund, der stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.hint",
+   "why": "new",
+   "text": "Doğru sebebe tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.help",
+   "why": "new",
+   "text": "Schau dir die drei Karten an. Warum ist jede Zahl der Viererreihe auch in der Zweierreihe? Klick auf den Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.help",
+   "why": "new",
+   "text": "Üç karta bak. Dörder saymadaki sayılar neden ikişer saymada da var? Sebebin kartına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.gentle_b.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, die neun ist auch viel grösser als zwei. Und die neun bleibt weiss. Schau auf die Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.gentle_b.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, dokuz da ikiden çok daha büyük. dokuz ise beyaz kalıyor. Zıplamalara bak."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.gentle_c.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, die Dreierreihe fängt bei der drei an. Und die drei bleibt weiss. Schau auf die Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.gentle_c.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, üçer saymaya üçten başlıyoruz. üç ise beyaz kalıyor. Zıplamalara bak."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.once.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.once",
+   "why": "new",
+   "text": "Wähl noch einmal einen Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.once.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.once",
+   "why": "new",
+   "text": "Bir sebep daha seç."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.why.right.mp3",
+   "lang": "de",
+   "cueId": "times_board.why.right",
+   "why": "new",
+   "text": "Schnurr! Zwei Zweierschritte sind ein Viererschritt. So landet die Viererreihe immer auf der Zweierreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.why.right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.why.right",
+   "why": "new",
+   "text": "Mır mır! İki kere iki zıplamak, bir kere dört zıplamaktır. Bu yüzden dörder sayınca hep ikişer saymanın karelerine konuyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.idea.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.idea",
+   "why": "new",
+   "text": "Jede Reihe malt ihr eigenes Bild. Die Zweier, Fünfer und Zehner machen gerade Strassen. Die Neuner machen eine schräge Strasse."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.idea.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.idea",
+   "why": "new",
+   "text": "Her sayma kendi resmini çiziyor. İkişer, beşer ve onar sayınca düz yollar çıkıyor. Dokuzar sayınca eğik bir yol çıkıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.idea2.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.idea2",
+   "why": "new",
+   "text": "Und jede Zahl der Viererreihe ist auch in der Zweierreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.idea2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.idea2",
+   "why": "new",
+   "text": "Dörder saymadaki her sayı, ikişer saymada da var."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.useful.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.useful",
+   "why": "new",
+   "text": "Das hilft dir: Endet eine Zahl auf null oder fünf? Dann ist sie in der Fünferreihe. Das siehst du an den Strassen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.useful.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.useful",
+   "why": "new",
+   "text": "Bu işine yarar: Sayı sıfır ya da beş ile mi bitiyor? O zaman beşer sayınca ona varırız. Bunu yollardan görürsün."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.card.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.card",
+   "why": "new",
+   "text": "Endet auf null oder fünf: Fünferreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.card.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.card",
+   "why": "new",
+   "text": "sıfır ya da beş ile biter: beşer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.board.2.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.board.2",
+   "why": "new",
+   "text": "Zweierreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.board.2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.board.2",
+   "why": "new",
+   "text": "İkişer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.board.4.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.board.4",
+   "why": "new",
+   "text": "Viererreihe und Zweierreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.board.4.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.board.4",
+   "why": "new",
+   "text": "Dörder ve ikişer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.board.5.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.board.5",
+   "why": "new",
+   "text": "Fünferreihe und Zehnerreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.board.5.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.board.5",
+   "why": "new",
+   "text": "Beşer ve onar sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.board.9.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.board.9",
+   "why": "new",
+   "text": "Neunerreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.board.9.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.board.9",
+   "why": "new",
+   "text": "Dokuzar sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.hint",
+   "why": "new",
+   "text": "Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.hint",
+   "why": "new",
+   "text": "Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.idea.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.idea.help",
+   "why": "new",
+   "text": "Hier sind die Bilder der Reihen. Schau sie dir in Ruhe an. Dann klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.idea.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.idea.help",
+   "why": "new",
+   "text": "Burada saymaların resimleri var. Onlara rahatça bak. Sonra Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.scene.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.scene",
+   "why": "new",
+   "text": "Jetzt du! Ich zeige dir eine Reihe und eine Zahl im Kreis."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.scene.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.scene",
+   "why": "new",
+   "text": "Şimdi sen! Sana bir sayma ve halka içinde bir sayı gösteriyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.2.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.2",
+   "why": "new",
+   "text": "Wir hüpfen die Zweierreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.2",
+   "why": "new",
+   "text": "İkişer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.3.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.3",
+   "why": "new",
+   "text": "Wir hüpfen die Dreierreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.3.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.3",
+   "why": "new",
+   "text": "Üçer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.4.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.4",
+   "why": "new",
+   "text": "Wir hüpfen die Viererreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.4.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.4",
+   "why": "new",
+   "text": "Dörder zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.5.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.5",
+   "why": "new",
+   "text": "Wir hüpfen die Fünferreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.5.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.5",
+   "why": "new",
+   "text": "Beşer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.6.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.6",
+   "why": "new",
+   "text": "Wir hüpfen die Sechserreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.6.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.6",
+   "why": "new",
+   "text": "Altışar zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.7.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.7",
+   "why": "new",
+   "text": "Wir hüpfen die Siebnerreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.7.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.7",
+   "why": "new",
+   "text": "Yedişer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.8.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.8",
+   "why": "new",
+   "text": "Wir hüpfen die Achterreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.8.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.8",
+   "why": "new",
+   "text": "Sekizer zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.ask.9.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.ask.9",
+   "why": "new",
+   "text": "Wir hüpfen die Neunerreihe. Landen wir auf der Zahl im Kreis?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.ask.9.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.ask.9",
+   "why": "new",
+   "text": "Dokuzar zıplıyoruz. Halkadaki sayıya konar mıyız?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.yes.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.yes",
+   "why": "new",
+   "text": "Ja, landen darauf."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.yes.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.yes",
+   "why": "new",
+   "text": "Evet, konarız."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.no.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.no",
+   "why": "new",
+   "text": "Nein, hüpfen darüber."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.no.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.no",
+   "why": "new",
+   "text": "Hayır, atlarız."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.hint",
+   "why": "new",
+   "text": "Landen wir auf der Zahl im Kreis? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.hint",
+   "why": "new",
+   "text": "Halkadaki sayıya konar mıyız? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.help.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.help",
+   "why": "new",
+   "text": "Die ersten drei Felder der Reihe sind bunt. Landen wir auf der Zahl im Kreis? Klick auf deine Antwort. Dann malen wir die Reihe fertig."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.help",
+   "why": "new",
+   "text": "Saymanın ilk üç karesi renkli. Halkadaki sayıya konar mıyız? Cevabına tıkla. Sonra saymayı boyayıp bitiririz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.kitty_in.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.kitty_in",
+   "why": "new",
+   "text": "Ich glaube, wir landen auf der Zahl im Kreis. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.kitty_in.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.kitty_in",
+   "why": "new",
+   "text": "Bence halkadaki sayıya konarız. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.kitty_out.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.kitty_out",
+   "why": "new",
+   "text": "Ich glaube, wir hüpfen über die Zahl im Kreis. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.kitty_out.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.kitty_out",
+   "why": "new",
+   "text": "Bence halkadaki sayının üstünden atlarız. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.right_in.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.right_in",
+   "why": "new",
+   "text": "Schnurr! Die Reihe landet genau auf der Zahl im Kreis."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.right_in.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.right_in",
+   "why": "new",
+   "text": "Mır mır! Tam halkadaki sayıya konduk."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.right_out.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.right_out",
+   "why": "new",
+   "text": "Schnurr! Die Reihe hüpft über die Zahl im Kreis."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.right_out.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.right_out",
+   "why": "new",
+   "text": "Mır mır! Halkadaki sayının üstünden atladık."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.look_in.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.look_in",
+   "why": "new",
+   "text": "Hmm, schau: Die Reihe landet auf der Zahl im Kreis. Die Zahl ist in der Reihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.look_in.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.look_in",
+   "why": "new",
+   "text": "Hmm, bak: Halkadaki sayıya konduk. Bu sayı bu saymada var."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.look_out.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.look_out",
+   "why": "new",
+   "text": "Hmm, schau: Die Reihe hüpft über die Zahl im Kreis. Die Zahl wohnt woanders."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.look_out.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.look_out",
+   "why": "new",
+   "text": "Hmm, bak: Halkadaki sayının üstünden atladık. Bu sayı başka bir saymada."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.kitty_oops.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.kitty_oops",
+   "why": "new",
+   "text": "Oh! Da habe ich mich vertan. Gut, dass du hingeschaut hast!"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.kitty_oops.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.kitty_oops",
+   "why": "new",
+   "text": "Aa! Yanılmışım. İyi ki baktın!"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.kitty_good.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.kitty_good",
+   "why": "new",
+   "text": "Diesmal hatte ich recht. Du hast gut geprüft!"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.kitty_good.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.kitty_good",
+   "why": "new",
+   "text": "Bu sefer haklıymışım. İyi kontrol ettin!"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.next.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.next",
+   "why": "new",
+   "text": "Noch eine Zahl? Klick auf Nochmal. Oder probier Steiler."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.next.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.next",
+   "why": "new",
+   "text": "Bir sayı daha mı? Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.2.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.2",
+   "why": "new",
+   "text": "Zweierreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.2",
+   "why": "new",
+   "text": "İkişer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.3.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.3",
+   "why": "new",
+   "text": "Dreierreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.3.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.3",
+   "why": "new",
+   "text": "Üçer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.4.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.4",
+   "why": "new",
+   "text": "Viererreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.4.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.4",
+   "why": "new",
+   "text": "Dörder sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.5.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.5",
+   "why": "new",
+   "text": "Fünferreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.5.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.5",
+   "why": "new",
+   "text": "Beşer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.6.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.6",
+   "why": "new",
+   "text": "Sechserreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.6.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.6",
+   "why": "new",
+   "text": "Altışar sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.7.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.7",
+   "why": "new",
+   "text": "Siebnerreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.7.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.7",
+   "why": "new",
+   "text": "Yedişer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.8.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.8",
+   "why": "new",
+   "text": "Achterreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.8.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.8",
+   "why": "new",
+   "text": "Sekizer sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.9.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.9",
+   "why": "new",
+   "text": "Neunerreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.9.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.9",
+   "why": "new",
+   "text": "Dokuzar sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.practice.row_label.10.mp3",
+   "lang": "de",
+   "cueId": "times_board.practice.row_label.10",
+   "why": "new",
+   "text": "Zehnerreihe."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.practice.row_label.10.mp3",
+   "lang": "tr",
+   "cueId": "times_board.practice.row_label.10",
+   "why": "new",
+   "text": "Onar sayma."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.3_2.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.3_2",
+   "why": "new",
+   "text": "Die Dreierreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.3_2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.3_2",
+   "why": "new",
+   "text": "Üçer sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.5_2.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.5_2",
+   "why": "new",
+   "text": "Die Fünferreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.5_2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.5_2",
+   "why": "new",
+   "text": "Beşer sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.7_2.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.7_2",
+   "why": "new",
+   "text": "Die Siebnerreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.7_2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.7_2",
+   "why": "new",
+   "text": "Yedişer sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.9_2.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.9_2",
+   "why": "new",
+   "text": "Die Neunerreihe ist bunt. Welche Felder sind auch in der Zweierreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.9_2.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.9_2",
+   "why": "new",
+   "text": "Dokuzar sayınca boyadık. Hangi karelere ikişer sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.4_3.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.4_3",
+   "why": "new",
+   "text": "Die Viererreihe ist bunt. Welche Felder sind auch in der Dreierreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.4_3.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.4_3",
+   "why": "new",
+   "text": "Dörder sayınca boyadık. Hangi karelere üçer sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.5_3.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.5_3",
+   "why": "new",
+   "text": "Die Fünferreihe ist bunt. Welche Felder sind auch in der Dreierreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.5_3.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.5_3",
+   "why": "new",
+   "text": "Beşer sayınca boyadık. Hangi karelere üçer sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.7_3.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.7_3",
+   "why": "new",
+   "text": "Die Siebnerreihe ist bunt. Welche Felder sind auch in der Dreierreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.7_3.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.7_3",
+   "why": "new",
+   "text": "Yedişer sayınca boyadık. Hangi karelere üçer sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.5_4.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.5_4",
+   "why": "new",
+   "text": "Die Fünferreihe ist bunt. Welche Felder sind auch in der Viererreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.5_4.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.5_4",
+   "why": "new",
+   "text": "Beşer sayınca boyadık. Hangi karelere dörder sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.6_4.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.6_4",
+   "why": "new",
+   "text": "Die Sechserreihe ist bunt. Welche Felder sind auch in der Viererreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.6_4.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.6_4",
+   "why": "new",
+   "text": "Altışar sayınca boyadık. Hangi karelere dörder sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both.9_6.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both.9_6",
+   "why": "new",
+   "text": "Die Neunerreihe ist bunt. Welche Felder sind auch in der Sechserreihe? Tipp drei davon an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both.9_6.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both.9_6",
+   "why": "new",
+   "text": "Dokuzar sayınca boyadık. Hangi karelere altışar sayınca da varırız? Üçüne dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both_hint",
+   "why": "new",
+   "text": "Tipp ein Feld an, das in beiden Reihen ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both_hint",
+   "why": "new",
+   "text": "İki saymada da olan bir kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both_help",
+   "why": "new",
+   "text": "Die bunten Felder sind die erste Reihe. Hüpf in Gedanken die zweite Reihe. Wo landest du auf einem bunten Feld? Tipp drei solche Felder an."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both_help",
+   "why": "new",
+   "text": "Renkli kareler birinci sayma. İkinci saymayı aklından zıpla. Renkli bir kareye konduğun yeri bul. Böyle üç kareye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both_gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both_gentle",
+   "why": "new",
+   "text": "Hmm, hüpfen wir die zweite Reihe zusammen, bis zu deinem Feld."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both_gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both_gentle",
+   "why": "new",
+   "text": "Hmm, ikinci saymayı birlikte zıplayalım, senin karene kadar."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both_white.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both_white",
+   "why": "new",
+   "text": "Hmm, such ein buntes Feld. Die Zahl ist in beiden Reihen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both_white.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both_white",
+   "why": "new",
+   "text": "Hmm, renkli bir kare ara. Sayı iki saymada da olmalı."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.next.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.next",
+   "why": "new",
+   "text": "Welche Zahl ist als Nächstes in beiden Reihen?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.next.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.next",
+   "why": "new",
+   "text": "İki saymada da olan sıradaki sayı hangisi?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.next_hint.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.next_hint",
+   "why": "new",
+   "text": "Welche Zahl kommt als Nächstes? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.next_hint.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.next_hint",
+   "why": "new",
+   "text": "Sıradaki sayı hangisi? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.next_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.next_help",
+   "why": "new",
+   "text": "Schau, wie weit die drei Zahlen auseinander liegen. Spring noch einmal so weit. Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.next_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.next_help",
+   "why": "new",
+   "text": "Üç sayı arasındaki aralığa bak. Bir kere daha o kadar zıpla. Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.next_right.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.next_right",
+   "why": "new",
+   "text": "Schnurr! Die Felder in beiden Reihen kommen in gleichen Sprüngen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.next_right.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.next_right",
+   "why": "new",
+   "text": "Mır mır! İki saymada da olan kareler hep aynı aralıkla geliyor."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.next_gentle.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.next_gentle",
+   "why": "new",
+   "text": "Hmm, schau die drei Zahlen an. Wie gross ist der Sprung von einer zur nächsten?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.next_gentle.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.next_gentle",
+   "why": "new",
+   "text": "Hmm, üç sayıya bak. Birinden ötekine ne kadar zıplıyoruz?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.both_see.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.both_see",
+   "why": "new",
+   "text": "Schau: Wo beide Farben sind, treffen sich die zwei Reihen."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.both_see.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.both_see",
+   "why": "new",
+   "text": "Bak: İki rengin olduğu yerde iki sayma buluşuyor."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim",
+   "why": "new",
+   "text": "Die Viererreihe hat nur gerade Zahlen. Also ist jede gerade Zahl in der Viererreihe: sechs, zehn, vierzehn! Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim",
+   "why": "new",
+   "text": "Dörder sayınca hep çift sayılar çıkıyor. O zaman her çift sayı dörder saymada var: altı, on, on dört! Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_true.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_true",
+   "why": "new",
+   "text": "Jede Zahl der Achterreihe ist auch in der Viererreihe: acht, sechzehn, vierundzwanzig! Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_true.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_true",
+   "why": "new",
+   "text": "Sekizer sayınca çıkan her sayı dörder saymada da var: sekiz, on altı, yirmi dört! Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_yes.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_yes",
+   "why": "new",
+   "text": "Ja, jede Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_yes.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_yes",
+   "why": "new",
+   "text": "Evet, her sayı."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_no.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_no",
+   "why": "new",
+   "text": "Nein, nur manche."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_no.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_no",
+   "why": "new",
+   "text": "Hayır, bazıları."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_help",
+   "why": "new",
+   "text": "Ich sage: Jede gerade Zahl ist in der Viererreihe. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es auf der Tafel."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_help",
+   "why": "new",
+   "text": "Diyorum ki: Her çift sayıya dörder sayınca varırız. Sen ne dersin? Bir cevaba tıkla. Sonra tabloda kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_true_help.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_true_help",
+   "why": "new",
+   "text": "Ich sage: Jede Zahl der Achterreihe ist in der Viererreihe. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es auf der Tafel."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_true_help.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_true_help",
+   "why": "new",
+   "text": "Diyorum ki: Sekizer saymadaki her sayı dörder saymada da var. Sen ne dersin? Bir cevaba tıkla. Sonra tabloda kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_check.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_check",
+   "why": "new",
+   "text": "Prüfen wir es! Tipp auf die sechs."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_check.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Altıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_check_true.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_check_true",
+   "why": "new",
+   "text": "Prüfen wir es! Tipp auf die acht."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_check_true.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_check_true",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Sekize dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_oops.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_oops",
+   "why": "new",
+   "text": "Die sechs ist gerade, und sie bleibt weiss. Die Viererreihe hüpft von vier auf acht. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_oops.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_oops",
+   "why": "new",
+   "text": "altı çift bir sayı. Yine de beyaz kalıyor. Dörder sayınca dörtten sekize zıplıyoruz. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_fix.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_fix",
+   "why": "new",
+   "text": "Die geraden Zahlen sind die Zweierreihe. Die Viererreihe ist ein Teil davon."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_fix.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_fix",
+   "why": "new",
+   "text": "Çift sayılar ikişer saymada. Dörder sayma onun bir parçası."
+  },
+  {
+   "file": "public/audio/kitty/de/times_board.steep.claim_true_see.mp3",
+   "lang": "de",
+   "cueId": "times_board.steep.claim_true_see",
+   "why": "new",
+   "text": "Die acht ist bunt. Ein Achterschritt sind zwei Viererschritte."
+  },
+  {
+   "file": "public/audio/kitty/tr/times_board.steep.claim_true_see.mp3",
+   "lang": "tr",
+   "cueId": "times_board.steep.claim_true_see",
+   "why": "new",
+   "text": "sekiz renkli. sekiz ileri, iki kere dört ileri demektir."
   }
  ]
 }
