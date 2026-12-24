@@ -1,146 +1,22 @@
 // Practice: a start and an end (how long?), or in the steep band also a start and a duration (when
-// does it end?). She may pick at once; turning the long hand piece by piece is the help.
-//
-// Normal: start 8:05 to 17:55 (never on the full hour), 25 to 150 minutes, crossing at least one full
-//   hour, ending 8:30 to 19:55 off the full hour; 0 to 2 whole hours between.
-// Steep: start 6:05 to 15:55, 125 to 295 minutes (2 Std. 5 Min. to 4 Std. 55 Min.), ending by 20:55
-//   off the full hour; 1 to 4 whole hours. ask 0 = how long, ask 1 = when does it end.
+// does it end?). She may pick at once; turning the long hand piece by piece is the help. The draws and
+// the options live in draws.ts; the colours stay here.
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockFace, NumberChoices, Scene, shuffle, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
-import type { Band, Bi, ClockSweep, Draw, HandKind, PracticeSpec } from "../../kit/index.ts";
+import { ClockFace, NumberChoices, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import type { Band, Bi, ClockSweep, HandKind } from "../../kit/index.ts";
 import { BikeScene, CORAL, HikeScene, SwimScene, TEAL, TEAL_DARK, TrainTicket, VIOLET } from "./art.tsx";
+import type { Kind, Piece, RoundData, Setting } from "./draws.ts";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, HourButton, Readout, SumStrip, TimeChip, DurChip, TimeLine, goalAround, useLiveStore } from "./parts.tsx";
 import type { TLFlag, TLSeg } from "./parts.tsx";
 import { T, digital, durSaid, durShort, timeSaid } from "./text.ts";
 
-export type K = "h" | "m5" | "d5" | "ask";
-export const SPEC: PracticeSpec<K> = {
-  normal: { h: [8, 17], m5: [1, 11], d5: [5, 30], ask: [0, 0] },
-  steep: { h: [6, 15], m5: [1, 11], d5: [25, 59], ask: [0, 1] },
-  where: (n, band) => {
-    const s = 60 * n.h + 5 * n.m5;
-    const d = 5 * n.d5;
-    const e = s + d;
-    const first = 60 - 5 * n.m5;
-    return e % 60 !== 0 && (band === "normal" ? d > first && e <= 19 * 60 + 55 : e <= 20 * 60 + 55);
-  },
-};
-
-export type Slot = "smallest" | "middle" | "largest";
-export type Setting = "train" | "bike" | "swim" | "hike";
 const SETTING_LINE: Readonly<Record<Setting, Bi>> = { train: T.setTrain, bike: T.setBike, swim: T.setSwim, hike: T.setHike };
 const SETTING_CARD: Readonly<Record<Setting, ReactNode>> = { train: <TrainTicket />, bike: <BikeScene />, swim: <SwimScene />, hike: <HikeScene /> };
-export const SETTINGS: Readonly<Record<Band, readonly Setting[]>> = { normal: ["train", "bike", "swim", "hike"], steep: ["train", "bike", "hike"] };
-export const newSlotCycle = (): Slot[] => shuffle(["smallest", "middle", "largest"] as Slot[]);
 
-/** What the round component needs, decided when the round is started (Story.tsx). */
-export interface RoundMeta {
-  readonly setting: Setting;
-  readonly slot: Slot;
-  readonly cycle: readonly Slot[];
-  readonly forceAsk0: boolean;
-}
-
-type Kind = "first" | "rest" | "subtract" | "subtractShort" | "hour" | "hour0" | "startMin" | "restSide" | "recount" | "endRest" | "endHour" | "endFirst";
-interface Cand {
-  readonly v: number;
-  readonly kind: Kind;
-}
-interface Piece {
-  readonly id: string;
-  readonly from: number;
-  readonly to: number;
-  readonly color: string;
-  readonly kind: "first" | "hour" | "rest";
-}
-
-export interface RoundData {
-  readonly ask: 0 | 1;
-  readonly s: number;
-  readonly d: number;
-  readonly e: number;
-  readonly first: number;
-  readonly rest: number;
-  readonly hours: number;
-  readonly firstHour: number;
-  readonly lastHour: number;
-  readonly pieces: readonly Piece[];
-  readonly right: number;
-  readonly options: readonly number[];
-  readonly kinds: Readonly<Record<number, Kind>>;
-}
-
-function pickOptions(right: number, small: readonly Cand[], large: readonly Cand[], cycle: readonly Slot[], slot: Slot): Cand[] {
-  const seen = new Set<number>([right]);
-  const uniq = (list: readonly Cand[]) =>
-    list.filter((c) => {
-      if (c.v <= 0 || seen.has(c.v)) return false;
-      seen.add(c.v);
-      return true;
-    });
-  const S = uniq(small);
-  const L = uniq(large);
-  const build = (sl: Slot): Cand[] | null => {
-    if (sl === "smallest") return L.length >= 2 ? L.slice(0, 2) : null;
-    if (sl === "largest") return S.length >= 2 ? S.slice(0, 2) : null;
-    return S.length >= 1 && L.length >= 1 ? [S[0], L[0]] : null;
-  };
-  const start = Math.max(0, cycle.indexOf(slot));
-  for (let i = 0; i < cycle.length; i++) {
-    const got = build(cycle[(start + i) % cycle.length]);
-    if (got) return got;
-  }
-  return [...S, ...L].slice(0, 2);
-}
-
-export function buildRound(n: Draw<K>, meta: RoundMeta): RoundData {
-  const ask: 0 | 1 = meta.forceAsk0 || n.ask === 0 ? 0 : 1;
-  const s = 60 * n.h + 5 * n.m5;
-  const d = 5 * n.d5;
-  const e = s + d;
-  const sm = 5 * n.m5;
-  const first = 60 - sm;
-  const rest = e % 60;
-  const firstHour = s + first;
-  const lastHour = e - rest;
-  const hours = (lastHour - firstHour) / 60;
-  const pieces: Piece[] = [{ id: "first", from: s, to: firstHour, color: CORAL, kind: "first" }];
-  for (let i = 0; i < hours; i++) pieces.push({ id: `h${i}`, from: firstHour + 60 * i, to: firstHour + 60 * (i + 1), color: i % 2 ? TEAL_DARK : TEAL, kind: "hour" });
-  pieces.push({ id: "rest", from: lastHour, to: e, color: VIOLET, kind: "rest" });
-
-  let right: number;
-  let small: Cand[];
-  let large: Cand[];
-  if (ask === 0) {
-    right = d;
-    const e1 = 60 * (Math.floor(e / 60) - Math.floor(s / 60));
-    const hk: Kind = hours > 0 ? "hour" : "hour0";
-    small = [{ v: d - first, kind: "first" }, { v: d - rest, kind: "rest" }, ...(e1 < d ? [{ v: e1, kind: "subtractShort" as const }] : []), { v: d - 60, kind: hk }];
-    large = [
-      ...(e1 > d ? [{ v: e1, kind: "subtract" as const }] : []),
-      ...(d - first + sm > d ? [{ v: d - first + sm, kind: "startMin" as const }] : []),
-      { v: d + 60, kind: hk },
-      ...(d + 60 - 2 * rest > d ? [{ v: d + 60 - 2 * rest, kind: "restSide" as const }] : []),
-      { v: d + 30, kind: "recount" },
-    ];
-  } else {
-    right = e;
-    small = [
-      { v: e - rest, kind: "endRest" },
-      { v: e - 60, kind: "endHour" },
-    ];
-    large = [
-      { v: e + first, kind: "endFirst" },
-      { v: e + 60, kind: "endHour" },
-    ];
-  }
-  const wrong = pickOptions(right, small, large, meta.cycle, meta.slot);
-  const kinds: Record<number, Kind> = {};
-  for (const c of wrong) kinds[c.v] = c.kind;
-  return { ask, s, d, e, first, rest, hours, firstHour, lastHour, pieces, right, options: [right, ...wrong.map((c) => c.v)], kinds };
-}
+/** First piece coral, whole hours teal in turns, the rest violet. */
+const colorOf = (p: Piece): string => (p.kind === "first" ? CORAL : p.kind === "rest" ? VIOLET : p.i % 2 ? TEAL_DARK : TEAL);
 
 /** The number a minute points the long hand at: 15 gives 3, 0 gives 12. */
 const dialNum = (min: number) => (min % 60) / 5 || 12;
@@ -267,7 +143,8 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
                         : kind === "endFirst"
                           ? T.pEndMissFirst
                           : T.missRecount;
-    k.say(line, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(line);
   };
 
   const handTap = (h: HandKind) => {
@@ -319,7 +196,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
       sweep={sw}
       slices={
         slice
-          ? [{ id: slice.id, from: slice.from, to: "hand", color: slice.color, opacity: 0.6, badge: <motion.span layoutId={flyId(slice)} className="cd-dotchip" style={{ background: slice.color }} /> }]
+          ? [{ id: slice.id, from: slice.from, to: "hand", color: colorOf(slice), opacity: 0.6, badge: <motion.span layoutId={flyId(slice)} className="cd-dotchip" style={{ background: colorOf(slice) }} /> }]
           : []
       }
       litNumbers={[...litFirst, ...litRest]}
@@ -343,7 +220,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
       id: p.id,
       from: p.from,
       to: p.to,
-      color: p.color,
+      color: colorOf(p),
       look: filled ? "solid" : "dashed",
       label: filled ? durShort(p.to - p.from) : undefined,
       fly: flyId(p),
@@ -373,7 +250,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
             ) : (
               <>
                 <TimeChip label={T.chipFrom} time={r.s} />
-                <DurChip d={r.d} end={r.e} live={live} />
+                <DurChip d={r.d} end={r.e} reached={laidUpTo} live={live} />
               </>
             )
           }

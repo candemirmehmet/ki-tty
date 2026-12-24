@@ -2,6 +2,9 @@
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { KIT } from "../../src/play/kit/text.ts";
 import { T as APPLES } from "../../src/play/stories/apples/text.ts";
+import { T as DAY } from "../../src/play/stories/clock-day/text.ts";
+import { T as DUR } from "../../src/play/stories/clock-duration/text.ts";
+import { T as CM } from "../../src/play/stories/clock-minutes/text.ts";
 import { T as FISH } from "../../src/play/stories/fish/text.ts";
 import { T as FLOAT } from "../../src/play/stories/float-sink/text.ts";
 import { T as HALVES } from "../../src/play/stories/halves/text.ts";
@@ -599,4 +602,211 @@ test("walk:sorting-practice-row: the practice row fits, one row before a compare
     }
   }
   info.annotations.push({ type: "row", description: `sorting ${info.project.name}: ${notes.join("; ")}` });
+});
+
+// S1: clock-minutes, clock-day, clock-duration.
+
+const knobOf = (page: Page) => page.locator(".pl-story .pl-clock-knob").first();
+const knobAt = async (page: Page): Promise<number> => Number(await knobOf(page).getAttribute("aria-valuenow"));
+
+/** Turns the long hand by arrow keys on the knob until it reads `target`; returns where it stands. */
+async function keysTo(page: Page, target: number, tries = 40): Promise<number> {
+  const knob = knobOf(page);
+  for (let i = 0; i < tries; i++) {
+    const v = await knobAt(page);
+    if (v === target) return v;
+    await expect(knob).not.toHaveAttribute("aria-disabled", "true", { timeout: 20_000 });
+    await knob.focus();
+    await page.keyboard.press(v < target ? "ArrowRight" : "ArrowLeft");
+    await page.waitForTimeout(500);
+  }
+  return knobAt(page);
+}
+
+/** One key on the knob once it is open, then a settle. */
+async function knobKey(page: Page, key: string): Promise<void> {
+  await expect(knobOf(page)).not.toHaveAttribute("aria-disabled", "true", { timeout: 20_000 });
+  await knobOf(page).focus();
+  await page.keyboard.press(key);
+  await page.waitForTimeout(800);
+}
+
+/** The place of the option named `name` in the decision on screen, with all option names. */
+async function placeOf(walk: Walk, name: RegExp): Promise<{ at: number; names: string[] }> {
+  const names = await walk.decisionNames();
+  return { at: names.findIndex((n) => name.test(n)), names };
+}
+
+const actionsButton = (page: Page, name: string) => page.locator(".pl-story .pl-actions").getByRole("button", { name });
+
+const CM_CLAIM = 2;
+const CM_MINUTE = 6;
+
+test("walk:clock-minutes-bus-place: the bus read has 2 options with 38, and 38's place moves over visits", { tag: storyTags(row("clock-minutes")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(420_000);
+  await walk.open("clock-minutes");
+  const places = new Set<number>();
+  for (let v = 0; v < 20 && places.size < 2; v++) {
+    await walk.goStep(CM_MINUTE - 1);
+    await walk.goStep(CM_MINUTE);
+    // 3:17, when Opa's bus is due: the long hand by keys, one mark a key.
+    expect(await keysTo(page, 180 + 17), "3:17 by keys").toBe(180 + 17);
+    expect(await pressOpen(walk, actionsButton(page, CM.btnDone.de)), "«Fertig»").toBe(true);
+    const { at, names } = await placeOf(walk, /^38$/);
+    expect(names, `visit ${v + 1}: two options`).toHaveLength(2);
+    expect(at, `visit ${v + 1}: 38 among ${JSON.stringify(names)}`).toBeGreaterThanOrEqual(0);
+    places.add(at);
+  }
+  expect([...places].sort(), "38 on both places").toEqual([0, 1]);
+});
+
+test("walk:clock-minutes-claim-count: «Ich zähle nach», then the ? chip counts 11 to 15 and «Weiter» shows", { tag: storyTags(row("clock-minutes")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(120_000);
+  await walk.open("clock-minutes");
+  await walk.goStep(CM_CLAIM);
+  const count = page.locator(".pl-story [data-decision]").getByRole("button", { name: CM.btnCount.de });
+  expect(await pressOpen(walk, count), "«Ich zähle nach»").toBe(true);
+  const chip = page.locator(`.pl-story .pl-clock-around-tap[aria-label="${CM.qLabel.de}"]`);
+  expect(await pressOpen(walk, chip), "the ? chip").toBe(true);
+  const next = actionsButton(page, KIT.next.de);
+  const seen = new Set<string>();
+  for (let t = 0; t < 160 && (await next.count()) === 0; t++) {
+    const text = (await chip.textContent({ timeout: 500 }).catch(() => null))?.trim();
+    if (text) seen.add(text);
+    await page.waitForTimeout(120);
+  }
+  await expect(next.first(), "«Weiter»").toBeVisible({ timeout: 15_000 });
+  for (const n of ["11", "12", "13", "14"]) expect(seen.has(n), `the chip showed ${n} (seen ${[...seen].join(", ")})`).toBe(true);
+});
+
+const CD_ROUND1 = 1;
+const CD_FOLD = 5;
+const CD_IDEA = 7;
+
+test("walk:clock-day-keys-fertig: example 1 turned by arrow keys: «Fertig» shows in its held place and Enter answers", { tag: storyTags(row("clock-day")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(150_000);
+  await walk.open("clock-day");
+  await walk.goStep(CD_IDEA);
+  expect(await pressOpen(walk, actionsButton(page, DAY.exMore.de).first()), "the first example").toBe(true);
+  const held = page.locator(".pl-story .clockday-keysdone");
+  await expect(held).toBeAttached({ timeout: 10_000 });
+  await expect(held).toHaveCSS("visibility", "hidden");
+  const b0 = await held.boundingBox();
+  // Papa's train at 17:00: from 12:00 five hours by keys, one hour a key.
+  expect(await keysTo(page, 1020), "17:00 by keys").toBe(1020);
+  await expect(held, "«Fertig» shows after a turn by keys").toHaveCSS("visibility", "visible", { timeout: 5000 });
+  const b1 = await held.boundingBox();
+  expect(b0 && b1 && sameBox({ x: b0.x, y: b0.y, w: b0.width, h: b0.height }, { x: b1.x, y: b1.y, w: b1.width, h: b1.height }), `the held place ${JSON.stringify(b0)} then ${JSON.stringify(b1)}`).toBe(true);
+  const from = (await walk.heard()).length;
+  await held.getByRole("button", { name: DAY.btnDone.de }).focus();
+  await page.keyboard.press("Enter");
+  await expect(held, "answered: «Fertig» goes").toHaveCSS("visibility", "hidden", { timeout: 5000 });
+  await expect
+    .poll(async () => (await walk.heard()).slice(from).map(lineOf).includes(DAY.exPapaRight.de), { timeout: 15_000 })
+    .toBe(true);
+});
+
+test("walk:clock-day-jump-hand: in round 1, after three hours by +1, the hand rings the 6, not the +1 button", { tag: storyTags(row("clock-day")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(150_000);
+  await walk.open("clock-day");
+  await walk.goStep(CD_ROUND1);
+  const plus = page.locator(".pl-story .pl-clock-turn").first();
+  for (let h = 1; h <= 3; h++) {
+    expect(await pressOpen(walk, plus), `+1, hour ${h}`).toBe(true);
+    await expect.poll(() => knobAt(page), { timeout: 10_000 }).toBe(60 * h);
+    await page.waitForTimeout(800);
+  }
+  const six = page.locator(".pl-story .pl-clock-num[data-guide]");
+  await expect(six, "the 6 carries the hand").toHaveCount(1, { timeout: 10_000 });
+  expect(await six.getAttribute("aria-label")).toMatch(/(^|\D)6(\D|$)/);
+  expect(await plus.getAttribute("data-guide"), "no hand on +1").toBeNull();
+  // A quiet wait, then help: the ring goes to the 6.
+  await page.waitForTimeout(4000);
+  const ring = await helpRing(page, walk);
+  expect(ring, "a ring after help").not.toBeNull();
+  if (!ring) return;
+  const onSix = await ringAgainst(page, ring, ".pl-story .pl-clock-num[data-guide]");
+  const onPlus = await ringAgainst(page, ring, ".pl-story .pl-clock-turn");
+  expect(onSix.in || onSix.is, `ring ${JSON.stringify(ring)} on the 6`).toBe(true);
+  expect(onPlus.is, "never the +1 button").toBe(false);
+});
+
+test("walk:clock-day-gap-place: the fold's gap question has 2 options with 12, and 12's place moves over visits", { tag: storyTags(row("clock-day")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(420_000);
+  await walk.open("clock-day");
+  const places = new Set<number>();
+  for (let v = 0; v < 20 && places.size < 2; v++) {
+    await walk.goStep(CD_FOLD - 1);
+    await walk.goStep(CD_FOLD);
+    await expect(page.locator(FREE).first(), "the afternoon half").toBeVisible({ timeout: 20_000 });
+    await walk.press(page.locator(FREE).first());
+    await page.waitForTimeout(300);
+    await walk.press(page.locator(OPEN).first());
+    const { at, names } = await placeOf(walk, /^12$/);
+    expect(names, `visit ${v + 1}: two options`).toHaveLength(2);
+    expect(at, `visit ${v + 1}: 12 among ${JSON.stringify(names)}`).toBeGreaterThanOrEqual(0);
+    places.add(at);
+  }
+  expect([...places].sort(), "12 on both places").toEqual([0, 1]);
+});
+
+const DUR_SPLIT = 3;
+
+test("walk:clock-duration-ask1-chip: steep ask 1: blank between landings, «zu weit» past the end, «fertig» back on it", { tag: storyTags(row("clock-duration")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(420_000);
+  await walk.open("clock-duration");
+  await toPractice(walk);
+  await page.waitForTimeout(1500);
+  const left = page.locator(".pl-story .cd-chip-left");
+  // An ask 1 round (the chip shows) whose rest piece is at least 10 minutes, so the hand can stop inside it.
+  const endOf = async () => Number(await knobOf(page).getAttribute("aria-valuemax")) - 55;
+  const ask1 = async () => (await left.count()) > 0 && (await knobOf(page).count()) > 0 && (await endOf()) % 60 >= 10;
+  expect(await walk.seekRound({ steep: true, until: ask1, rounds: 60 }), "a steep ask 1 round").toBe(true);
+  const e = await endOf();
+  const last = e - (e % 60);
+  expect(await keysTo(page, last, 80), "the hand on the last full hour").toBe(last);
+  await expect(left, "on the landing: what is left").toHaveText(DUR.chipLeft(e - last).de, { timeout: 8000 });
+  await knobKey(page, "ArrowRight");
+  await expect(left, "partway into the rest piece: blank").toHaveAttribute("data-blank", "true");
+  expect((await left.textContent()) ?? "", "no time while blank").not.toMatch(/\d/);
+  // Past the end in one move: arrows up to 25 minutes short, then PageUp (25 minutes), never stopping on the end.
+  for (let t = 0; t < 12 && (await knobAt(page)) + 25 <= e; t++) await knobKey(page, "ArrowRight");
+  await knobKey(page, "PageUp");
+  expect(await knobAt(page), "past the end").toBeGreaterThan(e);
+  await expect(left, "past the end: zu weit").toHaveAttribute("data-over", "true");
+  await expect(left).toHaveText(/zu weit/);
+  expect(await keysTo(page, e), "back on the end").toBe(e);
+  await expect(left, "on the end: fertig").toHaveAttribute("data-done", "true", { timeout: 8000 });
+  await expect(left).toHaveText(DUR.chipDone.de);
+  await expect.poll(() => page.locator(".pl-story .pl-choices .pl-choice").count(), { timeout: 15_000 }).toBe(3);
+});
+
+test("walk:clock-duration-sum-place: the split's sum has 2 options with 95, and 95's place moves over visits", { tag: storyTags(row("clock-duration")) }, async ({ page, walk }, info) => {
+  only(info, "chrome");
+  test.setTimeout(600_000);
+  await walk.open("clock-duration");
+  const places = new Set<number>();
+  for (let v = 0; v < 20 && places.size < 2; v++) {
+    await walk.goStep(DUR_SPLIT - 1);
+    await walk.goStep(DUR_SPLIT);
+    // Find the full hour (the 12), then 14:40 to 15:00, one round to 16:00 and on to 16:15, all by keys.
+    expect(await pressOpen(walk, page.locator(`.pl-story .pl-clock-num[aria-label="${DUR.ariaNumberAnswer(12).de}"]`)), "the 12").toBe(true);
+    for (const to of [900, 960, 975]) {
+      await expect.poll(() => knobOf(page).count(), { timeout: 15_000 }).toBeGreaterThan(0);
+      expect(await keysTo(page, to, 30), `the hand to ${to}`).toBe(to);
+      await page.waitForTimeout(1200);
+    }
+    // 95 minutes said as 1 hour and 35 minutes.
+    const { at, names } = await placeOf(walk, /35/);
+    expect(names, `visit ${v + 1}: two options`).toHaveLength(2);
+    expect(at, `visit ${v + 1}: 95 among ${JSON.stringify(names)}`).toBeGreaterThanOrEqual(0);
+    places.add(at);
+  }
+  expect([...places].sort(), "95 on both places").toEqual([0, 1]);
 });

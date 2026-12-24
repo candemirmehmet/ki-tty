@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockFace, GOLD, Txt, mod, sfx, useKitty, wedgePath } from "../../kit/index.ts";
+import { BigButton, ClockFace, GOLD, Txt, sfx, useKitty, wedgePath } from "../../kit/index.ts";
 import type { Bi, ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { MOMENTS, MoonIcon, Paw, SunIcon, skyColor } from "./art.tsx";
 import { T, disp } from "./text.ts";
@@ -92,14 +92,17 @@ export function useDayClock(start: number) {
 export type DayClock = ReturnType<typeof useDayClock>;
 
 /**
- * Whether the hands stand 20 degrees or more apart at value v. Closer together the kit splits the two hand
- * buttons along the hand, and on these faces (280 and 288 px with a knob) each part is under 48 px: pass
- * onHandTap only while this is true (12:00 and 0:00 above all).
+ * «Fertig» for a turn by arrow keys, which never answers by itself. Its place is held from the start (hidden,
+ * out of the tab order), so nothing moves when it shows.
  */
-export function handsApart(v: number): boolean {
-  const short = mod(v, 720) / 2;
-  const long = mod(v, 60) * 6;
-  return Math.abs(mod(short - long + 180, 360) - 180) >= 20;
+export function KeysDone({ on, onClick }: { on: boolean; onClick: () => void }) {
+  return (
+    <span className="clockday-keysdone" style={{ visibility: on ? "visible" : "hidden" }}>
+      <BigButton tone="go" disabled={!on} onClick={onClick}>
+        <Txt line={T.btnDone} />
+      </BigButton>
+    </span>
+  );
 }
 
 /** The labels every big clock of the story carries. */
@@ -325,6 +328,10 @@ const LOOK = `
 .clockday-act-badge { position: absolute; right: -10px; top: -10px; }
 .clockday-chip { min-width: 140px; min-height: 56px; font: inherit; font-size: 19px; font-weight: 700; background: #fff; border: 3px solid #C9B9A6; border-radius: 18px; }
 .clockday-chip[aria-pressed="true"] { border-color: #4b58b8; background: #EEF0FF; }
+.pl-frame .clockday-chip:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
+.clockday-judge .pl-decision { gap: 12px; flex-wrap: nowrap; }
+.clockday-judge[data-night] .pl-big:has(.clockday-moon) { outline: 4px solid #4b58b8; outline-offset: 3px; }
+.clockday-panel .clockday-keysdone .pl-big { min-width: 140px; }
 .clockday-why .pl-why { width: 640px; gap: 10px; }
 .clockday-why .pl-why-card { min-height: 0; padding: 8px 12px; font-size: 16px; line-height: 1.25; }
 .clockday-sum { display: flex; align-items: center; gap: 10px; font-size: 32px; font-weight: 800; }

@@ -6,6 +6,7 @@ import { Actions, BigButton, ClockFace, GOLD, KIT, NumberChoices, Scene, Txt, sf
 import type { ClockSlice, ClockSweep, HandKind } from "../../kit/index.ts";
 import { CORAL, TEAL, TrainSvg, TrainTicket, VIOLET } from "./art.tsx";
 import { ARRIVE, DEPART, OpaStation } from "./claim.tsx";
+import { SUM_RIGHT, sumOptions } from "./draws.ts";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, HourButton, Readout, SumStrip, TimeChip, TimeLine, goalAround, useLiveStore } from "./parts.tsx";
 import type { TLFlag, TLSeg } from "./parts.tsx";
 import { T, digital, durSaid, durShort } from "./text.ts";
@@ -58,6 +59,8 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
   const [ghost, setGhost] = useState<{ n: number; t: number } | null>(null);
   const [wiggle, setWiggle] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  // 95 and one of her two slips, its place drawn once per visit.
+  const [sum] = useState(() => sumOptions());
   const [glow, setGlow] = useState<"p1" | "all" | null>(null);
   const [sw, setSw] = useState<ClockSweep | null>(null);
   const sweeps = useRef(0);
@@ -140,7 +143,7 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
   const pick = (n: number) => {
     k.cut();
     setPicked(n);
-    if (n === 95) {
+    if (n === SUM_RIGHT) {
       sfx.done();
       k.react("cheer");
       setGlow(null);
@@ -148,10 +151,12 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
       k.say(T.sumRight, { mood: "happy" });
     } else if (n === 75) {
       setGlow("p1");
-      k.say(T.sumMiss75, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.sumMiss75);
     } else {
       setGlow("all");
-      k.say(T.sumMiss120, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.sumMiss120);
     }
   };
 
@@ -247,7 +252,7 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
           bottom={
             phase === "sum" ? (
               <NumberChoices
-                options={[75, 95, 120]}
+                options={sum}
                 onPick={pick}
                 picked={picked}
                 text={durShort}

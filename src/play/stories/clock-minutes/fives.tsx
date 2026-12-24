@@ -140,11 +140,13 @@ export function Why({ onNext }: { onNext: () => void }) {
       k.say(T.whyRight, { mood: "happy" });
     } else if (id === "b") {
       setCountB(true);
-      k.say(T.whyGentleB1, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.whyGentleB1);
       c.run("why", 5, { speak: true, then: () => k.say(T.whyGentleB2, { queue: true }) });
     } else {
       setMathC(true);
-      k.say(T.whyGentleC, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.whyGentleC);
     }
   };
 
@@ -165,6 +167,7 @@ export function Why({ onNext }: { onNext: () => void }) {
           </div>
           <WhyChooser
             prompt={null}
+            right="a"
             onPick={pick}
             reasons={[
               { id: "a", text: T.whyA },

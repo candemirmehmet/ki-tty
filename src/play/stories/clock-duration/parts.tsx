@@ -360,19 +360,25 @@ export function TimeChip({ label, time, icon }: { label: Bi; time: number; icon?
   );
 }
 
-/** The duration chip of the "when does it end" rounds: what is left counts down as she turns. */
-export function DurChip({ d, end, live }: { d: number; end: number; live: Live }) {
+/**
+ * The duration chip of the "when does it end" rounds. What is left shows only while the hand stands where the
+ * last piece landed (`reached`): between landings the line is blank, so it never shows a remaining time that is
+ * false and never does the adding for her. Past the end it says how far, live; "fertig" only once the rest
+ * piece landed, so pPast's "turn back until it says fertig" holds.
+ */
+export function DurChip({ d, end, reached, live }: { d: number; end: number; reached: number; live: Live }) {
   const { lang } = useKitty();
   const v = useLive(live);
-  // Negative past the end: "fertig" only on the end itself, so pPast's "turn back until it says fertig" holds.
-  const left = Math.ceil(end - v) || 0;
+  // Whole minutes past the end; a fraction of a minute on the way to the end is not "too far".
+  const over = -(Math.ceil(end - v) || 0);
+  const state = over > 0 ? "over" : reached >= end ? "done" : Math.abs(v - reached) < 0.5 ? "left" : "blank";
   return (
     <div className="cd-chip" data-wide="">
       <span className="cd-chip-text">
         <span className="cd-chip-label">{T.chipDur[lang]}</span>
         <span className="cd-chip-time cd-chip-dur">{durShort(d)[lang]}</span>
-        <span className="cd-chip-left" data-done={left === 0 || undefined} data-over={left < 0 || undefined}>
-          {left === 0 ? T.chipDone[lang] : left > 0 ? T.chipLeft(left)[lang] : T.chipOver(-left)[lang]}
+        <span className="cd-chip-left" data-done={state === "done" || undefined} data-over={state === "over" || undefined} data-blank={state === "blank" || undefined}>
+          {state === "over" ? T.chipOver(over)[lang] : state === "done" ? T.chipDone[lang] : state === "left" ? T.chipLeft(end - reached)[lang] : "\u00a0"}
         </span>
       </span>
     </div>
@@ -460,6 +466,7 @@ export function ClockDurationStyle() {
 .cd-chip-left { font-size: 15px; font-weight: 700; color: #4b58b8; }
 .cd-chip-left[data-done] { color: #1E9E92; }
 .cd-chip-left[data-over] { color: #b4532a; }
+.cd-chip-left[data-blank] { visibility: hidden; }
 .cd-readrow { display: flex; align-items: center; justify-content: space-between; height: 76px; }
 .cd-linebox { position: absolute; left: 0; top: 340px; width: 648px; }
 .cd-board[data-practice] .cd-linebox { top: 336px; }
@@ -483,8 +490,9 @@ export function ClockDurationStyle() {
 .cd-seg-glow { position: absolute; inset: -3px; border-radius: 10px; pointer-events: none; }
 .cd-seg-label { position: absolute; translate: -50% 0; padding: 0 8px; font-weight: 800; white-space: nowrap; background: #fff; border: 3px solid; border-radius: 999px; line-height: 1.25; }
 .cd-seg-label[data-ghost] { color: #8a89a3; border-style: dashed; }
-.cd-seg-tap { position: absolute; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
-.cd-seg-tap:hover:not([aria-disabled="true"]) { background: #f5c54233; }
+.cd-seg-tap { position: absolute; box-sizing: border-box; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.cd-seg-tap:not([aria-disabled="true"]) { border: 3px solid #0000002e; background: #ffffff33; }
+@media (hover: hover) { .cd-seg-tap:hover:not([aria-disabled="true"]) { background: #ffffff66; } }
 .cd-seg-tap:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
 .cd-seg-tap[aria-disabled="true"] { cursor: default; }
 .cd-flag { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; translate: -50% 0; pointer-events: none; z-index: 1; }
@@ -526,14 +534,13 @@ export function ClockDurationStyle() {
 .cd-threebar { display: flex; width: 70px; height: 10px; border-radius: 5px; overflow: hidden; }
 .cd-use-pic { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; width: 120px; height: 120px; }
 .cd-hint { display: inline-flex; border-radius: 999px; }
-.cd-pick { display: inline-flex; border-radius: 999px; }
-.cd-pick[data-picked] .pl-big { outline: 4px solid var(--violet, #6c7bd9); outline-offset: 2px; }
 .cd-intro-pic { display: inline-flex; align-items: flex-end; gap: 4px; }
 .cd-why-mini .pl-clock-badge { width: auto; height: 26px; padding: 0 6px; font-size: 13px; border-radius: 10px; translate: -8px 8px; }
 .cd-why-mini .pl-clock-chip { font-size: 13px; padding: 0 6px; }
 .cd-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .cd-row .pl-big { min-height: 60px; padding: 10px 24px; font-size: 24px; }
 .cd-row .pl-hint { font-size: 20px; padding: 8px 18px; }
+.cd-judge .pl-decision { flex-wrap: nowrap; }
 .cd-judge .pl-big { min-height: 60px; min-width: 180px; padding: 8px 20px; font-size: 24px; justify-content: center; }
 .cd-why { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 648px; height: 548px; margin: 0 auto; flex: none; }
 .cd-why-top { position: relative; width: 648px; height: 128px; }

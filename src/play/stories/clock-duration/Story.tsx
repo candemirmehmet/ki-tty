@@ -9,6 +9,7 @@ import {
   PracticeBar,
   PractiseButton,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -23,22 +24,23 @@ import { BakeStep } from "./bake.tsx";
 import { ARRIVE, ClaimStep, DEPART, OpaStation } from "./claim.tsx";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
 import { ClockDurationStyle, HintTap, SumStrip, TimeLine, lineScale } from "./parts.tsx";
-import { PracticeRound, SETTINGS, SPEC, buildRound, newSlotCycle } from "./practice.tsx";
-import type { K, RoundMeta, Slot } from "./practice.tsx";
+import { SETTINGS, SPEC, buildRound } from "./draws.ts";
+import type { K, RoundMeta } from "./draws.ts";
+import { PracticeRound } from "./practice.tsx";
 import { SplitStep, TRIP_SUM, tripFlags, tripSegs } from "./split.tsx";
 import { T, digital, durShort } from "./text.ts";
 
 /** intro, the slow way (bake), KI-tty's claim, the trick found piece by piece (split), WHY, the idea, examples, practice. */
 type Step = "intro" | "bake" | "claim" | "split" | "why" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "bake", line: T.bakeNames }, // the phases bring their own help
-  { id: "claim", mood: "proud" }, // onEnter: the claim and the test
-  { id: "split", line: T.splitFind },
-  { id: "why", line: T.whyAsk, help: T.helpWhy },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its use
-  { id: "examples" }, // each example says its own line and help
-  { id: "practice" }, // each round says its own line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "bake", kind: "show", line: T.bakeNames }, // the phases bring their own help
+  { id: "claim", kind: "decide", mood: "proud" }, // onEnter: the claim and the test; her verdict in JudgeButtons
+  { id: "split", kind: "show", line: T.splitFind },
+  { id: "why", kind: "why", line: T.whyAsk, help: T.helpWhy },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its use
+  { id: "examples", kind: "examples" }, // each example says its own line and help
+  { id: "practice", kind: "practice" }, // each round says its own line and help
 ];
 
 const H1 = 900;
@@ -54,9 +56,9 @@ export function ClockDurationStory() {
   const from = useRef<"idea" | "examples">("examples");
   const nextFrom = useRef<"idea" | "examples" | null>(null);
   const [doneRound, setDoneRound] = useState(-1);
-  // Per practice visit: the settings rotate, the right answer's slot cycles, the first steep round asks "how long".
-  const turns = useRef({ n: 0, cycle: newSlotCycle(), steepSeen: false });
-  const meta = useRef<RoundMeta>({ setting: "train", slot: "middle", cycle: ["middle"], forceAsk0: false });
+  // Per practice visit: the settings rotate, the first steep round asks "how long". The answer's place is drawn in draws.ts.
+  const turns = useRef({ n: 0, steepSeen: false });
+  const meta = useRef<RoundMeta>({ setting: "train", forceAsk0: false });
 
   const startRound = (band?: Band) => {
     const b = band ?? practice.band;
@@ -64,16 +66,7 @@ export function ClockDurationStory() {
     const list = SETTINGS[b];
     const forceAsk0 = b === "steep" && !t.steepSeen;
     if (b === "steep") t.steepSeen = true;
-    // A fresh order every third round keeps the slots balanced without a pattern she can learn; the new
-    // order never starts where the last one ended, so the slot never repeats across the seam.
-    if (t.n > 0 && t.n % 3 === 0) {
-      const last = t.cycle[t.cycle.length - 1];
-      let c = newSlotCycle();
-      while (c[0] === last) c = newSlotCycle();
-      t.cycle = c;
-    }
-    const slot: Slot = t.cycle[t.n % t.cycle.length];
-    meta.current = { setting: list[t.n % list.length], slot, cycle: t.cycle, forceAsk0 };
+    meta.current = { setting: list[t.n % list.length], forceAsk0 };
     t.n += 1;
     practice.next(band);
   };
@@ -98,9 +91,9 @@ export function ClockDurationStory() {
         from.current = nextFrom.current ?? "examples";
         if (nextFrom.current === null) lastEx.current = EXAMPLES.length - 1;
         nextFrom.current = null;
-        turns.current = { n: 0, cycle: newSlotCycle(), steepSeen: false };
+        turns.current = { n: 0, steepSeen: false };
         setDoneRound(-1);
-        startRound("normal");
+        startRound(); // the band she left practice in stays
       }
     },
   });
@@ -206,16 +199,14 @@ export function ClockDurationStory() {
         <ClockDurationStyle />
       </Scene>
       <Actions compact>
-        <BigButton
+        <StartButton
           quiet
           guide
           onClick={() => {
             sfx.meow();
             s.go("bake");
           }}
-        >
-          {k.t(KIT.start)} ▶
-        </BigButton>
+        />
       </Actions>
     </>
   );
@@ -245,7 +236,10 @@ function WhyStep({ onNext }: { onNext: () => void }) {
       sfx.group();
       setRight(true);
       k.say(T.whyRight, { mood: "happy" });
-    } else k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { mood: "thinking" });
+    } else {
+      k.react("wrongPick");
+      k.say(id === "b" ? T.whyGentleB : T.whyGentleC);
+    }
   };
   return (
     <>
@@ -277,6 +271,7 @@ function WhyStep({ onNext }: { onNext: () => void }) {
                 { id: "c", text: T.whyC },
               ]}
               onPick={pick}
+              right="a"
             />
           </div>
         </div>

@@ -7,6 +7,7 @@ import {
   BigButton,
   ClockFace,
   DigitalClock,
+  GOLD,
   NumberChoices,
   PASSED_COLOR,
   Scene,
@@ -14,84 +15,26 @@ import {
   Txt,
   pick as pickLine,
   sfx,
-  shuffle,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
-import type { Band, Draw, PracticeSpec } from "../../kit/index.ts";
+import type { Band, Draw } from "../../kit/index.ts";
+import { kindOf, readOptions, vorMinutes } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { useMissHelp } from "./examples.tsx";
-import type { Miss } from "./examples.tsx";
 import { ALL, HintBox, LABELS, Look, PRAC, Row, WordCard, chipItems, knobCovers, useSweep } from "./parts.tsx";
 import { T } from "./text.ts";
 import { disp, parts, wordsDe, wordsTr } from "./time.ts";
 
-export type K = "h" | "m" | "v";
-/** m: normal, the number the long hand points at (minutes 5m); steep, the minutes. v: which "vor" (20, 10, 5). */
-export const SPEC: PracticeSpec<K> = {
-  normal: { h: [1, 12], m: [1, 11], v: [0, 0] },
-  steep: { h: [1, 12], m: [1, 59], v: [0, 2] },
-  where: (n, band) => band === "normal" || n.m % 5 !== 0,
-};
-
-export type Kind = "read" | "set" | "vor";
-export function kindOf(round: number, band: Band): Kind {
-  return band === "normal" ? ((round - 1) % 2 === 0 ? "read" : "set") : (["read", "set", "vor"] as const)[(round - 1) % 3];
-}
-
-const LO = 60;
-const HI = 779;
-const valid = (x: number) => x >= LO && x <= HI;
-
-/**
- * Three times for a read round: the right one R and two tempting mistakes, chosen so that exactly `slot`
- * of them are smaller than R (0 top, 1 middle, 2 bottom of the column), so no place always wins.
- * In steep rounds every mistake keeps minutes that are not a multiple of 5, like R, so the last digit
- * gives nothing away; that drops the swap and the "number" mistake at the 5 and the 10.
- */
-export function readOptions(h: number, m: number, steep: boolean, slot: number): { options: number[]; misses: Map<number, Miss> } {
-  const R = 60 * h + m;
-  const f = Math.floor(m / 5);
-  const r = m % 5;
-  const pool = new Map<number, Miss>();
-  const add = (x: number, miss: Miss) => {
-    if (valid(x) && x !== R && !pool.has(x)) pool.set(x, miss);
-  };
-  if (f >= 1 && !(steep && f % 5 === 0)) add(60 * h + f, { kind: "number", n: f, r });
-  // The hour before while the short hand has just passed h, the next one once it is past halfway, so the
-  // earlier of two same-minute options is not always right.
-  add(m < 30 ? (h > 1 ? R - 60 : 720 + m) : h < 12 ? R + 60 : 60 + m, { kind: "hour" });
-  if (h < 12 && !steep) add(60 * (f === 0 ? 12 : f) + 5 * h, { kind: "swap" });
-  if (steep && f >= 1) {
-    add(60 * h + 5 * f - r, { kind: "marks", n: f, r }); // the marks counted back from the number
-    add(60 * h + 5 * f + 5 + r, { kind: "marks", n: f, r }); // the marks counted on from the next number
-  }
-  add(R + 5, { kind: "five" });
-  add(R - 5, { kind: "five" });
-  const keys = shuffle([...pool.keys()]);
-  const small = keys.filter((x) => x < R);
-  const large = keys.filter((x) => x > R);
-  for (let t = 0; t < 3; t++) {
-    const s = (slot + t) % 3;
-    if (small.length >= s && large.length >= 2 - s) {
-      const two = [...small.slice(0, s), ...large.slice(0, 2 - s)];
-      return { options: [R, ...two], misses: new Map(two.map((x) => [x, pool.get(x) as Miss])) };
-    }
-    const fall = s === 0 ? [R + 5, R + 10] : s === 1 ? [R - 5, R + 5] : [R - 5, R - 10];
-    if (fall.every(valid)) return { options: [R, ...fall], misses: new Map(fall.map((x) => [x, { kind: "five" } as Miss])) };
-  }
-  // Unreachable for 60 < R < 779; kept so a round always has options.
-  return { options: [R, R + 5, R - 5].filter(valid), misses: new Map() };
-}
-
-export function Round({ draw, band, round, slot, onDone, bar }: { draw: Draw<K>; band: Band; round: number; slot: number; onDone: () => void; bar: ReactNode }) {
+export function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; round: number; onDone: () => void; bar: ReactNode }) {
   const kind = kindOf(round, band);
   const steep = band === "steep";
   if (kind === "read") {
     const R = 60 * draw.h + (steep ? draw.m : 5 * draw.m);
-    return <ReadRound time={R} steep={steep} slot={slot} onDone={onDone} bar={bar} />;
+    return <ReadRound time={R} steep={steep} onDone={onDone} bar={bar} />;
   }
   if (kind === "vor") {
-    const x = [20, 10, 5][draw.v] ?? 20;
+    const x = vorMinutes(draw.v);
     const start = 60 * (draw.h + 1);
     return <SetRound want={start - x} start={start} vor x={x} steep onDone={onDone} bar={bar} />;
   }
@@ -112,10 +55,10 @@ function Frame({ clock, panel, hint, bar }: { clock: ReactNode; panel: ReactNode
   );
 }
 
-function ReadRound({ time, steep, slot, onDone, bar }: { time: number; steep: boolean; slot: number; onDone: () => void; bar: ReactNode }) {
+function ReadRound({ time, steep, onDone, bar }: { time: number; steep: boolean; onDone: () => void; bar: ReactNode }) {
   const k = useKitty();
   const [h, m] = parts(time);
-  const [{ options, misses }] = useState(() => readOptions(h, m, steep, slot));
+  const [{ options, misses }] = useState(() => readOptions(h, m, steep));
   const [picked, setPicked] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const help = useMissHelp(time);
@@ -148,7 +91,7 @@ function ReadRound({ time, steep, slot, onDone, bar }: { time: number; steep: bo
         <>
           <DigitalClock value={done ? time : null} lit={done} height={56} label={done ? T.displayLabel(time) : T.displayDark} />
           <div className="cm-stack">
-            <NumberChoices options={options} text={disp} label={T.optionsLabel} picked={picked} onPick={pick} guide={!done} />
+            <NumberChoices options={options} text={disp} label={T.optionsLabel} picked={picked} onPick={pick} />
           </div>
         </>
       }
@@ -227,7 +170,8 @@ function SetRound({
     else k.say(T.setOff, { mood: "thinking" });
   };
 
-  const near = steep && sameHour && Math.abs(want - v) < 5 && v !== want;
+  // Only after her first Fertig, so the +1 and -1 buttons never point toward the answer before a try.
+  const near = tried && steep && sameHour && Math.abs(want - v) < 5 && v !== want;
   const toFive = tried && !done && v !== want && !near && !knobCovers(PRAC.size, v, fiveN);
   const showHour = hourMiss && !sameHour && !done;
 
@@ -246,7 +190,13 @@ function SetRound({
           onChange={(y) => setV(y)}
           onNumber={onNumber}
           sweep={sweep.sw}
-          slices={done ? [{ id: "past", from: hour0, to: want, color: PASSED_COLOR }] : undefined}
+          slices={
+            !done
+              ? undefined
+              : vor
+                ? [{ id: "vor", from: want, to: start, color: GOLD, badge: String(x) }] // the minutes left to the full hour
+                : [{ id: "past", from: hour0, to: want, color: PASSED_COLOR }]
+          }
           around={tried ? chipItems(v - (((v % 60) + 60) % 60), ALL, { size: 34 }) : undefined}
           tags={showHour ? { short: T.tagShort } : undefined}
           glowNumbers={showHour ? [wantH, (wantH % 12) + 1] : undefined}

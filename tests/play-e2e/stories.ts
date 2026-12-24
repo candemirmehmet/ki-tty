@@ -136,13 +136,34 @@ export const STORIES: readonly StoryWalk[] = [
       fixedOrder: "R-W7: Tauschen, So lassen; the right one follows the pair",
     },
   },
+  // S1: no line in clock-minutes, clock-day or clock-duration names a button by colour (text:check --colour, 2026-12-24).
+  {
+    id: "clock-minutes", pkg: "S1", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: false, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      backIntoExample: "PracticeBar back opens the last example (Story.tsx:112-117)",
+      drag: "no step with a free piece and an open spot; the knob drag is a person check",
+    },
+  },
+  {
+    id: "clock-day", pkg: "S1", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {},
+  },
+  {
+    id: "clock-duration", pkg: "S1", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: false, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      backIntoExample: "PracticeBar back opens the last example seen (Story.tsx:147)",
+      drag: "no step with a free piece and an open spot; pieces are tapped in order and the knob drag is a person check",
+    },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
-  "average", "backwards", "bag-trick", "balance", "calendar-jumps", "clock-day", "clock-duration", "clock-minutes", "coins",
-  "fractions", "halve-double", "machine", "make-ten", "pattern",
-  "rectangles", "rows", "sharing", "sixty", "square-neighbours", "stairs", "times-ten",
+  "average", "backwards", "bag-trick", "balance", "calendar-jumps", "coins", "fractions", "halve-double", "machine",
+  "make-ten", "pattern", "rectangles", "rows", "sharing", "sixty", "square-neighbours", "stairs", "times-ten",
   "word-patterns", "year",
 ];
 
