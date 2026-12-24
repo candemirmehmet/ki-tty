@@ -19,11 +19,12 @@ import {
   useHelp,
   useKitty,
   useSteps,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Bi, BoardLayer, HundredBoardProps, Kitty, StepDef } from "../../kit/index.ts";
 import { COLOR, DigitStrip, Oma, PencilSvg, RowSign, TrickCard, WayPicture } from "./art.tsx";
 import { PracticeView, useTimesPractice } from "./Practice.tsx";
-import { FillButton, NextButton, Stage, useKeys, useLanding } from "./stage.tsx";
+import { FillButton, NextButton, Stage, useActionsFocus, useIdleTap, useKeys, useLanding } from "./stage.tsx";
 import { T } from "./text.ts";
 
 type Step = "intro" | "two" | "five" | "nine" | "four" | "both" | "why" | "idea" | "practice";
@@ -48,7 +49,9 @@ type Focus = NonNullable<HundredBoardProps["focus"]>;
 const fill = (id: string, cells: readonly number[], color: string = COLOR.row): BoardLayer => ({ id, cells, look: "fill", color, state: T.cell.painted });
 const rim = (id: string, cells: readonly number[], color: string = COLOR.second): BoardLayer => ({ id, cells, look: "rim", color, state: T.cell.rim });
 const dots = (cells: readonly number[]): BoardLayer => ({ id: "two", cells, look: "dots", color: COLOR.dots, state: T.cell.dots });
-const sign = (r: number) => <RowSign name={T.practice.rowLabel[r]} nums={[r, 2 * r, 3 * r]} />;
+// Only step two's sign lists numbers (2, 4, 6: KI-tty's three hops). Five and nine show the row name alone, so none of
+// her landings is printed beside the board (script steps 3 and 4).
+const sign = (r: number) => <RowSign name={T.practice.rowLabel[r]} nums={r === 2 ? [2, 4, 6] : undefined} />;
 const onlyTwo = multiplesOf(2).filter((n) => n % 4 !== 0);
 
 /** Closures made at mount (a show's onDone) speak through this, so they use KI-tty as she is when they run. */
@@ -122,13 +125,14 @@ function IntroPart({ onStart }: { onStart: () => void }) {
 }
 
 /** Steps two and five: paint the row, predict the last line, "Fertig malen". Five then shows the 10 row as a rim. */
-type RowPhase = "watch" | "tap" | "predict" | "fill" | "paint" | "ten" | "done";
+type RowPhase = "watch" | "tap" | "predict" | "fill" | "paint" | "see" | "ten" | "done";
 
 function RowPart({ r, onNext }: { r: 2 | 5; onNext: () => void }) {
   const k = useKitty();
   const live = useLive(k);
   const count = useCounting();
   const key = useKeys();
+  const idle = useIdleTap();
   const two = r === 2;
   const L = two ? T.two : T.five;
   const upTo = two ? 20 : 30;
@@ -167,7 +171,14 @@ function RowPart({ r, onNext }: { r: 2 | 5; onNext: () => void }) {
   useHelp(phase === "predict" ? L.predictHelp : phase === "fill" ? T.any.fillHint : phase === "done" ? T.any.next : null);
 
   const onTap = (n: number) => {
-    if (phase === "tap") landing.tap(n);
+    if (phase === "tap") {
+      landing.tap(n);
+      return;
+    }
+    if (phase === "done" || phase === "see") {
+      idle(phase === "done" ? T.any.next : null);
+      return;
+    }
     if (phase !== "predict") return;
     k.cut();
     if (n % r === 0) {
@@ -189,25 +200,32 @@ function RowPart({ r, onNext }: { r: 2 | 5; onNext: () => void }) {
       key: key(),
       layer: "row",
       cells: all.filter((n) => !painted.includes(n)),
+      // The picture is named once it is painted (script step 2 flow 4, step 3 flow 3).
       onDone: () => {
         if (two) {
           setPhase("done");
+          live.current.say(T.two.see, { then: () => live.current.say(T.any.next) });
           return;
         }
-        // The 10 row hops on as a rim over the 5 colour, both visible.
-        const tens = multiplesOf(10);
-        setTen(tens);
-        setHop({ key: key(), layer: "ten", path: tens, onDone: () => setPhase("done") });
-        setPhase("ten");
-        live.current.say(T.five.ten, { queue: true, then: () => live.current.say(T.any.next) });
+        setPhase("see");
+        live.current.say(T.five.see, {
+          then: () => {
+            // The 10 row hops on as a rim over the 5 colour, both visible.
+            const tens = multiplesOf(10);
+            setTen(tens);
+            setHop({ key: key(), layer: "ten", path: tens, onDone: () => setPhase("done") });
+            setPhase("ten");
+            live.current.say(T.five.ten, { queue: true, then: () => live.current.say(T.any.next) });
+          },
+        });
       },
     });
     setPhase("paint");
     setFocus({ key: key() });
-    k.say(L.see, two ? { then: () => k.say(T.any.next) } : undefined);
   };
 
-  const open = phase === "watch" || phase === "tap" ? (n: number) => n <= upTo : phase === "predict" || phase === "fill" ? (n: number) => n >= 91 : undefined;
+  // Fill: no cell counts, so the board is closed and a tap gets the help and the hand from the kit.
+  const open = phase === "watch" || phase === "tap" ? (n: number) => n <= upTo : phase === "predict" ? (n: number) => n >= 91 : phase === "fill" ? () => false : undefined;
   const hint: Bi | null = phase === "tap" ? L.hint : phase === "predict" ? T.any.predictHint : null;
   return (
     <>
@@ -256,8 +274,8 @@ function FivePart({ onNext }: { onNext: () => void }) {
 type NinePhase = "watch" | "tap" | "way" | "fill" | "paint" | "ones" | "done";
 type WayId = "left" | "right" | "two";
 
-/** The paw's slow dotted way from 18 to 27 after a wrong path picture (calm: the dots at once). */
-function DottedWay({ pitch, calm }: { pitch: number; calm: boolean }) {
+/** The paw's slow dotted way from 18 to 27 after a wrong path picture (not in calm mode: there the two cells ring). */
+function DottedWay({ pitch, onDone }: { pitch: number; onDone: () => void }) {
   const pts = Array.from({ length: 6 }, (_, i) => ({ x: (1.5 - i / 5) * pitch, y: (0.5 + i / 5) * pitch }));
   return (
     <GridAt at={{ r: 1, c: 6, rows: 2, cols: 2 }}>
@@ -269,9 +287,10 @@ function DottedWay({ pitch, calm }: { pitch: number; calm: boolean }) {
             cy={p.y}
             r={Math.max(3, pitch * 0.09)}
             fill="#6c7bd9"
-            initial={calm ? false : { opacity: 0 }}
+            initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={calm ? undefined : { delay: i * 0.25, duration: 0.2 }}
+            transition={{ delay: i * 0.25, duration: 0.2 }}
+            onAnimationComplete={i === pts.length - 1 ? onDone : undefined}
           />
         ))}
       </svg>
@@ -284,6 +303,7 @@ function NinePart({ onNext }: { onNext: () => void }) {
   const live = useLive(k);
   const count = useCounting();
   const key = useKeys();
+  const idle = useIdleTap();
   const [phase, setPhase] = useState<NinePhase>("watch");
   const [painted, setPainted] = useState<readonly number[]>([9, 18]);
   const [hop] = useState<Hop>(() => ({
@@ -298,6 +318,9 @@ function NinePart({ onNext }: { onNext: () => void }) {
   const [paint, setPaint] = useState<Paint | null>(null);
   const [rings, setRings] = useState<Rings | null>(null);
   const [dotted, setDotted] = useState(0);
+  // The dotted way is KI-tty's show: taps are nudges until its last dot is drawn.
+  const [dotting, setDotting] = useState(false);
+  useWatch(dotting && !k.calm);
   const [ringOnes, setRingOnes] = useState(0);
   const [focus, setFocus] = useState<Focus>(() => ({ key: key() }));
   const landing = useLanding({
@@ -325,7 +348,11 @@ function NinePart({ onNext }: { onNext: () => void }) {
     }
     sfx.lookAgain();
     k.react("wrongPick");
-    setDotted(key());
+    // Normal: the paw's dotted way and the two rings; calm: only the two cells ring (script step 4 flow 3).
+    if (!k.calm) {
+      setDotted(key());
+      setDotting(true);
+    }
     setRings({ key: key(), cells: [18, 27] });
     k.say(T.nine.wayGentle);
   };
@@ -344,6 +371,7 @@ function NinePart({ onNext }: { onNext: () => void }) {
     });
     setRings(null);
     setDotted(0);
+    setDotting(false);
     setPhase("paint");
     setFocus({ key: key() });
   };
@@ -363,7 +391,8 @@ function NinePart({ onNext }: { onNext: () => void }) {
   };
 
   const strip = phase === "ones" || phase === "done";
-  const hint: Bi | null = phase === "tap" ? T.nine.hint : phase === "way" ? T.nine.wayHint : phase === "ones" ? T.nine.onesHint : null;
+  // Fill: the Hint speaks "Klick auf Fertig malen", as in steps two, five and four.
+  const hint: Bi | null = phase === "tap" ? T.nine.hint : phase === "way" ? T.nine.wayHint : phase === "fill" ? T.any.fillHint : phase === "ones" ? T.nine.onesHint : null;
   return (
     <>
       <Scene>
@@ -372,7 +401,6 @@ function NinePart({ onNext }: { onNext: () => void }) {
           col={
             <>
               {hint && <Hint line={hint} />}
-              {phase === "fill" && <Hint line={T.any.fillHint} silent />}
               {strip && <DigitStrip ringOnes={ringOnes} calm={k.calm} />}
             </>
           }
@@ -383,16 +411,18 @@ function NinePart({ onNext }: { onNext: () => void }) {
               label={T.board.label}
               layers={[fill("row", painted)]}
               glow={landing.glow}
-              open={phase === "watch" || phase === "tap" || phase === "way" || phase === "fill" ? (n) => n <= 50 : undefined}
+              open={phase === "watch" || phase === "tap" ? (n) => n <= 50 : phase === "way" || phase === "fill" ? () => false : undefined}
               onTap={(n) => {
                 if (phase === "tap") landing.tap(n);
+                else if (phase === "ones") idle(T.nine.onesHelp);
+                else if (phase === "done") idle(T.any.next);
               }}
               hop={hop}
               paint={paint}
               ringSeq={rings}
               focus={focus}
             >
-              {dotted > 0 && <DottedWay key={dotted} pitch={pitch} calm={k.calm} />}
+              {dotted > 0 && !k.calm && <DottedWay key={dotted} pitch={pitch} onDone={() => setDotting(false)} />}
             </HundredBoard>
           )}
         </Stage>
@@ -433,6 +463,7 @@ function FourPart({ onNext }: { onNext: () => void }) {
   const live = useLive(k);
   const count = useCounting();
   const key = useKeys();
+  const idle = useIdleTap();
   const [phase, setPhase] = useState<FourPhase>("verdict");
   const said = useRef<"yes" | "no">("yes");
   const [painted, setPainted] = useState<readonly number[]>([]);
@@ -504,9 +535,10 @@ function FourPart({ onNext }: { onNext: () => void }) {
               label={T.board.label}
               layers={[fill("row", painted)]}
               glow={landing.glow}
-              open={phase === "verdict" ? () => false : phase === "tap" || phase === "fill" ? (n) => n <= 40 : undefined}
+              open={phase === "tap" ? (n) => n <= 40 : phase === "verdict" || phase === "fill" ? () => false : undefined}
               onTap={(n) => {
                 if (phase === "tap") landing.tap(n);
+                else if (phase === "done") idle(T.any.next);
               }}
               paint={paint}
               ringSeq={rings}
@@ -533,12 +565,13 @@ function FourPart({ onNext }: { onNext: () => void }) {
   );
 }
 
-type BothPhase = "look" | "judge" | "ask" | "done";
+type BothPhase = "look" | "judge" | "ring" | "ask" | "done";
 
 function BothPart({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   const live = useLive(k);
   const key = useKeys();
+  const idle = useIdleTap();
   const four = multiplesOf(4);
   const [phase, setPhase] = useState<BothPhase>("look");
   const [blueRim, setBlueRim] = useState<readonly number[]>([]);
@@ -558,14 +591,27 @@ function BothPart({ onNext }: { onNext: () => void }) {
   const [focus, setFocus] = useState<Focus>(() => ({ key: key() }));
   useHelp(phase === "ask" ? T.both.help : phase === "done" ? T.any.next : null);
 
+  // The 4 cells ring one by one (about 11 s; calm: together) under the watch; the ask comes when the rings are over, so
+  // her first tap counts (script step 6 flow 2 and 3).
   const judge = (id: "yes" | "no") => {
     k.cut();
-    setRings({ key: key(), cells: four });
-    setPhase("ask");
+    setRings({
+      key: key(),
+      cells: four,
+      onDone: () => {
+        setPhase("ask");
+        live.current.say(T.both.ask, { queue: true });
+      },
+    });
+    setPhase("ring");
     setFocus({ key: key() });
-    k.say(id === "yes" ? T.both.judgeRight : T.both.judgeLook, { then: () => k.say(T.both.ask) });
+    k.say(id === "yes" ? T.both.judgeRight : T.both.judgeLook);
   };
   const tap = (n: number) => {
+    if (phase === "done") {
+      idle(T.any.next);
+      return;
+    }
     if (phase !== "ask") return;
     k.cut();
     if (n % 2 !== 0) {
@@ -637,6 +683,9 @@ const BOTH_LAYERS: readonly BoardLayer[] = [dots(multiplesOf(2)), fill("four", m
 
 function WhyPart({ onRight }: { onRight: () => void }) {
   const k = useKitty();
+  const act = useRef<HTMLDivElement>(null);
+  // Entered by "Weiter" (the button left): focus goes to the first card, never to the page.
+  useActionsFocus(act, "why");
   const pick = (id: string) => {
     k.cut();
     if (id === "a") {
@@ -656,15 +705,17 @@ function WhyPart({ onRight }: { onRight: () => void }) {
         </Stage>
       </Scene>
       <Actions>
-        <WhyChooser
-          reasons={[
-            { id: "a", text: T.why.a },
-            { id: "b", text: T.why.b },
-            { id: "c", text: T.why.c },
-          ]}
-          onPick={pick}
-          right="a"
-        />
+        <div ref={act} className="tb-act">
+          <WhyChooser
+            reasons={[
+              { id: "a", text: T.why.a },
+              { id: "b", text: T.why.b },
+              { id: "c", text: T.why.c },
+            ]}
+            onPick={pick}
+            right="a"
+          />
+        </div>
       </Actions>
     </>
   );
@@ -678,6 +729,9 @@ const THUMBS: readonly { readonly id: 2 | 5 | 9 | 4; readonly layers: readonly B
 ];
 
 function IdeaPart({ onPractise }: { onPractise: () => void }) {
+  const act = useRef<HTMLDivElement>(null);
+  // Entered from a why card or practice's back arrow (both left): focus goes to "Jetzt üben", never to the page.
+  useActionsFocus(act, "idea");
   return (
     <>
       <Scene>
@@ -705,7 +759,9 @@ function IdeaPart({ onPractise }: { onPractise: () => void }) {
         </Stage>
       </Scene>
       <Actions compact>
-        <PractiseButton guide onClick={onPractise} />
+        <div ref={act} className="tb-act">
+          <PractiseButton guide onClick={onPractise} />
+        </div>
       </Actions>
     </>
   );

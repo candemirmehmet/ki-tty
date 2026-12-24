@@ -2,28 +2,30 @@
 // strip, Oma, card). Upright: sign above, column below, a bigger pitch. One DOM for both, so turning the tablet keeps
 // the board mounted (its cells, colours and roving stop stay; Review Focus 5).
 import { useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { BigButton, KIT, Txt, sfx, useKitty } from "../../kit/index.ts";
+import type { ReactNode, RefObject } from "react";
+import { BigButton, KIT, Txt, sfx, showMe, useKitty } from "../../kit/index.ts";
 import type { Bi, Counting } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 const SIDE_W = 164;
 const GAP = 12;
-/** What the upright layout keeps above (sign) and below (column) the board. */
+/** What the upright layout keeps above (sign) and below (column) the board. A one-line sign: 18 px x 1.2 + 12 px padding
+ *  is about 34 px; steep B's two-line sign: 2 x 21.6 + 2 px gap + 12 px padding is about 57 px. */
 const SIGN_H = 40;
+const SIGN_H2 = 58;
 const COL_H = 104;
 
 export type Shape = "board" | "small" | "thumbs";
 
 /** The pitch of one board (thumbs: one of the four) and where the column goes, for the box the stage has. */
-export function stageFit(w: number, h: number, shape: Shape, col: boolean): { pitch: number; layout: "side" | "stack" } {
+export function stageFit(w: number, h: number, shape: Shape, col: boolean, signLines: 1 | 2 = 1): { pitch: number; layout: "side" | "stack" } {
   const cells = shape === "thumbs" ? 20 : 10;
   // A thumbnail carries its name under it (about 28 px), two rows of them.
   const label = shape === "thumbs" ? 2 * 28 + GAP : 0;
   const maxSide = shape === "board" ? 48 : shape === "small" ? 30 : 20;
   const maxStack = shape === "board" ? 64 : shape === "small" ? 30 : 24;
   const side = Math.floor(Math.min((w - SIDE_W - GAP - (shape === "thumbs" ? GAP : 0)) / cells, (h - label) / cells, maxSide));
-  const below = (shape === "board" ? SIGN_H + GAP : 0) + (col ? COL_H + GAP : 0);
+  const below = (shape === "board" ? (signLines === 2 ? SIGN_H2 : SIGN_H) + GAP : 0) + (col ? COL_H + GAP : 0);
   const stack = Math.floor(Math.min(w / cells, (h - label - below) / cells, maxStack));
   return stack > side ? { pitch: Math.max(1, stack), layout: "stack" } : { pitch: Math.max(1, side), layout: "side" };
 }
@@ -31,12 +33,15 @@ export function stageFit(w: number, h: number, shape: Shape, col: boolean): { pi
 export function Stage({
   shape = "board",
   sign,
+  signLines = 1,
   col,
   className,
   children,
 }: {
   shape?: Shape;
   sign?: ReactNode;
+  /** 2 for steep B's two-line sign, so the upright layout keeps room for it. */
+  signLines?: 1 | 2;
   col?: ReactNode;
   className?: string;
   children: (pitch: number) => ReactNode;
@@ -52,7 +57,7 @@ export function Stage({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fit = box ? stageFit(box.w, box.h, shape, col !== undefined && col !== null && col !== false) : { pitch: shape === "board" ? 48 : 20, layout: "side" as const };
+  const fit = box ? stageFit(box.w, box.h, shape, col !== undefined && col !== null && col !== false, signLines) : { pitch: shape === "board" ? 48 : 20, layout: "side" as const };
   return (
     <div ref={ref} className={`tb-stage${className ? ` ${className}` : ""}`} data-layout={fit.layout} data-shape={shape}>
       <TbStyle />
@@ -155,6 +160,32 @@ export function useLanding(o: {
       k.say(o.gentle);
       o.count.run("land", o.r, o.speakCount ? { speak: true } : { step: 700 });
     },
+  };
+}
+
+/**
+ * Focus never falls to the page: on mount and whenever `group` changes, if focus fell to the page, it goes to the
+ * PracticeBar's "Nochmal" when it is there (not its back arrow), else to the first button in `ref`.
+ */
+export function useActionsFocus(ref: RefObject<HTMLDivElement | null>, group: string): void {
+  useLayoutEffect(() => {
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return;
+    const el = ref.current;
+    (el?.querySelector<HTMLButtonElement>(".pl-practice .pl-big") ?? el?.querySelector<HTMLButtonElement>("button"))?.focus();
+  }, [group]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
+ * A board tap where no tap counts now (the picture is done): answered as a closed cell is, with the look-again sound,
+ * the part's help line and the hand. The line is queued, so a pending `then` of KI-tty's lines is kept.
+ */
+export function useIdleTap(): (help: Bi | null) => void {
+  const k = useKitty();
+  return (help) => {
+    sfx.lookAgain();
+    if (help) k.say(help, { queue: true });
+    showMe();
   };
 }
 

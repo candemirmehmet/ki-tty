@@ -9,7 +9,6 @@ export const COLOR = {
   second: "#1f9e8f",
   dots: "#a9d8f5",
   dotsRim: "#3d8fd1",
-  found: "#6c4fd8",
 } as const;
 
 export function PencilSvg({ size = 40, color = "#ff7a6b" }: { size?: number; color?: string }) {

@@ -1,7 +1,7 @@
 // P01 practice: in or out (normal and steep A), in both rows (steep B), KI-tty's even-number claim (steep C, the first
 // round after each "Steiler"). One control group in Actions at a time: the verdict, then "Fertig malen", then the bar.
-import { useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   Actions,
   HundredBoard,
@@ -22,7 +22,7 @@ import { COLOR, PencilSvg, RowSign } from "./art.tsx";
 import { claimC, guessOf, nextNormal, nextSteep, pairOptions } from "./draws.ts";
 import type { Round } from "./draws.ts";
 import { PAIRS } from "./rows.ts";
-import { FillButton, Stage, useKeys } from "./stage.tsx";
+import { FillButton, Stage, useActionsFocus, useIdleTap, useKeys } from "./stage.tsx";
 import { T } from "./text.ts";
 
 type Paint = NonNullable<HundredBoardProps["paint"]>;
@@ -92,15 +92,6 @@ export function useTimesPractice(): TimesPractice {
   };
 }
 
-/** Focus never falls to the page: when the group in Actions changes and focus fell, it goes to the new group's first button. */
-function useActionsFocus(ref: RefObject<HTMLDivElement | null>, group: string): void {
-  useLayoutEffect(() => {
-    const a = document.activeElement;
-    if (a && a !== document.body && a.isConnected) return;
-    ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
-  }, [group]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
 export function PracticeView({ p, onBack }: { p: TimesPractice; onBack: () => void }) {
   const st = p.st;
   if (!st) return null;
@@ -124,7 +115,8 @@ function InOutRound({ round, guess, bar }: { round: Round; guess: "in" | "out" |
   const [painted, setPainted] = useState<readonly number[]>([r, 2 * r, 3 * r]);
   const [paint, setPaint] = useState<Paint | null>(null);
   useActionsFocus(act, phase);
-  useHelp(phase === "verdict" ? T.practice.help : phase === "fill" ? T.any.fillHint : null);
+  // Paint and done: the bar is the live part, so the help says "Nochmal" or "Steiler" (not the verdict help).
+  useHelp(phase === "verdict" ? T.practice.help : phase === "fill" ? T.any.fillHint : T.practice.next);
 
   const pick = (id: "in" | "out") => {
     k.cut();
@@ -160,7 +152,7 @@ function InOutRound({ round, guess, bar }: { round: Round; guess: "in" | "out" |
         <Stage
           className={`times-board-round-${round.kind}${guess ? " times-board-claim" : ""}`}
           sign={<RowSign name={rowName(r)} nums={[r, 2 * r, 3 * r]} />}
-          col={phase === "verdict" ? <Hint line={T.practice.hint} silent /> : phase === "fill" ? <Hint line={T.any.fillHint} silent /> : null}
+          col={phase === "verdict" ? <Hint line={T.practice.hint} silent /> : phase === "fill" ? <Hint line={T.any.fillHint} silent /> : phase === "done" ? <Hint line={T.practice.next} silent /> : null}
         >
           {(pitch) => <HundredBoard pitch={pitch} label={T.board.label} layers={[rowLayer("row", painted)]} rings={[{ n, strong: true }]} paint={paint} />}
         </Stage>
@@ -189,6 +181,7 @@ function BothRound({ round, bar }: { round: Round; bar: Bar }) {
   const k = useKitty();
   const count = useCounting();
   const key = useKeys();
+  const idle = useIdleTap();
   const act = useRef<HTMLDivElement>(null);
   const P = PAIRS[round.pair ?? 0];
   const { a, b } = P;
@@ -200,12 +193,16 @@ function BothRound({ round, bar }: { round: Round; bar: Bar }) {
   const [rings, setRings] = useState<Rings | null>(null);
   const [focus] = useState<Focus>(() => ({ key: key() }));
   useActionsFocus(act, phase);
-  useHelp(phase === "hunt" ? T.steep.bothHelp : phase === "next" ? T.steep.nextHelp : phase === "fill" ? T.any.fillHint : null);
+  useHelp(phase === "hunt" ? T.steep.bothHelp : phase === "next" ? T.steep.nextHelp : phase === "fill" ? T.any.fillHint : T.practice.next);
 
   const counted = count.shown("hop");
   const glow = Array.from({ length: counted }, (_, i) => (i + 1) * a).filter((x) => x <= 100);
 
   const tap = (n: number) => {
+    if (phase === "done") {
+      idle(T.practice.next);
+      return;
+    }
     if (phase !== "hunt" || found.includes(n)) return;
     k.cut();
     if (n % a === 0 && n % b === 0) {
@@ -265,14 +262,26 @@ function BothRound({ round, bar }: { round: Round; bar: Bar }) {
     });
   };
 
-  const closed = phase === "hunt" || phase === "next" || phase === "fill";
+  // Hunt: the open lines are hers. Next and fill: no cell counts, so the board is closed and a tap gets the help.
+  const open = phase === "hunt" ? (x: number) => x <= P.open : phase === "next" || phase === "fill" ? () => false : undefined;
   return (
     <>
       <Scene>
         <Stage
           className={`times-board-round-${round.kind}`}
           sign={<RowSign name={rowName(b)} sought={{ painted: T.sign.painted, sought: T.sign.sought, row: rowName(a) }} />}
-          col={phase === "hunt" ? <Hint line={T.steep.bothHint} /> : phase === "next" ? <Hint line={T.steep.nextHint} silent /> : phase === "fill" ? <Hint line={T.any.fillHint} /> : null}
+          signLines={2}
+          col={
+            phase === "hunt" ? (
+              <Hint line={T.steep.bothHint} />
+            ) : phase === "next" ? (
+              <Hint line={T.steep.nextHint} silent />
+            ) : phase === "fill" ? (
+              <Hint line={T.any.fillHint} />
+            ) : phase === "done" ? (
+              <Hint line={T.practice.next} silent />
+            ) : null
+          }
         >
           {(pitch) => (
             <div data-l={P.L} className="tb-pair">
@@ -282,7 +291,7 @@ function BothRound({ round, bar }: { round: Round; bar: Bar }) {
                 layers={[rowLayer("big", big), { id: "found", cells: found, look: "rim", color: COLOR.second, state: T.cell.rim }]}
                 glow={glow}
                 ringSeq={rings}
-                open={closed ? (x) => x <= P.open : undefined}
+                open={open}
                 onTap={tap}
                 paint={paint}
                 focus={focus}
@@ -305,6 +314,7 @@ function BothRound({ round, bar }: { round: Round; bar: Bar }) {
 function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
   const k = useKitty();
   const key = useKeys();
+  const idle = useIdleTap();
   const act = useRef<HTMLDivElement>(null);
   const right = round.n === 8;
   const four = multiplesOf(4);
@@ -317,7 +327,7 @@ function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
   const [focus, setFocus] = useState<Focus | null>(null);
   useActionsFocus(act, phase === "shown" ? "done" : phase);
   const check = right ? T.steep.claimCheckTrue : T.steep.claimCheck;
-  useHelp(phase === "verdict" ? (right ? T.steep.claimTrueHelp : T.steep.claimHelp) : phase === "tap" ? check : null);
+  useHelp(phase === "verdict" ? (right ? T.steep.claimTrueHelp : T.steep.claimHelp) : phase === "tap" ? check : T.practice.next);
 
   const pick = (id: "yes" | "no") => {
     k.cut();
@@ -327,6 +337,10 @@ function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
     k.say(check);
   };
   const tap = (n: number) => {
+    if (phase === "done" || phase === "shown") {
+      idle(T.practice.next);
+      return;
+    }
     if (phase !== "tap" || n !== round.n) return;
     k.cut();
     sfx.place();
@@ -338,14 +352,17 @@ function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
       k.say(T.steep.claimTrueSee, { then: () => k.say(T.practice.kittyGood, { then: () => k.say(T.practice.next) }) });
       return;
     }
-    // 6 comes last and slowly, so it is still white while KI-tty says so (calm: all at once).
-    const cells = [...multiplesOf(2).filter((x) => x % 4 !== 0 && x !== 6), 6];
-    setDots(multiplesOf(2));
-    setPaint({ key: key(), layer: "dots", cells, stagger: 120, onDone: () => setPhase("shown") });
+    // 6 rings and stays white through claimOops and her answer line; the 2 row paints under the 4 row with claimFix
+    // (script 2.2 C; calm: at once).
+    const fix = () => {
+      setDots(multiplesOf(2));
+      setPaint({ key: key(), layer: "dots", cells: multiplesOf(2).filter((x) => x % 4 !== 0), onDone: () => setPhase("shown") });
+      k.say(T.steep.claimFix, { then: () => k.say(T.practice.next) });
+    };
     k.react("tumble", { item: <PencilSvg size={40} /> });
     k.say(T.steep.claimOops, {
       mood: "confused",
-      then: () => k.say(said.current === "no" ? T.four.youRight : T.four.weBoth, { mood: "happy", then: () => k.say(T.steep.claimFix, { then: () => k.say(T.practice.next) }) }),
+      then: () => k.say(said.current === "no" ? T.four.youRight : T.four.weBoth, { mood: "happy", then: fix }),
     });
   };
 
@@ -355,7 +372,7 @@ function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
         <Stage
           className={`times-board-round-${round.kind}`}
           sign={<RowSign name={rowName(4)} nums={[4, 8, 12]} />}
-          col={phase === "verdict" ? <Hint line={T.four.hint} /> : phase === "tap" ? <Hint line={check} silent /> : null}
+          col={phase === "verdict" ? <Hint line={T.four.hint} /> : phase === "tap" ? <Hint line={check} silent /> : phase === "shown" ? <Hint line={T.practice.next} silent /> : null}
         >
           {(pitch) => (
             <HundredBoard
