@@ -102,7 +102,8 @@ for (const id of ROUND1) {
       await keys.reach(page, walk);
       expect(await page.evaluate(() => (window as unknown as { __walkPointers: number }).__walkPointers), "pointer events during the keys").toBe(0);
       expect(await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body), "focus never falls to the page").toBe(true);
-      await expect(page.getByRole("button", { name: KIT.next.de, exact: true }), "Weiter reached").toBeVisible();
+      // The story's own Weiter: the step bar's arrow is always there with the same name, so a page-wide match proves nothing.
+      await expect(page.locator(".pl-story").getByRole("button", { name: new RegExp(`^${KIT.next.de}`) }).first(), "Weiter reached").toBeVisible();
     });
   }
 
