@@ -22,7 +22,9 @@ for (const id of PLAYTEST) {
       const noted = NOTED.find(([re]) => re.test(text));
       if (noted) {
         const list = noted[1];
-        const allowed = list && ALLOW[list].includes(id) ? " (allowlisted)" : "";
+        // long-line entries are text paths (stories/<id>/text.ts|lang|...), the others story ids.
+        const hit = list === "long-line" ? ALLOW[list].some((e) => e.startsWith(`stories/${id}/`)) : list && ALLOW[list].includes(id);
+        const allowed = hit ? " (allowlisted)" : "";
         if (!test.info().annotations.some((a) => a.description === text)) test.info().annotations.push({ type: `noted${allowed}`, description: text });
       } else if (m.type() === "warning") warnings.push(text);
     });

@@ -61,12 +61,21 @@ for (const id of PLAYTEST) {
         expect(orderStep, `a decision after the fixed ${fixed}`).not.toBe(-1);
       }
 
-      // R-36: up to 20 fresh visits until two orders differ.
-      const orders = [await walk.decisionNames()];
+      // R-36: up to 20 fresh visits until two orders differ. Past a fixed decision, read the one found above.
+      const names = (): Promise<string[]> =>
+        orderStep === step || !fixed
+          ? walk.decisionNames()
+          : page
+              .locator(`.pl-story [data-decision]:visible:not(${fixed})`)
+              .filter({ has: page.locator(OPTION).nth(1) })
+              .first()
+              .locator(OPTION)
+              .evaluateAll((els) => els.map((e) => (e.getAttribute("aria-label") ?? e.textContent ?? "").replace(/\s+/g, " ").trim()));
+      const orders = [await names()];
       for (let v = 0; v < 20 && !hasOrderVariation(orders); v++) {
         await fresh(page, walk, id);
         await walk.goStep(orderStep);
-        orders.push(await walk.decisionNames());
+        orders.push(await names());
       }
       expect(hasOrderVariation(orders), `orders seen: ${orders.map((o) => o.join(" | ")).join(" ; ")}`).toBe(true);
     });

@@ -184,7 +184,7 @@
 }
 /* The speaker sits in the card's top right corner. A float keeps its first two lines clear of it, and the lines
    below take the card's full width, so three cards side by side stay low (no page scroll at 1024 x 768). */
-.pl-why-card::before { content: ""; float: right; width: 44px; height: 40px; }
+.pl-why-card::before { content: ""; float: right; width: 44px; height: 48px; }
 .pl-why-card[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 @media (hover: hover) {
   .pl-why-card:hover { background: #fff1b8; }
