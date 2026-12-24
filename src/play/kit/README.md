@@ -49,9 +49,9 @@ ignored (`clickIsDragTail`, `DRAG_TAIL_MS`), and the next pointer down clears it
 `BigButton pop` is hers to press when her turn begins: it pops with the pieces and is locked while KI-tty shows
 something. `BigButton guide` makes the show-me hand point at it; inside a Decision it is ignored.
 `BigButton notYet` is not open yet: it stays tappable, and a tap reads the help (or the hint) and shows the hand.
-`<StartButton onClick guide? />` is "Los geht's! ▶" in the green `go` tone; use it for every start button.
-`<MoreExamples line={T.more} onClick guide? />` is the story's own line and "▶" in the yellow `sun` tone, for one
-more example. Swap a hand-made button for either only where its visible and aria labels stay the same.
+`<StartButton onClick guide? quiet? pop? />` is "Los geht's! ▶" in the green `go` tone; use it for every start button.
+`<MoreExamples line={T.more} onClick guide? quiet? />` is the story's own line and "▶" in the yellow `sun` tone, for one
+more example. `quiet` and `pop` work as on `BigButton` and default to false. Swap a hand-made button for either only where its visible and aria labels stay the same.
 
 **Decisions.** The right answer is never findable by colour or position.
 - `<JudgeButtons choices={[{ id, line, sign?, tone? }, ...]} onPick={id => ...} label? disabled? />` for every verdict
@@ -161,6 +161,7 @@ She is never left without a `Hint` or a help line.
 to the home button: a back arrow, one dot per step, a next arrow (48 px or more, labelled "Zurück", "Weiter").
 Back is off only on the first step, next only on the last; every dot jumps, also ahead. The browser's back
 button goes one step back, and from the first step home. The bar hides for a story with fewer than two steps.
+Each dot carries `data-kind` (the step's `kind`, absent when it has none) for the walk; she never sees it.
 The D6 choice is one constant, `STEP_BAR` in `tuning.ts` (playtest pending): `"keep"` (all dots alike), `"dim"`
 (dots past the furthest reached step are dimmed and still jump; built now) or `"hideOnDecide"` (the next arrow is
 hidden on a `decide` step).

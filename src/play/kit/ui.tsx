@@ -616,19 +616,39 @@ export function PractiseButton({ onClick, guide = false }: { onClick: () => void
   );
 }
 
-/** The start of a story: "Los geht's! ▶" in the green `go` tone. */
-export function StartButton({ onClick, guide = false }: { onClick: () => void; guide?: boolean }) {
+/** The start of a story: "Los geht's! ▶" in the green `go` tone. `quiet` and `pop` as on BigButton. */
+export function StartButton({
+  onClick,
+  guide = false,
+  quiet = false,
+  pop = false,
+}: {
+  onClick: () => void;
+  guide?: boolean;
+  quiet?: boolean;
+  pop?: boolean;
+}) {
   return (
-    <BigButton tone="go" guide={guide} onClick={onClick}>
+    <BigButton tone="go" guide={guide} quiet={quiet} pop={pop} onClick={onClick}>
       <Txt line={KIT.start} /> ▶
     </BigButton>
   );
 }
 
-/** One more example: the story's own `line` and "▶" in the yellow `sun` tone. */
-export function MoreExamples({ line, onClick, guide = false }: { line: Bi; onClick: () => void; guide?: boolean }) {
+/** One more example: the story's own `line` and "▶" in the yellow `sun` tone. `quiet` as on BigButton. */
+export function MoreExamples({
+  line,
+  onClick,
+  guide = false,
+  quiet = false,
+}: {
+  line: Bi;
+  onClick: () => void;
+  guide?: boolean;
+  quiet?: boolean;
+}) {
   return (
-    <BigButton tone="sun" guide={guide} onClick={onClick}>
+    <BigButton tone="sun" guide={guide} quiet={quiet} onClick={onClick}>
       <Txt line={line} /> ▶
     </BigButton>
   );
