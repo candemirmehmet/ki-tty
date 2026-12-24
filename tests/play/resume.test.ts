@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MAX_STEPS } from "../../src/play/kit/limits.ts";
 import {
   RESUME_KEY,
+  RESUME_STEPS,
   decodeResume,
   encodeResume,
   forgetResume,
@@ -37,8 +37,17 @@ describe("resume", () => {
     for (const bad of ["apples:99", "apples:-1", "apples:1.5", "apples:", ":2", "", undefined]) expect(decodeResume(bad)).toBeNull();
   });
 
-  it("allows each story id with 0 to MAX_STEPS - 1", () => {
-    expect(resumeValues(["apples", "garden"])).toHaveLength(2 * MAX_STEPS);
+  it("allows each story id with 0 to RESUME_STEPS - 1", () => {
+    expect(resumeValues(["apples", "garden"])).toHaveLength(2 * RESUME_STEPS);
+  });
+
+  it("reopens the last step of a story longer than 9 steps (coins 12, neighbours 10)", () => {
+    expect(decodeResume("coins:11")).toEqual({ story: "coins", step: 11 });
+    expect(decodeResume("neighbours:9")).toEqual({ story: "neighbours", step: 9 });
+    expect(decodeResume("coins:12")).toBeNull();
+    setOpenStory("neighbours");
+    noteStep(9);
+    expect(readResume(["neighbours"])).toEqual({ story: "neighbours", step: 9 });
   });
 
   it("a stored index the story does not have opens step 1", () => {

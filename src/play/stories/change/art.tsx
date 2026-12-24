@@ -122,7 +122,7 @@ export function GiftFor({ lang, size = 34 }: { lang: Lang; size?: number }) {
   return lang === "de" ? <PresentSvg size={size} /> : <MagazineSvg size={size} />;
 }
 
-/** A note as a picture, for the flag on the line. */
+/** A note as a picture, for the flag on the line: a note is 1.75 times as wide as `size`, so 34 fits the 60 px mark. */
 export function NotePic({ lang, value, size = 30 }: { lang: Lang; value: number; size?: number }) {
   const piece = pieceFromKey(`n${value}`) as MoneyPiece;
   return <MoneyPic lang={lang} piece={piece} size={size} />;

@@ -39,7 +39,7 @@ const all = () => true;
 export function sceneMarks(lang: Lang, spot?: NlMark["spot"]): NlMark[] {
   return [
     { id: "price", at: PRICE, kind: "pin", label: T.label.pin(PRICE), spot, pic: <Tagged pic={<GiftFor lang={lang} size={30} />} tag={money(lang, PRICE, { trWhole: true })} /> },
-    { id: "note", at: NOTE, kind: "flag", label: T.label.flag(NOTE), pic: <NotePic lang={lang} value={NOTE} size={44} /> },
+    { id: "note", at: NOTE, kind: "flag", label: T.label.flag(NOTE), pic: <NotePic lang={lang} value={NOTE} size={34} /> },
   ];
 }
 

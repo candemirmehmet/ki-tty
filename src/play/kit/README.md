@@ -538,7 +538,9 @@ changes the pitch and the staggering but keeps the view, the landed ticks and th
   show-me hand points at (never in a decision). `decision` wraps the row in `<Decision>`, so the hand rings the row.
 - `marks`: a pin (the bought thing with its tag) or a flag (the note) in a row under the line, on a stem from its
   tick. The tick's target covers its mark, so the present and its tick are one target. A mark with `spot` is a kit
-  Spot of 60 px instead (the line must sit in your `PickPlace`).
+  Spot of 60 px instead (the line must sit in your `PickPlace`). A mark is 60 px wide and centred on its tick, but
+  kept inside the box: on an end tick it shifts in by up to 6 px, so it never makes the story scroll. Give it a
+  picture that fits 60 px. An end tick's target (up to 64 px wide) is kept inside the box the same way.
 - `arcs`: jumps with their text, forward above the line (default), `side: "below"` for backward. A band appears when an
   arc of its side is listed, so budget it with `nlHeight` from the step's start. `trail`: finished jumps of earlier
   views as small arcs in a row above the line.

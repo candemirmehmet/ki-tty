@@ -128,7 +128,7 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
   ].slice(0, arcN);
   const marks: NlMark[] = [
     { id: "price", at: price, kind: "pin", label: T.label.pin(price), pic: <Tagged pic={<ComicSvg size={30} />} tag={money(lang, price, { trWhole: true })} /> },
-    { id: "note", at: note, kind: "flag", label: T.label.flag(note), pic: <NotePic lang={lang} value={note} size={44} /> },
+    { id: "note", at: note, kind: "flag", label: T.label.flag(note), pic: <NotePic lang={lang} value={note} size={34} /> },
   ];
   const laying = stage === "lay40" || stage === "lay6";
   const tapping = stage === "tick14" || stage === "tickNote";

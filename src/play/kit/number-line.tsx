@@ -311,9 +311,11 @@ export function NumberLine(props: NumberLineProps) {
     );
   }
 
+  // A mark is centred on its tick but kept inside the box, so a mark on an end tick never makes the story scroll.
+  const markLeft = (x: number) => Math.max(0, Math.min(x - MARK / 2, width - MARK));
   const markPics = lay
     ? marks.map((m) => {
-        const left = lay.x(m.at) - MARK / 2;
+        const left = markLeft(lay.x(m.at));
         if (m.spot) {
           return (
             <Spot key={m.id} id={m.spot.id} label={m.label} accepts={m.spot.accepts} className="pl-nl-spot" style={{ left, top: marksTop + 2, width: MARK, height: MARK }}>
@@ -339,6 +341,8 @@ export function NumberLine(props: NumberLineProps) {
       const top = lower ? lineY - baseTop : 0;
       const h = stagger ? (lower ? baseH - (lineY - baseTop) : lineY - baseTop) : baseH;
       const mark = markAt.get(v);
+      // Like a mark, an end tick's target (up to 64 px around a tick 24 px in) is kept inside the box.
+      const left = Math.max(0, Math.min(lay.x(v) - w / 2, width - w));
       return (
         <button
           key={v}
@@ -348,14 +352,14 @@ export function NumberLine(props: NumberLineProps) {
           tabIndex={r.tabIndexOf(i)}
           onKeyDown={r.onKeyDown}
           onFocus={() => r.focus(i)}
-          style={{ left: lay.x(v) - w / 2, top, width: w, height: h }}
+          style={{ left, top, width: w, height: h }}
           aria-label={name(v, state)[lang]}
           aria-disabled={watching || off}
           data-guide={!decision && guide === v && !off ? "tap" : undefined}
           onClick={() => gate(() => onTick(v), { disabled: off })}
         >
           {mark && !mark.spot && (
-            <span className="pl-nl-ext" aria-hidden="true" style={{ left: (w - MARK) / 2, top: marksTop + 2 - baseTop - top, width: MARK, height: MARK }} />
+            <span className="pl-nl-ext" aria-hidden="true" style={{ left: markLeft(lay.x(v)) - left, top: marksTop + 2 - baseTop - top, width: MARK, height: MARK }} />
           )}
         </button>
       );

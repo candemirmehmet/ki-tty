@@ -50,7 +50,7 @@ export function MoneyPointStory() {
   const step = s.step;
   const key = `${s.visit}-${k.lang}`;
 
-  // A language switch opens the step fresh (its key) and restarts it with its first line: the cut drops every line of
+  // A language switch opens the step fresh (its key; the why step keeps its cards, K6) and restarts it with its first line: the cut drops every line of
   // the old state (the kit would run their thens after its re-said line), and the first line comes after that re-said
   // line. Practice cuts and restarts its own round (PracticeRound).
   const seenLang = useRef(k.lang);
@@ -93,7 +93,7 @@ export function MoneyPointStory() {
   else if (step === "ten") body = <TenStep key={key} onNext={() => s.go("tags")} />;
   else if (step === "tags") body = <TagsStep key={key} onNext={() => s.go("claim")} />;
   else if (step === "claim") body = <ClaimStep key={key} onNext={() => s.go("why")} />;
-  else if (step === "why") body = <WhyStep key={key} onNext={() => s.go("idea")} />;
+  else if (step === "why") body = <WhyStep key={s.visit} onNext={() => s.go("idea")} />;
   else if (step === "idea") body = <IdeaStep key={key} onMore={() => openExample(0)} onPractise={() => toPractice("idea")} />;
   else if (step === "examples")
     body = (

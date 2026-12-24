@@ -200,7 +200,7 @@ function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLD
   const trail = jumps.filter((a) => !shown.includes(a));
   const marks: NlMark[] = [
     { id: "price", at: price, kind: "pin", label: T.label.pin(price), pic: <Tagged pic={<BagSvg size={30} />} tag={money(lang, price, { trWhole: true })} /> },
-    { id: "note", at: note, kind: "flag", label: T.label.flag(note), pic: <NotePic lang={lang} value={note} size={44} /> },
+    { id: "note", at: note, kind: "flag", label: T.label.flag(note), pic: <NotePic lang={lang} value={note} size={34} /> },
   ];
   const who = CUSTOMERS[Math.floor(price / 5) % CUSTOMERS.length];
   const slip = claim === null ? null : s.right ? answer : slipOf(round, claim);
