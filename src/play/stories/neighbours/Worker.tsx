@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, nudgeWatch, sfx, useCounting, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { pick } from "../../kit/index.ts";
+import { pick, soundsOf } from "../../kit/index.ts";
 import { LOOK, MoneyAt, MoneyPieces, PlaceSvg, Pieces } from "./art.tsx";
 import { linesFor } from "./lines.ts";
 import type { Lines, StreetKind } from "./lines.ts";
@@ -56,8 +56,6 @@ function toDigit(sum: Sum, s: State): State {
   for (let i = 0; i < 50 && n.phase.k !== "digit" && n.phase.k !== "done"; i++) n = advance(sum, n);
   return n;
 }
-
-const parts = (l: Bi, lang: "de" | "tr"): number => l.parts?.[lang].length ?? 1;
 
 /** The live part of a fresh round, for focus after "Nochmal" or a verdict: the piece, the button or the pad.
  *  A sleeping house ("Nur im Kopf") is inert and takes no focus, so it is passed over. */
@@ -512,8 +510,8 @@ export function Worker({
   const hint = ph.k === "done" || locked ? null : head ? T.money.head.hint : L.hint[ph.k];
   const asleep = (p: number) => head && ph.k !== "done" && awake !== p;
   const written = head && snap && ph.k !== "done" ? snap : { marks: s.marks, carry: s.carry };
-  // How many recorded pieces the opening says, the hint included: the walk's leave-mid-show count.
-  const says = parts(opening, k.lang) + (hint ? 1 : 0);
+  // How many sounds the opening and the hint make: the walk's leave-mid-show count.
+  const says = soundsOf(opening, k.lang) + (hint ? soundsOf(hint, k.lang) : 0);
 
   return (
     <>

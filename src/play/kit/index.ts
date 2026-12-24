@@ -114,6 +114,7 @@ export type { SoundName } from "./sound.ts";
 export { count, one, sein, trCase, trToo } from "./numbers.ts";
 export type { TrCase } from "./numbers.ts";
 export { KIT } from "./text.ts";
+export { soundsOf } from "./speech.ts";
 // U01 for the shell (App.tsx); useSteps imports the rest from resume.ts itself.
 export { RESUME_KEY, forgetResume, readResume, setOpenStory } from "./resume.ts";
 export type { ResumeAt } from "./resume.ts";

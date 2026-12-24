@@ -25,7 +25,7 @@ import {
   useWatching,
 } from "../../kit/index.ts";
 import type { Band, Bi, Lang, Practice } from "../../kit/index.ts";
-import { pick } from "../../kit/index.ts";
+import { pick, soundsOf } from "../../kit/index.ts";
 import { LOOK, ModeIcon } from "./art.tsx";
 import type { StreetKind } from "./lines.ts";
 import { MINUS, PLUS, digits, drawMoney, makeSum } from "./logic.ts";
@@ -246,8 +246,6 @@ function outcome(cfg: RoundCfg, verdict: Verdict): Bi {
   return verdict === "no" ? A.caught : A.found;
 }
 
-const parts = (l: Bi, lang: Lang): number => l.parts?.[lang].length ?? 1;
-
 /** The look's opening. The fixed normal street holds KI-tty's 30.50; before the steep round (Papa's 100.10) only the
  *  houses and the point are named, so no spoken amount contradicts the street. */
 const lookLine = (cfg: RoundCfg): Bi => (cfg.fixed === "normal" ? join(T.money.look.intro, T.money.look.houses) : T.money.look.houses);
@@ -375,7 +373,7 @@ function NbRound({ cfg, pr, back, restart }: { cfg: RoundCfg; pr: NbPractice; ba
         <Scene>
           <PickPlace onPlace={() => undefined}>
             <div className="nb-fit">
-              <div ref={wrap} className={`nb-wrap neighbours-round-${part}`} data-calm={k.calm} data-says={parts(opening, k.lang) + 1}>
+              <div ref={wrap} className={`nb-wrap neighbours-round-${part}`} data-calm={k.calm} data-says={soundsOf(opening, k.lang) + soundsOf(hint, k.lang)}>
                 <Street
                   h={h}
                   street="money"
