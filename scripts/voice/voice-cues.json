@@ -352,6 +352,22 @@
     "secondaryText": "Bu cihazda Türkçe ses eksik."
   },
   {
+    "cueId": "kit.cell_ringed",
+    "category": "kit",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "im Kreis",
+    "secondaryText": "halkada"
+  },
+  {
+    "cueId": "kit.cell_closed",
+    "category": "kit",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "noch zu",
+    "secondaryText": "sonra"
+  },
+  {
     "cueId": "num.n0",
     "category": "num",
     "emotion": "warm",

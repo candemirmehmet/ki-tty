@@ -48,4 +48,7 @@ export const KIT = {
   settings: { de: "Einstellungen", tr: "Ayarlar" }, // NEW
   whichCat: { de: "Welche KI-tty?", tr: "Hangi KI-tty?" }, // NEW
   voiceMissing: { de: "Auf diesem Gerät fehlt die deutsche Stimme.", tr: "Bu cihazda Türkçe ses eksik." }, // NEW
+  // Labels in a hundred board cell's name (hundred-board.tsx), never said on their own.
+  cellRinged: { de: "im Kreis", tr: "halkada" }, // NEW
+  cellClosed: { de: "noch zu", tr: "sonra" }, // NEW
 } as const satisfies Record<string, Bi>;

@@ -539,6 +539,47 @@ const [zoom, setZoom] = useState<NumberLineProps["zoom"]>(null);
 // Into the Rappen: setView(fine); setZoom({ key: ++n, from: coarse, onDone: () => setZoom(null) });
 ```
 
+## Hundred board (`hundred-math.ts`, `hundred-board.tsx`)
+
+**Where a number sits.** `cellOf(n, start?)` gives `{ r, c }`: with `start` 1 (default) 1 is top left and 100 bottom
+right; with 0, 0 to 99. `numberAt(r, c, start?)` is the way back. `multiplesOf(k, max?, start?)` is k, 2k, 3k up to `max`
+(default the last number), `columnOf(c)` and `lineOf(r)` list a column top to bottom and a line left to right, and
+`openThroughLineOf(last)` is the open test "up to the line that holds `last`". A number off the board throws
+`RangeError`. A pure module: a `text.ts` or a test imports it directly.
+
+**`<HundredBoard pitch label ...>`** is a kit `Grid` of 10 by 10 at `pitch` (from `fitPitch`; 48 on the landscape
+tablet, up to 64 upright), cell lines, gap 0, the digits in dark ink on top of every colour (`numbers={false}` for
+thumbnails).
+- `layers` (bottom first) colour cells: `{ id, cells, look, color, state }`, `look` is `"fill"`, `"rim"` (a ring 4 px
+  inside the cell, so neighbours stay apart) or `"dots"` (the colour with a dot pattern). `state` is the layer's word in
+  the cell's name. `rings` (`{ n, strong? }`, violet) and `glow` (orange) mark cells.
+- `onTap(n)` makes the cells targets (start it with `k.cut()`); without it the board is a picture, with no button and
+  no tab stop. All 100 cells are one tab stop: the arrows walk cell by cell and line by line, Home and End go to the ends
+  of the line, Enter or Space taps. `open(n)` says which cells are hers now: the rest are pale, stay in the walk,
+  `aria-disabled`, and answer with the help and the hand. With `onTap` the board sits in a `<Decision>` (`decision`,
+  default true), so the hand rings the board. Under a 48 px pitch each target keeps to its cell and development warns.
+- A cell's name is its number, each layer's `state`, "im Kreis" (`KIT.cellRinged`) and "noch zu" (`KIT.cellClosed`):
+  "14, bunt, im Kreis". `cellName(n)` replaces it.
+- Shows, each with a key from a counter and `onDone` once, under the watch (a tap meanwhile nudges the badge):
+  `paint={{ key, layer, cells, stagger? }}`, set in the same update as the cells joining the layer, shows them one by
+  one (60 ms default, "Fertig malen"); `hop={{ key, layer, path }}` does the same with KI-tty's paw arcing from cell to
+  cell inside the board, half a second a hop, the cell colouring as the paw lands ("Schau zu"); `ringSeq={{ key, cells }}`
+  rings cells one after the other (4, 14, 24) and they stay ringed. A new key fires the old `onDone` first; leaving the
+  screen drops it; a board that mounts with one set plays it.
+- `focus={{ key, n? }}`: on mount and on a new key the focus goes to the board's stop, on cell `n` if given (every step
+  entry). `children` is scenery through `GridAt`.
+- Calm mode and reduced motion: no paw, no arc, no stagger; painted and hopped cells colour at once, rings come
+  together and stay steady, and `onDone` comes on the next frame.
+
+```tsx
+const two = multiplesOf(2);
+<HundredBoard pitch={48} label={T.board} open={openThroughLineOf(40)} focus={{ key: s.visit }}
+  layers={[{ id: "two", cells: painted, look: "fill", color: "#ffd9a0", state: T.painted }]}
+  onTap={(n) => { k.cut(); if (two.includes(n)) setPainted((p) => [...p, n]); else k.react("wrongPick"); }}
+  paint={paint} hop={hop} />
+// "Fertig malen": setPainted(two); setPaint({ key: ++n, layer: "two", cells: rest, onDone: () => k.say(T.see) });
+```
+
 ## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
 
 **The time model.** A clock value is a whole number of minutes since the story's midnight, unwrapped: it may pass
