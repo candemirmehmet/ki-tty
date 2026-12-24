@@ -202,7 +202,8 @@ const LOOK = `
 .mt-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .pl-card.mt-card { padding: 8px 12px 6px; }
 .pl-card.mt-card h3 { margin: 0 0 2px; font-size: 22px; }
-.mt-row { display: flex; justify-content: center; align-items: flex-end; gap: 10px; min-height: 84px; }
+/* The bottom margin keeps a heap let go where it was lifted out of the bowl's 40 px reach (kit spotAt). */
+.mt-row { display: flex; justify-content: center; align-items: flex-end; gap: 10px; min-height: 84px; margin-bottom: 8px; }
 .mt-prow { flex-wrap: wrap; }
 .mt-heap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; background: #fff7e6; border: 3px solid #d99a55; border-radius: 18px; }
 .mt-heap[aria-disabled="true"] { background: #f3f1ec; border-color: #d8d2c6; }
