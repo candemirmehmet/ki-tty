@@ -68,6 +68,9 @@ export { MONTHS, WEEKDAYS, addDays, daysIn, isLeap, monthLayout, spanLayout, wee
 export type { YMD } from "./calendar-math.ts";
 export { Decision, showMe, useHelp } from "./guide.tsx";
 export { useKitty } from "./kitty.tsx";
+export { rovingNext } from "./roving.ts";
+export type { RovingKey } from "./roving.ts";
+export { useRoving, useTapGate } from "./targets.tsx";
 export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps, StepsOptions } from "./steps.tsx";

@@ -4,14 +4,12 @@
 // and GridAt for plain scenery placed at a cell rect. The overlay parts pad every target to 48 px.
 import { motion } from "motion/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, FocusEvent, KeyboardEvent, ReactNode, Ref } from "react";
 import { Piece, Spot } from "./drag.tsx";
 import type { PieceProps, SpotProps } from "./drag.tsx";
-import { helpNow, showMe } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
-import { sfx } from "./sound.ts";
-import { speakLine } from "./speech.ts";
-import { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
+import { useTapGate } from "./targets.tsx";
+import { useWatch, useWatching } from "./turn.tsx";
 import { CountBadge } from "./ui.tsx";
 import type { Bi } from "./types.ts";
 
@@ -664,16 +662,26 @@ export interface GridTapProps {
   readonly min?: number;
   readonly className?: string;
   readonly children?: ReactNode;
+  /** For one tab stop over many targets: pass useRoving's tabIndexOf(i), onKeyDown and refOf(i). */
+  readonly tabIndex?: number;
+  readonly onKeyDown?: (e: KeyboardEvent<HTMLButtonElement>) => void;
+  readonly ref?: Ref<HTMLButtonElement>;
+  readonly onFocus?: (e: FocusEvent<HTMLButtonElement>) => void;
 }
 
 /** A tap target at a cell rect (a cell, a row band, a sack), padded to 48 px. Locked while KI-tty shows something. */
-export function GridTap({ at, label, onTap, guide = false, pop = false, disabled = false, pressed, min = 48, className, children }: GridTapProps) {
+export function GridTap({ at, label, onTap, guide = false, pop = false, disabled = false, pressed, min = 48, className, children, tabIndex, onKeyDown, ref, onFocus }: GridTapProps) {
   const g = useGrid();
   const { lang } = useKitty();
   const watching = useWatching();
+  const gate = useTapGate();
   return (
     <button
+      ref={ref}
       type="button"
+      tabIndex={tabIndex}
+      onKeyDown={onKeyDown}
+      onFocus={onFocus}
       className={`pl-grid-tap${className ? ` ${className}` : ""}`}
       style={g.box(at, min)}
       aria-label={label[lang]}
@@ -681,23 +689,7 @@ export function GridTap({ at, label, onTap, guide = false, pop = false, disabled
       aria-disabled={watching || disabled}
       data-guide={guide && !disabled ? "tap" : undefined}
       data-pop={pop ? "" : undefined}
-      onClick={() => {
-        if (watching) {
-          nudgeWatch();
-          return;
-        }
-        if (disabled) {
-          // Not yet: say what comes first, as a locked piece does.
-          sfx.lookAgain();
-          const { help, hint } = helpNow();
-          const line = help ?? hint;
-          if (line) speakLine(line, lang, { aside: true });
-          showMe();
-          return;
-        }
-        sfx.tap();
-        onTap();
-      }}
+      onClick={() => gate(onTap, { disabled })}
     >
       {children}
     </button>

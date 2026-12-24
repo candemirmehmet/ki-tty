@@ -367,8 +367,10 @@ top right corner and `lengthBadge` right of each bar, both outside the frame: gi
 - `<GridSpot at id label accepts? ...>` is a kit `Spot`, at least 48 px. Its children are scenery; draw a slot's line
   in the board Grid's `outlines`. GridSpot and GridTap tint see-through (ready, or under a mouse), so the cells
   below stay visible.
-- `<GridTap at label onTap guide? pop? disabled? pressed?>` is a tap target of at least 48 px for a cell, a row band or a
-  sack. It is locked while KI-tty shows something, and `disabled` answers like a not-yet piece. Start `onTap` with `k.cut()`.
+- `<GridTap at label onTap guide? pop? disabled? pressed? tabIndex? onKeyDown? ref? onFocus?>` is a tap target of at least
+  48 px for a cell, a row band or a sack. It is locked while KI-tty shows something, and `disabled` answers like a not-yet
+  piece (both through `useTapGate`, below). Start `onTap` with `k.cut()`. The last four props make many GridTaps one tab
+  stop with `useRoving`.
 - `<GridAt at min?>` places scenery: sum chips, row-end `CountBadge`s, marks, labels. Clicks pass through it.
 Below a 48 px pitch neighbouring pads overlap: keep only one target live there (the live strip, the top open row,
 the next nail).
@@ -380,6 +382,31 @@ is the one way on. `<BackArrow label={T.toIdea} onClick={...} />` is a round arr
 `guide` points the hand at "Nochmal" once the round is done, never during it. Pressed, "Steiler" turns white on
 dark violet with a sun ring. Give the practice step `kind: "practice"` and the steps before it their kinds, so the
 development warnings can check that `PracticeBar` and `PractiseButton` sit where they belong.
+
+## One tab stop and one tap rule for every target (`roving.ts`, `targets.tsx`)
+
+**Roving focus.** A row of ticks or a board of cells is one tab stop: Tab lands on the current target, the arrows walk
+from there, Enter or Space taps it (the button's own click). `const r = useRoving({ count, cols?, initial? })` gives
+`r.index`, `r.tabIndexOf(i)` (0 on the current one, -1 on the rest), `r.onKeyDown`, `r.refOf(i)` and `r.focus(i)`
+(moves the stop and the focus, for example to the next live target after a tap). Without `cols` it is a line: Left and
+Right step, Home and End jump to the ends, Up and Down do nothing. With `cols` it is a board in reading order: Left and
+Right step across a line end, Up and Down move a line, Home and End go to the start and end of the line. It never wraps
+past the first or last; Alt or Cmd with an arrow stays the browser's. Targets that are not yet hers stay in the walk
+(`disabled`), so the arrow lands on them and Enter answers with the help. `rovingNext(index, key, { count, cols? })` is
+the pure step behind it.
+
+```tsx
+const r = useRoving({ count: 100, cols: 10 });
+{cells.map((c, i) => (
+  <GridTap key={c.id} at={{ r: Math.floor(i / 10), c: i % 10 }} label={c.label} disabled={!c.live}
+    tabIndex={r.tabIndexOf(i)} onKeyDown={r.onKeyDown} ref={r.refOf(i)} onFocus={() => r.focus(i)}
+    onTap={() => { k.cut(); pick(i); }} />
+))}
+```
+
+**The tap rule.** `const gate = useTapGate()`, then `onClick={() => gate(fn, { disabled })}`: during KI-tty's show it nudges
+the watch badge; a target that is not yet hers plays the look-again sound, says the help (or hint) as an aside and shows
+the hand; otherwise the tap sound and `fn`. GridTap uses it; a new kit target uses it too, so every target answers alike.
 
 ## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
 
