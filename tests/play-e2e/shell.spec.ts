@@ -166,9 +166,11 @@ test("walk:U01-resume: a stored apples:99 opens step 1 and Home shows no tile", 
 });
 
 // The crash probe exists only on the dev server (playwright.play.config.ts DEV port); its storage is its own origin's.
+// The dev server listens on WALK_PORT + 1, so walks in other worktrees never answer here.
+const DEV_URL = `http://localhost:${Number(process.env.WALK_PORT ?? 4320) + 1}`;
 test("walk:U01-resume: after __kittyCrash(\"render\") Home shows no tile, now or later", async ({ page, walk }) => {
   walk.allowErrors(/dev crash|\[shell\] story crashed|The above error occurred/);
-  await page.goto("http://localhost:4321/#apples");
+  await page.goto(`${DEV_URL}/#apples`);
   await throughGate(page, walk);
   await walk.goStep(2);
   expect(await stored(page)).toBe("apples:2");
