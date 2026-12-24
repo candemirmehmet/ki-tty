@@ -87,6 +87,9 @@ export const LEAVE_MID_SHOW: LeaveMidShow = {
   },
   leave: async (page, walk) => {
     await walk.press(page.locator(".pl-practice .pl-big").first());
+    // The mouse left on Nochmal keeps its hover scale, 4 px past the story's bottom edge (into the frame's padding,
+    // nothing scrolls); the screen check measures the layout, so the pointer moves off first.
+    await page.mouse.move(1, 1);
     await expect(story(page).locator(".change-round")).toBeVisible();
   },
   says: 1,
