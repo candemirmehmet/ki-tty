@@ -47,6 +47,21 @@ const decisionState = (page: Page) =>
 const enabled = async (page: Page, i: number) =>
   expect(decisionIn(page).locator("button:not(.pl-why-say)").nth(i)).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
 
+const firstChoice = (page: Page): Locator => decisionIn(page).locator("button:not(.pl-why-say)").first();
+
+/** Double-clicks the first choice and checks that no line is heard twice and the step moves at most once. */
+async function doubleTap(page: Page, walk: Walk, step: number): Promise<void> {
+  const from = (await walk.heard()).length;
+  // force: a choice locked while KI-tty speaks is aria-disabled, which Playwright waits out; she can tap it anyway.
+  await firstChoice(page).dblclick({ force: true });
+  await page.waitForTimeout(5000);
+  // Raw entries: a recording that falls back to the device voice is one line said once, not twice.
+  const heard = (await walk.heard()).slice(from);
+  const twice = heard.filter((l, i) => heard.indexOf(l) !== i).map(lineOf);
+  expect(twice, `walk:K1-double-tap: lines heard ${JSON.stringify(heard.map(lineOf))}`).toEqual([]);
+  expect(await walk.currentStep(), "walk:K1-double-tap: the step moves at most once").toBeLessThanOrEqual(step + 1);
+}
+
 async function checkOrderVaries(page: Page, walk: Walk, s: StoryWalk, step: number): Promise<void> {
   // R-W7: a decision fixed on purpose is skipped; the order check takes the next decision with two choices.
   let orderStep = step;
@@ -185,6 +200,11 @@ for (const s of STORIES) {
         }
         expect(kept, "a pick that keeps the decision on screen").not.toBeNull();
         if (kept) {
+          // Only the why chooser marks every tried choice; JudgeButtons and BigButton carry no mark to compare.
+          if ((await decisionIn(page).locator(".pl-why-item").count()) > 0)
+            expect(kept.tried.length, "walk:K1-lang-holds: the picked why card carries the tried mark").toBeGreaterThan(0);
+          else if (kept.tried.length === 0)
+            test.info().annotations.push({ type: "no tried mark", description: `${id}: the decision marks no tried choice; only its order is checked` });
           await walk.setLang("tr");
           const tr = await decisionState(page);
           expect(tr.names, "the choices in Turkish").toHaveLength(kept.names.length);
@@ -204,21 +224,29 @@ for (const s of STORIES) {
       expect(await boardNumbers(page), "walk:K1-lang-holds: the round's numbers").toEqual(numbers);
     });
 
-    test(`walk:K1-double-tap ${id}: a double tap on the first choice moves on once and says no line twice`, async ({ page, walk }) => {
+    test(`walk:K1-double-tap ${id}: a double tap while KI-tty speaks says no line twice and moves on at most once`, async ({ page, walk }) => {
+      test.skip(s.decision === "none", s.why.decision ?? "");
+      test.setTimeout(120_000);
+      await walk.open(id);
+      const step = await walk.findDecisionStep();
+      expect(step, "a step with a decision").not.toBe(-1);
+      // A fresh entry, so KI-tty's line starts over and the tap lands while the choices are still locked.
+      await fresh(page, walk, id);
+      await walk.press(page.locator(".pl-step-dot").nth(step));
+      await expect.poll(() => decisionIn(page).locator(OPTION).count(), { timeout: 6000 }).toBeGreaterThanOrEqual(2);
+      if ((await firstChoice(page).getAttribute("aria-disabled")) !== "true")
+        test.info().annotations.push({ type: "open at once", description: `${id}: the first choice was open when it appeared, so no tap landed while KI-tty spoke` });
+      await doubleTap(page, walk, step);
+    });
+
+    test(`walk:K1-double-tap ${id}: a double tap on an open first choice says no line twice and moves on at most once`, async ({ page, walk }) => {
       test.skip(s.decision === "none", s.why.decision ?? "");
       test.setTimeout(120_000);
       await walk.open(id);
       const step = await walk.findDecisionStep();
       expect(step, "a step with a decision").not.toBe(-1);
       await enabled(page, 0);
-      const from = (await walk.heard()).length;
-      await decisionIn(page).locator("button:not(.pl-why-say)").first().dblclick();
-      await page.waitForTimeout(5000);
-      // Raw entries: a recording that falls back to the device voice is one line said once, not twice.
-      const heard = (await walk.heard()).slice(from);
-      const twice = heard.filter((l, i) => heard.indexOf(l) !== i).map(lineOf);
-      expect(twice, `walk:K1-double-tap: lines heard ${JSON.stringify(heard.map(lineOf))}`).toEqual([]);
-      expect(await walk.currentStep(), "walk:K1-double-tap: the step moves at most once").toBeLessThanOrEqual(step + 1);
+      await doubleTap(page, walk, step);
     });
   });
 }

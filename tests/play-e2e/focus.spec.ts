@@ -19,20 +19,25 @@ for (const s of STORIES) {
       await walk.goStep(i);
       await page.waitForTimeout(700);
       await page.locator("body").focus();
-      const seen = new Set<string>();
+      // The wrap is the first control met again, by element: pieces may share one label (apples: T.apple).
+      await page.evaluate(() => {
+        (window as unknown as { __ktFocusSeen?: WeakSet<Element> }).__ktFocusSeen = new WeakSet();
+      });
       for (let t = 0; t < 60; t++) {
         await page.keyboard.press("Tab");
         const hit = await page.evaluate((ours) => {
           const e = document.activeElement;
           if (!e || e === document.body || !e.matches(ours)) return null;
+          const seen = ((window as unknown as { __ktFocusSeen?: WeakSet<Element> }).__ktFocusSeen ??= new WeakSet());
+          const again = seen.has(e);
+          seen.add(e);
           // A control may draw its ring on an inner shape (the clock's turn disc); the ring is still the kit's.
           const ring = [e, ...e.children].map((x) => getComputedStyle(x)).find((c) => c.outlineStyle !== "none" && c.outlineWidth !== "0px");
           const label = (e.getAttribute("aria-label") ?? e.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
-          return { name: `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} "${label}"`, ring: ring ? `${ring.outlineWidth} ${ring.outlineStyle}` : "none" };
+          return { again, name: `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} "${label}"`, ring: ring ? `${ring.outlineWidth} ${ring.outlineStyle}` : "none" };
         }, OURS);
         if (!hit) continue;
-        if (seen.has(hit.name)) break;
-        seen.add(hit.name);
+        if (hit.again) break;
         if (hit.ring !== "4px solid") thin.add(`step ${i + 1}: ${hit.name} ${hit.ring}`);
       }
     }
