@@ -94,9 +94,9 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
   };
 
   const turned = phase === "decide" || phase === "done";
-  // 230 px high, not 270: the card row above the controls takes the rest.
-  const big = fitCell(turned ? c : r, turned ? r : c, 420, 230, 46);
-  const thumb = fitCell(r, c, 270, 230, 40);
+  // 175 px high, not 270: the card row and the wrapped action rows take the rest at 1024 x 768 (steep 9 rows).
+  const big = fitCell(turned ? c : r, turned ? r : c, 420, 175, 46);
+  const thumb = fitCell(r, c, 270, 175, 40);
 
   return (
     <>

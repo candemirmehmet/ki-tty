@@ -43,20 +43,41 @@ async function practiceStep(walk: Walk): Promise<number> {
   return (await walk.stepsOfKind("practice"))[0] ?? (await walk.stepCount()) - 1;
 }
 
-/** Into practice the way she goes: «Jetzt üben» where the story has it, else the practice step's dot. */
-async function enterPractice(page: Page, walk: Walk, byButton: boolean): Promise<void> {
+/**
+ * Into practice the way she goes: «Jetzt üben» where the story has it, else the practice step's dot; true when by
+ * the button. After the last why step «Jetzt üben» may wait for her first move on the screen (times-ten's arrow,
+ * rows' egg), so she follows the hand once there. A button that waits for a whole solved board is named in the
+ * row's `why.practiceEntry` (`waits`): then the dot, noted as a person check.
+ */
+async function enterPractice(page: Page, walk: Walk, byButton: boolean, waits?: string): Promise<boolean> {
   if (!byButton) {
     await walk.goStep(await practiceStep(walk));
-    return;
+    return false;
   }
   const n = await walk.stepCount();
+  const lastWhy = Math.max(-1, ...(await walk.stepsOfKind("why")));
+  const shows = () => practise(page).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
   let at = -1;
   for (let i = 0; i < n && at < 0; i++) {
     await walk.goStep(i);
-    if (await practise(page).first().waitFor({ timeout: 5000 }).then(() => true, () => false)) at = i;
+    if (await shows()) at = i;
+    else if (i > lastWhy) {
+      const tap = page.locator(".pl-story [data-guide='tap']").first();
+      // A hand target may wiggle for ever, so Playwright's stability wait would never end.
+      if (await tap.isVisible()) {
+        await tap.click({ force: true });
+        if (await shows()) at = i;
+      }
+    }
+  }
+  if (at < 0 && waits) {
+    test.info().annotations.push({ type: "person check", description: `${KIT.practise.de}: ${waits}` });
+    await walk.goStep(await practiceStep(walk));
+    return false;
   }
   expect(at, `a step with "${KIT.practise.de}"`).toBeGreaterThanOrEqual(0);
   await walk.press(practise(page).first());
+  return true;
 }
 
 /** Out of practice: the bar is gone, or (entered by its dot) another step is on screen, which may have its own bar. */
@@ -82,7 +103,7 @@ for (const s of STORIES) {
       if (ALLOW.steps.includes(id)) test.info().annotations.push({ type: "steps over 9 (FT)", description: `${id}: ${n} steps` });
       else expect(n).toBeLessThanOrEqual(MAX_STEPS);
 
-      await enterPractice(page, walk, s.practiceEntry === "button");
+      const byButton = await enterPractice(page, walk, s.practiceEntry === "button", s.why.practiceEntry);
       // The way back is there within 5 s for every story; no row field exempts it.
       await expect(backOut(page), "the way back out of practice").toBeVisible({ timeout: 5000 });
 
@@ -104,9 +125,15 @@ for (const s of STORIES) {
       }
 
       await walk.press(backOut(page));
-      await leftPractice(page, walk, s.practiceEntry === "button");
-      if (s.practiceEntry === "button") {
-        const again = await practise(page).first().waitFor({ timeout: 10_000 }).then(() => true, () => false);
+      await leftPractice(page, walk, byButton);
+      if (byButton) {
+        let again = await practise(page).first().waitFor({ timeout: 10_000 }).then(() => true, () => false);
+        const tap = page.locator(".pl-story [data-guide='tap']").first();
+        // Back on a step whose «Jetzt üben» waits for her first move: the same one tap as on the way in.
+        if (!again && (await tap.isVisible())) {
+          await tap.click({ force: true });
+          again = await practise(page).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+        }
         if (!again) {
           // Only a row with backIntoExample may hide "Jetzt üben" after back; elsewhere it fails (R-W6).
           expect(s.backIntoExample, `back out of practice brings "${KIT.practise.de}" back`).toBe(true);
@@ -119,7 +146,7 @@ for (const s of STORIES) {
       test.skip(s.steep !== "shown", s.why.steep ?? "");
       test.setTimeout(150_000);
       await walk.open(id);
-      await enterPractice(page, walk, s.practiceEntry === "button");
+      const byButton = await enterPractice(page, walk, s.practiceEntry === "button", s.why.practiceEntry);
       await expect(steepIn(page)).toBeVisible({ timeout: 10_000 });
       let pressed = 0;
       // The bar comes back before each «Nochmal» and before the read (Review Focus 4: band and pressed look).
@@ -133,9 +160,9 @@ for (const s of STORIES) {
       const before = await boardNumbers(page);
 
       await walk.press(backOut(page));
-      await leftPractice(page, walk, s.practiceEntry === "button");
+      await leftPractice(page, walk, byButton);
       await page.waitForTimeout(800);
-      const viaButton = s.practiceEntry === "button" && (await practise(page).first().waitFor({ timeout: 5000 }).then(() => true, () => false));
+      const viaButton = byButton && (await practise(page).first().waitFor({ timeout: 5000 }).then(() => true, () => false));
       if (viaButton) await walk.press(practise(page).first());
       else await walk.goStep(await practiceStep(walk));
       await barBack(page, walk);

@@ -210,6 +210,7 @@ export const STORIES: readonly StoryWalk[] = [
     id: "halve-double", pkg: "S6", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
     drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
     why: {
+      practiceEntry: "«Jetzt üben» shows only once Oma's Guetzli is cut, slid and its product picked (examples.tsx:111); the walk enters by the practice dot",
       backIntoExample: "practice back is s.go(\"idea\") (Story.tsx:78): Oma's Guetzli starts fresh and shows «Jetzt üben» only once it is solved (examples.tsx:111)",
     },
   },

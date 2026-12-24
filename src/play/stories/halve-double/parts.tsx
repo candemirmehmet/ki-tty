@@ -346,10 +346,11 @@ export function RowMark({ r, c, mark }: { r: number; c: number; mark: "arrow" | 
 }
 
 const CSS = `
-.hd-col { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 660px; max-width: 100%; margin: 0 auto; }
-.hd-top { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; }
+/* gap 4 and a 50 px top band: with a two-line hint the column fits 1024 x 768 without a page scroll (walk). */
+.hd-col { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 660px; max-width: 100%; margin: 0 auto; }
+.hd-top { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; }
 .hd-top .pl-math { font-size: var(--hd-fs, 32px); padding: 2px 18px; white-space: nowrap; }
-.hd-counter { position: absolute; right: 4px; top: 4px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px;
+.hd-counter { position: absolute; right: 4px; top: 1px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px;
   font-size: 22px; font-weight: 700; background: #fff; border: 3px solid var(--violet, #6c7bd9); border-radius: 999px; }
 .hd-board { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; width: 660px; max-width: 100%; height: 400px; }
 .hd-board[data-size="practice"] { height: 352px; }

@@ -75,6 +75,8 @@ for (const s of STORIES) {
       const steep = page.locator(".pl-practice .pl-steep");
       if (await steep.isVisible()) {
         await walk.press(steep);
+        // The pointer leaves the bar: a big button that moved under it grows by its hover scale (1.06).
+        await page.mouse.move(1, 1);
         await page.waitForTimeout(1500);
         await checkScreen(walk, "steep practice", tablet);
       }

@@ -46,12 +46,24 @@ const counts = async (page: Page, spot: Box): Promise<Counts> => ({
   inSpot: await piecesIn(page, spot),
   names: await openNames(page),
 });
-/** A piece left its tray: a spot closed, a piece fewer is loose, the spot holds one more, or another spot opened. */
+/**
+ * A piece left its tray: a spot closed, a piece fewer is loose, the spot holds one more, another spot opened, or
+ * the tried piece's button is gone (times-ten draws a landed plate as art and the next plate of the house becomes
+ * the one live piece, so the counts stay; a refused piece keeps its button).
+ */
 const landed = async (page: Page, b: Counts, spot: Box) =>
   (await openSpots(page)) === b.open - 1 ||
   (await loose(page)) === b.loose - 1 ||
   (await piecesIn(page, spot)) === b.inSpot + 1 ||
-  (await openNames(page)) !== b.names;
+  (await openNames(page)) !== b.names ||
+  (await page.locator(`.pl-story .pl-piece[${TRY}]`).count()) === 0;
+/** Marks the piece a try takes, so `landed` can see its button go. */
+const TRY = "data-walk-try";
+const markTry = (page: Page, p: number) =>
+  page.locator(FREE).nth(p).evaluate((e, a) => {
+    for (const x of document.querySelectorAll(`[${a}]`)) x.removeAttribute(a);
+    e.setAttribute(a, "");
+  }, TRY);
 /** Judged after the piece has settled: a refused piece snapping back crosses the spot on its way home. */
 async function settledLanding(page: Page, b: Counts, spot: Box): Promise<boolean> {
   await page.waitForTimeout(800);
@@ -103,6 +115,7 @@ async function tryPairs(page: Page, walk: Walk, act: (piece: number, spot: numbe
       await page.keyboard.press("Escape");
       const spot = await boxOf(page, OPEN, o);
       const before = await counts(page, spot);
+      await markTry(page, p);
       if ((await act(p, o, spot)) === "next-piece") {
         if (await settledLanding(page, before, spot)) return true;
         break;

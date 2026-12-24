@@ -1377,6 +1377,8 @@ test("walk:square-neighbours-wide-centre: normal practice reaches an 11 x 13 or 
   const wide = async () =>
     (await page.locator(".pl-story .pl-math").allTextContents()).some((t) => /^(11 × 13|13 × 11|14 × 16|16 × 14)$/.test(t.replace(/\s+/g, " ").trim()));
   expect(await walk.seekRound({ steep: false, until: wide, rounds: 12 }), "a 12 or 15 centre").toBe(true);
+  // The pointer leaves «Nochmal»: its hover scale (72 to 80 px) would overflow the action row by 4 px.
+  await page.mouse.move(1, 1);
   await page.waitForTimeout(1000);
   await fits(walk, "wide centre");
 });

@@ -188,4 +188,10 @@ export const LOOK = `
 .rw-slot.rw-later { cursor: default; opacity: 0.5; }
 @media (hover: hover) { .rw-slot.rw-later:hover { background: transparent; } }
 .rw-turnwrap { display: inline-flex; border-radius: 999px; }
+/* Practice at 1024 x 768 (walk): the two long predictions share one row and may wrap inside, the controls and the
+   wrapped action rows sit closer, so the steep grid, the cards and the action rows fit without a page scroll. */
+.rw-controls:has(> .rw-cards) { gap: 10px; margin-top: 4px; }
+.rw-controls > p + .pl-decision { flex-basis: 100%; flex-wrap: nowrap; gap: 12px; }
+.rw-controls > p + .pl-decision .pl-big { flex: 1 1 0; min-width: 0; justify-content: center; padding: 10px 18px; font-size: 22px; line-height: 1.2; text-align: center; }
+.pl-story:has(.rw-controls > .rw-cards) .pl-actions { row-gap: 8px; }
 `;
