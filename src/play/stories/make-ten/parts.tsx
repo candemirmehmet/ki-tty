@@ -229,7 +229,8 @@ const LOOK = `
 .mt-pbowls[data-n="2"] { grid-template-columns: 1fr 1fr; }
 .mt-under { display: flex; justify-content: center; align-items: center; gap: 12px; }
 .mt-empty { min-height: 48px; padding: 6px 16px; font-size: 17px; font-weight: 700; color: #3d4aa8; background: #fff; border: 3px solid #6c7bd9; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 0 #0002; }
-.mt-empty:hover { background: #eef0ff; }
+@media (hover: hover) { .mt-empty:hover { background: #eef0ff; } }
+.mt-judge { flex-basis: 100%; display: flex; justify-content: center; gap: 24px; }
 .mt-tap { display: inline-flex; }
 .mt-small { flex-basis: 100%; margin: 0; font-size: 17px; text-align: center; }
 `;

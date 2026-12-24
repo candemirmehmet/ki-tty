@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, Hint, PickPlace, PracticeBar, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Card, Decision, Hint, MoreExamples, PickPlace, PracticeBar, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { EggSvg, FrankenSvg, MARBLE } from "./art.tsx";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
 import type { Item, Look } from "./parts.tsx";
-import type { K } from "./practice.tsx";
+import type { K } from "./draws.ts";
 import { T } from "./text.ts";
 import type { ExampleText, Named } from "./text.ts";
 
@@ -127,11 +127,6 @@ export function ExampleScene({
     count.run("box", n, { speak: true });
   };
 
-  // The show-me hand takes a heap of the ten pair (the partner of the one already in the box), not just the first.
-  const fits = (i: number) => !inBox.includes(i) && v.some((x, j) => j !== i && !inBox.includes(j) && x + v[i] === 10);
-  const show =
-    inBox.length === 1 ? v.findIndex((x, j) => !inBox.includes(j) && x + v[inBox[0]] === 10) : inBox.length === 0 ? v.findIndex((_, i) => fits(i)) : -1;
-
   const parts = inBox.map((i) => piles[i]);
   const n = parts.reduce((a, p) => a + p.n, 0);
   const open = !done && inBox.length < 3;
@@ -140,7 +135,8 @@ export function ExampleScene({
       <Scene>
         <Board piles={piles} unit={1} result={done ? v.reduce((a, x) => a + x, 0) : null} />
         <PickPlace onPlace={place}>
-          <div className="mt-row mt-prow">
+          {/* Her choice of heaps is a Decision for the whole example: the hand rings the row, never the first free heap. */}
+          <Decision className="mt-row mt-prow">
             {piles.map((p, i) =>
               inBox.includes(i) ? (
                 <div key={i} className="mt-slot" />
@@ -152,14 +148,13 @@ export function ExampleScene({
                   unit={1}
                   disabled={done}
                   wiggle={!done && help?.need === p.n}
-                  guide={!done && i === show}
                   item={item}
                   label={t.heap(p.who, p.n)}
                 />
               ),
             )}
             {help && <HelpFrame have={help.have} need={help.need} unit={1} shown={count.shown("help")} item={item} look={look} />}
-          </div>
+          </Decision>
           <div className="mt-pbowls" data-n={1}>
             <Card active={open} className="mt-card">
               <h3>
@@ -191,14 +186,10 @@ export function ExampleScene({
           <>
             {onMore && (
               <Tap on>
-                <BigButton tone="sun" quiet onClick={onMore}>
-                  <Txt line={T.exMore} /> ▶
-                </BigButton>
+                <MoreExamples line={T.exMore} quiet onClick={onMore} />
               </Tap>
             )}
-            <Tap on={!onMore}>
-              <PracticeBar practice={practice} />
-            </Tap>
+            <PracticeBar practice={practice} guide={!onMore} />
           </>
         )}
       </Actions>

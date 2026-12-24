@@ -182,12 +182,21 @@ export const STORIES: readonly StoryWalk[] = [
     drag: false, wide: false, uprightArea: true, decision: "judge", tightRow: false,
     why: { drag: "beads and dates are taps; no free piece onto an open spot" },
   },
+  // S4: no line in make-ten names a button by colour (text:check --colour, 2026-12-24).
+  {
+    id: "make-ten", pkg: "S4", steep: "shown", practiceEntry: "exempt", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: true,
+    why: {
+      practiceEntry: "FT47: hintIdea text.ts:189 (Story.tsx:531) and helpIdea text.ts:190 (the idea step's help, Story.tsx:53), said on the idea step, name «Nochmal»",
+      backIntoExample: "back from practice reopens the last example (Story.tsx:148-151)",
+    },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
-  "average", "backwards", "bag-trick", "balance", "fractions", "halve-double", "machine", "make-ten", "pattern",
-  "rectangles", "rows", "sharing", "square-neighbours", "stairs", "times-ten", "word-patterns",
+  "average", "backwards", "bag-trick", "balance", "fractions", "halve-double", "machine", "pattern", "rectangles",
+  "rows", "sharing", "square-neighbours", "stairs", "times-ten", "word-patterns",
 ];
 
 export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {

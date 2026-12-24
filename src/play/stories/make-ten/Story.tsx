@@ -1,15 +1,19 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   Actions,
   BigButton,
   Card,
+  Decision,
   Hint,
-  KIT,
+  JudgeButtons,
+  MoreExamples,
   PickPlace,
   PracticeBar,
   Scene,
   Spot,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -27,8 +31,9 @@ import type { Band, Bi, Practice, StepDef, Who } from "../../kit/index.ts";
 import { BowlSvg, MARBLE, MarbleSvg } from "./art.tsx";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Num, Steps, Tap } from "./parts.tsx";
-import { Round, SPEC } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import { PRACTICE } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { Round } from "./practice.tsx";
 import { T } from "./text.ts";
 
 /**
@@ -38,15 +43,17 @@ import { T } from "./text.ts";
  */
 type Step = "intro" | "kitty" | "own" | "easier" | "claim" | "why" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "kitty", help: T.helpKitty }, // onEnter: the scene, then KI-tty's claim
-  { id: "own", line: T.yourTurn, help: T.helpOwn },
-  { id: "easier", line: T.easierQ, help: T.helpEasier },
-  { id: "claim", line: T.claimAgain, mood: "proud", help: T.helpClaim },
-  { id: "why", help: T.helpWhy }, // the WhyChooser asks "Warum?"
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "kitty", kind: "show", help: T.helpKitty }, // onEnter: the scene, then KI-tty's claim
+  { id: "own", kind: "show", line: T.yourTurn, help: T.helpOwn },
+  { id: "easier", kind: "decide", line: T.easierQ, help: T.helpEasier },
+  { id: "claim", kind: "decide", line: T.claimAgain, mood: "proud", help: T.helpClaim },
+  { id: "why", kind: "why", help: T.helpWhy }, // the WhyChooser asks "Warum?"
+  // no kind: PracticeBar stays here under FT47 (hintIdea text.ts:189, helpIdea text.ts:190)
   { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea, then what it is good for
+  // no kind: PracticeBar stays here under FT47 (helpExDone text.ts:208, exNextDo text.ts:216)
   { id: "examples" }, // the example scene says its own opening lines and help
-  { id: "practice" }, // the round says its own opening line and help
+  { id: "practice", kind: "practice" }, // the round says its own opening line and help
 ];
 type Main = "dede" | "babaanne" | "mama";
 
@@ -54,14 +61,12 @@ const WRITTEN: readonly Main[] = ["dede", "babaanne", "mama"];
 /** Her bowl after the scene: the pair that makes 10 first. */
 const TEN_FIRST: readonly Main[] = ["dede", "mama", "babaanne"];
 const MAIN_N: Readonly<Record<Main, number>> = { dede: 6, babaanne: 3, mama: 4 };
-/** Which heap makes 10 with this one, for the show-me hand in her own bowl. */
-const TEN_PARTNER: Readonly<Partial<Record<Main, Main>>> = { dede: "mama", mama: "dede" };
 const HINT_KITTY: Readonly<Record<Main, Bi>> = { dede: T.hintKittyDede, babaanne: T.hintKittyBabaanne, mama: T.hintKittyMama };
 
 export function MakeTenStory() {
   const k = useKitty();
   const count = useCounting();
-  const practice = usePractice(SPEC);
+  const practice = usePractice(PRACTICE);
   const [left, setLeft] = useState<readonly Main[]>([]);
   const [right, setRight] = useState<readonly Main[]>([]);
   const [retry, setRetry] = useState(false);
@@ -294,9 +299,8 @@ export function MakeTenStory() {
       return;
     }
     sfx.lookAgain();
-    k.react("tumble", { item: <MarbleSvg size={34} color={MARBLE.babaanne} /> });
+    k.react("wrongPick");
     k.say(T.easierGentle, {
-      mood: "thinking",
       then: () => count.run("leftOn", 4, { say: (i) => String(9 + i), then: () => k.say(T.hintEasier) }),
     });
   };
@@ -309,7 +313,7 @@ export function MakeTenStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(T.cheatGentle, {
       then: () =>
         count.run("left", 13, { speak: true, then: () => count.run("right", 13, { speak: true, then: () => k.say(T.hintClaim) }) }),
@@ -325,15 +329,13 @@ export function MakeTenStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <MarbleSvg size={34} color={MARBLE.mama} /> });
+    k.react("wrongPick");
     if (id === "b")
       k.say(T.whyGentleB, {
         then: () =>
           count.run("left", 13, { speak: true, then: () => count.run("right", 13, { speak: true, then: () => k.say(T.whyOnce) }) }),
       });
     else k.say(T.whyGentleC, { then: () => count.run("right", 13, { speak: true, then: () => k.say(T.whyOnce) }) });
-    k.later(4000, () => k.setMood("curious"));
   };
 
   if (step === "examples") {
@@ -363,9 +365,7 @@ export function MakeTenStory() {
           <BigButton tone="plain" quiet onClick={backFromPractice}>
             ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
           </BigButton>
-          <Tap on={doneRound === round}>
-            <PracticeBar practice={newRound} />
-          </Tap>
+          <PracticeBar practice={newRound} guide={doneRound === round} />
         </Actions>
         <MakeTenLook />
       </>
@@ -387,7 +387,7 @@ export function MakeTenStory() {
           <h3>
             <Txt line={side === "left" ? T.kittyBowl : T.myBowl} />
           </h3>
-          <div className="mt-row">
+          <Row decide={side === "right" && step === "own"}>
             {side === "right" && retry ? (
               <HelpFrame have={{ who: "dede", n: 6 }} need={4} unit={1} shown={count.shown("help")} />
             ) : (
@@ -401,13 +401,13 @@ export function MakeTenStory() {
                     pile={{ who: w, n: MAIN_N[w] }}
                     unit={1}
                     disabled={!next(w)}
-                    wiggle={next(w)}
-                    guide={side === "left" ? next(w) : active && right.length === 1 && TEN_PARTNER[right[0]] === w}
+                    wiggle={side === "left" && next(w)}
+                    guide={side === "left" && next(w)}
                   />
                 ),
               )
             )}
-          </div>
+          </Row>
           <Spot
             id={side}
             label={total ? T.bowl(total) : T.emptyBowl}
@@ -462,9 +462,7 @@ export function MakeTenStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton quiet onClick={start}>
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          <StartButton quiet onClick={start} />
         )}
         {step === "kitty" && expected && <Hint key={s.visit} line={HINT_KITTY[expected]} />}
         {step === "own" && !retry && !demo && <Hint key={s.visit} line={ownHint} />}
@@ -483,23 +481,31 @@ export function MakeTenStory() {
         )}
         {step === "easier" && (
           <>
-            <BigButton tone="plain" onClick={() => pickEasier("kitty")}>
-              <Txt line={T.kittyWay} />
-            </BigButton>
-            <BigButton tone="sun" onClick={() => pickEasier("mine")}>
-              <Txt line={T.myWay} />
-            </BigButton>
+            <div className="mt-judge">
+              <JudgeButtons
+                key={s.visit}
+                choices={[
+                  { id: "kitty", line: T.kittyWay },
+                  { id: "mine", line: T.myWay },
+                ]}
+                onPick={pickEasier}
+              />
+            </div>
             <Hint key={s.visit} line={T.hintEasier} />
           </>
         )}
         {step === "claim" && (
           <>
-            <BigButton tone="same" onClick={() => pickClaim("allowed")}>
-              <Txt line={T.allowed} />
-            </BigButton>
-            <BigButton tone="diff" onClick={() => pickClaim("cheated")}>
-              <Txt line={T.cheated} />
-            </BigButton>
+            <div className="mt-judge">
+              <JudgeButtons
+                key={s.visit}
+                choices={[
+                  { id: "allowed", line: T.allowed },
+                  { id: "cheated", line: T.cheated },
+                ]}
+                onPick={pickClaim}
+              />
+            </div>
             <Hint key={s.visit} line={T.hintClaim} />
           </>
         )}
@@ -513,15 +519,14 @@ export function MakeTenStory() {
                 { id: "c", text: T.whyC },
               ]}
               onPick={why}
+              right="a"
             />
             <Hint key={`h${s.visit}`} line={T.hintWhy} />
           </>
         )}
         {step === "idea" && (
           <>
-            <BigButton tone="sun" quiet onClick={() => openExample(0)}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
+            <MoreExamples line={T.exMore} quiet onClick={() => openExample(0)} />
             <PracticeBar practice={toPractice} />
             <Hint key={s.visit} line={T.hintIdea} />
           </>
@@ -530,4 +535,12 @@ export function MakeTenStory() {
       <MakeTenLook />
     </>
   );
+}
+
+/**
+ * The heap row. In her own bowl's step it is a decision: which two heaps go first is hers to find, so no ring
+ * or hand ends on a heap. It switches only with the step, so focus never sits in a row that changes kind.
+ */
+function Row({ decide, children }: { decide: boolean; children: ReactNode }) {
+  return decide ? <Decision className="mt-row">{children}</Decision> : <div className="mt-row">{children}</div>;
 }
