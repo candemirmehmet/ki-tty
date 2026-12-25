@@ -65,6 +65,7 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
     if (phase === "beside") return { line: a >= BESIDE_MAX ? R.besideFull : R.beside, mood: "sleepy" };
     if (phase === "level") return { line: R.level, mood: "sleepy" };
     if (phase === "judge") return { line: R.judge, mood: "curious" };
+    if (phase === "open" && !opened) return { line: R.open, mood: "curious" };
     return null;
   };
 
@@ -326,7 +327,7 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
           </div>
         </PickPlace>
       </Scene>
-      <Actions compact>
+      <Actions>
         {phase === "hide" && (
           <span className="bl-act">
             <BigButton tone="plain" onClick={close} notYet={h === 0} guide={h > 0}>
@@ -371,7 +372,8 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
   );
 }
 
-// Scene at full load (9 and 6 against 15): scale about 250, row 88, hint up to 84, gaps 20: inside the 574 px above compact Actions.
+// Scene at full load (9 and 6 against 15): scale about 250, row 88, hint up to 84, gaps 20: inside the 552 px above
+// the normal 110 px Actions, which leave room for a button's hover and the your-turn pop (a 72 px row has none).
 const RIDDLE_LOOK = `
 .bl-riddle { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .bl-rrow { display: flex; align-items: center; justify-content: center; gap: 24px; min-height: 88px; }
@@ -387,7 +389,7 @@ const RIDDLE_LOOK = `
 .bl-openbox .bl-pile, .bl-panspot .bl-pile { justify-content: center; }
 .bl-chip { position: absolute; top: -14px; right: -10px; display: grid; place-items: center; min-width: 32px; height: 28px; padding: 0 6px; font-size: 18px; font-weight: 800; color: #fff; background: #8A5A2B; border-radius: 14px; }
 .pl-spot.bl-panspot { box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; align-content: flex-end; gap: 2px; width: 256px; min-height: 52px; border-radius: 14px; }
-/* Her phase button beside the bar (back, Nochmal, Steiler: 421 px) in one 72 px row: the compact verdict size, one line. */
+/* Her phase button beside the bar (back, Nochmal, Steiler: 421 px) in one row: the compact verdict size, one line. */
 .pl-actions .bl-act { display: inline-flex; white-space: nowrap; }
 .pl-actions .bl-act .pl-big { min-height: 64px; padding: 8px 20px; font-size: 22px; gap: 8px; }
 `;

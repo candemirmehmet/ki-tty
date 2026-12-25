@@ -166,11 +166,13 @@ const STEP_NAMES = ["intro", "take", "decide", "why", "idea", "examples", "pract
 const riddle = (page: Page) => page.locator(RIDDLE).first();
 const again = (page: Page) => page.locator(".pl-practice .pl-big").first();
 const watch = (page: Page) => page.locator(".pl-turn[data-turn='watch']");
-/** The kit's your-turn pop (scale 1.22 for 1.2 s after a show) is transient: measure once its badge has gone. */
-const settled = async (page: Page) => {
-  await expect(page.locator(".pl-turn")).toHaveCount(0, { timeout: 6000 }).catch(() => {});
-  await page.waitForTimeout(300);
-};
+/** Fits at every moment of the next 1.4 s, so the kit's your-turn pop (scale 1.22 for 1.2 s after a show) is measured too. */
+async function fitsThrough(page: Page, walk: Walk, where: string): Promise<void> {
+  for (let t = 0; t < 8; t++) {
+    await fits(walk, `${where} (+${t * 200} ms)`);
+    await page.waitForTimeout(200);
+  }
+}
 const phaseIs = (page: Page, phase: string, timeout = 20_000) => expect(riddle(page)).toHaveAttribute("data-phase", phase, { timeout });
 
 /** Practice, then "Nochmal" until a riddle round (with `marker` on its root) is on screen. */
@@ -255,7 +257,7 @@ test("walk:balance-riddle-reachable: Nochmal brings a riddle round, which opens 
   await toRiddle(page, walk);
   await phaseIs(page, "hide");
   await expect(page.locator(`${RIDDLE} .bl-openbox`)).toBeVisible();
-  await fits(walk, "riddle, start");
+  await fitsThrough(page, walk, "riddle, start");
   await checkScreen(walk, "riddle, start", TABLETS.includes(info.project.name));
   await shot(page, info, "balance", "riddle-R0-start");
 });
@@ -266,9 +268,7 @@ test("walk:balance-riddle-level-only: the riddle is built only when the right pa
   await walk.open("balance");
   await toRiddle(page, walk);
   const snap = async (name: string) => {
-    await page.waitForTimeout(500);
-    await settled(page);
-    await fits(walk, name);
+    await fitsThrough(page, walk, name);
     await shot(page, info, "balance", name);
   };
   // Up to one apple short of level the scale still asks for more.
@@ -320,12 +320,12 @@ test("walk:balance-riddle-left-slip: KI-tty takes from the left only, the scale 
   await toRiddle(page, walk, "[data-kitty='left']");
   await buildRiddle(page, walk, 2, 3);
   await phaseIs(page, "judge", 40_000);
+  await fitsThrough(page, walk, "left-only slip");
   await expect(riddle(page)).toHaveAttribute("data-said", "5");
   await expect(page.locator(".pl-story .bl-eq").last()).toHaveText(/\? < 5$/);
   await page.waitForTimeout(800);
   expect(await panOffset(page), "the left pan is up").toBeLessThan(-20);
-  await settled(page);
-  await fits(walk, "left-only slip");
+  await fits(walk, "left-only slip, tipped");
   await shot(page, info, "balance", "riddle-left-slip");
 });
 
@@ -441,8 +441,7 @@ test("walk:balance-largest-fits: the steep three-box round with the most fruit, 
   await shot(page, info, "balance", "largest-riddle-level");
   await addApples(page, walk, 1);
   await phaseIs(page, "judge", 60_000);
-  await settled(page);
-  await fits(walk, "riddle 9 + 6, KI-tty's answer and the trail");
+  await fitsThrough(page, walk, "riddle 9 + 6, KI-tty's answer and the trail");
   await checkScreen(walk, "largest riddle", TABLETS.includes(info.project.name));
   await shot(page, info, "balance", "largest-riddle-judge");
 });
