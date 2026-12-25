@@ -68,7 +68,11 @@ export function Stage({
   );
 }
 
+// The kit's your-turn pop scales a choice by 1.22 for 1.2 s: a 72 px path picture reaches 88 px, a 64 px number choice
+// 78 px, centred in compact Actions' 72 px row, so it hangs up to 8 px below the story and the story scrolls meanwhile.
+// 8 px under the row holds it; the board keeps its pitch (the stage has room to spare on every walked screen).
 const CSS = `
+.pl-story:has(.tb-stage) .pl-actions[data-compact] { padding-bottom: 8px; }
 .tb-stage { flex: 1 1 0; min-height: 0; min-width: 0; display: grid; gap: ${GAP}px; justify-content: center; align-content: center; align-items: start; }
 .tb-stage[data-layout="side"] { grid-template-columns: auto ${SIDE_W}px; grid-template-rows: auto 1fr; grid-template-areas: "board sign" "board col"; }
 .tb-stage[data-layout="stack"] { grid-template-columns: auto; grid-template-areas: "sign" "board" "col"; justify-items: center; }
