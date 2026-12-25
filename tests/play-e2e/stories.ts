@@ -335,6 +335,7 @@ export const STORIES: readonly StoryWalk[] = [
   // R2 slot bead-chain: its row goes right under this line (r2/P02).
   // R2 slots are kept apart by this line so the three story merges stay clean.
   // R2 slot number-train: its row goes right under this line (r2/P03).
+  { id: "number-train", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script step 8)", drag: "wagons and gaps are tapped; no free piece and open spot" } },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
