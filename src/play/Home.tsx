@@ -105,7 +105,8 @@ export function CategoryScreen({ category, stories, onOpen }: { category: Catego
         <DoorIcon category={category} size={64} />
         <span>{category.title[k.lang]}</span>
       </h2>
-      <div className="pl-tiles">
+      {/* More than two rows of three: the smaller tiles, so a full door (zeit-geld holds 10) fits without scrolling. */}
+      <div className="pl-tiles" data-many={stories.length > 6 ? "" : undefined}>
         {stories.map((s, i) => (
           <Tile key={s.id} index={i} onClick={() => onOpen(s.id)} icon={s.icon} label={s.title[k.lang]} />
         ))}

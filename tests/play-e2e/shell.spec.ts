@@ -102,10 +102,13 @@ const storedKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage)
 const setStored = (page: Page, v: string) => page.evaluate(([k, value]) => localStorage.setItem(k, value), [RESUME_KEY, v] as const);
 
 /** Past the start gate of a page just loaded, as `walk.open` does. */
-async function throughGate(page: Page, walk: Walk): Promise<void> {
+async function throughGate(page: Page): Promise<void> {
   await expect(page.locator(".pl-story, .pl-doors").first()).toBeAttached({ timeout: 30_000 });
   const gate = page.locator(".pl-start button");
-  if (await gate.isVisible()) await walk.press(gate).catch(() => {});
+  // WebKit may close the gate by itself while the press waits (fixtures.ts open); without a short timeout that press
+  // would wait for the gone button until the test's own timeout.
+  const mobile = !!test.info().project.use.isMobile;
+  if (await gate.isVisible()) await (mobile ? gate.tap({ timeout: 3000 }) : gate.click({ timeout: 3000 })).catch(() => {});
   await expect(page.locator(".pl-start")).toHaveCount(0, { timeout: 3000 });
 }
 
@@ -141,7 +144,7 @@ test("walk:U01-resume: Home offers apples on step 3, its tap opens step 3, one k
   await walk.goStep(3);
   expect(await stored(page)).toBe("apples:3");
   await page.reload();
-  await throughGate(page, walk);
+  await throughGate(page);
   await onStep(page, 3);
 
   // Its door opens step 1, and that is then what is stored.
@@ -155,21 +158,23 @@ test("walk:U01-resume: a stored apples:99 opens step 1 and Home shows no tile", 
   await walk.open("apples");
   await setStored(page, "apples:99");
   await page.reload();
-  await throughGate(page, walk);
+  await throughGate(page);
   await onStep(page, 0);
   await setStored(page, "apples:99");
   await page.goto("about:blank");
   await page.goto("/");
-  await throughGate(page, walk);
+  await throughGate(page);
   await expect(page.locator(".pl-doors")).toBeVisible();
   await expect(page.locator(".pl-resume")).toHaveCount(0);
 });
 
 // The crash probe exists only on the dev server (playwright.play.config.ts DEV port); its storage is its own origin's.
+// The dev server listens on WALK_PORT + 1, so walks in other worktrees never answer here.
+const DEV_URL = `http://localhost:${Number(process.env.WALK_PORT ?? 4320) + 1}`;
 test("walk:U01-resume: after __kittyCrash(\"render\") Home shows no tile, now or later", async ({ page, walk }) => {
   walk.allowErrors(/dev crash|\[shell\] story crashed|The above error occurred/);
-  await page.goto("http://localhost:4321/#apples");
-  await throughGate(page, walk);
+  await page.goto(`${DEV_URL}/#apples`);
+  await throughGate(page);
   await walk.goStep(2);
   expect(await stored(page)).toBe("apples:2");
   await page.evaluate(() => (window as unknown as { __kittyCrash?: (kind: string) => void }).__kittyCrash?.("render"));
