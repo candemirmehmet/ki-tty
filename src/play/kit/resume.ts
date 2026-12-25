@@ -1,6 +1,7 @@
 // U01: the one value the app keeps about where she was, "<story id>:<step index>" under RESUME_KEY. No answers,
 // numbers, times or counts. The shell says which story is open; useSteps reads the start and notes each step.
 import { readStored, writeStored } from "../../ui/storage.ts";
+import { markSeen } from "./seen.ts";
 
 export const RESUME_KEY = "ki-tty.resume";
 /** Steps a stored value may name: the longest story (coins, on the text-allow steps list) has 12, more than MAX_STEPS. */
@@ -39,10 +40,14 @@ export function readResume(storyIds: readonly string[]): ResumeAt | null {
 let open: string | null = null;
 let start = 0;
 
-/** The shell says which story is open (null for Home and doors) and where it starts. useSteps reads both; nothing else does. */
+/**
+ * The shell says which story is open (null for Home and doors) and where it starts. useSteps reads both; nothing
+ * else does. Every way into a story passes here (tile, resume tile, deep link, back button), so it marks it seen.
+ */
 export function setOpenStory(id: string | null, at = 0): void {
   open = id;
   start = id === null ? 0 : at;
+  if (id !== null) markSeen(id);
 }
 
 /** Read only, so StrictMode's second initializer call reads the same value. */

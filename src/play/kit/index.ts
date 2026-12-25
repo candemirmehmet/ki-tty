@@ -2,10 +2,12 @@
 export * from "./art.tsx";
 export { PickPlace, Piece, Spot, ToKitty } from "./drag.tsx";
 export type { OnPlace, PieceProps, SpotProps } from "./drag.tsx";
-export { BAR_PX, Grid, GridAt, GridPiece, GridSpot, GridTap, cellBox, fitPitch, gridGeometry, useGrid } from "./grid.tsx";
+export { BAR_PX, Grid, GridAt, GridGapAt, GridGapSpot, GridGapTap, GridPiece, GridSpot, GridTap, cellBox, fitPitch, gapBox, gridGeometry, useGrid } from "./grid.tsx";
 export type {
   CellRect,
   FitShape,
+  GapAt,
+  GapBetween,
   GridBand,
   GridBars,
   GridCell,
@@ -145,3 +147,7 @@ export {
   useCounting,
 } from "./ui.tsx";
 export type { Counting, JudgeChoice, JudgeSize, Reason, Tone } from "./ui.tsx";
+export { BalanceScale, panWidth, tiltOf } from "./balance-scale.tsx";
+export type { BalanceScaleProps, Tilt } from "./balance-scale.tsx";
+export { SEEN_PREFIX, markSeen, seenKey, wasSeen } from "./seen.ts";
+export { PawMark } from "./paw.tsx";

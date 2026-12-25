@@ -104,6 +104,14 @@
     "secondaryText": "Zaman ve para"
   },
   {
+    "cueId": "kit.door_messen",
+    "category": "kit",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Messen",
+    "secondaryText": "Ölçme"
+  },
+  {
     "cueId": "kit.door_knobeln",
     "category": "kit",
     "emotion": "warm",

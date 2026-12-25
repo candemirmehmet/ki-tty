@@ -670,8 +670,12 @@ export interface GridTapProps {
 }
 
 /** A tap target at a cell rect (a cell, a row band, a sack), padded to 48 px. Locked while KI-tty shows something. */
-export function GridTap({ at, label, onTap, guide = false, pop = false, disabled = false, pressed, min = 48, className, children, tabIndex, onKeyDown, ref, onFocus }: GridTapProps) {
+export function GridTap({ at, min = 48, ...rest }: GridTapProps) {
   const g = useGrid();
+  return <TapAt box={g.box(at, min)} {...rest} />;
+}
+
+function TapAt({ box, label, onTap, guide = false, pop = false, disabled = false, pressed, className, children, tabIndex, onKeyDown, ref, onFocus }: Omit<GridTapProps, "at" | "min"> & { readonly box: CSSProperties }) {
   const { lang } = useKitty();
   const watching = useWatching();
   const gate = useTapGate();
@@ -683,7 +687,7 @@ export function GridTap({ at, label, onTap, guide = false, pop = false, disabled
       onKeyDown={onKeyDown}
       onFocus={onFocus}
       className={`pl-grid-tap${className ? ` ${className}` : ""}`}
-      style={g.box(at, min)}
+      style={box}
       aria-label={label[lang]}
       aria-pressed={pressed}
       aria-disabled={watching || disabled}
@@ -694,4 +698,66 @@ export function GridTap({ at, label, onTap, guide = false, pop = false, disabled
       {children}
     </button>
   );
+}
+
+/** Two cells that share an edge: same row and columns c, c + 1, or same column and rows r, r + 1 (either order). */
+export type GapBetween = readonly [CellRect, CellRect];
+
+/**
+ * Frame-relative px box centred on the edge two cells share (in the middle of the gap when gap > 0), `min` px
+ * along the edge and max(min, gap) across it, shifted `along` px along the edge (negative is up or left).
+ * Throws in DEV when the cells share no edge.
+ */
+export function gapBox(g: GridGeometry, between: GapBetween, min = 48, along = 0): { left: number; top: number; width: number; height: number } {
+  const [a, b] = between;
+  const [ac, ar, bc, br] = [a.cols ?? 1, a.rows ?? 1, b.cols ?? 1, b.rows ?? 1];
+  const across = Math.max(min, g.gap);
+  if (a.r === b.r && ar === br && (a.c + ac === b.c || b.c + bc === a.c)) {
+    const first = a.c < b.c ? a : b;
+    const x = (first.c + (first.cols ?? 1)) * g.px - g.gap / 2;
+    const y = a.r * g.py + (ar * g.py - g.gap) / 2 + along;
+    return { left: x - across / 2, top: y - min / 2, width: across, height: min };
+  }
+  if (a.c === b.c && ac === bc && (a.r + ar === b.r || b.r + br === a.r)) {
+    const first = a.r < b.r ? a : b;
+    const y = (first.r + (first.rows ?? 1)) * g.py - g.gap / 2;
+    const x = a.c * g.px + (ac * g.px - g.gap) / 2 + along;
+    return { left: x - min / 2, top: y - across / 2, width: min, height: across };
+  }
+  if (import.meta.env.DEV) throw new Error(`gapBox: ${JSON.stringify(a)} and ${JSON.stringify(b)} share no edge`);
+  // A build without DEV still draws something: the box between the two centres.
+  const ca = g.box(a);
+  const cb = g.box(b);
+  return { left: (ca.left + cb.left + ca.width) / 2 - min / 2, top: (ca.top + cb.top + ca.height) / 2 - min / 2, width: min, height: min };
+}
+
+/** What a gap part takes in place of `at`. A step makes the gaps or the cells live, never both: the boxes overlap. */
+export interface GapAt {
+  readonly between: GapBetween;
+  /** Default 48. */
+  readonly min?: number;
+  /** Px along the shared edge, negative is up or left. Default 0. */
+  readonly along?: number;
+}
+
+/** Scenery at a gap between two cells (a coupling, a mark). Clicks pass through, except on buttons inside. */
+export function GridGapAt({ between, min, along, className, style, children }: GapAt & { readonly className?: string; readonly style?: CSSProperties; readonly children?: ReactNode }) {
+  const g = useGrid();
+  return (
+    <div className={`pl-grid-at${className ? ` ${className}` : ""}`} style={{ ...gapBox(g, between, min, along), ...style }}>
+      {children}
+    </div>
+  );
+}
+
+/** A kit Spot at the gap between two cells, at least 48 px. */
+export function GridGapSpot({ between, min, along, className, style, ...rest }: Omit<GridSpotProps, "at" | "min"> & GapAt) {
+  const g = useGrid();
+  return <Spot {...rest} className={`pl-grid-spot${className ? ` ${className}` : ""}`} style={{ position: "absolute", zIndex: 1, ...gapBox(g, between, min, along), ...style }} />;
+}
+
+/** A tap target at the gap between two cells, at least 48 px. Locked while KI-tty shows something. */
+export function GridGapTap({ between, min, along, ...rest }: Omit<GridTapProps, "at" | "min"> & GapAt) {
+  const g = useGrid();
+  return <TapAt box={gapBox(g, between, min, along)} {...rest} />;
 }

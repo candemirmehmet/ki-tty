@@ -10,7 +10,7 @@ Import only from `../../kit/index.ts`. Examples: `stories/apples/`, `stories/fis
 export default defineStory({ id: "coins", category: "zeit-geld", order: 30, title: T.title, icon: <CoinSvg size={90} />, Component: CoinsStory });
 ```
 
-`category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door. A door with more than six stories shows smaller tiles in more columns (`.pl-tiles[data-many]` in `play.css`), so ten fit without scrolling at 1024 x 768 and on the tablet both ways round; the story icons are scaled to 0.64 there, so an icon drawn for the 110 px tile must stay within 126 px.
+`category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door. A door with more than six stories shows smaller tiles in more columns (`.pl-tiles[data-many]` in `play.css`), so ten fit without scrolling at 1024 x 768 and on the tablet both ways round; the story icons are scaled to 0.64 there, so an icon drawn for the 110 px tile must stay within 126 px. The door `messen` (Messen / Ölçme, a kitchen weight on aqua `#a3e4db`) hangs after `zeit-geld`; like every door it shows only once a story lives behind it. Twelve doors fill two rows of six.
 
 **Screen.** KI-tty and her bubble sit left; your component fills the right. Return
 `<><Scene>pictures</Scene><Actions>buttons</Actions></>`. A home button is always in the bar. A story that throws goes Home;
@@ -223,6 +223,14 @@ the story lacks opens step 1. A resumed start runs the dot jump's path without t
 the step's line. So every step must build its own screen in `onEnter`, as the dots already require; the walk's
 `walk:U01-every-step` checks it per story.
 
+**Seen and the paw (U02, `seen.ts`, `paw.tsx`).** Opening a story stores `ki-tty.seen.<story id>` = `"1"`, one flag
+per story and nothing else: no counts, dates or order, and nothing about answers. `setOpenStory(id)` calls
+`markSeen(id)`, so a tile, the resume tile, a deep link and the back button all count. `wasSeen(id)` reads a module
+`Set` first, then storage; any stored value but `"1"` reads as unseen, and a refused write keeps the story seen for
+this visit. `<PawMark size? />` (default 28 px) is the mark on a seen story's tile: `aria-hidden`, no text, no
+motion, no target, absolutely placed 14 px from the tile's top right at 35 % ink, so the tile keeps its size. No
+child control clears the flags; a grown-up clears them with the browser's site data.
+
 `kind` (`StepKind` in `limits.ts`: intro, show, decide, why, examples, practice) says what a step is for. The kit
 uses it only for structure warnings and the D6 step bar; `currentStepKind()` gives the shown step's kind (null when
 it has none). In development the console warns, with a `[kit]` prefix, when a story has more than `MAX_STEPS` steps,
@@ -411,6 +419,15 @@ top right corner and `lengthBadge` right of each bar, both outside the frame: gi
 Below a 48 px pitch neighbouring pads overlap: keep only one target live there (the live strip, the top open row,
 the next nail).
 
+**Gap spots.** For a target between two cells (a coupling between wagons, a place between beads) give `between`
+in place of `at`: two cells that share an edge, same row and neighbouring columns or same column and neighbouring
+rows, in either order. `gapBox(g, between, min = 48, along = 0)` is the box: centred on the shared edge (in the
+middle of the gap when `gap > 0`), `min` px along the edge and `max(min, gap)` across it, moved `along` px along the
+edge (negative is up or left, for example into a band above the cells). In development a pair that shares no edge
+throws. `<GridGapTap between along? ...>`, `<GridGapSpot between along? ...>` and `<GridGapAt between along?>` take
+the props of GridTap, GridSpot and GridAt otherwise. A gap target lies half on each cell, so one live layer: while
+the gaps are live the cells are no targets, and the other way round.
+
 **Around the board.** `<Actions compact>` is one 72 px row; the Scene above it may be 556 px at most.
 `<PractiseButton onClick={() => s.go("practice")} />` is the way into practice ("Jetzt üben ▶"); `guide` only where it
 is the one way on. `<BackArrow label={T.toIdea} onClick={...} />` is a round arrow back for idea and example screens.
@@ -443,6 +460,19 @@ const r = useRoving({ count: 100, cols: 10 });
 **The tap rule.** `const gate = useTapGate()`, then `onClick={() => gate(fn, { disabled })}`: during KI-tty's show it nudges
 the watch badge; a target that is not yet hers plays the look-again sound, says the help (or hint) as an aside and shows
 the hand; otherwise the tap sound and `fn`. GridTap uses it; a new kit target uses it too, so every target answers alike.
+
+## Two-pan scale (`balance-scale.tsx`)
+
+`<BalanceScale left right tilt label width? under? className?>` draws two pans on a beam; the story fills the pans.
+`tilt` is `1` (left pan down), `-1` (right down) or `0` (level); `tiltOf(left, right)` gives it for two weights in
+one unit (apples, grams). The heavier pan sinks 18 px and the beam turns 6 degrees on a spring; in calm mode they
+jump. `label` is read in her language (the group's accessible name, for example the equation on the scale).
+`width` defaults to 540 px; each pan is `panWidth(width) = (width - 28) / 2` (256 px at 540, 212 px at 452) and a
+pan's load wraps to rows of pieces with 2 px between them. `under={{ left?, right? }}` puts chips under each pan
+that move with it (a note with the pan's weight); none by default. Classes: `.pl-scale` (the root, plus
+`className`), `.pl-scale-pans`, `.pl-scale-pan`, `.pl-scale-load`, `.pl-scale-dish`, `.pl-scale-under`,
+`.pl-scale-stand`, `.pl-scale-beam`, `.pl-scale-post`, `.pl-scale-foot`. What lies in a pan, and any "fewest
+weights" maths, stays in the story.
 
 ## Money (`money-math.ts`, `money.tsx`, pictures in `art.tsx`)
 

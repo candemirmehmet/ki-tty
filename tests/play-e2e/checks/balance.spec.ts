@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { FREE, OPEN, expect, test } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
 import { storyTags } from "../stories.ts";
-import { fits, only, row, toPractice } from "./helpers.ts";
+import { fits, only, pressOpen, row, shot, toPractice } from "./helpers.ts";
 
 // Story.tsx STEPS: intro, take, decide, why, idea, examples, practice.
 const DECIDE = 2;
@@ -120,4 +120,36 @@ test("walk:balance-twenty-fit: the decide row and a steep round of 20 fruit fit 
   await page.waitForTimeout(800);
   await fits(walk, "20 fruit, her number row");
   await expect(page.locator(ASK), "her number row in view").toBeInViewport({ ratio: 1 });
+});
+
+test("walk:balance-shots: one picture of each step's first screen and of each worked example, for the scale's layout before and after a kit change", { tag: storyTags(row("balance")) }, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(420_000);
+  await walk.open("balance");
+  const steps = await walk.stepCount();
+  for (let i = 0; i < steps; i++) {
+    await walk.goStep(i);
+    await page.waitForTimeout(1200);
+    await shot(page, info, "balance", `step-${i}`);
+  }
+  // The examples step opens the first example; each next one shows once the one before is solved.
+  await walk.goStep((await walk.stepsOfKind("practice"))[0] - 1);
+  for (const id of ["twins", "pears", "both"]) {
+    await expect(page.locator(".pl-story .bl-eq").first()).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(1200);
+    await shot(page, info, "balance", `example-${id}`);
+    if (id === "both") break;
+    const { h } = await roundOf(page);
+    // The first example waits for her «Zeig es mir» before any piece moves.
+    const showMe = page.getByRole("button", { name: "Zeig es mir", exact: true });
+    if (await showMe.isVisible()) {
+      await pressOpen(walk, showMe);
+      await page.waitForTimeout(3000);
+    }
+    expect(await solveByClicks(page, walk), `her number row in example ${id}`).toBe(true);
+    await walk.press(page.locator(ASK).getByRole("button", { name: String(h), exact: true }));
+    const more = page.locator(".pl-story").getByRole("button", { name: "Noch ein Beispiel", exact: true });
+    await expect(more, `the next example after ${id}`).toBeVisible({ timeout: 20_000 });
+    expect(await pressOpen(walk, more), `the next example after ${id} opens`).toBe(true);
+  }
 });

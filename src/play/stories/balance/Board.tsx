@@ -3,10 +3,10 @@
 // Only what may be taken now is a Piece; the rest lies quiet and answers a click with what to do instead.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Pile, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BalanceScale, BigButton, Hint, PickPlace, Piece, Pile, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { sayThen } from "./sayThen.ts";
-import { BasketIcon, BoxSvg, EqTrail, Fruit, LOOK, Scale, StaticPan, eqOf } from "./parts.tsx";
-import type { Bi } from "../../kit/index.ts";
+import { BasketIcon, BoxSvg, EqTrail, Fruit, LOOK, StaticPan, eqOf } from "./parts.tsx";
+import type { Bi, Tilt } from "../../kit/index.ts";
 import type { Cfg } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -87,7 +87,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
   const aRb = avail(cfg, gone, "R", "b");
   const aRi = avail(cfg, gone, "R", "i");
   const onPlates = plates ? plates.reduce((x, y) => x + y, 0) : 0;
-  const tilt = plates ? 0 : Math.sign(aLb * cfg.h + aLi - (aRb * cfg.h + aRi));
+  const tilt = (plates ? 0 : Math.sign(aLb * cfg.h + aLi - (aRb * cfg.h + aRi))) as Tilt;
   const taking = !done && !plates;
   const sharing = !done && plates !== null;
   const follow = mustFollow(gone);
@@ -321,7 +321,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
         <PickPlace onPlace={place}>
           <div className="bl-wrap">
             <div className="bl-main">
-              <Scale left={pan("L", aLb, aLi)} right={pan("R", aRb, aRi, onPlates)} tilt={tilt} label={k.t(T.scaleLabel(current))} />
+              <BalanceScale className="bl-scale" left={pan("L", aLb, aLi)} right={pan("R", aRb, aRi, onPlates)} tilt={tilt} label={T.scaleLabel(current)} />
               {plates && (
                 <div className="bl-plates">
                   {plates.map((n, j) => (

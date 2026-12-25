@@ -17,7 +17,7 @@ export interface StoryProps {
 }
 
 /** The doors of the home screen (categories.tsx). */
-export type CategoryId = "plus" | "minus" | "mal" | "teilen" | "zahlen" | "geheimzahlen" | "muster" | "formen" | "zeit-geld" | "knobeln" | "gross-klein";
+export type CategoryId = "plus" | "minus" | "mal" | "teilen" | "zahlen" | "geheimzahlen" | "muster" | "formen" | "zeit-geld" | "knobeln" | "gross-klein" | "messen";
 
 /** What `src/play/stories/<id>/index.tsx` default-exports. */
 export interface StoryDef {

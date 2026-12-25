@@ -18,6 +18,7 @@ export const KIT = {
   doorMuster: { de: "Muster", tr: "Örüntüler" },
   doorFormen: { de: "Formen", tr: "Şekiller" },
   doorZeitGeld: { de: "Zeit und Geld", tr: "Zaman ve para" },
+  doorMessen: { de: "Messen", tr: "Ölçme" }, // NEW
   doorKnobeln: { de: "Knobeln", tr: "Akıl oyunları" },
   doorGrossKlein: { de: "Gross in klein", tr: "Büyüğü küçült" },
   pickStory: { de: "Such dir eine Geschichte aus.", tr: "Bir hikâye seç." }, // NEW

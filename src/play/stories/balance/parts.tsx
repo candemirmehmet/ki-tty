@@ -1,6 +1,5 @@
-// Pictures, the scale and the equation trail for the balance story.
+// Pictures and the equation trail for the balance story; the scale is the kit's BalanceScale.
 import { motion } from "motion/react";
-import type { ReactNode } from "react";
 import { AppleSvg, PearSvg, Pile, useKitty } from "../../kit/index.ts";
 import type { FruitKind } from "./text.ts";
 
@@ -55,34 +54,6 @@ export function ScaleIcon({ size = 110 }: { size?: number }) {
   );
 }
 
-/**
- * A two-pan kitchen scale. `tilt` is the sign of left minus right weight: 1 puts the left pan down.
- * In calm mode the pans jump to their place instead of swinging.
- */
-export function Scale({ left, right, tilt, label }: { left: ReactNode; right: ReactNode; tilt: number; label: string }) {
-  const k = useKitty();
-  const tr = k.calm ? { duration: 0 } : ({ type: "spring", stiffness: 140, damping: 9 } as const);
-  return (
-    <div className="bl-scale" role="group" aria-label={label}>
-      <div className="bl-pans">
-        <motion.div className="bl-pan" animate={{ y: tilt * 18 }} transition={tr}>
-          <div className="bl-load">{left}</div>
-          <div className="bl-dish" />
-        </motion.div>
-        <motion.div className="bl-pan" animate={{ y: -tilt * 18 }} transition={tr}>
-          <div className="bl-load">{right}</div>
-          <div className="bl-dish" />
-        </motion.div>
-      </div>
-      <div className="bl-stand">
-        <motion.div className="bl-beam" animate={{ rotate: -tilt * 6 }} transition={tr} />
-        <div className="bl-post" />
-        <div className="bl-foot" />
-      </div>
-    </div>
-  );
-}
-
 /** What lies in a pan when nothing there can be picked up; `shown` puts count badges on the fruit. */
 export function StaticPan({ boxes, items, fruit, value, shown = 0, faded = 0 }: { boxes: number; items: number; fruit: FruitKind; value?: number | null; shown?: number; faded?: number }) {
   return (
@@ -132,19 +103,10 @@ export function EqTrail({ eqs }: { eqs: readonly string[] }) {
   );
 }
 
+// The scale itself is drawn by the kit's BalanceScale (class bl-scale kept for the checks).
 export const LOOK = `
 .bl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .bl-main { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.bl-scale { width: 540px; display: flex; flex-direction: column; align-items: center; }
-.bl-pans { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
-.bl-pan { width: 256px; display: flex; flex-direction: column; align-items: center; }
-.bl-load { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; align-content: flex-end; gap: 2px; box-sizing: border-box; width: 256px; min-height: 52px; padding: 0; }
-.bl-dish { position: relative; box-sizing: border-box; width: 256px; height: 16px; background: #EDE3D3; border: 3px solid #9C8A70; border-top: none; border-radius: 0 0 128px 128px / 0 0 16px 16px; }
-.bl-dish::after { content: ""; position: absolute; left: 50%; top: 16px; width: 8px; height: 14px; margin-left: -4px; background: #9C8A70; }
-.bl-stand { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
-.bl-beam { width: 300px; height: 10px; background: #6C7BD9; border-radius: 5px; }
-.bl-post { width: 14px; height: 34px; background: #5865B8; }
-.bl-foot { width: 150px; height: 14px; background: #5865B8; border-radius: 7px; }
 .bl-cell { display: inline-grid; place-items: center; width: 48px; height: 48px; position: relative; }
 .bl-pile { gap: 2px; align-items: flex-end; }
 .pl-piece.bl-piece { display: grid; place-items: center; box-sizing: border-box; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 14px; background: #fff8e4; border: 3px solid #f0c060; }
