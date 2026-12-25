@@ -1,7 +1,7 @@
 // Which stories the walk plays, what each one may do differently (each exemption with its reason), and on
 // which browsers each spec runs. No Playwright import: tests/play/walk-stories.test.ts checks this file in Vitest.
 
-export type PackageId = "A1" | "A2" | "A3" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7" | "S8" | "S9" | "S10" | "R1";
+export type PackageId = "A1" | "A2" | "A3" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7" | "S8" | "S9" | "S10" | "R1" | "R2";
 export type ShardId = "A" | "B" | "C";
 export type SpecName = "flow" | "judge" | "hand" | "layout" | "touch" | "place" | "focus" | "warnings";
 export type Colour = "GO" | "SUN";
@@ -51,6 +51,7 @@ export const FILL: Readonly<Record<Colour, string>> = { GO: "rgb(46, 196, 182)",
 /** Boards that need the landscape tablet too (design 5.3 G, closed). */
 export const WIDE_BOARDS: readonly string[] = [
   "fish", "neighbours", "balance", "halves", "sharing", "garden", "float-sink", "money-point", "change", "times-board",
+  "kitchen-scale", "bead-chain", "number-train",
 ];
 
 const BACK_INTO_EXAMPLE = "the way back out of practice leads into an example, which shows «Jetzt üben» again only once it is done";
@@ -329,6 +330,11 @@ export const STORIES: readonly StoryWalk[] = [
       drag: "no step with a free piece and an open spot; rows and cells are taps",
     },
   },
+  // R2 slot kitchen-scale: its row goes right under this line (r2/B04).
+  // R2 slots are kept apart by this line so the three story merges stay clean.
+  // R2 slot bead-chain: its row goes right under this line (r2/P02).
+  // R2 slots are kept apart by this line so the three story merges stay clean.
+  // R2 slot number-train: its row goes right under this line (r2/P03).
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
@@ -340,6 +346,7 @@ export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {
   S2: "B", S3: "B", S5: "B", S6: "B",
   S7: "C", S8: "C", S9: "C", S10: "C",
   R1: "A",
+  R2: "A",
 };
 
 /** The core matrix: what runs per story on every package walk. */

@@ -1,4 +1,6 @@
 // Helpers that several story check files in this folder use.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { FREE, OPEN, expect, test } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
@@ -138,4 +140,25 @@ export async function placeFirst(page: Page, walk: Walk): Promise<void> {
   await walk.press(page.locator(FREE).first());
   await page.waitForTimeout(300);
   if ((await page.locator(OPEN).count()) > 0) await walk.press(page.locator(OPEN).first());
+}
+
+/** Projects whose pictures the reviewers read: the landscape design screens. */
+const SHOT_PROJECTS: readonly string[] = ["chrome", "tablet-landscape"];
+
+/**
+ * Saves `<R2_SHOTS>/<id>/<project>-<name>.png` when R2_SHOTS names a folder and the project is chrome or
+ * tablet-landscape; otherwise does nothing.
+ */
+export async function shot(page: Page, info: TestInfo, id: string, name: string): Promise<void> {
+  const root = process.env.R2_SHOTS;
+  if (!root || !SHOT_PROJECTS.includes(info.project.name)) return;
+  const dir = join(root, id);
+  mkdirSync(dir, { recursive: true });
+  await page.screenshot({ path: join(dir, `${info.project.name}-${name.replace(/[^\w.-]+/g, "_")}.png`) });
+}
+
+/** The story area (`.pl-story`) in CSS px, rounded. */
+export async function storyArea(page: Page): Promise<{ w: number; h: number }> {
+  const r = await page.locator(".pl-story").evaluate((e) => e.getBoundingClientRect());
+  return { w: Math.round(r.width), h: Math.round(r.height) };
 }

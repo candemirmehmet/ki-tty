@@ -268,3 +268,15 @@ Round 1: money and the hundred board. The ids are the Phase 2 backlog ids of the
 | P01 | Einmaleins-Strassen / Yüzlük tabloda çarpım yolları | `times-board` | `mal` | HundredBoard | Each row draws its own picture. Every number in the 4 row is in the 2 row, not the other way round | design spec 7.1 row P01 |
 | X01 | Die Zahlenstrasse: die Geldstrasse / Sayı Sokağı: para sokağı | `neighbours` (practice band) | `zahlen` | Money | Change one note into ten across a zero. A "Nur im Kopf" band where the houses fade (a practice band; neighbours stays at 9 steps) | design spec 7.1 row X01 |
 | U01 | Weitermachen, wo du warst / Kaldığın yerden devam | shell and kit | Home screen | none (stores the story and its step index) | One tap back to the story and step. Only a step index is stored on the device | design spec 7.1 row U01 |
+
+## 13. Phase 2, Round 2 (2026-12-25)
+
+Round 2: weigh and the first patterns. The ids are the Phase 2 backlog ids of the design spec (section 7.5). Titles and child text are drafts until the owner approves them; the Turkish waits for a native reader. X02 adds no step: the riddle is a practice round inside `balance`, which stays at 7 steps. B04 opens the new Messen door.
+
+| ID | Title DE / TR | Folder | Door, order | Kit part | What she discovers | Curriculum | Source |
+|---|---|---|---|---|---|---|---|
+| B04 | Ein Kilo auf Omas Küchenwaage / Babaannenin mutfak terazisi (DRAFT) | `kitchen-scale` | `messen` (new), 10 | BalanceScale | Big is not always heavy; 1000 g make 1 kg, from different weights; 750 g with the fewest weights | Lehrplan 21 MA.3.A.1, MA.3.A.2; MEB M.3.3.6.1, M.3.3.6.3 (M.3.3.6.2 not verified) | design spec 7.5 row B04 |
+| P02 | Omas Perlenarmband / Babaannenin boncuk bilekliği (DRAFT) | `bead-chain` | `muster`, 62 | Grid, later PatternBoard | The repeating core: bead 20 with a core of 3 looks like bead 2, found without counting. Claim: bead 20 is blue because 20 is even | Lehrplan 21 MA.1.B.1 a, MA.1.B.2 a; MEB not verified | design spec 7.5 row P02 |
+| P03 | Der Zahlenzug im Tunnel / Tüneldeki sayı treni (DRAFT) | `number-train` | `muster`, 64 | Grid gap spots, later PatternBoard | The same jump between neighbours; wagon 20 is wagon 1 plus 19 jumps. Claim: wagon 20 is 20 times the jump | Lehrplan 21 MA.1.B.1 b, MA.1.B.2 a; MEB not verified | design spec 7.5 row P03 |
+| X02 | Was ist in der Schachtel? / Kutuda ne var? (three boxes, a riddle for KI-tty) | `balance` (practice round) | `geheimzahlen`, 90 | BalanceScale | She picks the hidden number; steep 3? + 2 = 14; she sets a riddle for KI-tty, who sometimes solves it wrongly | Lehrplan 21 MA.1.A.4; MEB not verified | design spec 7.5 row X02 |
+| U02 | Meine Pfotenspuren / Pati izlerim (DRAFT) | shell and kit | story tiles | seen helper, PawMark | A quiet paw print on the tiles she opened: nothing to count, no colour for "done". Stored key `ki-tty.seen.<id>` = "1"; only opened is stored | none | design spec 7.5 row U02 |
