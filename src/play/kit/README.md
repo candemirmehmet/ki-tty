@@ -497,7 +497,8 @@ the source before the trays. Captions show from size 36.
   piece through `onReturn(pieceKey)` (the kit plays `tap`); a drag still drags it. With a piece held, a tap on a stack
   puts the held piece into this tray, as a tap on the bowl does. `still`: read only, no targets, no PickPlace needed.
   `fly={{ key, onDone }}`: each new key compares the stacks with the last key's; changed stacks pop in or fade out
-  under the watch, then `onDone` once (a new key fires the old one first; `fly={null}` or leaving the screen ends it without its `onDone`). `focus={{ key,
+  under the watch (a kind that leaves stays FLY_MS as a shrinking picture with no target, `data-leaving`; outside a
+  flight it goes at once), then `onDone` once (a new key fires the old one first; `fly={null}` or leaving the screen ends it without its `onDone`). `focus={{ key,
   pieceKey }}`: a new key moves focus to that stack, else to the tray's Spot. When the focused stack empties, focus
   goes to the next stack, else the one before, else the Spot; it never falls to the page.
 - Calm mode and reduced motion: counts change at once, nothing pops or fades, no watch, and `onDone` comes on the next

@@ -2,9 +2,9 @@
 // 4 claim, 7 examples, 8 practice. Practice opens in the normal band (pay or claim); "Steiler" draws basket, pair,
 // piggy or fewest. A coin goes in by pressing its stack, then a bowl (both bowls accept, so no one-press place).
 import type { Page } from "@playwright/test";
-import { expect } from "../fixtures.ts";
+import { T } from "../../../src/play/stories/money-point/text.ts";
+import { expect, lineOf } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
-import { untilRound } from "./types.ts";
 import type { LeaveMidShow, MidStep } from "./types.ts";
 
 const story = (page: Page) => page.locator(".pl-story");
@@ -14,10 +14,18 @@ const stack = (page: Page, key: string) => story(page).locator(`.mp-source [data
 /** 0 the Franken bowl, 1 the Rappen bowl. */
 const bowl = (page: Page, i: 0 | 1) => story(page).locator(".mp-bowl").nth(i).locator(".pl-spot");
 const bowlOf = (key: string): 0 | 1 => (Number(key.slice(1)) >= 100 ? 0 : 1);
+const bowlStacks = (page: Page, i: 0 | 1) => story(page).locator(".mp-bowl").nth(i).locator(".pl-money-slot");
+/** Presses a bowl as a finger would: on its Spot, or on its first stack once coins lie over the Spot's middle (a
+ *  tap on a bowl's stack places the held coin there too; the Spot alone is then covered and never takes the click). */
+async function pressBowl(page: Page, walk: Walk, i: 0 | 1): Promise<void> {
+  // A kind leaving in a flight stays a moment as an aria-hidden picture (data-leaving) with no target: skip it.
+  const slot = bowlStacks(page, i).and(page.locator(":not([data-leaving])")).first();
+  await walk.press((await slot.count()) > 0 ? slot : bowl(page, i));
+}
 
 async function lay(page: Page, walk: Walk, key: string): Promise<void> {
   await walk.press(stack(page, key));
-  await walk.press(bowl(page, bowlOf(key)));
+  await pressBowl(page, walk, bowlOf(key));
 }
 
 /** Fewest coins for a Rappen amount from the Kasse (5 Rp to 5 Fr); the Rappen part stays under 100, so no swap runs. */
@@ -31,6 +39,25 @@ function coins(amount: number): string[] {
     }
   }
   return out;
+}
+
+/** Presses Nochmal until a round of `marker` shows, at most 40 times, waiting after each press until the old round has
+ *  left (a busy tablet is slow). Not plan Task 10's 12: any change to the draws moves the seeded sequence (quiet.ts),
+ *  and the pair round once came only at the 12th press. Four steep kinds drawn evenly miss one in 40 presses about
+ *  once in 100 000. */
+async function untilRound(page: Page, walk: Walk, marker: string, max = 40): Promise<void> {
+  const shown = story(page).locator(marker).first();
+  const current = story(page).locator(".mp-round").first();
+  await expect(current).toBeVisible({ timeout: 3000 });
+  for (let i = 0; i <= max; i++) {
+    if (await shown.isVisible()) return;
+    if (i === max) break;
+    const old = await current.elementHandle();
+    await walk.press(page.locator(".pl-practice .pl-big").first());
+    await old?.waitForElementState("hidden", { timeout: 3000 }).catch(() => undefined);
+    await expect(current).toBeVisible({ timeout: 3000 });
+  }
+  throw new Error(`walk: no ${marker} round after ${max} presses of Nochmal`);
 }
 
 async function toPractice(page: Page, walk: Walk): Promise<void> {
@@ -62,13 +89,16 @@ export const MID: readonly MidStep[] = [
     reach: async (page, walk) => {
       await walk.goStep(7);
       await expect(story(page).locator(".mp-pour-plates")).toBeVisible();
-      await walk.press(story(page).locator(".pl-decision button").first());
+      // The tag row is a NumberChoices (.pl-choices), not a Decision.
+      await walk.press(story(page).locator(".pl-choices button").first());
       for (let i = 0; i < 2; i++) {
         // The Theke is the one open Spot, so pressing a plate pours it at once.
         await walk.press(story(page).locator(".mp-plate-piece").first());
         await noWatch(page);
       }
       await expect(story(page).locator(".mp-num[data-lit]")).toHaveCount(2);
+      // The swapped 50 Rappen pair leaves the Rappen bowl with a shrink: the moment is the swap done, bowls 2 | 30.
+      await expect(bowlStacks(page, 1)).toHaveCount(2);
     },
   },
   {
@@ -111,13 +141,21 @@ export const LEAVE_MID_SHOW: LeaveMidShow = {
     await toPayRound(page, walk);
     await lay(page, walk, "c50");
     await noWatch(page);
+    const before = (await walk.heard()).length;
     await walk.press(stack(page, "c50"));
-    await walk.press(bowl(page, 1));
+    await pressBowl(page, walk, 1);
+    await expect(page.locator(WATCH)).not.toHaveCount(0);
+    // The watch comes with the swap, its line a moment later (the speech queue waits for quiet): "Nochmal" is pressed
+    // once the line sounds, so a swap line heard after the press is one the leave failed to stop.
+    await expect.poll(async () => (await walk.heard()).slice(before).map(lineOf), { message: "the swap line" }).toContain(T.practice.swap.de);
     await expect(page.locator(WATCH)).not.toHaveCount(0);
   },
   leave: async (page, walk) => {
     await walk.press(page.locator(".pl-practice .pl-big").first());
     await expect(story(page).locator(".mp-round")).toBeVisible();
+    // A mouse left on Nochmal keeps its hover lift (scale 1.06), 4 px past the story's bottom: a look, not a scroll
+    // (.pl-story does not scroll), so the pointer moves off before the screen is measured, as a hand would.
+    await page.mouse.move(1, 1);
   },
   says: 1,
 };

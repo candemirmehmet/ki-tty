@@ -15,6 +15,7 @@ import {
   stackName,
   stackOrder,
   stacksTotal,
+  leavingStacks,
   takePiece,
   type MoneyPiece,
 } from "../../src/play/kit/money-math.ts";
@@ -98,6 +99,13 @@ describe("stacks", () => {
     expect(takePiece({}, "c10")).toEqual({});
     expect(stacksTotal(addPiece(addPiece({}, "c50"), "c20", 2))).toBe(90);
     expect(stackOrder({ c10: 1, c100: 2, c50: 1 })).toEqual(["c100", "c50", "c10"]);
+  });
+  it("leaving stacks: the kinds that went, with their counts", () => {
+    // The swap: 50 + 50 + 20 + 10 Rappen become 20 + 10, the two 50s leave.
+    expect(leavingStacks({ c50: 2, c20: 1, c10: 1 }, { c20: 1, c10: 1 })).toEqual({ c50: 2 });
+    expect(leavingStacks({ c50: 2 }, { c50: 0 })).toEqual({ c50: 2 });
+    expect(leavingStacks({ c50: 2 }, { c50: 1 })).toEqual({});
+    expect(leavingStacks({ c50: 0 }, {})).toEqual({});
   });
 });
 
