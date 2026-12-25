@@ -228,7 +228,8 @@ per story and nothing else: no counts, dates or order, and nothing about answers
 `markSeen(id)`, so a tile, the resume tile, a deep link and the back button all count. `wasSeen(id)` reads a module
 `Set` first, then storage; any stored value but `"1"` reads as unseen, and a refused write keeps the story seen for
 this visit. `<PawMark size? />` (default 28 px) is the mark on a seen story's tile: `aria-hidden`, no text, no
-motion, no target, absolutely placed 14 px from the tile's top right at 35 % ink, so the tile keeps its size. No
+motion, no target, absolutely placed 14 px from the tile's top right (8 px on the narrow tiles of a door with more
+than six stories) at 50 % ink, about 3 to 1 against the card, so the tile keeps its size. No
 child control clears the flags; a grown-up clears them with the browser's site data.
 
 `kind` (`StepKind` in `limits.ts`: intro, show, decide, why, examples, practice) says what a step is for. The kit
