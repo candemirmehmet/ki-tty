@@ -58,8 +58,8 @@ const FIVES_RUN: readonly number[] = [5, 10, 15, 20];
 const DEMO_MAX_MS = 30000;
 /** Set 1 has 8 rows: a pile of 7 leaves the top row free for the Piece. */
 const ROWS1 = 8;
-/** Judge and why show 5, 5, 5, 5 only: 6 rows keep the answers and the hint above the fold. */
-const ROWS_FIVES = 6;
+/** Judge and why show 5, 5, 5, 5 only: 5 rows, filled to the top, keep the answers, the recount and the hint above the fold at 1024 x 768. */
+const ROWS_FIVES = 5;
 const FAMILY: readonly Carrier[] = PEOPLE.map((who) => ({ who }));
 const NUT = NOUN.nut;
 const fives = (i: number) => String(FIVES_RUN[i - 1]);
