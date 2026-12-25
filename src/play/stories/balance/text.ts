@@ -251,6 +251,16 @@ export const T = {
         tr: "Mır mır! İki taraftan da bir kutu ve bir elma aldık. Geriye kalan: soru işareti 5 eder. Her kutuda 5 elma var.",
       }, // NEW
     },
+    three: {
+      intro: {
+        de: "Oma hat drei gleiche Schachteln auf die Waage gelegt und 2 Äpfel dazu. Rechts liegen 14 Äpfel. Die Waage ist gerade. Was ist in einer Schachtel?",
+        tr: "Babaanne teraziye üç aynı kutu ve yanına 2 elma koydu. Sağda 14 elma var. Terazi dümdüz. Bir kutuda ne var?",
+      }, // NEW
+      done: {
+        de: "Schnurr! 3 mal Fragezeichen plus 2 ist 14. Zuerst auf beiden Seiten 2 weg, dann 12 Äpfel auf drei Teller. In jeder Schachtel sind 4.",
+        tr: "Mır mır! 3 kere soru işareti artı 2, 14 eder. Önce iki taraftan da 2 aldık, sonra 12 elmayı üç tabağa paylaştırdık. Her kutuda 4 elma var.",
+      }, // NEW
+    },
   },
 
   // Practice
@@ -267,4 +277,86 @@ export const T = {
     de: "Willst du nochmal? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.",
     tr: "Bir daha ister misin? «Bir daha» düğmesine tıkla. Daha zorunu istersen «Daha zor» düğmesine tıkla.",
   }, // NEW
+
+  // The riddle (a practice round): she hides apples in a box, makes the scale level, KI-tty solves, she judges
+  riddle: {
+    first: { de: "Jetzt bist du dran! Du baust ein Rätsel für mich. Ich halte mir die Augen zu.", tr: "Şimdi sıra sende! Benim için bir bilmece hazırla. Gözlerimi kapatıyorum." }, // NEW
+    again: { de: "Noch ein Rätsel für mich? Ich halte mir wieder die Augen zu.", tr: "Benim için bir bilmece daha mı? Yine gözlerimi kapatıyorum." }, // NEW
+    hide: {
+      de: "Leg Äpfel in die offene Schachtel, so viele du willst, bis 9. Dann klick auf Schachtel zu.",
+      tr: "Açık kutuya istediğin kadar elma koy, en çok 9. Sonra Kutuyu kapat'a tıkla.",
+    }, // NEW
+    hideHint: { de: "Leg Äpfel in die Schachtel. Dann klick auf Schachtel zu.", tr: "Kutuya elma koy. Sonra Kutuyu kapat'a tıkla." }, // NEW
+    hideHelp: {
+      de: "Zieh Äpfel aus dem Korb in die Schachtel, oder tipp sie an. Vorn auf der Schachtel siehst du, wie viele drin sind. Tippst du einen Apfel in der Schachtel an, kommt er zurück.",
+      tr: "Sepetten kutuya elma sürükle ya da üstlerine dokun. Kutunun önünde kaç tane olduğunu görürsün. Kutudaki bir elmaya dokunursan geri gelir.",
+    }, // NEW
+    full: { de: "Die Schachtel ist voll. Klick auf Schachtel zu.", tr: "Kutu doldu. Kutuyu kapat'a tıkla." }, // NEW
+    close: { de: "Schachtel zu", tr: "Kutuyu kapat" }, // NEW
+    beside: {
+      de: "Die Schachtel ist zu. Leg jetzt ein paar Äpfel neben die Schachtel, bis 6. Dann klick auf Fertig.",
+      tr: "Kutu kapandı. Şimdi kutunun yanına birkaç elma koy, en çok 6. Sonra Tamam'a tıkla.",
+    }, // NEW
+    besideHint: { de: "Leg Äpfel neben die Schachtel. Dann klick auf Fertig.", tr: "Kutunun yanına elma koy. Sonra Tamam'a tıkla." }, // NEW
+    besideHelp: {
+      de: "Zieh Äpfel aus dem Korb in die linke Schale, neben die Schachtel. Tippst du einen davon an, kommt er zurück.",
+      tr: "Sepetten sol kefeye, kutunun yanına elma sürükle. Birine dokunursan geri gelir.",
+    }, // NEW
+    besideFull: { de: "Das sind genug Äpfel neben der Schachtel. Klick auf Fertig.", tr: "Kutunun yanında yeterince elma var. Tamam'a tıkla." }, // NEW
+    ready: { de: "Fertig", tr: "Tamam" }, // NEW
+    leftFirst: { de: "Zuerst kommen die Äpfel neben die Schachtel, links.", tr: "Önce elmalar sola, kutunun yanına gider." }, // NEW
+    level: {
+      de: "Die Waage kippt nach links. Leg Äpfel in die rechte Schale, bis sie gerade ist.",
+      tr: "Terazi sola yattı. Terazi dümdüz olana kadar sağ kefeye elma koy.",
+    }, // NEW
+    levelHint: { de: "Leg Äpfel in die rechte Schale, bis die Waage gerade ist.", tr: "Terazi dümdüz olana kadar sağ kefeye elma koy." }, // NEW
+    levelHelp: {
+      de: "Rechts müssen so viele Äpfel liegen wie links in der Schachtel und daneben zusammen. Zieh Äpfel in die rechte Schale oder tipp sie an.",
+      tr: "Sağda, soldaki kutuda ve yanındaki elmaların toplamı kadar elma olmalı. Elmaları sağ kefeye sürükle ya da üstlerine dokun.",
+    }, // NEW
+    tooMany: {
+      de: "Jetzt ist rechts schwerer. Tipp einen Apfel rechts an, dann kommt er zurück.",
+      tr: "Şimdi sağ taraf daha ağır. Sağdaki bir elmaya dokun, geri gelir.",
+    }, // NEW
+    built: { de: "Gerade! Dein Rätsel ist fertig. Ich mache die Augen auf.", tr: "Dümdüz! Bilmecen hazır. Gözlerimi açıyorum." }, // NEW
+    solve: {
+      de: "Ich nehme links und rechts das Gleiche weg, bis die Schachtel allein ist.",
+      tr: "Kutu yalnız kalana kadar soldan ve sağdan aynı şeyi alıyorum.",
+    }, // NEW
+    solveLeft: {
+      de: "Ich nehme die Äpfel neben der Schachtel weg. Rechts lasse ich alles liegen.",
+      tr: "Kutunun yanındaki elmaları alıyorum. Sağdakilerin hepsi kalıyor.",
+    }, // NEW
+    iSay: { de: "Ich sage:", tr: "Bence:" }, // NEW
+    judge: { de: "Stimmt meine Zahl? Du weisst es, es ist dein Rätsel.", tr: "Sayım doğru mu? Sen biliyorsun, bu senin bilmecen." }, // NEW
+    yes: { de: "Ja, das stimmt", tr: "Evet, doğru" }, // NEW
+    no: { de: "Nein, es ist anders", tr: "Hayır, farklı" }, // NEW // neg-ok: answer to KI-tty's claim
+    judgeHint: { de: "Stimmt das? Klick auf Ja oder Nein.", tr: "Doğru mu? Evet'e ya da Hayır'a tıkla." }, // NEW
+    judgeHelp: {
+      de: "Ich habe eine Zahl gesagt. Ist das die Zahl in deiner Schachtel? Klick auf Ja oder Nein. Dann machst du die Schachtel auf.",
+      tr: "Bir sayı söyledim. Kutundaki sayı bu mu? Evet'e ya da Hayır'a tıkla. Sonra kutunu açarsın.",
+    }, // NEW
+    openBtn: { de: "Schachtel auf", tr: "Kutuyu aç" }, // NEW
+    open: { de: "Mach deine Schachtel auf! Zählen wir.", tr: "Kutunu aç! Hadi sayalım." }, // NEW
+    right: { de: "Schnurr! Meine Zahl stimmt. Dein Rätsel war gut!", tr: "Mır mır! Sayım doğru. Bilmecen çok güzeldi!" }, // NEW
+    oopsLeft: {
+      de: "Oh! Ich habe nur links weggenommen, darum ist die Waage gekippt. Auf beiden Seiten gleich viel weg, dann stimmt es. Danke!",
+      tr: "Aa! Sadece soldan aldım, o yüzden terazi yana yattı. İki taraftan da aynı sayıda alınca doğru olur. Teşekkürler!",
+    }, // NEW
+    oopsCount: {
+      de: "Oh! In deiner Schachtel sind so viele, wie wir eben gezählt haben. Ich habe mich verzählt. Danke!",
+      tr: "Aa! Kutunda az önce saydığımız kadar elma var. Yanlış saymışım. Teşekkürler!",
+    }, // NEW
+    praise: { de: "Du hast mich gut geprüft!", tr: "Beni çok iyi kontrol ettin!" }, // NEW
+    // Screen-reader labels, never spoken
+    L: {
+      openBox: (n: number): Bi => ({ de: `Offene Schachtel, ${n} ${n === 1 ? "Apfel" : "Äpfel"}`, tr: `Açık kutu, ${n} elma` }), // NEW
+      closedBox: { de: "Deine Schachtel, zu", tr: "Senin kutun, kapalı" }, // NEW
+      basket: { de: "Korb mit Äpfeln", tr: "Elma sepeti" }, // NEW
+      kittyNumber: (n: number): Bi => ({ de: `Zahl von KI-tty: ${n}`, tr: `KI-tty'nin sayısı: ${n}` }), // NEW
+      myRiddle: (eq: string): Bi => ({ de: `Dein Rätsel: ${eq}`, tr: `Senin bilmecen: ${eq}` }), // NEW
+      leftPan: (n: number): Bi => ({ de: `Linke Schale, neben der Schachtel ${n} ${n === 1 ? "Apfel" : "Äpfel"}`, tr: `Sol kefe, kutunun yanında ${n} elma` }), // NEW
+      rightPan: (n: number): Bi => ({ de: `Rechte Schale, ${n} ${n === 1 ? "Apfel" : "Äpfel"}`, tr: `Sağ kefe, ${n} elma` }), // NEW
+    },
+  },
 };

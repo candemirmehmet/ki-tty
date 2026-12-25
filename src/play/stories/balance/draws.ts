@@ -1,6 +1,6 @@
 // Pure parts of the balance story, loaded by the node tests: no React, no text.ts values, type-only kit imports
 // apart from answerOptions.
-import { answerOptions } from "../../kit/practice.ts";
+import { answerOptions, claimRound } from "../../kit/practice.ts";
 import type { Draw, PracticeSpec } from "../../kit/practice.ts";
 import type { FruitKind } from "./text.ts";
 
@@ -19,18 +19,19 @@ export const MAIN: Cfg = { lb: 1, li: 3, rb: 0, ri: 7, h: 4, fruit: "apple" };
 
 /**
  * h is the hidden number, a what lies beside the boxes, f the fruit. k is the shape:
- * 0 one box (normal), 1 two boxes plus something, 2 a box on both sides (both "Steiler").
+ * 0 one box (normal), 1 two boxes plus something, 2 a box on both sides, 3 three boxes plus something (all "Steiler").
  */
 export type PKey = "h" | "a" | "k" | "f";
 export const PRACTICE: PracticeSpec<PKey> = {
   normal: { h: [1, 12], a: [1, 9], k: [0, 0], f: [0, 1] },
-  steep: { h: [2, 8], a: [1, 7], k: [1, 2], f: [0, 1] },
-  where: (n) => (n.k === 0 ? n.h + n.a <= 20 : n.k === 1 ? 2 * n.h + n.a <= 20 : n.h + n.a <= 15),
+  steep: { h: [2, 8], a: [1, 7], k: [1, 3], f: [0, 1] },
+  where: (n) => (n.k === 0 ? n.h + n.a <= 20 : n.k === 1 ? 2 * n.h + n.a <= 20 : n.k === 3 ? 3 * n.h + n.a <= 20 : n.h + n.a <= 15),
 };
 
 export function cfgOf(n: Draw<PKey>): Cfg {
   const fruit = n.f === 1 ? "pear" : "apple";
   if (n.k === 1) return { lb: 2, li: n.a, rb: 0, ri: 2 * n.h + n.a, h: n.h, fruit };
+  if (n.k === 3) return { lb: 3, li: n.a, rb: 0, ri: 3 * n.h + n.a, h: n.h, fruit };
   if (n.k === 2) return { lb: 2, li: n.a, rb: 1, ri: n.h + n.a, h: n.h, fruit };
   return { lb: 1, li: n.a, rb: 0, ri: n.h + n.a, h: n.h, fruit };
 }
@@ -63,4 +64,23 @@ export function mainWrongLine(n: number): "gentle7" | "gentle10" | "helpDecide" 
   if (n === MAIN.ri) return "gentle7";
   if (n === MAIN.ri + MAIN.li) return "gentle10";
   return "helpDecide";
+}
+
+/** KI-tty's slip in her riddle: apples taken from the left pan only, or a miscount after a right solve. */
+export type RiddleSlip = "left" | "count";
+
+export function riddleSlip(rand: () => number = Math.random): RiddleSlip {
+  return rand() < 0.5 ? "left" : "count";
+}
+
+/** The number KI-tty says for her riddle (h in the box, a beside it): h when right, else her slip's number, never h. */
+export function riddleSay(h: number, a: number, right: boolean, slip: RiddleSlip, rand: () => number = Math.random): number {
+  if (right) return h;
+  if (slip === "left") return h + a;
+  return h >= 2 && rand() < 0.5 ? h - 1 : h + 1;
+}
+
+/** Whether a practice round is a riddle: never the first after she comes into practice, so she solves one scale first. */
+export function isRiddleRound(roundIndex: number, rand: () => number = Math.random): boolean {
+  return roundIndex > 0 && claimRound(rand);
 }

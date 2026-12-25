@@ -23,9 +23,10 @@ import {
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BalanceBoard } from "./Board.tsx";
-import { MAIN, PRACTICE, cfgOf, mainOptions, mainWrongLine } from "./draws.ts";
+import { MAIN, PRACTICE, cfgOf, isRiddleRound, mainOptions, mainWrongLine } from "./draws.ts";
 import type { PKey } from "./draws.ts";
 import { EqTrail, LOOK, ScaleIcon, StaticPan, eqOf } from "./parts.tsx";
+import { Riddle } from "./Riddle.tsx";
 import { BalanceRun, EXAMPLES } from "./Run.tsx";
 import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
@@ -66,6 +67,19 @@ export function BalanceStory() {
   const [exSeq, setExSeq] = useState(0);
   const pendEx = useRef(0);
   const pendBand = useRef<Band | undefined>(undefined);
+  // Whether each practice round is a riddle, drawn once per round. The first round after she comes into practice is a scale.
+  const riddles = useRef(new Map<number, boolean>());
+  const freshPractice = useRef(false);
+  const firstRound = useRef(0);
+  const isRiddle = (round: number): boolean => {
+    const known = riddles.current.get(round);
+    if (known !== undefined) return known;
+    if (freshPractice.current) firstRound.current = round;
+    const r = isRiddleRound(freshPractice.current ? 0 : 1);
+    freshPractice.current = false;
+    riddles.current.set(round, r);
+    return r;
+  };
 
   const sayIdea = () =>
     k.say(T.idea, {
@@ -98,6 +112,7 @@ export function BalanceStory() {
         pendEx.current = 0;
       }
       if (id === "practice") {
+        freshPractice.current = true;
         practice.next(pendBand.current);
         pendBand.current = undefined;
       }
@@ -228,6 +243,19 @@ export function BalanceStory() {
     }
   }
 
+  if (step === "practice" && practice.nums && isRiddle(practice.round)) {
+    const first = ![...riddles.current].some(([n, r]) => r && n < practice.round);
+    return (
+      <Riddle
+        key={`${s.visit}-${practice.round}`}
+        first={first}
+        after={T.pMore}
+        bar={<PracticeBar practice={practice} back={{ label: KIT.back, onClick: () => s.go("idea") }} />}
+        whenOver={moreBtn(() => goExample(0))}
+      />
+    );
+  }
+
   if (step === "practice" && practice.nums) {
     const cfg = cfgOf(practice.nums);
     return (
@@ -238,6 +266,7 @@ export function BalanceStory() {
         done={T.pRight}
         after={T.pMore}
         whenOver={moreBtn(() => goExample(0))}
+        refocus={practice.round !== firstRound.current}
       >
         <PracticeBar practice={practice} back={{ label: KIT.back, onClick: () => s.go("idea") }} />
       </BalanceRun>

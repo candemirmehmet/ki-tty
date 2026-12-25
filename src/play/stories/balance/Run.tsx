@@ -21,13 +21,14 @@ export const EXAMPLES: readonly Example[] = [
   { id: "twins", cfg: { lb: 2, li: 0, rb: 0, ri: 10, h: 5, fruit: "apple" }, intro: T.ex.twins.intro, done: T.ex.twins.done, teach: true },
   { id: "pears", cfg: { lb: 1, li: 5, rb: 0, ri: 12, h: 7, fruit: "pear" }, intro: T.ex.pears.intro, done: T.ex.pears.done },
   { id: "both", cfg: { lb: 2, li: 1, rb: 1, ri: 6, h: 5, fruit: "apple" }, intro: T.ex.both.intro, done: T.ex.both.done },
+  { id: "three", cfg: { lb: 3, li: 2, rb: 0, ri: 14, h: 4, fruit: "apple" }, intro: T.ex.three.intro, done: T.ex.three.done },
 ];
 
 /**
  * `whenOver` shows only once the round is over: during the hands-on part the hint, «Zeig es mir» and the bar
  * need the row, or a round of 20 fruit pushes the page into a scroll.
  */
-export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, children }: { cfg: Cfg; intro: Bi; done: Bi; after: Bi; teach?: boolean; whenOver?: ReactNode; children: ReactNode }) {
+export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, refocus = false, children }: { cfg: Cfg; intro: Bi; done: Bi; after: Bi; teach?: boolean; whenOver?: ReactNode; refocus?: boolean; children: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
   const [options] = useState(() => boxOptions(cfg));
@@ -41,6 +42,17 @@ export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, c
   const asking = ask !== null && !over;
   // The step's help names «Nochmal», which the ask row hides; the hint line is the help meanwhile.
   useHelp(asking ? T.hintPick : null);
+
+  // `refocus`: a round that replaced another ("Nochmal" remounts the bar too) gives focus to her first piece, or the bar.
+  useEffect(() => {
+    if (!refocus) return;
+    const t = window.setTimeout(() => {
+      const at = document.activeElement;
+      if (at && at !== document.body && at.isConnected) return;
+      document.querySelector<HTMLElement>(".pl-story .pl-piece:not([aria-disabled='true']), .pl-story .pl-practice .pl-big")?.focus({ preventScroll: true });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     k.setHat(null);

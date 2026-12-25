@@ -14352,6 +14352,22 @@
     "secondaryText": "Mır mır! İki taraftan da bir kutu ve bir elma aldık. Geriye kalan: soru işareti 5 eder. Her kutuda 5 elma var."
   },
   {
+    "cueId": "balance.ex.three.intro",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Oma hat drei gleiche Schachteln auf die Waage gelegt und 2 Äpfel dazu. Rechts liegen 14 Äpfel. Die Waage ist gerade. Was ist in einer Schachtel?",
+    "secondaryText": "Babaanne teraziye üç aynı kutu ve yanına 2 elma koydu. Sağda 14 elma var. Terazi dümdüz. Bir kutuda ne var?"
+  },
+  {
+    "cueId": "balance.ex.three.done",
+    "category": "balance",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 3 mal Fragezeichen plus 2 ist 14. Zuerst auf beiden Seiten 2 weg, dann 12 Äpfel auf drei Teller. In jeder Schachtel sind 4.",
+    "secondaryText": "Mır mır! 3 kere soru işareti artı 2, 14 eder. Önce iki taraftan da 2 aldık, sonra 12 elmayı üç tabağa paylaştırdık. Her kutuda 4 elma var."
+  },
+  {
     "cueId": "balance.p_intro",
     "category": "balance",
     "emotion": "warm",
@@ -14374,6 +14390,278 @@
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
     "primaryText": "Willst du nochmal? Klick auf «Nochmal». Oder auf «Steiler», das ist schwerer.",
     "secondaryText": "Bir daha ister misin? «Bir daha» düğmesine tıkla. Daha zorunu istersen «Daha zor» düğmesine tıkla."
+  },
+  {
+    "cueId": "balance.riddle.first",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt bist du dran! Du baust ein Rätsel für mich. Ich halte mir die Augen zu.",
+    "secondaryText": "Şimdi sıra sende! Benim için bir bilmece hazırla. Gözlerimi kapatıyorum."
+  },
+  {
+    "cueId": "balance.riddle.again",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Noch ein Rätsel für mich? Ich halte mir wieder die Augen zu.",
+    "secondaryText": "Benim için bir bilmece daha mı? Yine gözlerimi kapatıyorum."
+  },
+  {
+    "cueId": "balance.riddle.hide",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Leg Äpfel in die offene Schachtel, so viele du willst, bis 9. Dann klick auf Schachtel zu.",
+    "secondaryText": "Açık kutuya istediğin kadar elma koy, en çok 9. Sonra Kutuyu kapat'a tıkla."
+  },
+  {
+    "cueId": "balance.riddle.hide_hint",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg Äpfel in die Schachtel. Dann klick auf Schachtel zu.",
+    "secondaryText": "Kutuya elma koy. Sonra Kutuyu kapat'a tıkla."
+  },
+  {
+    "cueId": "balance.riddle.hide_help",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh Äpfel aus dem Korb in die Schachtel, oder tipp sie an. Vorn auf der Schachtel siehst du, wie viele drin sind. Tippst du einen Apfel in der Schachtel an, kommt er zurück.",
+    "secondaryText": "Sepetten kutuya elma sürükle ya da üstlerine dokun. Kutunun önünde kaç tane olduğunu görürsün. Kutudaki bir elmaya dokunursan geri gelir."
+  },
+  {
+    "cueId": "balance.riddle.full",
+    "category": "balance",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Die Schachtel ist voll. Klick auf Schachtel zu.",
+    "secondaryText": "Kutu doldu. Kutuyu kapat'a tıkla."
+  },
+  {
+    "cueId": "balance.riddle.close",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schachtel zu",
+    "secondaryText": "Kutuyu kapat"
+  },
+  {
+    "cueId": "balance.riddle.beside",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Schachtel ist zu. Leg jetzt ein paar Äpfel neben die Schachtel, bis 6. Dann klick auf Fertig.",
+    "secondaryText": "Kutu kapandı. Şimdi kutunun yanına birkaç elma koy, en çok 6. Sonra Tamam'a tıkla."
+  },
+  {
+    "cueId": "balance.riddle.beside_hint",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg Äpfel neben die Schachtel. Dann klick auf Fertig.",
+    "secondaryText": "Kutunun yanına elma koy. Sonra Tamam'a tıkla."
+  },
+  {
+    "cueId": "balance.riddle.beside_help",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh Äpfel aus dem Korb in die linke Schale, neben die Schachtel. Tippst du einen davon an, kommt er zurück.",
+    "secondaryText": "Sepetten sol kefeye, kutunun yanına elma sürükle. Birine dokunursan geri gelir."
+  },
+  {
+    "cueId": "balance.riddle.beside_full",
+    "category": "balance",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Das sind genug Äpfel neben der Schachtel. Klick auf Fertig.",
+    "secondaryText": "Kutunun yanında yeterince elma var. Tamam'a tıkla."
+  },
+  {
+    "cueId": "balance.riddle.ready",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Fertig",
+    "secondaryText": "Tamam"
+  },
+  {
+    "cueId": "balance.riddle.left_first",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Zuerst kommen die Äpfel neben die Schachtel, links.",
+    "secondaryText": "Önce elmalar sola, kutunun yanına gider."
+  },
+  {
+    "cueId": "balance.riddle.level",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die Waage kippt nach links. Leg Äpfel in die rechte Schale, bis sie gerade ist.",
+    "secondaryText": "Terazi sola yattı. Terazi dümdüz olana kadar sağ kefeye elma koy."
+  },
+  {
+    "cueId": "balance.riddle.level_hint",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg Äpfel in die rechte Schale, bis die Waage gerade ist.",
+    "secondaryText": "Terazi dümdüz olana kadar sağ kefeye elma koy."
+  },
+  {
+    "cueId": "balance.riddle.level_help",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Rechts müssen so viele Äpfel liegen wie links in der Schachtel und daneben zusammen. Zieh Äpfel in die rechte Schale oder tipp sie an.",
+    "secondaryText": "Sağda, soldaki kutuda ve yanındaki elmaların toplamı kadar elma olmalı. Elmaları sağ kefeye sürükle ya da üstlerine dokun."
+  },
+  {
+    "cueId": "balance.riddle.too_many",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt ist rechts schwerer. Tipp einen Apfel rechts an, dann kommt er zurück.",
+    "secondaryText": "Şimdi sağ taraf daha ağır. Sağdaki bir elmaya dokun, geri gelir."
+  },
+  {
+    "cueId": "balance.riddle.built",
+    "category": "balance",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Gerade! Dein Rätsel ist fertig. Ich mache die Augen auf.",
+    "secondaryText": "Dümdüz! Bilmecen hazır. Gözlerimi açıyorum."
+  },
+  {
+    "cueId": "balance.riddle.solve",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ich nehme links und rechts das Gleiche weg, bis die Schachtel allein ist.",
+    "secondaryText": "Kutu yalnız kalana kadar soldan ve sağdan aynı şeyi alıyorum."
+  },
+  {
+    "cueId": "balance.riddle.solve_left",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ich nehme die Äpfel neben der Schachtel weg. Rechts lasse ich alles liegen.",
+    "secondaryText": "Kutunun yanındaki elmaları alıyorum. Sağdakilerin hepsi kalıyor."
+  },
+  {
+    "cueId": "balance.riddle.i_say",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ich sage:",
+    "secondaryText": "Bence:"
+  },
+  {
+    "cueId": "balance.riddle.judge",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Stimmt meine Zahl? Du weisst es, es ist dein Rätsel.",
+    "secondaryText": "Sayım doğru mu? Sen biliyorsun, bu senin bilmecen."
+  },
+  {
+    "cueId": "balance.riddle.yes",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, das stimmt",
+    "secondaryText": "Evet, doğru"
+  },
+  {
+    "cueId": "balance.riddle.no",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Nein, es ist anders",
+    "secondaryText": "Hayır, farklı"
+  },
+  {
+    "cueId": "balance.riddle.judge_hint",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Stimmt das? Klick auf Ja oder Nein.",
+    "secondaryText": "Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "balance.riddle.judge_help",
+    "category": "balance",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich habe eine Zahl gesagt. Ist das die Zahl in deiner Schachtel? Klick auf Ja oder Nein. Dann machst du die Schachtel auf.",
+    "secondaryText": "Bir sayı söyledim. Kutundaki sayı bu mu? Evet'e ya da Hayır'a tıkla. Sonra kutunu açarsın."
+  },
+  {
+    "cueId": "balance.riddle.open_btn",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schachtel auf",
+    "secondaryText": "Kutuyu aç"
+  },
+  {
+    "cueId": "balance.riddle.open",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A clear, friendly instruction, unhurried, one step at a time.",
+    "primaryText": "Mach deine Schachtel auf! Zählen wir.",
+    "secondaryText": "Kutunu aç! Hadi sayalım."
+  },
+  {
+    "cueId": "balance.riddle.right",
+    "category": "balance",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Meine Zahl stimmt. Dein Rätsel war gut!",
+    "secondaryText": "Mır mır! Sayım doğru. Bilmecen çok güzeldi!"
+  },
+  {
+    "cueId": "balance.riddle.oops_left",
+    "category": "balance",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Ich habe nur links weggenommen, darum ist die Waage gekippt. Auf beiden Seiten gleich viel weg, dann stimmt es. Danke!",
+    "secondaryText": "Aa! Sadece soldan aldım, o yüzden terazi yana yattı. İki taraftan da aynı sayıda alınca doğru olur. Teşekkürler!"
+  },
+  {
+    "cueId": "balance.riddle.oops_count",
+    "category": "balance",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! In deiner Schachtel sind so viele, wie wir eben gezählt haben. Ich habe mich verzählt. Danke!",
+    "secondaryText": "Aa! Kutunda az önce saydığımız kadar elma var. Yanlış saymışım. Teşekkürler!"
+  },
+  {
+    "cueId": "balance.riddle.praise",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Du hast mich gut geprüft!",
+    "secondaryText": "Beni çok iyi kontrol ettin!"
+  },
+  {
+    "cueId": "balance.riddle.l.closed_box",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Deine Schachtel, zu",
+    "secondaryText": "Senin kutun, kapalı"
+  },
+  {
+    "cueId": "balance.riddle.l.basket",
+    "category": "balance",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Korb mit Äpfeln",
+    "secondaryText": "Elma sepeti"
   },
   {
     "cueId": "calendar_jumps.t.title",

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Band, Draw } from "../../src/play/kit/practice.ts";
-import { MAIN, PRACTICE, askLine, boxMistakes, boxOptions, cfgOf, mainOptions, mainWrongLine } from "../../src/play/stories/balance/draws.ts";
-import type { Cfg, PKey } from "../../src/play/stories/balance/draws.ts";
+import type { Bi } from "../../src/play/kit/types.ts";
+import { MAIN, PRACTICE, askLine, boxMistakes, boxOptions, cfgOf, isRiddleRound, mainOptions, mainWrongLine, riddleSay, riddleSlip } from "../../src/play/stories/balance/draws.ts";
+import type { Cfg, PKey, RiddleSlip } from "../../src/play/stories/balance/draws.ts";
+import { EXAMPLES } from "../../src/play/stories/balance/Run.tsx";
 import { T } from "../../src/play/stories/balance/text.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
@@ -34,7 +36,7 @@ const balances = (c: Cfg): boolean => c.lb * c.h + c.li === c.rb * c.h + c.ri;
 describe("balance", () => {
   it("practice draws as before", () => {
     expect(PRACTICE.normal).toEqual({ h: [1, 12], a: [1, 9], k: [0, 0], f: [0, 1] });
-    expect(PRACTICE.steep).toEqual({ h: [2, 8], a: [1, 7], k: [1, 2], f: [0, 1] });
+    expect(PRACTICE.steep).toEqual({ h: [2, 8], a: [1, 7], k: [1, 3], f: [0, 1] });
     expect(MAIN).toEqual({ lb: 1, li: 3, rb: 0, ri: 7, h: 4, fruit: "apple" });
     expect(cfgOf({ h: 4, a: 3, k: 0, f: 0 })).toEqual({ lb: 1, li: 3, rb: 0, ri: 7, h: 4, fruit: "apple" });
     expect(cfgOf({ h: 5, a: 2, k: 1, f: 1 })).toEqual({ lb: 2, li: 2, rb: 0, ri: 12, h: 5, fruit: "pear" });
@@ -123,5 +125,95 @@ describe("balance", () => {
     }
     expect(askLine(true)).toBe("shared");
     expect(askLine(false)).toBe("alone");
+  });
+});
+
+describe("balance: three boxes and the riddle", () => {
+  it("steep k = 3: three boxes against fruit, balanced, at most 20 fruit, 3? + 2 = 14 reachable", () => {
+    const three = every("steep").filter((d) => d.k === 3);
+    expect(three.length).toBeGreaterThan(0);
+    for (const d of three) {
+      const c = cfgOf(d);
+      expect(c).toEqual({ lb: 3, li: d.a, rb: 0, ri: 3 * d.h + d.a, h: d.h, fruit: d.f === 1 ? "pear" : "apple" });
+      expect(3 * c.h + c.li).toBe(c.ri);
+      expect(balances(c)).toBe(true);
+      expect(c.ri).toBeLessThanOrEqual(20);
+      expect(PRACTICE.where?.(d, "steep")).toBe(true);
+    }
+    expect(three.some((d) => d.h === 4 && d.a === 2)).toBe(true);
+    // Every drawn steep round keeps the rule (the sampler goes through drawNumbers).
+    for (const d of sample(PRACTICE, "steep", 400)) expect(PRACTICE.where?.(d, "steep")).toBe(true);
+    expect(sample(PRACTICE, "steep", 400).some((d) => d.k === 3)).toBe(true);
+  });
+
+  it("the fourth example is Oma's three boxes, 3? + 2 = 14", () => {
+    expect(EXAMPLES).toHaveLength(4);
+    const last = EXAMPLES[3];
+    expect(last?.id).toBe("three");
+    expect(last?.cfg).toEqual({ lb: 3, li: 2, rb: 0, ri: 14, h: 4, fruit: "apple" });
+    expect(last?.intro).toBe(T.ex.three.intro);
+    expect(last?.done).toBe(T.ex.three.done);
+    expect(balances(last!.cfg)).toBe(true);
+  });
+
+  it("box options for k = 3: the hidden number moves over at least 2 places in 12 seeded calls", () => {
+    const rand = mulberry32(31);
+    for (const d of every("steep").filter((x) => x.k === 3)) {
+      const c = cfgOf(d);
+      const places = new Set<number>();
+      for (let i = 0; i < 12; i++) {
+        const o = boxOptions(c, rand);
+        expect(o).toContain(c.h);
+        places.add(o.indexOf(c.h));
+      }
+      expect(places.size, JSON.stringify(c)).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("riddleSay: h when right; h + a after the left-only slip; h + 1 or h - 1 after a miscount, never h when wrong", () => {
+    const rand = mulberry32(5);
+    for (let h = 1; h <= 9; h++) {
+      for (let a = 1; a <= 6; a++) {
+        expect(riddleSay(h, a, true, "left", rand)).toBe(h);
+        expect(riddleSay(h, a, true, "count", rand)).toBe(h);
+        expect(riddleSay(h, a, false, "left", rand)).toBe(h + a);
+        const counts = new Set<number>();
+        for (let i = 0; i < 40; i++) {
+          const n = riddleSay(h, a, false, "count", rand);
+          expect(n).not.toBe(h);
+          expect([h + 1, h - 1]).toContain(n);
+          if (n === h - 1) expect(h).toBeGreaterThanOrEqual(2);
+          counts.add(n);
+        }
+        if (h >= 2) expect(counts).toEqual(new Set([h - 1, h + 1]));
+        else expect(counts).toEqual(new Set([h + 1]));
+      }
+    }
+  });
+
+  it("riddleSlip draws both slips; isRiddleRound is never the first round and about 1 in 3 later", () => {
+    const rand = mulberry32(9);
+    const slips = new Set<RiddleSlip>();
+    for (let i = 0; i < 40; i++) slips.add(riddleSlip(rand));
+    expect(slips).toEqual(new Set(["left", "count"]));
+    for (let seed = 1; seed <= 50; seed++) expect(isRiddleRound(0, mulberry32(seed))).toBe(false);
+    const r = mulberry32(12);
+    let n = 0;
+    for (let i = 0; i < 300; i++) if (isRiddleRound(1 + (i % 5), r)) n++;
+    expect(n).toBeGreaterThan(60);
+    expect(n).toBeLessThan(140);
+  });
+
+  it("riddle lines: every new line in both languages, no dash, no sharp s, at most 230 characters", () => {
+    const lines: Bi[] = [T.ex.three.intro, T.ex.three.done];
+    for (const v of Object.values(T.riddle)) if (typeof v === "object" && "de" in v) lines.push(v as Bi);
+    expect(lines.length).toBeGreaterThanOrEqual(30);
+    for (const l of lines) {
+      for (const s of [l.de, l.tr]) {
+        expect(s.trim().length).toBeGreaterThan(0);
+        expect(s.length).toBeLessThanOrEqual(230);
+        expect(/[\u2013\u2014\u00df]/.test(s), s).toBe(false);
+      }
+    }
   });
 });
