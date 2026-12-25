@@ -19,6 +19,8 @@ export const FREE = ".pl-story .pl-piece:not(.pl-to-kitty):not([aria-disabled='t
 export const OPEN = ".pl-story .pl-spot[data-open='true']";
 /** A decision; `optionsIn` takes the first visible one with two choices. */
 const DECISION = "[data-decision]";
+/** The hundred board's cells: a board of fixed places she taps, not a verdict whose order varies (times-board). */
+export const BOARD = ".pl-hb-dec";
 
 export interface Walk {
   open(id: string): Promise<void>;
@@ -51,7 +53,7 @@ export interface Walk {
 
 /** The decision's option buttons in DOM order, or none when no decision with two choices is on screen. */
 function optionsIn(page: Page): Locator {
-  return page.locator(`.pl-story ${DECISION}:visible`).filter({ has: page.locator(OPTION).nth(1) }).first().locator(OPTION);
+  return page.locator(`.pl-story ${DECISION}:visible:not(${BOARD})`).filter({ has: page.locator(OPTION).nth(1) }).first().locator(OPTION);
 }
 
 async function nameOf(el: Locator): Promise<string> {

@@ -2,14 +2,19 @@
 // its order and tried mark through a language switch, and a practice round keeps its numbers (Review Focus 1);
 // a double tap moves the story on at most once and says no line twice (Review Focus 2).
 import type { Locator, Page } from "@playwright/test";
-import { OPTION, boardNumbers, expect, lineOf, test } from "./fixtures.ts";
+import { BOARD, OPTION, boardNumbers, expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
+import { RESUME_KEY } from "../../src/play/kit/resume.ts";
 import { hasOrderVariation } from "./measure.ts";
 import { DEEP, FILL, STORIES, runsOn, storyTags } from "./stories.ts";
 import type { StoryWalk } from "./stories.ts";
 
-/** A fresh page on story `id`: the page reloads, so every decision draws its order anew (R-36 seeds). */
+/**
+ * A fresh page on story `id`: the page reloads, so every decision draws its order anew (R-36 seeds). The stored step
+ * is forgotten first: a reload on the story's address would resume there (U01) and skip the fresh entry.
+ */
 async function fresh(page: Page, walk: Walk, id: string): Promise<void> {
+  await page.evaluate((k) => localStorage.removeItem(k), RESUME_KEY);
   await page.goto("about:blank");
   await walk.open(id);
 }
@@ -23,7 +28,7 @@ const whyCardsShown = (page: Page, timeout: number): Promise<boolean> =>
 
 /** A verdict on screen outside a why chooser: the first visible decision with two open choices. */
 const verdictIn = (page: Page): Locator =>
-  page.locator(".pl-story [data-decision]:visible:not(.pl-why)").filter({ has: page.locator(OPTION).nth(1) }).first();
+  page.locator(`.pl-story [data-decision]:visible:not(.pl-why):not(${BOARD})`).filter({ has: page.locator(OPTION).nth(1) }).first();
 
 /**
  * The why cards on step `step`. A why step may open with a verdict and show its cards only after it (slanted-bed,
@@ -72,7 +77,7 @@ const triedNames = (page: Page) => page.locator(".pl-why-item[data-tried] .pl-wh
 
 /** The decision on screen: the first visible one with two choices. */
 const decisionIn = (page: Page): Locator =>
-  page.locator(".pl-story [data-decision]:visible").filter({ has: page.locator(OPTION).nth(1) }).first();
+  page.locator(`.pl-story [data-decision]:visible:not(${BOARD})`).filter({ has: page.locator(OPTION).nth(1) }).first();
 
 /** The why chooser on screen. */
 const whyIn = (page: Page): Locator => page.locator(".pl-story .pl-why[data-decision]:visible").first();

@@ -240,6 +240,8 @@ export const LOOK = `
   .nb-wrap .nb-pad button, .nb-wrap .nb-act, .nb-wrap .nb-grab, .nb-wrap .nb-cart { min-width: 64px; min-height: 64px; }
   .nb-wrap .nb-bag { min-width: 76px; }
   .nb-wrap .nb-bag, .nb-hintbox .pl-hint, .nb-right .pl-big, .nb-menu .nb-card, .nb-menu .pl-hint { min-height: 64px; }
+  /* The kit's 4 px focus ring, drawn 4 px after the zoom (5.27 x 0.76); the frame prefix outranks the kit's ring. */
+  .pl-frame .pl-story .nb-wrap :focus-visible, .pl-frame .pl-story .nb-menu :focus-visible { outline-width: 5.27px; }
 }
 /* Practice: the text back button wraps the row onto two lines, so the row gap and the written sum's padding give the
    17 px the page scrolled by at 1024 x 768 (row gap 16 -> 8, padding 12 -> 5 top and bottom: 22 px). */

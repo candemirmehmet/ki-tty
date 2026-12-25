@@ -32,9 +32,16 @@ for (const s of STORIES) {
           const again = seen.has(e);
           seen.add(e);
           // A control may draw its ring on an inner shape (the clock's turn disc); the ring is still the kit's.
-          const ring = [e, ...e.children].map((x) => getComputedStyle(x)).find((c) => c.outlineStyle !== "none" && c.outlineWidth !== "0px");
+          const at = [e, ...e.children].find((x) => {
+            const c = getComputedStyle(x);
+            return c.outlineStyle !== "none" && c.outlineWidth !== "0px";
+          });
+          // The ring as drawn: a story drawn under CSS zoom (neighbours at 0.76) scales its outline too.
+          const ring = at ? getComputedStyle(at) : null;
+          const zoom = (at as (Element & { currentCSSZoom?: number }) | undefined)?.currentCSSZoom ?? 1;
+          const width = ring ? Math.round(parseFloat(ring.outlineWidth) * zoom * 100) / 100 : 0;
           const label = (e.getAttribute("aria-label") ?? e.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
-          return { again, name: `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} "${label}"`, ring: ring ? `${ring.outlineWidth} ${ring.outlineStyle}` : "none" };
+          return { again, name: `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} "${label}"`, ring: ring ? `${width}px ${ring.outlineStyle}` : "none" };
         }, OURS);
         if (!hit) continue;
         if (hit.again) break;
