@@ -34976,6 +34976,750 @@
     "secondaryText": "Bitti! Evler uyanıyor. Senin işleminle aynı şeyi söylüyorlar."
   },
   {
+    "cueId": "number_train.title",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Der Zahlenzug im Tunnel",
+    "secondaryText": "Tüneldeki sayı treni"
+  },
+  {
+    "cueId": "number_train.board.label",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zahlenzug",
+    "secondaryText": "Sayı treni"
+  },
+  {
+    "cueId": "number_train.intro.line",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Miau! Ein langer Zug fährt aus dem Tunnel. Auf jedem Wagen steht eine Zahl. Das Ende ist noch im Tunnel. Finden wir heraus, welche Zahlen dort stehen!",
+    "secondaryText": "Miyav! Uzun bir tren tünelden çıkıyor. Her vagonda bir sayı yazıyor. Trenin sonu hâlâ tünelde. Oradaki sayıları bulalım mı?"
+  },
+  {
+    "cueId": "number_train.intro.help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Das ist der Zahlenzug. Klick auf Los geht's, dann schauen wir die Wagen an.",
+    "secondaryText": "Bu, sayı treni. Hadi başlayalım'a tıkla, sonra vagonlara bakarız."
+  },
+  {
+    "cueId": "number_train.any.pick_hint",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf eine Zahl.",
+    "secondaryText": "Bir sayıya tıkla."
+  },
+  {
+    "cueId": "number_train.any.gap_hint",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp zwischen zwei Wagen.",
+    "secondaryText": "İki vagonun arasına dokun."
+  },
+  {
+    "cueId": "number_train.any.next",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Klick auf Weiter.",
+    "secondaryText": "Devam'a tıkla."
+  },
+  {
+    "cueId": "number_train.jumps.watch",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schau zu! Ich tippe zwischen Wagen 1 und Wagen 2. Von 2 auf 7 ist der Sprung plus 5.",
+    "secondaryText": "İzle! Birinci ve ikinci vagonun arasına dokunuyorum. İkiden yediye sıçrama artı 5."
+  },
+  {
+    "cueId": "number_train.jumps.ask",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Jetzt du! Wie gross ist der Sprung von 7 auf 12? Klick auf eine Zahl.",
+    "secondaryText": "Şimdi sen! Yediden on ikiye sıçrama ne kadar? Bir sayıya tıkla."
+  },
+  {
+    "cueId": "number_train.jumps.ask_help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau auf die zwei Wagen mit 7 und 12. Wie viel kommt von 7 bis 12 dazu? Klick auf diese Zahl.",
+    "secondaryText": "Üstünde 7 ve 12 yazan iki vagona bak. Yediden on ikiye ne kadar eklenir? O sayıya tıkla."
+  },
+  {
+    "cueId": "number_train.jumps.gentle",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, zählen wir von 7 bis 12 zusammen.",
+    "secondaryText": "Hmm, yediden on ikiye birlikte sayalım."
+  },
+  {
+    "cueId": "number_train.jumps.right",
+    "category": "number_train",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Plus 5. Prüf jetzt die anderen Sprünge: Tipp zwischen die Wagen.",
+    "secondaryText": "Mır mır! Artı 5. Şimdi öbür sıçramaları kontrol et: Vagonların arasına dokun."
+  },
+  {
+    "cueId": "number_train.jumps.gap_help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Über den Wagen sind Stellen zum Tippen. Tipp auf eine Stelle, die noch leer ist. Dann siehst du den Sprung.",
+    "secondaryText": "Vagonların üstünde dokunacak yerler var. Henüz boş olan bir yere dokun. Sonra sıçramayı görürsün."
+  },
+  {
+    "cueId": "number_train.jumps.see",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jeder Sprung ist plus 5. Zwischen Nachbarn ist der Sprung immer gleich.",
+    "secondaryText": "Her sıçrama artı 5. Komşu vagonlar arasında sıçrama hep aynı."
+  },
+  {
+    "cueId": "number_train.jumps.sign",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Sprung: +5",
+    "secondaryText": "Sıçrama: +5"
+  },
+  {
+    "cueId": "number_train.snow.one",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ein anderer Zug. Auf Wagen 4 liegt Schnee. Welche Zahl steht darunter? Schau zuerst auf die Sprünge.",
+    "secondaryText": "Başka bir tren. Dördüncü vagonun üstü karla kaplı. Altında hangi sayı var? Önce sıçramalara bak."
+  },
+  {
+    "cueId": "number_train.snow.tap_hint",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf den Wagen mit Schnee.",
+    "secondaryText": "Karlı vagona dokun."
+  },
+  {
+    "cueId": "number_train.snow.help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau auf zwei Nachbarn, die du lesen kannst. So gross ist jeder Sprung. Zähl vom Wagen vor dem Schnee so weit weiter und klick auf diese Zahl.",
+    "secondaryText": "Okuyabildiğin iki komşu vagona bak. Her sıçrama o kadar büyük. Kardan önceki vagondan o kadar ileri say ve o sayıya tıkla."
+  },
+  {
+    "cueId": "number_train.snow.right1",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schnurr! 17. Der Schnee fällt herunter.",
+    "secondaryText": "Mır mır! 17. Kar aşağı düşüyor."
+  },
+  {
+    "cueId": "number_train.snow.gentle1",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau auf den Sprung von 5 auf 9. Gleich gross geht es weiter.",
+    "secondaryText": "Hmm, beşten dokuza sıçramaya bak. Hep aynı büyüklükte devam ediyor."
+  },
+  {
+    "cueId": "number_train.snow.two",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Jetzt liegt Schnee auf zwei Wagen. Von 7 bis 16 sind es drei gleiche Sprünge. Welche Zahl hat Wagen 3?",
+    "secondaryText": "Şimdi iki vagonun üstünde kar var. Yediden on altıya üç eşit sıçrama var. Üçüncü vagonda hangi sayı var?"
+  },
+  {
+    "cueId": "number_train.snow.two_next",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Und Wagen 4?",
+    "secondaryText": "Peki dördüncü vagon?"
+  },
+  {
+    "cueId": "number_train.snow.gentle2",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau auf den Sprung von 4 auf 7. Jeder Sprung ist gleich gross.",
+    "secondaryText": "Hmm, dörtten yediye sıçramaya bak. Her sıçrama aynı büyüklükte."
+  },
+  {
+    "cueId": "number_train.snow.see",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Drei gleiche Sprünge von 7 bis 16: 10, 13, 16. Immer plus 3.",
+    "secondaryText": "Yediden on altıya üç eşit sıçrama: 10, 13, 16. Hep artı 3."
+  },
+  {
+    "cueId": "number_train.claim.line",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Wagen 20 ist noch im Tunnel. Das ist ganz leicht: 20 mal der Sprung. 20 mal 5 ist 100. Wagen 20 hat die 100! Stimmt doch, oder?",
+    "secondaryText": "Yirminci vagon hâlâ tünelde. Bu çok kolay: 20 kere sıçrama. 20 kere 5, 100 eder. Yirminci vagonda 100 yazıyor! Sence doğru mu?"
+  },
+  {
+    "cueId": "number_train.claim.yes",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, die 100",
+    "secondaryText": "Evet, 100"
+  },
+  {
+    "cueId": "number_train.claim.no",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Nein, eine andere Zahl",
+    "secondaryText": "Hayır, başka bir sayı"
+  },
+  {
+    "cueId": "number_train.claim.hint",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Stimmt das? Klick auf deine Antwort.",
+    "secondaryText": "Doğru mu? Cevabına tıkla."
+  },
+  {
+    "cueId": "number_train.claim.help",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Wagen 20 hat 20 mal den Sprung, also 100. Was meinst du? Klick auf eine Antwort. Dann prüfen wir meine Regel bei einem Wagen, den wir sehen.",
+    "secondaryText": "Diyorum ki: Yirminci vagonda 20 kere sıçrama var, yani 100. Sen ne dersin? Bir cevaba tıkla. Sonra kuralımı gördüğümüz bir vagonda kontrol ederiz."
+  },
+  {
+    "cueId": "number_train.claim.check_yes",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir meine Regel bei Wagen 2. Nach meiner Regel hat Wagen 2 die 10, denn 2 mal 5 ist 10. Tipp auf Wagen 2.",
+    "secondaryText": "Kuralımı ikinci vagonda kontrol edelim. O zaman ikinci vagonda 2 kere 5, yani 10 yazmalı. İkinci vagona dokun."
+  },
+  {
+    "cueId": "number_train.claim.check_no",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Eine andere Zahl? Prüfen wir meine Regel bei Wagen 2. Nach meiner Regel hat Wagen 2 die 10, denn 2 mal 5 ist 10. Tipp auf Wagen 2.",
+    "secondaryText": "Başka bir sayı mı? Kuralımı ikinci vagonda kontrol edelim. O zaman ikinci vagonda 2 kere 5, yani 10 yazmalı. İkinci vagona dokun."
+  },
+  {
+    "cueId": "number_train.claim.tap_hint",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Tipp auf Wagen 2.",
+    "secondaryText": "İkinci vagona dokun."
+  },
+  {
+    "cueId": "number_train.claim.tap_help",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Wagen 2 steht gleich hinter Wagen 1. Tipp ihn an, dann vergleichen wir seine Zahl mit meiner Regel.",
+    "secondaryText": "İkinci vagon, birinci vagonun hemen arkasında. Ona dokun, sonra sayısını kuralımla karşılaştırırız."
+  },
+  {
+    "cueId": "number_train.claim.oops",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Wagen 2 hat die 7. Meine Regel sagt 10. Da habe ich mich vertan!",
+    "secondaryText": "İkinci vagonda 7 yazıyor. Benim kuralım 10 diyor. Yanılmışım!"
+  },
+  {
+    "cueId": "number_train.claim.you_right",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Du hattest recht. Gut, dass du es geprüft hast!",
+    "secondaryText": "Haklıymışsın. İyi ki kontrol ettin!"
+  },
+  {
+    "cueId": "number_train.claim.we_both",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Wir haben es beide geglaubt. Gut, dass wir es geprüft haben!",
+    "secondaryText": "İkimiz de öyle sandık. İyi ki kontrol ettik!"
+  },
+  {
+    "cueId": "number_train.claim.fix",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Der Zug fängt bei der 2 an. Wagen 1 hat schon die 2, dann kommen die Sprünge dazu.",
+    "secondaryText": "Tren ikiden başlıyor. Birinci vagonda 2 var, sonra sıçramalar ekleniyor."
+  },
+  {
+    "cueId": "number_train.tunnel.count",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Slow, clear and patient, as if counting together; every number distinct.",
+    "primaryText": "Wie viele Sprünge sind es von Wagen 1 bis Wagen 4? Tipp jeden Sprung dazwischen an.",
+    "secondaryText": "Birinci vagondan dördüncü vagona kaç sıçrama var? Aradaki her sıçramaya dokun."
+  },
+  {
+    "cueId": "number_train.tunnel.count_help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die Stellen zwischen Wagen 1 und Wagen 4 leuchten. Tipp jede an, dann zählen wir die Sprünge.",
+    "secondaryText": "Birinci ve dördüncü vagon arasındaki yerler parlıyor. Her birine dokun, sonra sıçramaları sayarız."
+  },
+  {
+    "cueId": "number_train.tunnel.three",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Drei Sprünge für vier Wagen. Wagen 1 ist der Start.",
+    "secondaryText": "Dört vagon için üç sıçrama. Birinci vagon başlangıç."
+  },
+  {
+    "cueId": "number_train.tunnel.gaps_ask",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Und von Wagen 1 bis Wagen 20? Wie viele Sprünge sind das?",
+    "secondaryText": "Peki birinci vagondan yirminci vagona? Kaç sıçrama eder?"
+  },
+  {
+    "cueId": "number_train.tunnel.gaps_help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Unten siehst du alle 20 Wagen. Bei vier Wagen waren es drei Sprünge. Zähl so für 20 Wagen und klick auf die Zahl.",
+    "secondaryText": "Aşağıda yirmi vagonun hepsini görüyorsun. Dört vagonda üç sıçrama vardı. Yirmi vagon için de böyle say ve sayıya tıkla."
+  },
+  {
+    "cueId": "number_train.tunnel.gaps_right",
+    "category": "number_train",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 19 Sprünge. Immer einer weniger als Wagen.",
+    "secondaryText": "Mır mır! 19 sıçrama. Vagon sayısından hep bir eksik."
+  },
+  {
+    "cueId": "number_train.tunnel.gaps_gentle",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, bei vier Wagen waren es drei Sprünge. Wie ist es bei 20 Wagen?",
+    "secondaryText": "Hmm, dört vagonda üç sıçrama vardı. Yirmi vagonda kaç olur?"
+  },
+  {
+    "cueId": "number_train.tunnel.far_ask",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wagen 20 ist also die 2 und 19 Fünfersprünge. Welche Zahl hat Wagen 20?",
+    "secondaryText": "Yani yirminci vagon: 2 ve 19 kere artı 5. Yirminci vagonda hangi sayı var?"
+  },
+  {
+    "cueId": "number_train.tunnel.far_help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Wagen 1 hat die 2. Dazu kommen 19 Fünfersprünge. Zehn Sprünge sind 50, neun Sprünge sind 45. Klick auf deine Zahl.",
+    "secondaryText": "Birinci vagonda 2 var. Üstüne 19 kere 5 eklenir. On sıçrama 50 eder, dokuz sıçrama 45 eder. Sayına tıkla."
+  },
+  {
+    "cueId": "number_train.tunnel.far_right",
+    "category": "number_train",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 97. Schau, der Zug fährt aus dem Tunnel.",
+    "secondaryText": "Mır mır! 97. Bak, tren tünelden çıkıyor."
+  },
+  {
+    "cueId": "number_train.tunnel.gentle100",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, 100 wären 20 Sprünge von der 0 aus. Unser Zug fängt bei der 2 an und macht 19 Sprünge.",
+    "secondaryText": "Hmm, 100, sıfırdan 20 sıçrama olurdu. Bizim tren ikiden başlıyor ve 19 kere sıçrıyor."
+  },
+  {
+    "cueId": "number_train.tunnel.gentle95",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, 95 sind die 19 Sprünge. Dazu kommt die 2 von Wagen 1.",
+    "secondaryText": "Hmm, 95, 19 sıçramanın toplamı. Birinci vagondaki 2 de eklenir."
+  },
+  {
+    "cueId": "number_train.tunnel.gentle102",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, 102 sind 20 Sprünge ab der 2. Bis Wagen 20 sind es 19 Sprünge.",
+    "secondaryText": "Hmm, 102, ikiden sonra 20 sıçrama eder. Yirminci vagona kadar 19 sıçrama var."
+  },
+  {
+    "cueId": "number_train.tunnel.gentle92",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, 92 sind die 2 und 18 Sprünge. Bis Wagen 20 sind es 19 Sprünge.",
+    "secondaryText": "Hmm, 92, ikiden sonra 18 sıçrama eder. Yirminci vagona kadar 19 sıçrama var."
+  },
+  {
+    "cueId": "number_train.tunnel.see",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wagen 20 hat die 97: die Startzahl und 19 Sprünge.",
+    "secondaryText": "Yirminci vagonda 97 yazıyor: başlangıç sayısı ve 19 sıçrama."
+  },
+  {
+    "cueId": "number_train.why.lead",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wagen 20 ist die 2 und 19 Sprünge.",
+    "secondaryText": "Yirminci vagon: 2 ve 19 sıçrama."
+  },
+  {
+    "cueId": "number_train.why.a",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil von Wagen 1 bis 20 nur 19 Sprünge sind.",
+    "secondaryText": "Çünkü ilk vagondan yirminciye 19 sıçrama var."
+  },
+  {
+    "cueId": "number_train.why.b",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil 20 Wagen auch genau 20 Sprünge machen.",
+    "secondaryText": "Çünkü 20 vagon da tam 20 kere sıçrar."
+  },
+  {
+    "cueId": "number_train.why.c",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil im Tunnel noch genau 19 Wagen sind.",
+    "secondaryText": "Çünkü tünelin içinde tam 19 vagon daha var."
+  },
+  {
+    "cueId": "number_train.why.hint",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf den Grund, der stimmt.",
+    "secondaryText": "Doğru sebebe tıkla."
+  },
+  {
+    "cueId": "number_train.why.help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau dir die drei Karten an. Warum rechnen wir die 2 und 19 Sprünge? Klick auf den Grund.",
+    "secondaryText": "Üç karta bak. Neden 2 ve 19 sıçrama hesaplıyoruz? Sebebin kartına tıkla."
+  },
+  {
+    "cueId": "number_train.why.gentle_b",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, vier Wagen hatten drei Sprünge. Zähl unten noch einmal nach.",
+    "secondaryText": "Hmm, dört vagonda üç sıçrama vardı. Aşağıda bir daha say."
+  },
+  {
+    "cueId": "number_train.why.gentle_c",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, wir zählen die Sprünge ab Wagen 1, auch die vor dem Tunnel. Schau unten auf die Sprünge.",
+    "secondaryText": "Hmm, sıçramaları birinci vagondan sayıyoruz, tünelin dışındakileri de. Aşağıdaki sıçramalara bak."
+  },
+  {
+    "cueId": "number_train.why.once",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wähl noch einmal einen Grund.",
+    "secondaryText": "Bir sebep daha seç."
+  },
+  {
+    "cueId": "number_train.why.right",
+    "category": "number_train",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Wagen 1 ist der Start. Jeder weitere Wagen bringt einen Sprung. Bis Wagen 20 sind das 19.",
+    "secondaryText": "Mır mır! Birinci vagon başlangıç. Sonraki her vagon bir sıçrama getirir. Yirminci vagona kadar bu 19 eder."
+  },
+  {
+    "cueId": "number_train.idea.idea",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Bei einem Zug mit gleichen Sprüngen findest du jeden Wagen: Nimm die Startzahl und zähl die Sprünge dazu.",
+    "secondaryText": "Eşit sıçramalı bir trende her vagonu bulursun: Başlangıç sayısını al ve sıçramaları ekle."
+  },
+  {
+    "cueId": "number_train.idea.idea2",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Bis Wagen 10 sind es 9 Sprünge, bis Wagen 20 sind es 19 Sprünge. Immer einer weniger als die Wagennummer.",
+    "secondaryText": "Onuncu vagona kadar 9 sıçrama, yirminci vagona kadar 19 sıçrama var. Hep vagon numarasından bir eksik."
+  },
+  {
+    "cueId": "number_train.idea.useful",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Das hilft dir bei jeder Zahlenfolge mit gleichen Sprüngen.",
+    "secondaryText": "Bu, eşit sıçramalı her sayı dizisinde işine yarar."
+  },
+  {
+    "cueId": "number_train.idea.card",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Wagen 20: Startzahl und 19 Sprünge",
+    "secondaryText": "Vagon 20: başlangıç sayısı ve 19 sıçrama"
+  },
+  {
+    "cueId": "number_train.idea.hint",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Jetzt üben.",
+    "secondaryText": "Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "number_train.idea.help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hier siehst du den Zug mit seinen Sprüngen. Schau ihn dir in Ruhe an. Dann klick auf Jetzt üben.",
+    "secondaryText": "Burada treni sıçramalarıyla görüyorsun. Ona rahatça bak. Sonra Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "number_train.practice.scene",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Jetzt du! Neue Züge kommen aus dem Tunnel.",
+    "secondaryText": "Şimdi sen! Tünelden yeni trenler çıkıyor."
+  },
+  {
+    "cueId": "number_train.practice.far_ask",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Welche Zahl hat der Wagen mit dem Schild? Er ist noch im Tunnel.",
+    "secondaryText": "Etiketli vagonda hangi sayı var? O vagon hâlâ tünelde."
+  },
+  {
+    "cueId": "number_train.practice.far_help",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Lies die Startzahl auf Wagen 1 und den Sprung zwischen zwei Nachbarn. Zähl die Sprünge bis zum Schild: einer weniger als die Wagennummer. Rechne zuerst 10 Sprünge, dann den Rest. Klick auf deine Zahl.",
+    "secondaryText": "Birinci vagondaki başlangıç sayısını ve iki komşu arasındaki sıçramayı oku. Etikete kadar sıçramaları say: vagon numarasından bir eksik. Önce on sıçramayı hesapla, sonra kalanı. Sayına tıkla."
+  },
+  {
+    "cueId": "number_train.practice.snow_ask",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Auf einem Wagen liegt Schnee. Welche Zahl steht darunter?",
+    "secondaryText": "Bir vagonun üstünde kar var. Altında hangi sayı var?"
+  },
+  {
+    "cueId": "number_train.practice.snow_ask2",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Auf zwei Wagen liegt Schnee. Welche Zahl hat der erste davon?",
+    "secondaryText": "İki vagonun üstünde kar var. Birincisinde hangi sayı var?"
+  },
+  {
+    "cueId": "number_train.practice.snow_next",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Und der zweite?",
+    "secondaryText": "Peki ikincisi?"
+  },
+  {
+    "cueId": "number_train.practice.snow_ask3",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Auf drei Wagen liegt Schnee. Welche Zahl hat der erste davon?",
+    "secondaryText": "Üç vagonun üstünde kar var. Birincisinde hangi sayı var?"
+  },
+  {
+    "cueId": "number_train.practice.snow_next3",
+    "category": "number_train",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Und der dritte?",
+    "secondaryText": "Peki üçüncüsü?"
+  },
+  {
+    "cueId": "number_train.practice.snow_gentle",
+    "category": "number_train",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, schau auf zwei Nachbarn, die du lesen kannst. So gross ist jeder Sprung.",
+    "secondaryText": "Hmm, okuyabildiğin iki komşu vagona bak. Her sıçrama o kadar büyük."
+  },
+  {
+    "cueId": "number_train.practice.right",
+    "category": "number_train",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau diese Zahl.",
+    "secondaryText": "Mır mır! Tam bu sayı."
+  },
+  {
+    "cueId": "number_train.practice.look",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau: Der Zug ist aus dem Tunnel. Der Wagen mit dem Schild zeigt die Zahl. Jeder goldene Bogen ist der gleiche Sprung.",
+    "secondaryText": "Hmm, bak: Tren tünelden çıktı. Etiketli vagon sayıyı gösteriyor. Her altın yay aynı sıçrama."
+  },
+  {
+    "cueId": "number_train.practice.kitty_rule",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Ich rechne einfach: Wagennummer mal Sprung. Was meinst du?",
+    "secondaryText": "Ben kolayca hesaplıyorum: vagon numarası kere sıçrama. Sen ne dersin?"
+  },
+  {
+    "cueId": "number_train.practice.kitty_oops_why",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Dieser Zug startet mit einer anderen Zahl als dem Sprung. Startzahl und Sprünge, so geht es immer.",
+    "secondaryText": "Bu tren sıçramadan başka bir sayıyla başlıyor. Başlangıç sayısı ve sıçramalar, hep böyle olur."
+  },
+  {
+    "cueId": "number_train.practice.kitty_oops",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Da habe ich mich vertan. Gut, dass du hingeschaut hast!",
+    "secondaryText": "Aa! Yanılmışım. İyi ki baktın!"
+  },
+  {
+    "cueId": "number_train.practice.kitty_good_why",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hier startet der Zug mit dem Sprung selbst. Dann passt Wagennummer mal Sprung.",
+    "secondaryText": "Burada tren sıçramanın kendisiyle başlıyor. O zaman vagon numarası kere sıçrama tutuyor."
+  },
+  {
+    "cueId": "number_train.practice.kitty_good",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Diesmal hatte ich recht. Du hast gut geprüft!",
+    "secondaryText": "Bu sefer haklıymışım. İyi kontrol ettin!"
+  },
+  {
+    "cueId": "number_train.practice.next",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Noch ein Zug? Klick auf Nochmal. Oder probier Steiler.",
+    "secondaryText": "Bir tren daha mı? Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+    "cueId": "number_train.steep.fall",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Bei diesem Zug werden die Zahlen kleiner. Jeder Sprung ist minus.",
+    "secondaryText": "Bu trende sayılar küçülüyor. Her sıçrama eksi."
+  },
+  {
+    "cueId": "number_train.steep.claim",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Von 2 auf 5 sind es 3. Also kommt immer 3 dazu, und Wagen 6 hat die 17! Stimmt doch, oder?",
+    "secondaryText": "İkiden beşe 3 eder. Demek ki hep 3 ekleniyor ve altıncı vagonda 17 yazıyor! Sence doğru mu?"
+  },
+  {
+    "cueId": "number_train.steep.claim_yes",
+    "category": "number_train",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, die 17",
+    "secondaryText": "Evet, 17"
+  },
+  {
+    "cueId": "number_train.steep.claim_help",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Jeder Sprung ist plus 3, also hat Wagen 6 die 17. Was meinst du? Klick auf eine Antwort. Dann prüfen wir jeden Sprung.",
+    "secondaryText": "Diyorum ki: Her sıçrama artı 3, yani altıncı vagonda 17 var. Sen ne dersin? Bir cevaba tıkla. Sonra her sıçramayı kontrol ederiz."
+  },
+  {
+    "cueId": "number_train.steep.claim_check",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir jeden Sprung! Tipp zwischen die Wagen.",
+    "secondaryText": "Her sıçramayı kontrol edelim! Vagonların arasına dokun."
+  },
+  {
+    "cueId": "number_train.steep.claim_oops",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Die Sprünge werden immer grösser: plus 3, plus 6, plus 12. Wagen 6 hat die 95. Ich habe nur den ersten Sprung angeschaut. Da habe ich mich vertan!",
+    "secondaryText": "Aa! Sıçramalar hep büyüyor: artı 3, artı 6, artı 12. Altıncı vagonda 95 yazıyor. Sadece ilk sıçramaya baktım. Yanılmışım!"
+  },
+  {
+    "cueId": "number_train.steep.claim_fix",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüf immer alle Sprünge. Dann weisst du, wie der Zug weitergeht.",
+    "secondaryText": "Her zaman bütün sıçramaları kontrol et. Böylece trenin nasıl devam ettiğini bilirsin."
+  },
+  {
+    "cueId": "number_train.steep.claim_true_see",
+    "category": "number_train",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Jeder Sprung ist plus 3. Wagen 6 hat die 17. Du hast jeden Sprung geprüft!",
+    "secondaryText": "Her sıçrama artı 3. Altıncı vagonda 17 yazıyor. Her sıçramayı kontrol ettin!"
+  },
+  {
     "cueId": "odd_even.title",
     "category": "odd_even",
     "emotion": "warm",
