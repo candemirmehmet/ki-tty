@@ -30,7 +30,7 @@ async function sbCut(page: Page, walk: Walk, straight: boolean): Promise<void> {
   await page.waitForTimeout(1500);
 }
 
-test("walk:slanted-bed-no-line-ring: after a wrong cut the hand taps the scissors, never a cut line", { tag: storyTags(row("slanted-bed")) }, async ({ page, walk }, info) => {
+test("walk:slanted-bed-no-line-ring: after a wrong cut and «Nochmal schneiden» the hand taps the scissors, never a cut line", { tag: storyTags(row("slanted-bed")) }, async ({ page, walk }, info) => {
   only(info, "chrome");
   test.setTimeout(180_000);
   await walk.open("slanted-bed");
@@ -50,12 +50,14 @@ test("walk:slanted-bed-no-line-ring: after a wrong cut the hand taps the scissor
     if ((await page.locator(".pl-story .slanted-bed-piece").count()) > 0) await sbSlide(page, walk);
     const retry = page.locator(".pl-story").getByRole("button", { name: new RegExp(`^${SLANTED.btnRetry.de}`) });
     await expect(retry.first(), `step ${step}: the wrong cut shows`).toBeVisible({ timeout: 15_000 });
+    // FB9: she presses «Nochmal schneiden» first; then the hand belongs on the scissors.
+    await walk.press(retry.first());
     await page.waitForTimeout(2500);
     const ring = await helpRing(page, walk);
     expect(ring, `step ${step}: a ring after help`).not.toBeNull();
     if (!ring) continue;
     const onAction = (await ringAgainst(page, ring, ".pl-story .pl-actions button")).is;
-    info.annotations.push({ type: "wrong-cut ring", description: `slanted-bed step ${step}: ring ${JSON.stringify(ring)}${onAction ? " round an action button" : ""}` });
+    info.annotations.push({ type: "wrong-cut ring", description: `slanted-bed step ${step}, after the retry: ring ${JSON.stringify(ring)}${onAction ? " round an action button" : ""}` });
     // Soft, so the lean step and the cut-line check still run when this one fails (a story finding, not the harness).
     expect.soft((await ringAgainst(page, ring, ".slanted-bed-tool-hand")).in, `step ${step}: the hand on the scissors`).toBe(true);
     const chip = await ringAgainst(page, ring, ".slanted-bed-chip");
