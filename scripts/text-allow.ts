@@ -38,11 +38,7 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "stories/word-patterns/text.ts|de|Miau! Oma hat mir Bildkarten geschenkt. ",
     "stories/word-patterns/text.ts|tr|Miyav! Babaannem bana resimli kartlar he",
   ],
-  steps: [
-    "stairs",
-    "backwards",
-    "machine",
-  ],
+  steps: [],
   "why-card": [
     "apples",
     "apples-away",
