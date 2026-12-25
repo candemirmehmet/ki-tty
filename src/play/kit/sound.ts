@@ -85,77 +85,80 @@ export const sfx = {
     tone("sine", f, f, 0.25, 0.22);
   },
   /** Not that way: a soft spring. */
-  boing: () => {
-    const c = ac();
-    if (!c) return;
-    const t0 = c.currentTime;
-    const o = c.createOscillator();
-    const lfo = c.createOscillator();
-    const lfoGain = c.createGain();
-    const g = c.createGain();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(170, t0);
-    o.frequency.exponentialRampToValueAtTime(320, t0 + 0.55);
-    lfo.frequency.value = 14;
-    lfoGain.gain.setValueAtTime(70, t0);
-    lfoGain.gain.exponentialRampToValueAtTime(1, t0 + 0.6);
-    lfo.connect(lfoGain).connect(o.frequency);
-    envelope(g, t0, 0.01, 0.35, 0.6);
-    o.connect(g).connect(c.destination);
-    o.start(t0);
-    lfo.start(t0);
-    o.stop(t0 + 0.7);
-    lfo.stop(t0 + 0.7);
-  },
-  meow: () => {
-    const c = ac();
-    if (!c) return;
-    const t0 = c.currentTime;
-    const o = c.createOscillator();
-    const f = c.createBiquadFilter();
-    const g = c.createGain();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(430, t0);
-    o.frequency.linearRampToValueAtTime(800, t0 + 0.18);
-    o.frequency.linearRampToValueAtTime(540, t0 + 0.55);
-    f.type = "bandpass";
-    f.frequency.setValueAtTime(900, t0);
-    f.frequency.linearRampToValueAtTime(1600, t0 + 0.2);
-    f.frequency.linearRampToValueAtTime(1000, t0 + 0.55);
-    f.Q.value = 3;
-    envelope(g, t0, 0.06, 0.25, 0.5);
-    o.connect(f).connect(g).connect(c.destination);
-    o.start(t0);
-    o.stop(t0 + 0.65);
-  },
-  purr: () => {
-    const c = ac();
-    if (!c) return;
-    const t0 = c.currentTime;
-    const dur = 1.3;
-    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    const f = c.createBiquadFilter();
-    f.type = "lowpass";
-    f.frequency.value = 280;
-    const am = c.createGain();
-    am.gain.value = 0.5;
-    const lfo = c.createOscillator();
-    const lfoGain = c.createGain();
-    lfo.frequency.value = 24;
-    lfoGain.gain.value = 0.5;
-    lfo.connect(lfoGain).connect(am.gain);
-    const out = c.createGain();
-    envelope(out, t0, 0.15, 0.9, dur - 0.15);
-    src.connect(f).connect(am).connect(out).connect(c.destination);
-    src.start(t0);
-    lfo.start(t0);
-    src.stop(t0 + dur);
-    lfo.stop(t0 + dur);
-  },
+  boing: () =>
+    quiet(() => {
+      const c = ac();
+      if (!c) return;
+      const t0 = c.currentTime;
+      const o = c.createOscillator();
+      const lfo = c.createOscillator();
+      const lfoGain = c.createGain();
+      const g = c.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(170, t0);
+      o.frequency.exponentialRampToValueAtTime(320, t0 + 0.55);
+      lfo.frequency.value = 14;
+      lfoGain.gain.setValueAtTime(70, t0);
+      lfoGain.gain.exponentialRampToValueAtTime(1, t0 + 0.6);
+      lfo.connect(lfoGain).connect(o.frequency);
+      envelope(g, t0, 0.01, 0.35, 0.6);
+      o.connect(g).connect(c.destination);
+      o.start(t0);
+      lfo.start(t0);
+      o.stop(t0 + 0.7);
+      lfo.stop(t0 + 0.7);
+    }),
+  meow: () =>
+    quiet(() => {
+      const c = ac();
+      if (!c) return;
+      const t0 = c.currentTime;
+      const o = c.createOscillator();
+      const f = c.createBiquadFilter();
+      const g = c.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(430, t0);
+      o.frequency.linearRampToValueAtTime(800, t0 + 0.18);
+      o.frequency.linearRampToValueAtTime(540, t0 + 0.55);
+      f.type = "bandpass";
+      f.frequency.setValueAtTime(900, t0);
+      f.frequency.linearRampToValueAtTime(1600, t0 + 0.2);
+      f.frequency.linearRampToValueAtTime(1000, t0 + 0.55);
+      f.Q.value = 3;
+      envelope(g, t0, 0.06, 0.25, 0.5);
+      o.connect(f).connect(g).connect(c.destination);
+      o.start(t0);
+      o.stop(t0 + 0.65);
+    }),
+  purr: () =>
+    quiet(() => {
+      const c = ac();
+      if (!c) return;
+      const t0 = c.currentTime;
+      const dur = 1.3;
+      const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const f = c.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = 280;
+      const am = c.createGain();
+      am.gain.value = 0.5;
+      const lfo = c.createOscillator();
+      const lfoGain = c.createGain();
+      lfo.frequency.value = 24;
+      lfoGain.gain.value = 0.5;
+      lfo.connect(lfoGain).connect(am.gain);
+      const out = c.createGain();
+      envelope(out, t0, 0.15, 0.9, dur - 0.15);
+      src.connect(f).connect(am).connect(out).connect(c.destination);
+      src.start(t0);
+      lfo.start(t0);
+      src.stop(t0 + dur);
+      lfo.stop(t0 + dur);
+    }),
   chomp: () => {
     noise(0.06, "bandpass", 1800, 0.4, 0, 2);
     noise(0.06, "bandpass", 1300, 0.35, 0.14, 2);
