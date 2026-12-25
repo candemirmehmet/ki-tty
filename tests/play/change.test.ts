@@ -260,4 +260,17 @@ describe("change: a round in play", () => {
         expect(back.round.claim === null).toBe(claim === null);
       }
   });
+
+  it("2000 round trips de, tr, de give back the same German round, and tr, de, tr the same Turkish one", () => {
+    const rand = mulberry32(2026);
+    for (let i = 0; i < 2000; i++) {
+      const band = BANDS[i % 2];
+      const de = drawRound(band, "de", null, i % 3 === 0, rand);
+      const tr = relang(de, "tr");
+      const back = relang(tr, "de");
+      expect(back.round).toEqual(de.round);
+      expect(back.right).toBe(de.right);
+      expect(relang(back, "tr").round).toEqual(tr.round);
+    }
+  });
 });

@@ -1,18 +1,19 @@
-// Against the dev server (dev-warnings project): DEV warnings stay quiet on every step of the playtest stories
+// Against the dev server (dev-warnings project): DEV warnings stay quiet on every step of the walked stories
 // (K5 structure checks included), and the DEV crash probe takes her Home (K10).
 import { KIT } from "../../src/play/kit/text.ts";
 import { ALLOW } from "../../scripts/text-allow.ts";
 import { expect, test } from "./fixtures.ts";
-import { PLAYTEST } from "./stories.ts";
+import { WALKED } from "./stories.ts";
 
 /** Enforced by `npm run text:check` with its allowlist, so here only noted, each with the allowlist it belongs to. */
 const NOTED: readonly (readonly [RegExp, keyof typeof ALLOW | null])[] = [
   [/^\[voice\] no recording/, null],
   [/^\[kit\] line over/, "long-line"],
   [/^\[kit\] WhyChooser: the right card stands out/, "why-card"],
+  [/^\[kit\] \d+ steps, more than \d+/, "steps"],
 ];
 
-for (const id of PLAYTEST) {
+for (const id of WALKED) {
   test(`${id}: no DEV warning on any step or during 10 s of deciding (walk:K5-console)`, async ({ page, walk }) => {
     test.setTimeout(180_000);
     const warnings: string[] = [];
