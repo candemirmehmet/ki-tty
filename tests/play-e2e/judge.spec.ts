@@ -113,9 +113,13 @@ async function wrongWhyCard(page: Page, walk: Walk, id: string, step: number): P
   return false;
 }
 
-/** Double-clicks the first choice and checks that no line is heard twice and the step moves at most once. */
+/**
+ * Double-clicks the first choice and checks that no line is heard twice, the step moves at most once, and the second
+ * tap marks no reason card that took the choice's place (a why card tapped on purpose may carry its own one mark).
+ */
 async function doubleTap(page: Page, walk: Walk, step: number): Promise<void> {
   const from = (await walk.heard()).length;
+  const onWhyCard = await firstChoice(page).evaluate((e) => e.classList.contains("pl-why-card"));
   // force: a choice locked while KI-tty speaks is aria-disabled, which Playwright waits out; she can tap it anyway.
   await firstChoice(page).dblclick({ force: true });
   await page.waitForTimeout(5000);
@@ -124,6 +128,9 @@ async function doubleTap(page: Page, walk: Walk, step: number): Promise<void> {
   const twice = heard.filter((l, i) => heard.indexOf(l) !== i).map(lineOf);
   expect(twice, `walk:K1-double-tap: lines heard ${JSON.stringify(heard.map(lineOf))}`).toEqual([]);
   expect(await walk.currentStep(), "walk:K1-double-tap: the step moves at most once").toBeLessThanOrEqual(step + 1);
+  expect((await triedNames(page)).length, "walk:K1-double-tap: no reason card marked by the second tap").toBeLessThanOrEqual(
+    onWhyCard ? 1 : 0,
+  );
 }
 
 async function checkOrderVaries(page: Page, walk: Walk, s: StoryWalk, step: number): Promise<void> {
@@ -296,8 +303,19 @@ for (const s of STORIES) {
       await fresh(page, walk, id);
       await walk.press(page.locator(".pl-step-dot").nth(step));
       await expect.poll(() => decisionIn(page).locator(OPTION).count(), { timeout: 6000 }).toBeGreaterThanOrEqual(2);
-      // A choice pops in from scale 0 (NumberChoices), so it has no box at first; the forced tap needs one.
-      await expect.poll(async () => (await firstChoice(page).boundingBox())?.width ?? 0, { timeout: 3000 }).toBeGreaterThan(0);
+      // A choice pops in from scale 0 (NumberChoices); the forced tap needs its settled box, not one still growing.
+      let lastWidth = -1;
+      await expect
+        .poll(
+          async () => {
+            const width = (await firstChoice(page).boundingBox())?.width ?? 0;
+            const settled = width > 0 && Math.abs(width - lastWidth) < 0.5;
+            lastWidth = width;
+            return settled;
+          },
+          { timeout: 3000, intervals: [150] },
+        )
+        .toBe(true);
       if ((await firstChoice(page).getAttribute("aria-disabled")) !== "true")
         test.info().annotations.push({ type: "open at once", description: `${id}: the first choice was open when it appeared, so no tap landed while KI-tty spoke` });
       await doubleTap(page, walk, step);

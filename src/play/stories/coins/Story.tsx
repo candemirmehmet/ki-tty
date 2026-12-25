@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import type { MouseEvent } from "react";
 import {
   Actions,
   BigButton,
@@ -60,11 +59,6 @@ const K6 = [4, 1, 1];
 const M6 = [3, 3];
 const K10 = [4, 4, 1, 1];
 const M10 = [4, 3, 3];
-/**
- * The second click of a double click on the verdict lands where the WHY cards now are. Clicks this soon after the
- * WHY opens are dropped, so that click picks no card and skips no phase.
- */
-const WHY_SETTLE_MS = 500;
 const items = (l: readonly number[], tag: string): Item[] => l.map((v, i) => ({ uid: `${tag}${i}`, v }));
 
 export function CoinsStory() {
@@ -95,7 +89,6 @@ export function CoinsStory() {
   // A double tap says a reaction once: "Ja, immer" while its explanation runs, a WHY card while its own runs.
   const gentle = useRef(false);
   const whyRun = useRef<string | null>(null);
-  const whyAt = useRef(0);
   const [exIdx, setExIdx] = useState(0);
   const [from, setFrom] = useState<"idea" | "examples">("examples");
   const [doneRound, setDoneRound] = useState(-1);
@@ -318,7 +311,6 @@ export function CoinsStory() {
     k.cut();
     if (a === "sometimes") {
       sfx.page();
-      whyAt.current = performance.now();
       setDecidePhase("why");
       return;
     }
@@ -332,13 +324,6 @@ export function CoinsStory() {
           k.say(T.hintDecide);
         }),
     });
-  };
-
-  const settleWhy = (e: MouseEvent) => {
-    if (performance.now() - whyAt.current < WHY_SETTLE_MS) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
   };
 
   const why = (id: string) => {
@@ -522,20 +507,17 @@ export function CoinsStory() {
             </>
           ) : (
             <>
-              <div style={{ display: "contents" }} onClickCapture={settleWhy}>
-                <WhyChooser
-                  key={s.visit}
-                  reasons={[
-                    { id: "a", text: T.whyA },
-                    { id: "b", text: T.whyB },
-                    { id: "c", text: T.whyC },
-                  ]}
-                  right="a"
-                  onPick={why}
-                />
-                {/* Inside the settle guard too: the second tap of a double tap may land on the hint. */}
-                <Hint key={`h${s.visit}`} line={T.hintWhy} />
-              </div>
+              <WhyChooser
+                key={s.visit}
+                reasons={[
+                  { id: "a", text: T.whyA },
+                  { id: "b", text: T.whyB },
+                  { id: "c", text: T.whyC },
+                ]}
+                right="a"
+                onPick={why}
+              />
+              <Hint key={`h${s.visit}`} line={T.hintWhy} />
             </>
           )}
         </Actions>
