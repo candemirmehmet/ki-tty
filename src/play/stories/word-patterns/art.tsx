@@ -254,11 +254,11 @@ export const LOOK = `
 .wp-gloss { font-size: 13px; color: #6b6157; }
 .wp-piles { display: flex; gap: 18px; justify-content: center; }
 .pl-spot.wp-pile { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 300px; min-height: 120px; padding: 8px; border: 3px dashed #c9bba5; border-radius: 20px; }
-.pl-spot.wp-pile-front { background: #eaf3fb; }
-.pl-spot.wp-pile-back { background: #fbf0e6; }
+/* Both piles one fill: the ending on each pile names it, so no colour stands for a side. */
+.pl-spot.wp-pile { background: #f7f2ea; }
 /* Cards she can take look like cards to lift; places that take nothing now are quiet (solid, pale). */
 .pl-piece.wp-card:not([aria-disabled="true"]) { border-color: #c9a96e; box-shadow: 0 4px 0 #e0cba3; }
-.pl-piece.wp-card:not([aria-disabled="true"]):hover { border-color: #6c7bd9; }
+@media (hover: hover) { .pl-piece.wp-card:not([aria-disabled="true"]):hover { border-color: #6c7bd9; } }
 .pl-piece.wp-card[aria-disabled="true"] { filter: grayscale(0.7); opacity: 0.6; border-color: #ebe3d6; cursor: default; }
 .pl-spot.wp-pile[data-open="false"], .pl-spot.wp-target[data-open="false"], .pl-spot.wp-slot[data-open="false"] { border-style: solid; border-color: #ebe3d6; }
 .wp-tap { display: inline-flex; }

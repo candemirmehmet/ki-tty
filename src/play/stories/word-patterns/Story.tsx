@@ -3,9 +3,11 @@ import {
   Actions,
   BigButton,
   Hint,
-  KIT,
+  JudgeButtons,
   PracticeBar,
+  PractiseButton,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -16,9 +18,10 @@ import {
   useHelp,
   useSteps,
 } from "../../kit/index.ts";
-import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BackButton, Compose, LOOK, Pic } from "./art.tsx";
 import { FIRSTS, JoinBoard, compoundLine } from "./Compound.tsx";
+import { practiceSpec } from "./draws.ts";
 import { EXAMPLES, WpExample } from "./Examples.tsx";
 import { LetterTiles, PLURAL, SortBoard, sideOf } from "./Plural.tsx";
 import type { Mark, Side } from "./Plural.tsx";
@@ -30,25 +33,20 @@ type Step = "intro" | "sort" | "claim" | "why" | "compound" | "idea" | "examples
 // Title, sort six Turkish cards by trying, KI-tty's claim (learn every word by heart) and the two new
 // cards, the why, German compounds, the idea and its use, the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "sort", line: T.sort }, // help: useHelp below, quiet once all cards lie
-  { id: "claim" }, // the claim and the question come from onEnter; help: useHelp below
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
-  { id: "compound", line: T.compound }, // help: useHelp below
-  { id: "idea", help: T.helpIdea }, // idea, use and the ways on come from onEnter
-  { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "sort", kind: "show", line: T.sort }, // help: useHelp below, quiet once all cards lie
+  { id: "claim", kind: "decide" }, // the claim and the question come from onEnter; help: useHelp below
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "compound", kind: "show", line: T.compound }, // help: useHelp below
+  { id: "idea", kind: "show", help: T.helpIdea }, // idea, use and the ways on come from onEnter
+  { id: "examples", kind: "examples" }, // the example says its own opening line
+  { id: "practice", kind: "practice" }, // the round says its own opening line
 ];
 
 const SIX = TR_SCENE.slice(0, 6);
 const full = (n: number): Readonly<Record<string, Side>> => Object.fromEntries(TR_SCENE.slice(0, n).map((c) => [c.w, sideOf(c.w)]));
 
-// k: 0 a Turkish word, 1 a German compound; i: which one. Steep draws from the harder lists.
-export const PRACTICE: PracticeSpec<"k" | "i"> = {
-  normal: { k: [0, 1], i: [0, TR_PRACTICE.length - 1] },
-  steep: { k: [0, 1], i: [0, TR_STEEP.length - 1] },
-  where: (n, band) => n.k === 0 || n.i < (band === "steep" ? DE_STEEP : DE_PAIRS).length,
-};
+export const PRACTICE = practiceSpec({ tr: TR_PRACTICE.length, trSteep: TR_STEEP.length, de: DE_PAIRS.length, deSteep: DE_STEEP.length });
 
 /** Where an example run started: `seq` is the example on screen, `start` the first of this run. */
 interface ExNav {
@@ -147,11 +145,12 @@ export function WordPatternsStory() {
     k.cut();
     const side = sideOf(piece);
     if (spot !== side) {
-      if (s.step === "sort") k.say(lineOf(T.tryOther, piece), { mood: "thinking" });
+      k.react("wrongPick");
+      if (s.step === "sort") k.say(lineOf(T.tryOther, piece));
       else {
         setStepwise(false);
         setMark("last");
-        k.say(lineOf(T.lookVowel, piece), { mood: "thinking" });
+        k.say(lineOf(T.lookVowel, piece));
       }
       return false;
     }
@@ -194,7 +193,7 @@ export function WordPatternsStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     setStepwise(true);
     setMark("last");
     // The last vowels light up one card after the other, with a ding each.
@@ -212,8 +211,7 @@ export function WordPatternsStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <Pic name="book" size={40} /> });
+    k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
       k.say(T.gentleB1, {
@@ -266,15 +264,19 @@ export function WordPatternsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  // A way on, like the practice bar: in the kit's practice wrapper so the show-me hand never picks it as
-  // "the only big button" while she has something else to choose.
-  const moreBtn = (onClick: () => void) => (
-    <div className="pl-practice">
+  // A way on. Beside «Jetzt üben» two big buttons stand side by side, so the show-me hand's "only big button"
+  // picks neither. Beside the practice bar it goes in the bar's wrapper, which the hand leaves alone; the walk
+  // reads `.pl-practice` as the practice bar, so no other screen uses that wrapper.
+  const moreBtn = (onClick: () => void, inBar = false) => {
+    const btn = (
       <BigButton tone="plain" onClick={onClick}>
         <Txt line={T.moreBtn} />
       </BigButton>
-    </div>
-  );
+    );
+    return inBar ? <div className="pl-practice">{btn}</div> : btn;
+  };
+
+  const practise = (onClick: () => void) => <PractiseButton onClick={onClick} />;
 
   if (s.step === "examples") {
     const which = EXAMPLES[exSeq % EXAMPLES.length] ?? "loc";
@@ -287,7 +289,7 @@ export function WordPatternsStory() {
     return (
       <WpExample key={s.visit} which={which} back={<BackButton onClick={back} />}>
         {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
-        <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+        {practise(() => goPractice({ kind: "examples", nav }))}
       </WpExample>
     );
   }
@@ -304,7 +306,7 @@ export function WordPatternsStory() {
       <>
         <BackButton onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
-        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }), true)}
       </>
     );
     const key = `${s.visit}-${practice.round}`;
@@ -369,23 +371,25 @@ export function WordPatternsStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {step === "intro" && <StartButton onClick={start} />}
         {step === "sort" && <Hint line={T.doSort} />}
         {step === "claim" && askPhase === "ask" && (
           <>
             <Hint line={T.doChoose} />
-            <BigButton tone="diff" onClick={() => answerClaim("heart")}>
-              <Txt line={T.byHeart} />
-            </BigButton>
-            <BigButton tone="same" onClick={() => answerClaim("pattern")}>
-              <Txt line={T.pattern} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "heart", line: T.byHeart },
+                { id: "pattern", line: T.pattern },
+              ]}
+              onPick={answerClaim}
+            />
           </>
         )}
         {step === "claim" && askPhase === "place" && <Hint line={T.doNew} />}
         {step === "why" && (
           <WhyChooser
             key={s.visit}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },
@@ -398,7 +402,7 @@ export function WordPatternsStory() {
         {step === "idea" && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
-            <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+            {practise(() => goPractice({ kind: "idea" }))}
           </>
         )}
       </Actions>

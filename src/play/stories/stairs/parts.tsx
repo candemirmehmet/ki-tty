@@ -287,15 +287,6 @@ export function OpaRuleSign() {
   );
 }
 
-/** The show-me hand clicks here next (for a part that is not a kit button). */
-export function Tap({ on, children }: { on: boolean; children: ReactNode }) {
-  return (
-    <span className="stairs-tap" data-guide={on ? "tap" : undefined}>
-      {children}
-    </span>
-  );
-}
-
 export function StairsLook() {
   return (
     <style href="ki-tty-stairs" precedence="default">
@@ -340,7 +331,6 @@ const LOOK = `
 .stairs-bar .pl-big { min-height: 56px; padding: 8px 18px; font-size: 19px; }
 .stairs-bar .pl-steep { min-height: 56px; padding: 8px 16px; font-size: 18px; }
 .stairs-sign { display: inline-flex; align-items: center; gap: 8px; align-self: center; padding: 4px 14px; font-size: 17px; font-weight: 700; background: #fff8dd; border: 3px solid #a8743c; border-radius: 12px; }
-.stairs-tap { display: inline-flex; }
 .stairs-five { display: grid; grid-template-columns: auto auto auto; column-gap: 8px; row-gap: 6px; justify-content: center; align-items: start; }
 .stairs-newwall { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .stairs-half { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; padding: 4px 0; border-radius: 10px; }
@@ -352,9 +342,11 @@ const LOOK = `
 .stairs-sort { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .stairs-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; width: 520px; min-height: 108px; align-content: center; }
 .stairs-mid { display: flex; gap: 12px; align-items: flex-start; }
+.stairs-cols { display: flex; gap: 12px; align-items: flex-start; }
 .stairs-col { position: relative; box-sizing: border-box; width: 180px; height: 200px; display: flex; flex-direction: column; gap: 4px; background: #f7f8ff; border-radius: 14px; }
 .stairs-col-spot.pl-spot { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: 14px; background: transparent; }
-.stairs-col-spot.pl-spot:hover, .stairs-col-spot.pl-spot.is-ready { background: #fff7d155; }
+.stairs-col-spot.pl-spot.is-ready { background: #fff7d155; }
+@media (hover: hover) { .stairs-col-spot.pl-spot:hover { background: #fff7d155; } }
 .stairs-col-list { display: flex; flex-direction: column; gap: 8px; }
 .stairs-col-row { display: flex; align-items: center; gap: 4px; height: 48px; }
 .stairs-col[data-side="hop"] .stairs-col-row { justify-content: flex-start; }
