@@ -601,6 +601,15 @@ export function speak(text: string, lang: Lang, opts: SpeakOptions = {}): void {
   add(job, opts);
 }
 
+/** How many sounds `speakLine` makes for a line with the sound on: one per piece when every piece is recorded,
+ *  one for a recorded whole line, otherwise one per sentence group of the device voice. The walk counts these. */
+export function soundsOf(line: Bi, lang: Lang): number {
+  const pieces = line.parts?.[lang];
+  const recorded = pieces ? pieces.every((p) => recordingFor(p, lang) !== null) : recordingFor(line[lang], lang) !== null;
+  if (recorded) return pieces ? pieces.length : 1;
+  return sentences(line[lang].replace(/KI-tty/g, "Kitty")).length;
+}
+
 /** Speaks a line in the chosen language, with its recorded pieces if it has any (`joined`). */
 export function speakLine(line: Bi, lang: Lang, opts: SpeakOptions = {}): void {
   speak(line[lang], lang, { ...opts, parts: line.parts?.[lang] });

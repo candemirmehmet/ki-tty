@@ -279,6 +279,9 @@ can be recorded:
   "3. kulübe") and German "ein, eine" cannot be pieces: use general wording or variants.
 - **A number alone** (counting, a total) is recorded already: `NUMBERS` holds 0 to 1000.
 
+`soundsOf(line, lang)` says how many sounds a line makes: one per recorded piece, or one per sentence group when
+it falls to the device voice (a placeholder clip is not a recording). The walk counts heard sounds with it.
+
 Only one line sounds at a time: `speech.ts` queues every line, recorded or not. In development,
 `window.__voiceLog` is a timeline, and the console warns when a line has no recording. Kit code only:
 `speak(..., { owner })` marks whose line it is, and `dropOwned(owner)` drops that owner's lines, waiting or

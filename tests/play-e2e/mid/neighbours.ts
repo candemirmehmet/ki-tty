@@ -2,7 +2,7 @@
 // Practice opens with a Würfel plus round. The first "Geld" press of a visit starts the fixed Geld minus round,
 // Fr. 30.50 − 17.80 with the look (M2) and KI-tty's claim (M3).
 import type { Page } from "@playwright/test";
-import { expect } from "../fixtures.ts";
+import { expect, lineOf } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
 import type { LeaveMidShow, MidStep } from "./types.ts";
 
@@ -33,7 +33,17 @@ async function toExchange(page: Page, walk: Walk): Promise<void> {
   await walk.press(story(page).locator(".nb-porch .pl-piece"));
   const swap = story(page).locator(".nb-act", { hasText: "wechseln" });
   await expect(swap).toBeVisible();
+  const bubble = page.locator(".pl-bubble p").first();
+  const was = (await bubble.textContent()) ?? "";
+  const before = (await walk.heard()).length;
   await walk.press(swap);
+  await expect(bubble).not.toHaveText(was);
+  // The exchange's line starts with its show; a hint waiting from before may sound first. Once a piece of KI-tty's new
+  // line is heard, a later count holds only what comes after the stop.
+  const kitty = (t: string) => t.replace(/KI-tty/g, "Kitty");
+  const said = kitty((await bubble.textContent()) ?? "");
+  const heardIt = async () => (await walk.heard()).slice(before).some((e) => said.includes(kitty(lineOf(e))));
+  await expect.poll(heardIt, { timeout: 5000, message: "the exchange's line" }).toBe(true);
 }
 
 export const MID: readonly MidStep[] = [
@@ -75,8 +85,8 @@ export const LANG_MID_ROUND: MidStep = {
 let opened = 1;
 
 /** Review Focus 2: "Nochmal" while the exchange's new coins pop in under the watch. The new round is drawn at random
- *  (with or without KI-tty's card), so `says` is read from the new round's root (`data-says`: its opening's recorded
- *  pieces and its hint). `leave` returns at once; the spec's own poll waits for those lines. */
+ *  (with or without KI-tty's card), so `says` is read from the new round's root (`data-says`: the sounds of its opening
+ *  and its hint, kit `soundsOf`). `leave` returns at once; the spec's own poll waits for those lines. */
 export const LEAVE_MID_SHOW: LeaveMidShow = {
   name: "neighbours:leave-mid-exchange",
   reach: async (page, walk) => {

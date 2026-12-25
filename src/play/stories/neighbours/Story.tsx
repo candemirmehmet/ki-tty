@@ -218,36 +218,38 @@ export function NeighboursStory() {
 
         {showStreet && (
           <PickPlace onPlace={noPlace}>
-            <div className="nb-wrap">
-              <Street
-                h={STREET}
-                onHouse={
-                  s.step === "street"
-                    ? visit
-                    : (p) => {
-                        count.clear();
-                        count.run(`h${p}`, STREET[p] ?? 0, { speak: true });
-                      }
-                }
-                shown={(p) => count.shown(`h${p}`)}
-                tap={s.step === "street" ? [0, 1, 2, 3].find((p) => !visited.includes(p)) ?? null : null}
-                top={
-                  s.step === "street"
-                    ? undefined
-                    : (p) => {
-                        const g = WRONG.bd[p] ?? 0;
-                        return g > 0 ? <span className="nb-bag">− {g}</span> : null;
-                      }
-                }
-              />
-              {s.step !== "street" && (
-                <div className="nb-right">
-                  <Written sum={WRONG} res={KITTY_RES} />
-                  <div className="nb-hintbox">
-                    <Hint line={s.step === "decide" ? T.decideHint : T.whyHint} />
+            <div className="nb-fit">
+              <div className="nb-wrap">
+                <Street
+                  h={STREET}
+                  onHouse={
+                    s.step === "street"
+                      ? visit
+                      : (p) => {
+                          count.clear();
+                          count.run(`h${p}`, STREET[p] ?? 0, { speak: true });
+                        }
+                  }
+                  shown={(p) => count.shown(`h${p}`)}
+                  tap={s.step === "street" ? [0, 1, 2, 3].find((p) => !visited.includes(p)) ?? null : null}
+                  top={
+                    s.step === "street"
+                      ? undefined
+                      : (p) => {
+                          const g = WRONG.bd[p] ?? 0;
+                          return g > 0 ? <span className="nb-bag">− {g}</span> : null;
+                        }
+                  }
+                />
+                {s.step !== "street" && (
+                  <div className="nb-right">
+                    <Written sum={WRONG} res={KITTY_RES} />
+                    <div className="nb-hintbox">
+                      <Hint line={s.step === "decide" ? T.decideHint : T.whyHint} />
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </PickPlace>
         )}
@@ -270,39 +272,41 @@ export function NeighboursStory() {
         )}
 
         {s.step === "extras" && (
-          <div className="nb-menu">
-            <h3>
-              <Txt line={T.menuTitle} />
-            </h3>
-            {GROUPS.map((g) => (
-              <div key={g} className="nb-group">
-                <h4>
-                  <span>
-                    {g} <Txt line={g === "+" ? T.opPlus : T.opMinus} />
-                  </span>
-                  <span className="nb-scale">
-                    <Txt line={T.easy} /> → <Txt line={T.hard} />
-                  </span>
-                </h4>
-                <div className="nb-cards">
-                  {EXTRAS.map((e, i) =>
-                    e.op === g ? (
-                      <button
-                        key={i}
-                        type="button"
-                        className="nb-card"
-                        data-seen={opened.includes(i)}
-                        data-guide={i === nextCard ? "tap" : undefined}
-                        onClick={() => openExtra(i)}
-                      >
-                        {e.a} {e.op} {e.b}
-                      </button>
-                    ) : null,
-                  )}
+          <div className="nb-fit">
+            <div className="nb-menu">
+              <h3>
+                <Txt line={T.menuTitle} />
+              </h3>
+              {GROUPS.map((g) => (
+                <div key={g} className="nb-group">
+                  <h4>
+                    <span>
+                      {g} <Txt line={g === "+" ? T.opPlus : T.opMinus} />
+                    </span>
+                    <span className="nb-scale">
+                      <Txt line={T.easy} /> → <Txt line={T.hard} />
+                    </span>
+                  </h4>
+                  <div className="nb-cards">
+                    {EXTRAS.map((e, i) =>
+                      e.op === g ? (
+                        <button
+                          key={i}
+                          type="button"
+                          className="nb-card"
+                          data-seen={opened.includes(i)}
+                          data-guide={i === nextCard ? "tap" : undefined}
+                          onClick={() => openExtra(i)}
+                        >
+                          {e.a} {e.op} {e.b}
+                        </button>
+                      ) : null,
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-            <Hint line={T.menuHint} />
+              ))}
+              <Hint line={T.menuHint} />
+            </div>
           </div>
         )}
 
