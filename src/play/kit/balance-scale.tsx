@@ -42,7 +42,8 @@ const CSS = `
 .pl-scale-load { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; align-content: flex-end; gap: 2px; box-sizing: border-box; width: var(--pl-scale-pan); min-height: 52px; padding: 0; }
 .pl-scale-dish { position: relative; box-sizing: border-box; width: var(--pl-scale-pan); height: 16px; background: #EDE3D3; border: 3px solid #9C8A70; border-top: none; border-radius: 0 0 128px 128px / 0 0 16px 16px; }
 .pl-scale-dish::after { content: ""; position: absolute; left: 50%; top: 16px; width: 8px; height: 14px; margin-left: -4px; background: #9C8A70; }
-.pl-scale-under { display: flex; justify-content: center; margin-top: 18px; }
+.pl-scale-unders { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; margin-top: 26px; padding-bottom: 18px; }
+.pl-scale-under { width: var(--pl-scale-pan); display: flex; justify-content: center; }
 .pl-scale-stand { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
 .pl-scale-beam { width: 300px; height: 10px; background: #6C7BD9; border-radius: 5px; }
 .pl-scale-post { width: 14px; height: 34px; background: #5865B8; }
@@ -51,7 +52,9 @@ const CSS = `
 
 /**
  * A two-pan scale: the heavier pan goes down 18 px, the beam turns 6 degrees. In calm mode the pans jump to
- * their place instead of swinging.
+ * their place instead of swinging. The chips of `under` sit in their own row below the foot, each under its pan
+ * and moving with it, so a chip on one side never lifts that pan's dish and the stems keep reaching the beam.
+ * The row keeps 26 px above (18 px of swing plus 8 px clear of the foot) and 18 px below for the swing down.
  */
 export function BalanceScale({ left, right, tilt, label, width = 540, under, className }: BalanceScaleProps) {
   const k = useKitty();
@@ -63,12 +66,10 @@ export function BalanceScale({ left, right, tilt, label, width = 540, under, cla
         <motion.div className="pl-scale-pan" animate={{ y: tilt * 18 }} transition={tr}>
           <div className="pl-scale-load">{left}</div>
           <div className="pl-scale-dish" />
-          {under?.left !== undefined && <div className="pl-scale-under">{under.left}</div>}
         </motion.div>
         <motion.div className="pl-scale-pan" animate={{ y: -tilt * 18 }} transition={tr}>
           <div className="pl-scale-load">{right}</div>
           <div className="pl-scale-dish" />
-          {under?.right !== undefined && <div className="pl-scale-under">{under.right}</div>}
         </motion.div>
       </div>
       <div className="pl-scale-stand">
@@ -76,6 +77,16 @@ export function BalanceScale({ left, right, tilt, label, width = 540, under, cla
         <div className="pl-scale-post" />
         <div className="pl-scale-foot" />
       </div>
+      {(under?.left !== undefined || under?.right !== undefined) && (
+        <div className="pl-scale-unders">
+          <motion.div className="pl-scale-under" animate={{ y: tilt * 18 }} transition={tr}>
+            {under?.left}
+          </motion.div>
+          <motion.div className="pl-scale-under" animate={{ y: -tilt * 18 }} transition={tr}>
+            {under?.right}
+          </motion.div>
+        </div>
+      )}
       <style href="pl-balance-scale" precedence="default">
         {CSS}
       </style>
