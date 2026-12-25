@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nlHeight, nlLayout, nlLong, nlTicks, nlZoomSpan } from "../../src/play/kit/number-line-math.ts";
+import { NL_LABEL, nlHeight, nlLayout, nlLong, nlStemFrom, nlTicks, nlZoomSpan } from "../../src/play/kit/number-line-math.ts";
 import type { NlView } from "../../src/play/kit/number-line-math.ts";
 
 describe("number line math", () => {
@@ -63,5 +63,10 @@ describe("number line math", () => {
       expect(wide.x(v.from)).toBeGreaterThanOrEqual(0);
       expect(narrow.x(v.to)).toBeLessThanOrEqual(660);
     }
+  });
+  it("nlStemFrom: a mark's stem starts under a lower-row label, on the line otherwise", () => {
+    expect(nlStemFrom(100, false)).toBe(100);
+    // Past the lower label's baseline and its descenders (18 px text).
+    expect(nlStemFrom(100, true)).toBeGreaterThan(100 + NL_LABEL.below + 4);
   });
 });

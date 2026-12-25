@@ -180,6 +180,12 @@ export function ChangeStory() {
         {step === "why" && (
           <div className="ch-col change-why">
             <BothWays />
+            {/* The hint stands under the line: beside the three cards it squeezed them to one word a line. */}
+            {!whyDone && (
+              <div className="ch-row">
+                <Hint line={T.why.hint} silent />
+              </div>
+            )}
           </div>
         )}
         {step === "idea" && (
@@ -224,20 +230,17 @@ export function ChangeStory() {
               <NextButton onNext={next} />
             </div>
           ) : (
-            <>
-              <WhyChooser
-                key={s.visit}
-                reasons={[
-                  { id: "a", text: T.whyA },
-                  { id: "b", text: T.whyB },
-                  { id: "c", text: T.whyC },
-                ]}
-                onPick={why}
-                prompt={T.why.line}
-                right="a"
-              />
-              <Hint line={T.why.hint} silent />
-            </>
+            <WhyChooser
+              key={s.visit}
+              reasons={[
+                { id: "a", text: T.whyA },
+                { id: "b", text: T.whyB },
+                { id: "c", text: T.whyC },
+              ]}
+              onPick={why}
+              prompt={T.why.line}
+              right="a"
+            />
           ))}
         {step === "idea" && (
           <>
