@@ -57,8 +57,6 @@ const STEPS: readonly StepDef<Step>[] = [
 ];
 
 const GUESSES = [10, 15, 20, 25] as const;
-/** A tap this soon after «Nein» opened the WHY is the same double tap, not a pick. */
-const DOUBLE_TAP_MS = 400;
 const fwdOf = (g: number): number[] => MAIN.values.map((v) => v - MAIN.values[0] + g);
 const END = MAIN.values[3];
 interface Rec {
@@ -315,14 +313,11 @@ export function BackwardsStory() {
 
   const recount = (then: () => void) => count.run("cup", 3, { say: (i) => String(END + i), then });
 
-  // When «Nein» opened the WHY: the second tap of a double tap lands on the reason card that took its place.
-  const whyAt = useRef(0);
   const pickClaim = (yes: boolean) => {
     k.cut();
     count.clear();
     if (!yes) {
       sfx.page();
-      whyAt.current = performance.now();
       s.to("why");
       k.say(T.whyAsk, { mood: "curious" });
       return;
@@ -333,7 +328,6 @@ export function BackwardsStory() {
   };
 
   const why = (id: string) => {
-    if (performance.now() - whyAt.current < DOUBLE_TAP_MS) return;
     k.cut();
     count.clear();
     if (id === "a") {

@@ -87,6 +87,9 @@ builds and tests only.
 mount and asks "Warum?" (`prompt={null}` for a guess). Each card has its own speaker ("Nochmal hören") that reads it
 aloud and does not pick; it sits in the card's top right corner, and a float keeps the card's first two lines clear
 of it, so the lines below use the full width. A picked card keeps a quiet tried mark and stays tappable. All cards share one box size.
+A tap within `WHY_SETTLE_MS` (400 ms) of mount, on a card or its speaker, is ignored (no sound, no mark, no pick): the
+second tap of a double tap on the verdict lands on whatever card took the button's place. A story needs no guard of
+its own for this.
 Pass `right` (the right card's id): in development a warning names a right card that stands out, more than 25 %
 longer than the shortest card, so short that every other card is more than 25 % longer than it, or the only card with
 a digit (`whyGiveaway` in `why-check.ts` gives `"length"`, `"short"` or `"digit"`). Keep the chooser
