@@ -19,6 +19,30 @@ const stampBtn = (page: Page) => actionsButton(page, T.any.stampBtn.de);
 const again = (page: Page) => page.locator(".pl-practice .pl-big").first();
 const steeper = (page: Page) => page.locator(".pl-practice .pl-steep");
 
+/** Layout boxes (not the pop transform) of the choices in every `.bc-choices`: one row, at least 8 px apart, no label cut. */
+async function choicesApart(page: Page, what: string): Promise<void> {
+  // The pop spring overshoots to about 1.25, so a shot taken mid-pop shows the row overlapping; wait until it rests.
+  await expect
+    .poll(() => page.evaluate(() => [...document.querySelectorAll(".pl-story .bc-choices button")].every((b) => ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(getComputedStyle(b).transform))), { timeout: 4000, message: `${what}: choices at rest` })
+    .toBe(true);
+  const bad = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const box of document.querySelectorAll(".pl-story .bc-choices")) {
+      const bs = [...box.querySelectorAll<HTMLElement>("button")].filter((b) => b.offsetParent);
+      bs.forEach((b, i) => {
+        if (b.scrollWidth > b.clientWidth + 1) out.push(`cut: ${b.textContent}`);
+        if (i === 0) return;
+        const a = bs[i - 1];
+        if (a.offsetTop !== b.offsetTop) out.push(`two rows: ${b.textContent}`);
+        const gap = b.offsetLeft - (a.offsetLeft + a.offsetWidth);
+        if (gap < 8) out.push(`gap ${gap}: ${a.textContent} | ${b.textContent}`);
+      });
+    }
+    return out;
+  });
+  expect(bad, `${what}: choices in one row, 8 px apart`).toEqual([]);
+}
+
 /** Answers the round on screen (any choice; a claim: a verdict, then the stamps) and waits until it is done. */
 async function finishRound(page: Page, walk: Walk): Promise<void> {
   const r = round(page);
@@ -60,6 +84,7 @@ test("walk:bead-chain-claim-verdict: the claim fits at the verdict and after the
   await expect(stage.locator(".bc-choices button"), "three bead choices in the scene").toHaveCount(3);
   await expect(stampBtn(page), "the stamp left").toHaveCount(0);
   await fits(walk, "claim after the 7th frame");
+  await choicesApart(page, "claim after the 7th frame");
   await shot(page, info, ID, "claim-choices");
 });
 
@@ -168,6 +193,7 @@ test("walk:bead-chain-largest-fits: steep B with the pair 3,5 over 18 places and
       if (blocks > most) {
         most = blocks;
         await fits(walk, `steep A with ${blocks} blocks`);
+        await choicesApart(page, `steep A with ${blocks} blocks`);
         await shot(page, info, ID, "largest-steep-long");
       }
     }
@@ -190,11 +216,13 @@ test("walk:bead-chain-every-step-fresh: every step opens fresh from a stored res
     await expect(page.locator(".pl-step-dot").nth(i), `step ${i + 1}`).toHaveAttribute("aria-current", "step");
     await page.waitForTimeout(1200);
     await fits(walk, `step ${STEP_NAMES[i]} fresh`);
+    await choicesApart(page, `step ${STEP_NAMES[i]} fresh`);
     await shot(page, info, ID, `step-${i + 1}-${STEP_NAMES[i]}`);
   }
   // Every practice kind on screen once: normal, then steep C, A and B.
   await shot(page, info, ID, "practice-normal");
   await nextRound(page, walk, true);
+  await choicesApart(page, "steep C verdict");
   await shot(page, info, ID, "practice-steep-claim");
   const seen = new Set<string>();
   for (let i = 0; i < 12 && seen.size < 2; i++) {
@@ -203,6 +231,7 @@ test("walk:bead-chain-every-step-fresh: every step opens fresh from a stored res
     if (!seen.has(kind)) {
       seen.add(kind);
       await fits(walk, `practice ${kind}`);
+      await choicesApart(page, `practice ${kind}`);
       await shot(page, info, ID, `practice-steep-${kind}`);
     }
   }

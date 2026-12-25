@@ -67,7 +67,7 @@ export const T = {
   claim: {
     line: { de: "Jetzt Omas Armband. Perle 20 liegt noch im Nähkorb. Ich weiss es schon: Perle 20 ist blau, weil 20 gerade ist. Wie bei meinem Armband! Stimmt doch, oder?", tr: "Şimdi babaannenin bilekliği. Yirminci boncuk hâlâ sepette. Ben biliyorum: Yirminci boncuk mavi, çünkü 20 çift sayı. Benim bilekliğimdeki gibi! Sence doğru mu?" }, // NEW
     yes: { de: "Ja, sie ist blau", tr: "Evet, mavi" }, // NEW
-    no: { de: "Nein, eine andere Farbe", tr: "Hayır, başka bir renk" }, // NEW
+    no: { de: "Nein, eine andere Farbe", tr: "Hayır, başka bir renk" }, // NEW // neg-ok: answer to KI-tty's claim
     hint: { de: "Stimmt das? Klick auf deine Antwort.", tr: "Doğru mu? Cevabına tıkla." }, // NEW
     help: { de: "Ich sage: Perle 20 ist blau, weil 20 gerade ist. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es mit dem Stempel.", tr: "Diyorum ki: Yirminci boncuk mavi, çünkü 20 çift sayı. Sen ne dersin? Bir cevaba tıkla. Sonra damgayla kontrol ederiz." }, // NEW
     checkYes: { de: "Prüfen wir es! Klick auf Kern stempeln, bis ein Rahmen beim Schild ist.", tr: "Hadi kontrol edelim! Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla." }, // NEW
@@ -132,7 +132,7 @@ export const T = {
       n23: { de: "Perle 23 ist wie Perle 3, weil 23 mit einer 3 endet. Stimmt doch, oder?", tr: "Yirmi üçüncü boncuk üçüncü boncuk gibi, çünkü yirmi üç, 3 ile bitiyor. Sence doğru mu?" }, // NEW
     },
     claimYes: { de: "Ja, sie sind gleich", tr: "Evet, aynılar" }, // NEW
-    claimNo: { de: "Nein, sie sind anders", tr: "Hayır, farklılar" }, // NEW
+    claimNo: { de: "Nein, sie sind anders", tr: "Hayır, farklılar" }, // NEW // neg-ok: answer to KI-tty's claim
     claimHelp: { de: "Ich sage: Die letzte Ziffer zeigt die Perle. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es mit dem Stempel.", tr: "Diyorum ki: Son rakam boncuğu gösterir. Sen ne dersin? Bir cevaba tıkla. Sonra damgayla kontrol ederiz." }, // NEW
     claimOops: { de: "Die zwei Perlen sind verschieden. Die letzte Ziffer hat mich getäuscht. Da habe ich mich vertan!", tr: "İki boncuk birbirinden farklı. Son rakam beni yanılttı. Yanılmışım!" }, // NEW
     claimFix: {

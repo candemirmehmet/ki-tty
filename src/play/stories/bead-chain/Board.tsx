@@ -148,8 +148,9 @@ export const LOOK = `
 .bc-mini[data-ring] { outline: 3px solid ${FRAME_COLOR}; outline-offset: 1px; }
 .bc-long { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #5d5249; }
 .bc-long-bar { height: 20px; border: 2px dashed ${FRAME_COLOR}; border-radius: 8px; background: repeating-linear-gradient(90deg, #3a7bd533 0 6px, #ffd23f55 6px 12px, #e5484d33 12px 18px); }
-.bc-choices { display: flex; justify-content: center; min-height: 64px; }
-.bc-choices .pl-decision { flex-wrap: nowrap; }
+.bc-stage .bc-choices { display: flex; justify-content: center; min-height: 64px; gap: 8px; }
+.bc-stage .bc-choices .pl-decision { flex-wrap: nowrap; gap: 8px; }
+.bc-stage .bc-choices .pl-big { flex: none; white-space: nowrap; }
 .bc-picked { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; }
 .bc-card { padding: 8px 16px; border-radius: 14px; background: #fff; border: 2px solid ${FRAME_COLOR}; font-size: 20px; font-weight: 700; text-align: center; max-width: 560px; }
 .bc-both { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
