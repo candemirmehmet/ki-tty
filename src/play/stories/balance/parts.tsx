@@ -152,6 +152,8 @@ export const LOOK = `
 .bl-quiet { cursor: default; opacity: 0.7; }
 .bl-copied, .bl-pile .pl-pile-item[data-faded="true"] { opacity: 0.45; }
 .bl-show { display: inline-flex; }
+/* «Zeig es mir» and the practice bar share one row: 222 + 12 + 424 px within the 660 px story. */
+.pl-actions:has(> .bl-show) { column-gap: 12px; }
 .bl-side { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .bl-trail { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bl-eq { display: flex; flex-direction: column; align-items: center; padding: 4px 12px; font-size: 22px; font-weight: 700; color: #8a8072; white-space: nowrap; }

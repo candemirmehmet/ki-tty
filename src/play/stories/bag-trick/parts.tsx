@@ -417,11 +417,11 @@ const LOOK = `
 .bt-ask { border-style: dashed; border-color: #6c7bd9; }
 .bt-arrow { font-size: 18px; color: #8a7a66; }
 .bt-table { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.bt-main { display: flex; align-items: stretch; justify-content: center; gap: 10px; }
+.bt-main { display: flex; align-items: stretch; justify-content: center; gap: 5px; }
 .bt-shelf { display: flex; align-items: center; justify-content: center; width: 140px; min-height: 230px; }
 .bt-piles { display: grid; grid-template-columns: 64px 64px; gap: 6px 12px; }
 .bt-piles .pl-piece { width: 64px; height: 52px; min-height: 52px; background: #fff7e6; border: 2px solid #d99a55; border-radius: 12px; }
-.pl-card.bt-tray { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 270px; box-sizing: border-box; padding: 8px; border-radius: 22px; }
+.pl-card.bt-tray { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 260px; box-sizing: border-box; padding: 8px; border-radius: 22px; }
 .bt-pair { display: flex; gap: 10px; }
 .bt-slot { position: relative; }
 .pl-spot.bt-spot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; }
@@ -452,7 +452,7 @@ const LOOK = `
 .bt-pile-n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; font-size: 14px; font-weight: 700; color: #fff; background: #b07a45; border-radius: 10px; }
 .bt-openbag { display: inline-flex; align-items: center; gap: 2px; }
 .bt-popin, .bt-still { display: inline-flex; align-items: center; }
-.bt-bowl { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; width: 260px; min-height: 110px; align-self: center; padding: 4px; box-sizing: border-box; background: #f0d9b5; border: 4px solid #c98b3a; border-radius: 30px 30px 60px 60px; }
+.bt-bowl { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; width: 250px; min-height: 110px; align-self: center; padding: 4px; box-sizing: border-box; background: #f0d9b5; border: 4px solid #c98b3a; border-radius: 30px 30px 60px 60px; }
 .bt-unit { width: 48px; height: 48px; }
 .bt-unit.bt-five { width: 80px; }
 .bt-bottom { display: flex; align-items: flex-end; justify-content: center; gap: 10px; min-height: 116px; }

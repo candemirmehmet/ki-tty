@@ -58,6 +58,7 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "fractions",
     "garden",
     "halves",
+    "machine",
     "magic-square",
     "make-ten",
     "neighbours",

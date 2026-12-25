@@ -148,7 +148,8 @@ describe("machine", () => {
     const edge = /^(normal:minus-\d:0|normal:mal-\d:0|bakery:mp-\d-\d:1|normal:minus-(\d):\2)$/;
     expect(fixed.filter((f) => !edge.test(f))).toEqual([]);
     expect(fixed.length).toBeLessThan(ROUNDS.length / 15);
-  });
+    // About 3.5 s alone; a walk beside it pushes it past the 5 s default.
+  }, 20000);
 
   it("main options: the answer's place moves", () => {
     for (const ball of [6, 7, 8]) {

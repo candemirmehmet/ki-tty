@@ -23,7 +23,11 @@ export const EXAMPLES: readonly Example[] = [
   { id: "both", cfg: { lb: 2, li: 1, rb: 1, ri: 6, h: 5, fruit: "apple" }, intro: T.ex.both.intro, done: T.ex.both.done },
 ];
 
-export function BalanceRun({ cfg, intro, done, after, teach = false, children }: { cfg: Cfg; intro: Bi; done: Bi; after: Bi; teach?: boolean; children: ReactNode }) {
+/**
+ * `whenOver` shows only once the round is over: during the hands-on part the hint, «Zeig es mir» and the bar
+ * need the row, or a round of 20 fruit pushes the page into a scroll.
+ */
+export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, children }: { cfg: Cfg; intro: Bi; done: Bi; after: Bi; teach?: boolean; whenOver?: ReactNode; children: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
   const [options] = useState(() => boxOptions(cfg));
@@ -78,6 +82,7 @@ export function BalanceRun({ cfg, intro, done, after, teach = false, children }:
       ) : (
         <>
           {children}
+          {over && whenOver}
           {over && <Hint line={T.hintNext} silent />}
         </>
       )}

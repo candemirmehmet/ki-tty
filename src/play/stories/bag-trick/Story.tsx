@@ -358,7 +358,8 @@ export function BagTrickStory() {
         ) : (
           <Scene>{null}</Scene>
         )}
-        <Actions>
+        {/* One 72 px row (bar 366 + 12 + back 224 px within 660 px), so the round's board keeps its height. */}
+        <Actions compact>
           <PracticeBar practice={newRound} />
           <span className="bt-small">
             <BigButton tone="plain" quiet onClick={backFromPractice}>

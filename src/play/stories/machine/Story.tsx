@@ -523,7 +523,7 @@ export function MachineStory() {
         ◀ <Txt line={T.toIdea} />
       </BigButton>
     );
-    // While a round runs the board needs the height; the step bar still leads back. The button returns with the PracticeBar.
+    // The way back stays while a round runs (walk flow check); the PracticeBar joins it once the round is done.
     const actions =
       doneRound === round ? (
         <>
@@ -532,7 +532,9 @@ export function MachineStory() {
             <PracticeBar practice={newRound} />
           </Tap>
         </>
-      ) : null;
+      ) : (
+        back
+      );
     return practice.nums ? (
       <Round key={round} draw={practice.nums} band={practice.band} onDone={() => setDoneRound(round)} actions={actions} />
     ) : (

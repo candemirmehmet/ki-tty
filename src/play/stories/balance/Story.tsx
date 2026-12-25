@@ -212,8 +212,15 @@ export function BalanceStory() {
     const ex = EXAMPLES[exSeq % EXAMPLES.length];
     if (ex) {
       return (
-        <BalanceRun key={`${s.visit}-${ex.id}`} cfg={ex.cfg} intro={ex.intro} done={ex.done} teach={ex.teach} after={T.moreOrPractice}>
-          {moreBtn(() => goExample(exSeq + 1))}
+        <BalanceRun
+          key={`${s.visit}-${ex.id}`}
+          cfg={ex.cfg}
+          intro={ex.intro}
+          done={ex.done}
+          teach={ex.teach}
+          after={T.moreOrPractice}
+          whenOver={moreBtn(() => goExample(exSeq + 1))}
+        >
           <PracticeBar practice={practiceFrom} />
         </BalanceRun>
       );
@@ -229,9 +236,9 @@ export function BalanceStory() {
         intro={T.pIntro}
         done={T.pRight}
         after={T.pMore}
+        whenOver={moreBtn(() => goExample(0))}
       >
         <PracticeBar practice={practice} back={{ label: KIT.back, onClick: () => s.go("idea") }} />
-        {moreBtn(() => goExample(0))}
       </BalanceRun>
     );
   }

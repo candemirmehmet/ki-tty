@@ -26,7 +26,7 @@ test("walk:backwards-morning-first: dot 8 opens on the school morning; «Noch ei
     await page.waitForTimeout(900);
   }
   expect(await pressOpen(walk, actionsButton(page, BW.checkBtn.de)), "«Vorwärts prüfen»").toBe(true);
-  const more = page.locator(".pl-story .pl-actions").getByRole("button", { name: BW.exMore.de });
+  const more = actionsButton(page, BW.exMore.de);
   await expect(more).toBeVisible({ timeout: 20_000 });
   expect(await pressOpen(walk, more), "«Noch ein Beispiel ▶»").toBe(true);
   await page.waitForTimeout(1200);

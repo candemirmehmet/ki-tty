@@ -38,7 +38,9 @@ export function ExampleScene({
       ) : (
         <OmaExample onDone={() => setDone(true)} />
       )}
-      <Actions>
+      {/* One 72 px row until the example is done: the round's board needs the height. Done, the hint and the row
+          below the board are gone, so the three buttons may take two rows. */}
+      <Actions compact={!done}>
         {done && onMore && (
           <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}
