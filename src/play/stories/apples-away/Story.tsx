@@ -93,6 +93,8 @@ const stepIndex = (id: Step) => STEPS.findIndex((d) => d.id === id);
 
 const A_IDS = ["a0", "a1", "a2", "a3", "a4"] as const;
 const B_IDS = ["b0", "b1"] as const;
+/** A tap this soon after «anders» opened the WHY is the same double tap, not a pick. */
+const DOUBLE_TAP_MS = 400;
 
 export function ApplesAwayStory() {
   const k = useKitty();
@@ -214,9 +216,12 @@ export function ApplesAwayStory() {
 
   const both = () => () => count.run("left", 3, { speak: true, then: () => count.run("holes", 3, { speak: true }) });
 
+  // When «anders» opened the WHY: the second tap of a double tap lands on the reason card that took its place.
+  const whyAt = useRef(0);
   const decide = (choice: "same" | "different") => {
     k.cut();
     if (choice === "different") {
+      whyAt.current = performance.now();
       s.go("why");
       return;
     }
@@ -226,6 +231,7 @@ export function ApplesAwayStory() {
   };
 
   const why = (id: string) => {
+    if (performance.now() - whyAt.current < DOUBLE_TAP_MS) return;
     k.cut();
     if (id === "a") {
       fromWhy.current = true;
