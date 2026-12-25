@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import {
+  BalanceScale,
   Actions,
   BigButton,
   Hint,
@@ -24,7 +25,7 @@ import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BalanceBoard } from "./Board.tsx";
 import { MAIN, PRACTICE, cfgOf, mainOptions, mainWrongLine } from "./draws.ts";
 import type { PKey } from "./draws.ts";
-import { EqTrail, LOOK, Scale, ScaleIcon, StaticPan, eqOf } from "./parts.tsx";
+import { EqTrail, LOOK, ScaleIcon, StaticPan, eqOf } from "./parts.tsx";
 import { BalanceRun, EXAMPLES } from "./Run.tsx";
 import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
@@ -255,11 +256,12 @@ export function BalanceStory() {
 
         {step === "why" && (
           <div className="bl-wrap">
-            <Scale
+            <BalanceScale
+              className="bl-scale"
               left={<StaticPan boxes={1} items={0} fruit={MAIN.fruit} value={ANSWER} />}
               right={<StaticPan boxes={0} items={replay ? LEFT_ONLY : ANSWER} fruit={MAIN.fruit} shown={count.shown("ans")} />}
               tilt={replay ? -1 : 0}
-              label={k.t(T.scaleLabel(replay ? eqOf(1, 0, 0, LEFT_ONLY, -1) : eqOf(1, 0, 0, ANSWER)))}
+              label={T.scaleLabel(replay ? eqOf(1, 0, 0, LEFT_ONLY, -1) : eqOf(1, 0, 0, ANSWER))}
             />
             <div className="bl-side">
               <EqTrail eqs={[first, replay ? eqOf(1, 0, 0, LEFT_ONLY, -1) : eqOf(1, 0, 0, ANSWER)]} />

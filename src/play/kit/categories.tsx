@@ -11,7 +11,9 @@ export interface Category {
   readonly sign: ReactNode;
 }
 
-const INK = { stroke: "#3b2f2f", strokeWidth: 6, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
+/** The ink of every sign and door outline. */
+export const DOOR_INK = "#3b2f2f";
+const INK = { stroke: DOOR_INK, strokeWidth: 6, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
 const dot = (cx: number, cy: number, r = 5) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill="#3b2f2f" />;
 
 /** The doors of the home screen, in the order they hang. A door with no story behind it is left out. */
@@ -75,6 +77,8 @@ export const CATEGORIES: readonly Category[] = [
       </>
     ),
   },
+  // A kitchen weight: a trapezoid with a handle ring.
+  { id: "messen", title: KIT.doorMessen, color: "#a3e4db", sign: <path d="M22 20a8 8 0 0 1 16 0M14 50l6-30h20l6 30z" {...INK} /> },
   {
     id: "knobeln",
     title: KIT.doorKnobeln,

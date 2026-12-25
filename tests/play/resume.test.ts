@@ -73,7 +73,8 @@ describe("resume", () => {
     expect(openStart()).toBe(3);
     noteStep(3);
     forgetResume();
-    expect([...store.keys()]).toEqual([RESUME_KEY]);
+    // Opening a story also marks it seen (U02, seen.test.ts); U01 itself keeps the one key.
+    expect([...store.keys()].filter((key) => !key.startsWith("ki-tty.seen."))).toEqual([RESUME_KEY]);
     expect(store.get(RESUME_KEY)).toBe("");
     expect(readResume(["apples"])).toBeNull();
     store.set(RESUME_KEY, "nope:1");
