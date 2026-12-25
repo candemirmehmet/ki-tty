@@ -14368,6 +14368,830 @@
     "secondaryText": "Bir daha ister misin? «Bir daha» düğmesine tıkla. Daha zorunu istersen «Daha zor» düğmesine tıkla."
   },
   {
+    "cueId": "bead_chain.title",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Omas Perlenarmband",
+    "secondaryText": "Babaannenin boncuk bilekliği"
+  },
+  {
+    "cueId": "bead_chain.board.label",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Omas Armband",
+    "secondaryText": "Babaannenin bilekliği"
+  },
+  {
+    "cueId": "bead_chain.board.kitty_label",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Mein Armband",
+    "secondaryText": "Benim bilekliğim"
+  },
+  {
+    "cueId": "bead_chain.colour.blau",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "blau",
+    "secondaryText": "mavi"
+  },
+  {
+    "cueId": "bead_chain.colour.gelb",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "gelb",
+    "secondaryText": "sarı"
+  },
+  {
+    "cueId": "bead_chain.colour.rot",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "rot",
+    "secondaryText": "kırmızı"
+  },
+  {
+    "cueId": "bead_chain.colour.gruen",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "grün",
+    "secondaryText": "yeşil"
+  },
+  {
+    "cueId": "bead_chain.colour.lila",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "lila",
+    "secondaryText": "mor"
+  },
+  {
+    "cueId": "bead_chain.bead.blau",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "blaue Perle",
+    "secondaryText": "mavi boncuk"
+  },
+  {
+    "cueId": "bead_chain.bead.gelb",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "gelbe Perle",
+    "secondaryText": "sarı boncuk"
+  },
+  {
+    "cueId": "bead_chain.bead.rot",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "rote Perle",
+    "secondaryText": "kırmızı boncuk"
+  },
+  {
+    "cueId": "bead_chain.bead.gruen",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "grüne Perle",
+    "secondaryText": "yeşil boncuk"
+  },
+  {
+    "cueId": "bead_chain.bead.lila",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "lila Perle",
+    "secondaryText": "mor boncuk"
+  },
+  {
+    "cueId": "bead_chain.intro.line",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Miau! Oma fädelt ein Armband aus Perlen. Es wird lang, der Rest liegt noch im Nähkorb. Hilfst du ihr beim Fädeln?",
+    "secondaryText": "Miyav! Babaanne boncuklardan bir bileklik diziyor. Bileklik uzun olacak, kalanı dikiş sepetinde duruyor. Dizmesine yardım eder misin?"
+  },
+  {
+    "cueId": "bead_chain.intro.help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Das ist Omas Armband. Klick auf Los geht's, dann fädeln wir.",
+    "secondaryText": "Bu, babaannenin bilekliği. Hadi başlayalım'a tıkla, sonra boncuk dizeriz."
+  },
+  {
+    "cueId": "bead_chain.thread.line",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schau die Perlen an: blau, gelb, rot, blau, gelb, rot. Welche Perle kommt als Nächstes? Tipp sie unten an.",
+    "secondaryText": "Boncuklara bak: mavi, sarı, kırmızı, mavi, sarı, kırmızı. Sırada hangi boncuk var? Aşağıda ona dokun."
+  },
+  {
+    "cueId": "bead_chain.thread.hint",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp die nächste Perle an.",
+    "secondaryText": "Sıradaki boncuğa dokun."
+  },
+  {
+    "cueId": "bead_chain.thread.help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau, welche Farbe vor dem leeren Platz steht. Was kam am Anfang nach dieser Farbe? Tipp diese Perle unten an.",
+    "secondaryText": "Boş yerden önceki renge bak. Başta bu renkten sonra ne geliyordu? Aşağıda o boncuğa dokun."
+  },
+  {
+    "cueId": "bead_chain.thread.gentle",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, schau auf den Anfang: blau, gelb, rot. Dann geht es wieder von vorne los.",
+    "secondaryText": "Hmm, başa bak: mavi, sarı, kırmızı. Sonra yeniden baştan başlıyor."
+  },
+  {
+    "cueId": "bead_chain.thread.done",
+    "category": "bead_chain",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Zwölf Perlen. Die Farben kommen immer in der gleichen Reihenfolge.",
+    "secondaryText": "Mır mır! On iki boncuk. Renkler hep aynı sırayla geliyor."
+  },
+  {
+    "cueId": "bead_chain.thread.tray",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Perlen zum Fädeln",
+    "secondaryText": "Dizilecek boncuklar"
+  },
+  {
+    "cueId": "bead_chain.any.next",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Klick auf Weiter.",
+    "secondaryText": "Devam'a tıkla."
+  },
+  {
+    "cueId": "bead_chain.any.stamp_btn",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kern stempeln",
+    "secondaryText": "Parçayı damgala"
+  },
+  {
+    "cueId": "bead_chain.any.stamp_hint",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Kern stempeln.",
+    "secondaryText": "Parçayı damgala'ya tıkla."
+  },
+  {
+    "cueId": "bead_chain.any.pick_hint",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Welche Perle ist beim Schild? Tipp sie an.",
+    "secondaryText": "Etiketteki boncuk hangisi? Ona dokun."
+  },
+  {
+    "cueId": "bead_chain.core.ask",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich lege meine Lupe auf die erste Perle. Sie ist blau. Wo kommt die nächste blaue Perle? Tipp sie auf dem Faden an.",
+    "secondaryText": "Büyüteci ilk boncuğun üstüne koyuyorum. Mavi bir boncuk. Sonraki mavi boncuk nerede? İpte ona dokun."
+  },
+  {
+    "cueId": "bead_chain.core.hint",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp die nächste blaue Perle an.",
+    "secondaryText": "Sonraki mavi boncuğa dokun."
+  },
+  {
+    "cueId": "bead_chain.core.help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die Lupe zeigt die erste Perle. Geh mit dem Finger nach rechts, bis wieder eine blaue Perle kommt. Tipp sie an.",
+    "secondaryText": "Büyüteç ilk boncuğu gösteriyor. Parmağını sağa kaydır, yine mavi bir boncuk gelince dur. Ona dokun."
+  },
+  {
+    "cueId": "bead_chain.core.gentle_colour",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, diese Perle hat eine andere Farbe. Such die nächste blaue.",
+    "secondaryText": "Hmm, bu boncuğun rengi başka. Sonraki maviyi ara."
+  },
+  {
+    "cueId": "bead_chain.core.gentle_far",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Diese ist auch blau. Weiter links kommt schon eine blaue. Such sie.",
+    "secondaryText": "Bu da mavi. Daha solda bir mavi daha var. Onu ara."
+  },
+  {
+    "cueId": "bead_chain.core.found",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schnurr! Bei Perle 4 fängt es wieder an. Die ersten drei Perlen sind der Kern: blau, gelb, rot. Der Kern kommt immer wieder.",
+    "secondaryText": "Mır mır! Dördüncü boncukta desen yeniden başlıyor. İlk üç boncuk tekrar eden parça: mavi, sarı, kırmızı. Bu parça hep yeniden geliyor."
+  },
+  {
+    "cueId": "bead_chain.core.stamp",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Mit dem Stempel rahme ich den Kern ein. Jetzt du: Klick auf Kern stempeln, bis das ganze Armband Rahmen hat.",
+    "secondaryText": "Damgayla parçanın çevresine çerçeve çiziyorum. Şimdi sen: Bilekliğin hepsi çerçeve olana kadar Parçayı damgala'ya tıkla."
+  },
+  {
+    "cueId": "bead_chain.core.stamp_help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Jeder Rahmen hält einen Kern: blau, gelb, rot. Klick auf Kern stempeln. Dann kommt der nächste Rahmen.",
+    "secondaryText": "Her çerçevede bir parça var: mavi, sarı, kırmızı. Parçayı damgala'ya tıkla. Sonra bir sonraki çerçeve gelir."
+  },
+  {
+    "cueId": "bead_chain.core.see",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Vier Rahmen, und in jedem Rahmen das Gleiche: blau, gelb, rot. Zwölf Perlen sind vier Kerne.",
+    "secondaryText": "Dört çerçeve, her birinde aynı boncuklar: mavi, sarı, kırmızı. On iki boncuk, dört parça ediyor."
+  },
+  {
+    "cueId": "bead_chain.core.sign",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kern:",
+    "secondaryText": "Parça:"
+  },
+  {
+    "cueId": "bead_chain.kitty.line",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oma fädelt auch ein Armband für mich: gelb, blau, gelb, blau. Der Kern hat zwei Perlen. Welche Farbe hat Perle 10 im Nähkorb? Stempel zuerst die Kerne bis zum Schild.",
+    "secondaryText": "Babaanne bana da bir bileklik diziyor: sarı, mavi, sarı, mavi. Tekrar eden parçada iki boncuk var. Sepetteki onuncu boncuk ne renk? Önce etikete kadar parçaları damgala."
+  },
+  {
+    "cueId": "bead_chain.kitty.help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Jeder Rahmen hat zwei Plätze: gelb, dann blau. Klick auf Kern stempeln, bis ein Rahmen beim Schild ist. Dann tipp die Perle an, die dort sitzt.",
+    "secondaryText": "Her çerçevede iki yer var: önce sarı, sonra mavi. Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla. Sonra orada duran boncuğa dokun."
+  },
+  {
+    "cueId": "bead_chain.kitty.at_tag",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Der fünfte Rahmen endet genau beim Schild. Perle 10 ist die letzte Perle im Kern. Welche Perle ist es?",
+    "secondaryText": "Beşinci çerçeve tam etikette bitiyor. Onuncu boncuk, parçanın son boncuğu. Hangi boncuk?"
+  },
+  {
+    "cueId": "bead_chain.kitty.right",
+    "category": "bead_chain",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Blau. Zieh, Oma!",
+    "secondaryText": "Mır mır! Mavi. Çek, babaanne!"
+  },
+  {
+    "cueId": "bead_chain.kitty.gentle",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, schau den Rahmen beim Schild an. Welche Perle ist am Ende vom Kern?",
+    "secondaryText": "Hmm, etiketteki çerçeveye bak. Parçanın sonunda hangi boncuk var?"
+  },
+  {
+    "cueId": "bead_chain.kitty.even",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schau: 2, 4, 6, 8, 10. Bei meinem Armband ist jede gerade Perle blau!",
+    "secondaryText": "Bak: 2, 4, 6, 8, 10. Benim bilekliğimde her çift boncuk mavi!"
+  },
+  {
+    "cueId": "bead_chain.claim.line",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Jetzt Omas Armband. Perle 20 liegt noch im Nähkorb. Ich weiss es schon: Perle 20 ist blau, weil 20 gerade ist. Wie bei meinem Armband! Stimmt doch, oder?",
+    "secondaryText": "Şimdi babaannenin bilekliği. Yirminci boncuk hâlâ sepette. Ben biliyorum: Yirminci boncuk mavi, çünkü 20 çift sayı. Benim bilekliğimdeki gibi! Sence doğru mu?"
+  },
+  {
+    "cueId": "bead_chain.claim.yes",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ja, sie ist blau",
+    "secondaryText": "Evet, mavi"
+  },
+  {
+    "cueId": "bead_chain.claim.no",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Nein, eine andere Farbe",
+    "secondaryText": "Hayır, başka bir renk"
+  },
+  {
+    "cueId": "bead_chain.claim.hint",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Stimmt das? Klick auf deine Antwort.",
+    "secondaryText": "Doğru mu? Cevabına tıkla."
+  },
+  {
+    "cueId": "bead_chain.claim.help",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Perle 20 ist blau, weil 20 gerade ist. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es mit dem Stempel.",
+    "secondaryText": "Diyorum ki: Yirminci boncuk mavi, çünkü 20 çift sayı. Sen ne dersin? Bir cevaba tıkla. Sonra damgayla kontrol ederiz."
+  },
+  {
+    "cueId": "bead_chain.claim.check_yes",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir es! Klick auf Kern stempeln, bis ein Rahmen beim Schild ist.",
+    "secondaryText": "Hadi kontrol edelim! Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla."
+  },
+  {
+    "cueId": "bead_chain.claim.check_no",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Eine andere Farbe? Prüfen wir es! Klick auf Kern stempeln, bis ein Rahmen beim Schild ist.",
+    "secondaryText": "Başka bir renk mi? Hadi kontrol edelim! Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla."
+  },
+  {
+    "cueId": "bead_chain.claim.stamp_help",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Jeder Rahmen hält drei Perlen: blau, gelb, rot. Klick auf Kern stempeln, bis ein Rahmen beim Schild ist. Unten siehst du, wie weit du bist.",
+    "secondaryText": "Her çerçevede üç boncuk var: mavi, sarı, kırmızı. Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla. Ne kadar ilerlediğini aşağıda görürsün."
+  },
+  {
+    "cueId": "bead_chain.claim.in_frame",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Schau in den Rahmen beim Schild. Welche Perle sitzt beim Schild?",
+    "secondaryText": "Etiketteki çerçeveye bak. Etiketteki yerde hangi boncuk var?"
+  },
+  {
+    "cueId": "bead_chain.claim.gentle",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Hmm, schau in den Rahmen beim Schild: Perle 20 ist dort die zweite Perle. Welche Perle ist im Kern die zweite?",
+    "secondaryText": "Hmm, etiketteki çerçeveye bak: Yirminci boncuk orada ikinci sırada. Parçada ikinci boncuk hangisi?"
+  },
+  {
+    "cueId": "bead_chain.claim.oops",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Gelb! Wie Perle 2. Schau: Perle 2 ist gerade und gelb, Perle 4 ist gerade und blau. Da habe ich mich vertan!",
+    "secondaryText": "Sarı! İkinci boncuk gibi. Bak: İkinci boncuk çift ve sarı, dördüncü boncuk çift ve mavi. Yanılmışım!"
+  },
+  {
+    "cueId": "bead_chain.claim.you_right",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Du hattest recht. Gut, dass du es geprüft hast!",
+    "secondaryText": "Haklıymışsın. İyi ki kontrol ettin!"
+  },
+  {
+    "cueId": "bead_chain.claim.we_both",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Wir haben es beide geglaubt. Gut, dass wir es geprüft haben!",
+    "secondaryText": "İkimiz de öyle sandık. İyi ki kontrol ettik!"
+  },
+  {
+    "cueId": "bead_chain.claim.fix",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Bei meinem Armband hat der Kern zwei Perlen. Bei Omas Armband hat er drei. Darum zählen wir hier in Dreierschritten: 3, 6, 9.",
+    "secondaryText": "Benim bilekliğimde parçada iki boncuk var. Babaannenin bilekliğinde üç. Bu yüzden burada üçer sayıyoruz: 3, 6, 9."
+  },
+  {
+    "cueId": "bead_chain.why.lead",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Perle 20 sieht aus wie Perle 2.",
+    "secondaryText": "Yirminci boncuk ikinci boncuğa benziyor."
+  },
+  {
+    "cueId": "bead_chain.why.a",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil nach 18 Perlen der Kern neu anfängt.",
+    "secondaryText": "Çünkü 18 boncuktan sonra parça baştan başlar."
+  },
+  {
+    "cueId": "bead_chain.why.b",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil 20 eine gerade Zahl ist, wie die 2.",
+    "secondaryText": "Çünkü 20 de tıpkı 2 gibi bir çift sayıdır."
+  },
+  {
+    "cueId": "bead_chain.why.c",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Weil in der 20 und in der 2 eine 2 steht.",
+    "secondaryText": "Çünkü yirmide de ikide de bir 2 rakamı var."
+  },
+  {
+    "cueId": "bead_chain.why.hint",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf den Grund, der stimmt.",
+    "secondaryText": "Doğru sebebe tıkla."
+  },
+  {
+    "cueId": "bead_chain.why.help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau dir die drei Karten an. Warum sieht Perle 20 aus wie Perle 2? Klick auf den Grund.",
+    "secondaryText": "Üç karta bak. Yirminci boncuk neden ikinci boncuğa benziyor? Sebebin kartına tıkla."
+  },
+  {
+    "cueId": "bead_chain.why.gentle_b",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die 4 ist auch gerade. Und Perle 4 ist blau. Schau auf die Rahmen.",
+    "secondaryText": "Hmm, 4 de çift bir sayı. Dördüncü boncuk ise mavi. Çerçevelere bak."
+  },
+  {
+    "cueId": "bead_chain.why.gentle_c",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, in der 12 steht auch eine 2. Und Perle 12 ist rot. Schau auf die Rahmen.",
+    "secondaryText": "Hmm, on ikide de bir 2 rakamı var. On ikinci boncuk ise kırmızı. Çerçevelere bak."
+  },
+  {
+    "cueId": "bead_chain.why.once",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wähl noch einmal einen Grund.",
+    "secondaryText": "Bir sebep daha seç."
+  },
+  {
+    "cueId": "bead_chain.why.right",
+    "category": "bead_chain",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 18 Perlen sind sechs ganze Kerne. Dann fängt der Kern neu an: Perle 19 ist wie Perle 1, Perle 20 wie Perle 2.",
+    "secondaryText": "Mır mır! On sekiz boncuk altı tam parça eder. Sonra parça yeniden başlar: On dokuzuncu boncuk birinci gibi, yirminci boncuk ikinci gibi."
+  },
+  {
+    "cueId": "bead_chain.idea.idea",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "So findest du eine Perle weit hinten: Zähl in ganzen Kernen bis kurz vor ihren Platz. Dann zählst du im Kern weiter.",
+    "secondaryText": "Uzaktaki bir boncuğu böyle bulursun: Yerine yaklaşana kadar tam parçalarla say. Sonra parçanın içinde saymaya devam et."
+  },
+  {
+    "cueId": "bead_chain.idea.idea2",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Bei Omas Armband sind 99 Perlen 33 Kerne. Perle 100 ist also blau, wie Perle 1.",
+    "secondaryText": "Babaannenin bilekliğinde doksan dokuz boncuk otuz üç parça eder. Yani yüzüncü boncuk mavi, birinci boncuk gibi."
+  },
+  {
+    "cueId": "bead_chain.idea.useful",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Das hilft dir bei jedem Muster, das sich wiederholt.",
+    "secondaryText": "Bu, kendini tekrar eden her desende işine yarar."
+  },
+  {
+    "cueId": "bead_chain.idea.card",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "In ganzen Kernen zählen, dann im Kern weiter",
+    "secondaryText": "Tam parçalarla say, sonra parçanın içinde devam et"
+  },
+  {
+    "cueId": "bead_chain.idea.hint",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Jetzt üben.",
+    "secondaryText": "Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "bead_chain.idea.help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hier siehst du Omas Armband mit den Rahmen. Schau es dir in Ruhe an. Dann klick auf Jetzt üben.",
+    "secondaryText": "Burada babaannenin çerçeveli bilekliğini görüyorsun. Ona rahatça bak. Sonra Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "bead_chain.practice.scene",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Jetzt du! Oma fädelt neue Armbänder. Der Rest liegt im Nähkorb.",
+    "secondaryText": "Şimdi sen! Babaanne yeni bileklikler diziyor. Kalanı sepette."
+  },
+  {
+    "cueId": "bead_chain.practice.ask",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Welche Perle kommt an den Platz mit dem Schild? Tipp sie unten an.",
+    "secondaryText": "Etiketin olduğu yere hangi boncuk gelir? Aşağıda ona dokun."
+  },
+  {
+    "cueId": "bead_chain.practice.help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Such zuerst den Kern: Wo fängt das Armband wieder von vorne an? Mit Kern stempeln kommst du bis zum Schild. Dann tipp die Perle an.",
+    "secondaryText": "Önce tekrar eden parçayı bul: Bileklik nerede yeniden baştan başlıyor? Parçayı damgala ile etikete kadar gidersin. Sonra boncuğa dokun."
+  },
+  {
+    "cueId": "bead_chain.practice.right",
+    "category": "bead_chain",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau diese Perle liegt beim Schild.",
+    "secondaryText": "Mır mır! Etikette tam bu boncuk var."
+  },
+  {
+    "cueId": "bead_chain.practice.look",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau: Der Rahmen beim Schild zeigt diese Perle.",
+    "secondaryText": "Hmm, bak: Etiketteki çerçeve bu boncuğu gösteriyor."
+  },
+  {
+    "cueId": "bead_chain.practice.kitty_guess.blau",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich glaube, es ist die blaue Perle. Was meinst du?",
+    "secondaryText": "Bence mavi boncuk. Sen ne dersin?"
+  },
+  {
+    "cueId": "bead_chain.practice.kitty_guess.gelb",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich glaube, es ist die gelbe Perle. Was meinst du?",
+    "secondaryText": "Bence sarı boncuk. Sen ne dersin?"
+  },
+  {
+    "cueId": "bead_chain.practice.kitty_guess.rot",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich glaube, es ist die rote Perle. Was meinst du?",
+    "secondaryText": "Bence kırmızı boncuk. Sen ne dersin?"
+  },
+  {
+    "cueId": "bead_chain.practice.kitty_guess.gruen",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich glaube, es ist die grüne Perle. Was meinst du?",
+    "secondaryText": "Bence yeşil boncuk. Sen ne dersin?"
+  },
+  {
+    "cueId": "bead_chain.practice.kitty_guess.lila",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich glaube, es ist die lila Perle. Was meinst du?",
+    "secondaryText": "Bence mor boncuk. Sen ne dersin?"
+  },
+  {
+    "cueId": "bead_chain.practice.kitty_oops",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Da habe ich mich vertan. Gut, dass du hingeschaut hast!",
+    "secondaryText": "Aa! Yanılmışım. İyi ki baktın!"
+  },
+  {
+    "cueId": "bead_chain.practice.kitty_good",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Diesmal hatte ich recht. Du hast gut geprüft!",
+    "secondaryText": "Bu sefer haklıymışım. İyi kontrol ettin!"
+  },
+  {
+    "cueId": "bead_chain.practice.next",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Noch ein Armband? Klick auf Nochmal. Oder probier Steiler.",
+    "secondaryText": "Bir bileklik daha mı? Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+    "cueId": "bead_chain.steep.both",
+    "category": "bead_chain",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Zwei Armbänder, beide fangen mit Blau an. An welchem Platz sind beide zum ersten Mal wieder zusammen blau?",
+    "secondaryText": "İki bileklik, ikisi de maviyle başlıyor. İkisi ilk kez hangi yerde yeniden birlikte mavi olur?"
+  },
+  {
+    "cueId": "bead_chain.steep.both_hint",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf eine Zahl.",
+    "secondaryText": "Bir sayıya tıkla."
+  },
+  {
+    "cueId": "bead_chain.steep.both_help",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Oben hat der Kern weniger Perlen als unten. Stempel beide Kerne. Wo fangen beide Rahmen am gleichen Platz an? Klick auf diese Zahl.",
+    "secondaryText": "Üstteki parçada alttakinden az boncuk var. İki parçayı da damgala. İki çerçeve aynı yerde nerede başlıyor? O sayıya tıkla."
+  },
+  {
+    "cueId": "bead_chain.steep.both_right",
+    "category": "bead_chain",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Dort fangen beide Kerne am gleichen Platz neu an.",
+    "secondaryText": "Mır mır! Orada iki parça aynı yerde yeniden başlıyor."
+  },
+  {
+    "cueId": "bead_chain.steep.both_end",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, an diesem Platz enden beide Kerne. Einen Platz weiter fangen sie neu an.",
+    "secondaryText": "Hmm, bu yerde iki parça da bitiyor. Bir yer sonra yeniden başlıyorlar."
+  },
+  {
+    "cueId": "bead_chain.steep.both_one",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, hier fängt ein Kern neu an. Schau auf den anderen Rahmen.",
+    "secondaryText": "Hmm, burada bir parça yeniden başlıyor. Öbür çerçeveye bak."
+  },
+  {
+    "cueId": "bead_chain.steep.both_gentle",
+    "category": "bead_chain",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, stempeln wir beide Kerne zusammen.",
+    "secondaryText": "Hmm, iki parçayı birlikte damgalayalım."
+  },
+  {
+    "cueId": "bead_chain.steep.claim.n12",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Perle 12 ist wie Perle 2, weil 12 mit einer 2 endet. Stimmt doch, oder?",
+    "secondaryText": "On ikinci boncuk ikinci boncuk gibi, çünkü on iki, 2 ile bitiyor. Sence doğru mu?"
+  },
+  {
+    "cueId": "bead_chain.steep.claim.n13",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Perle 13 ist wie Perle 3, weil 13 mit einer 3 endet. Stimmt doch, oder?",
+    "secondaryText": "On üçüncü boncuk üçüncü boncuk gibi, çünkü on üç, 3 ile bitiyor. Sence doğru mu?"
+  },
+  {
+    "cueId": "bead_chain.steep.claim.n14",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Perle 14 ist wie Perle 4, weil 14 mit einer 4 endet. Stimmt doch, oder?",
+    "secondaryText": "On dördüncü boncuk dördüncü boncuk gibi, çünkü on dört, 4 ile bitiyor. Sence doğru mu?"
+  },
+  {
+    "cueId": "bead_chain.steep.claim.n23",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Perle 23 ist wie Perle 3, weil 23 mit einer 3 endet. Stimmt doch, oder?",
+    "secondaryText": "Yirmi üçüncü boncuk üçüncü boncuk gibi, çünkü yirmi üç, 3 ile bitiyor. Sence doğru mu?"
+  },
+  {
+    "cueId": "bead_chain.steep.claim_yes",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ja, sie sind gleich",
+    "secondaryText": "Evet, aynılar"
+  },
+  {
+    "cueId": "bead_chain.steep.claim_no",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Nein, sie sind anders",
+    "secondaryText": "Hayır, farklılar"
+  },
+  {
+    "cueId": "bead_chain.steep.claim_help",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Die letzte Ziffer zeigt die Perle. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es mit dem Stempel.",
+    "secondaryText": "Diyorum ki: Son rakam boncuğu gösterir. Sen ne dersin? Bir cevaba tıkla. Sonra damgayla kontrol ederiz."
+  },
+  {
+    "cueId": "bead_chain.steep.claim_oops",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Die zwei Perlen sind verschieden. Die letzte Ziffer hat mich getäuscht. Da habe ich mich vertan!",
+    "secondaryText": "İki boncuk birbirinden farklı. Son rakam beni yanılttı. Yanılmışım!"
+  },
+  {
+    "cueId": "bead_chain.steep.claim_fix.n3",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Hier hat der Kern drei Perlen. Darum zählen wir in Dreierschritten bis zum Schild.",
+    "secondaryText": "Burada parçada üç boncuk var. Bu yüzden etikete kadar üçer sayıyoruz."
+  },
+  {
+    "cueId": "bead_chain.steep.claim_fix.n4",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Hier hat der Kern vier Perlen. Darum zählen wir in Viererschritten bis zum Schild.",
+    "secondaryText": "Burada parçada dört boncuk var. Bu yüzden etikete kadar dörder sayıyoruz."
+  },
+  {
+    "cueId": "bead_chain.steep.claim_true_see",
+    "category": "bead_chain",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Die zwei Perlen sind gleich. Der Kern hat fünf Perlen, zwei Kerne sind 10. Darum passt hier die letzte Ziffer.",
+    "secondaryText": "İki boncuk aynı. Parçada beş boncuk var, iki parça 10 eder. Bu yüzden burada son rakam işe yarıyor."
+  },
+  {
+    "cueId": "bead_chain.steep.claim_label",
+    "category": "bead_chain",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Gleich oder anders?",
+    "secondaryText": "Aynı mı, farklı mı?"
+  },
+  {
     "cueId": "calendar_jumps.t.title",
     "category": "calendar_jumps",
     "emotion": "warm",
