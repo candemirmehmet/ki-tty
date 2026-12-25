@@ -2,7 +2,9 @@
 
 const CSS = `
 .pl-tile { position: relative; }
-.pl-tile-paw { position: absolute; top: 14px; right: 14px; pointer-events: none; opacity: 0.35; }
+.pl-tile-paw { position: absolute; top: 14px; right: 14px; pointer-events: none; opacity: 0.5; }
+/* The narrow tiles of a full door (150 px): closer to the corner, so the paw stays clear of a wide icon. */
+.pl-tiles[data-many] .pl-tile-paw { top: 8px; right: 8px; }
 `;
 
 /** Four toe pads and one sole pad in the frame's ink; the tile keeps its size with or without it. */

@@ -2,10 +2,11 @@ import { motion } from "motion/react";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../ui/lang.ts";
-import { DoorIcon, KIT, useKitty } from "./kit/index.ts";
+import { DoorIcon, KIT, PawMark, useKitty, wasSeen } from "./kit/index.ts";
 import type { Category, StoryDef } from "./kit/index.ts";
 
-function Tile({ index, className, onClick, icon, label }: { index: number; className?: string; onClick: () => void; icon: ReactNode; label: string }) {
+/** `seen` (U02): a quiet paw in the corner of a story she has opened; the tile keeps its size and name. */
+function Tile({ index, className, onClick, icon, label, seen = false }: { index: number; className?: string; onClick: () => void; icon: ReactNode; label: string; seen?: boolean }) {
   const k = useKitty();
   return (
     <motion.button
@@ -23,6 +24,7 @@ function Tile({ index, className, onClick, icon, label }: { index: number; class
         {icon}
       </span>
       <span>{label}</span>
+      {seen && <PawMark />}
     </motion.button>
   );
 }
@@ -108,7 +110,7 @@ export function CategoryScreen({ category, stories, onOpen }: { category: Catego
       {/* More than two rows of three: the smaller tiles, so a full door (zeit-geld holds 10) fits without scrolling. */}
       <div className="pl-tiles" data-many={stories.length > 6 ? "" : undefined}>
         {stories.map((s, i) => (
-          <Tile key={s.id} index={i} onClick={() => onOpen(s.id)} icon={s.icon} label={s.title[k.lang]} />
+          <Tile key={s.id} index={i} onClick={() => onOpen(s.id)} icon={s.icon} label={s.title[k.lang]} seen={wasSeen(s.id)} />
         ))}
       </div>
     </div>
