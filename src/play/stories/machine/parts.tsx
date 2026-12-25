@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { Person, Piece, Spot, Txt, nudgeWatch, sfx, useKitty, useWatching } from "../../kit/index.ts";
+import { Decision, Person, Piece, Spot, Txt, nudgeWatch, sfx, useKitty, useWatching } from "../../kit/index.ts";
 import type { Who } from "../../kit/index.ts";
 import { CrankSvg, MachineSvg, NumberBall } from "./art.tsx";
 import { apply, fitsRow, ruleKey } from "./rules.ts";
@@ -68,82 +68,80 @@ export function CardPiece({
   col,
   size = "card",
   disabled = false,
-  guide = false,
   chip = null,
 }: {
   id: string;
   col: Col;
   size?: CardSize;
   disabled?: boolean;
-  guide?: boolean;
   chip?: number | null;
 }) {
   return (
-    <Piece id={id} label={T.ruleName(col.rule)} disabled={disabled} guide={guide} className="machine-card-piece">
+    <Piece id={id} label={T.ruleName(col.rule)} disabled={disabled} className="machine-card-piece">
       <RuleCard rule={col.rule} who={col.who} size={size} chip={chip} />
     </Piece>
   );
 }
 
-/** The cards on offer, in a 2 x 2 grid under the machine. A card `away` (on the plate or a slot) leaves a gap. */
-export function CardTray({ rules, away, disabled = false, guide = null }: { rules: readonly Rule[]; away: readonly Rule[]; disabled?: boolean; guide?: Rule | null }) {
+/**
+ * The cards on offer, in a 2 x 2 grid under the machine. A card `away` (on the plate or a slot) leaves a gap.
+ * Picking a card is her decision: the hand rings the tray as a whole, never one card.
+ */
+export function CardTray({ rules, away, disabled = false }: { rules: readonly Rule[]; away: readonly Rule[]; disabled?: boolean }) {
   return (
-    <div className="machine-tray">
+    <Decision className="machine-tray">
       {rules.map((r) =>
         away.some((a) => ruleKey(a) === ruleKey(r)) ? (
           <span key={ruleKey(r)} className="machine-gap" />
         ) : (
-          <CardPiece key={ruleKey(r)} id={`card:${ruleKey(r)}`} col={{ rule: r }} disabled={disabled} guide={guide !== null && ruleKey(guide) === ruleKey(r)} />
+          <CardPiece key={ruleKey(r)} id={`card:${ruleKey(r)}`} col={{ rule: r }} disabled={disabled} />
         ),
       )}
-    </div>
+    </Decision>
   );
 }
 
 /**
  * The Vielleicht slots under the table. "open": empty slots take a card. "pieces": the cards can be dragged
- * (to the plate). "still": the cards only show. `gone` is the slot whose card sits on the plate now.
+ * (to the plate), so the slots are her decision; the switch to it comes with the crank, where focus moves anyway.
+ * "still": the cards only show. `gone` is the slot whose card sits on the plate now.
  */
 export function MaybeSlots({
   slots,
   mode,
   gone = null,
   chip = null,
-  guide = null,
   narrow = false,
 }: {
   slots: readonly Slot[];
   mode: "open" | "pieces" | "still";
   gone?: number | null;
   chip?: number | null;
-  guide?: number | null;
   narrow?: boolean;
 }) {
   const size: CardSize = narrow ? "narrow" : "card";
-  return (
-    <div className="machine-slots" data-narrow={narrow}>
-      {slots.map((s, i) => {
-        const card = s && gone !== i ? s : null;
-        if (card === null && mode === "open")
-          return (
-            <Spot key={i} id={`maybe:${i}`} label={T.maybe} className="machine-slot">
-              <SlotLabel />
-            </Spot>
-          );
-        return (
-          <div key={i} className="machine-slot" data-full={card !== null}>
-            {card === null ? (
-              <SlotLabel />
-            ) : mode === "pieces" ? (
-              <CardPiece id={`slot:${i}`} col={card} size={size} chip={chip} guide={guide === i} />
-            ) : (
-              <RuleCard rule={card.rule} who={card.who} size={size} chip={chip} />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
+  const cls = narrow ? "machine-slots machine-slots-narrow" : "machine-slots";
+  const items = slots.map((s, i) => {
+    const card = s && gone !== i ? s : null;
+    if (card === null && mode === "open")
+      return (
+        <Spot key={i} id={`maybe:${i}`} label={T.maybe} className="machine-slot">
+          <SlotLabel />
+        </Spot>
+      );
+    return (
+      <div key={i} className="machine-slot" data-full={card !== null}>
+        {card === null ? (
+          <SlotLabel />
+        ) : mode === "pieces" ? (
+          <CardPiece id={`slot:${i}`} col={card} size={size} chip={chip} />
+        ) : (
+          <RuleCard rule={card.rule} who={card.who} size={size} chip={chip} />
+        )}
+      </div>
+    );
+  });
+  return mode === "pieces" ? <Decision className={cls}>{items}</Decision> : <div className={cls}>{items}</div>;
 }
 
 function SlotLabel() {
@@ -528,7 +526,7 @@ const LOOK = `
 .machine-gap { width: 112px; height: 52px; border: 3px dashed #0000001a; border-radius: 12px; box-sizing: border-box; }
 .machine-slots { display: flex; justify-content: center; gap: 8px; }
 .pl-spot.machine-slot, .machine-slot { position: relative; display: grid; place-items: center; width: 130px; height: 60px; background: #f4f5ff; border: 3px dashed #b9bff0; border-radius: 14px; box-sizing: border-box; }
-.machine-slots[data-narrow="true"] .machine-slot { width: 96px; }
+.machine-slots-narrow .machine-slot { width: 96px; }
 .machine-slot[data-full="true"] { border-style: solid; background: #fff; }
 .machine-slot-label { font-size: 15px; font-weight: 700; color: #8a90c4; }
 .machine-slot[data-full="true"] .machine-slot-label { display: none; }

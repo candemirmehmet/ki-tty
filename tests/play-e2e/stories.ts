@@ -248,11 +248,36 @@ export const STORIES: readonly StoryWalk[] = [
     drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
     why: { backIntoExample: "practice entered by the step bar goes back to the last example, Story.tsx:118-123, 162-165" },
   },
+  // balance text.ts:157-158 (helpIntro) name the green start button.
+  {
+    id: "balance", pkg: "S8", steep: "shown", practiceEntry: "exempt", backIntoExample: false, colourNamed: ["GO"], fixedOrder: null,
+    drag: true, wide: true, uprightArea: true, decision: "numbers", tightRow: false,
+    why: { practiceEntry: "FT47: text.ts:160-162, 217-219, the idea and examples help (Story.tsx:41, 43), name «Nochmal»" },
+  },
+  {
+    id: "backwards", pkg: "S8", steep: "afterRound", practiceEntry: "exempt", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: {
+      steep: "PracticeBar shows once the round is done (Story.tsx:380-384)",
+      practiceEntry: "FT47: «Jetzt üben» is hand-made without ▶ and appears only once the morning or an example is done (getup.tsx:80-87, examples.tsx:61-70)",
+      backIntoExample: "back opens the morning or the example practice came from (Story.tsx:207)",
+    },
+  },
+  {
+    id: "bag-trick", pkg: "S8", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "judge", tightRow: false,
+    why: { backIntoExample: "back from practice opened in an example reopens that example (Story.tsx:146)" },
+  },
+  {
+    id: "machine", pkg: "S8", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
+    drag: true, wide: false, uprightArea: true, decision: "numbers", tightRow: false,
+    why: { steep: "the PracticeBar returns once the round is done (Story.tsx:528)" },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
 export const NOT_YET: readonly string[] = [
-  "backwards", "bag-trick", "balance", "machine", "pattern", "stairs", "word-patterns",
+  "pattern", "stairs", "word-patterns",
 ];
 
 export const SHARD_OF: Readonly<Record<PackageId, ShardId>> = {

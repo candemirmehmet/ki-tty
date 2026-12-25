@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Actions, BigButton, Hint, KIT, NumberChoices, PickPlace, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, KIT, MoreExamples, NumberChoices, PickPlace, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { BackwardsLook, TimeStrip, clockTime } from "./parts.tsx";
-import type { K } from "./practice.tsx";
+import type { K } from "./draws.ts";
 import { T } from "./text.ts";
 import { disp, timeDe, timeTr } from "./time.ts";
 
@@ -11,7 +11,7 @@ const FEEDBACK: Readonly<Record<number, Bi>> = { 440: T.getupGuessRight, 460: T.
 
 /**
  * The school morning: she picks a get-up time, walks the clock card back from 8:00 tile by tile, then plays
- * the morning forward. The step's lines (scene, ask) come from the story's onEnter.
+ * the morning forward. Example 0 of the examples step; its lines (scene, ask) come from the story's onEnter.
  */
 export function Getup({ onMore, practice }: { onMore: () => void; practice: Practice<K> }) {
   const k = useKitty();
@@ -69,7 +69,6 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
           onPick={choose}
           picked={pick}
           disabled={pick !== null}
-          guide={pick === null}
           text={disp}
           say={(t) => ({ de: timeDe(t), tr: timeTr(t) })}
         />
@@ -80,9 +79,7 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
         )}
         {checked && (
           <>
-            <BigButton tone="sun" quiet guide onClick={onMore}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
+            <MoreExamples line={T.exMore} onClick={onMore} quiet guide />
             <BigButton tone="go" quiet onClick={() => practice.next()}>
               <Txt line={KIT.practise} />
             </BigButton>

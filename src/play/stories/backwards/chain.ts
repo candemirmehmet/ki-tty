@@ -1,4 +1,5 @@
 // A day as a chain of events: a start value, then each event takes, adds or doubles. Pure, no React.
+import { answerOptions } from "../../kit/practice.ts";
 import type { Who } from "../../kit/index.ts";
 
 /** 0 Omas Guetzlidose, 1 Mamas Geldbeutel, 2 Opas Murmelsäckli, 3 Papas Apfelkorb. */
@@ -94,21 +95,19 @@ export function predictOptions(chain: Chain, steep: boolean): number[] {
 }
 
 /**
- * Steep: after the right bundle she works out the new value herself. The right value, the other direction's
- * value and near ones (± 10, ± 1), up to 100.
+ * Steep: after the right bundle she works out the new value herself. Four numbers from 0 to 100: the right
+ * value, her slips first (the other direction, off by ten), then the kit's neighbours; the right one's place
+ * moves under one key.
  */
-export function calcOptions(ev: Ev, after: number): number[] {
+export function calcOptions(ev: Ev, after: number, rand?: () => number): number[] {
   const dir = rightDir(ev.op);
   const v = moved(ev, after, dir);
   const other = moved(ev, after, dir === "in" ? "out" : "in");
-  const side = (after + ev.n) % 2 === 0 ? 1 : -1;
-  const out: number[] = [];
-  for (const c of [other, v + 10 * side, v - 10 * side, v + side, v - side]) {
-    if (out.length === 3) break;
-    if (Number.isInteger(c) && c >= 0 && c <= 100 && c !== v && !out.includes(c)) out.push(c);
-  }
-  return [v, ...out];
+  return answerOptions(v, [other, v + 10, v - 10], { count: 4, key: "backwards-calc", min: 0, max: 100, rand });
 }
+
+/** The reply to a value she picks: the right one moves the token on, every other one hears `pCalcAgain`, which names no number. */
+export const calcReply = (picked: number, right: number): "arrive" | "pCalcAgain" => (picked === right ? "arrive" : "pCalcAgain");
 
 /** The main story: Papa takes 5 for work, Oma bakes 10, Mama takes 3 for tea. 12, 7, 17, 14. */
 export const MAIN: Chain = makeChain(0, 12, [

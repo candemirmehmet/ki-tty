@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Hint, KIT, PickPlace, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, KIT, MoreExamples, PickPlace, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { BallRack, Board, IoTable, Machine, MachineLook, MaybeSlots, OutBall } from "./parts.tsx";
 import type { Col } from "./parts.tsx";
-import { apply, fitsAll, mal, plus, sameRule } from "./rules.ts";
+import { apply, fitsAll, mal, plus } from "./rules.ts";
 import type { Row, Rule } from "./rules.ts";
 import { T } from "./text.ts";
 
@@ -90,7 +90,8 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
       const card = ex.suspects[i].rule;
       if (!fitsAll(card, rows)) {
         setFlash(tested);
-        k.say(T.cardCross, { mood: "thinking" });
+        k.react("wrongPick");
+        k.say(T.cardCross);
         return false;
       }
       setPlate(i);
@@ -120,7 +121,6 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
   };
 
   const feeding = tested === null;
-  const right = ex.suspects.findIndex((c) => sameRule(c.rule, ex.rule));
   // The hand takes ball 1 (both racks have it; 0 would mean no guests), or 2 if 1 were the agreeing ball.
   const guideBall = feeding && funnel === null ? (ex.row.x === 1 ? 2 : 1) : null;
   const hint = done ? null : feeding ? T.hintFeed : T.hintVerdict;
@@ -146,7 +146,7 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
               />
             }
             table={<IoTable rows={rows} cols={ex.suspects} flash={flash} />}
-            slots={<MaybeSlots slots={ex.suspects} mode={tested !== null && !done ? "pieces" : "still"} gone={plate} guide={right} />}
+            slots={<MaybeSlots slots={ex.suspects} mode={tested !== null && !done ? "pieces" : "still"} gone={plate} />}
             bottom={<BallRack from={ex.rack[0]} to={ex.rack[1]} disabled={!feeding} guide={guideBall} />}
           />
         </PickPlace>
@@ -157,9 +157,7 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
           ◀ <Txt line={T.toIdea} />
         </BigButton>
         {done && onMore && (
-          <BigButton tone="sun" quiet guide onClick={onMore}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}
         {done && (
           <BigButton tone="go" guide={!onMore} onClick={onPractice}>

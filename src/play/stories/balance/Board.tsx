@@ -52,10 +52,12 @@ interface Props {
   readonly teach?: boolean;
   /** Called once when the box stands alone; `shared` tells whether plates were used. */
   readonly onDone?: (shared: boolean) => void;
+  /** One 72 px action row (a number row and its hint), so the Scene keeps 556 px. */
+  readonly compact?: boolean;
   readonly children?: ReactNode;
 }
 
-export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = false, onDone, children }: Props) {
+export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = false, onDone, compact = false, children }: Props) {
   const k = useKitty();
   const [gone, setGone] = useState<Gone>(() => (solved ? allTaken(cfg) : NONE));
   const [plates, setPlates] = useState<readonly number[] | null>(() => {
@@ -125,10 +127,9 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     return "done";
   };
 
-  const tookLine = (t: Took, s: Side, kind: Kind) => {
+  const tookLine = (t: Took, s: Side) => {
     if (t === "tipped") {
       sfx.boing();
-      k.react("tumble", { item: kind === "b" ? <BoxSvg size={36} /> : <Fruit kind={cfg.fruit} size={36} /> });
       k.say(s === "L" ? T.tippedL : T.tippedR, { mood: "confused" });
     } else if (t === "level") {
       sfx.group();
@@ -145,7 +146,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     const kind = piece[2] as Kind;
     if (!canTake(s, kind)) return false;
     k.cut();
-    tookLine(doTake(s, kind), s, kind);
+    tookLine(doTake(s, kind), s);
     return true;
   };
 
@@ -167,7 +168,8 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     const j = Number(spot.slice(1));
     if ((plates[j] ?? 0) > Math.min(...plates)) {
       k.cut();
-      k.say(T.fair, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.fair);
       return false;
     }
     addTo(j);
@@ -197,7 +199,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
             const t = doTake("R", kind);
             setRunning(false);
             if (t === "level") k.say(T.demoTakeNow, { mood: "happy" });
-            else tookLine(t, "R", kind);
+            else tookLine(t, "R");
           }),
         );
       }),
@@ -305,7 +307,8 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
   if (plates) {
     const mid = eqOf(aLb, aLi, aRb, aRi);
     if (mid !== first) eqs.push(mid);
-    if (done) eqs.push(eqOf(1, 0, 0, cfg.h));
+    // "? = h" with plates is the answer itself: it waits for her number.
+    if (done && reveal) eqs.push(eqOf(1, 0, 0, cfg.h));
   } else {
     const nowEq = eqOf(aLb, aLi, aRb, aRi, tilt);
     if (nowEq !== first) eqs.push(nowEq);
@@ -340,7 +343,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
           </div>
         </PickPlace>
       </Scene>
-      <Actions>
+      <Actions compact={compact}>
         {now && <Hint line={now.hint} silent={now.silent} />}
         {offer && (
           <span className="bl-show" data-guide={teach ? "tap" : undefined}>
