@@ -101,7 +101,7 @@ export const T = {
     snowNext3: { de: "Und der dritte?", tr: "Peki üçüncüsü?" }, // NEW
     snowGentle: { de: "Hmm, schau auf zwei Nachbarn, die du lesen kannst. So gross ist jeder Sprung.", tr: "Hmm, okuyabildiğin iki komşu vagona bak. Her sıçrama o kadar büyük." }, // NEW
     right: { de: "Schnurr! Genau diese Zahl.", tr: "Mır mır! Tam bu sayı." }, // NEW
-    look: { de: "Hmm, schau: Der Zug zeigt die Zahl. Zähl die Sprünge mit mir nach.", tr: "Hmm, bak: Tren sayıyı gösteriyor. Sıçramaları benimle birlikte say." }, // NEW
+    look: { de: "Hmm, schau: Der Zug ist aus dem Tunnel. Der Wagen mit dem Schild zeigt die Zahl. Jeder goldene Bogen ist der gleiche Sprung.", tr: "Hmm, bak: Tren tünelden çıktı. Etiketli vagon sayıyı gösteriyor. Her altın yay aynı sıçrama." }, // NEW
     kittyRule: { de: "Ich rechne einfach: Wagennummer mal Sprung. Was meinst du?", tr: "Ben kolayca hesaplıyorum: vagon numarası kere sıçrama. Sen ne dersin?" }, // NEW
     kittyOopsWhy: { de: "Dieser Zug startet mit einer anderen Zahl als dem Sprung. Startzahl und Sprünge, so geht es immer.", tr: "Bu tren sıçramadan başka bir sayıyla başlıyor. Başlangıç sayısı ve sıçramalar, hep böyle olur." }, // NEW
     kittyOops: { de: "Oh! Da habe ich mich vertan. Gut, dass du hingeschaut hast!", tr: "Aa! Yanılmışım. İyi ki baktın!" }, // NEW

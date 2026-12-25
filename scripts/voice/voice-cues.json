@@ -34492,8 +34492,8 @@
     "category": "number_train",
     "emotion": "warm",
     "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
-    "primaryText": "Hmm, schau: Der Zug zeigt die Zahl. Zähl die Sprünge mit mir nach.",
-    "secondaryText": "Hmm, bak: Tren sayıyı gösteriyor. Sıçramaları benimle birlikte say."
+    "primaryText": "Hmm, schau: Der Zug ist aus dem Tunnel. Der Wagen mit dem Schild zeigt die Zahl. Jeder goldene Bogen ist der gleiche Sprung.",
+    "secondaryText": "Hmm, bak: Tren tünelden çıktı. Etiketli vagon sayıyı gösteriyor. Her altın yay aynı sıçrama."
   },
   {
     "cueId": "number_train.practice.kitty_rule",

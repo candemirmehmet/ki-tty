@@ -12,6 +12,7 @@ const ID = "number-train";
 const TAGS = { tag: storyTags(row(ID)) };
 const JUMPS = 1;
 const CLAIM = 3;
+const TUNNEL = 4;
 const STEP_NAMES = ["intro", "jumps", "snow", "claim", "tunnel", "why", "idea", "practice"];
 
 const round = (page: Page) => page.locator(".pl-story [class*='number-train-round-']").first();
@@ -115,6 +116,34 @@ test("walk:number-train-keys-only: step jumps by Tab, arrows and Enter only, foc
   await expect(nextBtn(page), "Weiter reached").toBeVisible();
   await expect.poll(() => page.evaluate(() => document.activeElement?.textContent ?? ""), { message: "focus on Weiter" }).toContain(KIT.next.de);
   expect(await page.evaluate(() => (window as unknown as { __walkPointers: number }).__walkPointers), "pointer events during the keys").toBe(0);
+});
+
+test("walk:number-train-tunnel-keys: step tunnel by keys, Weiter takes focus when the train is out", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(180_000);
+  await walk.open(ID);
+  await walk.goStep(TUNNEL);
+  await page.waitForTimeout(800);
+  const stage = page.locator(".pl-story .number-train-tunnel");
+  const focused = (sel: string) => page.evaluate((s) => !!document.activeElement?.matches(s), sel);
+  for (let i = 0; i < 60 && !(await focused(".pl-story .nt-gap")); i++) await page.keyboard.press("Tab");
+  for (let i = 0; i < 3; i++) {
+    await expect.poll(() => focused(".pl-story .nt-gap"), { message: `focus on a gap spot (${i + 1})` }).toBe(true);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+  }
+  await expect(stage).toHaveAttribute("data-phase", "gaps", { timeout: 5000 });
+  const onAnswer = (n: number) => page.evaluate((t) => !!document.activeElement?.matches(".pl-story [data-decision] button") && document.activeElement?.textContent?.trim() === t, String(n));
+  for (const [n, next] of [[19, "far"], [97, "done"]] as const) {
+    await expect.poll(() => focused(".pl-story [data-decision] button"), { message: `focus on the choices before ${n}` }).toBe(true);
+    for (let i = 0; i < 8 && !(await onAnswer(n)); i++) await page.keyboard.press("Tab");
+    expect(await onAnswer(n), `Tab reaches ${n}`).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("aria-disabled")), { timeout: 15_000, message: `${n} is live` }).not.toBe("true");
+    await page.keyboard.press("Enter");
+    await expect(stage).toHaveAttribute("data-phase", next, { timeout: 5000 });
+  }
+  await expect(nextBtn(page), "Weiter after the roll-out").toBeVisible({ timeout: 10_000 });
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent ?? ""), { message: "focus on Weiter" }).toContain(KIT.next.de);
 });
 
 test("walk:number-train-claim-check: after the verdict wagon 2 shows 7 beside the rule's 10", TAGS, async ({ page, walk }, info) => {

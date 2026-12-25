@@ -431,17 +431,19 @@ function TunnelPart({ onNext }: { onNext: () => void }) {
   const scene = useRef<HTMLDivElement>(null);
   const act = useRef<HTMLDivElement>(null);
   useHelp(phase === "gaps" ? T.tunnel.gapsHelp : phase === "far" ? T.tunnel.farHelp : null);
-  useFocusIn(phase === "count" ? scene : act, phase === "count" ? ".nt-gap" : "button:not(.pl-hint)", phase);
+  // Keyed on the roll-out too: Weiter appears only when the train is out, after the phase change.
+  useFocusIn(phase === "count" ? scene : act, phase === "count" ? ".nt-gap" : "button:not(.pl-hint)", `${phase}-${roll.running}`);
   const gap = (i: number) => {
     k.cut();
     sfx.place();
     const c = [...counted, i];
     setCounted(c);
-    k.say(NUMBERS[String(c.length)]);
-    if (c.length === 3) {
-      setPhase("gaps");
-      k.say(T.tunnel.three, { then: () => k.say(T.tunnel.gapsAsk) });
+    if (c.length < 3) {
+      k.say(NUMBERS[`n${c.length}`]);
+      return;
     }
+    setPhase("gaps");
+    k.say(NUMBERS.n3, { then: () => k.say(T.tunnel.three, { then: () => k.say(T.tunnel.gapsAsk) }) });
   };
   const pickGaps = (n: number) => {
     k.cut();
@@ -473,7 +475,7 @@ function TunnelPart({ onNext }: { onNext: () => void }) {
   };
   const arcs = new Map<number, Arc>(counted.map((i, j) => [i, { label: arcLabel(5), badge: j + 1, lit: ringFour }]));
   const rings = new Map<number, "on" | "strong">(ringFour ? [[1, "on"], [2, "on"], [3, "on"], [4, "on"]] : phase === "done" ? [[20, "strong"]] : []);
-  const hint: Bi = phase === "count" ? T.any.gapHint : phase === "done" ? T.any.next : T.any.pickHint;
+  const hint: Bi = phase === "count" ? T.any.gapHint : phase === "done" && !roll.running ? T.any.next : T.any.pickHint;
   return (
     <>
       <Scene>
