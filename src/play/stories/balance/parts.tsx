@@ -10,8 +10,17 @@ export function Fruit({ kind, size = 34 }: { kind: FruitKind; size?: number }) {
   return kind === "pear" ? <PearSvg size={size * 0.9} /> : <AppleSvg size={size} />;
 }
 
-/** A closed cardboard box with "?" or, once found, its number. */
-export function BoxSvg({ size = 46, value }: { size?: number; value?: number | null }) {
+/** A closed cardboard box with "?" or, once found, its number; `open`: lid up and empty, no sign. */
+export function BoxSvg({ size = 46, value, open: lidUp = false }: { size?: number; value?: number | null; open?: boolean }) {
+  if (lidUp) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M3 13 L10 3 L22 3 L15 13 Z" fill="#E7C27D" stroke="#8A5A2B" strokeWidth="2" strokeLinejoin="round" />
+        <rect x="3" y="13" width="34" height="24" rx="3" fill="#C98F52" stroke="#8A5A2B" strokeWidth="2" />
+        <path d="M5 15 H35 V19 H5 Z" fill="#6B4420" opacity="0.55" />
+      </svg>
+    );
+  }
   const open = value !== undefined && value !== null;
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">

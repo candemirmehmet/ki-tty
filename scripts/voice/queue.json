@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 945,
-  "characters": 63692,
-  "de": 475,
-  "tr": 470
+  "files": 1225,
+  "characters": 81034,
+  "de": 615,
+  "tr": 610
  },
  "files": [
   {
@@ -19,6 +19,20 @@
    "cueId": "kit.resume_ask",
    "why": "new",
    "text": "Kaldığın yerden devam etmek ister misin? Ya da bir kapı seç."
+  },
+  {
+   "file": "public/audio/kitty/de/kit.door_messen.mp3",
+   "lang": "de",
+   "cueId": "kit.door_messen",
+   "why": "new",
+   "text": "Messen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kit.door_messen.mp3",
+   "lang": "tr",
+   "cueId": "kit.door_messen",
+   "why": "new",
+   "text": "Ölçme."
   },
   {
    "file": "public/audio/kitty/de/kit.cell_ringed.mp3",
@@ -54,6 +68,1952 @@
    "cueId": "num.n10",
    "why": "new",
    "text": "on."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.ex.three.intro.mp3",
+   "lang": "de",
+   "cueId": "balance.ex.three.intro",
+   "why": "new",
+   "text": "Oma hat drei gleiche Schachteln auf die Waage gelegt und zwei Äpfel dazu. Rechts liegen vierzehn Äpfel. Die Waage ist gerade. Was ist in einer Schachtel?"
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.ex.three.intro.mp3",
+   "lang": "tr",
+   "cueId": "balance.ex.three.intro",
+   "why": "new",
+   "text": "Babaanne teraziye üç aynı kutu ve yanına iki elma koydu. Sağda on dört elma var. Terazi dümdüz. Bir kutuda ne var?"
+  },
+  {
+   "file": "public/audio/kitty/de/balance.ex.three.done.mp3",
+   "lang": "de",
+   "cueId": "balance.ex.three.done",
+   "why": "new",
+   "text": "Schnurr! drei mal Fragezeichen plus zwei ist vierzehn. Zuerst auf beiden Seiten zwei weg, dann zwölf Äpfel auf drei Teller. In jeder Schachtel sind vier."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.ex.three.done.mp3",
+   "lang": "tr",
+   "cueId": "balance.ex.three.done",
+   "why": "new",
+   "text": "Mır mır! üç kere soru işareti artı iki, on dört eder. Önce iki taraftan da iki aldık, sonra on iki elmayı üç tabağa paylaştırdık. Her kutuda dört elma var."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.first.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.first",
+   "why": "new",
+   "text": "Jetzt bist du dran! Du baust ein Rätsel für mich. Ich halte mir die Augen zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.first.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.first",
+   "why": "new",
+   "text": "Şimdi sıra sende! Benim için bir bilmece hazırla. Gözlerimi kapatıyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.again.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.again",
+   "why": "new",
+   "text": "Noch ein Rätsel für mich? Ich halte mir wieder die Augen zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.again.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.again",
+   "why": "new",
+   "text": "Benim için bir bilmece daha mı? Yine gözlerimi kapatıyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.hide.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.hide",
+   "why": "new",
+   "text": "Leg Äpfel in die offene Schachtel, so viele du willst, bis neun. Dann klick auf Schachtel zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.hide.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.hide",
+   "why": "new",
+   "text": "Açık kutuya istediğin kadar elma koy, en çok dokuz. Sonra Kutuyu kapat'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.hide_hint.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.hide_hint",
+   "why": "new",
+   "text": "Leg Äpfel in die Schachtel. Dann klick auf Schachtel zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.hide_hint.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.hide_hint",
+   "why": "new",
+   "text": "Kutuya elma koy. Sonra Kutuyu kapat'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.hide_help.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.hide_help",
+   "why": "new",
+   "text": "Zieh Äpfel aus dem Korb in die Schachtel, oder tipp sie an. Vorn auf der Schachtel siehst du, wie viele drin sind. Tippst du einen Apfel in der Schachtel an, kommt er zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.hide_help.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.hide_help",
+   "why": "new",
+   "text": "Sepetten kutuya elma sürükle ya da üstlerine dokun. Kutunun önünde kaç tane olduğunu görürsün. Kutudaki bir elmaya dokunursan geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.full.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.full",
+   "why": "new",
+   "text": "Die Schachtel ist voll. Klick auf Schachtel zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.full.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.full",
+   "why": "new",
+   "text": "Kutu doldu. Kutuyu kapat'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.close.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.close",
+   "why": "new",
+   "text": "Schachtel zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.close.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.close",
+   "why": "new",
+   "text": "Kutuyu kapat."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.beside.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.beside",
+   "why": "new",
+   "text": "Die Schachtel ist zu. Leg jetzt ein paar Äpfel neben die Schachtel, bis sechs. Dann klick auf Fertig."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.beside.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.beside",
+   "why": "new",
+   "text": "Kutu kapandı. Şimdi kutunun yanına birkaç elma koy, en çok altı. Sonra Tamam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.beside_hint.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.beside_hint",
+   "why": "new",
+   "text": "Leg Äpfel neben die Schachtel. Dann klick auf Fertig."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.beside_hint.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.beside_hint",
+   "why": "new",
+   "text": "Kutunun yanına elma koy. Sonra Tamam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.beside_help.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.beside_help",
+   "why": "new",
+   "text": "Zieh Äpfel aus dem Korb in die linke Schale, neben die Schachtel. Tippst du einen davon an, kommt er zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.beside_help.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.beside_help",
+   "why": "new",
+   "text": "Sepetten sol kefeye, kutunun yanına elma sürükle. Birine dokunursan geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.beside_full.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.beside_full",
+   "why": "new",
+   "text": "Das sind genug Äpfel neben der Schachtel. Klick auf Fertig."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.beside_full.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.beside_full",
+   "why": "new",
+   "text": "Kutunun yanında yeterince elma var. Tamam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.ready.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.ready",
+   "why": "new",
+   "text": "Fertig."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.ready.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.ready",
+   "why": "new",
+   "text": "Tamam."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.left_first.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.left_first",
+   "why": "new",
+   "text": "Zuerst kommen die Äpfel neben die Schachtel, links."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.left_first.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.left_first",
+   "why": "new",
+   "text": "Önce elmalar sola, kutunun yanına gider."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.level.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.level",
+   "why": "new",
+   "text": "Die Waage kippt nach links. Leg Äpfel in die rechte Schale, bis sie gerade ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.level.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.level",
+   "why": "new",
+   "text": "Terazi sola yattı. Terazi dümdüz olana kadar sağ kefeye elma koy."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.level_hint.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.level_hint",
+   "why": "new",
+   "text": "Leg Äpfel in die rechte Schale, bis die Waage gerade ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.level_hint.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.level_hint",
+   "why": "new",
+   "text": "Terazi dümdüz olana kadar sağ kefeye elma koy."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.level_help.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.level_help",
+   "why": "new",
+   "text": "Rechts müssen so viele Äpfel liegen wie links in der Schachtel und daneben zusammen. Zieh Äpfel in die rechte Schale oder tipp sie an."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.level_help.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.level_help",
+   "why": "new",
+   "text": "Sağda, soldaki kutuda ve yanındaki elmaların toplamı kadar elma olmalı. Elmaları sağ kefeye sürükle ya da üstlerine dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.too_many.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.too_many",
+   "why": "new",
+   "text": "Jetzt ist rechts schwerer. Tipp einen Apfel rechts an, dann kommt er zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.too_many.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.too_many",
+   "why": "new",
+   "text": "Şimdi sağ taraf daha ağır. Sağdaki bir elmaya dokun, geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.built.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.built",
+   "why": "new",
+   "text": "Gerade! Dein Rätsel ist fertig. Ich mache die Augen auf."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.built.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.built",
+   "why": "new",
+   "text": "Dümdüz! Bilmecen hazır. Gözlerimi açıyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.solve.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.solve",
+   "why": "new",
+   "text": "Ich nehme links und rechts das Gleiche weg, bis die Schachtel allein ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.solve.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.solve",
+   "why": "new",
+   "text": "Kutu yalnız kalana kadar soldan ve sağdan aynı şeyi alıyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.solve_left.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.solve_left",
+   "why": "new",
+   "text": "Ich nehme die Äpfel neben der Schachtel weg. Rechts lasse ich alles liegen."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.solve_left.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.solve_left",
+   "why": "new",
+   "text": "Kutunun yanındaki elmaları alıyorum. Sağdakilerin hepsi kalıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.i_say.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.i_say",
+   "why": "new",
+   "text": "Ich sage."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.i_say.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.i_say",
+   "why": "new",
+   "text": "Bence."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.judge.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.judge",
+   "why": "new",
+   "text": "Stimmt meine Zahl? Du weisst es, es ist dein Rätsel."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.judge.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.judge",
+   "why": "new",
+   "text": "Sayım doğru mu? Sen biliyorsun, bu senin bilmecen."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.yes.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.yes",
+   "why": "new",
+   "text": "Ja, das stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.yes.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.yes",
+   "why": "new",
+   "text": "Evet, doğru."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.no.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.no",
+   "why": "new",
+   "text": "Nein, es ist anders."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.no.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.no",
+   "why": "new",
+   "text": "Hayır, farklı."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.judge_hint.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.judge_hint",
+   "why": "new",
+   "text": "Stimmt das? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.judge_hint.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.judge_hint",
+   "why": "new",
+   "text": "Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.judge_help.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.judge_help",
+   "why": "new",
+   "text": "Ich habe eine Zahl gesagt. Ist das die Zahl in deiner Schachtel? Klick auf Ja oder Nein. Dann machst du die Schachtel auf."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.judge_help.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.judge_help",
+   "why": "new",
+   "text": "Bir sayı söyledim. Kutundaki sayı bu mu? Evet'e ya da Hayır'a tıkla. Sonra kutunu açarsın."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.open_btn.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.open_btn",
+   "why": "new",
+   "text": "Schachtel auf."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.open_btn.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.open_btn",
+   "why": "new",
+   "text": "Kutuyu aç."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.open.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.open",
+   "why": "new",
+   "text": "Mach deine Schachtel auf! Zählen wir."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.open.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.open",
+   "why": "new",
+   "text": "Kutunu aç! Hadi sayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.right.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.right",
+   "why": "new",
+   "text": "Schnurr! Meine Zahl stimmt. Dein Rätsel war gut!"
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.right.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.right",
+   "why": "new",
+   "text": "Mır mır! Sayım doğru. Bilmecen çok güzeldi!"
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.oops_left.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.oops_left",
+   "why": "new",
+   "text": "Oh! Ich habe nur links weggenommen, darum ist die Waage gekippt. Auf beiden Seiten gleich viel weg, dann stimmt es. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.oops_left.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.oops_left",
+   "why": "new",
+   "text": "Aa! Sadece soldan aldım, o yüzden terazi yana yattı. İki taraftan da aynı sayıda alınca doğru olur. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.oops_count.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.oops_count",
+   "why": "new",
+   "text": "Oh! In deiner Schachtel sind so viele, wie wir eben gezählt haben. Ich habe mich verzählt. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.oops_count.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.oops_count",
+   "why": "new",
+   "text": "Aa! Kutunda az önce saydığımız kadar elma var. Yanlış saymışım. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.praise.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.praise",
+   "why": "new",
+   "text": "Du hast mich gut geprüft!"
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.praise.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.praise",
+   "why": "new",
+   "text": "Beni çok iyi kontrol ettin!"
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.l.closed_box.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.l.closed_box",
+   "why": "new",
+   "text": "Deine Schachtel, zu."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.l.closed_box.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.l.closed_box",
+   "why": "new",
+   "text": "Senin kutun, kapalı."
+  },
+  {
+   "file": "public/audio/kitty/de/balance.riddle.l.basket.mp3",
+   "lang": "de",
+   "cueId": "balance.riddle.l.basket",
+   "why": "new",
+   "text": "Korb mit Äpfeln."
+  },
+  {
+   "file": "public/audio/kitty/tr/balance.riddle.l.basket.mp3",
+   "lang": "tr",
+   "cueId": "balance.riddle.l.basket",
+   "why": "new",
+   "text": "Elma sepeti."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.title.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.title",
+   "why": "new",
+   "text": "Omas Perlenarmband."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.title.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.title",
+   "why": "new",
+   "text": "Babaannenin boncuk bilekliği."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.board.label.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.board.label",
+   "why": "new",
+   "text": "Omas Armband."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.board.label.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.board.label",
+   "why": "new",
+   "text": "Babaannenin bilekliği."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.board.kitty_label.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.board.kitty_label",
+   "why": "new",
+   "text": "Mein Armband."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.board.kitty_label.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.board.kitty_label",
+   "why": "new",
+   "text": "Benim bilekliğim."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.colour.blau.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.colour.blau",
+   "why": "new",
+   "text": "blau."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.colour.blau.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.colour.blau",
+   "why": "new",
+   "text": "mavi."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.colour.gelb.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.colour.gelb",
+   "why": "new",
+   "text": "gelb."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.colour.gelb.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.colour.gelb",
+   "why": "new",
+   "text": "sarı."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.colour.rot.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.colour.rot",
+   "why": "new",
+   "text": "rot."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.colour.rot.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.colour.rot",
+   "why": "new",
+   "text": "kırmızı."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.colour.gruen.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.colour.gruen",
+   "why": "new",
+   "text": "grün."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.colour.gruen.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.colour.gruen",
+   "why": "new",
+   "text": "yeşil."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.colour.lila.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.colour.lila",
+   "why": "new",
+   "text": "lila."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.colour.lila.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.colour.lila",
+   "why": "new",
+   "text": "mor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.bead.blau.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.bead.blau",
+   "why": "new",
+   "text": "blaue Perle."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.bead.blau.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.bead.blau",
+   "why": "new",
+   "text": "mavi boncuk."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.bead.gelb.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.bead.gelb",
+   "why": "new",
+   "text": "gelbe Perle."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.bead.gelb.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.bead.gelb",
+   "why": "new",
+   "text": "sarı boncuk."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.bead.rot.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.bead.rot",
+   "why": "new",
+   "text": "rote Perle."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.bead.rot.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.bead.rot",
+   "why": "new",
+   "text": "kırmızı boncuk."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.bead.gruen.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.bead.gruen",
+   "why": "new",
+   "text": "grüne Perle."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.bead.gruen.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.bead.gruen",
+   "why": "new",
+   "text": "yeşil boncuk."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.bead.lila.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.bead.lila",
+   "why": "new",
+   "text": "lila Perle."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.bead.lila.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.bead.lila",
+   "why": "new",
+   "text": "mor boncuk."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.intro.line.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.intro.line",
+   "why": "new",
+   "text": "Miau! Oma fädelt ein Armband aus Perlen. Es wird lang, der Rest liegt noch im Nähkorb. Hilfst du ihr beim Fädeln?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.intro.line.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.intro.line",
+   "why": "new",
+   "text": "Miyav! Babaanne boncuklardan bir bileklik diziyor. Bileklik uzun olacak, kalanı dikiş sepetinde duruyor. Dizmesine yardım eder misin?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.intro.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.intro.help",
+   "why": "new",
+   "text": "Das ist Omas Armband. Klick auf Los geht's, dann fädeln wir."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.intro.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.intro.help",
+   "why": "new",
+   "text": "Bu, babaannenin bilekliği. Hadi başlayalım'a tıkla, sonra boncuk dizeriz."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.thread.line.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.thread.line",
+   "why": "new",
+   "text": "Schau die Perlen an: blau, gelb, rot, blau, gelb, rot. Welche Perle kommt als Nächstes? Tipp sie unten an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.thread.line.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.thread.line",
+   "why": "new",
+   "text": "Boncuklara bak: mavi, sarı, kırmızı, mavi, sarı, kırmızı. Sırada hangi boncuk var? Aşağıda ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.thread.hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.thread.hint",
+   "why": "new",
+   "text": "Tipp die nächste Perle an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.thread.hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.thread.hint",
+   "why": "new",
+   "text": "Sıradaki boncuğa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.thread.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.thread.help",
+   "why": "new",
+   "text": "Schau, welche Farbe vor dem leeren Platz steht. Was kam am Anfang nach dieser Farbe? Tipp diese Perle unten an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.thread.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.thread.help",
+   "why": "new",
+   "text": "Boş yerden önceki renge bak. Başta bu renkten sonra ne geliyordu? Aşağıda o boncuğa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.thread.gentle.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.thread.gentle",
+   "why": "new",
+   "text": "Hmm, schau auf den Anfang: blau, gelb, rot. Dann geht es wieder von vorne los."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.thread.gentle.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.thread.gentle",
+   "why": "new",
+   "text": "Hmm, başa bak: mavi, sarı, kırmızı. Sonra yeniden baştan başlıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.thread.done.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.thread.done",
+   "why": "new",
+   "text": "Schnurr! Zwölf Perlen. Die Farben kommen immer in der gleichen Reihenfolge."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.thread.done.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.thread.done",
+   "why": "new",
+   "text": "Mır mır! On iki boncuk. Renkler hep aynı sırayla geliyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.thread.tray.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.thread.tray",
+   "why": "new",
+   "text": "Perlen zum Fädeln."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.thread.tray.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.thread.tray",
+   "why": "new",
+   "text": "Dizilecek boncuklar."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.any.next.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.any.next",
+   "why": "new",
+   "text": "Klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.any.next.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.any.next",
+   "why": "new",
+   "text": "Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.any.stamp_btn.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.any.stamp_btn",
+   "why": "new",
+   "text": "Kern stempeln."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.any.stamp_btn.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.any.stamp_btn",
+   "why": "new",
+   "text": "Parçayı damgala."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.any.stamp_hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.any.stamp_hint",
+   "why": "new",
+   "text": "Klick auf Kern stempeln."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.any.stamp_hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.any.stamp_hint",
+   "why": "new",
+   "text": "Parçayı damgala'ya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.any.pick_hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.any.pick_hint",
+   "why": "new",
+   "text": "Welche Perle ist beim Schild? Tipp sie an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.any.pick_hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.any.pick_hint",
+   "why": "new",
+   "text": "Etiketteki boncuk hangisi? Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.ask.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.ask",
+   "why": "new",
+   "text": "Ich lege meine Lupe auf die erste Perle. Sie ist blau. Wo kommt die nächste blaue Perle? Tipp sie auf dem Faden an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.ask.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.ask",
+   "why": "new",
+   "text": "Büyüteci ilk boncuğun üstüne koyuyorum. Mavi bir boncuk. Sonraki mavi boncuk nerede? İpte ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.hint",
+   "why": "new",
+   "text": "Tipp die nächste blaue Perle an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.hint",
+   "why": "new",
+   "text": "Sonraki mavi boncuğa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.help",
+   "why": "new",
+   "text": "Die Lupe zeigt die erste Perle. Geh mit dem Finger nach rechts, bis wieder eine blaue Perle kommt. Tipp sie an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.help",
+   "why": "new",
+   "text": "Büyüteç ilk boncuğu gösteriyor. Parmağını sağa kaydır, yine mavi bir boncuk gelince dur. Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.gentle_colour.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.gentle_colour",
+   "why": "new",
+   "text": "Hmm, diese Perle hat eine andere Farbe. Such die nächste blaue."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.gentle_colour.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.gentle_colour",
+   "why": "new",
+   "text": "Hmm, bu boncuğun rengi başka. Sonraki maviyi ara."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.gentle_far.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.gentle_far",
+   "why": "new",
+   "text": "Diese ist auch blau. Weiter links kommt schon eine blaue. Such sie."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.gentle_far.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.gentle_far",
+   "why": "new",
+   "text": "Bu da mavi. Daha solda bir mavi daha var. Onu ara."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.found.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.found",
+   "why": "new",
+   "text": "Schnurr! Bei Perle vier fängt es wieder an. Die ersten drei Perlen sind der Kern: blau, gelb, rot. Der Kern kommt immer wieder."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.found.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.found",
+   "why": "new",
+   "text": "Mır mır! Dördüncü boncukta desen yeniden başlıyor. İlk üç boncuk tekrar eden parça: mavi, sarı, kırmızı. Bu parça hep yeniden geliyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.stamp.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.stamp",
+   "why": "new",
+   "text": "Mit dem Stempel rahme ich den Kern ein. Jetzt du: Klick auf Kern stempeln, bis das ganze Armband Rahmen hat."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.stamp.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.stamp",
+   "why": "new",
+   "text": "Damgayla parçanın çevresine çerçeve çiziyorum. Şimdi sen: Bilekliğin hepsi çerçeve olana kadar Parçayı damgala'ya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.stamp_help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.stamp_help",
+   "why": "new",
+   "text": "Jeder Rahmen hält einen Kern: blau, gelb, rot. Klick auf Kern stempeln. Dann kommt der nächste Rahmen."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.stamp_help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.stamp_help",
+   "why": "new",
+   "text": "Her çerçevede bir parça var: mavi, sarı, kırmızı. Parçayı damgala'ya tıkla. Sonra bir sonraki çerçeve gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.see.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.see",
+   "why": "new",
+   "text": "Vier Rahmen, und in jedem Rahmen das Gleiche: blau, gelb, rot. Zwölf Perlen sind vier Kerne."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.see.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.see",
+   "why": "new",
+   "text": "Dört çerçeve, her birinde aynı boncuklar: mavi, sarı, kırmızı. On iki boncuk, dört parça ediyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.core.sign.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.core.sign",
+   "why": "new",
+   "text": "Kern."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.core.sign.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.core.sign",
+   "why": "new",
+   "text": "Parça."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.kitty.line.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.kitty.line",
+   "why": "new",
+   "text": "Oma fädelt auch ein Armband für mich: gelb, blau, gelb, blau. Der Kern hat zwei Perlen. Welche Farbe hat Perle zehn im Nähkorb? Stempel zuerst die Kerne bis zum Schild."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.kitty.line.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.kitty.line",
+   "why": "new",
+   "text": "Babaanne bana da bir bileklik diziyor: sarı, mavi, sarı, mavi. Tekrar eden parçada iki boncuk var. Sepetteki onuncu boncuk ne renk? Önce etikete kadar parçaları damgala."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.kitty.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.kitty.help",
+   "why": "new",
+   "text": "Jeder Rahmen hat zwei Plätze: gelb, dann blau. Klick auf Kern stempeln, bis ein Rahmen beim Schild ist. Dann tipp die Perle an, die dort sitzt."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.kitty.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.kitty.help",
+   "why": "new",
+   "text": "Her çerçevede iki yer var: önce sarı, sonra mavi. Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla. Sonra orada duran boncuğa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.kitty.at_tag.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.kitty.at_tag",
+   "why": "new",
+   "text": "Der fünfte Rahmen endet genau beim Schild. Perle zehn ist die letzte Perle im Kern. Welche Perle ist es?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.kitty.at_tag.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.kitty.at_tag",
+   "why": "new",
+   "text": "Beşinci çerçeve tam etikette bitiyor. Onuncu boncuk, parçanın son boncuğu. Hangi boncuk?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.kitty.right.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.kitty.right",
+   "why": "new",
+   "text": "Schnurr! Blau. Zieh, Oma!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.kitty.right.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.kitty.right",
+   "why": "new",
+   "text": "Mır mır! Mavi. Çek, babaanne!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.kitty.gentle.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.kitty.gentle",
+   "why": "new",
+   "text": "Hmm, schau den Rahmen beim Schild an. Welche Perle ist am Ende vom Kern?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.kitty.gentle.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.kitty.gentle",
+   "why": "new",
+   "text": "Hmm, etiketteki çerçeveye bak. Parçanın sonunda hangi boncuk var?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.kitty.even.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.kitty.even",
+   "why": "new",
+   "text": "Schau: zwei, vier, sechs, acht, zehn. Bei meinem Armband ist jede gerade Perle blau!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.kitty.even.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.kitty.even",
+   "why": "new",
+   "text": "Bak: iki, dört, altı, sekiz, on. Benim bilekliğimde her çift boncuk mavi!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.line.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.line",
+   "why": "new",
+   "text": "Jetzt Omas Armband. Perle zwanzig liegt noch im Nähkorb. Ich weiss es schon: Perle zwanzig ist blau, weil zwanzig gerade ist. Wie bei meinem Armband! Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.line.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.line",
+   "why": "new",
+   "text": "Şimdi babaannenin bilekliği. Yirminci boncuk hâlâ sepette. Ben biliyorum: Yirminci boncuk mavi, çünkü yirmi çift sayı. Benim bilekliğimdeki gibi! Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.yes.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.yes",
+   "why": "new",
+   "text": "Ja, sie ist blau."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.yes.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.yes",
+   "why": "new",
+   "text": "Evet, mavi."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.no.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.no",
+   "why": "new",
+   "text": "Nein, eine andere Farbe."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.no.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.no",
+   "why": "new",
+   "text": "Hayır, başka bir renk."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.hint",
+   "why": "new",
+   "text": "Stimmt das? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.hint",
+   "why": "new",
+   "text": "Doğru mu? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.help",
+   "why": "new",
+   "text": "Ich sage: Perle zwanzig ist blau, weil zwanzig gerade ist. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es mit dem Stempel."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.help",
+   "why": "new",
+   "text": "Diyorum ki: Yirminci boncuk mavi, çünkü yirmi çift sayı. Sen ne dersin? Bir cevaba tıkla. Sonra damgayla kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.check_yes.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.check_yes",
+   "why": "new",
+   "text": "Prüfen wir es! Klick auf Kern stempeln, bis ein Rahmen beim Schild ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.check_yes.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.check_yes",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.check_no.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.check_no",
+   "why": "new",
+   "text": "Eine andere Farbe? Prüfen wir es! Klick auf Kern stempeln, bis ein Rahmen beim Schild ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.check_no.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.check_no",
+   "why": "new",
+   "text": "Başka bir renk mi? Hadi kontrol edelim! Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.stamp_help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.stamp_help",
+   "why": "new",
+   "text": "Jeder Rahmen hält drei Perlen: blau, gelb, rot. Klick auf Kern stempeln, bis ein Rahmen beim Schild ist. Unten siehst du, wie weit du bist."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.stamp_help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.stamp_help",
+   "why": "new",
+   "text": "Her çerçevede üç boncuk var: mavi, sarı, kırmızı. Etikete bir çerçeve gelene kadar Parçayı damgala'ya tıkla. Ne kadar ilerlediğini aşağıda görürsün."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.in_frame.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.in_frame",
+   "why": "new",
+   "text": "Schau in den Rahmen beim Schild. Welche Perle sitzt beim Schild?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.in_frame.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.in_frame",
+   "why": "new",
+   "text": "Etiketteki çerçeveye bak. Etiketteki yerde hangi boncuk var?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.gentle.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.gentle",
+   "why": "new",
+   "text": "Hmm, schau in den Rahmen beim Schild: Perle zwanzig ist dort die zweite Perle. Welche Perle ist im Kern die zweite?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.gentle.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.gentle",
+   "why": "new",
+   "text": "Hmm, etiketteki çerçeveye bak: Yirminci boncuk orada ikinci sırada. Parçada ikinci boncuk hangisi?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.oops.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.oops",
+   "why": "new",
+   "text": "Gelb! Wie Perle zwei. Schau: Perle zwei ist gerade und gelb, Perle vier ist gerade und blau. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.oops.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.oops",
+   "why": "new",
+   "text": "Sarı! İkinci boncuk gibi. Bak: İkinci boncuk çift ve sarı, dördüncü boncuk çift ve mavi. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.you_right.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.you_right",
+   "why": "new",
+   "text": "Du hattest recht. Gut, dass du es geprüft hast!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.you_right.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.you_right",
+   "why": "new",
+   "text": "Haklıymışsın. İyi ki kontrol ettin!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.we_both.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.we_both",
+   "why": "new",
+   "text": "Wir haben es beide geglaubt. Gut, dass wir es geprüft haben!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.we_both.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.we_both",
+   "why": "new",
+   "text": "İkimiz de öyle sandık. İyi ki kontrol ettik!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.claim.fix.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.claim.fix",
+   "why": "new",
+   "text": "Bei meinem Armband hat der Kern zwei Perlen. Bei Omas Armband hat er drei. Darum zählen wir hier in Dreierschritten: drei, sechs, neun."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.claim.fix.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.claim.fix",
+   "why": "new",
+   "text": "Benim bilekliğimde parçada iki boncuk var. Babaannenin bilekliğinde üç. Bu yüzden burada üçer sayıyoruz: üç, altı, dokuz."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.lead.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.lead",
+   "why": "new",
+   "text": "Perle zwanzig sieht aus wie Perle zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.lead.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.lead",
+   "why": "new",
+   "text": "Yirminci boncuk ikinci boncuğa benziyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.a.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.a",
+   "why": "new",
+   "text": "Weil nach achtzehn Perlen der Kern neu anfängt."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.a.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.a",
+   "why": "new",
+   "text": "Çünkü on sekiz boncuktan sonra parça baştan başlar."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.b.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.b",
+   "why": "new",
+   "text": "Weil zwanzig eine gerade Zahl ist, wie die zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.b.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.b",
+   "why": "new",
+   "text": "Çünkü yirmi de tıpkı iki gibi bir çift sayıdır."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.c.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.c",
+   "why": "new",
+   "text": "Weil in der zwanzig und in der zwei eine zwei steht."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.c.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.c",
+   "why": "new",
+   "text": "Çünkü yirmide de ikide de bir iki rakamı var."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.hint",
+   "why": "new",
+   "text": "Klick auf den Grund, der stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.hint",
+   "why": "new",
+   "text": "Doğru sebebe tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.help",
+   "why": "new",
+   "text": "Schau dir die drei Karten an. Warum sieht Perle zwanzig aus wie Perle zwei? Klick auf den Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.help",
+   "why": "new",
+   "text": "Üç karta bak. Yirminci boncuk neden ikinci boncuğa benziyor? Sebebin kartına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.gentle_b.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, die vier ist auch gerade. Und Perle vier ist blau. Schau auf die Rahmen."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.gentle_b.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, dört de çift bir sayı. Dördüncü boncuk ise mavi. Çerçevelere bak."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.gentle_c.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, in der zwölf steht auch eine zwei. Und Perle zwölf ist rot. Schau auf die Rahmen."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.gentle_c.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, on ikide de bir iki rakamı var. On ikinci boncuk ise kırmızı. Çerçevelere bak."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.once.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.once",
+   "why": "new",
+   "text": "Wähl noch einmal einen Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.once.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.once",
+   "why": "new",
+   "text": "Bir sebep daha seç."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.why.right.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.why.right",
+   "why": "new",
+   "text": "Schnurr! achtzehn Perlen sind sechs ganze Kerne. Dann fängt der Kern neu an: Perle neunzehn ist wie Perle eins, Perle zwanzig wie Perle zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.why.right.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.why.right",
+   "why": "new",
+   "text": "Mır mır! On sekiz boncuk altı tam parça eder. Sonra parça yeniden başlar: On dokuzuncu boncuk birinci gibi, yirminci boncuk ikinci gibi."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.idea.idea.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.idea.idea",
+   "why": "new",
+   "text": "So findest du eine Perle weit hinten: Zähl in ganzen Kernen bis kurz vor ihren Platz. Dann zählst du im Kern weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.idea.idea.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.idea.idea",
+   "why": "new",
+   "text": "Uzaktaki bir boncuğu böyle bulursun: Yerine yaklaşana kadar tam parçalarla say. Sonra parçanın içinde saymaya devam et."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.idea.idea2.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.idea.idea2",
+   "why": "new",
+   "text": "Bei Omas Armband sind neunundneunzig Perlen dreiunddreissig Kerne. Perle hundert ist also blau, wie Perle eins."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.idea.idea2.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.idea.idea2",
+   "why": "new",
+   "text": "Babaannenin bilekliğinde doksan dokuz boncuk otuz üç parça eder. Yani yüzüncü boncuk mavi, birinci boncuk gibi."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.idea.useful.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.idea.useful",
+   "why": "new",
+   "text": "Das hilft dir bei jedem Muster, das sich wiederholt."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.idea.useful.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.idea.useful",
+   "why": "new",
+   "text": "Bu, kendini tekrar eden her desende işine yarar."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.idea.card.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.idea.card",
+   "why": "new",
+   "text": "In ganzen Kernen zählen, dann im Kern weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.idea.card.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.idea.card",
+   "why": "new",
+   "text": "Tam parçalarla say, sonra parçanın içinde devam et."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.idea.hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.idea.hint",
+   "why": "new",
+   "text": "Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.idea.hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.idea.hint",
+   "why": "new",
+   "text": "Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.idea.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.idea.help",
+   "why": "new",
+   "text": "Hier siehst du Omas Armband mit den Rahmen. Schau es dir in Ruhe an. Dann klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.idea.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.idea.help",
+   "why": "new",
+   "text": "Burada babaannenin çerçeveli bilekliğini görüyorsun. Ona rahatça bak. Sonra Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.scene.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.scene",
+   "why": "new",
+   "text": "Jetzt du! Oma fädelt neue Armbänder. Der Rest liegt im Nähkorb."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.scene.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.scene",
+   "why": "new",
+   "text": "Şimdi sen! Babaanne yeni bileklikler diziyor. Kalanı sepette."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.ask.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.ask",
+   "why": "new",
+   "text": "Welche Perle kommt an den Platz mit dem Schild? Tipp sie unten an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.ask.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.ask",
+   "why": "new",
+   "text": "Etiketin olduğu yere hangi boncuk gelir? Aşağıda ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.help",
+   "why": "new",
+   "text": "Such zuerst den Kern: Wo fängt das Armband wieder von vorne an? Mit Kern stempeln kommst du bis zum Schild. Dann tipp die Perle an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.help",
+   "why": "new",
+   "text": "Önce tekrar eden parçayı bul: Bileklik nerede yeniden baştan başlıyor? Parçayı damgala ile etikete kadar gidersin. Sonra boncuğa dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.right.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.right",
+   "why": "new",
+   "text": "Schnurr! Genau diese Perle liegt beim Schild."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.right.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.right",
+   "why": "new",
+   "text": "Mır mır! Etikette tam bu boncuk var."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.look.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.look",
+   "why": "new",
+   "text": "Hmm, schau: Der Rahmen beim Schild zeigt diese Perle."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.look.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.look",
+   "why": "new",
+   "text": "Hmm, bak: Etiketteki çerçeve bu boncuğu gösteriyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.kitty_guess.blau.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.kitty_guess.blau",
+   "why": "new",
+   "text": "Ich glaube, es ist die blaue Perle. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.kitty_guess.blau.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.kitty_guess.blau",
+   "why": "new",
+   "text": "Bence mavi boncuk. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.kitty_guess.gelb.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.kitty_guess.gelb",
+   "why": "new",
+   "text": "Ich glaube, es ist die gelbe Perle. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.kitty_guess.gelb.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.kitty_guess.gelb",
+   "why": "new",
+   "text": "Bence sarı boncuk. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.kitty_guess.rot.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.kitty_guess.rot",
+   "why": "new",
+   "text": "Ich glaube, es ist die rote Perle. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.kitty_guess.rot.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.kitty_guess.rot",
+   "why": "new",
+   "text": "Bence kırmızı boncuk. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.kitty_guess.gruen.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.kitty_guess.gruen",
+   "why": "new",
+   "text": "Ich glaube, es ist die grüne Perle. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.kitty_guess.gruen.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.kitty_guess.gruen",
+   "why": "new",
+   "text": "Bence yeşil boncuk. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.kitty_guess.lila.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.kitty_guess.lila",
+   "why": "new",
+   "text": "Ich glaube, es ist die lila Perle. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.kitty_guess.lila.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.kitty_guess.lila",
+   "why": "new",
+   "text": "Bence mor boncuk. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.kitty_oops.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.kitty_oops",
+   "why": "new",
+   "text": "Oh! Da habe ich mich vertan. Gut, dass du hingeschaut hast!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.kitty_oops.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.kitty_oops",
+   "why": "new",
+   "text": "Aa! Yanılmışım. İyi ki baktın!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.kitty_good.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.kitty_good",
+   "why": "new",
+   "text": "Diesmal hatte ich recht. Du hast gut geprüft!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.kitty_good.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.kitty_good",
+   "why": "new",
+   "text": "Bu sefer haklıymışım. İyi kontrol ettin!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.practice.next.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.practice.next",
+   "why": "new",
+   "text": "Noch ein Armband? Klick auf Nochmal. Oder probier Steiler."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.practice.next.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.practice.next",
+   "why": "new",
+   "text": "Bir bileklik daha mı? Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.both.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.both",
+   "why": "new",
+   "text": "Zwei Armbänder, beide fangen mit Blau an. An welchem Platz sind beide zum ersten Mal wieder zusammen blau?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.both.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.both",
+   "why": "new",
+   "text": "İki bileklik, ikisi de maviyle başlıyor. İkisi ilk kez hangi yerde yeniden birlikte mavi olur?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.both_hint.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.both_hint",
+   "why": "new",
+   "text": "Klick auf eine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.both_hint.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.both_hint",
+   "why": "new",
+   "text": "Bir sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.both_help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.both_help",
+   "why": "new",
+   "text": "Oben hat der Kern weniger Perlen als unten. Stempel beide Kerne. Wo fangen beide Rahmen am gleichen Platz an? Klick auf diese Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.both_help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.both_help",
+   "why": "new",
+   "text": "Üstteki parçada alttakinden az boncuk var. İki parçayı da damgala. İki çerçeve aynı yerde nerede başlıyor? O sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.both_right.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.both_right",
+   "why": "new",
+   "text": "Schnurr! Dort fangen beide Kerne am gleichen Platz neu an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.both_right.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.both_right",
+   "why": "new",
+   "text": "Mır mır! Orada iki parça aynı yerde yeniden başlıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.both_end.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.both_end",
+   "why": "new",
+   "text": "Hmm, an diesem Platz enden beide Kerne. Einen Platz weiter fangen sie neu an."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.both_end.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.both_end",
+   "why": "new",
+   "text": "Hmm, bu yerde iki parça da bitiyor. Bir yer sonra yeniden başlıyorlar."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.both_one.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.both_one",
+   "why": "new",
+   "text": "Hmm, hier fängt ein Kern neu an. Schau auf den anderen Rahmen."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.both_one.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.both_one",
+   "why": "new",
+   "text": "Hmm, burada bir parça yeniden başlıyor. Öbür çerçeveye bak."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.both_gentle.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.both_gentle",
+   "why": "new",
+   "text": "Hmm, stempeln wir beide Kerne zusammen."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.both_gentle.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.both_gentle",
+   "why": "new",
+   "text": "Hmm, iki parçayı birlikte damgalayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim.n12.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim.n12",
+   "why": "new",
+   "text": "Perle zwölf ist wie Perle zwei, weil zwölf mit einer zwei endet. Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim.n12.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim.n12",
+   "why": "new",
+   "text": "On ikinci boncuk ikinci boncuk gibi, çünkü on iki, iki ile bitiyor. Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim.n13.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim.n13",
+   "why": "new",
+   "text": "Perle dreizehn ist wie Perle drei, weil dreizehn mit einer drei endet. Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim.n13.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim.n13",
+   "why": "new",
+   "text": "On üçüncü boncuk üçüncü boncuk gibi, çünkü on üç, üç ile bitiyor. Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim.n14.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim.n14",
+   "why": "new",
+   "text": "Perle vierzehn ist wie Perle vier, weil vierzehn mit einer vier endet. Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim.n14.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim.n14",
+   "why": "new",
+   "text": "On dördüncü boncuk dördüncü boncuk gibi, çünkü on dört, dört ile bitiyor. Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim.n23.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim.n23",
+   "why": "new",
+   "text": "Perle dreiundzwanzig ist wie Perle drei, weil dreiundzwanzig mit einer drei endet. Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim.n23.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim.n23",
+   "why": "new",
+   "text": "Yirmi üçüncü boncuk üçüncü boncuk gibi, çünkü yirmi üç, üç ile bitiyor. Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_yes.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_yes",
+   "why": "new",
+   "text": "Ja, sie sind gleich."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_yes.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_yes",
+   "why": "new",
+   "text": "Evet, aynılar."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_no.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_no",
+   "why": "new",
+   "text": "Nein, sie sind anders."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_no.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_no",
+   "why": "new",
+   "text": "Hayır, farklılar."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_help.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_help",
+   "why": "new",
+   "text": "Ich sage: Die letzte Ziffer zeigt die Perle. Was meinst du? Klick auf eine Antwort. Dann prüfen wir es mit dem Stempel."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_help.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_help",
+   "why": "new",
+   "text": "Diyorum ki: Son rakam boncuğu gösterir. Sen ne dersin? Bir cevaba tıkla. Sonra damgayla kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_oops.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_oops",
+   "why": "new",
+   "text": "Die zwei Perlen sind verschieden. Die letzte Ziffer hat mich getäuscht. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_oops.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_oops",
+   "why": "new",
+   "text": "İki boncuk birbirinden farklı. Son rakam beni yanılttı. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_fix.n3.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_fix.n3",
+   "why": "new",
+   "text": "Hier hat der Kern drei Perlen. Darum zählen wir in Dreierschritten bis zum Schild."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_fix.n3.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_fix.n3",
+   "why": "new",
+   "text": "Burada parçada üç boncuk var. Bu yüzden etikete kadar üçer sayıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_fix.n4.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_fix.n4",
+   "why": "new",
+   "text": "Hier hat der Kern vier Perlen. Darum zählen wir in Viererschritten bis zum Schild."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_fix.n4.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_fix.n4",
+   "why": "new",
+   "text": "Burada parçada dört boncuk var. Bu yüzden etikete kadar dörder sayıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_true_see.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_true_see",
+   "why": "new",
+   "text": "Die zwei Perlen sind gleich. Der Kern hat fünf Perlen, zwei Kerne sind zehn. Darum passt hier die letzte Ziffer."
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_true_see.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_true_see",
+   "why": "new",
+   "text": "İki boncuk aynı. Parçada beş boncuk var, iki parça on eder. Bu yüzden burada son rakam işe yarıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/bead_chain.steep.claim_label.mp3",
+   "lang": "de",
+   "cueId": "bead_chain.steep.claim_label",
+   "why": "new",
+   "text": "Gleich oder anders?"
+  },
+  {
+   "file": "public/audio/kitty/tr/bead_chain.steep.claim_label.mp3",
+   "lang": "tr",
+   "cueId": "bead_chain.steep.claim_label",
+   "why": "new",
+   "text": "Aynı mı, farklı mı?"
   },
   {
    "file": "public/audio/kitty/de/change.title.mp3",
