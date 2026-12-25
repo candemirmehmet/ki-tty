@@ -7,12 +7,14 @@ import { boxesOf, fits, only, placeOf, placeFirst, row, toPractice } from "./hel
 
 const PA_PREDICT = 3;
 
-test("walk:pattern-guess-place: the guess has 2 options with 16 from 14 and 18, and 16's place moves over mounts", { tag: storyTags(row("pattern")) }, async ({ walk }, info) => {
+test("walk:pattern-guess-place: the guess has 2 options with 16 from 14 and 18, and 16's place moves over mounts", { tag: storyTags(row("pattern")) }, async ({ page, walk }, info) => {
   only(info, "chrome");
   test.setTimeout(300_000);
   const places = new Set<number>();
   // The options are drawn once per mount of the story, so each visit opens the story afresh.
   for (let v = 0; v < 14 && places.size < 2; v++) {
+    // A hash change alone keeps the mounted story: a blank page first makes the next open a fresh load.
+    await page.goto("about:blank");
     await walk.open("pattern");
     await walk.goStep(PA_PREDICT);
     const { at, names } = await placeOf(walk, /^16$/);

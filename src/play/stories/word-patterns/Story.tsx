@@ -264,23 +264,19 @@ export function WordPatternsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  // A way on, like the practice bar: in the kit's practice wrapper so the show-me hand never picks it as
-  // "the only big button" while she has something else to choose.
-  const moreBtn = (onClick: () => void) => (
-    <div className="pl-practice">
+  // A way on. Beside «Jetzt üben» two big buttons stand side by side, so the show-me hand's "only big button"
+  // picks neither. Beside the practice bar it goes in the bar's wrapper, which the hand leaves alone; the walk
+  // reads `.pl-practice` as the practice bar, so no other screen uses that wrapper.
+  const moreBtn = (onClick: () => void, inBar = false) => {
+    const btn = (
       <BigButton tone="plain" onClick={onClick}>
         <Txt line={T.moreBtn} />
       </BigButton>
-    </div>
-  );
+    );
+    return inBar ? <div className="pl-practice">{btn}</div> : btn;
+  };
 
-  // «Jetzt üben» in the same wrapper, as the practice bar was: beside «Noch ein Beispiel» she chooses, and the hand
-  // must not pick it as the only big button.
-  const practise = (onClick: () => void) => (
-    <div className="pl-practice">
-      <PractiseButton onClick={onClick} />
-    </div>
-  );
+  const practise = (onClick: () => void) => <PractiseButton onClick={onClick} />;
 
   if (s.step === "examples") {
     const which = EXAMPLES[exSeq % EXAMPLES.length] ?? "loc";
@@ -310,7 +306,7 @@ export function WordPatternsStory() {
       <>
         <BackButton onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
-        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }), true)}
       </>
     );
     const key = `${s.visit}-${practice.round}`;

@@ -227,12 +227,18 @@ export const test = base.extend<{ walk: Walk }>({
   },
 });
 
-/** The numbers on the board, sorted: what a round is made of, the same in either language. */
+/**
+ * The numbers on the board, sorted: what a round is made of, the same in either language. Read per text node:
+ * joined text runs a caption into the next number differently per language ("Figur 1" + "4" against "4" + "2. şekil").
+ */
 export function boardNumbers(page: Page): Promise<string[]> {
   return page.locator(".pl-story").evaluate((root) => {
     const clone = root.cloneNode(true) as HTMLElement;
     clone.querySelectorAll(".pl-practice, .pl-bubble, [aria-hidden='true']").forEach((e) => e.remove());
-    return (clone.textContent ?? "").match(/\d+/g)?.sort() ?? [];
+    const out: string[] = [];
+    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) out.push(...((n.textContent ?? "").match(/\d+/g) ?? []));
+    return out.sort();
   });
 }
 
