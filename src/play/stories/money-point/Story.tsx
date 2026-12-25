@@ -9,7 +9,8 @@ import type { CheckView } from "./Examples.tsx";
 import { EX1, EX1_TOTAL, PIGGY_EX, ex1Options, ex2Options } from "./draws.ts";
 import { FOCUS, useFocusWhen, useOnce } from "./parts.tsx";
 import { PracticeRound, ROUND_SPEC } from "./Practice.tsx";
-import { ClaimStep, IdeaStep, IntroStep, PayStep, TagsStep, TenStep, WhyStep } from "./Steps.tsx";
+import { ClaimStep, drawTagsOrder, IdeaStep, IntroStep, PayStep, TagsStep, TenStep, WhyStep } from "./Steps.tsx";
+import type { TagsOrder } from "./Steps.tsx";
 import { T } from "./text.ts";
 import { MP_CSS } from "./style.ts";
 
@@ -49,6 +50,11 @@ export function MoneyPointStory() {
   });
   const step = s.step;
   const key = `${s.visit}-${k.lang}`;
+  const tagsKept = useRef<{ visit: number; order: TagsOrder } | null>(null);
+  const tagsOrder = (): TagsOrder => {
+    if (tagsKept.current?.visit !== s.visit) tagsKept.current = { visit: s.visit, order: drawTagsOrder() };
+    return tagsKept.current.order;
+  };
 
   // A language switch opens the step fresh (its key; the why step keeps its cards, K6) and restarts it with its first line: the cut drops every line of
   // the old state (the kit would run their thens after its re-said line), and the first line comes after that re-said
@@ -91,7 +97,7 @@ export function MoneyPointStory() {
   let body;
   if (step === "pay") body = <PayStep key={key} onNext={() => s.go("ten")} />;
   else if (step === "ten") body = <TenStep key={key} onNext={() => s.go("tags")} />;
-  else if (step === "tags") body = <TagsStep key={key} onNext={() => s.go("claim")} />;
+  else if (step === "tags") body = <TagsStep key={key} order={tagsOrder()} onNext={() => s.go("claim")} />;
   else if (step === "claim") body = <ClaimStep key={key} onNext={() => s.go("why")} />;
   else if (step === "why") body = <WhyStep key={s.visit} onNext={() => s.go("idea")} />;
   else if (step === "idea") body = <IdeaStep key={key} onMore={() => openExample(0)} onPractise={() => toPractice("idea")} />;

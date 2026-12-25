@@ -213,11 +213,19 @@ function TagText({ text, zero }: { text: string; zero: boolean }) {
   );
 }
 
-export function TagsStep({ onNext }: { onNext: () => void }) {
+/** Step 4's plate and tag order, drawn once per visit: the step remounts on a language switch, and a new shuffle then
+ *  would move the plates under her eyes (K1). */
+export interface TagsOrder {
+  readonly plates: readonly PlateId[];
+  readonly tags: readonly PlateId[];
+}
+export const drawTagsOrder = (): TagsOrder => ({ plates: shuffle(PLATES.de.map((p) => p.id)), tags: shuffle(PLATES.de.map((p) => p.id)) });
+
+export function TagsStep({ order, onNext }: { order: TagsOrder; onNext: () => void }) {
   const k = useKitty();
   const lang = k.lang;
-  const [plates] = useState(() => shuffle(PLATES[lang]));
-  const [tags] = useState(() => shuffle(PLATES[lang].map((p) => p.id)));
+  const plates = order.plates.map((id) => PLATES[lang].find((p) => p.id === id)!);
+  const tags = order.tags;
   const [placed, setPlaced] = useState<readonly PlateId[]>([]);
   const done = placed.length === 3;
   useHelp(done ? T.shared.next : null);
