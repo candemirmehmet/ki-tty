@@ -469,8 +469,10 @@ one unit (apples, grams). The heavier pan sinks 18 px and the beam turns 6 degre
 jump. `label` is read in her language (the group's accessible name, for example the equation on the scale).
 `width` defaults to 540 px; each pan is `panWidth(width) = (width - 28) / 2` (256 px at 540, 212 px at 452) and a
 pan's load wraps to rows of pieces with 2 px between them. `under={{ left?, right? }}` puts chips under each pan
-that move with it (a note with the pan's weight); none by default. Classes: `.pl-scale` (the root, plus
-`className`), `.pl-scale-pans`, `.pl-scale-pan`, `.pl-scale-load`, `.pl-scale-dish`, `.pl-scale-under`,
+that move with it (a note with the pan's weight); none by default. The chips sit in their own row below the foot
+(`.pl-scale-unders`, 26 px above it and 18 px below for the swing), never inside a pan: a chip on one side only
+would lift that pan's dish and draw a level scale tipped. Classes: `.pl-scale` (the root, plus `className`),
+`.pl-scale-pans`, `.pl-scale-pan`, `.pl-scale-load`, `.pl-scale-dish`, `.pl-scale-unders`, `.pl-scale-under`,
 `.pl-scale-stand`, `.pl-scale-beam`, `.pl-scale-post`, `.pl-scale-foot`. What lies in a pan, and any "fewest
 weights" maths, stays in the story.
 
