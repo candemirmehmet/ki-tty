@@ -22,6 +22,8 @@ export function useShow(key: number | null, steps: number, perMs: number, quick:
   useLayoutEffect(() => {
     if (key === null) {
       // Cleared in onEnter or for a new round: the old show stops here, and no line of it comes after the new one.
+      // Forgetting the key lets the same key after null start the show again.
+      seen.current = null;
       const p = pending.current;
       if (p) {
         cancel(p);

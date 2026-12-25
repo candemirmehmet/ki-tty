@@ -112,6 +112,8 @@ export interface RoundState {
   readonly right: boolean;
   readonly reached: readonly number[];
   readonly tray: Stacks;
+  /** The round in the other language this one was carried over from (`relang`), so the way back gives it again. */
+  readonly kept?: Round;
 }
 
 /** Where she stands: the last landing, else the price. */
@@ -149,20 +151,20 @@ export function drawRound(band: Band, lang: Lang, previous: Round | null, solo: 
  * The same round in the other language (Review Focus 1): it keeps its band and whether it carries KI-tty's slip (and
  * whether that slip is right); the tray empties and the stops reached are cleared, so the round starts again. The
  * amounts follow the times-ten link where it lands in the other language's range (Fr. 13.50 and 135 lira), else the
- * round draws anew in that range.
+ * round draws anew in that range. The round it came from stays beside it (`kept`), the way money-point keeps both
+ * languages' draws, so switching back gives the same round again (Fr. 7.00 to tr and back stays Fr. 7.00).
  */
 export function relang(s: RoundState, lang: Lang): RoundState {
   const { round } = s;
+  if (round.lang === lang) return { round, right: s.right, reached: [], tray: {}, kept: s.kept };
+  if (s.kept && s.kept.lang === lang) return { round: s.kept, right: s.right, reached: [], tray: {}, kept: round };
   const wantClaim = round.claim !== null;
   const keep = (r: Round) => !wantClaim || claimKind(r, r.band, lang) !== null;
-  let next: Round = round;
-  if (round.lang !== lang) {
-    const f = (v: number) => (lang === "tr" ? v * 10 : v / 10);
-    const mapped: Round = { price: f(round.price), note: f(round.note), band: round.band, lang, claim: null };
-    next = validRound(mapped) && keep(mapped) ? mapped : draw(round.band, lang, keep, null);
-  }
+  const f = (v: number) => (lang === "tr" ? v * 10 : v / 10);
+  const mapped: Round = { price: f(round.price), note: f(round.note), band: round.band, lang, claim: null };
+  const next = validRound(mapped) && keep(mapped) ? mapped : draw(round.band, lang, keep, null);
   const claim = wantClaim ? claimKind(next, next.band, lang) : null;
-  return { round: { ...next, claim }, right: s.right, reached: [], tray: {} };
+  return { round: { ...next, claim }, right: s.right, reached: [], tray: {}, kept: round };
 }
 
 /** The options of a round's total question: the answer, one likely slip (`mistakeFor`) and fillers of the same digit

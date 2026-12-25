@@ -1,7 +1,7 @@
 // The hundred board on the kit Grid: coloured layers, rings and glow drawn as Grid outlines, the digits on top in each
 // cell's target, one tab stop for all 100 cells. Paint, hop and ring shows run under KI-tty's watch.
 import { motion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { PawSvg } from "./art.tsx";
 import { Grid, GridAt, GridTap } from "./grid.tsx";
@@ -91,6 +91,8 @@ export function HundredBoard(props: HundredBoardProps) {
   const { pitch, start = 1, numbers = true, label, layers = [], rings = [], glow = [], open, onTap, cellName } = props;
   const decision = props.decision ?? onTap !== undefined;
   const { lang, calm } = useKitty();
+  // One pattern id per board: several boards on one screen (times-board idea step) would otherwise repeat an id.
+  const dotsId = `pl-hb-dots-${useId().replace(/[^\w-]/g, "")}`;
 
   const paint = props.paint ?? null;
   const hop = props.hop ?? null;
@@ -145,7 +147,7 @@ export function HundredBoard(props: HundredBoardProps) {
         continue;
       }
       outlines.push({ id: `${L.id}:${n}`, at: at(n), fill: L.color, color: L.color, width: 0, radius: 0 });
-      if (L.look === "dots") outlines.push({ id: `${L.id}:${n}:dots`, at: at(n), fill: "url(#pl-hb-dots)", color: L.color, width: 0, radius: 0 });
+      if (L.look === "dots") outlines.push({ id: `${L.id}:${n}:dots`, at: at(n), fill: `url(#${dotsId})`, color: L.color, width: 0, radius: 0 });
     }
   }
   for (const n of glow) if (onBoard(n, start)) outlines.push({ id: `glow:${n}`, at: at(n), color: GLOW, width: 3, pad: -2, glow: true });
@@ -256,7 +258,7 @@ export function HundredBoard(props: HundredBoardProps) {
       <HbStyle />
       <svg className="pl-hb-defs" aria-hidden="true">
         <defs>
-          <pattern id="pl-hb-dots" width={8} height={8} patternUnits="userSpaceOnUse">
+          <pattern id={dotsId} width={8} height={8} patternUnits="userSpaceOnUse">
             <circle cx={4} cy={4} r={1.6} fill={INK} opacity={0.4} />
           </pattern>
         </defs>
