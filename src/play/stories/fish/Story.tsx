@@ -9,6 +9,7 @@ import {
   MathCard,
   PlateSvg,
   PracticeBar,
+  PractiseButton,
   SameOrDifferent,
   Scene,
   Txt,
@@ -20,8 +21,9 @@ import {
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { Band, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Band, StepDef } from "../../kit/index.ts";
 import { BigRound } from "./BigRound.tsx";
+import { PRACTICE } from "./draws.ts";
 import { EXAMPLES, Example } from "./Examples.tsx";
 import type { ExampleKind } from "./Examples.tsx";
 import { FishRound, HelpCard, Plate } from "./Round.tsx";
@@ -31,24 +33,16 @@ import { T } from "./text.ts";
 type Step = "intro" | "seven" | "three" | "decide" | "why" | "idea" | "examples" | "practice";
 
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.scene, mood: "proud", help: T.helpIntro },
-  { id: "seven" }, // onEnter: the scene line, then what to do
-  { id: "three" },
-  { id: "decide", line: T.question, mood: "thinking", help: T.helpDecide },
-  { id: "why", help: T.helpWhy }, // WhyChooser says its prompt
-  { id: "idea", help: T.helpChoose }, // onEnter chains the idea, what it is good for, the choice
-  { id: "examples" }, // the example says its own first line
-  { id: "practice" }, // the round says its own first line
+  { id: "intro", kind: "intro", line: T.scene, mood: "proud", help: T.helpIntro },
+  { id: "seven", kind: "show" }, // onEnter: the scene line, then what to do
+  { id: "three", kind: "show" },
+  { id: "decide", kind: "decide", line: T.question, mood: "thinking", help: T.helpDecide },
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser says its prompt
+  { id: "idea", kind: "show", help: T.helpChoose }, // onEnter chains the idea, what it is good for, the choice
+  { id: "examples", kind: "examples" }, // the example says its own first line
+  { id: "practice", kind: "practice" }, // the round says its own first line
 ];
 const ORDER: readonly Step[] = STEPS.map((s) => s.id);
-
-// Normal: two or more each, so German never needs "1 Fische". Steep: big minus small where the ones
-// run short, so a bundle has to be opened (123 - 14); the round then swaps them.
-const PRACTICE: PracticeSpec<"have" | "want"> = {
-  normal: { have: [2, 9], want: [2, 9] },
-  steep: { have: [101, 199], want: [11, 99] },
-  where: (n, band) => band === "normal" || n.have % 10 < n.want % 10,
-};
 
 export function FishStory() {
   const k = useKitty();
@@ -181,8 +175,7 @@ export function FishStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
-    k.react("hop");
+    k.react("wrongPick");
     const again = () => k.say(T.whyAgain, { mood: "thinking" });
     if (id === "b") {
       setHelp({ kind: "left", total: 7, gone: 3 });
@@ -242,12 +235,8 @@ export function FishStory() {
         practice.next(b);
       },
     };
-    const bar = (
-      <>
-        {moreButton}
-        <PracticeBar practice={newRound} />
-      </>
-    );
+    // «Noch ein Beispiel» stays out of the practice row (one row); the examples stay reachable by Zurück and the dots.
+    const bar = <PracticeBar practice={newRound} />;
     return (
       <>
         {practice.band === "steep" ? (
@@ -322,6 +311,7 @@ export function FishStory() {
         {step === "why" && (
           <WhyChooser
             key={s.visit}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },
@@ -335,9 +325,7 @@ export function FishStory() {
           <>
             <Hint line={T.chooseHint} silent />
             {moreButton}
-            <BigButton quiet onClick={() => s.go("practice")}>
-              <Txt line={KIT.practise} /> ▶
-            </BigButton>
+            <PractiseButton onClick={() => s.go("practice")} />
           </>
         )}
       </Actions>
@@ -372,7 +360,7 @@ function Claim({ sign }: { sign: "=" | "≠" }) {
 
 const LOOK = `
 .fi-claim { align-self: center; display: flex; gap: 20px; align-items: center; padding: 28px 44px; font-size: 64px; background: #fff; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
-.fi-claim-eq { color: #ff7a6b; }
+.fi-claim-eq { color: #c9483a; }
 .fi-q { color: #6c7bd9; font-size: 1.1em; }
 .fi-idea { align-self: center; font-size: 28px; }
 .fi-plate-area { position: relative; align-self: center; width: min(100%, 640px); min-height: 150px; }

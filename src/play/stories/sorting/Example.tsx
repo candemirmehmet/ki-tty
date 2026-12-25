@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { KIT, Person, Txt, sfx, useKitty } from "../../kit/index.ts";
 import { BubbleBoard } from "./Bubble.tsx";
 import { MergeTree } from "./Merge.tsx";
-import { toItems } from "./parts.tsx";
+import { toItems } from "./draws.ts";
 import { T } from "./text.ts";
 
 export interface Example {
@@ -52,7 +52,7 @@ export function SortExample({ ex, back, children }: { ex: Example; back: ReactNo
   );
 
   return ex.id === "cards" ? (
-    <BubbleBoard kind="card" start={CARDS} queueFirst onSorted={finish} side={side} extra={extra} />
+    <BubbleBoard kind="card" start={CARDS} onSorted={finish} side={side} extra={extra} />
   ) : (
     <MergeTree kind="book" start={BOOKS} scale={0.9} onDone={finish} side={side} extra={extra} />
   );

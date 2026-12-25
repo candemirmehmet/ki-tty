@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Actions, BigButton, Hint, KIT, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, MoreExamples, PractiseButton, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { AverageLook, LevelBoard, useLevel } from "./parts.tsx";
 import { NOUN, PEOPLE, T } from "./text.ts";
@@ -70,19 +70,9 @@ export function ExampleScene({
         />
       </Scene>
       <Actions>
-        <BigButton tone="plain" quiet label={backLine} onClick={onBack}>
-          ◀
-        </BigButton>
-        {done && onMore && (
-          <BigButton tone="sun" quiet guide onClick={onMore}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
-        )}
-        {done && (
-          <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>
-            <Txt line={KIT.practise} /> ▶
-          </BigButton>
-        )}
+        <BackArrow label={backLine} onClick={onBack} />
+        {done && onMore && <MoreExamples quiet guide line={T.exMore} onClick={onMore} />}
+        {done && <PractiseButton guide={!onMore} onClick={onPractise} />}
         {lv.phase === "place" && <Hint line={T.hintRibbon} />}
         {lv.phase === "fill" && <Hint line={T.hintFill} silent />}
         {done && <Hint line={next} silent />}

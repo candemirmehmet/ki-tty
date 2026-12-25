@@ -305,12 +305,16 @@ export interface Reason {
   readonly text: Bi;
 }
 
+/** A tap this soon after the reason cards appear is the second tap of a double tap on what stood there before. */
+export const WHY_SETTLE_MS = 400;
+
 /**
  * Two or three reason cards in one random order per mount (a language switch or a re-render keeps it). On mount
  * KI-tty asks `prompt` (default "Warum ist das so?"; null asks nothing, for a prediction). Each card has a speaker
  * that reads it aloud and does not pick. A picked card keeps a quiet tried mark and stays tappable. All cards share
  * one size. `right`: the right card's id; in development a warning names how it stands out (much longer, or the only
- * digit). Each pick calls `onPick`; the story gives each reason its own reaction and never says "wrong".
+ * digit). Each pick calls `onPick`; the story gives each reason its own reaction and never says "wrong". A tap within
+ * `WHY_SETTLE_MS` of mount, on a card or its speaker, is ignored: no sound, no mark, no pick.
  */
 export function WhyChooser({
   reasons,
@@ -328,6 +332,8 @@ export function WhyChooser({
   const watching = useWatching();
   const order = useMountOrder(reasons.length);
   const [tried, setTried] = useState<ReadonlySet<string>>(() => new Set());
+  const [shownAt] = useState(() => performance.now());
+  const settling = () => performance.now() - shownAt < WHY_SETTLE_MS;
   useEffect(() => {
     if (prompt) k.say(prompt, { mood: "curious" });
     if (import.meta.env?.DEV && right !== undefined) {
@@ -349,6 +355,7 @@ export function WhyChooser({
               whileHover={k.calm || watching ? undefined : { y: -4, rotate: -1 }}
               whileTap={k.calm || watching ? undefined : { scale: 0.95 }}
               onClick={() => {
+                if (settling()) return;
                 if (watching) {
                   nudgeWatch();
                   return;
@@ -366,6 +373,7 @@ export function WhyChooser({
               aria-label={KIT.replay[k.lang]}
               aria-disabled={watching}
               onClick={() => {
+                if (settling()) return;
                 if (watching) {
                   nudgeWatch();
                   return;
@@ -671,19 +679,39 @@ export function PractiseButton({ onClick, guide = false }: { onClick: () => void
   );
 }
 
-/** The start of a story: "Los geht's! ▶" in the green `go` tone. */
-export function StartButton({ onClick, guide = false }: { onClick: () => void; guide?: boolean }) {
+/** The start of a story: "Los geht's! ▶" in the green `go` tone. `quiet` and `pop` as on BigButton. */
+export function StartButton({
+  onClick,
+  guide = false,
+  quiet = false,
+  pop = false,
+}: {
+  onClick: () => void;
+  guide?: boolean;
+  quiet?: boolean;
+  pop?: boolean;
+}) {
   return (
-    <BigButton tone="go" guide={guide} onClick={onClick}>
+    <BigButton tone="go" guide={guide} quiet={quiet} pop={pop} onClick={onClick}>
       <Txt line={KIT.start} /> ▶
     </BigButton>
   );
 }
 
-/** One more example: the story's own `line` and "▶" in the yellow `sun` tone. */
-export function MoreExamples({ line, onClick, guide = false }: { line: Bi; onClick: () => void; guide?: boolean }) {
+/** One more example: the story's own `line` and "▶" in the yellow `sun` tone. `quiet` as on BigButton. */
+export function MoreExamples({
+  line,
+  onClick,
+  guide = false,
+  quiet = false,
+}: {
+  line: Bi;
+  onClick: () => void;
+  guide?: boolean;
+  quiet?: boolean;
+}) {
   return (
-    <BigButton tone="sun" guide={guide} onClick={onClick}>
+    <BigButton tone="sun" guide={guide} quiet={quiet} onClick={onClick}>
       <Txt line={line} /> ▶
     </BigButton>
   );

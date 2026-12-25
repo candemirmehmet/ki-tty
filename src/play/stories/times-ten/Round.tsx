@@ -1,55 +1,43 @@
 // A practice round. Normal: n times 10, n times 100, or n0 divided by 10; she moves the digits.
-// Steep: n times 20 (first times 2, then times 10) and a times b0 (first a times b, then times 10).
-import { useEffect, useState } from "react";
+// Steep: n0 divided by 10 (a four-digit start), n times 20 (first times 2, then times 10) and n times m0
+// (first n times m, then times 10). The draws and the plan live in draws.ts.
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, Scene, Txt, pick as pickLine, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, MathCard, NumberChoices, Scene, Txt, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { DigitShift } from "./Digits.tsx";
+import { firstOptions, planFor } from "./draws.ts";
+import type { IntroKey, TtRound } from "./draws.ts";
 import { LOOK } from "./parts.tsx";
 import { T } from "./text.ts";
 
 type Phase = "first" | "shift" | "done";
 
-interface Plan {
-  readonly expr: string;
-  readonly from: number;
-  readonly shift: 1 | 2 | -1;
-  readonly result: number;
-  readonly intro: Bi;
-  /** Steep only: the first small multiplication and its answer. */
-  readonly first?: { readonly answer: number; readonly options: readonly number[] };
-}
+const introLine = (key: IntroKey, m: number): Bi =>
+  key === "s30" ? pickLine(T.s30, m) : { pTimes10: T.pTimes10, pTimes100: T.pTimes100, pDiv: T.pDiv, s20: T.s20 }[key];
 
-function planFor(op: number, n: number, m: number): Plan {
-  if (op === 1) return { expr: `${n} × 100`, from: n, shift: 2, result: n * 100, intro: T.pTimes100 };
-  if (op === 2) return { expr: `${n * 10} : 10`, from: n * 10, shift: -1, result: n, intro: T.pDiv };
-  if (op === 3) {
-    const x = 2 * n;
-    return { expr: `${n} × 20`, from: x, shift: 1, result: x * 10, intro: T.s20, first: { answer: x, options: [x, n + 2, x + 10] } };
-  }
-  if (op === 4) {
-    const x = n * m;
-    return { expr: `${n} × ${m}0`, from: x, shift: 1, result: x * 10, intro: pickLine(T.s30, m), first: { answer: x, options: [x, n + m, x + n] } };
-  }
-  return { expr: `${n} × 10`, from: n, shift: 1, result: n * 10, intro: T.pTimes10 };
-}
-
-export function TimesRound({ op, n, m, children }: { op: number; n: number; m: number; children: ReactNode }) {
+export function TimesRound({ round, children }: { round: TtRound; children: ReactNode }) {
+  const { op, n, m } = round;
   const k = useKitty();
   const count = useCounting();
   const [plan] = useState(() => planFor(op, n, m));
-  const [options] = useState(() => shuffle(plan.first?.options ?? []));
+  // Computed once per round, so the answer's place rule under its key holds.
+  const [options] = useState(() => firstOptions(round));
   const [phase, setPhase] = useState<Phase>(plan.first ? "first" : "shift");
   const [hint, setHint] = useState<Bi | null>(null);
+  // The wrong number whose reaction still runs: a second tap on it changes nothing, so no line is said twice.
+  const wrongRun = useRef<number | null>(null);
   useHelp(phase === "first" ? T.helpPick : null);
 
   useEffect(() => {
     k.setHat(null);
-    k.say(plan.intro, { mood: "curious" });
+    k.say(introLine(plan.intro, m), { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (x: number) => {
+    if (x === wrongRun.current) return;
     k.cut();
+    wrongRun.current = null;
     if (x === plan.first?.answer) {
       k.react("hop");
       sfx.pop();
@@ -58,11 +46,20 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
-    if (op === 3) k.say(T.sGentle2, { mood: "thinking" });
+    k.react("wrongPick");
+    wrongRun.current = x;
+    const over = () => {
+      if (wrongRun.current === x) wrongRun.current = null;
+    };
+    if (op === 3) k.say(T.sGentle2, { then: over });
     else
       k.say(pickLine(T.sGentle3, m), {
-        then: () => count.run("groups", n, { step: 850, say: (i) => String(i * m), then: () => k.say(T.sCounted, { mood: "curious", queue: true }) }),
+        then: () =>
+          count.run("groups", n, {
+            step: 850,
+            say: (i) => String(i * m),
+            then: () => k.say(T.sCounted, { mood: "curious", queue: true, then: over }),
+          }),
       });
   };
 
@@ -91,13 +88,7 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
             <p className="tt-small">
               <Txt line={op === 3 ? { de: `${n} × 2 = ?`, tr: `${n} × 2 = ?` } : { de: `${n} × ${m} = ?`, tr: `${n} × ${m} = ?` }} />
             </p>
-            <div className="tt-btns">
-              {options.map((x) => (
-                <BigButton key={x} tone="plain" onClick={() => pick(x)}>
-                  {x}
-                </BigButton>
-              ))}
-            </div>
+            <NumberChoices options={options} onPick={pick} />
             {op === 4 && (
               <div className="tt-groups" aria-hidden="true">
                 {Array.from({ length: n }, (_, i) => (
@@ -109,7 +100,7 @@ export function TimesRound({ op, n, m, children }: { op: number; n: number; m: n
             )}
           </>
         ) : (
-          <DigitShift key={plan.from} from={plan.from} shift={plan.shift} onHint={setHint} onDone={finish} />
+          <DigitShift key={plan.from} from={plan.from} shift={plan.shift} free onHint={setHint} onDone={finish} />
         )}
       </Scene>
       <Actions>

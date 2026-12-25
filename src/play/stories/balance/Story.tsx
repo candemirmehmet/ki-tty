@@ -5,14 +5,15 @@ import {
   Hint,
   KIT,
   MathCard,
+  NumberChoices,
   Person,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
   sfx,
-  shuffle,
   useCounting,
   useKitty,
   usePractice,
@@ -21,9 +22,10 @@ import {
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BalanceBoard } from "./Board.tsx";
-import { EqTrail, LOOK, MAIN, NumberPick, Scale, ScaleIcon, StaticPan, eqOf } from "./parts.tsx";
-import { BalanceRun, EXAMPLES, PRACTICE, cfgOf } from "./Run.tsx";
-import type { PKey } from "./Run.tsx";
+import { MAIN, PRACTICE, cfgOf, mainOptions, mainWrongLine } from "./draws.ts";
+import type { PKey } from "./draws.ts";
+import { EqTrail, LOOK, Scale, ScaleIcon, StaticPan, eqOf } from "./parts.tsx";
+import { BalanceRun, EXAMPLES } from "./Run.tsx";
 import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
@@ -31,13 +33,15 @@ type Step = "intro" | "take" | "decide" | "why" | "idea" | "examples" | "practic
 
 // Title, the scale with her hands, KI-tty's 7 against what the scale says, why, the idea, examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "take", help: T.helpShow }, // scene, claim and task are said in onEnter; the board's useHelp follows each move
-  { id: "decide", help: T.helpDecide },
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "take", kind: "show", help: T.helpShow }, // scene, claim and task are said in onEnter; the board's useHelp follows each move
+  { id: "decide", kind: "decide", help: T.helpDecide },
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  // no kind: PracticeBar stays here under FT47 (helpNext text.ts:160-162, moreOrPractice text.ts:217-219)
   { id: "idea", help: T.helpNext },
+  // no kind: PracticeBar stays here under FT47 (helpNext text.ts:160-162, moreOrPractice text.ts:217-219)
   { id: "examples", help: T.helpNext }, // the example says its own opening line
-  { id: "practice", help: T.helpNext }, // the round says its own opening line
+  { id: "practice", kind: "practice", help: T.helpNext }, // the round says its own opening line
 ];
 
 const ANSWER = MAIN.h;
@@ -51,7 +55,13 @@ export function BalanceStory() {
   const [replay, setReplay] = useState(false);
   // Her show: the scale tips back the way it would (the WHY help for c).
   useWatch(replay);
-  const [options] = useState(() => shuffle([ANSWER, MAIN.ri, MAIN.ri + MAIN.li]));
+  // Drawn by the handler that opens the question (onEnter or taken), so every visit of the step moves the 4.
+  const [options, setOptions] = useState<readonly number[]>([]);
+  const [picked, setPicked] = useState<number | null>(null);
+  const openDecide = () => {
+    setOptions(mainOptions());
+    setPicked(null);
+  };
   const [exSeq, setExSeq] = useState(0);
   const pendEx = useRef(0);
   const pendBand = useRef<Band | undefined>(undefined);
@@ -77,7 +87,10 @@ export function BalanceStory() {
           },
         });
       }
-      if (id === "decide") k.say(T.decideAsk, { mood: "thinking" });
+      if (id === "decide") {
+        openDecide();
+        k.say(T.decideAsk, { mood: "thinking" });
+      }
       if (id === "idea") sayIdea();
       if (id === "examples") {
         setExSeq(pendEx.current);
@@ -120,6 +133,7 @@ export function BalanceStory() {
     k.react("dance");
     sayThen(k, T.alone, { mood: "happy" }, () => {
       sfx.page();
+      openDecide();
       s.to("decide");
       k.say(T.decideAsk, { mood: "thinking" });
     });
@@ -127,6 +141,7 @@ export function BalanceStory() {
 
   const pick = (n: number) => {
     k.cut();
+    setPicked(n);
     if (n === ANSWER) {
       setFixed(true);
       sfx.done();
@@ -137,9 +152,9 @@ export function BalanceStory() {
       });
       return;
     }
+    k.react("wrongPick");
     sfx.lookAgain();
-    k.setMood("thinking");
-    k.say(n === MAIN.ri ? T.gentle7 : T.gentle10, {
+    k.say(T[mainWrongLine(n)], {
       then: () => count.run("ans", ANSWER, { speak: true, then: () => k.say(T.counted, { mood: "curious", queue: true }) }),
     });
   };
@@ -154,7 +169,7 @@ export function BalanceStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
       k.say(T.gentleB, { then: () => count.run("ans", ANSWER, { speak: true, then: calmDown }) });
@@ -164,7 +179,6 @@ export function BalanceStory() {
       then: () => {
         setReplay(true);
         sfx.boing();
-        k.react("tumble");
         k.say(T.gentleC2, {
           then: () =>
             k.later(700, () => {
@@ -183,11 +197,11 @@ export function BalanceStory() {
 
   if (step === "decide") {
     return (
-      <BalanceBoard key={s.visit} cfg={MAIN} solved reveal={fixed} shown={count.shown("ans")}>
+      <BalanceBoard key={s.visit} cfg={MAIN} solved reveal={fixed} shown={count.shown("ans")} compact>
         {!fixed && (
           <>
+            <NumberChoices options={options} onPick={pick} picked={picked} />
             <Hint line={T.hintPick} />
-            <NumberPick options={options} onPick={pick} />
           </>
         )}
       </BalanceBoard>
@@ -198,8 +212,15 @@ export function BalanceStory() {
     const ex = EXAMPLES[exSeq % EXAMPLES.length];
     if (ex) {
       return (
-        <BalanceRun key={`${s.visit}-${ex.id}`} cfg={ex.cfg} intro={ex.intro} done={ex.done} teach={ex.teach} after={T.moreOrPractice}>
-          {moreBtn(() => goExample(exSeq + 1))}
+        <BalanceRun
+          key={`${s.visit}-${ex.id}`}
+          cfg={ex.cfg}
+          intro={ex.intro}
+          done={ex.done}
+          teach={ex.teach}
+          after={T.moreOrPractice}
+          whenOver={moreBtn(() => goExample(exSeq + 1))}
+        >
           <PracticeBar practice={practiceFrom} />
         </BalanceRun>
       );
@@ -215,9 +236,9 @@ export function BalanceStory() {
         intro={T.pIntro}
         done={T.pRight}
         after={T.pMore}
+        whenOver={moreBtn(() => goExample(0))}
       >
-        <PracticeBar practice={practice} />
-        {moreBtn(() => goExample(0))}
+        <PracticeBar practice={practice} back={{ label: KIT.back, onClick: () => s.go("idea") }} />
       </BalanceRun>
     );
   }
@@ -258,10 +279,11 @@ export function BalanceStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {step === "intro" && <StartButton onClick={start} />}
         {step === "why" && (
           <WhyChooser
             key={s.visit}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },

@@ -171,6 +171,11 @@
 .pl-frame .pl-nl-tick:focus-visible, .pl-frame .pl-resume:focus-visible {
   outline: 4px solid var(--violet); outline-offset: 3px;
 }
+/* K9 in the story: every button there (Piece, Spot, Hint, a story's own) gets the same ring. A story's own
+   ".x:focus-visible" (0,2,0) loses to frame.css (0,2,1), so this rule (0,3,1) draws it for them. A TurnButton draws
+   its ring on the disc (TurnButton below), so the button itself shows none. */
+.pl-frame .pl-story button:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
+.pl-frame button.pl-clock-turn:focus-visible { outline: none; }
 .pl-card { padding: 16px 18px 12px; background: var(--card); border: 4px solid transparent; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
 .pl-card[data-active="true"] { border-color: var(--sun); }
 .pl-card h3 { margin: 0 0 8px; font-size: 26px; text-align: center; }

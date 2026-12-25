@@ -1,27 +1,30 @@
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, SameOrDifferent, Scene, Txt, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, JudgeButtons, MathCard, SameOrDifferent, Scene, Txt, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { practiceCards } from "./draws.ts";
 import { ChairGrid, LOOK, TurnIcon, countRows, fitCell, seatsOriginal, seatsTurned } from "./parts.tsx";
 import { T } from "./text.ts";
 
 type Phase = "predict" | "turn" | "decide" | "done";
 
-/** A practice round: r rows of c chairs. She predicts the turned picture, turns it, then compares. */
+/**
+ * A practice round: r rows of c chairs. She predicts the turned picture, turns it, then compares. From the start
+ * the known card (c x r) stands beside the asked one (r x c = ?), which is answered at the end (5.3 C).
+ */
 export function RowsRound({ r, c, children }: { r: number; c: number; children: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
   const [phase, setPhase] = useState<Phase>("predict");
   const [turning, setTurning] = useState(false);
-  const [options] = useState(() =>
-    shuffle([
-      { id: "turned", text: T.rowsOf(c, r) },
-      { id: "same", text: T.rowsOf(r, c) },
-    ]),
-  );
+  // While KI-tty counts after "anders" the verdict is locked, so a second tap neither restarts nor repeats the count.
+  const [checking, setChecking] = useState(false);
+  const checkingNow = useRef(false);
+  const cards = practiceCards(r, c);
   const HELP = { predict: T.pHelpPredict, turn: T.helpTurn, decide: T.pHelpDecide, done: T.pHelpMore } as const;
   const HINT = { predict: T.pDoPredict, turn: T.doTurn, decide: T.pDoDecide, done: T.pDoMore } as const;
   useHelp(HELP[phase]);
+  useWatch(checking);
 
   useEffect(() => {
     k.setHat(null);
@@ -31,14 +34,15 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const predict = (id: string) => {
+  const predict = (id: "turned" | "same") => {
     k.cut();
     sfx.pop();
     setPhase("turn");
     if (id === "turned") k.say(T.pPredictRight, { mood: "happy" });
     else {
       sfx.lookAgain();
-      k.say(T.pPredictSame, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.pPredictSame);
     }
   };
 
@@ -60,6 +64,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
   };
 
   const decide = (choice: "same" | "different") => {
+    if (checkingNow.current) return;
     k.cut();
     if (choice === "same") {
       setPhase("done");
@@ -68,20 +73,30 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
       k.say(T.pRight, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
       sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
+      checkingNow.current = true;
+      setChecking(true);
+      const free = () => {
+        checkingNow.current = false;
+        setChecking(false);
+      };
       // Row by row: the totals light up and KI-tty says each one (before: rows of c, turned: rows of r).
       k.say(T.pGentle, {
         then: () =>
           countRows(count, "pb", r, c, 900, () =>
-            countRows(count, "pa", c, r, 900, () => k.say(T.counted, { mood: "curious", queue: true })),
+            countRows(count, "pa", c, r, 900, () => {
+              free();
+              k.say(T.counted, { mood: "curious", queue: true });
+            }),
           ),
       });
     }
   };
 
   const turned = phase === "decide" || phase === "done";
-  const big = fitCell(turned ? c : r, turned ? r : c, 420, 270, 46);
-  const thumb = fitCell(r, c, 270, 270, 40);
+  // 175 px high, not 270: the card row and the wrapped action rows take the rest at 1024 x 768 (steep 9 rows).
+  const big = fitCell(turned ? c : r, turned ? r : c, 420, 175, 46);
+  const thumb = fitCell(r, c, 270, 175, 40);
 
   return (
     <>
@@ -128,16 +143,24 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
           </div>
         </div>
         <div className="rw-controls">
+          <div className="rw-cards">
+            <MathCard delay={0.1}>{cards.known}</MathCard>
+            <MathCard key={phase === "done" ? "done" : "asked"} delay={0.2}>
+              {phase === "done" ? cards.done : cards.asked}
+            </MathCard>
+          </div>
           {phase === "predict" && (
             <>
               <p>
                 <Txt line={T.pAsk} />
               </p>
-              {options.map((o) => (
-                <BigButton key={o.id} tone="plain" onClick={() => predict(o.id)}>
-                  <Txt line={o.text} />
-                </BigButton>
-              ))}
+              <JudgeButtons
+                choices={[
+                  { id: "turned", line: T.rowsOf(c, r) },
+                  { id: "same", line: T.rowsOf(r, c) },
+                ]}
+                onPick={predict}
+              />
             </>
           )}
           {phase === "turn" && (
@@ -151,17 +174,6 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
             </span>
           )}
           {phase === "decide" && <SameOrDifferent onPick={decide} />}
-          {phase === "done" && (
-            <div className="rw-eqs">
-              <MathCard delay={0.2}>
-                {r} × {c} = {r * c}
-              </MathCard>
-              <MathCard delay={0.6}>=</MathCard>
-              <MathCard delay={0.4}>
-                {c} × {r} = {r * c}
-              </MathCard>
-            </div>
-          )}
         </div>
       </Scene>
       <Actions>

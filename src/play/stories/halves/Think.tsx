@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Hint, JudgeButtons, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
 import { BookSvg, ComputerSvg, DictSvg, GuessSvg, LOOK, ShedSvg, Strip, halving, size } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -87,10 +87,14 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
   const decide = (agrees: boolean) => {
     if (stage !== "decide" || sub !== "claim") return;
     k.cut();
-    if (agrees) sfx.lookAgain();
+    if (agrees) {
+      sfx.lookAgain();
+      k.react("wrongPick");
+    }
     setSub("replay");
+    // Her wrong pick: the gentle line has no mood of its own. "Nein": KI-tty is glad to be put right.
     k.say(agrees ? T.gentleYes : T.fixedMe, {
-      mood: agrees ? "thinking" : "happy",
+      mood: agrees ? undefined : "happy",
       then: () =>
         replay(() =>
           k.say(T.replayDone, {
@@ -112,7 +116,7 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     setShowing(true);
     k.say(id === "b" ? T.gentleB : T.gentleC, {
       then: () =>
@@ -190,12 +194,13 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
       <Actions>
         {phase === "claim" && (
           <>
-            <BigButton tone="same" onClick={() => decide(true)}>
-              <Txt line={T.yesBtn} />
-            </BigButton>
-            <BigButton tone="diff" onClick={() => decide(false)}>
-              <Txt line={T.noBtn} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "yes", line: T.yesBtn },
+                { id: "no", line: T.noBtn },
+              ]}
+              onPick={(id) => decide(id === "yes")}
+            />
             <Hint line={T.claimHint} />
           </>
         )}
@@ -208,6 +213,7 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
                 { id: "b", text: T.whyB },
                 { id: "c", text: T.whyC },
               ]}
+              right="a"
               onPick={why}
             />
             <Hint line={T.whyHint} />

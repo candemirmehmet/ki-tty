@@ -1,7 +1,7 @@
 // The story's own screens that need no scissors: the title, the straight bed, the claim and its slow count,
 // the judge and WHY, and the pictures of the idea.
 import { useState } from "react";
-import { BigButton, GridAt, GridTap, Hint, KIT, Txt, WhyChooser, sfx, shuffle, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { BigButton, GridAt, GridTap, Hint, JudgeButtons, KIT, StartButton, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { GridCell } from "../../kit/index.ts";
 import { cellParts, rect, shift } from "./geom.ts";
 import type { Poly, Pt } from "./geom.ts";
@@ -36,9 +36,7 @@ export function IntroBoard({ onStart }: { onStart: () => void }) {
         />
       }
       below={
-        <BigButton pop guide onClick={onStart}>
-          <Txt line={KIT.start} /> ▶
-        </BigButton>
+        <StartButton pop guide onClick={onStart} />
       }
     />
   );
@@ -151,7 +149,6 @@ const LEAN_RECT = rect(5, 10, 3);
 export function WhyBoard({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   const c = useCounting();
-  const [order] = useState(() => shuffle<"more" | "same">(["more", "same"]));
   const [judged, setJudged] = useState(false);
   const [done, setDone] = useState(false);
   const [cutRect, setCutRect] = useState(false);
@@ -164,7 +161,8 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
   const judge = (which: "more" | "same") => {
     k.cut();
     if (which === "more") {
-      k.say(T.moreGentle, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.moreGentle);
       count(() => k.say(T.hintJudge, { queue: true }));
       return;
     }
@@ -180,7 +178,8 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       k.react("cheer");
       return;
     }
-    k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { mood: "curious" });
+    k.react("wrongPick");
+    k.say(id === "b" ? T.whyGentleB : T.whyGentleC);
     count(() => k.say(T.pickAgain, { queue: true }));
   };
 
@@ -199,16 +198,19 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       </div>
       {!judged && (
         <div className="slanted-bed-judge">
-          {order.map((w) => (
-            <BigButton key={w} tone="plain" onClick={() => judge(w)}>
-              <Txt line={w === "more" ? T.btnMore : T.btnSame} />
-            </BigButton>
-          ))}
+          <JudgeButtons
+            choices={[
+              { id: "more", line: T.btnMore },
+              { id: "same", line: T.btnSame },
+            ]}
+            onPick={judge}
+          />
         </div>
       )}
       {judged && !done && (
         <WhyChooser
           prompt={null}
+          right="a"
           onPick={reason}
           reasons={[
             { id: "a", text: T.whyA },

@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
-import { Actions, BigButton, KIT, PracticeBar, Scene, TitleCard, sfx, useKitty, usePractice, useSteps } from "../../kit/index.ts";
-import type { Practice, StepDef } from "../../kit/index.ts";
+import { Actions, KIT, PracticeBar, Scene, StartButton, TitleCard, sfx, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { DayClockIcon, Nightcap, SkyStrip } from "./art.tsx";
 import { DayBoard, FoldBoard, MomentsBoard, WhyBoard } from "./boards.tsx";
 import { IdeaBoard } from "./examples.tsx";
 import { Look } from "./parts.tsx";
-import { Round, SPEC } from "./practice.tsx";
-import type { K, PlaceRun } from "./practice.tsx";
+import { SPEC } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { Round } from "./practice.tsx";
 import { T } from "./text.ts";
 
 /**
@@ -15,15 +16,15 @@ import { T } from "./text.ts";
  */
 type Step = "intro" | "round1" | "claim" | "round2" | "moments" | "fold" | "why" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "round1", line: T.round1, help: T.helpTurn },
-  { id: "claim", mood: "sleepy", help: T.helpJudge }, // onEnter: the nightcap and the claim
-  { id: "round2", line: T.round2, help: T.helpTurn2 },
-  { id: "moments", line: T.moments, help: T.helpMoment },
-  { id: "fold", line: T.fold, help: T.helpFold },
-  { id: "why", help: T.helpWhy }, // onEnter: the question, then "Warum?"
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
-  { id: "practice" }, // each round says its own line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "round1", kind: "show", line: T.round1, help: T.helpTurn },
+  { id: "claim", kind: "decide", mood: "sleepy", help: T.helpJudge }, // onEnter: the nightcap and the claim
+  { id: "round2", kind: "show", line: T.round2, help: T.helpTurn2 },
+  { id: "moments", kind: "decide", line: T.moments, help: T.helpMoment }, // the bedtime prediction is a NumberChoices she picks
+  { id: "fold", kind: "show", line: T.fold, help: T.helpFold }, // the drag comes first, the gap question second
+  { id: "why", kind: "why", help: T.helpWhy }, // onEnter: the question, then "Warum?"
+  { id: "idea", kind: "examples", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines; the examples open from here
+  { id: "practice", kind: "practice" }, // each round says its own line and help
 ];
 
 export function ClockDayStory() {
@@ -32,7 +33,15 @@ export function ClockDayStory() {
   const [doneRound, setDoneRound] = useState(-1);
   const [introRound, setIntroRound] = useState(-1);
   const steepSeen = useRef(false);
-  const lastPlace = useRef<PlaceRun | null>(null);
+
+  // The first steep round of a practice visit opens with how the minutes work.
+  const nextRound = (band?: Band) => {
+    if ((band ?? practice.band) === "steep" && !steepSeen.current) {
+      steepSeen.current = true;
+      setIntroRound(practice.round + 1);
+    }
+    practice.next(band);
+  };
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
@@ -49,26 +58,16 @@ export function ClockDayStory() {
         k.say(T.midnight, { queue: true });
       }
       if (id === "practice") {
+        // The band she chose is kept on entry.
         steepSeen.current = false;
-        lastPlace.current = null;
         setDoneRound(-1);
-        practice.next("normal");
+        nextRound();
       }
     },
   });
   const step = s.step;
 
-  // The first steep round of a practice visit opens with how the minutes work.
-  const rounds: Practice<K> = {
-    ...practice,
-    next: (band) => {
-      if ((band ?? practice.band) === "steep" && !steepSeen.current) {
-        steepSeen.current = true;
-        setIntroRound(practice.round + 1);
-      }
-      practice.next(band);
-    },
-  };
+  const rounds: Practice<K> = { ...practice, next: nextRound };
 
   if (step === "intro")
     return (
@@ -82,15 +81,13 @@ export function ClockDayStory() {
           </div>
         </Scene>
         <Actions compact>
-          <BigButton
+          <StartButton
             quiet
             onClick={() => {
               sfx.meow();
               s.go("round1");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         </Actions>
         <Look />
       </>
@@ -106,7 +103,7 @@ export function ClockDayStory() {
   return (
     <>
       {practice.nums ? (
-        <Round key={round} draw={practice.nums} band={practice.band} intro={introRound === round} lastPlace={lastPlace} onDone={() => setDoneRound(round)} />
+        <Round key={round} draw={practice.nums} band={practice.band} intro={introRound === round} onDone={() => setDoneRound(round)} />
       ) : (
         <Scene>{null}</Scene>
       )}

@@ -32,6 +32,7 @@ export function ExampleCards() {
           className="square-neighbours-excard"
           initial={k.calm ? { opacity: 0 } : { scale: 0.8, opacity: 0 }}
           animate={k.calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+          // Motion's hover ignores touch pointers, so this lift shows on hover devices only; off in calm mode.
           whileHover={k.calm ? undefined : { y: -3 }}
           whileTap={k.calm ? undefined : { scale: 0.95 }}
           transition={k.calm ? { duration: 0.3 } : { type: "spring", stiffness: 320, damping: 14, delay: 1.2 + i * 0.15 }}

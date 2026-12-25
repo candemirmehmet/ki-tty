@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BigButton, KIT, Person, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { useEffect, useRef, useState } from "react";
+import { BigButton, KIT, MoreExamples, Person, Txt, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
 import type { Rel } from "./parts.tsx";
@@ -25,18 +25,17 @@ export function ExampleScene({ idx, ...p }: ExProps & { idx: number }) {
   return <HatEx {...p} />;
 }
 
-/** Back always; "Noch ein Beispiel" and "Jetzt üben" once the example is done. */
+/**
+ * Back always; "Noch ein Beispiel" and "Jetzt üben" once the example is done. The "◀ ..." text button and
+ * "Jetzt üben" without "▶" stay hand-made: the kit's BackArrow and PractiseButton would change what she reads (FT47).
+ */
 function Nav({ done, backLine, onBack, onMore, onPractise }: ExProps & { done: boolean }) {
   return (
     <div className="coins-acts">
       <BigButton tone="plain" quiet onClick={onBack}>
         ◀ <Txt line={backLine} />
       </BigButton>
-      {done && onMore && (
-        <BigButton tone="sun" quiet guide onClick={onMore}>
-          <Txt line={T.exMore} /> ▶
-        </BigButton>
-      )}
+      {done && onMore && <MoreExamples line={T.exMore} quiet guide onClick={onMore} />}
       {done && (
         <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>
           <Txt line={KIT.practise} />
@@ -54,10 +53,13 @@ function MarketEx(p: ExProps) {
     k.say(T.ex1Scene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
+    // Keyed by language: the bank and Papa's purse hold that language's money (K8).
     <HomePay
+      key={k.lang}
       amount={46}
       owner="papa"
       source="bank"
+      afterRecipe
       pic={
         <span className="coins-people">
           <Person who="papa" size={40} />
@@ -79,6 +81,7 @@ function MarketEx(p: ExProps) {
 function LetterEx(p: ExProps) {
   const k = useKitty();
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
+  const answered = useRef(false);
   const [done, setDone] = useState(false);
   const [tries, setTries] = useState(0);
   useEffect(() => {
@@ -87,6 +90,9 @@ function LetterEx(p: ExProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (x: "yes" | "no") => {
+    // A double tap on the verdict answers once.
+    if (answered.current) return;
+    answered.current = true;
     k.cut();
     setAns(x);
     k.say(T.ex2Build);
@@ -127,6 +133,7 @@ function LetterEx(p: ExProps) {
 function HatEx(p: ExProps) {
   const k = useKitty();
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
+  const answered = useRef(false);
   const [done, setDone] = useState(false);
   useEffect(() => {
     k.setHat(null);
@@ -134,6 +141,8 @@ function HatEx(p: ExProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (x: "yes" | "no") => {
+    if (answered.current) return;
+    answered.current = true;
     k.cut();
     setAns(x);
     k.say(T.ex3Build);

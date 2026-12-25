@@ -1,7 +1,7 @@
 // Practice rounds: a Turkish word onto -ler or -lar, or a German compound built in order and read from the back.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import { Compose, CompoundWord, DE_ART, LOOK } from "./art.tsx";
 import { DeCard } from "./Compound.tsx";
 import { PLURAL, SortBoard, lastVowel, sideOf } from "./Plural.tsx";
@@ -34,7 +34,8 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
     const side = sideOf(word.w);
     if (spot !== side) {
       setMark("last");
-      k.say(T.pTrTry, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.pTrTry);
       return false;
     }
     setPlaced({ [word.w]: side });
@@ -54,11 +55,11 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
   return (
     <>
       <Scene>
-        {/* The hand first points at the vowel button; once the vowel is lit, it takes the card to its pile. */}
-        <SortBoard cards={[word]} placed={placed} ends={PLURAL} onPlace={place} accepting={!done} mark={mark} guide={mark !== null}>
+        {/* No hand on the vowel button: it lights the vowel and says the rule, so it waits for her own press. */}
+        <SortBoard cards={[word]} placed={placed} ends={PLURAL} onPlace={place} accepting={!done} mark={mark} guide>
           {!done && (
             <div className="wp-controls">
-              <span data-guide={mark === null ? "tap" : undefined} className="wp-tap">
+              <span className="wp-tap">
                 <BigButton tone="plain" onClick={show}>
                   <Txt line={T.showVowel} />
                 </BigButton>
@@ -86,7 +87,6 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
   const [options] = useState(() => shuffle(parts));
   const [phase, setPhase] = useState<Phase>("build");
   const [hl, setHl] = useState(false);
-  const want = phase === "build" ? parts[filled.length] : undefined;
   useHelp(phase === "build" ? T.helpDeBuild : phase === "ask" ? T.helpDeAsk : T.helpRoundDone);
 
   useEffect(() => {
@@ -122,11 +122,18 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
       k.say(T.pDeRight, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
       sfx.lookAgain();
+      k.react("wrongPick");
       setHl(true);
-      k.say(T.pDeTry, { mood: "thinking" });
+      k.say(T.pDeTry);
     }
   };
 
+  const optionButtons = options.map((o) => (
+    <BigButton key={o} tone="plain" disabled={phase === "done"} onClick={() => pick(o)}>
+      {o}
+      {k.lang === "tr" && GLOSS[o] ? ` (${GLOSS[o]})` : ""}
+    </BigButton>
+  ));
   const a = DE_ART[parts[parts.length - 2] ?? ""];
   const b = DE_ART[last];
 
@@ -138,15 +145,22 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
             <p className="wp-target-word">
               <CompoundWord parts={parts} lastOn={hl} />
             </p>
-            <div className="wp-tray">
-              {tray
-                .filter((p) => !filled.includes(p))
-                .map((p, i) => (
-                  <Piece key={p} id={p} label={T.part(p)} wiggle={i === 0} guide={p === want} layoutId={k.calm ? undefined : `wp-pr-${p}`} className="wp-card">
-                    <DeCard w={p} size={0} />
-                  </Piece>
-                ))}
-            </div>
+            {/* Which piece comes next is hers to read from the word: the tray is a Decision with no hand and no
+                wiggle on a piece (the shuffled first piece is often not the next one). Once built the tray is
+                empty, so a plain box keeps the layout. */}
+            {phase === "build" ? (
+              <Decision className="wp-tray">
+                {tray
+                  .filter((p) => !filled.includes(p))
+                  .map((p) => (
+                    <Piece key={p} id={p} label={T.part(p)} layoutId={k.calm ? undefined : `wp-pr-${p}`} className="wp-card">
+                      <DeCard w={p} size={0} />
+                    </Piece>
+                  ))}
+              </Decision>
+            ) : (
+              <div className="wp-tray" />
+            )}
             <div className="wp-slots">
               {parts.map((p, j) => (
                 <span key={j} style={{ display: "contents" }}>
@@ -169,16 +183,9 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
                 </>
               )}
             </div>
-            {phase !== "build" && (
-              <div className="wp-controls">
-                {options.map((o) => (
-                  <BigButton key={o} tone="plain" disabled={phase === "done"} onClick={() => pick(o)}>
-                    {o}
-                    {k.lang === "tr" && GLOSS[o] ? ` (${GLOSS[o]})` : ""}
-                  </BigButton>
-                ))}
-              </div>
-            )}
+            {/* Her pick of the part is a Decision while she asks; answered, the buttons are off and the hand goes on. */}
+            {phase === "ask" && <Decision className="wp-controls">{optionButtons}</Decision>}
+            {phase === "done" && <div className="wp-controls">{optionButtons}</div>}
           </div>
         </PickPlace>
       </Scene>

@@ -2,27 +2,12 @@
 // quarters) and compare. Steep: sixths and eighths, or find an equal partner such as 3/6 = 1/2.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Decision, Hint, JudgeButtons, MathCard, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Practice } from "../../kit/index.ts";
+import { nextTask, stopLines } from "./draws.ts";
+import type { Task } from "./draws.ts";
 import { Frac, LOOK } from "./parts.tsx";
 import { T, equalKey, fracKey, relKey } from "./text.ts";
-
-export type Task =
-  | { readonly kind: "compare"; readonly a: number; readonly b: number; readonly c: number; readonly d: number }
-  | { readonly kind: "equal"; readonly a: number; readonly b: number; readonly d: number };
-
-const fractions = (dens: readonly number[]): [number, number][] => dens.flatMap((d) => Array.from({ length: d - 1 }, (_, i): [number, number] => [i + 1, d]));
-const pairs = (fs: [number, number][], keep: (p: [number, number], q: [number, number]) => boolean): Task[] =>
-  fs.flatMap((p) => fs.filter((q) => q !== p && keep(p, q)).map((q): Task => ({ kind: "compare", a: p[0], b: p[1], c: q[0], d: q[1] })));
-
-const COMPARE_N = pairs(fractions([2, 3, 4]), () => true);
-const COMPARE_S = pairs(fractions([2, 3, 4, 6, 8]), (p, q) => p[1] >= 6 || q[1] >= 6);
-const EQUAL_S: readonly Task[] = (
-  [[1, 2, 6], [1, 2, 8], [1, 3, 6], [2, 3, 6], [1, 4, 8], [2, 4, 8], [3, 4, 8]] as const
-).map(([a, b, d]) => ({ kind: "equal", a, b, d }));
-
-const keyOf = (t: Task): string => (t.kind === "compare" ? `${t.a}/${t.b}-${t.c}/${t.d}` : `e${t.a}/${t.b}-${t.d}`);
-const pick = <X,>(xs: readonly X[]): X | undefined => xs[Math.floor(Math.random() * xs.length)];
 
 /** Like the kit's usePractice, over task lists: never the same task twice in a row. Steep is half equal-partner rounds. */
 export function useFracPractice(): Practice<"t"> & { readonly task: Task | null } {
@@ -36,10 +21,7 @@ export function useFracPractice(): Practice<"t"> & { readonly task: Task | null 
     task: state.task,
     next(band) {
       const b = band ?? ref.current.band;
-      const pool = b === "normal" ? COMPARE_N : Math.random() < 0.5 ? EQUAL_S : COMPARE_S;
-      const last = ref.current.task ? keyOf(ref.current.task) : "";
-      let task = pick(pool) ?? COMPARE_N[0]!;
-      for (let i = 0; i < 50 && keyOf(task) === last; i++) task = pick(pool) ?? task;
+      const task = nextTask(b, ref.current.task);
       const next = { task, band: b, round: ref.current.round + 1 };
       ref.current = next;
       setState(next);
@@ -65,8 +47,8 @@ function Bar({ row, d, filled, onSeg, disabled, wait, guides, tap }: { row: 0 | 
           onClick={() => onSeg(i)}
         />
       ))}
-      {guides.map((g) => (
-        <span key={g} className="fr-guide" style={{ left: `calc(${g * 100}% - 2px)` }} />
+      {guides.map((g, i) => (
+        <span key={i} className="fr-guide" style={{ left: `calc(${g * 100}% - 2px)` }} />
       ))}
     </div>
   );
@@ -83,7 +65,9 @@ export function FractionsRound({ task, children }: { task: Task; children: React
   const [top, setTop] = useState(equal ? a : 0);
   const [bottom, setBottom] = useState(0);
   const [phase, setPhase] = useState<Phase>("build");
-  const [guide, setGuide] = useState(false);
+  // A wrong verdict draws the stop lines in compare rounds; colouring past the line draws it over the bottom strip.
+  const [missed, setMissed] = useState(false);
+  const [past, setPast] = useState(false);
 
   useEffect(() => {
     k.setHat(null);
@@ -105,8 +89,10 @@ export function FractionsRound({ task, children }: { task: Task; children: React
     else sfx.pop();
     const said = n > 0 ? pickLine(T.fracSaid, fracKey(n, den)) : T.fracZero;
     if (equal) {
-      if (nb * b > a * d) k.say(said, { mood: "thinking", then: () => k.say(T.pPastLine, { mood: "curious" }) });
-      else if (nb * b === a * d) {
+      if (nb * b > a * d) {
+        setPast(true);
+        k.say(said, { mood: "thinking", then: () => k.say(T.pPastLine, { mood: "curious" }) });
+      } else if (nb * b === a * d) {
         setPhase("done");
         sfx.done();
         k.react("cheer");
@@ -133,31 +119,35 @@ export function FractionsRound({ task, children }: { task: Task; children: React
       k.say(pickLine(T.pRight, relKey(truth)), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
       sfx.lookAgain();
-      setGuide(true);
-      k.say(T.pGentle, { mood: "thinking" });
+      k.react("wrongPick");
+      setMissed(true);
+      k.say(T.pGentle);
     }
   };
 
-  const guides = equal ? [a / b] : guide ? [a / b, c / d] : [];
-  // Top first, then bottom: the bottom strip waits until the top is right. The hand rings the next part.
+  // Top first, then bottom: the bottom strip waits until the top is right. The hand rings the next part of a
+  // compare round. In an equal round the bottom strip is her answer: a Decision, never a marked segment.
   const goal = equal ? (a * d) / b : c;
   const topDone = equal || top === a;
   const next = (have: number, want: number): number => (have < want ? have : want - 1);
   const tapTop = phase === "build" && !topDone ? next(top, a) : null;
-  const tapBottom = phase === "build" && topDone && bottom !== goal ? next(bottom, goal) : null;
+  const tapBottom = phase === "build" && !equal && topDone && bottom !== goal ? next(bottom, goal) : null;
   useHelp(phase === "done" ? T.helpNext : phase === "decide" ? T.pHelpDecide : equal ? T.pHelpEqual : topDone ? T.pHelpBottom : T.pHelpTop);
   const hint = phase === "done" ? null : phase === "decide" ? T.pDoDecide : equal ? T.pDoEqual : topDone ? T.pDoBottom : T.pDoTop;
   const sign = truth === "top" ? ">" : truth === "bottom" ? "<" : "=";
-  const row = (r: 0 | 1, target: [number | string, number], filled: number, den: number, wait: boolean, tap: number | null) => (
-    <div className="fr-barrow">
-      <b>
-        <Txt line={r === 0 ? T.top : T.bottom} />
-      </b>
-      <Frac n={target[0]} d={target[1]} />
-      <Bar row={r} d={den} filled={filled} onSeg={(i) => fill(r, i)} disabled={phase !== "build" || (equal && r === 0) || wait} wait={wait} guides={guides} tap={tap} />
-      <span style={{ minWidth: 56 }}>{filled > 0 && <Frac n={filled} d={den} />}</span>
-    </div>
-  );
+  const row = (r: 0 | 1, target: [number | string, number], filled: number, den: number, wait: boolean, tap: number | null) => {
+    const bar = <Bar row={r} d={den} filled={filled} onSeg={(i) => fill(r, i)} disabled={phase !== "build" || (equal && r === 0) || wait} wait={wait} guides={stopLines(task, r, { past, missed })} tap={tap} />;
+    return (
+      <div className="fr-barrow">
+        <b>
+          <Txt line={r === 0 ? T.top : T.bottom} />
+        </b>
+        <Frac n={target[0]} d={target[1]} />
+        {equal && r === 1 ? <Decision className="fr-bardec">{bar}</Decision> : bar}
+        <span style={{ minWidth: 56 }}>{filled > 0 && <Frac n={filled} d={den} />}</span>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -168,17 +158,14 @@ export function FractionsRound({ task, children }: { task: Task; children: React
         </div>
         <div className="fr-controls">
           {phase === "decide" && (
-            <>
-              <BigButton tone="plain" onClick={() => decide("top")}>
-                <Txt line={T.pTop} />
-              </BigButton>
-              <BigButton tone="plain" onClick={() => decide("bottom")}>
-                <Txt line={T.pBottom} />
-              </BigButton>
-              <BigButton tone="same" onClick={() => decide("same")}>
-                <Txt line={T.pSame} />
-              </BigButton>
-            </>
+            <JudgeButtons
+              choices={[
+                { id: "top", line: T.pTop },
+                { id: "bottom", line: T.pBottom },
+                { id: "same", line: T.pSame },
+              ]}
+              onPick={decide}
+            />
           )}
           {phase === "done" && (
             <MathCard delay={0.2}>

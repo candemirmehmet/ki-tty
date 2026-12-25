@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef } from "react";
+import type { ReactNode, Ref } from "react";
 import {
   BAR_PX,
+  Decision,
   Grid,
   GridAt,
   GridPiece,
@@ -266,11 +268,12 @@ export function TrayGrid({ tray, pitch, kind, label, bars, scope, fly = null, re
 }
 
 /** A round knife handle: story-made, so it locks itself while KI-tty shows something and pops on her turn. */
-function Handle({ axis, x, y, guide, onTap }: { axis: Axis; x: number; y: number; guide: boolean; onTap: () => void }) {
+function Handle({ axis, x, y, guide, btnRef, onTap }: { axis: Axis; x: number; y: number; guide: boolean; btnRef: Ref<HTMLButtonElement>; onTap: () => void }) {
   const { lang } = useKitty();
   const watching = useWatching();
   return (
     <button
+      ref={btnRef}
       type="button"
       className="hd-handle"
       style={{ left: x - 26, top: y - 26 }}
@@ -294,12 +297,30 @@ function Handle({ axis, x, y, guide, onTap }: { axis: Axis; x: number; y: number
 /** The two handles, placed from the Grid around: the row handle in the tool column, the length handle above. */
 export function Handles({ rows, len, guide, onTap }: { rows: boolean; len: boolean; guide: Axis | null; onTap: (axis: Axis) => void }) {
   const g = useGrid();
-  return (
+  const btns = useRef<Partial<Record<Axis, HTMLButtonElement | null>>>({});
+  const had = useRef<Axis | null>(null);
+  // Two handles and no hand: which one cuts in the middle is hers to find, so the pair is a Decision. After an odd
+  // try the hand may point at the other handle, so the pair leaves it; that remounts the buttons, and the handle
+  // she pressed by keyboard gets its focus back.
+  const decide = rows && len && guide === null;
+  useLayoutEffect(() => {
+    const a = had.current;
+    had.current = null;
+    if (a && document.activeElement !== btns.current[a]) btns.current[a]?.focus();
+  });
+  const tap = (axis: Axis) => {
+    had.current = document.activeElement === btns.current[axis] ? axis : null;
+    onTap(axis);
+  };
+  const pair = (
     <>
-      {rows && <Handle axis="rows" x={-TOOL_W / 2} y={g.h / 2} guide={guide === "rows"} onTap={() => onTap("rows")} />}
-      {len && <Handle axis="len" x={g.w / 2} y={-30} guide={guide === "len"} onTap={() => onTap("len")} />}
+      {rows && (
+        <Handle key="rows" axis="rows" x={-TOOL_W / 2} y={g.h / 2} guide={guide === "rows"} btnRef={(el) => { btns.current.rows = el; }} onTap={() => tap("rows")} />
+      )}
+      {len && <Handle key="len" axis="len" x={g.w / 2} y={-30} guide={guide === "len"} btnRef={(el) => { btns.current.len = el; }} onTap={() => tap("len")} />}
     </>
   );
+  return decide ? <Decision className="hd-handles">{pair}</Decision> : <div className="hd-handles">{pair}</div>;
 }
 
 /** The MathCard band at the top; a long chain gets a smaller font so it stays on one line. */
@@ -325,10 +346,11 @@ export function RowMark({ r, c, mark }: { r: number; c: number; mark: "arrow" | 
 }
 
 const CSS = `
-.hd-col { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 660px; max-width: 100%; margin: 0 auto; }
-.hd-top { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; }
+/* gap 4 and a 50 px top band: with a two-line hint the column fits 1024 x 768 without a page scroll (walk). */
+.hd-col { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 660px; max-width: 100%; margin: 0 auto; }
+.hd-top { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; }
 .hd-top .pl-math { font-size: var(--hd-fs, 32px); padding: 2px 18px; white-space: nowrap; }
-.hd-counter { position: absolute; right: 4px; top: 4px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px;
+.hd-counter { position: absolute; right: 4px; top: 1px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px;
   font-size: 22px; font-weight: 700; background: #fff; border: 3px solid var(--violet, #6c7bd9); border-radius: 999px; }
 .hd-board { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; width: 660px; max-width: 100%; height: 400px; }
 .hd-board[data-size="practice"] { height: 352px; }
@@ -340,11 +362,14 @@ const CSS = `
 .hd-check { font-size: 24px; color: #2e9e5b; }
 .hd-handle { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
   background: #fff; border: 3px solid #6d7784; border-radius: 50%; box-shadow: 0 3px 0 #0000001a; }
-.hd-handle:hover { background: #fff7d1; }
+/* Ready look without hover: the white disc, its 3 px border and its drop shadow. */
+@media (hover: hover) { .hd-handle:hover { background: #fff7d1; } }
+.pl-frame .pl-story .hd-handle:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
+/* No box of its own: the handles keep their place in the Grid overlay, Decision or not. */
+.hd-handles { display: contents; }
 .hd-handle[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .hd-hint { display: flex; align-items: center; justify-content: center; min-height: 48px; }
 .hd-choices { display: flex; align-items: center; justify-content: center; height: 64px; }
-.hd-judge { display: flex; align-items: center; gap: 24px; }
 .hd-second { margin-top: 16px; }
 .hd-claim { display: flex; flex-direction: column; align-items: center; width: 100%; padding-top: 12px; }
 .hd-why { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 660px; max-width: 100%; margin: 0 auto; }

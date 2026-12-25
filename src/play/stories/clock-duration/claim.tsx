@@ -1,7 +1,7 @@
 // Claim: KI-tty says "16 minus 14 is 2 hours"; she tests it with two whole rounds and judges it.
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, KIT, Scene, Txt, shuffle, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, JudgeButtons, KIT, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSweep, HandKind } from "../../kit/index.ts";
 import { StationIcon, TEAL, TEAL_DARK, TrainSvg, TrainTicket } from "./art.tsx";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, HourButton, Readout, TimeChip, TimeLine, useLive, useLiveStore } from "./parts.tsx";
@@ -13,7 +13,6 @@ export const ARRIVE = 975; // 16:15
 const CEIL = 1000; // 16:40
 
 type Judge = "short" | "exact" | "long";
-const JUDGE_LINE = { short: T.btnShort, exact: T.btnExact, long: T.btnLong } as const;
 
 /** Opa's station on the rails; he waves when the train reaches it. */
 export function OpaStation({ live }: { live?: Live }) {
@@ -30,7 +29,6 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
   const [rounds, setRounds] = useState(0);
   const roundsRef = useRef(0);
   const [judge, setJudge] = useState<Judge | null>(null);
-  const [order] = useState<Judge[]>(() => shuffle(["short", "exact", "long"] as Judge[]));
   const [sw, setSw] = useState<ClockSweep | null>(null);
   const sweeps = useRef(0);
   // Kept once found: a later tap on another judge button must not take the right answer back.
@@ -77,7 +75,8 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
       k.say(T.judgeNext, { queue: true });
     } else {
       sfx.lookAgain();
-      k.say(j === "exact" ? T.judgeExact : T.judgeShort, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(j === "exact" ? T.judgeExact : T.judgeShort);
     }
   };
 
@@ -165,13 +164,16 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
           bottom={
             rounds === 2 ? (
               <div className="cd-judge cd-row">
-                {order.map((j) => (
-                  <span key={j} className="cd-pick" data-picked={judge === j || undefined}>
-                    <BigButton tone="plain" onClick={() => pick(j)}>
-                      <Txt line={JUDGE_LINE[j]} />
-                    </BigButton>
-                  </span>
-                ))}
+                {/* The kit shuffles once per mount; after her right pick a tap reads the help (T.helpNext). */}
+                <JudgeButtons
+                  choices={[
+                    { id: "short", line: T.btnShort },
+                    { id: "exact", line: T.btnExact },
+                    { id: "long", line: T.btnLong },
+                  ]}
+                  onPick={pick}
+                  disabled={right}
+                />
               </div>
             ) : null
           }

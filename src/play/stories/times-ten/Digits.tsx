@@ -2,7 +2,8 @@
 // where she drags every digit to its new house and then lays the zeros that keep the empty places.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { BigButton, PickPlace, Piece, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import type { ReactNode } from "react";
+import { BigButton, Decision, PickPlace, Piece, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { HOUSES, digitAt, houseVar } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -54,17 +55,21 @@ const DIGIT_HELP = { 1: T.dsHelp1, 2: T.dsHelp2, [-1]: T.dsHelpR } as const;
  * `from` moves `shift` houses (1 or 2 to the left, -1 to the right). For divided by ten the ones digit is a 0
  * and simply leaves. `onDone(result)` runs once, when the new number stands. `onHint` gets the hint for the
  * parent to show under the scene. With `demo`, KI-tty moves the first digit herself after "Zeig es mir".
+ * With `free` (practice only) every empty «Nachher» house is open and the row is a Decision, so neither the
+ * look of the houses nor the hand tells her where a digit goes.
  */
 export function DigitShift({
   from,
   shift,
   demo,
+  free = false,
   onHint,
   onDone,
 }: {
   from: number;
   shift: 1 | 2 | -1;
   demo?: { readonly one: Bi; readonly two: Bi };
+  free?: boolean;
   onHint: (line: Bi | null) => void;
   onDone: (result: number) => void;
 }) {
@@ -79,12 +84,17 @@ export function DigitShift({
   const [glow, setGlow] = useState<number | null>(null);
   const used = (id: string) => Object.values(placed).includes(id);
   const shown = (id: string): number => (id.startsWith("d") ? (digitAt(from, Number(id.slice(1))) ?? 0) : 0);
-  // The next digit to move is the leftmost one still up; only houses that can take something now are open.
+  // The next digit to move is the leftmost one still up. Without `free` only houses that can take something now
+  // are open; with `free` every empty house is, and a wrong drop reaches `place` and hears its line.
   const nextH = phase === "digits" ? [...movers].reverse().find((h) => !used(`d${h}`)) : undefined;
   const open = (t: number): boolean =>
     show !== "wait" &&
     placed[t] === undefined &&
-    (phase === "digits" ? movers.some((h) => !used(`d${h}`) && h + shift === t) : phase === "zeros" && t < shift);
+    (free
+      ? phase === "digits" || phase === "zeros"
+      : phase === "digits"
+        ? movers.some((h) => !used(`d${h}`) && h + shift === t)
+        : phase === "zeros" && t < shift);
 
   const zeroHint = shift === 1 ? T.zeroHint1 : T.zeroHint2;
   // "wait" is not yet (the digits wait for "Zeig es mir"); "run" is her show, locked by the kit.
@@ -124,7 +134,8 @@ export function DigitShift({
       if (phase !== "digits" || used(piece)) return false;
       if (t !== src + shift) {
         setGlow(src + shift);
-        k.say(shift === 2 ? T.notThere.left2 : shift > 0 ? T.notThere.left1 : T.notThere.right1, { mood: "thinking" });
+        k.react("wrongPick");
+        k.say(shift === 2 ? T.notThere.left2 : shift > 0 ? T.notThere.left1 : T.notThere.right1);
         return false;
       }
       const next = { ...placed, [t]: piece };
@@ -144,7 +155,8 @@ export function DigitShift({
     }
     if (phase !== "zeros" || t >= shift) {
       setGlow(0);
-      k.say(T.zeroWhere, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.zeroWhere);
       return false;
     }
     const next = { ...placed, [t]: piece };
@@ -156,6 +168,10 @@ export function DigitShift({
     }
     return true;
   };
+
+  // `free` never changes within a mount, so the row does not switch between a Decision and a div.
+  const afterRow = (children: ReactNode) =>
+    free ? <Decision className="tt-srow">{children}</Decision> : <div className="tt-srow">{children}</div>;
 
   return (
     <PickPlace onPlace={place}>
@@ -208,7 +224,8 @@ export function DigitShift({
           <Txt line={shift > 0 ? T.shiftLeft(shift) : T.shiftRight} />
           {shift > 0 ? "" : " ▶"}
         </div>
-        <div className="tt-srow">
+        {afterRow(
+          <>
           <span className="tt-rowlabel">
             <Txt line={T.after} />
           </span>
@@ -220,7 +237,7 @@ export function DigitShift({
                   id={`t${h}`}
                   label={T.newHouse(h)}
                   accepts={open(h)}
-                  guide={open(h) && nextH !== undefined && h === nextH + shift}
+                  guide={!free && open(h) && nextH !== undefined && h === nextH + shift}
                   className={`tt-tspot${glow === h ? " tt-glow" : ""}`}
                 >
                   {p !== undefined && (
@@ -248,7 +265,8 @@ export function DigitShift({
                   </Piece>
                 ))}
           </div>
-        </div>
+          </>,
+        )}
       </div>
       {show === "wait" && (
         <div className="tt-btns">

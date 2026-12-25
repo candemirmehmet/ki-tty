@@ -150,7 +150,7 @@ export const LOOK = `
 .nb-house[data-cur="true"] .nb-body { box-shadow: 0 0 0 4px #ffd23f; }
 .nb-top { display: grid; place-items: center; height: 66px; margin-bottom: 4px; }
 .nb-roof { height: 18px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.nb-head { display: flex; align-items: center; justify-content: space-between; height: 42px; padding: 0 8px; color: #fff; border-radius: 6px 6px 0 0; }
+.nb-head { display: flex; align-items: center; justify-content: space-between; height: 42px; padding: 0 8px; color: var(--ink); border-radius: 6px 6px 0 0; }
 .nb-name { display: grid; font-size: 13px; line-height: 1.1; }
 .nb-name b { font-size: 14px; }
 .nb-digit { min-width: 30px; font-size: 30px; font-weight: 700; text-align: center; }
@@ -185,9 +185,12 @@ export const LOOK = `
 .nb-marks { display: flex; gap: 2px; font-size: 16px; font-weight: 700; line-height: 1; }
 .nb-line { justify-self: stretch; height: 0; border-top: 4px solid #3b3b3b; }
 .nb-right { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.nb-side { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.nb-pad-wrap { display: grid; place-items: center; }
 .nb-pad { display: grid; grid-template-columns: repeat(5, 48px); gap: 6px; }
-.nb-pad button { min-width: 48px; min-height: 48px; padding: 0; font: inherit; font-size: 26px; font-weight: 700; background: #fff; border: 3px solid #e8d9bf; border-radius: 14px; cursor: pointer; }
+.nb-pad button { width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; font: inherit; font-size: 26px; font-weight: 700; background: #fff; border: 3px solid #e8d9bf; border-radius: 14px; cursor: pointer; }
 .nb-pad button:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
+.nb-pad button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
 .nb-menu { display: grid; justify-items: center; gap: 10px; }
 .nb-menu h3 { margin: 0; font-size: 26px; }
 .nb-group { display: grid; justify-items: start; gap: 6px; }
@@ -199,13 +202,14 @@ export const LOOK = `
 .nb-eq { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; }
 .nb-eq .nb-ten { border-color: transparent; }
 .nb-card { min-height: 56px; padding: 0 10px; font: inherit; font-size: 23px; font-weight: 700; background: #fff8dd; border: 0; border-radius: 24px; box-shadow: 0 6px 0 #0001; cursor: pointer; }
-.nb-card:hover { background: #fff1b8; }
+@media (hover: hover) { .nb-card:hover { background: #fff1b8; } }
 .nb-card:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .nb-ops { display: inline-flex; gap: 8px; }
 .nb-op { min-width: 64px; min-height: 64px; font: inherit; font-size: 30px; font-weight: 700; background: #fff; border: 3px solid #6c7bd9; border-radius: 999px; cursor: pointer; }
-.nb-op[aria-pressed="true"] { color: #fff; background: #6c7bd9; }
+/* Pressed: white on the kit's pressed violet #4b58b8 (about 6.2 to 1), as the pressed «Steiler». */
+.nb-op[aria-pressed="true"] { color: #fff; background: #4b58b8; border-color: #4b58b8; }
 .nb-tap { display: inline-flex; }
-.nb-act:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+.nb-act[aria-disabled="true"] { opacity: 0.5; cursor: default; box-shadow: none; }
 .pl-spot.nb-bag:not(.nb-on):not(.nb-paid) { opacity: 0.5; }
 .nb-card[data-seen="true"] { background: #fffcf0; box-shadow: 0 6px 0 #0001, inset 0 0 0 3px #e8d9bf; }
 .nb-card { border: 3px solid #e8c766; }
@@ -237,4 +241,8 @@ export const LOOK = `
   .nb-wrap .nb-bag { min-width: 76px; }
   .nb-wrap .nb-bag, .nb-hintbox .pl-hint, .nb-right .pl-big, .nb-menu .nb-card, .nb-menu .pl-hint { min-height: 64px; }
 }
+/* Practice: the text back button wraps the row onto two lines, so the row gap and the written sum's padding give the
+   17 px the page scrolled by at 1024 x 768 (row gap 16 -> 8, padding 12 -> 5 top and bottom: 22 px). */
+.nb-prow { row-gap: 8px; }
+.pl-story:has(.nb-prow) .nb-written { padding-block: 5px; }
 `;

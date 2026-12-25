@@ -202,7 +202,8 @@ const LOOK = `
 .mt-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .pl-card.mt-card { padding: 8px 12px 6px; }
 .pl-card.mt-card h3 { margin: 0 0 2px; font-size: 22px; }
-.mt-row { display: flex; justify-content: center; align-items: flex-end; gap: 10px; min-height: 84px; }
+/* The bottom margin keeps a heap let go where it was lifted out of the bowl's 40 px reach (kit spotAt). */
+.mt-row { display: flex; justify-content: center; align-items: flex-end; gap: 10px; min-height: 84px; margin-bottom: 8px; }
 .mt-prow { flex-wrap: wrap; }
 .mt-heap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; background: #fff7e6; border: 3px solid #d99a55; border-radius: 18px; }
 .mt-heap[aria-disabled="true"] { background: #f3f1ec; border-color: #d8d2c6; }
@@ -229,7 +230,8 @@ const LOOK = `
 .mt-pbowls[data-n="2"] { grid-template-columns: 1fr 1fr; }
 .mt-under { display: flex; justify-content: center; align-items: center; gap: 12px; }
 .mt-empty { min-height: 48px; padding: 6px 16px; font-size: 17px; font-weight: 700; color: #3d4aa8; background: #fff; border: 3px solid #6c7bd9; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 0 #0002; }
-.mt-empty:hover { background: #eef0ff; }
+@media (hover: hover) { .mt-empty:hover { background: #eef0ff; } }
+.mt-judge { flex-basis: 100%; display: flex; justify-content: center; gap: 24px; }
 .mt-tap { display: inline-flex; }
 .mt-small { flex-basis: 100%; margin: 0; font-size: 17px; text-align: center; }
 `;

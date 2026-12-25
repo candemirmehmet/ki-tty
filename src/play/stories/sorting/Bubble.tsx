@@ -1,17 +1,17 @@
 // Comparing neighbours on a shelf, walk after walk, until a whole walk swaps nothing (bubble sort).
 // Each walk stops one place earlier: the biggest of that walk has arrived at the end and stays.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LookIcon, Shelf } from "./parts.tsx";
-import type { Item } from "./parts.tsx";
-import { T, cmpKey, kindKey } from "./text.ts";
+import type { Item } from "./draws.ts";
+import { T, kindKey } from "./text.ts";
 import type { Kind } from "./text.ts";
 
 type Phase = "pick" | "compare" | "done";
 
 /**
- * `pick`: she chooses the glowing pair herself; otherwise KI-tty frames the next pair at once.
+ * `pick`: she chooses the glowing pair herself; otherwise the next pair is framed at once, with no line.
  * `walk` is the walk to start in (0 is the first, over the whole shelf). `stopAfterFirst` ends after that walk.
  * `demo`: before her first move a "Zeig es mir" button lets KI-tty do the first two pairs herself.
  */
@@ -22,7 +22,6 @@ export function BubbleBoard({
   pick = false,
   scale = 1,
   stopAfterFirst = false,
-  queueFirst = false,
   demo = false,
   onWalkEnd,
   onSorted,
@@ -35,7 +34,6 @@ export function BubbleBoard({
   pick?: boolean;
   scale?: number;
   stopAfterFirst?: boolean;
-  queueFirst?: boolean;
   demo?: boolean;
   onWalkEnd?: (row: readonly Item[]) => void;
   onSorted?: (row: readonly Item[]) => void;
@@ -51,19 +49,11 @@ export function BubbleBoard({
   const [phase, setPhase] = useState<Phase>(pick ? "pick" : "compare");
   const [steps, setSteps] = useState(0);
   const [demoing, setDemoing] = useState(false);
+  // T.decideFirst names no side: said on her first compare of the step visit (the board remounts per visit).
+  const said = useRef(false);
 
   useWatch(demoing);
   useHelp(phase === "pick" ? T.helpPick : phase === "compare" ? T.helpCompare : null);
-
-  const ask = (r: readonly Item[], p: number, queue = false) => {
-    const a = r[p];
-    const b = r[p + 1];
-    if (a && b) k.say(pickLine(T.cmpAsk, cmpKey(kind, a.v > b.v)), { mood: "thinking", queue });
-  };
-
-  useEffect(() => {
-    if (!pick) ask(start, 0, queueFirst);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choosePair = (i: number, byKitty = false) => {
     if (demoing && !byKitty) return;
@@ -81,7 +71,10 @@ export function BubbleBoard({
     }
     sfx.clack();
     setPhase("compare");
-    if (!byKitty) ask(row, pos);
+    if (!byKitty && !said.current) {
+      said.current = true;
+      k.say(T.decideFirst, { mood: "thinking" });
+    }
   };
 
   const advance = (r: readonly Item[], sw: number) => {
@@ -90,7 +83,6 @@ export function BubbleBoard({
       const np = pos + 1;
       setPos(np);
       if (pick) setPhase("pick");
-      else ask(r, np);
       return;
     }
     sfx.group();
@@ -111,22 +103,25 @@ export function BubbleBoard({
     setSwaps(0);
     k.react("hop");
     k.say(T.newWalk, { mood: "happy" });
-    if (pick) setPhase("pick");
-    else {
-      setPhase("compare");
-      ask(r, 0, true);
-    }
+    setPhase(pick ? "pick" : "compare");
   };
 
   /** True when the choice keeps the rule; otherwise KI-tty explains and nothing changes. */
-  const decide = (action: "swap" | "leave", byKitty = false): boolean => {
+  const decide = (action: "swap" | "leave", by: "kitty" | "button" | "drag"): boolean => {
+    const byKitty = by === "kitty";
     const a = row[pos];
     const b = row[pos + 1];
     if ((demoing && !byKitty) || phase !== "compare" || !a || !b) return false;
     if (!byKitty) k.cut();
+    // Her wrong pick: the drag keeps today's silence, only the buttons had sfx.lookAgain (Task 8: add none).
+    const wrong = (line: Parameters<typeof k.say>[0]) => {
+      if (by === "button") sfx.lookAgain();
+      k.react("wrongPick");
+      k.say(line);
+    };
     if (action === "swap") {
       if (a.v < b.v) {
-        k.say(pickLine(T.noNeed, kindKey(kind)), { mood: "thinking" });
+        wrong(pickLine(T.noNeed, kindKey(kind)));
         return false;
       }
       const next = [...row];
@@ -138,7 +133,7 @@ export function BubbleBoard({
       return true;
     }
     if (a.v > b.v) {
-      k.say(pickLine(T.mustSwap, kindKey(kind)), { mood: "thinking" });
+      wrong(pickLine(T.mustSwap, kindKey(kind)));
       return false;
     }
     advance(row, swaps);
@@ -147,9 +142,7 @@ export function BubbleBoard({
 
   const byButton = (action: "swap" | "leave") => {
     if (demoing) return;
-    if (decide(action)) {
-      if (action === "swap") sfx.place();
-    } else sfx.lookAgain();
+    if (decide(action, "button") && action === "swap") sfx.place();
   };
 
   // The demo runs over several lines: its callbacks always reach the newest state through this ref.
@@ -168,7 +161,7 @@ export function BubbleBoard({
     k.say(swap ? T.demoSwap : T.demoLeave, {
       mood: "thinking",
       then: () => {
-        live.current.decide(swap ? "swap" : "leave", true);
+        live.current.decide(swap ? "swap" : "leave", "kitty");
         if (swap) sfx.place();
         if (left > 1) {
           k.later(500, () => showMe());
@@ -191,13 +184,25 @@ export function BubbleBoard({
   const settled = (i: number) => phase === "done" || i > end + 1;
   const a = row[pos];
   const b = row[pos + 1];
-  const swapIsRight = comparing && !!a && !!b && a.v > b.v;
-  const leaveIsRight = comparing && !!a && !!b && a.v < b.v;
+  // The hand marks the right move only in KI-tty's own show; in her turn it rings the buttons as a whole.
+  const swapIsRight = demoing && comparing && !!a && !!b && a.v > b.v;
+  const leaveIsRight = demoing && comparing && !!a && !!b && a.v < b.v;
+  // Fixed order, one tone (R-W7): T.decideFirst, T.doCompare and T.helpCompare name Tauschen first.
+  const cmpButtons = [
+    <BigButton key="swap" tone="plain" quiet onClick={() => byButton("swap")}>
+      ⇄ <Txt line={T.swapBtn} />
+    </BigButton>,
+    <span key="leave" className="so-tapwrap" data-guide={leaveIsRight ? "tap" : undefined}>
+      <BigButton tone="plain" onClick={() => byButton("leave")}>
+        <Txt line={T.leaveBtn} />
+      </BigButton>
+    </span>,
+  ];
 
   return (
     <>
       <Scene>
-        <PickPlace onPlace={(piece, spot) => piece === "so-left" && spot === "so-right" && decide("swap")}>
+        <PickPlace onPlace={(piece, spot) => piece === "so-left" && spot === "so-right" && decide("swap", "drag")}>
           <div className="so-board">
             {side}
             <Shelf
@@ -215,7 +220,6 @@ export function BubbleBoard({
                             id="so-left"
                             label={T.thing(kind, it.v)}
                             className="so-cellbtn"
-                            wiggle={steps === 0 && !demoing}
                             guide={swapIsRight}
                           >
                             {pic}
@@ -223,7 +227,8 @@ export function BubbleBoard({
                         );
                       if (i === pos + 1)
                         return (
-                          <Spot id="so-right" label={T.swapSpot} className="so-cellbtn" guide={swapIsRight}>
+                          // Unmarked in her turn: the drag still swaps, but the right pot is no open place the hand could pick.
+                          <Spot id="so-right" label={T.swapSpot} className="so-cellbtn" unmarked={!demoing} guide={swapIsRight}>
                             {pic}
                           </Spot>
                         );
@@ -273,14 +278,7 @@ export function BubbleBoard({
         {phase === "pick" && !demoing && <Hint line={T.doPick} silent={steps > 0} />}
         {comparing && (
           <>
-            <BigButton tone="sun" quiet onClick={() => byButton("swap")}>
-              ⇄ <Txt line={T.swapBtn} />
-            </BigButton>
-            <span className="so-tapwrap" data-guide={leaveIsRight ? "tap" : undefined}>
-              <BigButton tone="plain" onClick={() => byButton("leave")}>
-                <Txt line={T.leaveBtn} />
-              </BigButton>
-            </span>
+            {demoing ? <div className="so-cmp">{cmpButtons}</div> : <Decision className="pl-decision so-cmp">{cmpButtons}</Decision>}
             {!demoing && <Hint line={T.doCompare} silent={steps > 0} />}
           </>
         )}

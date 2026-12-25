@@ -3,10 +3,10 @@ import {
   Actions,
   BigButton,
   Hint,
-  KIT,
   MathCard,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -18,8 +18,9 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BackButton, LOOK, OddEvenButtons, SockSvg } from "./art.tsx";
+import { PRACTICE } from "./draws.ts";
 import { EXAMPLES } from "./Examples.tsx";
 import { Baskets, PairUp } from "./hands.tsx";
 import { OddEvenRound } from "./Round.tsx";
@@ -31,23 +32,18 @@ type Step = "intro" | "pair6" | "pair7" | "claim" | "why" | "predict" | "idea" |
 // Title, pairing 6 then 7 socks, KI-tty's claim on 3 + 5 and the lonely socks meeting, the why,
 // predicting 4 + 3, the idea, the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious" },
-  { id: "pair6", help: T.helpPair }, // onEnter says the line, then KI-tty shows the first move
-  { id: "pair7", line: T.pair7, help: T.helpPair },
-  { id: "claim", help: T.helpClaim }, // the scene, the claim and the question come from onEnter
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
-  { id: "predict", line: T.predictScene, help: T.helpPredict },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious" },
+  { id: "pair6", kind: "show", help: T.helpPair }, // onEnter says the line, then KI-tty shows the first move
+  { id: "pair7", kind: "show", line: T.pair7, help: T.helpPair },
+  { id: "claim", kind: "decide", help: T.helpClaim }, // the scene, the claim and the question come from onEnter
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "predict", kind: "decide", line: T.predictScene, help: T.helpPredict },
+  // no kind: PracticeBar stays here under FT47 (helpMore text.ts:177-180)
   { id: "idea", help: T.helpMore }, // onEnter says the idea and its use
+  // no kind: PracticeBar stays here under FT47 (helpMore text.ts:177-180)
   { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "practice", kind: "practice" }, // the round says its own opening line
 ];
-
-// Normal: sums up to 20. Steep: three-digit sums, and k = 2 an odd number times an odd number of bags.
-export const PRACTICE: PracticeSpec<"a" | "b" | "k"> = {
-  normal: { a: [1, 12], b: [1, 12], k: [0, 0] },
-  steep: { a: [101, 999], b: [101, 999], k: [0, 2] },
-  where: (n, band) => (band === "normal" ? n.a + n.b <= 20 : n.k < 2 || n.a % 2 === 1),
-};
 
 interface ExNav {
   readonly seq: number;
@@ -228,8 +224,7 @@ export function OddEvenStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <SockSvg size={34} /> });
+    k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
       setHelp([2, 1]);
@@ -252,9 +247,10 @@ export function OddEvenStory() {
     if (right) k.react("cheer");
     else {
       sfx.lookAgain();
-      k.react("search");
+      k.react("wrongPick");
     }
-    sayThen(k, right ? T.predictOdd : T.predictEven, { mood: right ? "happy" : "thinking" }, () => {
+    // After her wrong pick the line keeps the wrongPick mood (B8 rule: her wrong pick).
+    sayThen(k, right ? T.predictOdd : T.predictEven, right ? { mood: "happy" } : {}, () => {
       sfx.done();
       s.to("idea");
       sayIdea();
@@ -364,7 +360,7 @@ export function OddEvenStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {step === "intro" && <StartButton onClick={start} />}
         {(step === "pair7" || (step === "pair6" && demo === "over")) && <Hint line={T.doPair} />}
         {(step === "claim" || step === "predict") &&
           !joined &&
@@ -380,6 +376,7 @@ export function OddEvenStory() {
         {step === "why" && (
           <WhyChooser
             key={s.visit}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },

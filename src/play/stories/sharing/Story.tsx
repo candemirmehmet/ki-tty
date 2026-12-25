@@ -3,10 +3,11 @@ import {
   Actions,
   BigButton,
   Hint,
-  KIT,
+  JudgeButtons,
   MathCard,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -20,7 +21,9 @@ import {
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BackButton, GuetzliSvg, Look, countEach, countTotals } from "./art.tsx";
 import { EXAMPLES, SharingExample } from "./Example.tsx";
-import { PRACTICE, SharingRound } from "./Round.tsx";
+import { PRACTICE } from "./draws.ts";
+import type { Keys } from "./draws.ts";
+import { SharingRound } from "./Round.tsx";
 import { BagScene, DealScene, IdeaRows, RestPlates } from "./Scenes.tsx";
 import { T } from "./text.ts";
 
@@ -29,17 +32,17 @@ type Step = "intro" | "deal" | "bags" | "decide" | "why" | "idea" | "examples" |
 // Title, dealing 12 onto 3 plates, the same 12 in bags of 4, KI-tty's claim about 13 on 4 plates,
 // the why, the idea (3 rows of 4, dividing is multiplying backwards), the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "deal" }, // lines from onEnter; the scene has its own help
-  { id: "bags" }, // lines from onEnter; the scene has its own help
-  { id: "decide", help: T.helpDecide }, // the scene, the claim and the question come from onEnter
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "deal", kind: "show" }, // lines from onEnter; the scene has its own help
+  { id: "bags", kind: "show" }, // lines from onEnter; the scene has its own help
+  { id: "decide", kind: "decide", help: T.helpDecide }, // the scene, the claim and the question come from onEnter
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  // no kind: PracticeBar stays here under FT47 (helpChoose text.ts:179-181)
   { id: "idea", line: T.ideaIntro, help: T.helpIdea },
+  // no kind: PracticeBar stays here under FT47 (helpChoose text.ts:179-181)
   { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "practice", kind: "practice" }, // the round says its own opening line
 ];
-
-type Keys = "g" | "q" | "r";
 /** Where an example run started: `seq` is the example on screen, `start` the first of this run. */
 interface ExNav {
   readonly seq: number;
@@ -139,9 +142,9 @@ export function SharingStory() {
     if (s.step === "decide" || s.step === "why") count.run(`p${i}`, n, { speak: true });
   };
 
-  const decide = (fair: boolean) => {
+  const decide = (id: "fair" | "unfair") => {
     k.cut();
-    if (!fair) {
+    if (id === "unfair") {
       k.react("hop");
       setFixed(true);
       k.say(T.fixedMe, {
@@ -154,7 +157,7 @@ export function SharingStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     k.say(T.gentleFair, { then: () => countEach(count, "p", [4, 3, 3, 3], () => k.say(T.countedFair, { mood: "curious", queue: true })) });
   };
 
@@ -178,8 +181,7 @@ export function SharingStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <GuetzliSvg size={36} /> });
+    k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") k.say(T.gentleB, { then: () => countEach(count, "p", [3, 3, 3, 3], calmDown) });
     else {
@@ -288,23 +290,22 @@ export function SharingStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton
+          <StartButton
             onClick={() => {
               sfx.meow();
               s.go("deal");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         )}
         {step === "decide" && !fixed && (
           <>
-            <BigButton tone="plain" onClick={() => decide(true)}>
-              <Txt line={T.fairBtn} />
-            </BigButton>
-            <BigButton tone="plain" onClick={() => decide(false)}>
-              <Txt line={T.unfairBtn} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "fair", line: T.fairBtn },
+                { id: "unfair", line: T.unfairBtn },
+              ]}
+              onPick={decide}
+            />
             {/* spoken in sayDecide after the question; a click says it again */}
             <Hint line={T.hDecide} silent />
           </>
@@ -318,6 +319,7 @@ export function SharingStory() {
               { id: "c", text: T.whyC },
             ]}
             onPick={why}
+            right="a"
           />
         )}
         {step === "idea" && (

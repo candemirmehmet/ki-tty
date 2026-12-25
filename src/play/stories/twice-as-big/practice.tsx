@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Actions, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, fitPitch, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
-import type { Band, Bi, Draw, GridCell, GridOutline, Practice, PracticeSpec } from "../../kit/index.ts";
+import { Actions, BackArrow, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, fitPitch, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import type { Band, Bi, Draw, GridCell, GridOutline, Practice } from "../../kit/index.ts";
 import { CakePieceSvg } from "./art.tsx";
 import {
   Chip,
@@ -14,38 +14,14 @@ import {
   TrayBodySpot,
   TwiceLook,
   cakeCells,
-  copyOptions,
   nailRect,
-  pieceOptions,
   rimOutline,
   slotsOf,
   stringLines,
 } from "./parts.tsx";
+import { ASK_PIECES, NORMAL_PAIRS, STEEP_PAIRS, copyOptions, pieceOptions } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { T, pairKey } from "./text.ts";
-
-// Mama's small tray: r rows (1 to 3) x c columns (2 to 4), 2 to 12 pieces. `pair` picks [a along, d down]:
-// normal from NORMAL_PAIRS (copies 4, 9, 2, 2; big tray up to 9 x 12, 4 to 108 pieces), steep from STEEP_PAIRS
-// (copies 16, 6, 6; big tray up to 12 x 16, 12 to 192 pieces). rev 2 (steep only, about 1 round in 3) gives
-// the big tray by its sides alone. Every draw is valid, so no `where`.
-export type K = "r" | "c" | "pair" | "rev";
-const NORMAL_PAIRS = [
-  [2, 2],
-  [3, 3],
-  [2, 1],
-  [1, 2],
-] as const;
-const STEEP_PAIRS = [
-  [4, 4],
-  [2, 3],
-  [3, 2],
-] as const;
-export const SPEC: PracticeSpec<K> = {
-  normal: { r: [1, 3], c: [2, 4], pair: [0, 3], rev: [0, 0] },
-  steep: { r: [1, 3], c: [2, 4], pair: [0, 2], rev: [0, 2] },
-};
-
-/** Pieces are asked only up to this many; above it KI-tty says the total. */
-const ASK_PIECES = 72;
 
 /**
  * One pitch for both trays: the big tray in 384 x 300, both trays side by side in about 656 px with the
@@ -136,8 +112,9 @@ export function Round({
       k.say(T.pCopyRight, { mood: "happy" });
       return;
     }
+    k.react("wrongPick");
     sfx.lookAgain();
-    k.say(x === a + d ? T.pCopyPlus : x === a || x === d ? T.pCopyOne : T.pCopyOther, { mood: "thinking" });
+    k.say(x === a + d ? T.pCopyPlus : x === a || x === d ? T.pCopyOne : T.pCopyOther);
   };
 
   const finish = () => {
@@ -171,6 +148,7 @@ export function Round({
       k.say(T.pNextDo, { queue: true });
       return;
     }
+    k.react("wrongPick");
     sfx.lookAgain();
     // rc is one small cake; rc * a one row of copies (only with more rows); rc * d one column (only with more columns).
     const line =
@@ -187,7 +165,7 @@ export function Round({
                 : x === total - rc || x === total + rc
                   ? T.pPiecesNear
                   : T.pPiecesCount;
-    k.say(line, { mood: "thinking" });
+    k.say(line);
   };
 
   const onPlace = (piece: string, spot: string): boolean => {
@@ -338,8 +316,10 @@ export function Round({
         <Hint key={`${phase}:${hint.de}`} line={hint} />
       </Scene>
       <Actions compact>
-        {phase === "predict" && <NumberChoices key="copies" options={copyOpts} picked={judged ? picked : null} onPick={chooseCopies} guide />}
-        {phase === "pieces" && <NumberChoices key="pieces" options={pieceOpts} picked={picked} onPick={choosePieces} guide />}
+        {/* A way out from the first moment of a round; the done bar brings its own arrow. */}
+        {phase !== "done" && <BackArrow label={KIT.back} onClick={onBack} />}
+        {phase === "predict" && <NumberChoices key="copies" options={copyOpts} picked={judged ? picked : null} onPick={chooseCopies} />}
+        {phase === "pieces" && <NumberChoices key="pieces" options={pieceOpts} picked={picked} onPick={choosePieces} />}
         {phase === "done" && <PracticeBar practice={practice} guide back={{ label: KIT.back, onClick: onBack }} />}
       </Actions>
       <TwiceLook />

@@ -2,10 +2,10 @@
 // sandwich and the practice rounds. `simulate` decides what happens; `useRunner` plays it out step by step.
 import { motion } from "motion/react";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { BigButton, KIT, MountainIcon, Person, PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
-import type { Bi, Practice } from "../../kit/index.ts";
+import { Decision, Person, PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import type { Bi } from "../../kit/index.ts";
 import type { Box, Routine, StepDef } from "./routines.tsx";
-import type { Move } from "./coach.ts";
+import type { Move } from "./draws.ts";
 import { T } from "./text.ts";
 
 /** A step card; `step: null` is the "3 mal" card. */
@@ -231,6 +231,7 @@ export function Board({
   onPlace,
   onTakeBack,
   move = null,
+  bare = false,
 }: {
   routine: Routine;
   cards: readonly Card[];
@@ -244,16 +245,28 @@ export function Board({
   /** True keeps the card (the kit plays `place`), false refuses it (the kit plays `lookAgain`). */
   onPlace: (cardId: string, slot: number) => boolean;
   onTakeBack: (slot: number) => void;
-  /** The next move, marked for the show-me hand. */
+  /** What the show-me hand may show: only a card to take back, after a failed run until the row is full again (`handTarget`). */
   move?: Move;
+  /** Past the build (claim, why, swap): an empty tray is left out, so the question under the board fits at 1024 x 768. */
+  bare?: boolean;
 }) {
   const k = useKitty();
   const byId = new Map(cards.map((c) => [c.id, c]));
   const used = new Set(slots.filter((s): s is string => s !== null));
   const left = cards.filter((c) => !used.has(c.id));
-  const put = move && "card" in move ? move : null;
   const back = move && "back" in move ? move.back : null;
   const still = locked || showing;
+  // The order is her decision: the hand rings the tray as a whole, never the right card. An empty tray is no
+  // decision (the hand would ring nothing); it switches only when a card leaves or enters it, with focus on a slot.
+  const tray = (
+    <div className="rc-tray" role="group" aria-label={k.t(T.tray)}>
+      {left.map((c) => (
+        <Piece key={c.id} id={c.id} label={cardLabel(c)} disabled={locked} layoutId={k.calm ? undefined : c.id} className="rc-piece">
+          <CardFace card={c} />
+        </Piece>
+      ))}
+    </div>
+  );
   return (
     <PickPlace
       onPlace={(piece, spot) => {
@@ -264,22 +277,7 @@ export function Board({
       <div className="rc-board">
         <div className="rc-top">
           <Kitchen routine={routine} layers={layers} />
-          <div className="rc-tray" role="group" aria-label={k.t(T.tray)}>
-            {left.map((c, i) => (
-              <Piece
-                key={c.id}
-                id={c.id}
-                label={cardLabel(c)}
-                disabled={locked}
-                wiggle={!still && used.size === 0 && (put ? put.card === c.id : i === 0)}
-                guide={!still && put?.card === c.id}
-                layoutId={k.calm ? undefined : c.id}
-                className="rc-piece"
-              >
-                <CardFace card={c} />
-              </Piece>
-            ))}
-          </div>
+          {left.length > 0 ? <Decision>{tray}</Decision> : bare ? null : tray}
         </div>
         <div className="rc-slots">
           {slots.map((id, i) => {
@@ -295,7 +293,6 @@ export function Board({
                   id={`slot-${i}`}
                   label={c ? T.slotWith(i + 1, cardLabel(c)) : T.slot(i + 1)}
                   accepts={!still && !c}
-                  guide={!still && put?.slot === i}
                   onClick={c && !still ? () => onTakeBack(i) : undefined}
                   className={`rc-slot${c ? " is-filled" : ""}${active === i ? " is-active" : ""}`}
                 >
@@ -325,36 +322,7 @@ export function Board({
   );
 }
 
-/** "Nochmal" (a new routine, never the same one twice in a row) and the "Steiler" switch. */
-export function RecipeBar({ practice }: { practice: Practice<"r"> }) {
-  const k = useKitty();
-  const steep = practice.band === "steep";
-  return (
-    <div className="pl-practice">
-      <BigButton
-        tone="go"
-        quiet
-        onClick={() => {
-          k.cut();
-          sfx.page();
-          practice.next();
-        }}
-      >
-        <Txt line={KIT.again} />
-      </BigButton>
-      <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => {
-          k.cut();
-          sfx.page();
-          practice.next(steep ? "normal" : "steep");
-        }}
-      >
-        <MountainIcon /> <Txt line={KIT.steeper} />
-      </button>
-    </div>
-  );
-}
-
-/** A small way-finding button: back to where she came from, on to another example or to practice. */
+/** The "◀ Zurück" text button back to where she came from (kept: `BackArrow` shows only the arrow, FT47). */
 export function NavBtn({ line, back = false, onClick }: { line: Bi; back?: boolean; onClick: () => void }) {
   return (
     <button
@@ -374,7 +342,7 @@ export function NavBtn({ line, back = false, onClick }: { line: Bi; back?: boole
 
 export const LOOK = `
 .rc-board { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.rc-top { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.rc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }
 .rc-kitchen { position: relative; width: 256px; height: 160px; flex: none; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 20px; overflow: hidden; }
 .rc-kitchen svg { display: block; width: 100%; height: 100%; }
 .rc-who { position: absolute; left: 4px; top: 2px; }

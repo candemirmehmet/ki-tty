@@ -97,7 +97,9 @@ export function HandleBoard({
       sfx.lookAgain();
       setTray({ ...t, phase: { kind: "split", axis } });
       setTried(true);
-      k.say(cfg.oddLine(axis, t), { mood: "thinking" });
+      // Her pick between the handles: the one wrong-pick look, the line carries no mood of its own.
+      k.react("wrongPick");
+      k.say(cfg.oddLine(axis, t));
       return;
     }
     sfx.snip();
@@ -134,10 +136,10 @@ export function HandleBoard({
       return;
     }
     sfx.lookAgain();
+    k.react("wrongPick");
     const L = tray.L;
     // The count starts when the lines are over: a line said by the count's `then` would cut them.
     k.say(cfg.missLine(n), {
-      mood: "thinking",
       then: () =>
         k.say(T.countIn, { then: () => c.run("help", Math.min(2, tray.r - 1), { say: (i) => String(i * L), then: () => k.say(T.missCountOn) }) }),
     });

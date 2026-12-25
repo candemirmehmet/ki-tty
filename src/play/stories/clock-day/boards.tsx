@@ -1,7 +1,7 @@
 // The boards of the slow way: two rounds of the day (with KI-tty's claim between them), the family's
 // moments, the fold of the band and the WHY.
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
@@ -9,6 +9,7 @@ import {
   ClockFace,
   DigitalClock,
   Hint,
+  JudgeButtons,
   KIT,
   MathCard,
   NumberChoices,
@@ -21,14 +22,15 @@ import {
   Txt,
   WhyChooser,
   sfx,
-  shuffle,
+  showMe,
   useCounting,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi, HandKind } from "../../kit/index.ts";
 import { MOMENTS, MoonIcon, Nightcap, SkyStrip, SunIcon, skyColor } from "./art.tsx";
-import { DayBand, GuideHint, Look, Pip, Tagesplan, bigLabels, daySlices, handsApart, momentPins, timeLabel, useDayClock } from "./parts.tsx";
+import { gapOptions } from "./draws.ts";
+import { DayBand, GuideHint, Look, Pip, Tagesplan, bigLabels, daySlices, momentPins, timeLabel, useDayClock } from "./parts.tsx";
 import { T } from "./text.ts";
 
 type DayStep = "round1" | "claim" | "round2";
@@ -68,7 +70,8 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
   const said = useRef({ note: false, sun: false, nums: false, down: false });
   const [dayDone, setDayDone] = useState(false);
   const [night, setNight] = useState(false);
-  const [order] = useState(() => shuffle(["night", "sun"] as const));
+  // The slow day: from the third hour of round 1 the hand shows once that a number tap jumps (to the 6).
+  const [jumpShown, setJumpShown] = useState(false);
   const min = step === "round1" ? 0 : 720;
   const max = step === "round1" ? 720 : 1440;
   const still = step === "claim" || dayDone;
@@ -88,6 +91,7 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
         s.note = true;
         k.say(T.yelkovanNote, { queue: true });
       }
+      if (x >= 180 && x < 360 && !jumpShown) setJumpShown(true);
       if (x >= 360 && !s.sun) {
         s.sun = true;
         k.say(T.sunUp, { queue: true });
@@ -130,6 +134,7 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
     k.cut();
     if (which === "night") {
       setNight(true);
+      // KI-tty's own show of its wrong claim (B8 keeps squash and its mood): it falls asleep and T.nightGentle wakes it in the noon sun.
       k.react("squash");
       k.setMood("sleepy");
       k.say(T.nightGentle, { mood: "sleepy" });
@@ -143,6 +148,11 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
     k.say(T.round2, { queue: true });
   };
   useHelp(step === "round2" && dayDone ? T.helpRoundsDone : null);
+  const jumpGuide = step === "round1" && jumpShown && c.v >= 180 && c.v < 360;
+  // Once, when the 6 becomes the guide: the hand comes now, after the sweep of her third hour.
+  useEffect(() => {
+    if (jumpShown) showMe();
+  }, [jumpShown]);
 
   const hour = c.drawn / 60;
   return (
@@ -170,13 +180,14 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
               disabled={still}
               labels={bigLabels()}
               slices={daySlices(c.drawn, { partial: true })}
+              guide={jumpGuide ? { number: { n: 6, kind: "tap" } } : undefined}
               onChange={c.set}
               onHour={c.onHour}
               onSettle={(x) => settled(x)}
-              onHandTap={handsApart(c.v) ? handTap : undefined}
+              onHandTap={handTap}
             />
           }
-          right={<TurnButton label={T.stepBtn} caption="+1" size={88} disabled={still} guide={!still} onPress={stepHour} />}
+          right={<TurnButton label={T.stepBtn} caption="+1" size={88} disabled={still} guide={!still && !jumpGuide} onPress={stepHour} />}
           under={<DayBand fill={c.drawn} paw={c.drawn} dimAfter={hour} />}
           hint={
             step === "claim" ? (
@@ -193,15 +204,26 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
       </Scene>
       <Actions compact>
         <div className="clockday-acts">
-          {step === "claim" &&
-            order.map((w) => (
-              <Picked key={w} on={w === "night" && night}>
-                <BigButton tone="plain" onClick={() => judge(w)}>
-                  {w === "night" ? <MoonIcon size={32} /> : <SunIcon size={32} />}
-                  <Txt line={w === "night" ? T.btnNight : T.btnSun} />
-                </BigButton>
-              </Picked>
-            ))}
+          {step === "claim" && (
+            // data-night keeps the tried mark on «Gute Nacht» (the kit shuffles the order).
+            <div className="clockday-judge" data-night={night || undefined}>
+              <JudgeButtons
+                choices={[
+                  {
+                    id: "night",
+                    line: T.btnNight,
+                    sign: (
+                      <span className="clockday-moon">
+                        <MoonIcon size={32} />
+                      </span>
+                    ),
+                  },
+                  { id: "sun", line: T.btnSun, sign: <SunIcon size={32} /> },
+                ]}
+                onPick={judge}
+              />
+            </div>
+          )}
           {step === "round2" && dayDone && (
             <BigButton
               tone="go"
@@ -284,16 +306,12 @@ export function MomentsBoard({ onNext }: { onNext: () => void }) {
               onChange={c.set}
               onHour={c.onHour}
               onSettle={(x) => settled(x)}
-              onHandTap={
-                handsApart(c.v)
-                  ? (hand) => {
-                      if (hand === "short") {
-                        k.cut();
-                        k.say(T.akrepTap);
-                      } else stepHour();
-                    }
-                  : undefined
-              }
+              onHandTap={(hand) => {
+                if (hand === "short") {
+                  k.cut();
+                  k.say(T.akrepTap);
+                } else stepHour();
+              }}
             />
           }
           right={<TurnButton label={T.stepBtn} caption="+1" size={88} disabled={still} guide={!still} onPress={stepHour} />}
@@ -406,6 +424,7 @@ export function FoldBoard({ onNext }: { onNext: () => void }) {
   const [folded, setFolded] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [gap] = useState(() => gapOptions());
   const shown = cnt.shown("gap");
   // Counting 1..12 from the 6 down to the 18: the six morning cells after 6, then the six afternoon cells.
   const lit = new Map<number, number>();
@@ -421,7 +440,8 @@ export function FoldBoard({ onNext }: { onNext: () => void }) {
       k.say(T.plusTwelve, { queue: true });
       return;
     }
-    k.say(n === 2 ? T.gapTwo : T.gapEighteen, { mood: "thinking", then: () => cnt.run("gap", 12, { speak: true, then: () => k.say(T.gapRetry) }) });
+    k.react("wrongPick");
+    k.say(n === 2 ? T.gapTwo : T.gapEighteen, { then: () => cnt.run("gap", 12, { speak: true, then: () => k.say(T.gapRetry) }) });
   };
   useHelp(folded ? (done ? T.helpFoldDone : T.helpGap) : null);
 
@@ -502,7 +522,7 @@ export function FoldBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         <div className="clockday-acts">
-          {folded && !done && <NumberChoices options={[2, 12, 18]} picked={picked} onPick={pick} />}
+          {folded && !done && <NumberChoices options={gap} picked={picked} onPick={pick} />}
           {done && (
             <BigButton
               tone="go"
@@ -547,8 +567,8 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       return;
     }
     setCounting(true);
+    k.react("wrongPick");
     k.say(id === "b" ? T.whyGentleB : T.whyGentleC, {
-      mood: "thinking",
       then: () => cnt.run("why", 3, { say: (i) => String(12 + i), then: () => k.say(T.whyOnce) }),
     });
   };
@@ -575,7 +595,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
           right={null}
           under={
             <div className="clockday-why">
-              <WhyChooser reasons={REASONS} onPick={pick} prompt={null} />
+              <WhyChooser reasons={REASONS} onPick={pick} prompt={null} right="a" />
             </div>
           }
           hint={

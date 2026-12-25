@@ -16,7 +16,9 @@ export default defineStory({ id: "coins", category: "zeit-geld", order: 30, titl
 `<><Scene>pictures</Scene><Actions>buttons</Actions></>`. A home button is always in the bar. A story that throws goes Home;
 KI-tty asks `KIT.homeAsk`. Below 1100 px wide the top bar is compact: the logo and the word on the
 home button are hidden visually (screen readers still read them), and below 900 px the step bar takes its own row.
-Button fills carry dark ink (`--ink`) and every kit button shows a 4 px violet ring on keyboard focus (`play.css`).
+Button fills carry dark ink (`--ink`) and every button in the story and the step bar shows a 4 px violet ring on
+keyboard focus (`play.css`): kit buttons, `Piece`, `Spot`, `Hint` and a story's own buttons alike, so a story needs
+no focus rule of its own. A `TurnButton` draws it on its disc.
 On an upright tablet (portrait below 1100 px) KI-tty and her bubble sit in one row above the story, the bubble
 left of the cat with its tail pointing at her; the story gets the full width (about 768 x 870 at 800 x 1280). The
 switch is CSS only, so turning the tablet keeps the step and its state. Side by side, the story alone sets the
@@ -52,9 +54,9 @@ ignored (`clickIsDragTail`, `DRAG_TAIL_MS`), and the next pointer down clears it
 `BigButton pop` is hers to press when her turn begins: it pops with the pieces and is locked while KI-tty shows
 something. `BigButton guide` makes the show-me hand point at it; inside a Decision it is ignored.
 `BigButton notYet` is not open yet: it stays tappable, and a tap reads the help (or the hint) and shows the hand.
-`<StartButton onClick guide? />` is "Los geht's! ▶" in the green `go` tone; use it for every start button.
-`<MoreExamples line={T.more} onClick guide? />` is the story's own line and "▶" in the yellow `sun` tone, for one
-more example. Swap a hand-made button for either only where its visible and aria labels stay the same.
+`<StartButton onClick guide? quiet? pop? />` is "Los geht's! ▶" in the green `go` tone; use it for every start button.
+`<MoreExamples line={T.more} onClick guide? quiet? />` is the story's own line and "▶" in the yellow `sun` tone, for one
+more example. `quiet` and `pop` work as on `BigButton` and default to false. Swap a hand-made button for either only where its visible and aria labels stay the same.
 
 **Decisions.** The right answer is never findable by colour or position.
 - `<JudgeButtons choices={[{ id, line, sign?, tone?, picture? }, ...]} onPick={id => ...} label? disabled? size? />` for every verdict
@@ -94,9 +96,13 @@ builds and tests only.
 mount and asks "Warum?" (`prompt={null}` for a guess). Each card has its own speaker ("Nochmal hören") that reads it
 aloud and does not pick; it sits in the card's top right corner, and a float keeps the card's first two lines clear
 of it, so the lines below use the full width. A picked card keeps a quiet tried mark and stays tappable. All cards share one box size.
+A tap within `WHY_SETTLE_MS` (400 ms) of mount, on a card or its speaker, is ignored (no sound, no mark, no pick): the
+second tap of a double tap on the verdict lands on whatever card took the button's place. A story needs no guard of
+its own for this.
 Pass `right` (the right card's id): in development a warning names a right card that stands out, more than 25 %
-longer than the shortest card, the only card with a digit, or the only card that lacks the first word all the other
-cards (at least two) share, "Denn" among "Weil" and "Weil" (`whyGiveaway` in `why-check.ts`). Keep the chooser
+longer than the shortest card, so short that every other card is more than 25 % longer than it, the only card with
+a digit, or the only card that lacks the first word all the other cards (at least two) share, "Denn" among "Weil" and
+"Weil" (`whyGiveaway` in `why-check.ts` gives `"length"`, `"short"`, `"digit"` or `"first-word"`). Keep the chooser
 mounted for the whole decision, so the order and the tried marks hold. Give every wrong reason its own gentle line
 plus a counting help; never "falsch".
 
@@ -157,7 +163,10 @@ The show-me hand comes by itself once per step, 9 quiet seconds after KI-tty's l
 ended, and at the latest about 20 s after the step starts or after her last tap, even if the end of a line is
 lost; after that only on the help button or after a step change (values: `HAND_TIMING` in `kit/tuning.ts`).
 It shows the gesture or a free target, never the answer: ring 1 on what to take, ring 2 on where it goes. It
-finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button. When that
+finds the first free `Piece` and the first open `Spot`, a `ToKitty` piece, or the only big button; while a
+Decision waits (one of its choices can be pressed now or after KI-tty's show) that big button is skipped and the
+Decision is ringed, so a way back or `PractiseButton` beside it is never tapped. A choice turned off by the story
+(`disabled` on `NumberChoices` or `JudgeButtons`) counts as answered: then the big button is tapped again. When that
 would show the wrong gesture (a custom button; an order), mark it: `<Piece guide>`, `<Spot guide>`, or
 `data-guide="from" | "to" | "tap"` on your own element (`tap` = click here, wins over the rest). Keep `accepts`
 false on spots where nothing can go and nothing needs saying, so no ring shows there. Where a wrong drop should
@@ -174,6 +183,7 @@ She is never left without a `Hint` or a help line.
 to the home button: a back arrow, one dot per step, a next arrow (48 px or more, labelled "Zurück", "Weiter").
 Back is off only on the first step, next only on the last; every dot jumps, also ahead. The browser's back
 button goes one step back, and from the first step home. The bar hides for a story with fewer than two steps.
+Each dot carries `data-kind` (the step's `kind`, absent when it has none) for the walk; she never sees it.
 The D6 choice is one constant, `STEP_BAR` in `tuning.ts` (playtest pending): `"keep"` (all dots alike), `"dim"`
 (dots past the furthest reached step are dimmed and still jump; built now) or `"hideOnDecide"` (the next arrow is
 hidden on a `decide` step).
@@ -666,14 +676,23 @@ Sizes: `size` is the face, `margin` the room for chips and the arrow; the box is
 against the 556 px Scene). `frame="watch"` adds a strap and a crown: its box is at least `1.1 * size` wide and
 `1.75 * size` high (a larger margin wins; `useClock().boxH` is the height). Numbers are tappable from `size` 280 (48 px
 circles, 52 from 304); below that `numberTap` is off and the console says so. **The overlap rule:** a number under the
-knob's 56 px circle is inert while it lies there (its button stays, `aria-disabled`, so focus stays), and the knob
-takes the tap; a knob tap without moving goes one `snap` forward (or calls `onKnobTap`).
+knob's 56 px circle is covered and inert while it lies there (its button stays, `aria-disabled`, so focus stays). A
+knob tap without moving goes one `snap` forward, or calls `onKnobTap`. Without `onKnobTap`, a tap without moving
+that lands in a covered number's circle outside the knob's core (0.45 of its hit radius, about the drawn knob)
+leaves the hands where they are, with no sound and no `lookAgain`: she tapped where the hand already points
+(`numberUnderKnob`, `clock-math.ts`). A story's `onKnobTap` keeps the knob's whole circle; a drag starts anywhere on
+it, and Enter or Space still tap the knob. **Bands and numbers:** a number's circle lies over a hand's band and
+wins the tap; where the number is covered, a tap on the long hand's band under it is the hand's (`bandAt`, `clock-math.ts`).
+At 280, 304 and 344 the short band reaches 3, 3 and 0 px into the number it points at; the long band with the knob
+18, 22 and 26 px into its covered number; without the knob the long band (0.74 R) and the outer part of split close
+hands (to 0.8 R) reach 30 to 43 px into an uncovered number, which keeps that tap (no story pairs them today).
 **Hand taps.** `onHandTap(hand)` makes each drawn hand a button; give `labels.short` and `labels.long` (and
 `labels.second` with `seconds`), the console warns otherwise. Where the hands lie within 20 degrees of each other
 (12:00, about 1:05, 3:16, 6:33) the two buttons split along the hand, the short one inside, the long one outside, while
 each part can be 48 px (from about size 330 with a knob and 280 without). On a smaller face one button lies over both
 hands, named by `labels.face` with `aria-expanded`; her tap opens the **hand chooser**: two `.pl-clock-choose` buttons
-(48 px or more, one under the other, at 0.3 R below the centre) that show `labels.short` and `labels.long`, and her pick
+(48 px or more, one under the other, at 0.3 R below the centre, or 0.3 R above it while the long hand points into the
+lower half, so 6:30 leaves both hands clear; `chooserAbove`) that show `labels.short` and `labels.long`, and her pick
 calls `onHandTap`. The chooser closes on a pick, a new `value`, the watch or `disabled`, and a tap anywhere else.
 Without both labels the split stays. `handsApart(v)` (`clock-math.ts`) is true while the hands stand 20 degrees or
 more apart at value `v`; `handGap(aDeg, bDeg)` is the angle between two hands, 0 to 180.

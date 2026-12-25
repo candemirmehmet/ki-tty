@@ -1,11 +1,12 @@
-// Against the dev server (dev-warnings project): DEV warnings stay quiet on every step of the walked stories
+// Against the dev server (dev-warnings project): DEV warnings stay quiet on every step of every walked story
 // (K5 structure checks included), and the DEV crash probe takes her Home (K10).
 import { KIT } from "../../src/play/kit/text.ts";
 import { ALLOW } from "../../scripts/text-allow.ts";
 import { expect, test } from "./fixtures.ts";
-import { WALKED } from "./stories.ts";
+import { DEEP, KIT_TAGS, STORIES, runsOn, storyTags } from "./stories.ts";
 
-/** Enforced by `npm run text:check` with its allowlist, so here only noted, each with the allowlist it belongs to. */
+/** Noted, not failed: a missing recording (placeholder clips), and the two text:check findings its allowlist keeps
+ * for this folder. The same finding for a folder not on the list fails, like every other warning. */
 const NOTED: readonly (readonly [RegExp, keyof typeof ALLOW | null])[] = [
   [/^\[voice\] no recording/, null],
   [/^\[kit\] line over/, "long-line"],
@@ -13,21 +14,22 @@ const NOTED: readonly (readonly [RegExp, keyof typeof ALLOW | null])[] = [
   [/^\[kit\] \d+ steps, more than \d+/, "steps"],
 ];
 
-for (const id of WALKED) {
-  test(`${id}: no DEV warning on any step or during 10 s of deciding (walk:K5-console)`, async ({ page, walk }) => {
+for (const s of STORIES) {
+  const id = s.id;
+  test(`${id}: no DEV warning on any step or during 10 s of deciding (walk:K5-console)`, { tag: storyTags(s) }, async ({ page, walk }, info) => {
+    test.skip(!runsOn("warnings", info.project.name, s, DEEP), "matrix");
     test.setTimeout(180_000);
     const warnings: string[] = [];
     page.on("console", (m) => {
       if (m.type() !== "warning" && m.type() !== "error") return;
       const text = m.text();
       const noted = NOTED.find(([re]) => re.test(text));
-      if (noted) {
-        const list = noted[1];
-        // long-line entries are text paths (stories/<id>/text.ts|lang|...), the others story ids.
-        const hit = list === "long-line" ? ALLOW[list].some((e) => e.startsWith(`stories/${id}/`)) : list && ALLOW[list].includes(id);
-        const allowed = hit ? " (allowlisted)" : "";
-        if (!test.info().annotations.some((a) => a.description === text)) test.info().annotations.push({ type: `noted${allowed}`, description: text });
-      } else if (m.type() === "warning") warnings.push(text);
+      const list = noted?.[1];
+      // long-line entries are text paths (stories/<id>/text.ts|lang|...), the others story ids.
+      const allowed = !list || (list === "long-line" ? ALLOW[list].some((e) => e.startsWith(`stories/${id}/`)) : ALLOW[list].includes(id));
+      if (noted && allowed) {
+        if (!test.info().annotations.some((a) => a.description === text)) test.info().annotations.push({ type: list ? "noted (allowlisted)" : "noted", description: text });
+      } else if (m.type() === "warning" || noted) warnings.push(text);
     });
     await walk.open(id);
     const n = await walk.stepCount();
@@ -36,14 +38,14 @@ for (const id of WALKED) {
       await page.waitForTimeout(1500);
     }
     const step = await walk.findDecisionStep();
-    expect(step).not.toBe(-1);
+    if (s.decision !== "none") expect(step).not.toBe(-1);
     await page.waitForTimeout(10_000);
     expect(warnings).toEqual([]);
   });
 }
 
 for (const kind of ["render", "handler", "rejection"] as const) {
-  test(`walk:K10-crash-${kind}: a story that fails takes her Home, where a door opens`, async ({ page, walk }) => {
+  test(`walk:K10-crash-${kind}: a story that fails takes her Home, where a door opens`, { tag: [...KIT_TAGS] }, async ({ page, walk }) => {
     walk.allowErrors(/dev crash|\[shell\] story crashed|The above error occurred/);
     await walk.open("apples");
     await walk.press(page.locator(".pl-step-arrow").last());

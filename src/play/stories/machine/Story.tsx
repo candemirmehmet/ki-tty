@@ -5,11 +5,13 @@ import {
   Card,
   Hint,
   KIT,
+  MoreExamples,
   NumberChoices,
   Person,
   PickPlace,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -26,29 +28,30 @@ import { NumberBall } from "./art.tsx";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
 import { BallRack, Board, CardTray, IoTable, Machine, MachineLook, MaybeSlots, OutBall, TargetBall, Tap } from "./parts.tsx";
 import type { Col, Holding, Slot } from "./parts.tsx";
-import { Round, SPEC } from "./practice.tsx";
-import type { K } from "./practice.tsx";
-import { addRow, firstMiss, fitsAll, fitsRow, mal, plus, ruleKey, sameRule } from "./rules.ts";
+import { SPEC, forwardLine, mainBack, mainForward } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { Round } from "./practice.tsx";
+import { addRow, firstMiss, fitsAll, fitsRow, mal, plus, ruleKey } from "./rules.ts";
 import type { Row, Rule } from "./rules.ts";
 import { T } from "./text.ts";
 
 /**
  * The steps: the title, the warm-up machine (plus 3), KI-tty's claim on Papa's row 2 | 4 (the machine is
- * mal 2), her test, the verdict, the WHY, forwards, backwards, the idea, the extra examples, practice.
+ * mal 2), her test and then the verdict in the same dot (`split`), the WHY, forwards and then backwards in the
+ * same dot (`back`), the idea, the extra examples, practice. The test dot stays `show`: its verdict is the
+ * second phase (Task 8 kind rule).
  */
-type Step = "intro" | "warm" | "claim" | "test" | "verdict" | "why" | "forward" | "backward" | "idea" | "examples" | "practice";
+type Step = "intro" | "warm" | "claim" | "test" | "why" | "forward" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "warm", line: T.warmScene, help: T.helpWarm },
-  { id: "claim", help: T.helpSuspect }, // onEnter: the scene, then KI-tty's claim
-  { id: "test", line: T.testDo, help: T.helpTest },
-  { id: "verdict", line: T.verdictDo, help: T.helpVerdict },
-  { id: "why", help: T.helpWhy }, // onEnter asks why her ball was a good test
-  { id: "forward", line: T.forwardAsk, help: T.helpForward },
-  { id: "backward", line: T.backAsk, help: T.helpBack },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea, then what it is good for
-  { id: "examples" }, // the example says its own lines and help
-  { id: "practice" }, // the round says its own lines and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "warm", kind: "show", line: T.warmScene, help: T.helpWarm },
+  { id: "claim", kind: "show", help: T.helpSuspect }, // onEnter: the scene, then KI-tty's claim
+  { id: "test", kind: "show", line: T.testDo, help: T.helpTest },
+  { id: "why", kind: "why", help: T.helpWhy }, // onEnter asks why her ball was a good test
+  { id: "forward", kind: "decide", line: T.forwardAsk, help: T.helpForward },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea, then what it is good for
+  { id: "examples", kind: "examples" }, // the example says its own lines and help
+  { id: "practice", kind: "practice" }, // the round says its own lines and help
 ];
 
 const PLUS2 = plus(2);
@@ -66,15 +69,13 @@ interface Forward {
   readonly options: readonly number[];
   readonly retry: boolean;
 }
-/** Options: the plus 2 answer, two near misses and the right one. 7 gives [9, 12, 14, 16]. */
-const forwardAt = (ball: number, retry: boolean): Forward => ({ ball, options: [ball + 2, 2 * ball - 2, 2 * ball, 2 * ball + 2], retry });
+/** Options worked out once when the round opens: the right one's place moves (`mainForward`). */
+const forwardAt = (ball: number, retry: boolean): Forward => ({ ball, options: mainForward(ball), retry });
 // Papa's balls are 7, then 8, and 9 for the backward round. A ball she already tested would put the answer
 // in the table, so that one ball moves to 6 (never one of the others).
 const firstFor = (testX: number) => forwardAt(testX === 7 ? 6 : 7, false);
 const retryFor = (testX: number) => forwardAt(testX === 8 ? 6 : 8, true);
 const backFor = (testX: number) => (testX === 9 ? 6 : 9);
-/** 9 gives [9, 16, 20, 36]: the ball, the plus 2 answer, a near miss and the rule used forwards. */
-const backOptions = (ball: number) => [ball, 2 * ball - 2, 2 * ball + 2, 4 * ball];
 const askForward = (f: Forward) =>
   f.retry ? (f.ball === 8 ? T.forwardAgain : T.forwardAgain6) : f.ball === 7 ? T.forwardAsk : T.forwardAsk6;
 const askBack = (ball: number) => (ball === 9 ? T.backAsk : T.backAsk12);
@@ -99,7 +100,12 @@ export function MachineStory() {
   const [flash, setFlash] = useState<number | null>(null);
   const [spin, setSpin] = useState(0);
   const [out, setOut] = useState<number | null>(null);
-  const [fw, setFw] = useState<Forward>(() => firstFor(DEFAULT_X));
+  // Set when the forward round opens (the WHY's right card, or the step bar), never at mount.
+  const [fw, setFw] = useState<Forward | null>(null);
+  // The test step has split the cards: its verdict phase. The forward step's round is done: its backward phase.
+  const [split, setSplit] = useState(false);
+  const [back, setBack] = useState(false);
+  const [backOpts, setBackOpts] = useState<readonly number[]>([]);
   const [pick, setPick] = useState<number | null>(null);
   const [holding, setHolding] = useState<Holding>(null);
   const claimSaid = useRef(false);
@@ -124,7 +130,9 @@ export function MachineStory() {
       setGone(null);
       setPlate(null);
       setHolding(null);
-      setFw(firstFor(DEFAULT_X));
+      setSplit(false);
+      setBack(false);
+      setBackOpts([]);
       if (id === "intro" || id === "warm") setRows([]);
       if (id === "claim") {
         setRows([PAPA_ROW]);
@@ -137,18 +145,22 @@ export function MachineStory() {
         setSlots(SUSPECTS);
         setTests(3);
       }
-      if (id === "verdict" || id === "why" || id === "forward" || id === "backward" || id === "idea") {
+      if (id === "why" || id === "forward" || id === "idea") {
         setTestX(DEFAULT_X);
-        setRows(id === "backward" ? [...testRows(DEFAULT_X), { x: 7, y: 14 }] : testRows(DEFAULT_X));
+        setRows(testRows(DEFAULT_X));
         setSlots(SUSPECTS);
         setTests(2);
       }
-      if (id === "why" || id === "forward" || id === "backward") setPlate(MAL2);
+      if (id === "why" || id === "forward") setPlate(MAL2);
       if (id === "why") {
         setGone(1);
         k.say(T.whyPrompt, { mood: "curious" });
       }
-      if (id === "forward") setFunnel(firstFor(DEFAULT_X).ball);
+      if (id === "forward") {
+        const first = firstFor(DEFAULT_X);
+        setFw(first);
+        setFunnel(first.ball);
+      }
       if (id === "idea") k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) });
       if (id === "examples") {
         setExIdx(exStart.current);
@@ -162,13 +174,23 @@ export function MachineStory() {
   });
   const step = s.step;
 
-  useHelp(step === "warm" && cards ? (found ? T.helpWarmDone : T.helpWarmCards) : null);
+  useHelp(
+    step === "warm" && cards
+      ? found
+        ? T.helpWarmDone
+        : T.helpWarmCards
+      : step === "test" && split
+        ? T.helpVerdict
+        : step === "forward" && back
+          ? T.helpBack
+          : null,
+  );
   useWatch(demo);
 
   // A declaration, so onEnter above can use it whenever the steps call it.
   function sayClaim(after?: Bi) {
     claimSaid.current = true;
-    k.say(T.claim, { mood: "proud", then: () => k.say(T.suspectDo, { mood: "proud", then: after && (() => k.say(after, { mood: "thinking" })) }) });
+    k.say(T.claim, { mood: "proud", then: () => k.say(T.suspectDo, { mood: "proud", then: after && (() => { k.react("wrongPick"); k.say(after); }) }) });
   }
 
   const openExample = (i: number) => {
@@ -216,7 +238,8 @@ export function MachineStory() {
     const miss = firstMiss(card, rows);
     if (miss) {
       setFlash(miss.x);
-      k.say(T.cardCross, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.cardCross);
       return true;
     }
     setFlash(null);
@@ -241,7 +264,8 @@ export function MachineStory() {
     if (!miss) warmFound(true);
     else if (miss.x === x) {
       setFlash(x);
-      k.say(T.cardCross, { mood: "thinking", queue: true });
+      k.react("wrongPick");
+      k.say(T.cardCross, { queue: true });
     }
   };
 
@@ -251,15 +275,16 @@ export function MachineStory() {
     const early = !claimSaid.current;
     if (early) {
       // She moves before KI-tty made her claim: the claim comes first, or she would judge one she never heard.
-      // A card that does not fit hears why after the claim.
+      // A card that does not fit hears why after the claim; sayClaim reacts wrongPick right before that line,
+      // or the proud claim lines would replace the look at once.
       if (!fits) {
         sayClaim(T.suspectNo);
-        k.react("hop");
         return false;
       }
       sayClaim();
     } else if (!fits) {
-      k.say(T.suspectNo, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.suspectNo);
       return false;
     }
     const next = slots.map((sl, j) => (j === i ? { rule: card } : sl));
@@ -301,7 +326,8 @@ export function MachineStory() {
     setRows(testRows(x));
     setTestX(x);
     setFlash(null);
-    s.to("verdict");
+    // The verdict opens in the same dot.
+    setSplit(true);
     k.say(T.split, { mood: "curious", then: () => k.say(T.verdictDo) });
   };
 
@@ -332,7 +358,8 @@ export function MachineStory() {
     if (!card) return false;
     if (!fitsAll(card, rows)) {
       setFlash(testX);
-      k.say(T.cardCross, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.cardCross);
       return false;
     }
     setPlate(card);
@@ -352,6 +379,8 @@ export function MachineStory() {
       const first = firstFor(testX);
       setFunnel(first.ball);
       setFw(first);
+      setBack(false);
+      setBackOpts([]);
       setPick(null);
       setOut(null);
       s.to("forward");
@@ -359,7 +388,7 @@ export function MachineStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     const odd = testX % 2 === 1;
     setChips(id === "b" ? 1 : odd ? 4 : 3);
     const line = id === "b" ? T.whyGentleB : odd ? T.whyGentleCOdd : T.whyGentleCEven;
@@ -371,40 +400,43 @@ export function MachineStory() {
     k.cut();
     setPick(n);
     setOut(null);
-    if (step === "backward") setFunnel(n);
+    if (back) setFunnel(n);
     k.say(T.forwardCrank);
   };
 
+  /** The backward round opens in the same dot, its options worked out once. */
   const toBackward = () => {
     setFunnel(null);
     setPick(null);
     setOut(null);
-    s.to("backward");
+    setBack(true);
+    setBackOpts(mainBack(backFor(testX)));
   };
 
-  const turnForward = (p: number) => {
-    const x = fw.ball;
-    const y = 2 * x;
-    const back = askBack(backFor(testX));
-    if (p === y) {
+  const turnForward = (f: Forward, p: number) => {
+    const x = f.ball;
+    const ask = askBack(backFor(testX));
+    const said = forwardLine(x, p);
+    if (said === "forwardRight") {
       sfx.group();
       toBackward();
-      k.say(T.forwardRight, { mood: "happy", then: () => k.say(back, { mood: "curious" }) });
+      k.say(T.forwardRight, { mood: "happy", then: () => k.say(ask, { mood: "curious" }) });
       return;
     }
-    const line = pickLine(p === x + 2 ? T.forwardPlus2 : T.forwardMiss, x);
-    if (!fw.retry) {
+    k.react("wrongPick");
+    const line = pickLine(said === "forwardPlus2" ? T.forwardPlus2 : T.forwardMiss, x);
+    if (!f.retry) {
       // One retry, at once: Papa's next ball is in the funnel while she hears the line; the old output goes.
       const retry = retryFor(testX);
       setFw(retry);
       setFunnel(retry.ball);
       setPick(null);
       setOut(null);
-      k.say(line, { mood: "thinking", then: () => k.say(askForward(retry), { mood: "curious" }) });
+      k.say(line, { then: () => k.say(askForward(retry), { mood: "curious" }) });
       return;
     }
     toBackward();
-    k.say(line, { mood: "thinking", then: () => k.say(back, { mood: "curious" }) });
+    k.say(line, { then: () => k.say(ask, { mood: "curious" }) });
   };
 
   const turnBackward = (z: number) => {
@@ -418,7 +450,8 @@ export function MachineStory() {
       return;
     }
     sfx.lookAgain();
-    k.say(T.backWrong, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(T.backWrong);
   };
 
   /** One turn of the crank: the ball drops, the output rolls out, the row lands in the table. */
@@ -440,8 +473,8 @@ export function MachineStory() {
     if (step === "warm") return turnWarm(x);
     if (step === "test") return turnTest(x);
     setRows((r) => addRow(r, { x, y }));
-    if (step === "forward" && p !== null) turnForward(p);
-    if (step === "backward") turnBackward(x);
+    if (step === "forward" && back) turnBackward(x);
+    else if (step === "forward" && fw && p !== null) turnForward(fw, p);
   };
 
   const place = (piece: string, spot: string): boolean => {
@@ -465,8 +498,8 @@ export function MachineStory() {
       const card = CLAIM_CARDS.find((c) => ruleKey(c) === id);
       return card ? suspect(card, Number(spot.split(":")[1])) : false;
     }
-    if (step === "test" && kind === "ball") return feedTest(Number(id));
-    if (step === "verdict" && kind === "slot" && spot === "plate") return verdict(Number(id));
+    if (step === "test" && !split && kind === "ball") return feedTest(Number(id));
+    if (step === "test" && split && kind === "slot" && spot === "plate") return verdict(Number(id));
     return false;
   };
 
@@ -490,7 +523,7 @@ export function MachineStory() {
         ◀ <Txt line={T.toIdea} />
       </BigButton>
     );
-    // While a round runs the board needs the height; the step bar still leads back. The button returns with the PracticeBar.
+    // The way back stays while a round runs (walk flow check); the PracticeBar joins it once the round is done.
     const actions =
       doneRound === round ? (
         <>
@@ -499,7 +532,9 @@ export function MachineStory() {
             <PracticeBar practice={newRound} />
           </Tap>
         </>
-      ) : null;
+      ) : (
+        back
+      );
     return practice.nums ? (
       <Round key={round} draw={practice.nums} band={practice.band} onDone={() => setDoneRound(round)} actions={actions} />
     ) : (
@@ -529,20 +564,16 @@ export function MachineStory() {
         </Scene>
         <Actions>
           {step === "intro" ? (
-            <BigButton
+            <StartButton
               quiet
               onClick={() => {
                 sfx.meow();
                 s.go("warm");
               }}
-            >
-              {k.t(KIT.start)} ▶
-            </BigButton>
+            />
           ) : (
             <>
-              <BigButton tone="sun" quiet guide onClick={() => openExample(0)}>
-                <Txt line={T.exMore} /> ▶
-              </BigButton>
+              <MoreExamples line={T.exMore} quiet guide onClick={() => openExample(0)} />
               <BigButton tone="go" onClick={startPractice}>
                 <Txt line={KIT.practise} />
               </BigButton>
@@ -558,16 +589,17 @@ export function MachineStory() {
   // ---- the machine board, from the warm-up to the backward round ----
   const filled = slots.filter((c): c is Col => c !== null);
   const cols: readonly Col[] =
-    step === "warm" ? (plate ? [{ rule: plate }] : []) : step === "forward" || step === "backward" ? [{ rule: MAL2 }] : filled;
-  const feeding = (step === "warm" && !found) || step === "test";
+    step === "warm" ? (plate ? [{ rule: plate }] : []) : step === "forward" ? [{ rule: MAL2 }] : filled;
+  const verdictNow = step === "test" && split;
+  const backNow = step === "forward" && back;
+  const feeding = (step === "warm" && !found) || (step === "test" && !split);
   const free = (n: number) => !rows.some((r) => r.x === n);
-  // Warm-up with two rows: the next move is plus 3 onto the plate, so the hand shows that and no ball.
-  const warmCard = step === "warm" && cards && !found && rows.length >= 2;
-  // The show-me hand. Warm: a ball not fed yet. Test: Papa's ball 2 first, on purpose. The script says the
-  // board never marks a useful ball, and the kit's fallback (the first free ball, 0) would be one; 2 leads to
-  // "both still fit" and "Zeig es mir". After the show, the ball 3 she was shown.
+  // The show-me hand. Warm: a ball not fed yet, also once the cards are out (it never draws a card: the tray is
+  // her decision). Test: Papa's ball 2 first, on purpose. The script says the board never marks a useful ball,
+  // and the kit's fallback (the first free ball, 0) would be one; 2 leads to "both still fit" and "Zeig es mir".
+  // After the show, the ball 3 she was shown.
   const guideBall =
-    !feeding || funnel !== null || demo || warmCard
+    !feeding || funnel !== null || demo
       ? null
       : step === "warm"
         ? (Array.from({ length: 11 }, (_, i) => i).find(free) ?? null)
@@ -577,16 +609,14 @@ export function MachineStory() {
             ? 3
             : null;
   const backBall = backFor(testX);
-  const guideCard = step === "claim" ? ([PLUS2, MAL2].find((c) => !slots.some((sl) => sameRule(sl?.rule ?? null, c))) ?? null) : null;
-  const ready =
-    feeding || (step === "forward" && pick !== null) || (step === "backward" && funnel !== null) ? "ready" : "notyet";
+  const ready = feeding || (step === "forward" && !back && pick !== null) || (backNow && funnel !== null) ? "ready" : "notyet";
   const chute =
-    step === "forward" ? (
+    step === "forward" && !back ? (
       <>
         {out !== null && <OutBall key={spin} n={out} />}
         <NumberBall text={pick === null ? "?" : `${pick}?`} size={44} />
       </>
-    ) : step === "backward" ? (
+    ) : backNow ? (
       <>
         <TargetBall n={2 * backBall} />
         {out !== null && <OutBall key={spin} n={out} glow={out === 2 * backBall} />}
@@ -597,23 +627,17 @@ export function MachineStory() {
   const slotsNode =
     step === "claim" ? (
       <MaybeSlots slots={slots} mode="open" />
-    ) : step === "test" || step === "verdict" || step === "why" ? (
-      <MaybeSlots
-        slots={slots}
-        mode={step === "verdict" ? "pieces" : "still"}
-        gone={gone}
-        chip={chips}
-        guide={step === "verdict" ? slots.findIndex((sl) => sameRule(sl?.rule ?? null, MAL2)) : null}
-      />
+    ) : step === "test" || step === "why" ? (
+      <MaybeSlots slots={slots} mode={verdictNow ? "pieces" : "still"} gone={gone} chip={chips} />
     ) : null;
   const tray =
     step === "warm" && cards ? (
-      <CardTray rules={WARM_CARDS} away={plate ? [plate] : []} disabled={found} guide={warmCard ? PLUS3 : null} />
+      <CardTray rules={WARM_CARDS} away={plate ? [plate] : []} disabled={found} />
     ) : step === "warm" ? (
       // The tray's place is kept from the start, so the rack stays still when the cards arrive.
       <div className="machine-tray-space" />
     ) : step === "claim" ? (
-      <CardTray rules={CLAIM_CARDS} away={filled.map((c) => c.rule)} guide={guideCard} />
+      <CardTray rules={CLAIM_CARDS} away={filled.map((c) => c.rule)} />
     ) : null;
   const hint =
     demo
@@ -626,15 +650,15 @@ export function MachineStory() {
             : T.hintWarmCard
         : step === "claim"
           ? T.hintSuspect
-          : step === "test"
-            ? agreed && chips === null
-              ? T.hintShow
-              : T.hintFeed
-            : step === "verdict"
-              ? T.hintVerdict
+          : verdictNow
+            ? T.hintVerdict
+            : step === "test"
+              ? agreed && chips === null
+                ? T.hintShow
+                : T.hintFeed
               : step === "why"
                 ? T.hintWhy
-                : step === "forward"
+                : !back
                   ? T.hintForward
                   : backBall === 9
                     ? T.hintBack
@@ -652,9 +676,8 @@ export function MachineStory() {
               <Machine
                 plate={plate}
                 plateChip={step === "why" ? chips : null}
-                plateOpen={(step === "warm" && cards && !found) || step === "verdict"}
+                plateOpen={(step === "warm" && cards && !found) || verdictNow}
                 plateUnmarked={holding === "ball"}
-                plateGuide={warmCard}
                 funnel={funnel}
                 funnelOpen={feeding}
                 funnelUnmarked={holding === "card"}
@@ -663,7 +686,7 @@ export function MachineStory() {
                 crankGuide={funnel !== null || (step === "forward" && pick !== null)}
                 spin={spin}
                 onCrank={turn}
-                tests={step === "test" || step === "verdict" || step === "why" ? tests : null}
+                tests={step === "test" || step === "why" ? tests : null}
                 chute={chute}
               />
             }
@@ -671,14 +694,13 @@ export function MachineStory() {
             under={tray}
             slots={slotsNode}
             bottom={
-              step === "forward" || step === "backward" ? (
+              step === "forward" ? (
                 <NumberChoices
-                  key={`${step}:${fw.ball}`}
-                  options={step === "forward" ? fw.options : backOptions(backBall)}
+                  key={`${back ? "back" : "forward"}:${fw?.ball ?? 0}:${fw?.retry ?? false}`}
+                  options={back ? backOpts : (fw?.options ?? [])}
                   onPick={choose}
                   picked={pick}
                   size={72}
-                  guide={pick === null}
                 />
               ) : step === "why" || (step === "warm" && found) ? null : (
                 // Why and a found warm-up drop the (locked) rack, so the reason cards and the hint fit the screen.
@@ -694,7 +716,7 @@ export function MachineStory() {
             <Txt line={T.nextJob} /> ▶
           </BigButton>
         )}
-        {step === "test" && agreed && (
+        {step === "test" && agreed && !split && (
           <BigButton tone="sun" pop guide={chips === null && !demo} onClick={showHow}>
             <Txt line={T.showBtn} />
           </BigButton>
@@ -703,6 +725,7 @@ export function MachineStory() {
           <WhyChooser
             key={s.visit}
             prompt={null}
+            right="a"
             reasons={[
               { id: "a", text: T.whyA },
               { id: "b", text: T.whyB },

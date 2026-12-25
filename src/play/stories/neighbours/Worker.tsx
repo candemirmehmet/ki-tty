@@ -3,7 +3,7 @@
 // round can be seen as blocks or money and, with `head`, worked "Nur im Kopf": these are views over one state.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, nudgeWatch, sfx, useCounting, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
+import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, nudgeWatch, sfx, useCounting, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { pick, soundsOf } from "../../kit/index.ts";
 import { LOOK, MoneyAt, MoneyPieces, PlaceSvg, Pieces } from "./art.tsx";
@@ -427,7 +427,7 @@ export function Worker({
         });
         return;
       }
-      k.setMood("thinking");
+      k.react("wrongPick");
       k.say(L.digitGentle(cur), { then: () => count.run(`h${cur}`, n, { speak: true, then: () => k.say(pick(T.counted, n), { mood: "curious" }) }) });
       return;
     }
@@ -476,7 +476,7 @@ export function Worker({
   const porch = (p: number): ReactNode => {
     if (ph.k === "bundle" && p === cur)
       return (
-        <button type="button" className="nb-act" data-pop disabled={busy} aria-disabled={swapping || undefined} data-guide={tap} onClick={bundle}>
+        <button type="button" className="nb-act" data-pop aria-disabled={busy || swapping || undefined} data-guide={tap} onClick={busy ? nudgeWatch : bundle}>
           {one(cur + 1, 0.7)} <Txt line={L.bundleBtn} />
         </button>
       );
@@ -494,7 +494,7 @@ export function Worker({
       );
     if (ph.k === "open" && p === ph.at)
       return (
-        <button type="button" className="nb-act" data-pop disabled={busy} aria-disabled={swapping || undefined} data-guide={tap} onClick={open}>
+        <button type="button" className="nb-act" data-pop aria-disabled={busy || swapping || undefined} data-guide={tap} onClick={busy ? nudgeWatch : open}>
           {one(p + 1, 0.7)} <Txt line={L.openBtn} />
         </button>
       );
@@ -532,25 +532,20 @@ export function Worker({
                 street={street}
                 asleep={asleep}
                 swap={swap?.at ?? null}
-                tap={chainAsk ? 2 : null}
+                tap={chainAsk ? 2 : ph.k === "digit" && !head ? cur : null}
               />
               <div className="nb-right">
                 {modes}
                 <Written sum={sum} res={s.res} carry={written.carry} marks={written.marks} cur={ph.k === "done" ? null : cur} money={money} lit={lit} />
                 {side}
-                {ph.k === "digit" &&
-                  (head ? (
-                    <Decision>
-                      <DigitPad onPick={digit} disabled={watching} />
-                    </Decision>
-                  ) : (
-                    <DigitPad onPick={digit} mark={get(s.h, cur)} disabled={watching} />
-                  ))}
-                {hint && (
-                  <div className="nb-hintbox">
-                    <Hint key={`${cur}${ph.k}${head}`} line={hint} />
-                  </div>
-                )}
+                <div className="nb-side">
+                  {ph.k === "digit" && <DigitPad onPick={digit} />}
+                  {hint && (
+                    <div className="nb-hintbox">
+                      <Hint key={`${cur}${ph.k}${head}`} line={hint} />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

@@ -2,7 +2,7 @@
 // the 13 Guetzli on 4 plates (KI-tty's claim) and the 3 rows of 4 for the idea.
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Actions, BigButton, CountBadge, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, NumberChoices, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
 import { BagSvg, GuetzliSvg, Look, OwnerPic, SPRING, ownerName } from "./art.tsx";
 import type { Owner } from "./art.tsx";
@@ -209,11 +209,8 @@ export function BagScene({ onDone }: { onDone: () => void }) {
       <Actions>
         {guess === null ? (
           <div className="sh-guess">
-            {[2, 3, 4].map((g) => (
-              <BigButton key={g} tone="plain" onClick={() => pick(g)}>
-                <Txt line={T.bagsN(g)} />
-              </BigButton>
-            ))}
+            {/* helpGuess names this set (text.ts:152-155), so it stays 2, 3, 4 with 3 in the middle; section 11 */}
+            <NumberChoices options={[2, 3, 4]} text={T.bagsN} onPick={pick} />
             <Hint line={T.bagsPick} silent />
           </div>
         ) : (

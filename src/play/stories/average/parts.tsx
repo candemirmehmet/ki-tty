@@ -1,9 +1,10 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, CountBadge, KIT, MountainIcon, Person, PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
-import type { Band, Bi, Counting, OnPlace, Practice } from "../../kit/index.ts";
+import { CountBadge, Decision, Person, PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import type { Bi, Counting, OnPlace } from "../../kit/index.ts";
 import { ChestnutSvg, GuetzliSvg, JarSvg, ReadBoxSvg, RibbonSvg, TensRodSvg, TomatoSvg } from "./art.tsx";
+import { sum } from "./draws.ts";
 import { NOUN, T, placeName } from "./text.ts";
 import type { Carrier, ItemKind, Noun } from "./text.ts";
 
@@ -13,7 +14,6 @@ const SPRING = { type: "spring", stiffness: 300, damping: 24 } as const;
 /** free: set 1, move anything. place: lay the ribbon. fill: fill the gaps. done: the board only shows. */
 export type Phase = "free" | "place" | "fill" | "done";
 
-export const sum = (v: readonly number[]) => v.reduce((a, x) => a + x, 0);
 /** How much lies above `v`, and how much is missing below it. */
 export function split(piles: readonly number[], v: number): { above: number; below: number } {
   return { above: sum(piles.map((p) => Math.max(0, p - v))), below: sum(piles.map((p) => Math.max(0, v - p))) };
@@ -24,30 +24,6 @@ export function itemPic(kind: ItemKind, size: number): ReactNode {
   if (kind === "box") return <ReadBoxSvg size={size} />;
   if (kind === "tomato") return <TomatoSvg size={size} />;
   return <ChestnutSvg size={size} />;
-}
-
-/**
- * The kit's PracticeBar with the show-me mark on "Nochmal" only: the kit bar has no guide option, and a mark
- * around the whole bar made the hand tap between Nochmal and Steiler.
- */
-export function Bar<K extends string>({ practice, guide }: { practice: Practice<K>; guide: boolean }) {
-  const k = useKitty();
-  const steep = practice.band === "steep";
-  const next = (band?: Band) => {
-    sfx.page();
-    k.cut();
-    practice.next(band);
-  };
-  return (
-    <div className="pl-practice">
-      <BigButton tone="go" quiet guide={guide} onClick={() => next()}>
-        <Txt line={KIT.again} />
-      </BigButton>
-      <button type="button" className="pl-steep" aria-pressed={steep} onClick={() => next(steep ? "normal" : "steep")}>
-        <MountainIcon /> <Txt line={KIT.steeper} />
-      </button>
-    </div>
-  );
 }
 
 export interface Level {
@@ -139,8 +115,8 @@ interface BoardProps {
   readonly phase: Phase;
   readonly count: Counting;
   readonly onPlace?: OnPlace;
-  /** Set 1 counts by columns: the badge on column i's top item says step * (i + 1). */
-  readonly colsStep?: number;
+  /** Set 1 counts by columns: the badge on column i's top item says colsAt[i], the running total. */
+  readonly colsAt?: readonly number[];
   /** Takeable pieces stay still (no wiggle): set 1 while KI-tty has not yet said her plan. */
   readonly still?: boolean;
 }
@@ -149,7 +125,7 @@ interface BoardProps {
  * Columns of items, one per carrier, with a ladder of rung spots on the left when the ribbon is in play.
  * The top item of a column is a Piece laid over the column's Spot (a sibling, never inside it).
  */
-export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, phase, count, onPlace = () => false, colsStep = 0, still = false }: BoardProps) {
+export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, phase, count, onPlace = () => false, colsAt = [], still = false }: BoardProps) {
   const { calm } = useKitty();
   const tens = unit === 10;
   const v = ribbon === null ? null : ribbon * unit;
@@ -208,7 +184,7 @@ export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, 
         if (filled) b = badge("all");
         if (above) b = badge("above") ?? b;
         if (gap) b = badge("below");
-        if (filled && r === p && i < shown.cols) b = <CountBadge n={colsStep * (i + 1)} />;
+        if (filled && r === p && i < shown.cols) b = <CountBadge n={colsAt[i] ?? 0} />;
         const cell = (
           <span className="average-slot" data-above={above || undefined}>
             {filled ? itemPic(item, 40) : <span className="average-gap" />}
@@ -299,13 +275,16 @@ export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, 
       <div className="average-board" data-mode={tens ? "tens" : "ones"} data-read={carriers.some((c) => "day" in c) || undefined}>
         {ladder && (
           <div className="average-side">
-            <div className="average-ladder" style={{ height: rows * ROW }} data-guide={phase === "place" ? "to" : undefined}>
-              {rungs.map((r) => (
-                <Spot key={r} id={`rung:${r}`} label={T.rung(r * unit)} accepts={phase === "place"} className="average-rung" style={{ bottom: (r - 1) * ROW }}>
-                  <span className="average-rung-n">{r * unit}</span>
-                </Spot>
-              ))}
-            </div>
+            {/* Where the ribbon goes is her answer: the rungs are a decision, so the hand rings the ladder whole. */}
+            <Decision className="average-ladderdec">
+              <div className="average-ladder" style={{ height: rows * ROW }}>
+                {rungs.map((r) => (
+                  <Spot key={r} id={`rung:${r}`} label={T.rung(r * unit)} accepts={phase === "place"} className="average-rung" style={{ bottom: (r - 1) * ROW }}>
+                    <span className="average-rung-n">{r * unit}</span>
+                  </Spot>
+                ))}
+              </div>
+            </Decision>
             <div className="average-tray" />
             {phase === "place" || phase === "fill" ? (
               <Piece
@@ -360,7 +339,7 @@ const LOOK = `
 .average-side { position: relative; flex: none; width: 64px; }
 .average-ladder { position: relative; box-sizing: border-box; width: 64px; border-left: 5px solid #c8a27a; border-right: 5px solid #c8a27a; }
 .average-ladder .pl-spot.average-rung { position: absolute; left: 0; width: 100%; height: 48px; min-height: 48px; min-width: 48px; border-radius: 0; box-shadow: inset 0 4px 0 #c8a27a; }
-.average-ladder .pl-spot.average-rung[data-open="true"]:not(.is-ready) { outline: none; }
+.average-ladder .pl-spot.average-rung[data-open="true"]:not(.is-ready):not(:focus-visible) { outline: none; }
 .average-rung-n { position: absolute; right: 4px; top: 5px; font-size: 16px; font-weight: 700; color: #4a4a5a; }
 .average-tray { height: 48px; }
 /* Left of the rung numbers, so the chosen rung's number stays readable. */
@@ -376,7 +355,11 @@ const LOOK = `
 .average-row .pl-math, .average-under .pl-math { padding: 4px 16px; font-size: 32px; white-space: nowrap; }
 .average-stack { position: relative; }
 .average-stack .pl-spot.average-colspot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; background: #f6f1e4; }
-.average-stack .pl-spot.average-colspot:hover { background: #fff3c4; }
+/* Ready (a chestnut is held and this pile takes it) without a mouse; the same fill on hover where there is one. */
+.average-stack .pl-spot.average-colspot.is-ready { background: #fff3c4; }
+@media (hover: hover) {
+  .average-stack .pl-spot.average-colspot:hover { background: #fff3c4; }
+}
 .average-jar { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .average-cell { position: absolute; left: 0; z-index: 2; display: grid; place-items: center; width: 100%; height: 48px; pointer-events: none; }
 .average-stack .pl-piece.average-top { position: absolute; left: 0; z-index: 4; width: 100%; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 12px; }

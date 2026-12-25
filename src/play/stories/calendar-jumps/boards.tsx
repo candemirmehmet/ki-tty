@@ -9,18 +9,19 @@ import {
   ClockFace,
   GridTap,
   Hint,
+  JudgeButtons,
   KIT,
   MonthSheet,
   Person,
   PractiseButton,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WEEKDAYS,
   WhyChooser,
   monthLayout,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
@@ -110,8 +111,7 @@ export function IntroBoard({ onStart }: { onStart: () => void }) {
         </TitleCard>
       </Scene>
       <Actions compact>
-        <BigButton
-          tone="go"
+        <StartButton
           pop
           quiet
           onClick={() => {
@@ -119,9 +119,7 @@ export function IntroBoard({ onStart }: { onStart: () => void }) {
             sfx.meow();
             onStart();
           }}
-        >
-          {k.t(KIT.start)} ▶
-        </BigButton>
+        />
       </Actions>
     </>
   );
@@ -329,7 +327,7 @@ export function TenBoard({ scope, onNext }: { scope: string; onNext: () => void 
             <Strip wd={3} d={3} plus={10} who="dede" arrived={f.done} />
             <BeadBar total={10} segs={f.segs} size={24} gap={4} split />
           </div>
-          <div className="cj-buttons">{!f.done && <FillButtons left={f.left} onWeek={f.week} onDay={f.day} />}</div>
+          <div className="cj-buttons">{!f.done && <FillButtons onWeek={f.week} onDay={f.day} />}</div>
           <div className="cj-row">
             <Sheet pitch={44} scope={scope} looks={looks} paw={3 + f.filled} jumps={jumpStarts(3, f.segs)} />
             <WeekWheel wheel={wheel} size={220} />
@@ -349,7 +347,6 @@ export function ClaimBoard({ scope, onNext }: { scope: string; onNext: () => voi
   const k = useKitty();
   const wheel = useWheel(1);
   const [judging, setJudging] = useState(true);
-  const [order] = useState(() => shuffle(["agree", "check"] as const));
   const f = useFill(
     30,
     wheel,
@@ -389,13 +386,15 @@ export function ClaimBoard({ scope, onNext }: { scope: string; onNext: () => voi
           <BeadBar total={30} segs={f.segs} size={16} gap={3} split />
           <div className="cj-buttons">
             {judging ? (
-              order.map((w) => (
-                <BigButton key={w} tone="plain" pop onClick={() => judge(w)}>
-                  <Txt line={w === "agree" ? T.btnAgree : T.btnCheck} />
-                </BigButton>
-              ))
+              <JudgeButtons
+                choices={[
+                  { id: "agree", line: T.btnAgree },
+                  { id: "check", line: T.btnCheck },
+                ]}
+                onPick={judge}
+              />
             ) : !f.done ? (
-              <FillButtons left={f.left} onWeek={f.week} onDay={f.day} />
+              <FillButtons onWeek={f.week} onDay={f.day} />
             ) : null}
           </div>
           <div className="cj-row">
@@ -442,14 +441,18 @@ export function WhyBoard({ scope, onNext }: { scope: string; onNext: () => void 
       setDone(true);
       k.say(T.whyDone, { mood: "happy" });
     } else if (id === "month") {
-      k.say(T.whyMonthLine, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.whyMonthLine);
       // From Dienstag, then once more from Samstag (to Montag): 2 steps on from every start day.
       wheel.reset();
       wheel.play(CLAIM_SEGS, () => {
         wheel.reset(5);
         wheel.play(CLAIM_SEGS);
       });
-    } else k.say(T.whyLastLine, { mood: "thinking" });
+    } else {
+      k.react("wrongPick");
+      k.say(T.whyLastLine);
+    }
   };
 
   const looks: Looks = { 1: { sticker: <PotSvg size={22} /> } };
@@ -472,6 +475,7 @@ export function WhyBoard({ scope, onNext }: { scope: string; onNext: () => void 
               { id: "last", text: T.whyLast },
             ]}
             onPick={pick}
+            right="right"
           />
         </div>
       </Scene>

@@ -60,8 +60,9 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
       k.say(T.helpExDone, { queue: true });
       return;
     }
+    k.react("wrongPick");
     sfx.lookAgain();
-    k.say(x === a + d ? T.exPlus : x === a ? T.exOne : T.exOther, { mood: "thinking" });
+    k.say(x === a + d ? T.exPlus : x === a ? T.exOne : T.exOther);
   };
 
   const shown = ex === null ? null : EXAMPLES[ex];
@@ -80,7 +81,7 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
               </div>
             </Card>
           )}
-          {shown && asking && <NumberChoices key={ex} options={shown.options} picked={picked} onPick={choose} guide />}
+          {shown && asking && <NumberChoices key={ex} options={shown.options} picked={picked} onPick={choose} />}
           <Hint key={`${ex}:${done}`} line={asking ? T.hintPredict : T.hintIdea} />
         </div>
       </Scene>

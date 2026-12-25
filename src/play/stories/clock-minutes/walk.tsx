@@ -6,6 +6,7 @@ import {
   BigButton,
   ClockFace,
   DigitalClock,
+  JudgeButtons,
   KIT,
   PASSED_COLOR,
   Person,
@@ -14,7 +15,6 @@ import {
   Txt,
   pick,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
@@ -137,7 +137,6 @@ export function Claim({ onNext }: { onNext: () => void }) {
   const c = useCounting();
   // KI-tty turns the long hand from the 2 to the 3 as the step opens (the face mounts with the sweep).
   const sweep = useSweep({ from: H0 + 10, ms: 600 });
-  const [order] = useState<Judge[]>(() => shuffle<Judge>(["agree", "count"]));
   const [judged, setJudged] = useState(false);
   const [done, setDone] = useState(false);
   const n = c.shown("claim");
@@ -151,7 +150,11 @@ export function Claim({ onNext }: { onNext: () => void }) {
   const judge = (which: Judge) => {
     k.cut();
     setJudged(true);
-    k.say(which === "agree" ? T.agreeGentle : T.countGo, { mood: "curious" });
+    // Agreeing with the wrong claim is her wrong pick; the count settles it either way (FT22).
+    if (which === "agree") {
+      k.react("wrongPick");
+      k.say(T.agreeGentle);
+    } else k.say(T.countGo, { mood: "curious" });
   };
 
   const count = () => {
@@ -214,11 +217,13 @@ export function Claim({ onNext }: { onNext: () => void }) {
           </BigButton>
         ) : judged ? null : (
           <div className="cm-judge">
-            {order.map((j) => (
-              <BigButton key={j} tone="plain" onClick={() => judge(j)}>
-                <Txt line={j === "agree" ? T.btnAgree : T.btnCount} />
-              </BigButton>
-            ))}
+            <JudgeButtons<Judge>
+              choices={[
+                { id: "agree", line: T.btnAgree },
+                { id: "count", line: T.btnCount },
+              ]}
+              onPick={judge}
+            />
           </div>
         )}
       </Actions>

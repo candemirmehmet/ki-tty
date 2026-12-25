@@ -55,6 +55,8 @@ interface NavState {
   readonly reached: number;
   /** The shown step's `kind`, null when it has none. */
   readonly kind: StepKind | null;
+  /** Every step's `kind` in order, for the dots' `data-kind` (the walk finds decide and why steps by it). */
+  readonly kinds: readonly (StepKind | null)[];
   goIndex(i: number): void;
 }
 
@@ -172,7 +174,14 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
   useEffect(() => noteStep(st.index), [st.index]);
 
   useEffect(() => {
-    publish({ count: steps.length, index: st.index, reached: st.reached, kind: steps[st.index]?.kind ?? null, goIndex });
+    publish({
+      count: steps.length,
+      index: st.index,
+      reached: st.reached,
+      kind: steps[st.index]?.kind ?? null,
+      kinds: steps.map((s) => s.kind ?? null),
+      goIndex,
+    });
     guard(st.index);
     setStepHelp(steps[st.index]?.help ?? null);
   }, [st.index, st.reached, steps, goIndex]);
@@ -234,6 +243,7 @@ export function StepNav() {
               className="pl-step-dot"
               data-reached={i <= n.reached}
               data-dim={dotDimmed(STEP_BAR, i, n.reached) || undefined}
+              data-kind={n.kinds[i] ?? undefined}
               aria-current={i === n.index ? "step" : undefined}
               aria-label={stepLabel(lang, i + 1, n.count)}
               onClick={() => n.goIndex(i)}

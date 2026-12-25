@@ -4,10 +4,12 @@ import {
   BigButton,
   CountBadge,
   Hint,
+  JudgeButtons,
   KIT,
   Person,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -19,35 +21,33 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { BubbleBoard } from "./Bubble.tsx";
 import { IdeaPicture } from "./Idea.tsx";
 import { EXAMPLES, SortExample } from "./Example.tsx";
 import { MergeTree } from "./Merge.tsx";
 import { BackButton, LOOK, Shelf, ThingSvg } from "./parts.tsx";
 import { AFTER1, MERGE, REPLAY, SORTED, START } from "./shelves.ts";
-import type { Item } from "./parts.tsx";
-import { KINDS, SortRound } from "./Round.tsx";
+import { KINDS, PRACTICE } from "./draws.ts";
+import type { Item } from "./draws.ts";
+import { SortRound } from "./Round.tsx";
 import { T, pairKey } from "./text.ts";
 
 type Step = "intro" | "walk" | "decide" | "why" | "finish" | "merge" | "idea" | "examples" | "practice";
 
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "walk", line: T.walkIntro },
-  { id: "decide", help: T.helpDecide }, // the claim and the question come from onEnter
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
-  { id: "finish", line: T.finishGo },
-  { id: "merge", line: T.mergeIntro },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "walk", kind: "show", line: T.walkIntro },
+  { id: "decide", kind: "decide", help: T.helpDecide }, // the claim and the question come from onEnter
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "finish", kind: "show", line: T.finishGo },
+  { id: "merge", kind: "show", line: T.mergeIntro },
+  // no kind: PracticeBar stays here under FT47 (helpChoose text.ts:154)
   { id: "idea", help: T.helpChoose }, // the idea, its use and the ways on come from onEnter
+  // no kind: PracticeBar stays here under FT47 (helpChoose text.ts:154)
   { id: "examples", help: T.helpChoose }, // the example says its own opening line
-  { id: "practice", help: T.helpChoose }, // the round says its own opening line
+  { id: "practice", kind: "practice", help: T.helpChoose }, // the round says its own opening line
 ];
-
-export const PRACTICE: PracticeSpec<"n" | "kind"> = {
-  normal: { n: [5, 6], kind: [0, KINDS.length - 1] },
-  steep: { n: [8, 8], kind: [0, KINDS.length - 1] },
-};
 
 interface ExNav {
   readonly seq: number;
@@ -68,7 +68,17 @@ export function SortingStory() {
   // pick (`run` moves on, so the old replay's `later`s do nothing), with onEnter, and on unmount (useWatch).
   const [replaying, setReplaying] = useState(false);
   const run = useRef(0);
-  useWatch(replaying);
+  // KI-tty checks the pairs herself after "Ja" (why "b": counts them): the choices lock like her show, so a
+  // second tap cannot say the line again and restart the count. Set on the pick, cleared just before her
+  // closing line; onEnter clears it too, since a step change drops the count's `then`. The ref also holds
+  // a tap that lands before the lock renders.
+  const [checking, setChecking] = useState(false);
+  const checkingNow = useRef(false);
+  const lockCheck = (on: boolean) => {
+    checkingNow.current = on;
+    setChecking(on);
+  };
+  useWatch(replaying || checking);
   const [exSeq, setExSeq] = useState(0);
   const exNav = useRef<ExNav>(EX0);
   const pendEx = useRef<ExNav | null>(null);
@@ -92,6 +102,7 @@ export function SortingStory() {
       setReplay(null);
       run.current += 1;
       setReplaying(false);
+      lockCheck(false);
       if (id === "decide") sayDecide();
       if (id === "idea") sayIdea();
       if (id === "examples") {
@@ -134,6 +145,7 @@ export function SortingStory() {
   };
 
   const decide = (choice: "sorted" | "notYet") => {
+    if (checkingNow.current) return;
     k.cut();
     if (choice === "notYet") {
       k.react("hop");
@@ -143,19 +155,24 @@ export function SortingStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
+    lockCheck(true);
     const ok = (i: number) => (AFTER1[i - 1]?.v ?? 0) < (AFTER1[i]?.v ?? 0);
     k.say(T.gentleYes, {
       then: () =>
         count.run("check", AFTER1.length - 1, {
           step: 1500,
           say: (i) => k.t(pickLine(T.pairCheck, pairKey(i, ok(i)))),
-          then: () => k.say(T.checked, { mood: "curious", queue: true }),
+          then: () => {
+            lockCheck(false);
+            k.say(T.checked, { mood: "curious", queue: true });
+          },
         }),
     });
   };
 
   const why = (id: string) => {
+    if (checkingNow.current) return;
     k.cut();
     setReplay(null);
     run.current += 1;
@@ -167,11 +184,19 @@ export function SortingStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <ThingSvg kind="pot" v={2} scale={0.6} /> });
+    k.react("wrongPick");
     if (id === "b") {
+      lockCheck(true);
       k.say(T.gentleB, {
-        then: () => count.run("pairs", AFTER1.length - 1, { speak: true, step: 900, then: () => k.say(T.countedB, { mood: "curious", queue: true }) }),
+        then: () =>
+          count.run("pairs", AFTER1.length - 1, {
+            speak: true,
+            step: 900,
+            then: () => {
+              lockCheck(false);
+              k.say(T.countedB, { mood: "curious", queue: true });
+            },
+          }),
       });
       return;
     }
@@ -344,23 +369,23 @@ export function SortingStory() {
       </Scene>
       <Actions>
         {step === "intro" && (
-          <BigButton
+          <StartButton
             onClick={() => {
               sfx.meow();
               s.go("walk");
             }}
-          >
-            {k.t(KIT.start)} ▶
-          </BigButton>
+          />
         )}
+        {/* Stays mounted through the pair count after "Ja", so the order holds. */}
         {step === "decide" && !fixed && (
           <>
-            <BigButton tone="same" onClick={() => decide("sorted")}>
-              <Txt line={T.yesBtn} />
-            </BigButton>
-            <BigButton tone="diff" onClick={() => decide("notYet")}>
-              <Txt line={T.notYetBtn} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "sorted", line: T.yesBtn },
+                { id: "notYet", line: T.notYetBtn },
+              ]}
+              onPick={decide}
+            />
             <Hint line={T.checkHint} silent />
           </>
         )}
@@ -372,6 +397,7 @@ export function SortingStory() {
               { id: "b", text: T.whyB },
               { id: "c", text: T.whyC },
             ]}
+            right="a"
             onPick={why}
           />
         )}

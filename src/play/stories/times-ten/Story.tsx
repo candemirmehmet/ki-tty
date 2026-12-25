@@ -3,11 +3,13 @@ import {
   Actions,
   BigButton,
   Hint,
-  KIT,
+  JudgeButtons,
   MathCard,
   Person,
   PracticeBar,
+  PractiseButton,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -19,8 +21,10 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { DigitStreet } from "./Digits.tsx";
+import { PRACTICE, roundOf } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { EXAMPLES, TimesExample } from "./Example.tsx";
 import { BackButton, CoinSvg, LOOK, PieceArt } from "./parts.tsx";
 import { TimesRound } from "./Round.tsx";
@@ -32,25 +36,18 @@ type Step = "intro" | "street" | "again" | "decide" | "why" | "idea" | "examples
 // Title, the two moves on the street (23 to 230, 230 to 2300), KI-tty's pocket money claim, the why,
 // the idea (and back with divided by ten), the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "street", line: T.scene }, // the street explains each move itself (useHelp)
-  { id: "again", line: T.again },
-  { id: "decide", help: T.helpDecide }, // the claim and the question come from onEnter
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
-  { id: "idea", line: T.ideaIntro, help: T.helpIdea },
-  { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "street", kind: "show", line: T.scene }, // the street explains each move itself (useHelp)
+  { id: "again", kind: "show", line: T.again },
+  { id: "decide", kind: "decide", help: T.helpDecide }, // the claim and the question come from onEnter
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "idea", kind: "show", line: T.ideaIntro, help: T.helpIdea },
+  { id: "examples", kind: "examples" }, // the example says its own opening line
+  { id: "practice", kind: "practice" }, // the round says its own opening line
 ];
 
 const START_23 = [1, 1, 0, 0, 0]; // 2 sticks, 3 cubes
 const START_230 = [2, 2, 1, 1, 1]; // 2 plates, 3 sticks
-
-// op 0: n times 10, 1: n times 100, 2: n0 divided by 10. Steep op 3: n times 20, 4: n times m0 (n up to 9).
-export const PRACTICE: PracticeSpec<"op" | "n" | "m"> = {
-  normal: { op: [0, 2], n: [2, 99], m: [1, 1] },
-  steep: { op: [3, 4], n: [3, 49], m: [2, 9] },
-  where: (d, band) => band === "normal" || d.op === 3 || d.n <= 9,
-};
 
 /** Where an example run started: `seq` is the example on screen, `start` the first of this run. */
 interface ExNav {
@@ -84,6 +81,8 @@ export function TimesTenStory() {
   const [moving, setMoving] = useState(false);
   const run = useRef(0);
   useWatch(moving);
+  // A wrong verdict or card whose reaction still runs: a second tap on it changes nothing (no line said twice).
+  const wrongRun = useRef<string | null>(null);
 
   /** The ten Fünfliber counted in fives, 5 to 50; `count.clear` and `k.cut` stop the voice too. */
   const countFives = (then: () => void) => count.run("five", 10, { step: 700, say: (i) => String(i * 5), then });
@@ -104,6 +103,7 @@ export function TimesTenStory() {
       setSolved(false);
       run.current += 1;
       setMoving(false);
+      wrongRun.current = null;
       if (id === "decide") sayDecide();
       if (id === "examples") {
         const nav = pendEx.current ?? EX0;
@@ -158,7 +158,9 @@ export function TimesTenStory() {
   };
 
   const decide = (agree: boolean) => {
+    if (agree && wrongRun.current === "agree") return;
     k.cut();
+    wrongRun.current = null;
     if (!agree) {
       k.react("hop");
       setFixed(true);
@@ -172,12 +174,18 @@ export function TimesTenStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
-    k.say(T.agreeHelp, { then: () => countFives(() => k.say(T.countedFive, { mood: "curious", queue: true })) });
+    k.react("wrongPick");
+    wrongRun.current = "agree";
+    const over = () => {
+      if (wrongRun.current === "agree") wrongRun.current = null;
+    };
+    k.say(T.agreeHelp, { then: () => countFives(() => k.say(T.countedFive, { mood: "curious", queue: true, then: over })) });
   };
 
   const why = (id: string) => {
+    if (id === wrongRun.current) return;
     k.cut();
+    wrongRun.current = null;
     run.current += 1;
     setMoving(false);
     if (id === "a") {
@@ -195,9 +203,13 @@ export function TimesTenStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <CoinSvg size={40} text="5" /> });
-    const calmDown = () => k.setMood("curious");
+    k.react("wrongPick");
+    wrongRun.current = id;
+    // calmDown is a state reset after the show, not a reaction to her pick.
+    const calmDown = () => {
+      if (wrongRun.current === id) wrongRun.current = null;
+      k.setMood("curious");
+    };
     if (id === "b") {
       setFrancs(5);
       k.say(T.gentleB, {
@@ -234,7 +246,7 @@ export function TimesTenStory() {
     } else k.say(down ? T.divLine : T.timesLine, { mood: "happy" });
   };
 
-  const practiceFrom = (back: PBack | undefined): Practice<"op" | "n" | "m"> => ({
+  const practiceFrom = (back: PBack | undefined): Practice<K> => ({
     ...practice,
     next: (band) => goPractice(back, band),
   });
@@ -260,7 +272,7 @@ export function TimesTenStory() {
       return (
         <TimesExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
-          <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+          <PractiseButton onClick={() => goPractice({ kind: "examples", nav })} />
         </TimesExample>
       );
     }
@@ -272,9 +284,8 @@ export function TimesTenStory() {
       if (b.kind === "idea") s.go("idea");
       else showExample(b.nav);
     };
-    const { op, n, m } = practice.nums;
     return (
-      <TimesRound key={`${s.visit}-${practice.round}`} op={op} n={n} m={m}>
+      <TimesRound key={`${s.visit}-${practice.round}`} round={roundOf(practice.nums, practice.band)}>
         <BackButton onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
         {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
@@ -356,15 +367,16 @@ export function TimesTenStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {step === "intro" && <StartButton onClick={start} />}
         {step === "decide" && !fixed && (
           <>
-            <BigButton tone="same" onClick={() => decide(true)}>
-              <Txt line={T.agree} />
-            </BigButton>
-            <BigButton tone="diff" onClick={() => decide(false)}>
-              <Txt line={T.disagree} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "agree", line: T.agree },
+                { id: "disagree", line: T.disagree },
+              ]}
+              onPick={(id) => decide(id === "agree")}
+            />
             <Hint line={T.hintDecide} />
           </>
         )}
@@ -377,13 +389,14 @@ export function TimesTenStory() {
               { id: "c", text: T.whyC },
             ]}
             onPick={why}
+            right="a"
           />
         )}
         {step === "idea" && <Hint line={ideaSaid ? T.hintIdeaFree : T.hintIdea} />}
         {step === "idea" && ideaSaid && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
-            <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+            <PractiseButton onClick={() => goPractice({ kind: "idea" })} />
           </>
         )}
       </Actions>

@@ -8,6 +8,7 @@ import {
   Card,
   ClockFace,
   GOLD,
+  MoreExamples,
   NumberChoices,
   PASSED_COLOR,
   Person,
@@ -22,11 +23,10 @@ import {
 } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Who } from "../../kit/index.ts";
 import { BusSvg, CarSvg, TrainSvg } from "./art.tsx";
+import type { Miss } from "./draws.ts";
 import { ALL, HintBox, Look, chipItems, upTo } from "./parts.tsx";
 import { T } from "./text.ts";
 import { disp, parts } from "./time.ts";
-
-export type Miss = { readonly kind: "number"; readonly n: number; readonly r: number } | { readonly kind: "hour" | "swap" | "five" } | { readonly kind: "marks"; readonly n: number; readonly r: number };
 
 interface Example {
   readonly who: Who;
@@ -76,7 +76,7 @@ export const EXAMPLES: readonly Example[] = [
 ];
 
 /** The idea: the chips light in a wave on the big clock, three small clocks show the quarters. */
-export function IdeaScreen({ onExamples }: { onExamples: () => void }) {
+export function IdeaScreen({ onExamples, onPractise }: { onExamples: () => void; onPractise: () => void }) {
   const k = useKitty();
   useHelp(T.helpIdea);
   useEffect(() => {
@@ -117,6 +117,8 @@ export function IdeaScreen({ onExamples }: { onExamples: () => void }) {
         <BigButton tone="sun" guide onClick={onExamples}>
           <Txt line={T.btnExamples} /> ▶
         </BigButton>
+        {/* A way into practice before the examples, as in clock-day and clock-duration (walk:K5). */}
+        <PractiseButton onClick={onPractise} />
       </Actions>
       <Look />
     </>
@@ -142,7 +144,8 @@ export function useMissHelp(time: number) {
     if (x === null) return;
     const line: Bi =
       x.kind === "number" ? T.missNumber : x.kind === "marks" ? T.missMarks : x.kind === "hour" ? T.missHour : x.kind === "swap" ? T.missSwap : T.missFive;
-    k.say(line, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(line);
     if (x.kind === "hour" || x.kind === "swap") {
       k.say(T.pickAgain, { queue: true });
       return;
@@ -216,7 +219,6 @@ export function ExampleScreen({
                 label={T.optionsLabel}
                 picked={picked}
                 onPick={pick}
-                guide={!done}
               />
             </div>
             {ex.art}
@@ -226,11 +228,7 @@ export function ExampleScreen({
       <Actions>
         <BackArrow label={backLine} onClick={onBack} />
         {!done && <HintBox line={T.hintEx} />}
-        {done && onMore && (
-          <BigButton tone="sun" guide onClick={onMore}>
-            <Txt line={T.btnMore} /> ▶
-          </BigButton>
-        )}
+        {done && onMore && <MoreExamples line={T.btnMore} guide onClick={onMore} />}
         {done && !onMore && <PractiseButton guide onClick={onPractise} />}
       </Actions>
       <Look />

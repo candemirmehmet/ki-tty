@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, ClockFace, NumberChoices, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, ClockFace, MoreExamples, NumberChoices, PractiseButton, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSweep } from "../../kit/index.ts";
 import { BikeScene, CORAL, LakeScene, SwimScene, TEAL, VIOLET } from "./art.tsx";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, Readout, SumStrip, TimeChip, TimeLine, useLiveStore } from "./parts.tsx";
@@ -134,7 +134,8 @@ export function ExampleScene({
     const miss = ex.misses[x];
     if (miss) {
       setGlow(miss.glow);
-      k.say(miss.line, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(miss.line);
     }
   };
 
@@ -204,14 +205,16 @@ export function ExampleScene({
           {right ? (
             <>
               {onMore && (
-                <BigButton tone="sun" quiet guide onClick={() => {
+                <MoreExamples
+                  line={T.exMore}
+                  quiet
+                  guide
+                  onClick={() => {
                     k.cut();
                     sfx.page();
                     onMore();
                   }}
-                >
-                  <Txt line={T.exMore} /> ▶
-                </BigButton>
+                />
               )}
               <PractiseButton guide={!onMore} onClick={onPractise} />
             </>

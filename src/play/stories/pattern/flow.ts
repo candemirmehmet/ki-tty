@@ -1,5 +1,5 @@
 // The main scene's steps, phases and what she has to do in each phase.
-import type { Bi, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Bi, StepDef } from "../../kit/index.ts";
 import type { ExampleId } from "./Examples.tsx";
 import { T } from "./text.ts";
 
@@ -11,15 +11,16 @@ export type Phase = "intro" | "b2" | "b3" | "predict" | "b4" | "checked" | "why"
 // the why, KI-tty wrong on purpose (tray 5), the idea, the extra examples, practice.
 // b2 has no line: onEnter starts KI-tty's own first move. Help per phase comes from useHelp in the story.
 export const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "b2" },
-  { id: "b3", line: T.built2, mood: "happy", help: T.helpBuild },
-  { id: "predict", line: T.predictQ, mood: "thinking", help: T.helpPredict },
-  { id: "why", line: T.whyQ, mood: "thinking", help: T.helpWhy },
-  { id: "kitty", line: T.kittyWrong, mood: "proud", help: T.helpKitty },
-  { id: "idea", mood: "proud", help: T.helpMenu },
-  { id: "examples" },
-  { id: "practice" },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "b2", kind: "show" },
+  { id: "b3", kind: "show", line: T.built2, mood: "happy", help: T.helpBuild },
+  { id: "predict", kind: "decide", line: T.predictQ, mood: "thinking", help: T.helpPredict },
+  { id: "why", kind: "why", line: T.whyQ, mood: "thinking", help: T.helpWhy },
+  // The verdict on KI-tty's claim comes first, then the jump she picks: a merged step takes its first phase's kind.
+  { id: "kitty", kind: "decide", line: T.kittyWrong, mood: "proud", help: T.helpKitty },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpMenu },
+  { id: "examples", kind: "examples" },
+  { id: "practice", kind: "practice" },
 ];
 
 export const BUILD: Partial<Record<Phase, number>> = { b2: 2, b3: 3, b4: 4 };
@@ -68,12 +69,4 @@ export const FILLED: Readonly<Record<Step, Readonly<Record<number, number>>>> = 
   idea: { 1: 1, 2: 4, 3: 9, 4: 16, 5: 25 },
   examples: START,
   practice: START,
-};
-
-// s = figure 1, d = what each figure adds. Steep skips ahead to figure 10, where s = d would make
-// "10 times the jump" come out right by accident.
-export const PRACTICE: PracticeSpec<"s" | "d"> = {
-  normal: { s: [1, 5], d: [2, 4] },
-  steep: { s: [2, 9], d: [3, 7] },
-  where: (n, band) => band === "normal" || n.s !== n.d,
 };

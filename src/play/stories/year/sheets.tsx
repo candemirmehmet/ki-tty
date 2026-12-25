@@ -1,8 +1,8 @@
 // Step 4: how long is each month? She opens Januar and brings its last day to the ring; KI-tty brings
 // Februar to Juni and guesses the rest with a pattern; she checks Juli and August and judges the pattern.
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
-import { Actions, BigButton, GridPiece, Hint, KIT, MONTHS, MonthSheet, PickPlace, Scene, Txt, dayAt, monthLayout, pick, polar, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { useRef, useState } from "react";
+import { Actions, BigButton, GridPiece, Hint, JudgeButtons, KIT, MONTHS, MonthSheet, PickPlace, Scene, Txt, dayAt, monthLayout, pick, polar, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { Abs, CenterDisc, DayChip, SlotFace, YEAR, YearRing, len } from "./parts.tsx";
 import { BdStickers, allBirthdays } from "./rings.tsx";
 import { T } from "./text.ts";
@@ -33,7 +33,8 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
   const [flipRest, setFlipRest] = useState(false);
   const [flipWatch, setFlipWatch] = useState(false);
   useWatch(phase === "show" || flipWatch);
-  const order = useMemo(() => shuffle(["all", "break"] as const), []);
+  // True while judgeAllGentle sounds: a repeat tap on "all" (a double tap) is ignored, so the line is said once.
+  const gentleRun = useRef(false);
 
   useHelp(phase === "open" || phase === "show" ? T.helpSheetTap : phase === "drag" ? T.helpSheetDrag : phase === "judge" ? T.helpJudge : T.helpNext);
 
@@ -82,9 +83,16 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
   };
 
   const judge = (which: "all" | "break") => {
+    if (phase !== "judge" || (which === "all" && gentleRun.current)) return;
     k.cut();
     if (which === "all") {
-      k.say(T.judgeAllGentle, { mood: "thinking" });
+      gentleRun.current = true;
+      k.react("wrongPick");
+      k.say(T.judgeAllGentle, {
+        then: () => {
+          gentleRun.current = false;
+        },
+      });
       return;
     }
     setKnown((x) => ({ ...x, 9: 30, 10: 31, 11: 30, 12: 31 }));
@@ -187,11 +195,13 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
 
             {phase === "judge" && (
               <Abs x={392} y={110} w={260} className="year-judge" style={{ gap: 18 }}>
-                {order.map((w) => (
-                  <BigButton key={w} tone="plain" onClick={() => judge(w)}>
-                    <Txt line={w === "all" ? T.btnPatternAll : T.btnPatternBreak} />
-                  </BigButton>
-                ))}
+                <JudgeButtons
+                  choices={[
+                    { id: "all", line: T.btnPatternAll },
+                    { id: "break", line: T.btnPatternBreak },
+                  ]}
+                  onPick={judge}
+                />
               </Abs>
             )}
           </div>

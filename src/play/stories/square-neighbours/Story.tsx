@@ -1,16 +1,18 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
   Card,
   GridAt,
   GridTap,
+  JudgeButtons,
   KIT,
   MathCard,
   NumberChoices,
   PickPlace,
   PractiseButton,
   Scene,
+  StartButton,
   Txt,
   WhyChooser,
   randInt,
@@ -46,7 +48,8 @@ import {
   useStrips,
   useTips,
 } from "./parts.tsx";
-import { PracticeStep, SPEC, missLine, productOptions, squareOptions } from "./practice.tsx";
+import { SPEC, productOptions, squareOptions } from "./draws.ts";
+import { PracticeStep, missLine } from "./practice.tsx";
 import type { Warm } from "./practice.tsx";
 import { T } from "./text.ts";
 
@@ -57,15 +60,15 @@ import { T } from "./text.ts";
  */
 type Step = "intro" | "claim" | "count" | "strip" | "why" | "predict" | "big" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "claim", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then the question
-  { id: "count", help: T.helpCountCake }, // onEnter: her verdict, then what to count
-  { id: "strip", line: T.stripOffer, help: T.helpStrip },
-  { id: "why", help: T.helpWhy }, // the WhyChooser asks whyAsk
-  { id: "predict", line: T.predictIntro, help: T.helpGuess },
-  { id: "big", line: T.bigIntro },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and what it is good for
-  { id: "practice" }, // the round says its own line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "claim", kind: "decide", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then the question
+  { id: "count", kind: "show", help: T.helpCountCake }, // onEnter: her verdict, then what to count
+  { id: "strip", kind: "show", line: T.stripOffer, help: T.helpStrip },
+  { id: "why", kind: "why", help: T.helpWhy }, // the WhyChooser asks whyAsk
+  { id: "predict", kind: "decide", line: T.predictIntro, help: T.helpGuess },
+  { id: "big", kind: "show", line: T.bigIntro },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea and what it is good for
+  { id: "practice", kind: "practice" }, // the round says its own line and help
 ];
 
 export function SquareNeighboursStory() {
@@ -145,14 +148,15 @@ function ClaimStep({ claim, onStart, onPick }: { claim: boolean; onStart: () => 
           <CakeBoard n={8} d={1} moved={0} />
           {claim && (
             <Controls>
-              {/* Her own opinion: the hand rests on the Hint, never on a button (the pair's middle lies inside one). */}
+              {/* Her own opinion: the kit shuffles the pair once per mount; the hand rings the decision whole. */}
               <div className="square-neighbours-claim">
-                <BigButton tone="plain" pop onClick={() => onPick("same")}>
-                  <Txt line={T.btnSame} />
-                </BigButton>
-                <BigButton tone="plain" pop onClick={() => onPick("diff")}>
-                  <Txt line={T.btnDiff} />
-                </BigButton>
+                <JudgeButtons
+                  choices={[
+                    { id: "same", line: T.btnSame },
+                    { id: "diff", line: T.btnDiff },
+                  ]}
+                  onPick={onPick}
+                />
               </div>
             </Controls>
           )}
@@ -162,9 +166,7 @@ function ClaimStep({ claim, onStart, onPick }: { claim: boolean; onStart: () => 
         {claim ? (
           <ShortHint line={T.hintClaim} guide />
         ) : (
-          <BigButton tone="go" pop guide onClick={onStart}>
-            <Txt line={KIT.start} /> ▶
-          </BigButton>
+          <StartButton pop guide onClick={onStart} />
         )}
       </Actions>
       <SquareNeighboursLook />
@@ -323,7 +325,8 @@ function WhyStep({ onNext }: { onNext: () => void }) {
       k.say(T.whyClaimWrong, { queue: true });
       return;
     }
-    k.say(id === "ate" ? T.whyAte : T.whyLonger, { mood: "thinking", then: () => countBoth(() => k.say(T.whyAgain)) });
+    k.react("wrongPick");
+    k.say(id === "ate" ? T.whyAte : T.whyLonger, { then: () => countBoth(() => k.say(T.whyAgain)) });
   };
 
   const ghost = c.shown("ghost");
@@ -358,6 +361,7 @@ function WhyStep({ onNext }: { onNext: () => void }) {
               <WhyChooser
                 prompt={T.whyAsk}
                 onPick={pick}
+                right="strip"
                 reasons={[
                   { id: "strip", text: T.reasonStrip },
                   { id: "ate", text: T.reasonAte },
@@ -485,9 +489,9 @@ function BigStep({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   const [phase, setPhase] = useState<BigPhase>("ready");
   const [pick, setPick] = useState<number | null>(null);
-  // The right answer's slot is drawn once per visit.
-  const prodOpts = useMemo(() => productOptions(400, 1, randInt(0, 2)), []);
-  const sqOpts = useMemo(() => squareOptions(30, 10, randInt(0, 2)), []);
+  // The right answer's slot is drawn once per visit (useState: a memo may be recomputed).
+  const [prodOpts] = useState(() => productOptions(400, 1, randInt(0, 2)));
+  const [sqOpts] = useState(() => squareOptions(30, 10, randInt(0, 2)));
   const tips = useTips(4);
   const g = tips.set ?? 0;
   const p20 = cakePitch(20, 1);
@@ -532,7 +536,8 @@ function BigStep({ onNext }: { onNext: () => void }) {
     k.cut();
     if (v !== 399) {
       setPick(v);
-      k.say(missLine(v, { sq: 400, left: 1 }), { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(missLine(v, { sq: 400, left: 1 }));
       return;
     }
     sfx.group();
@@ -545,7 +550,8 @@ function BigStep({ onNext }: { onNext: () => void }) {
     k.cut();
     if (v !== 30) {
       setPick(v);
-      k.say(T.squareMid, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.squareMid);
       return;
     }
     setPick(null);
@@ -613,9 +619,7 @@ function BigStep({ onNext }: { onNext: () => void }) {
           <NextButton onNext={onNext} />
         ) : phase === "ready" || phase === "ready2" ? (
           <>
-            <BigButton tone="go" pop guide onClick={phase === "ready" ? show20 : show30}>
-              <Txt line={KIT.start} /> ▶
-            </BigButton>
+            <StartButton pop guide onClick={phase === "ready" ? show20 : show30} />
             <ShortHint line={T.hintGo} />
           </>
         ) : phase === "product" ? (

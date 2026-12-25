@@ -127,7 +127,8 @@ export function ChairGrid({
               </span>
             );
           })}
-          <span className="rw-total" data-on={rowsShown > r} style={{ fontSize: Math.max(13, Math.min(18, cell * 0.5)) }}>
+          {/* No taller than a chair: at 30 px each of the 9 steep rows grew to 30 px and practice scrolled at 1024 x 768. */}
+          <span className="rw-total" data-on={rowsShown > r} style={{ height: Math.min(30, Math.round(cell * 1.1)), fontSize: Math.max(13, Math.min(18, cell * 0.5)), lineHeight: 1 }}>
             {(r + 1) * cols}
           </span>
         </div>
@@ -162,28 +163,36 @@ export const LOOK = `
 .rw-compare { display: flex; align-items: flex-start; justify-content: center; gap: 28px; }
 .rw-frame { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .rw-frame h3 { margin: 0; font-size: 20px; }
-.rw-gridbtn { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 12px; font: inherit; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; cursor: pointer; }
+.rw-gridbtn { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 12px; font: inherit; color: var(--ink); background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; cursor: pointer; }
 .rw-gridbtn:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .rw-gridbtn:disabled { cursor: default; }
 .rw-grid { display: grid; gap: 4px; }
 .rw-row { display: flex; align-items: center; gap: 3px; }
 .rw-chair { position: relative; display: inline-flex; justify-content: center; }
-.rw-total { display: grid; place-items: center; min-width: 30px; height: 30px; margin-left: 6px; padding: 0 4px; color: #fff; background: #6c7bd9; border-radius: 15px; opacity: 0; transition: opacity 0.3s; }
+.rw-total { display: grid; place-items: center; min-width: 30px; height: 30px; margin-left: 6px; padding: 0 4px; color: #fff; background: #4b58b8; border-radius: 15px; opacity: 0; transition: opacity 0.3s; }
 .rw-total[data-on="true"] { opacity: 1; }
 .rw-egg { display: flex; align-items: center; justify-content: center; gap: 26px; }
 .rw-eggbox { display: grid; place-items: center; width: 240px; height: 240px; }
+.rw-cards { flex-basis: 100%; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rw-cards .pl-math { padding: 2px 16px; font-size: 28px; border-radius: 16px; }
 .rw-eqs { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
 .rw-controls { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
 .rw-controls p { flex-basis: 100%; margin: 0; font-size: 17px; text-align: center; }
 .rw-small { flex-basis: 100%; margin: 0; font-size: 17px; text-align: center; }
 .rw-turnlabel { display: inline-flex; align-items: center; gap: 10px; }
 .rw-pbox { display: grid; place-items: center; }
-.rw-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
+.rw-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; color: var(--ink); background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
 .rw-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .rw-more { font-weight: 700; border-color: #6c7bd9; box-shadow: 0 4px 0 #d9dcf5; }
-.rw-more:hover, .rw-back:hover { background: #f4f5ff; }
+@media (hover: hover) { .rw-more:hover, .rw-back:hover { background: #f4f5ff; } }
 .rw-pic-row[data-now="true"] { box-shadow: 0 0 0 3px #6c7bd9; }
 .rw-slot.rw-later { cursor: default; opacity: 0.5; }
-.rw-slot.rw-later:hover { background: transparent; }
+@media (hover: hover) { .rw-slot.rw-later:hover { background: transparent; } }
 .rw-turnwrap { display: inline-flex; border-radius: 999px; }
+/* Practice at 1024 x 768 (walk): the two long predictions share one row and may wrap inside, the controls and the
+   wrapped action rows sit closer, so the steep grid, the cards and the action rows fit without a page scroll. */
+.rw-controls:has(> .rw-cards) { gap: 10px; margin-top: 4px; }
+.rw-controls > p + .pl-decision { flex-basis: 100%; flex-wrap: nowrap; gap: 12px; }
+.rw-controls > p + .pl-decision .pl-big { flex: 1 1 0; min-width: 0; justify-content: center; padding: 10px 18px; font-size: 22px; line-height: 1.2; text-align: center; }
+.pl-story:has(.rw-controls > .rw-cards) .pl-actions { row-gap: 8px; }
 `;

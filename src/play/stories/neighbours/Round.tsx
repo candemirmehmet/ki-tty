@@ -2,7 +2,6 @@
 // street, "Nur im Kopf" and KI-tty's claims: Würfel, Geld and Nur im Kopf change the view of the same round; only
 // + / − and the bar start a new one.
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import {
   Actions,
   BigButton,
@@ -172,8 +171,11 @@ export function useNbPractice(): NbPractice {
   };
 }
 
-/** With `done`, the show-me hand points at the new-round buttons instead of "Zur Auswahl". */
-export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: boolean }) {
+/**
+ * Back, plus and minus, and the kit's bar in one row. «◀ Zur Auswahl» stays a text button (task 12 Step 4, R-S2,
+ * FT47: `BackArrow` would drop its visible text). With `done`, the show-me hand points at «Nochmal».
+ */
+export function PracticeControls({ pr, done = false, onBack }: { pr: NbPractice; done?: boolean; onBack: () => void }) {
   const k = useKitty();
   // The kit's bar starts the new round; the old round's lines and laters must stop first.
   const fresh: Practice<"a" | "b"> = {
@@ -184,7 +186,10 @@ export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: 
     },
   };
   return (
-    <div className="nb-row">
+    <div className="nb-row nb-prow">
+      <BigButton tone="plain" onClick={onBack}>
+        ◀ <Txt line={T.back} />
+      </BigButton>
       <span className="nb-ops" role="group">
         <button type="button" className="nb-op" aria-pressed={pr.op === "+"} aria-label={k.t(T.opPlus)} onClick={() => pr.choose("+")}>
           +
@@ -193,9 +198,7 @@ export function PracticeControls({ pr, done = false }: { pr: NbPractice; done?: 
           −
         </button>
       </span>
-      <span className="nb-tap" data-guide={done ? "tap" : undefined}>
-        <PracticeBar practice={fresh} />
-      </span>
+      <PracticeBar practice={fresh} guide={done} />
     </div>
   );
 }
@@ -251,7 +254,7 @@ function outcome(cfg: RoundCfg, verdict: Verdict): Bi {
 const lookLine = (cfg: RoundCfg): Bi => (cfg.fixed === "normal" ? join(T.money.look.intro, T.money.look.houses) : T.money.look.houses);
 
 /** The practice step: one round, keyed by the round and the language (a switch restarts its first part). */
-export function NbPracticeRound({ pr, back }: { pr: NbPractice; back: ReactNode }) {
+export function NbPracticeRound({ pr, onBack }: { pr: NbPractice; onBack: () => void }) {
   const k = useKitty();
   // Every remount by a language switch cuts the old language's lines and laters, there and back again included.
   const lang = useRef(k.lang);
@@ -260,10 +263,10 @@ export function NbPracticeRound({ pr, back }: { pr: NbPractice; back: ReactNode 
     lang.current = k.lang;
   }, [k.lang]);
   if (!pr.cfg) return null;
-  return <NbRound key={`${pr.cfg.round}-${k.lang}`} cfg={pr.cfg} pr={pr} back={back} restart={restart} />;
+  return <NbRound key={`${pr.cfg.round}-${k.lang}`} cfg={pr.cfg} pr={pr} onBack={onBack} restart={restart} />;
 }
 
-function NbRound({ cfg, pr, back, restart }: { cfg: RoundCfg; pr: NbPractice; back: ReactNode; restart: boolean }) {
+function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; onBack: () => void; restart: boolean }) {
   const k = useKitty();
   const count = useCounting();
   // A card speaks Franken: once the round was seen as blocks it has none, and a restart opens at the work.
@@ -348,12 +351,7 @@ function NbRound({ cfg, pr, back, restart }: { cfg: RoundCfg; pr: NbPractice; ba
     } else k.say(T.help.practiceDone, { mood: "happy" });
   };
 
-  const bar = (
-    <>
-      {back}
-      <PracticeControls pr={pr} done={done} />
-    </>
-  );
+  const bar = <PracticeControls pr={pr} done={done} onBack={onBack} />;
   const cardBox = (n: number) => (
     <span className="nb-kcard" role="img" aria-label={k.t(T.money.label.card(n))}>
       <PawSvg size={24} /> {k.t(price(n * 10))}

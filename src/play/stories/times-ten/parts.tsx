@@ -148,6 +148,8 @@ export const LOOK = `
 .tt-in { position: absolute; left: 6px; right: 6px; top: 40px; bottom: 8px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; pointer-events: none; }
 .tt-in > * { pointer-events: auto; }
 .tt-piece { display: grid; place-items: end center; min-width: 48px; min-height: 48px; padding: 0; background: transparent; border: none; }
+/* The one live piece of a house lies above the drawn ones beside it, so all of it can be grabbed. */
+.tt-in > .tt-piece { position: relative; z-index: 1; }
 .tt-placed { display: grid; place-items: end center; pointer-events: none !important; }
 .tt-digits { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
 .tt-digits span { width: 150px; height: 44px; text-align: center; font-size: 34px; font-weight: 800; line-height: 44px; color: var(--tt-c); border-radius: 12px; }

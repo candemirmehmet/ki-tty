@@ -2,7 +2,7 @@
 // She fills the last row by hand, turns the picture, says same or different. No WHY round:
 // KI-tty says in one line that it is the same idea as the chairs.
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
@@ -22,6 +22,7 @@ import {
   useCounting,
   useHelp,
   useKitty,
+  useWatch,
 } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LOOK, TurnIcon, fitCell, rowColor, seatsOriginal, seatsTurned } from "./parts.tsx";
@@ -138,6 +139,10 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
   const [phase, setPhase] = useState<Phase>("build");
   const [placed, setPlaced] = useState<Readonly<Record<string, string>>>({});
   const [turning, setTurning] = useState(false);
+  // While KI-tty counts after "anders" the verdict is locked, so a second tap repeats nothing.
+  const [checking, setChecking] = useState(false);
+  const checkingNow = useRef(false);
+  useWatch(checking);
   useHelp(phase === "build" ? X.helpPlace : phase === "turn" ? T.exHelpTurn : phase === "decide" ? T.helpCompare : T.helpNext);
 
   useEffect(() => {
@@ -183,6 +188,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
   };
 
   const decide = (choice: "same" | "different") => {
+    if (checkingNow.current) return;
     k.cut();
     if (choice === "same") {
       k.react("cheer");
@@ -191,12 +197,22 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
       k.say(X.same, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
     } else {
       sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
+      checkingNow.current = true;
+      setChecking(true);
       k.say(T.gentleDiff, {
         then: () =>
           count.run("before", n, {
             speak: true,
-            then: () => count.run("after", n, { speak: true, then: () => k.say(X.counted, { mood: "curious", queue: true }) }),
+            then: () =>
+              count.run("after", n, {
+                speak: true,
+                then: () => {
+                  checkingNow.current = false;
+                  setChecking(false);
+                  k.say(X.counted, { mood: "curious", queue: true });
+                },
+              }),
           }),
       });
     }

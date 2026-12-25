@@ -3,10 +3,11 @@ import {
   Actions,
   BigButton,
   Hint,
-  KIT,
+  JudgeButtons,
   MathCard,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -21,7 +22,7 @@ import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { CutBoard, LayBoard, QUARTERS, qid } from "./Boards.tsx";
 import type { CutSpot } from "./Boards.tsx";
 import { EXAMPLES, FractionsExample } from "./Example.tsx";
-import { BackButton, Frac, HalfSvg, LOOK, MoreButton, PizzaSvg, QuarterSvg } from "./parts.tsx";
+import { BackButton, Frac, HalfSvg, LOOK, MoreButton, PizzaSvg } from "./parts.tsx";
 import type { Cut } from "./parts.tsx";
 import { FractionsRound, useFracPractice } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -31,15 +32,17 @@ type Step = "intro" | "halves" | "quarters" | "decide" | "why" | "equal" | "idea
 // Title, cut for 2, cut for 4, KI-tty's claim and the laying test, why, two quarters on a half,
 // the idea, the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "halves", line: T.halvesScene, help: T.helpHalves },
-  { id: "quarters", line: T.quartersScene }, // help follows the cut: useHelp below
-  { id: "decide" }, // the claim and the question come from onEnter; help follows the laying
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
-  { id: "equal", line: T.equalScene, help: T.helpEqual },
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "halves", kind: "show", line: T.halvesScene, help: T.helpHalves },
+  { id: "quarters", kind: "show", line: T.quartersScene }, // help follows the cut: useHelp below
+  { id: "decide", kind: "decide" }, // the claim and the question come from onEnter; help follows the laying
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "equal", kind: "show", line: T.equalScene, help: T.helpEqual },
+  // no kind: PracticeBar stays here under FT47 (helpNext text.ts:88-90, this step's help, names «Nochmal»)
   { id: "idea", help: T.helpNext }, // the idea lines come from onEnter
+  // no kind: PracticeBar stays here under FT47 (helpNext text.ts:88-90, the done help in Example.tsx:58, 155)
   { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "practice", kind: "practice" }, // the round says its own opening line
 ];
 const at = (id: Step): number => STEPS.findIndex((x) => x.id === id);
 
@@ -149,7 +152,8 @@ export function FractionsStory() {
     k.cut();
     setGhost([]);
     if ((step === "halves" || step === "quarters") && spot === "side") {
-      k.say(T.unfair, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.unfair);
       return false;
     }
     if (step === "halves" && spot === "mid" && cutsA.length === 0) {
@@ -227,7 +231,7 @@ export function FractionsStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("thinking");
+    k.react("wrongPick");
     if (used.length === 0) {
       k.say(T.gentleDecide, {
         then: () => {
@@ -236,7 +240,7 @@ export function FractionsStory() {
           k.say(T.lookLaid, { mood: "curious" });
         },
       });
-    } else k.say(T.lookLaid, { mood: "curious" });
+    } else k.say(T.lookLaid);
   };
 
   const why = (id: string) => {
@@ -251,8 +255,7 @@ export function FractionsStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <QuarterSvg q="tl" size={40} /> });
+    k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
       k.say(T.gentleB, {
@@ -341,7 +344,7 @@ export function FractionsStory() {
           </TitleCard>
         )}
         {step === "halves" && (
-          <CutBoard key={s.visit} cuts={cutsA} spots={cutsA.length ? [] : ["side", "mid"]} knives={cutsA.length ? 0 : 1} onPlace={place} people={["papa"]} guideSpot={cutsA.length ? null : "mid"} ghost={ghost} />
+          <CutBoard key={s.visit} cuts={cutsA} spots={cutsA.length ? [] : ["side", "mid"]} knives={cutsA.length ? 0 : 1} onPlace={place} people={["papa"]} ghost={ghost} />
         )}
         {step === "quarters" && (
           <CutBoard
@@ -351,7 +354,6 @@ export function FractionsStory() {
             knives={2 - cutsB.length}
             onPlace={place}
             people={["papa", "mama", "babaanne"]}
-            guideSpot={cutsB.length >= 2 ? null : cutsB.includes("v") ? "across" : "mid"}
             ghost={ghost}
             left={
               <span className="fr-col" role="img" aria-label={k.t(T.firstPizza)}>
@@ -388,7 +390,7 @@ export function FractionsStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {step === "intro" && <StartButton onClick={start} />}
         {((step === "halves" && cutsA.length === 0) || (step === "quarters" && cutsB.length === 0)) && (
           <>
             <BigButton tone="sun" onClick={showCut} disabled={ghost.length > 0}>
@@ -401,12 +403,13 @@ export function FractionsStory() {
         {step === "decide" && !fixed && used.length === 0 && <Hint line={T.doLay} silent />}
         {step === "decide" && !fixed && used.length > 0 && (
           <>
-            <BigButton tone="plain" onClick={() => decide("half")}>
-              <Txt line={T.pickHalf} />
-            </BigButton>
-            <BigButton tone="plain" onClick={() => decide("quarter")}>
-              <Txt line={T.pickQuarter} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "half", line: T.pickHalf },
+                { id: "quarter", line: T.pickQuarter },
+              ]}
+              onPick={decide}
+            />
             <Hint line={T.doPick} silent />
           </>
         )}
@@ -419,6 +422,7 @@ export function FractionsStory() {
               { id: "c", text: T.whyC },
             ]}
             onPick={why}
+            right="a"
           />
         )}
         {step === "equal" && used.length < 2 && <Hint line={T.doLay} silent />}

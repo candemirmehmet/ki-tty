@@ -162,10 +162,11 @@ export function Look() {
 }
 
 const LOOK = `
-.sh-row2 { display: flex; align-items: center; justify-content: center; gap: 22px; }
+/* 232 + 14 + 3 x 132 + 2 x 6 = 654: the tray and three plates fit the 660 px story without a sideways scroll. */
+.sh-row2 { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .sh-tray { display: grid; grid-template-columns: repeat(4, 50px); grid-auto-rows: 50px; gap: 4px; min-width: 216px; min-height: 162px; align-content: center; justify-content: center; padding: 8px; background: #f3ede3; border-radius: 22px; }
 .sh-cookie { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; }
-.sh-plates { display: flex; gap: 12px; align-items: flex-end; justify-content: center; }
+.sh-plates { display: flex; gap: 6px; align-items: flex-end; justify-content: center; }
 .sh-seat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sh-who { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; }
 .sh-you { display: grid; place-items: center; background: #ffe3ea; border-radius: 50%; }
@@ -186,7 +187,9 @@ const LOOK = `
 .sh-tap { display: inline-flex; }
 .sh-plates .pl-spot.sh-plate { border: 4px dashed #d8cdbd; border-radius: 50%; opacity: 0.75; }
 .sh-plates .pl-spot.sh-plate.sh-wait { border: 4px solid #F4B942; background-color: #fff4cf; opacity: 1; }
-button.sh-plate:not(:disabled):hover { outline: 4px solid #6c7bd9; outline-offset: 2px; }
+@media (hover: hover) { button.sh-plate:not(:disabled):hover { outline: 4px solid #6c7bd9; outline-offset: 2px; } }
+/* Ready look without hover: a count plate stands on a shadow while it can be tapped. */
+button.sh-plate:not(.pl-spot):not(:disabled) { filter: drop-shadow(0 4px 0 #cbbfa9); }
 .sh-rows { display: grid; gap: 6px; padding: 10px 14px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; }
 .sh-rowline { display: flex; align-items: center; gap: 6px; }
 .sh-rowline .sh-who { width: 92px; min-height: 40px; }
@@ -197,7 +200,7 @@ button.sh-plate:not(:disabled):hover { outline: 4px solid #6c7bd9; outline-offse
 .sh-ppile { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; max-width: 640px; min-height: 44px; padding: 6px 12px; background: #f3ede3; border-radius: 18px; }
 .sh-ppile .sh-tag { margin-right: 8px; font-size: 16px; font-weight: 700; }
 .sh-pplates { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
-.sh-pplate { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 120px; padding: 8px 4px; background: #fffdf8; border: 3px solid #e6ddcf; border-radius: 40px; }
+.sh-pplate { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 120px; padding: 8px 4px; background: #fffdf8; border: 3px solid #e6ddcf; border-radius: 40px; }
 .sh-ptens { display: flex; gap: 2px; min-height: 4px; }
 .sh-pones { display: grid; grid-template-columns: repeat(4, 15px); gap: 1px; }
 .sh-pnum { margin-top: auto; font-size: 18px; font-weight: 700; }

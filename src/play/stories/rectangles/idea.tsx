@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Card, Hint, KIT, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, BigButton, Card, Hint, KIT, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ChairSvg, GipfeliSvg, PhotoSvg } from "./art.tsx";
 import { cardsOf, lengthsOf } from "./logic.ts";
@@ -70,10 +70,11 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       return;
     }
     sfx.lookAgain();
+    k.react("wrongPick");
     setPick(x);
     // She counted every card twice: the square card brings only one length.
     const lonely = Number.isInteger(Math.sqrt(cur.n)) && x === 2 * cardsOf(cur.n).length;
-    k.say(pickLine(lonely ? T.exCardsLonely : T.exCards, cur.n), { mood: "thinking" });
+    k.say(pickLine(lonely ? T.exCardsLonely : T.exCards, cur.n));
   };
 
   if (cur === null)
@@ -91,13 +92,15 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
           </div>
         </Scene>
         <Actions compact>
-          <BigButton tone="sun" quiet guide onClick={() => {
+          <MoreExamples
+            quiet
+            guide
+            line={T.exMore}
+            onClick={() => {
               sfx.page();
               open(0);
             }}
-          >
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          />
           <PractiseButton onClick={onPractise} />
         </Actions>
         <RectLook />
@@ -135,7 +138,8 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
               open(ex + 1);
             }}
           >
-            {/* No ▶ here: with the back arrow and Jetzt üben the German row is wider than 660 px. */}
+            {/* No ▶ here: with the back arrow and Jetzt üben the German row is wider than 660 px. So this stays a
+                hand-made button; MoreExamples would add the ▶ (FT47). */}
             <Txt line={T.exMore} />
           </BigButton>
         )}

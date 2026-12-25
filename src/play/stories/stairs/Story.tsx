@@ -1,12 +1,16 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
   Card,
   Hint,
+  JudgeButtons,
   KIT,
+  MoreExamples,
   PracticeBar,
+  PractiseButton,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   pick as pickLine,
@@ -20,30 +24,30 @@ import type { Band, Bi, Practice, StepDef } from "../../kit/index.ts";
 import { PineConeSvg, StairSvg, SunflowerSvg } from "./art.tsx";
 import { CarryRound } from "./carry.tsx";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
-import { BuilderButtons, NumberRow, RouteRow, StairsLook, Tap, Wall, pinsOf, useRouteBuilder } from "./parts.tsx";
+import { SPEC, sumOptions } from "./draws.ts";
+import type { K } from "./draws.ts";
+import { BuilderButtons, NumberRow, RouteRow, StairsLook, Wall, pinsOf, useRouteBuilder } from "./parts.tsx";
 import type { Pin } from "./parts.tsx";
-import { Round, SPEC, sumOptions } from "./practice.tsx";
-import type { K } from "./practice.tsx";
+import { Round } from "./practice.tsx";
 import { FIB, keyOf, nextCardFor, routes } from "./routes.ts";
 import { SortBoard } from "./sort.tsx";
 import { T } from "./text.ts";
 
 /**
- * The steps, in story order: the title, the slow way (1, 2, then 3 steps), KI-tty's claim on 4 steps, the
- * sorting tool, the WHY, the fast way on 5 steps, the idea and what it is good for, examples, practice.
+ * The steps, in story order: the title, the slow way (1, 2, then 3 steps on one dot), KI-tty's claim on 4
+ * steps, the sorting tool, the WHY, the fast way on 5 steps, the idea and what it is good for, examples, practice.
  */
-type Step = "intro" | "small" | "three" | "claim" | "sort" | "why" | "five" | "idea" | "examples" | "practice";
+type Step = "intro" | "small" | "claim" | "sort" | "why" | "five" | "idea" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "small", line: T.s1, help: T.helpBuild },
-  { id: "three", line: T.s3, help: T.helpBuild },
-  { id: "claim", mood: "proud", help: T.helpBuild }, // onEnter: the claim, then what to build
-  { id: "sort", line: T.sortOffer, help: T.helpSort },
-  { id: "why", line: KIT.whyPrompt, help: T.helpWhy },
-  { id: "five", line: T.fivePredict, help: T.helpPredict },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
-  { id: "examples" }, // the example says its own line and help
-  { id: "practice" }, // the round says its own line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "small", kind: "show", line: T.s1, help: T.helpBuild },
+  { id: "claim", kind: "decide", mood: "proud", help: T.helpBuild }, // onEnter: the claim, then what to build
+  { id: "sort", kind: "show", line: T.sortOffer, help: T.helpSort },
+  { id: "why", kind: "why", line: KIT.whyPrompt, help: T.helpWhy },
+  { id: "five", kind: "decide", line: T.fivePredict, help: T.helpPredict },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
+  { id: "examples", kind: "examples" }, // the example says its own line and help
+  { id: "practice", kind: "practice" }, // the round says its own line and help
 ];
 
 type Walls = Readonly<Record<number, readonly Pin[]>>;
@@ -61,6 +65,8 @@ export function StairsStory() {
   const [exIdx, setExIdx] = useState(0);
   const [from, setFrom] = useState<"idea" | "examples">("examples");
   const [doneRound, setDoneRound] = useState(-1);
+  // The 5-step prediction: 8 and two tempting numbers, drawn where the step opens (onEnter or the WHY's end).
+  const [fiveOptions, setFiveOptions] = useState<readonly number[]>([]);
   // Set just before s.go: which example to open, which band to practise, where practice was opened from.
   const exStart = useRef(0);
   const lastEx = useRef(0);
@@ -88,12 +94,13 @@ export function StairsStory() {
       // The claim's judge buttons and start help belong to the claim only: clear them on every step.
       setJudge(false);
       setDupes(0);
-      const n = id === "intro" || id === "small" ? 1 : id === "three" ? 3 : 4;
+      const n = id === "intro" || id === "small" ? 1 : 4;
       setStair(n);
       setWalls(fullTo(n));
       if (id === "claim") {
         k.say(T.claim, { mood: "proud", then: () => k.say(T.claimBuild) });
       }
+      if (id === "five") setFiveOptions(sumOptions(3, 5, "stairs:five"));
       if (id === "idea") sayIdea(false);
       if (id === "examples") {
         setExIdx(exStart.current);
@@ -109,8 +116,6 @@ export function StairsStory() {
     },
   });
   const step = s.step;
-  // The 5-step prediction: 8 and two tempting numbers, drawn again on every visit.
-  const fiveOptions = useMemo(() => sumOptions(3, 5), [s.visit]);
 
   const b = useRouteBuilder(stair, {
     onTap: () => setJudge(false),
@@ -147,9 +152,9 @@ export function StairsStory() {
         k.say(T.s2, { queue: true });
         setStair(2);
       } else if (stair === 2 && full) {
+        // The 3-step wall stays on the "small" dot.
         k.react("hop");
         setStair(3);
-        s.to("three");
         k.say(pickLine(T.doneWall, 2), { mood: "happy" });
         k.say(T.s3, { queue: true });
       } else if (stair === 3 && full) {
@@ -205,7 +210,10 @@ export function StairsStory() {
   const judgeClick = (which: "agree" | "search") => {
     k.cut();
     setJudge(false);
-    k.say(which === "agree" ? T.agreeGentle : T.searchGo, { mood: "curious" });
+    if (which === "agree") {
+      k.react("wrongPick");
+      k.say(T.agreeGentle);
+    } else k.say(T.searchGo, { mood: "curious" });
   };
 
   // The full 5-step wall and its 8 stay on screen with the end lines; her "Weiter" opens the idea.
@@ -242,9 +250,7 @@ export function StairsStory() {
         <BigButton tone="plain" quiet onClick={backFromPractice}>
           ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
         </BigButton>
-        <Tap on={doneRound === round}>
-          <PracticeBar practice={newRound} />
-        </Tap>
+        <PracticeBar practice={newRound} guide={doneRound === round} />
       </div>
     );
     return practice.nums ? (
@@ -266,6 +272,7 @@ export function StairsStory() {
         step={step}
         onSame={() => s.to("why")}
         onWhyRight={() => {
+          setFiveOptions(sumOptions(3, 5, "stairs:five"));
           s.to("five");
           k.say(T.whyRight, { mood: "happy" });
           k.say(T.fivePredict, { queue: true });
@@ -295,23 +302,17 @@ export function StairsStory() {
         </Scene>
         <Actions>
           {step === "intro" ? (
-            <BigButton
+            <StartButton
               quiet
               onClick={() => {
                 sfx.meow();
                 s.go("small");
               }}
-            >
-              {k.t(KIT.start)} ▶
-            </BigButton>
+            />
           ) : (
             <>
-              <BigButton tone="sun" quiet guide onClick={() => openExample(0)}>
-                <Txt line={T.exMore} /> ▶
-              </BigButton>
-              <BigButton tone="go" quiet onClick={toPractice}>
-                <Txt line={KIT.practise} /> ▶
-              </BigButton>
+              <MoreExamples line={T.exMore} quiet guide onClick={() => openExample(0)} />
+              <PractiseButton onClick={toPractice} />
               <Hint key={s.visit} line={T.hintIdea} />
             </>
           )}
@@ -322,8 +323,9 @@ export function StairsStory() {
 
   // The slow way and the claim: the stair with its builder left, the walls right.
   const shown = Array.from({ length: stair }, (_, i) => i + 1);
-  // After the start help, the hand starts the route that line names.
-  const guide = nextCardFor(missing, b.row, startOn && startLine === T.helpStartJump ? 2 : undefined);
+  // In the claim the missing fifth route is her discovery: no card is marked until the start help after her
+  // second duplicate, then the hand starts the route that line names. Before that the hand goes to the hint.
+  const guide = step === "claim" && !startOn ? null : nextCardFor(missing, b.row, startOn && startLine === T.helpStartJump ? 2 : undefined);
   return (
     <>
       <Scene>
@@ -351,12 +353,13 @@ export function StairsStory() {
       <Actions>
         {judge && (
           <div className="stairs-judge">
-            <BigButton tone="same" onClick={() => judgeClick("agree")}>
-              <Txt line={T.btnAgree} />
-            </BigButton>
-            <BigButton tone="diff" onClick={() => judgeClick("search")}>
-              <Txt line={T.btnSearch} />
-            </BigButton>
+            <JudgeButtons
+              choices={[
+                { id: "agree", line: T.btnAgree },
+                { id: "search", line: T.btnSearch },
+              ]}
+              onPick={judgeClick}
+            />
           </div>
         )}
         <Hint line={judge ? T.hintJudge : T.hintBuild} />

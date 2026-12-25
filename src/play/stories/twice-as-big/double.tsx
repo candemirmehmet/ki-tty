@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import {
   Actions,
-  BigButton,
   Grid,
   GridSpot,
   GridTap,
   Hint,
-  KIT,
   NumberChoices,
   Person,
   PickPlace,
   Scene,
+  StartButton,
   Txt,
   WhyChooser,
   sfx,
@@ -162,8 +161,8 @@ export function DoubleBoard({
       k.say(T.whyRight, { mood: "happy" });
       return;
     }
+    k.react("wrongPick");
     k.say(id === "b" ? T.whyGentleB : T.whyGentleC, {
-      mood: "thinking",
       then: () => c.run("rows", SLOTS.length, { speak: true, then: () => k.say(T.whyOnce, { mood: "curious" }) }),
     });
   };
@@ -292,15 +291,11 @@ export function DoubleBoard({
         {hint && <Hint key={`${step}:${hint.de}`} line={hint} />}
       </Scene>
       <Actions compact={step !== "why" || whyDone}>
-        {step === "intro" && (
-          <BigButton tone="go" pop guide onClick={onStart}>
-            <Txt line={KIT.start} /> ▶
-          </BigButton>
-        )}
-        {step === "claim" && pick === null && <NumberChoices options={options} onPick={predict} guide />}
+        {step === "intro" && <StartButton pop guide onClick={onStart} />}
+        {step === "claim" && pick === null && <NumberChoices options={options} onPick={predict} />}
         {step === "why" && !whyDone && (
           <div className="twice-why">
-            <WhyChooser reasons={REASONS} onPick={pickWhy} prompt={null} />
+            <WhyChooser reasons={REASONS} onPick={pickWhy} prompt={null} right="a" />
           </div>
         )}
         {((step === "small" && allCounted) || (step === "fill" && full) || (step === "why" && whyDone)) && <NextButton onClick={onNext} />}

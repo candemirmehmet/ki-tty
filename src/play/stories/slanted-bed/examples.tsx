@@ -49,7 +49,11 @@ export function ExampleBoard({ index }: { index: number }) {
   const choose = (n: number) => {
     k.cut();
     setPick(n);
-    k.say(n === right ? T.right : (ex.why[n] ?? T.pickAgain), { mood: n === right ? "happy" : "thinking" });
+    if (n === right) k.say(T.right, { mood: "happy" });
+    else {
+      k.react("wrongPick");
+      k.say(ex.why[n] ?? T.pickAgain);
+    }
     c.run("ex", rows, { say: (i) => String(i * width), then: () => k.say(ex.last, { queue: true }) });
   };
 
@@ -93,8 +97,7 @@ export function ExampleBoard({ index }: { index: number }) {
     <Column
       top={<Top people={[ex.who]} />}
       board={<BedGrid cols={cols} rows={rows} pitch={PITCH} shapes={shapes} outlines={outlines} lines={lines} rects={rects} scope={scope} label={T.ariaBed(width, rows)} />}
-      // guide on the whole group: otherwise the idle hand falls back to Jetzt üben, the only button in example 3.
-      below={<NumberChoices options={ex.options} picked={pick} disabled={solved} guide={!solved} onPick={choose} />}
+      below={<NumberChoices options={ex.options} picked={pick} disabled={solved} onPick={choose} />}
       hint={<Hint key={String(solved)} line={!solved ? T.hintPick : index < EXAMPLES.length - 1 ? T.hintIdea : T.hintPractise} />}
     />
   );

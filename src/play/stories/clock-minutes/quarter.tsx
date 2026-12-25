@@ -21,6 +21,7 @@ import {
 } from "../../kit/index.ts";
 import type { Bi, ClockAround, ClockSlice } from "../../kit/index.ts";
 import { CakePlate, PhoneCard } from "./art.tsx";
+import { busOptions } from "./draws.ts";
 import { ALL, BIG, GoldDot, HintBox, LABELS, Look, Row, WordCard, chipItems, knobCovers, useSweep } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -134,6 +135,7 @@ export function Minute({ onNext }: { onNext: () => void }) {
   const [offHelp, setOffHelp] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [miss, setMiss] = useState<8 | 40 | null>(null);
+  const [options] = useState(() => busOptions());
   const sweep = useSweep();
   const m = v - H0;
   const shown = c.shown("read");
@@ -185,12 +187,14 @@ export function Minute({ onNext }: { onNext: () => void }) {
     }
     if (n === 8) {
       setMiss(8);
-      k.say(T.min2Wrong8, { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(T.min2Wrong8);
       c.run("read", 10, { say: (i) => String(i <= 7 ? 5 * i : 35 + i - 7), then: () => k.say(T.pickAgain, { queue: true }) });
       return;
     }
     setMiss(40);
-    k.say(T.min2Wrong40, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(T.min2Wrong40);
     k.say(T.pickAgain, { queue: true });
   };
 
@@ -263,7 +267,7 @@ export function Minute({ onNext }: { onNext: () => void }) {
         {phase === "read" && (
           <>
             <HintBox line={T.hintPick} />
-            <NumberChoices options={[8, 38, 40]} picked={picked} onPick={pick} guide />
+            <NumberChoices options={options} picked={picked} onPick={pick} />
           </>
         )}
         {phase === "done" && (

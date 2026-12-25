@@ -1,16 +1,15 @@
 import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   DigitalClock,
   KIT,
   Person,
   PracticeBar,
   Scene,
+  StartButton,
   TitleCard,
   sfx,
-  shuffle,
   useKitty,
   usePractice,
   useSteps,
@@ -20,7 +19,8 @@ import { Oven, RecipeCard } from "./art.tsx";
 import { EXAMPLES, ExampleScreen, IdeaScreen } from "./examples.tsx";
 import { Fives, Why } from "./fives.tsx";
 import { LABELS, Look } from "./parts.tsx";
-import { Round, SPEC, kindOf } from "./practice.tsx";
+import { SPEC } from "./draws.ts";
+import { Round } from "./practice.tsx";
 import { Minute, Quarter } from "./quarter.tsx";
 import { T } from "./text.ts";
 import { Claim, Walk } from "./walk.tsx";
@@ -28,15 +28,15 @@ import { Claim, Walk } from "./walk.tsx";
 /** Intro, the slow way (walk), KI-tty's claim, the trick (fives), WHY, quarters, to the minute, examples, practice. */
 type Step = "intro" | "walk" | "claim" | "fives" | "why" | "quarter" | "minute" | "examples" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "walk", line: T.walk, help: T.helpWalk },
-  { id: "claim", mood: "proud" }, // onEnter: the claim and its question
-  { id: "fives" }, // onEnter: the step line and the oven
-  { id: "why", help: T.helpWhy }, // onEnter: the lead and the WHY prompt
-  { id: "quarter", line: T.quarter },
-  { id: "minute", line: T.minute },
-  { id: "examples", mood: "proud" }, // each screen says its own line
-  { id: "practice" }, // each round says its own line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "walk", kind: "show", line: T.walk, help: T.helpWalk },
+  { id: "claim", kind: "decide", mood: "proud" }, // onEnter: the claim and its question
+  { id: "fives", kind: "show" }, // onEnter: the step line and the oven
+  { id: "why", kind: "why", help: T.helpWhy }, // onEnter: the lead and the WHY prompt
+  { id: "quarter", kind: "show", line: T.quarter },
+  { id: "minute", kind: "show", line: T.minute }, // the bus read has a right answer, not a prediction
+  { id: "examples", kind: "examples", mood: "proud" }, // each screen says its own line
+  { id: "practice", kind: "practice" }, // each round says its own line
 ];
 
 export function ClockMinutesStory() {
@@ -45,17 +45,6 @@ export function ClockMinutesStory() {
   const [exIdx, setExIdx] = useState(0);
   const exStart = useRef(0);
   const [doneRound, setDoneRound] = useState(-1);
-  // Where the right time sits in read rounds: a shuffled cycle of the three places, one per round.
-  const cycle = useRef<number[]>([]);
-  const slots = useRef<Record<number, number>>({});
-  const slotFor = (round: number): number => {
-    const known = slots.current[round];
-    if (known !== undefined) return known;
-    if (cycle.current.length === 0) cycle.current = shuffle([0, 1, 2]);
-    const s = cycle.current.shift() ?? 0;
-    slots.current[round] = s;
-    return s;
-  };
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
@@ -77,7 +66,6 @@ export function ClockMinutesStory() {
         exStart.current = 0;
       }
       if (id === "practice") {
-        cycle.current = [];
         practice.next();
       }
     },
@@ -102,7 +90,7 @@ export function ClockMinutesStory() {
     case "minute":
       return <Minute key={s.visit} onNext={() => s.go("examples")} />;
     case "examples": {
-      if (exIdx === 0) return <IdeaScreen key={`${s.visit}:0`} onExamples={() => openEx(1)} />;
+      if (exIdx === 0) return <IdeaScreen key={`${s.visit}:0`} onExamples={() => openEx(1)} onPractise={() => s.go("practice")} />;
       const i = exIdx - 1;
       return (
         <ExampleScreen
@@ -136,7 +124,6 @@ export function ClockMinutesStory() {
           draw={practice.nums}
           band={practice.band}
           round={round}
-          slot={kindOf(round, practice.band) === "read" ? slotFor(round) : 0}
           onDone={() => setDoneRound(round)} bar={bar} />
       ) : (
         <>
@@ -161,15 +148,13 @@ export function ClockMinutesStory() {
             </TitleCard>
           </Scene>
           <Actions>
-            <BigButton
+            <StartButton
               quiet
               onClick={() => {
                 sfx.meow();
                 s.go("walk");
               }}
-            >
-              {k.t(KIT.start)} ▶
-            </BigButton>
+            />
           </Actions>
           <Look />
         </>

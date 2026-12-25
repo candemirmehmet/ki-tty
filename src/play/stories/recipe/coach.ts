@@ -4,10 +4,9 @@ import type { Bi } from "../../kit/index.ts";
 import { simulate } from "./Board.tsx";
 import type { Card } from "./Board.tsx";
 import type { Routine } from "./routines.tsx";
+import { handMove, repairMove } from "./draws.ts";
+import type { Move } from "./draws.ts";
 import { T } from "./text.ts";
-
-/** Put `card` on `slot`, or click the card on `back` to take it out of the row. */
-export type Move = { readonly card: string; readonly slot: number } | { readonly back: number } | null;
 
 const firstBad = (routine: Routine, row: readonly (Card | undefined)[]): number | undefined =>
   simulate(routine, row).frames.find((f) => !f.ok)?.slot;
@@ -41,6 +40,19 @@ export function nextMove(routine: Routine, cards: readonly Card[], slots: readon
   if (!pick) return prefix.length > 0 ? { back: prefix.length - 1 } : null;
   const at = slots.indexOf(pick.id);
   return at === -1 ? { card: pick.id, slot: gap } : { back: at };
+}
+
+/**
+ * What the show-me hand shows on a board in the build phase. `failed`: a run failed and the row has not been full
+ * since. On the full row it taps the first card that went wrong; while she repairs, the next card out of place.
+ */
+export function handTarget(routine: Routine, cards: readonly Card[], slots: readonly (string | null)[], failed: boolean): Move {
+  if (!failed) return null;
+  if (slots.every((s) => s !== null)) return handMove(nextMove(routine, cards, slots, true), true);
+  return repairMove(cards, slots, (row, full) => {
+    const sim = simulate(routine, row);
+    return full ? sim.success : sim.frames.every((f) => f.ok);
+  });
 }
 
 /** A hint under the scene, KI-tty's help line, and whether the hint is read aloud (not when she just said it). */

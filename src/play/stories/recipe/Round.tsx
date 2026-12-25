@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Actions, BigButton, Hint, Scene, Txt, joined, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { Board, LOOK, simulate, useRunner } from "./Board.tsx";
-import { boardLines, nextMove } from "./coach.ts";
+import { boardLines, handTarget } from "./coach.ts";
 import type { Card, Sim } from "./Board.tsx";
 import { findStep } from "./routines.tsx";
 import type { Routine } from "./routines.tsx";
@@ -57,17 +57,29 @@ interface Game {
 }
 
 /** Cards, a row of places and «Los»: every line spoken, every move with its sound. */
-function Bench({ routine, game, failLine, children }: { routine: Routine; game: Game; failLine: (sim: Sim) => Bi; children: ReactNode }) {
+function Bench({
+  routine,
+  game,
+  failLine,
+  children,
+}: {
+  routine: Routine;
+  game: Game;
+  failLine: (sim: Sim) => Bi;
+  /** The buttons after «Los»; `done` once the robot made it, so «Nochmal» can take the hand. */
+  children: (done: boolean) => ReactNode;
+}) {
   const k = useKitty();
   const runner = useRunner();
   const [slots, setSlots] = useState(game.slots);
   const [phase, setPhase] = useState<Phase>("build");
+  // A run failed and the row has not been full since: the hand helps her take cards back until it is.
   const [failed, setFailed] = useState(false);
   const lines = phase === "done" ? { ...game.done, spoken: false } : boardLines(slots, phase === "run", failed, game.build);
   useHelp(lines?.help ?? null);
   // The robot runs the cards: her show.
   useWatch(runner.running);
-  const move = phase === "build" ? nextMove(routine, game.cards, slots, failed) : null;
+  const move = phase === "build" ? handTarget(routine, game.cards, slots, failed) : null;
 
   useEffect(() => {
     k.setHat(null);
@@ -82,8 +94,8 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
     }
     const next = slots.map((s, i) => (i === slot ? cardId : s));
     setSlots(next);
-    setFailed(false);
     if (next.every((s) => s !== null)) {
+      setFailed(false);
       sfx.group();
       k.say(T.full, { mood: "happy" });
     }
@@ -93,7 +105,6 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
   const takeBack = (slot: number) => {
     if (phase !== "build") return;
     sfx.whoosh();
-    setFailed(false);
     setSlots(slots.map((s, i) => (i === slot ? null : s)));
   };
 
@@ -138,11 +149,13 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
         <div className="rc-row">
           {lines && <Hint line={lines.hint} silent={!lines.spoken} />}
           {phase === "build" && (
-            <BigButton tone="sun" onClick={go} disabled={slots.some((s) => s === null)}>
+            // guide: a full row's one way on. The example row also holds «Noch ein Beispiel» and «Jetzt üben»,
+            // so without it the hand would find no one button and ring the hint. After a failed run the take-back card has it.
+            <BigButton tone="sun" onClick={go} disabled={slots.some((s) => s === null)} guide={!failed}>
               <Txt line={T.go} /> ▶
             </BigButton>
           )}
-          {children}
+          {children(phase === "done")}
         </div>
       </Actions>
       <style href="ki-tty-recipe" precedence="default">
@@ -153,7 +166,7 @@ function Bench({ routine, game, failLine, children }: { routine: Routine; game: 
 }
 
 /** A practice round: a new routine with shuffled cards; Steiler adds a card that does not belong or a "3 mal" card. */
-export function RecipeRound({ routine, steep, children }: { routine: Routine; steep: boolean; children: ReactNode }) {
+export function RecipeRound({ routine, steep, children }: { routine: Routine; steep: boolean; children: (done: boolean) => ReactNode }) {
   const [game] = useState(() => setup(routine, steep));
   return (
     <Bench routine={routine} game={game} failLine={(sim) => sim.endLine ?? T.pOops}>
@@ -163,7 +176,15 @@ export function RecipeRound({ routine, steep, children }: { routine: Routine; st
 }
 
 /** A shorter extra example: KI-tty has laid the cards in `wrong` order; she runs it, sees what happens and repairs the row. */
-export function RecipeExample({ routine, wrong, children }: { routine: Routine; wrong: readonly string[]; children: ReactNode }) {
+export function RecipeExample({
+  routine,
+  wrong,
+  children,
+}: {
+  routine: Routine;
+  wrong: readonly string[];
+  children: (done: boolean) => ReactNode;
+}) {
   const [game] = useState<Game>(() => ({
     cards: shuffle(routine.steps.map((s) => ({ id: `${routine.id}-${s.id}`, step: s }))),
     slots: wrong.map((id) => `${routine.id}-${id}`),

@@ -1,7 +1,7 @@
 // The picture beside the idea: the sorted shelf, and two short rows merged into one.
 import { Txt } from "../../kit/index.ts";
 import { Shelf, ThingSvg } from "./parts.tsx";
-import type { Item } from "./parts.tsx";
+import type { Item } from "./draws.ts";
 import { T } from "./text.ts";
 
 export function IdeaPicture({

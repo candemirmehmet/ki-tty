@@ -1,67 +1,14 @@
 // Practice. Normal: a whole hour, read (which band number?) or set (turn the clock to a Handy time).
 // Steep: 5 minute steps, read or set with both hands, and now and then the twelve twist (noon or midnight).
 import { useEffect, useState } from "react";
-import type { ReactNode, RefObject } from "react";
-import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, Txt, clockDigits, forwardTo, mod, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty, useWatching, nudgeWatch } from "../../kit/index.ts";
-import type { Band, Bi, Draw, PracticeSpec } from "../../kit/index.ts";
+import type { ReactNode } from "react";
+import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, Txt, clockDigits, forwardTo, mod, pick as pickLine, sfx, useCounting, useHelp, useKitty, useWatching, nudgeWatch } from "../../kit/index.ts";
+import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { ActPic, HandyPic, SkyStrip } from "./art.tsx";
-import { DayBand, GuideHint, Look, bigLabels, handsApart, timeLabel, useDayClock } from "./parts.tsx";
+import { planOf, readHours } from "./draws.ts";
+import type { K, Plan } from "./draws.ts";
+import { DayBand, GuideHint, KeysDone, Look, bigLabels, timeLabel, useDayClock } from "./parts.tsx";
 import { ACT, PART, T, partOfDay } from "./text.ts";
-
-// h: the number on the dial (1..11). pm (normal): 0 first round, 1 and 2 second round, so h24 is 1..11 or 13..23
-// and 12 and 0 never come. part (steep): 0 first round, 1 and 2 second round, 3 noon twist, 4 midnight twist
-// (twists only as read rounds). m: minutes m * 5, 5..55. kind: 0 read, 1 set.
-export type K = "h" | "pm" | "part" | "m" | "kind";
-export const SPEC: PracticeSpec<K> = {
-  normal: { h: [1, 11], pm: [0, 2], part: [0, 0], m: [0, 0], kind: [0, 1] },
-  steep: { h: [1, 11], pm: [0, 0], part: [0, 4], m: [1, 11], kind: [0, 1] },
-  where: (n, band) => band === "normal" || n.part <= 2 || n.kind === 0,
-};
-
-type Kind = "read" | "set" | "noon" | "mid";
-interface Plan {
-  readonly kind: Kind;
-  readonly steep: boolean;
-  /** The number on the dial, 1..11 (12 for the twists). */
-  readonly h: number;
-  readonly h24: number;
-  readonly mm: number;
-  /** Second round (13..23). */
-  readonly pm: boolean;
-  /** The time in minutes, 0..1439. */
-  readonly target: number;
-}
-
-function planOf(d: Draw<K>, band: Band): Plan {
-  const steep = band === "steep";
-  const mm = steep ? d.m * 5 : 0;
-  const kind: Kind = steep && d.part === 3 ? "noon" : steep && d.part === 4 ? "mid" : d.kind === 0 ? "read" : "set";
-  const pm = steep ? d.part === 1 || d.part === 2 : d.pm > 0;
-  const h24 = kind === "noon" ? 12 : kind === "mid" ? 0 : pm ? d.h + 12 : d.h;
-  return { kind, steep, h: kind === "noon" || kind === "mid" ? 12 : d.h, h24, mm, pm, target: h24 * 60 + mm };
-}
-
-/** Where the right answer sat in the last read rounds: its place and how many rounds in a row. */
-export interface PlaceRun {
-  readonly place: number;
-  readonly times: number;
-}
-
-/**
- * Three options for a read round, as band hours: the right one and two tempting ones from the pools, with
- * the right one smallest, middle or largest (after the kit sorts), at random among the places the pools
- * allow, and never three rounds in a row at the same place when another is possible (a strict rotation
- * would be a pattern she can learn). Every option stays within 1..23.
- */
-function readHours(p: Plan, last: PlaceRun | null): { hours: number[]; place: number } {
-  const { h } = p;
-  const below = p.pm ? [h, h + 10, h + 11] : [h - 1, h - 2].filter((x) => x >= 1);
-  const above = p.pm ? [h + 13, h + 14].filter((x) => x <= 23) : [h + 12, h + 10];
-  const allowed = [0, 1, 2].filter((q) => q <= below.length && 2 - q <= above.length);
-  const pool = last !== null && last.times >= 2 && allowed.length > 1 ? allowed.filter((q) => q !== last.place) : allowed;
-  const place = pool[randInt(0, pool.length - 1)];
-  return { hours: [...below.slice(0, place), p.h24, ...above.slice(0, 2 - place)], place };
-}
 
 /** KI-tty's line for a wrong band hour x in a read round. */
 function readMiss(p: Plan, x: number): Bi {
@@ -140,9 +87,9 @@ function useFinish(p: Plan, onDone: () => void) {
   };
 }
 
-export function Round({ draw, band, intro, lastPlace, onDone }: { draw: Draw<K>; band: Band; intro: boolean; lastPlace: RefObject<PlaceRun | null>; onDone: () => void }) {
+export function Round({ draw, band, intro, onDone }: { draw: Draw<K>; band: Band; intro: boolean; onDone: () => void }) {
   const [p] = useState(() => planOf(draw, band));
-  const body = p.kind === "set" ? p.steep ? <SteepSetRound p={p} intro={intro} onDone={onDone} /> : <SetRound p={p} intro={intro} onDone={onDone} /> : <ReadRound p={p} intro={intro} lastPlace={lastPlace} onDone={onDone} />;
+  const body = p.kind === "set" ? p.steep ? <SteepSetRound p={p} intro={intro} onDone={onDone} /> : <SetRound p={p} intro={intro} onDone={onDone} /> : <ReadRound p={p} intro={intro} onDone={onDone} />;
   return (
     <>
       <Scene>{body}</Scene>
@@ -152,20 +99,12 @@ export function Round({ draw, band, intro, lastPlace, onDone }: { draw: Draw<K>;
 }
 
 /** Read the clock (and the sky): which number does the band, or the Handy, show? */
-function ReadRound({ p, intro, lastPlace, onDone }: { p: Plan; intro: boolean; lastPlace: RefObject<PlaceRun | null>; onDone: () => void }) {
+function ReadRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () => void }) {
   const k = useKitty();
   const cnt = useCounting();
   const twist = p.kind === "noon" || p.kind === "mid";
-  const [{ values, run }] = useState((): { values: number[]; run: PlaceRun | null } => {
-    if (twist) return { values: [p.mm, 720 + p.mm], run: null };
-    const last = lastPlace.current;
-    const r = readHours(p, last);
-    return { values: r.hours.map((x) => (p.steep ? x * 60 + p.mm : x)), run: { place: r.place, times: last?.place === r.place ? last.times + 1 : 1 } };
-  });
-  // Set, not counted up here: StrictMode runs this twice.
-  useEffect(() => {
-    if (run) lastPlace.current = run;
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // The twists keep their two fixed options (0 and 12): no third slip has a line yet (section 11).
+  const [values] = useState(() => (twist ? [p.mm, 720 + p.mm] : readHours(p).map((x) => (p.steep ? x * 60 + p.mm : x))));
   useRoundLine(p, intro);
   const { done, finish } = useFinish(p, onDone);
   const [picked, setPicked] = useState<number | null>(null);
@@ -184,13 +123,14 @@ function ReadRound({ p, intro, lastPlace, onDone }: { p: Plan; intro: boolean; l
       finish();
       return;
     }
+    k.react("wrongPick");
     if (twist) {
-      k.say(p.kind === "noon" ? T.pNoonPicked0 : T.pMidPicked12, { mood: "thinking" });
+      k.say(p.kind === "noon" ? T.pNoonPicked0 : T.pMidPicked12);
       return;
     }
     const hour = p.steep ? Math.floor(x / 60) : x;
     setCounting(true);
-    k.say(readMiss(p, hour), { mood: "thinking", then: () => cnt.run("p", p.h, { say: (i) => String(startH + i) }) });
+    k.say(readMiss(p, hour), { then: () => cnt.run("p", p.h, { say: (i) => String(startH + i) }) });
   };
   return (
     <Frame
@@ -234,6 +174,8 @@ function SetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () =>
   useRoundLine(p, intro);
   const { done, finish } = useFinish(p, onDone);
   const [counting, setCounting] = useState(false);
+  // A turn by arrow keys is answered by «Fertig», never by itself.
+  const [keyed, setKeyed] = useState(false);
   const shown = cnt.shown("p");
   const startH = start / 60;
   useHelp(done ? T.helpPDone : T.helpPSet);
@@ -242,6 +184,7 @@ function SetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () =>
     if (done || x === start) return;
     k.cut();
     cnt.clear();
+    setKeyed(false);
     const n = Math.floor(x / 60) % 12 || 12;
     if (n === p.h) {
       setCounting(false);
@@ -252,7 +195,8 @@ function SetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () =>
     setCounting(true);
     const R = p.h24;
     const line = !p.pm ? T.pWrongMorningOther : n === R % 10 ? T.pSetDrop : T.pWrongOver;
-    k.say(line, { mood: "thinking", then: () => cnt.run("p", p.h, { say: (i) => String(startH + i), then: () => k.say(T.pSetAgain) }) });
+    k.react("wrongPick");
+    k.say(line, { then: () => cnt.run("p", p.h, { say: (i) => String(startH + i), then: () => k.say(T.pSetAgain) }) });
   };
   return (
     <Frame
@@ -277,13 +221,14 @@ function SetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () =>
           onHour={c.onHour}
           // Queued, so a counting help still pending after a wrong set goes on.
           onKnobTap={() => k.say(T.hintSet, { queue: true })}
-          onHandTap={handsApart(c.v) ? (hand) => k.say(hand === "short" ? T.akrepTapSet : T.hintSet, { queue: true }) : undefined}
+          onHandTap={(hand) => k.say(hand === "short" ? T.akrepTapSet : T.hintSet, { queue: true })}
           onSettle={(x, how) => {
-            if (how !== "key") answer(x);
+            if (how === "key") setKeyed(x !== start);
+            else answer(x);
           }}
         />
       }
-      right={null}
+      right={<KeysDone on={keyed && !done} onClick={() => answer(c.v)} />}
       below={null}
       hint={
         done ? null : (
@@ -322,12 +267,13 @@ function SteepSetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: 
       finish();
       return;
     }
+    k.react("wrongPick");
     if (hourOk) {
-      k.say(T.pSteepMinOff, { mood: "thinking" });
+      k.say(T.pSteepMinOff);
       return;
     }
     setCounting(true);
-    k.say(minOk ? T.pSteepHourOff : T.pSteepBothOff, { mood: "thinking", then: () => cnt.run("p", p.h, { say: (i) => String(startH + i) }) });
+    k.say(minOk ? T.pSteepHourOff : T.pSteepBothOff, { then: () => cnt.run("p", p.h, { say: (i) => String(startH + i) }) });
   };
   const toNumber = (n: number) => {
     k.cut();
@@ -379,7 +325,7 @@ function SteepSetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: 
           // the number, not the kit's +5 minute nudge (h equal to m, as at 4:20). With the minute chip the long
           // hand is already on it, so the tap moves nothing.
           onKnobTap={chip === null ? undefined : chip === "hour" ? () => toNumber(mod(c.v, 60) / 5 || 12) : () => k.say(T.hintSteepSet, { queue: true })}
-          onHandTap={handsApart(c.v) ? (hand) => k.say(hand === "short" ? T.akrepTapSteep : T.hintSteepSet, { queue: true }) : undefined}
+          onHandTap={(hand) => k.say(hand === "short" ? T.akrepTapSteep : T.hintSteepSet, { queue: true })}
         />
       }
       right={

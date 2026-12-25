@@ -12,6 +12,7 @@ import {
   Hint,
   KIT,
   MathCard,
+  NumberChoices,
   Person,
   PickPlace,
   Piece,
@@ -19,13 +20,13 @@ import {
   Spot,
   Txt,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi, Counting, Who } from "../../kit/index.ts";
 import { CrateSvg, LilyPadSvg, MagnifierSvg, StairsSvg } from "./art.tsx";
+import { slipOptions } from "./draws.ts";
 import { LOOK } from "./Round.tsx";
 import { T } from "./text.ts";
 
@@ -162,7 +163,8 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
   const [phase, setPhase] = useState<Phase>("b3");
   const [filled, setFilled] = useState<Readonly<Record<number, number>>>({ 1: a, 2: b, 3: b, 4: c });
   const [guess, setGuess] = useState<number | null>(null);
-  const [choices] = useState(() => shuffle([d, ...spec.wrong.map((w) => w.n)]));
+  // Stairs: 10 with 9 or 12, left or right. Pond: both slips lie below 8, so [6, 7, 8] stays fixed (section 11).
+  const [choices] = useState(() => slipOptions(d, spec.wrong.map((w) => w.n), `pattern:${id}`));
 
   useEffect(() => {
     k.say(spec.intro, { mood: "curious" });
@@ -189,7 +191,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
     }
     const w = spec.wrong.find((x) => x.n === guess);
     sfx.lookAgain();
-    k.setMood("confused");
+    k.react("wrongPick");
     if (w) k.say(w.line);
     count.run("new4", d - c, { speak: true });
   };
@@ -277,6 +279,11 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
             </div>
           </div>
         </PickPlace>
+        {phase === "predict" && (
+          <div className="pa-options">
+            <NumberChoices options={choices} onPick={pick} />
+          </div>
+        )}
         {phase === "rule" && (
           <>
             <div className="pa-jumps">
@@ -308,12 +315,6 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
         <div className="pa-choices">
           <Hint line={hint} />
           {back}
-          {phase === "predict" &&
-            choices.map((n) => (
-              <BigButton key={n} tone="plain" onClick={() => pick(n)}>
-                {n}
-              </BigButton>
-            ))}
           {phase === "checked" && (
             // The back button is a second big button, so the show-me hand needs to be told.
             <span data-guide="tap" className="pa-tap">

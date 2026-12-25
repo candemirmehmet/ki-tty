@@ -1,24 +1,17 @@
 // The Turkish vowel rule and the sorting board (two piles: -ler/-lar, or -de/-da).
 import { motion } from "motion/react";
+import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { CountBadge, PickPlace, Piece, Spot, useKitty } from "../../kit/index.ts";
+import { CountBadge, Decision, PickPlace, Piece, Spot, useKitty } from "../../kit/index.ts";
 import type { OnPlace } from "../../kit/index.ts";
 import { Pic } from "./art.tsx";
+import { lastVowelAt } from "./draws.ts";
+import type { Side } from "./draws.ts";
 import { T } from "./text.ts";
 import type { TrWord } from "./text.ts";
 
-/** front: the last vowel is e, i, ö or ü; back: a, ı, o or u. */
-export type Side = "front" | "back";
-export const PLURAL: Readonly<Record<Side, string>> = { front: "ler", back: "lar" };
-export const LOC: Readonly<Record<Side, string>> = { front: "de", back: "da" };
-
-const VOWELS = "aeıioöuü";
-export function lastVowelAt(w: string): number {
-  for (let i = w.length - 1; i >= 0; i--) if (VOWELS.includes(w.charAt(i))) return i;
-  return -1;
-}
-export const lastVowel = (w: string): string => w.charAt(lastVowelAt(w));
-export const sideOf = (w: string): Side => ("eiöü".includes(lastVowel(w)) ? "front" : "back");
+export { LOC, PLURAL, lastVowel, lastVowelAt, sideOf } from "./draws.ts";
+export type { Side } from "./draws.ts";
 
 export type Mark = "last" | "first" | null;
 
@@ -75,19 +68,49 @@ export function SortBoard({
   trayOff?: boolean;
   mark?: Mark;
   marked?: number;
-  /** The show-me hand takes the first card in the tray to its right pile (the default would pick the left one). */
+  /** Marks the first card in the tray for the show-me hand; the piles are a Decision, so the hand rings them whole. */
   guide?: boolean;
   children?: ReactNode;
 }) {
   const k = useKitty();
   const tray = cards.filter((c) => !placed[c.w]);
   const next = guide && accepting && !trayOff ? tray[0]?.w : undefined;
-  const nextSide = next === undefined ? undefined : sideOf(next);
   const order = cards.filter((c) => placed[c.w]).map((c) => c.w);
   const markOf = (w: string): Mark => (marked === undefined || order.indexOf(w) < marked ? mark : null);
+  // The piles are a Decision only while they take a card: a pile that takes nothing would get the hand's ring
+  // away from the judge buttons, the WHY cards or the way on. The switch remounts the piles, so a pile she
+  // dropped on by keyboard gets its focus back.
+  const sortRef = useRef<HTMLDivElement>(null);
+  const hadFocus = useRef<Side | null>(null);
+  useLayoutEffect(() => {
+    const side = hadFocus.current;
+    hadFocus.current = null;
+    const el = side && sortRef.current?.querySelector<HTMLElement>(`.wp-pile-${side}`);
+    if (el && document.activeElement !== el) el.focus();
+  });
+  const place: OnPlace = (piece, spot) => {
+    const at = document.activeElement;
+    hadFocus.current = at?.classList.contains("wp-pile-front") ? "front" : at?.classList.contains("wp-pile-back") ? "back" : null;
+    return onPlace(piece, spot);
+  };
+  const piles = (["front", "back"] as const).map((side) => (
+    <Spot key={side} id={side} label={T.pile(ends[side])} accepts={accepting} className={`wp-pile wp-pile-${side}`}>
+      <b className="wp-end">-{ends[side]}</b>
+      <span className="wp-chips">
+        {cards
+          .filter((c) => placed[c.w] === side)
+          .map((c) => (
+            <motion.span key={c.w} layoutId={k.calm ? undefined : `wp-${c.w}`} className="wp-chip">
+              {c.pic && <Pic name={c.pic} size={28} />}
+              <Word w={c.w} mark={markOf(c.w)} suffix={ends[side]} />
+            </motion.span>
+          ))}
+      </span>
+    </Spot>
+  ));
   return (
-    <PickPlace onPlace={onPlace}>
-      <div className="wp-sort">
+    <PickPlace onPlace={place}>
+      <div className="wp-sort" ref={sortRef}>
         {tray.length > 0 && (
           <div className="wp-tray">
             {tray.map((c, i) => (
@@ -108,23 +131,7 @@ export function SortBoard({
             ))}
           </div>
         )}
-        <div className="wp-piles">
-          {(["front", "back"] as const).map((side) => (
-            <Spot key={side} id={side} label={T.pile(ends[side])} accepts={accepting} guide={side === nextSide} className={`wp-pile wp-pile-${side}`}>
-              <b className="wp-end">-{ends[side]}</b>
-              <span className="wp-chips">
-                {cards
-                  .filter((c) => placed[c.w] === side)
-                  .map((c) => (
-                    <motion.span key={c.w} layoutId={k.calm ? undefined : `wp-${c.w}`} className="wp-chip">
-                      {c.pic && <Pic name={c.pic} size={28} />}
-                      <Word w={c.w} mark={markOf(c.w)} suffix={ends[side]} />
-                    </motion.span>
-                  ))}
-              </span>
-            </Spot>
-          ))}
-        </div>
+        {accepting ? <Decision className="wp-piles">{piles}</Decision> : <div className="wp-piles">{piles}</div>}
         {children}
       </div>
     </PickPlace>

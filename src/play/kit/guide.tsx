@@ -6,7 +6,8 @@
 //    help button. Targets are found on the page, never inside a Decision (`data-decision`): `data-guide="tap"`,
 //    then `data-guide="from" | "to"` set by the story, otherwise the first free Piece and the first open Spot.
 //    A knob with `data-guide-dir` is shown as an arc along the rim of its clock or dial. Then a ToKitty piece
-//    and KI-tty, the only big button, the first Decision as a whole (one ring, no hand), the Hint (one ring).
+//    and KI-tty, the only big button (not while a Decision waits), the first Decision as a whole (one ring, no hand),
+//    the Hint (one ring).
 // In calm mode the hand does not move: it rests on what to take, the rings stay still.
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -154,6 +155,15 @@ function knobArc(from: Element, fromBox: Box): Omit<Demo, "id"> | null {
   return { from: fromBox, to, kind: "arc", path: arcPoints(centre, start, dir, sweep) };
 }
 
+/** A control of a decision; `disabled` means answered. */
+const OPEN_CONTROL = "button:not(:disabled), input:not(:disabled), select:not(:disabled), [role='slider'], [role='button']";
+/**
+ * She can press it now, or once KI-tty's show ends (locked: `aria-disabled` while watching). Outside a show,
+ * `aria-disabled` is the story's own `disabled` (NumberChoices, JudgeButtons): in every caller the choice is made,
+ * and the decision stays on screen beside the button that goes on.
+ */
+const pressable = (c: Element) => isWatching() || c.getAttribute("aria-disabled") !== "true";
+
 function targets(): Omit<Demo, "id"> | null {
   const root = document.querySelector(".pl-story");
   if (!root) return null;
@@ -180,13 +190,19 @@ function targets(): Omit<Demo, "id"> | null {
   // 3. Food for KI-tty.
   const food = find(root, ".pl-to-kitty");
   if (food) return pair(food, document.getElementById("pl-kitty"));
-  // 4. The only big button outside decisions and practice.
-  const buttons = [...root.querySelectorAll(".pl-actions .pl-big:not(:disabled)")].filter(
-    (b) => !b.closest(".pl-practice") && !b.closest(DECISION_SELECTOR),
-  );
-  if (buttons.length === 1) return pair(buttons[0], null);
+  // A decision waits while one of its controls can be pressed now or after KI-tty's show.
+  const decisions = [...root.querySelectorAll(DECISION_SELECTOR)].filter((d) => !hidden(d) && box(d));
+  const waiting = decisions.find((d) => [...d.querySelectorAll(OPEN_CONTROL)].some(pressable));
+  // 4. The only big button outside decisions and practice, unless a decision waits: beside one, that button is the
+  //    way back or «Jetzt üben», and tapping it would lead her away from the choice.
+  if (!waiting) {
+    const buttons = [...root.querySelectorAll(".pl-actions .pl-big:not(:disabled)")].filter(
+      (b) => !b.closest(".pl-practice") && !b.closest(DECISION_SELECTOR),
+    );
+    if (buttons.length === 1) return pair(buttons[0], null);
+  }
   // 5. A decision is ringed as a whole, never one of its choices.
-  const decision = [...root.querySelectorAll(DECISION_SELECTOR)].find((d) => !hidden(d) && box(d));
+  const decision = waiting ?? decisions[0];
   if (decision) return ring(decision);
   // 6. The hint.
   return ring([...root.querySelectorAll(".pl-hint")].find((h) => !hidden(h) && box(h)));

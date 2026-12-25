@@ -89,6 +89,10 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
               const w = WIDE[h] ?? 0;
               const stepX = w && here.length > 1 ? Math.min(30, (136 - w) / (here.length - 1)) : 0;
               const ml = (n: number) => (w && n > 0 ? stepX - w - 4 : 0);
+              // Only the first unmoved piece of a house can be taken (5.4): overlapping plates left a 30 px strip.
+              // Unmoved pieces always come before moved ones here (pieces move into higher houses, which hold
+              // lower indices), so the live piece sits at n 0 with its full width, drawn above the rest.
+              const live = here.find(({ i }) => !moved(i))?.i;
               return (
                 <div key={h} className="tt-house" style={houseVar(h)}>
                   <div className="tt-roof">
@@ -103,7 +107,7 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
                   />
                   <div className="tt-in">
                     {here.map(({ i }, n) =>
-                      moved(i) ? (
+                      i !== live ? (
                         <motion.span
                           key={`p${i}`}
                           layoutId={k.calm ? undefined : `p${i}`}

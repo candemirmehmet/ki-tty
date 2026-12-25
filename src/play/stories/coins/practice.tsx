@@ -1,32 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { pick, sfx, useCounting, useKitty } from "../../kit/index.ts";
-import type { Band, Draw, PracticeSpec } from "../../kit/index.ts";
+import type { Band, Draw } from "../../kit/index.ts";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
 import type { Rel } from "./parts.tsx";
-import { LANDS, SETS, fewest, greedy, prefix } from "./money.ts";
+import { LANDS, fewest, greedy, prefix } from "./money.ts";
+import type { K } from "./draws.ts";
 import { T } from "./text.ts";
 
-// Normal: an amount from 3 to 99 at home, with at least two pieces in both languages' sets.
-// Steep: Katzenland (set 0) or Mäuseland (set 1). About half the rounds are ones where biggest first
-// wins (win 1), so she learns to check rather than to distrust every rule. Wins have two or three coins,
-// so "two coins means yes" fails: two coins Katzenland 7, 8, Mäuseland 6, 9, 10; three coins Katzenland
-// 9, 11, 12, Mäuseland 11, 14. A win needs (coins - 1) x biggest < amount, the reason winWhy and winWhy3
-// give; that drops Mäuseland 7 (5, 1, 1 wins, but two coins reach 10). Losing amounts: Katzenland 6 (three
-// coins), 10, 14; Mäuseland 8, 12, 13.
-export type K = "a" | "set" | "win";
-export const SPEC: PracticeSpec<K> = {
-  normal: { a: [3, 99], set: [0, 0], win: [0, 0] },
-  steep: { a: [6, 14], set: [0, 1], win: [0, 1] },
-  where: (n, band) => {
-    if (band === "normal") return greedy(n.a, SETS.de).length >= 2 && greedy(n.a, SETS.tr).length >= 2;
-    const values = LANDS[n.set].values;
-    const g = greedy(n.a, values).length;
-    const lose = g > fewest(n.a, values);
-    return n.win === 1 ? !lose && g <= 3 && (g - 1) * Math.max(...values) < n.a : lose;
-  },
-};
-
+// The draws (SPEC) live in draws.ts, so the test loads them in Node.
 export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Band; onDone: () => void; actions: ReactNode }) {
   return band === "steep" ? (
     <SteepRound set={draw.set} a={draw.a} onDone={onDone} actions={actions} />
@@ -43,10 +25,14 @@ function NormalRound({ a, onDone, actions }: { a: number; onDone: () => void; ac
     k.say(T.pScene, { mood: "curious" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
+    // Keyed by language: the bank and the purse hold that language's money (K8). The amount is a prop, so
+    // a switch keeps it, and this round's opening line is not said again.
     <HomePay
+      key={k.lang}
       amount={a}
       owner="kitty"
       source="bank"
+      afterRecipe
       help={T.helpNotes}
       doneHelp={T.helpPDone}
       onDone={(d) => {
@@ -67,6 +53,8 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
   const list = greedy(a, land.values);
   const lose = list.length > fewest(a, land.values);
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
+  // A double tap on the verdict answers once, so checkIt is said once.
+  const answered = useRef(false);
   const [tries, setTries] = useState(0);
   const [done, setDone] = useState(false);
 
@@ -80,6 +68,8 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (x: "yes" | "no") => {
+    if (answered.current) return;
+    answered.current = true;
     k.cut();
     setAns(x);
     k.say(T.checkIt);
@@ -107,6 +97,7 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
     return true;
   };
 
+  // LandPay is not keyed by language: its Miau and Piep are the same in both, and a remount would reshuffle the verdict.
   return (
     <LandPay
       land={land}

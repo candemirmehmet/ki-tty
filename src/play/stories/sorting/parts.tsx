@@ -4,13 +4,7 @@ import { motion } from "motion/react";
 import { KIT, sfx, useKitty } from "../../kit/index.ts";
 import type { Kind } from "./text.ts";
 import { T } from "./text.ts";
-
-export interface Item {
-  readonly id: string;
-  readonly v: number;
-}
-export const toItems = (vals: readonly number[], prefix: string): Item[] => vals.map((v, i) => ({ id: `${prefix}${i}`, v }));
-export const isSorted = (row: readonly Item[]): boolean => row.every((it, i) => i === 0 || (row[i - 1]?.v ?? 0) < it.v);
+import type { Item } from "./draws.ts";
 
 const COLORS = ["#FF7A6B", "#F4B942", "#7BC86C", "#2EC4B6", "#4FA3E0", "#6C7BD9", "#C77DDB", "#E36FA6"] as const;
 const colorOf = (v: number): string => COLORS[(v * 3) % COLORS.length] ?? "#FF7A6B";
@@ -167,13 +161,14 @@ export const LOOK = `
 .so-pair { display: grid; place-items: center; width: 100%; min-width: 48px; min-height: 48px; color: #6c7bd9; background: #fff; border: 3px solid #e2ddf3; border-radius: 16px; cursor: pointer; }
 .so-pair[data-next="false"] { color: #cfc9dd; background: #faf8f3; border-color: #efebe4; cursor: default; }
 .so-tapwrap { display: inline-flex; border-radius: 999px; }
+.so-cmp { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: inherit; }
 .so-pair[data-next="true"] { color: #fff; background: #f4b942; border-color: #e0a52e; }
 .so-pair[data-next="true"][data-calm="false"] { animation: so-glow 1.4s ease-in-out infinite; }
 .so-pair:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 @keyframes so-glow { 50% { box-shadow: 0 0 0 6px #f4b94255; } }
 .so-mark { display: grid; place-items: center; min-width: 48px; min-height: 40px; padding: 0 6px; font-size: 15px; border-radius: 14px; background: #f3ede3; }
 .so-mark[data-on="true"] { background: #fff3c4; box-shadow: 0 0 0 3px #f4b942; }
-.so-groups { display: flex; justify-content: center; align-items: flex-end; gap: 14px; flex-wrap: nowrap; }
+.so-groups, .pl-decision.so-groups { display: flex; justify-content: center; align-items: flex-end; gap: 14px; flex-wrap: nowrap; }
 .so-group { padding: 4px 4px 0; border: 3px dashed transparent; border-radius: 16px; }
 .so-group[data-on="true"] { border-color: #f4b942; background: #fffaf0; }
 .so-out { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; }

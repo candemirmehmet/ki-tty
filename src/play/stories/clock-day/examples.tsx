@@ -8,9 +8,11 @@ import {
   BackArrow,
   BigButton,
   ClockFace,
+  Decision,
   DigitalClock,
   Hint,
   KIT,
+  MoreExamples,
   NumberChoices,
   Person,
   PractiseButton,
@@ -26,7 +28,7 @@ import {
 import type { Bi } from "../../kit/index.ts";
 import { BedPic, BoardPic, CakePic, HandyPic, RingChip, SkyStrip } from "./art.tsx";
 import { Picked } from "./boards.tsx";
-import { DayBand, GuideHint, Look, MiniClock, bigLabels, daySlices, handsApart, timeLabel, useDayClock } from "./parts.tsx";
+import { DayBand, GuideHint, KeysDone, Look, MiniClock, bigLabels, daySlices, timeLabel, useDayClock } from "./parts.tsx";
 import type { Pin } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -101,9 +103,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       </Scene>
       <Actions compact>
         <div className="clockday-acts">
-          <BigButton tone="sun" quiet guide onClick={() => go(0)}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          <MoreExamples line={T.exMore} quiet guide onClick={() => go(0)} />
           <PractiseButton onClick={onPractise} />
         </div>
       </Actions>
@@ -130,9 +130,7 @@ function Example({ i, onBack, onMore, onPractise }: { i: number; onBack: () => v
         <div className="clockday-acts">
           <BackArrow label={i === 0 ? T.toIdea : T.exPrev} onClick={onBack} />
           {i < LAST && (
-            <BigButton tone="sun" quiet guide={done} onClick={onMore}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
+            <MoreExamples line={T.exMore} quiet guide={done} onClick={onMore} />
           )}
           <PractiseButton onClick={onPractise} guide={done && i === LAST} />
         </div>
@@ -157,11 +155,14 @@ function PapaEx({ done, onDone }: { done: boolean; onDone: () => void }) {
   const c = useDayClock(720);
   const cnt = useCounting();
   const [counting, setCounting] = useState(false);
+  // A turn by arrow keys is answered by «Fertig», never by itself.
+  const [keyed, setKeyed] = useState(false);
   const shown = cnt.shown("papa");
   const answer = (x: number) => {
     if (done || x === 720) return;
     k.cut();
     cnt.clear();
+    setKeyed(false);
     const n = Math.floor(x / 60) % 12 || 12;
     if (n === 5) {
       setCounting(false);
@@ -172,7 +173,8 @@ function PapaEx({ done, onDone }: { done: boolean; onDone: () => void }) {
     }
     c.jump(720);
     setCounting(true);
-    k.say(n === 7 ? T.exPapaSeven : T.exPapaOther, { mood: "thinking", then: () => cnt.run("papa", 5, { say: (j) => String(12 + j), then: () => k.say(T.pSetAgain) }) });
+    k.react("wrongPick");
+    k.say(n === 7 ? T.exPapaSeven : T.exPapaOther, { then: () => cnt.run("papa", 5, { say: (j) => String(12 + j), then: () => k.say(T.pSetAgain) }) });
   };
   return (
     <div className="clockday-board">
@@ -198,16 +200,20 @@ function PapaEx({ done, onDone }: { done: boolean; onDone: () => void }) {
             onHour={c.onHour}
             // Queued, so a counting help still pending after a wrong set goes on.
             onKnobTap={() => k.say(T.hintSet, { queue: true })}
-            onHandTap={handsApart(c.v) ? (hand) => k.say(hand === "short" ? T.akrepTapSet : T.hintSet, { queue: true }) : undefined}
+            onHandTap={(hand) => k.say(hand === "short" ? T.akrepTapSet : T.hintSet, { queue: true })}
             onSettle={(x, how) => {
-              if (how !== "key") answer(x);
+              if (how === "key") setKeyed(x !== 720);
+              else answer(x);
             }}
           />
         }
         right={
-          <div role="img" aria-label={`${T.boardLabel[k.lang]} 17:00`}>
-            <BoardPic lang={k.lang} text="17:00" />
-          </div>
+          <>
+            <div role="img" aria-label={`${T.boardLabel[k.lang]} 17:00`}>
+              <BoardPic lang={k.lang} text="17:00" />
+            </div>
+            <KeysDone on={keyed && !done} onClick={() => answer(c.v)} />
+          </>
         }
       />
       <DayBand fill={done ? 1020 : 0} from={720} paw={done ? 1020 : null} stagger lit={counting ? Array.from({ length: shown }, (_, j) => 12 + j) : undefined} />
@@ -234,12 +240,13 @@ function OmaEx({ done, onDone }: { done: boolean; onDone: () => void }) {
       k.say(T.exOmaRight, { mood: "happy" });
       return;
     }
+    k.react("wrongPick");
     if (n === 17) {
       setCounting(true);
-      k.say(T.exOmaSeventeen, { mood: "thinking", then: () => cnt.run("oma", 4, { say: (j) => String(12 + j) }) });
+      k.say(T.exOmaSeventeen, { then: () => cnt.run("oma", 4, { say: (j) => String(12 + j) }) });
       return;
     }
-    k.say(n === 4 ? T.exOmaFour : T.exOmaFourteen, { mood: "thinking" });
+    k.say(n === 4 ? T.exOmaFour : T.exOmaFourteen);
   };
   return (
     <div className="clockday-board">
@@ -279,7 +286,8 @@ function BedEx({ done, onDone }: { done: boolean; onDone: () => void }) {
       return;
     }
     setOpaTried(true);
-    k.say(T.exOpaWrong, { mood: "thinking" });
+    k.react("wrongPick");
+    k.say(T.exOpaWrong);
   };
   const pins: Pin[] =
     done || opaTried
@@ -291,7 +299,7 @@ function BedEx({ done, onDone }: { done: boolean; onDone: () => void }) {
   return (
     <div className="clockday-board">
       <SkyStrip hour={19.5} h={56} label={T.skyName[k.lang]} />
-      <div className="clockday-who">
+      <Decision className="clockday-who">
         {order.map((who) => (
           <div key={who} className="clockday-who-col">
             <div className="clockday-who-card">
@@ -314,7 +322,7 @@ function BedEx({ done, onDone }: { done: boolean; onDone: () => void }) {
             </Picked>
           </div>
         ))}
-      </div>
+      </Decision>
       <DayBand fill={0} paw={null} pins={pins.length > 0 ? pins : undefined} />
       <ExHint line={T.hintWho} done={done} />
     </div>

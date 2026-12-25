@@ -1,11 +1,11 @@
 // A shorter round on the scale: an extra worked example or a practice round.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Hint, sfx, useKitty } from "../../kit/index.ts";
-import type { Bi, Draw, PracticeSpec } from "../../kit/index.ts";
+import { Hint, NumberChoices, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import type { Bi } from "../../kit/index.ts";
 import { BalanceBoard, hasTake } from "./Board.tsx";
-import type { Cfg } from "./parts.tsx";
-import { sayThen } from "./sayThen.ts";
+import { askLine, boxOptions } from "./draws.ts";
+import type { Cfg } from "./draws.ts";
 import { T } from "./text.ts";
 
 export interface Example {
@@ -24,27 +24,23 @@ export const EXAMPLES: readonly Example[] = [
 ];
 
 /**
- * h is the hidden number, a what lies beside the boxes, f the fruit. k is the shape:
- * 0 one box (normal), 1 two boxes plus something, 2 a box on both sides (both "Steiler").
+ * `whenOver` shows only once the round is over: during the hands-on part the hint, «Zeig es mir» and the bar
+ * need the row, or a round of 20 fruit pushes the page into a scroll.
  */
-export type PKey = "h" | "a" | "k" | "f";
-export const PRACTICE: PracticeSpec<PKey> = {
-  normal: { h: [1, 12], a: [1, 9], k: [0, 0], f: [0, 1] },
-  steep: { h: [2, 8], a: [1, 7], k: [1, 2], f: [0, 1] },
-  where: (n) => (n.k === 0 ? n.h + n.a <= 20 : n.k === 1 ? 2 * n.h + n.a <= 20 : n.h + n.a <= 15),
-};
-
-export function cfgOf(n: Draw<PKey>): Cfg {
-  const fruit = n.f === 1 ? "pear" : "apple";
-  if (n.k === 1) return { lb: 2, li: n.a, rb: 0, ri: 2 * n.h + n.a, h: n.h, fruit };
-  if (n.k === 2) return { lb: 2, li: n.a, rb: 1, ri: n.h + n.a, h: n.h, fruit };
-  return { lb: 1, li: n.a, rb: 0, ri: n.h + n.a, h: n.h, fruit };
-}
-
-export function BalanceRun({ cfg, intro, done, after, teach = false, children }: { cfg: Cfg; intro: Bi; done: Bi; after: Bi; teach?: boolean; children: ReactNode }) {
+export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, children }: { cfg: Cfg; intro: Bi; done: Bi; after: Bi; teach?: boolean; whenOver?: ReactNode; children: ReactNode }) {
   const k = useKitty();
+  const count = useCounting();
+  const [options] = useState(() => boxOptions(cfg));
+  // Set when the box stands alone: she names its number before it opens.
+  const [ask, setAsk] = useState<"shared" | "alone" | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  // A new key after each count says the hint again, behind the count.
+  const [tries, setTries] = useState(0);
   const [reveal, setReveal] = useState(false);
   const [over, setOver] = useState(false);
+  const asking = ask !== null && !over;
+  // The step's help names «Nochmal», which the ask row hides; the hint line is the help meanwhile.
+  useHelp(asking ? T.hintPick : null);
 
   useEffect(() => {
     k.setHat(null);
@@ -54,19 +50,42 @@ export function BalanceRun({ cfg, intro, done, after, teach = false, children }:
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finished = (shared: boolean) => {
-    sayThen(k, shared ? T.shared : T.alone, { mood: "happy" }, () => {
+    const line = askLine(shared);
+    setAsk(line);
+    k.say(T[line], { mood: "happy" });
+  };
+
+  const pickBox = (n: number) => {
+    k.cut();
+    setPicked(n);
+    if (n === cfg.h) {
       setReveal(true);
       setOver(true);
       sfx.done();
       k.react("cheer");
       k.say(done, { mood: "happy", then: () => k.say(after, { mood: "curious" }) });
+      return;
+    }
+    k.react("wrongPick");
+    k.say(T[ask ?? "alone"], {
+      then: () => count.run("box", cfg.h, { speak: true, then: () => setTries((t) => t + 1) }),
     });
   };
 
   return (
-    <BalanceBoard cfg={cfg} reveal={reveal} teach={teach} onDone={finished}>
-      {children}
-      {over && <Hint line={T.hintNext} silent />}
+    <BalanceBoard cfg={cfg} reveal={reveal} teach={teach} onDone={finished} shown={count.shown("box")} compact={asking}>
+      {asking ? (
+        <>
+          <NumberChoices options={options} onPick={pickBox} picked={picked} />
+          <Hint key={tries} line={T.hintPick} />
+        </>
+      ) : (
+        <>
+          {children}
+          {over && whenOver}
+          {over && <Hint line={T.hintNext} silent />}
+        </>
+      )}
     </BalanceBoard>
   );
 }

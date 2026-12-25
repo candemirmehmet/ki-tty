@@ -1,5 +1,5 @@
 // Steps 5 and 6: the months on two fists (knuckle = 31 days), then why the trick fits the calendar.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Actions, Dial, Hint, MONTHS, PickPlace, Piece, Scene, WhyChooser, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
@@ -49,8 +49,8 @@ export function FistsStepBoard({ onDone }: { onDone: () => void }) {
       <Scene>
         <PickPlace onPlace={onPlace}>
           <div className="year-board" style={{ height: 470 }}>
-            {/* From August on no place is marked, so julyEdge's question is hers to answer; the hand still guides. */}
-            <FistsBoard placed={placed} next={next} markNext={next !== null && next < 8} guideNext free={next === null} />
+            {/* From August on no place is marked and the hand stays away, so julyEdge's question is hers to answer. */}
+            <FistsBoard placed={placed} next={next} markNext={next !== null && next < 8} guideNext={next !== null && next < 8} free={next === null} />
             {next !== null && (
               <Abs x={270} y={370}>
                 <Piece id="deck" label={T.lblDeck(next)} guide>
@@ -83,11 +83,20 @@ export function DaysRing({ size }: { size: number }) {
 
 export function WhyBoard({ onRight }: { onRight: () => void }) {
   const k = useKitty();
+  // The wrong card whose gentle line is still sounding: a repeat tap on it (a double tap) is ignored, so the line is said once.
+  const gentleRun = useRef<string | null>(null);
   const pick = (id: string) => {
+    if (id === gentleRun.current) return;
     k.cut();
-    if (id === "b") k.say(T.whyGentleB, { mood: "thinking" });
-    else if (id === "c") k.say(T.whyGentleC, { mood: "thinking" });
-    else {
+    if (id === "b" || id === "c") {
+      gentleRun.current = id;
+      k.react("wrongPick");
+      k.say(id === "b" ? T.whyGentleB : T.whyGentleC, {
+        then: () => {
+          gentleRun.current = null;
+        },
+      });
+    } else {
       sfx.done();
       k.react("cheer");
       k.say(T.whyRight, { mood: "happy" });
@@ -108,6 +117,7 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
           <Abs x={0} y={200} w={660} h={340}>
             <WhyChooser
               prompt={null}
+              right="a"
               reasons={[
                 { id: "a", text: T.whyA },
                 { id: "b", text: T.whyB },

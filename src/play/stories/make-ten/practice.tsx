@@ -1,41 +1,12 @@
 import { useEffect, useState } from "react";
-import { Card, Hint, PickPlace, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
-import type { Band, Draw, PracticeSpec, Who } from "../../kit/index.ts";
+import { Card, Decision, Hint, PickPlace, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import type { Band, Draw } from "../../kit/index.ts";
 import { BowlSvg } from "./art.tsx";
+import { layout } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
 import { T } from "./text.ts";
 import type { Named } from "./text.ts";
-
-// Practice numbers. Normal: three piles, exactly one pair makes 10 and it is never the first two as
-// written. Steep: four piles in two crossed pairs, 10 and 20, or (t = 1) tens that make 100 each.
-export type K = "x" | "y" | "pos" | "t";
-const WRITTEN: readonly Who[] = ["dede", "babaanne", "mama"];
-export const SPEC: PracticeSpec<K> = {
-  normal: { x: [2, 8], y: [2, 9], pos: [0, 1], t: [0, 0] },
-  steep: { x: [2, 8], y: [3, 17], pos: [0, 0], t: [0, 1] },
-  where: (n, band) => {
-    if (band === "steep" && n.t === 1 && n.y > 8) return false;
-    const { piles } = layout(n, band);
-    return roundPairs(piles.map((p) => p.n)) === (band === "steep" ? 2 : 1);
-  },
-};
-
-/** Piles in units: marbles, or bags of ten when unit is 10. */
-function layout(n: Draw<K>, band: Band): { piles: Named[]; unit: 1 | 10 } {
-  if (band === "normal") {
-    const v = n.pos === 0 ? [n.x, n.y, 10 - n.x] : [n.y, n.x, 10 - n.x];
-    return { piles: WRITTEN.map((who, i) => ({ who, n: v[i] })), unit: 1 };
-  }
-  const v = n.t === 1 ? [n.x, n.y, 10 - n.x, 10 - n.y] : [n.x, n.y, 10 - n.x, 20 - n.y];
-  const who: Who[] = ["dede", "babaanne", "mama", "papa"];
-  return { piles: who.map((w, i) => ({ who: w, n: v[i] })), unit: n.t === 1 ? 10 : 1 };
-}
-
-function roundPairs(v: readonly number[]): number {
-  let c = 0;
-  for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if ((v[i] + v[j]) % 10 === 0) c++;
-  return c;
-}
 
 /**
  * A practice round: piles on top, one bowl (three piles) or two bowls (four piles, two pairs). In the
@@ -168,28 +139,23 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
     countN(b, n);
   };
 
-  // The show-me hand takes a pile that makes whole tens with another (or with the one already in the bowl).
-  const cur = bowls.find(open);
-  const alone = cur && inB[cur].length === 1 ? inB[cur][0] : -1;
-  const fits = (i: number) => !used(i) && v.some((x, j) => j !== i && !used(j) && round(v[i] + x));
-  const show = alone >= 0 ? v.findIndex((x, j) => !used(j) && round(v[alone] + x)) : v.findIndex((_, i) => fits(i));
-
   const total = v.reduce((s, x) => s + x, 0) * unit;
   const cell = steep ? 15 : 20;
   return (
     <Scene>
       <Board piles={piles} unit={unit} result={done ? total : null} />
       <PickPlace onPlace={place}>
-        <div className="mt-row mt-prow">
+        {/* Her choice of heaps is a Decision for the whole round: the hand rings the row, never the first free heap. */}
+        <Decision className="mt-row mt-prow">
           {piles.map((p, i) =>
             used(i) ? (
               <div key={i} className="mt-slot" />
             ) : (
-              <HeapPiece key={i} id={`p:${i}`} pile={p} unit={unit} disabled={done} wiggle={!done && help?.need === p.n} guide={!done && i === show} />
+              <HeapPiece key={i} id={`p:${i}`} pile={p} unit={unit} disabled={done} wiggle={!done && help?.need === p.n} />
             ),
           )}
           {help && <HelpFrame have={help.have} need={help.need} unit={unit} shown={count.shown("help")} />}
-        </div>
+        </Decision>
         <div className="mt-pbowls" data-n={bowls.length}>
           {bowls.map((b) => {
             const list = inB[b];

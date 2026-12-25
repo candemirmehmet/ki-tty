@@ -3,10 +3,11 @@ import {
   Actions,
   BigButton,
   Hint,
-  KIT,
   PracticeBar,
+  PractiseButton,
   SameOrDifferent,
   Scene,
+  StartButton,
   TitleCard,
   Txt,
   WhyChooser,
@@ -18,7 +19,9 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import type { Band, Practice, PracticeSpec, StepDef } from "../../kit/index.ts";
+import type { Band, Practice, StepDef } from "../../kit/index.ts";
+import { PRACTICE } from "./draws.ts";
+import type { K } from "./draws.ts";
 import { EXAMPLES, RowsExample } from "./Example.tsx";
 import { BackButton, ChairSvg, LOOK, MoreButton, TurnIcon, countRows, rowColor } from "./parts.tsx";
 import { C, ChairBoard, ComparePics, EggScene, R, SLOTS, openRow } from "./Scenes.tsx";
@@ -30,14 +33,14 @@ type Step = "intro" | "build" | "turn" | "decide" | "why" | "idea" | "examples" 
 // The title, the two parts of the scene (set up the chairs, turn the picture), the decision, the why,
 // the idea (Oma's egg box, the idea and what it is good for), the extra examples, practice.
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "build", line: T.scene1 }, // help follows the row to fill (useHelp below)
-  { id: "turn", line: T.built, help: T.helpTurn },
-  { id: "decide", help: T.helpCompare }, // the claim and the question come from onEnter
-  { id: "why", help: T.helpWhy }, // WhyChooser asks on mount
-  { id: "idea", line: T.egg, help: T.helpEgg },
-  { id: "examples" }, // the example says its own opening line
-  { id: "practice" }, // the round says its own opening line
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "build", kind: "show", line: T.scene1 }, // help follows the row to fill (useHelp below)
+  { id: "turn", kind: "show", line: T.built, help: T.helpTurn },
+  { id: "decide", kind: "decide", help: T.helpCompare }, // the claim and the question come from onEnter
+  { id: "why", kind: "why", help: T.helpWhy }, // WhyChooser asks on mount
+  { id: "idea", kind: "show", line: T.egg, help: T.helpEgg },
+  { id: "examples", kind: "examples" }, // the example says its own opening line
+  { id: "practice", kind: "practice" }, // the round says its own opening line
 ];
 
 const FULL: Readonly<Record<string, string>> = Object.fromEntries(SLOTS.map((s, i) => [s.id, `c${i}`]));
@@ -46,13 +49,6 @@ const DO_ROW = [T.doRow0, T.doRow1, T.doRow2] as const;
 const HELP_ROW = [T.helpRow0, T.helpRow1, T.helpRow2] as const;
 const ROW_FIRST = [T.rowFirst0, T.rowFirst1, T.rowFirst2] as const;
 const ROW_FULL = [T.rowFull0, T.rowFull1] as const;
-
-// Rows and chairs differ, so turning always changes the picture. Steep reaches 9 x 12.
-export const PRACTICE: PracticeSpec<"r" | "c"> = {
-  normal: { r: [2, 5], c: [2, 6] },
-  steep: { r: [4, 9], c: [6, 12] },
-  where: (n) => n.r !== n.c,
-};
 
 /** Where an example run started: `seq` is the example on screen, `start` the first of this run. */
 interface ExNav {
@@ -81,6 +77,13 @@ export function RowsStory() {
   const seen = useRef(0);
   const pBack = useRef<PBack>(PBACK0);
   const pendP = useRef<{ back?: PBack; band?: Band } | null>(null);
+  // While KI-tty counts after a wrong verdict or a wrong card, both are locked: a second tap repeats nothing.
+  const [checking, setChecking] = useState(false);
+  const checkingNow = useRef(false);
+  const check = (on: boolean) => {
+    checkingNow.current = on;
+    setChecking(on);
+  };
 
   const sayDecide = () => {
     k.react("search");
@@ -98,6 +101,7 @@ export function RowsStory() {
       setFixed(false);
       setDemo(false);
       setEggTurns(0);
+      check(false);
       telling.current = false;
       setPlaced(id === "intro" || id === "build" ? {} : FULL);
       if (id === "decide") sayDecide();
@@ -205,6 +209,7 @@ export function RowsStory() {
   };
 
   const decide = (choice: "same" | "different") => {
+    if (checkingNow.current) return;
     k.cut();
     if (choice === "same") {
       k.react("hop");
@@ -219,18 +224,27 @@ export function RowsStory() {
       k.later(8000, toWhy);
     } else {
       sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
+      check(true);
       k.say(T.gentleDiff, {
         then: () =>
           count.run("before", R * C, {
             speak: true,
-            then: () => count.run("after", R * C, { speak: true, then: () => k.say(T.counted, { mood: "curious", queue: true }) }),
+            then: () =>
+              count.run("after", R * C, {
+                speak: true,
+                then: () => {
+                  check(false);
+                  k.say(T.counted, { mood: "curious", queue: true });
+                },
+              }),
           }),
       });
     }
   };
 
   const why = (id: string) => {
+    if (checkingNow.current) return;
     k.cut();
     if (id === "a") {
       k.react("cheer");
@@ -239,9 +253,12 @@ export function RowsStory() {
       return;
     }
     sfx.lookAgain();
-    k.setMood("confused");
-    k.react("tumble", { item: <ChairSvg size={40} seat={rowColor(0)} /> });
-    const calmDown = () => k.setMood("curious");
+    k.react("wrongPick");
+    check(true);
+    const calmDown = () => {
+      check(false);
+      k.setMood("curious");
+    };
     if (id === "b") {
       k.say(T.gentleB, { then: () => count.run("after", R * C, { speak: true, then: calmDown }) });
     } else {
@@ -281,16 +298,16 @@ export function RowsStory() {
   };
 
   // The ways on and back. Practice entered from here remembers where it came from.
-  const practiceFrom = (back: PBack | undefined): Practice<"r" | "c"> => ({
+  const practiceFrom = (back: PBack | undefined): Practice<K> => ({
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  // Not a kit BigButton on purpose: next to the practice bar it is one choice of several, so the show-me
+  // Not a kit BigButton on purpose: next to the practice entry it is one choice of several, so the show-me
   // hand must not take it for "the only button".
   const moreBtn = (onClick: () => void) => <MoreButton onClick={onClick} />;
 
   const open = openRow(placed);
-  useWatch(demo);
+  useWatch(demo || checking);
   useHelp(s.step === "build" ? (HELP_ROW[open] ?? null) : s.step === "idea" && eggTurns > 0 ? T.helpNext : null);
 
   if (s.step === "examples") {
@@ -305,7 +322,7 @@ export function RowsStory() {
       return (
         <RowsExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
-          <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+          <PractiseButton onClick={() => goPractice({ kind: "examples", nav })} />
         </RowsExample>
       );
     }
@@ -359,7 +376,7 @@ export function RowsStory() {
         )}
       </Scene>
       <Actions>
-        {step === "intro" && <BigButton onClick={start}>{k.t(KIT.start)} ▶</BigButton>}
+        {step === "intro" && <StartButton onClick={start} />}
         {step === "build" && (
           <>
             {Object.keys(placed).length === 0 && (
@@ -395,6 +412,7 @@ export function RowsStory() {
               { id: "b", text: T.whyB },
               { id: "c", text: T.whyC },
             ]}
+            right="a"
             onPick={why}
           />
         )}
@@ -403,7 +421,7 @@ export function RowsStory() {
         {step === "idea" && eggTurns > 0 && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
-            <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+            <PractiseButton onClick={() => goPractice({ kind: "idea" })} />
             <Hint line={T.doNext} silent />
           </>
         )}

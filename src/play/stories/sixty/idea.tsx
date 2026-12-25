@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Card, ClockFace, NumberChoices, PASSED_COLOR, Person, PractiseButton, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, ClockFace, MoreExamples, NumberChoices, PASSED_COLOR, Person, PractiseButton, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Who } from "../../kit/index.ts";
 import { CakeSvg, EggTimerSvg, TabletSvg, TrainSvg } from "./art.tsx";
 import { HintBox, LABELS60, PCOLOR, PLAYERS, Pie, SEC_COLOR, Shelf, SixtyLook } from "./parts.tsx";
@@ -80,9 +80,7 @@ export function IdeaBoard({ onMore, onPractise }: { onMore: () => void; onPracti
       </Scene>
       <Actions compact>
         <div className="sixty-act">
-          <BigButton tone="sun" quiet guide onClick={onMore}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
           <PractiseButton onClick={onPractise} />
         </div>
       </Actions>
@@ -162,7 +160,8 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
     setPick(x);
     if (x !== ex.right) {
       sfx.lookAgain();
-      k.say(ex.miss[x], { mood: "thinking" });
+      k.react("wrongPick");
+      k.say(ex.miss[x]);
       return;
     }
     sfx.group();
@@ -229,7 +228,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
               </div>
             </div>
           </Card>
-          {!done && <NumberChoices options={ex.options} picked={pick} guide onPick={choose} />}
+          {!done && <NumberChoices options={ex.options} picked={pick} onPick={choose} />}
           <HintBox line={done ? (onMore ? T.hintIdea : T.hintPractise) : T.hintPredict} />
         </div>
       </Scene>
@@ -237,9 +236,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
         <div className="sixty-act">
           <BackArrow label={idx === 0 ? T.toIdea : T.exPrev} onClick={onBack} />
           {onMore && (
-            <BigButton tone="sun" quiet guide={done} onClick={onMore}>
-              <Txt line={T.exMore} /> ▶
-            </BigButton>
+            <MoreExamples line={T.exMore} quiet guide={done} onClick={onMore} />
           )}
           <PractiseButton onClick={onPractise} guide={done && !onMore} />
         </div>

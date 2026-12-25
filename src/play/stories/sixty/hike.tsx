@@ -1,7 +1,7 @@
 // Step "hike": with Opa up the hill (45 minutes) and down again (45 more), across 15:00 where the full round
 // becomes an hour token. Then Opa says "eineinhalb Stunden", KI-tty says "90 Minuten": who is right?
 import { useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, DigitalClock, KIT, Person, Scene, Txt, clockDigits, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, DigitalClock, JudgeButtons, KIT, Person, Scene, Txt, clockDigits, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSlice } from "../../kit/index.ts";
 import { HillSvg, KittyHeadSvg } from "./art.tsx";
 import { Board, DOWN_COLOR, FACE, FaceDisc, HintBox, LABELS60, MARGIN, MinuteCard, Nudges, PicCard, Shelf, SixtyLook, UP_COLOR, nextNum, useLive, useTokens } from "./parts.tsx";
@@ -11,6 +11,11 @@ const START = 14 * 60;
 const TOP = START + 45;
 const HOUR = START + 60;
 const END = START + 90;
+/**
+ * The second tap of a double tap on «Beide» lands on «Weiter ▶», which now stands where the verdicts were.
+ * Taps on it this soon after «Beide» are dropped, so whoBoth is heard and the step stays.
+ */
+const NEXT_SETTLE_MS = 500;
 
 export function HikeBoard({ onNext }: { onNext: () => void }) {
   const k = useKitty();
@@ -18,8 +23,10 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
   const [phase, setPhase] = useState<"up" | "down" | "who" | "end">("up");
   const [v, setV] = useState(START);
   const L = useLive(START);
-  const [order] = useState(() => shuffle(["opa", "kitty", "both"] as const));
   const roundSaid = useRef(false);
+  // A double tap on «Opa» or «KI-tty» says its line once: a repeat of that verdict waits until its line is over.
+  const whoRun = useRef<"opa" | "kitty" | null>(null);
+  const bothAt = useRef(0);
   const turning = phase === "up" || phase === "down";
   const min = phase === "up" ? START : TOP;
   // Down stops at 60 minutes past the top, the most the minute card can show.
@@ -68,10 +75,20 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
   };
 
   const who = (o: "opa" | "kitty" | "both") => {
+    if (o === whoRun.current) return;
     k.cut();
-    if (o === "opa") k.say(T.whoOpa, { mood: "curious" });
-    else if (o === "kitty") k.say(T.whoKitty, { mood: "curious" });
-    else {
+    if (o !== "both") {
+      // Opa and KI-tty are both right, each in part: not a wrong pick, so no wrongPick look.
+      whoRun.current = o;
+      k.say(o === "opa" ? T.whoOpa : T.whoKitty, {
+        mood: "curious",
+        then: () => {
+          whoRun.current = null;
+        },
+      });
+    } else {
+      whoRun.current = null;
+      bothAt.current = performance.now();
       sfx.done();
       k.react("cheer");
       setPhase("end");
@@ -164,11 +181,14 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
         )}
         {phase === "who" && (
           <div className="sixty-act">
-            {order.map((o) => (
-              <BigButton key={o} tone="plain" onClick={() => who(o)}>
-                <Txt line={o === "opa" ? T.btnOpa : o === "kitty" ? T.btnKitty : T.btnBoth} />
-              </BigButton>
-            ))}
+            <JudgeButtons
+              choices={[
+                { id: "opa", line: T.btnOpa },
+                { id: "kitty", line: T.btnKitty },
+                { id: "both", line: T.btnBoth },
+              ]}
+              onPick={who}
+            />
           </div>
         )}
         {phase === "end" && (
@@ -176,6 +196,7 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
             tone="go"
             guide
             onClick={() => {
+              if (performance.now() - bothAt.current < NEXT_SETTLE_MS) return;
               k.cut();
               onNext();
             }}

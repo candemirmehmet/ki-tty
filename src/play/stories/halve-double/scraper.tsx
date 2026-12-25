@@ -54,6 +54,9 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
   const [fly, setFly] = useState<GridFly | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  // The middle gap is the answer of the first cut: the hand shows it only after a ragged try. Party's help and the
+  // lines after a slide name the middle themselves.
+  const [raggedTried, setRaggedTried] = useState(false);
   const flights = useRef(0);
   const barsSaid = useRef(false);
 
@@ -99,6 +102,7 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
       const g = Number(spot.slice(4));
       if (g * 2 !== tray.r) {
         setTray({ ...tray, phase: { kind: "ragged", g } });
+        setRaggedTried(true);
         k.say(T.ragged, { mood: "thinking" });
         return false;
       }
@@ -159,9 +163,9 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
       return;
     }
     sfx.lookAgain();
+    k.react("wrongPick");
     const L = tray.L;
     k.say(n === 2 * total ? T.missDouble : T.missNear, {
-      mood: "thinking",
       then: () =>
         k.say(T.countIn, { then: () => c.run("help", Math.min(2, tray.r - 1), { say: (i) => String(i * L), then: () => k.say(T.missCountOn) }) }),
     });
@@ -240,7 +244,7 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
                       <ScraperSvg size={60} />
                     </GridPiece>
                     {Array.from({ length: tray.r - 1 }, (_, i) => i + 1).map((g) => (
-                      <GridSpot key={`gap${g}`} at={{ r: g - 0.5, c: 0, rows: 1, cols: tray.L }} id={`gap-${g}`} label={T.gapAria(g)} guide={g === mid} />
+                      <GridSpot key={`gap${g}`} at={{ r: g - 0.5, c: 0, rows: 1, cols: tray.L }} id={`gap-${g}`} label={T.gapAria(g)} guide={g === mid && (mode === "party" || slides > 0 || raggedTried)} />
                     ))}
                   </>
                 )}

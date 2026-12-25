@@ -364,7 +364,7 @@ export function SixtyLook() {
 .sixty-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; text-align: center; }
 .sixty-minis { display: flex; justify-content: center; gap: 8px; }
 .sixty-words { display: flex; justify-content: center; gap: 8px; }
-.sixty-word { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 156px; min-width: 0; padding: 6px 4px; background: #fff; border-radius: 16px; box-shadow: 0 3px 0 #0000001a; font-size: 14px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.sixty-word { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 156px; min-width: 0; padding: 6px 4px; background: #fff; border-radius: 16px; box-shadow: 0 3px 0 #0000001a; font-size: 14px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .sixty-word b { font-size: 20px; }
 .sixty-row { display: flex; justify-content: center; align-items: center; gap: 20px; }
 .sixty-speech { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; border-radius: 18px; box-shadow: 0 3px 0 #0000001a; }

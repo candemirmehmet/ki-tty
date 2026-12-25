@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Actions, BigButton, KIT, PracticeBar, Scene, TitleCard, shuffle, sfx, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, KIT, PracticeBar, Scene, StartButton, TitleCard, sfx, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { SixtyIcon } from "./art.tsx";
 import { ClaimBoard, WhyBoard } from "./claim.tsx";
@@ -7,8 +7,8 @@ import { HikeBoard } from "./hike.tsx";
 import { HourBoard } from "./hour.tsx";
 import { EXAMPLES, ExampleScene, IdeaBoard } from "./idea.tsx";
 import { SixtyLook } from "./parts.tsx";
-import { Round, SPEC } from "./practice.tsx";
-import type { Slot } from "./practice.tsx";
+import { SPEC } from "./draws.ts";
+import { Round } from "./practice.tsx";
 import { SecondsBoard } from "./seconds.tsx";
 import { ShareBoard } from "./share.tsx";
 import { T } from "./text.ts";
@@ -20,15 +20,15 @@ import { T } from "./text.ts";
  */
 type Step = "intro" | "seconds" | "hour" | "share" | "claim" | "why" | "hike" | "idea" | "practice";
 const STEPS: readonly StepDef<Step>[] = [
-  { id: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
-  { id: "seconds", line: T.secNames, help: T.helpNames },
-  { id: "hour", line: T.hourDo, help: T.helpHour },
-  { id: "share", line: T.shareIntro, help: T.helpShare },
-  { id: "claim", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then what to do
-  { id: "why", line: KIT.whyPrompt, help: T.helpWhy },
-  { id: "hike", line: T.hikeIntro, help: T.helpUp },
-  { id: "idea", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
-  { id: "practice" }, // each round says its own line and help
+  { id: "intro", kind: "intro", line: T.intro, mood: "curious", help: T.helpIntro },
+  { id: "seconds", kind: "show", line: T.secNames, help: T.helpNames },
+  { id: "hour", kind: "show", line: T.hourDo, help: T.helpHour },
+  { id: "share", kind: "show", line: T.shareIntro, help: T.helpShare },
+  { id: "claim", kind: "decide", mood: "proud", help: T.helpClaim }, // onEnter: the claim, then what to do
+  { id: "why", kind: "why", line: KIT.whyPrompt, help: T.helpWhy },
+  { id: "hike", kind: "decide", line: T.hikeIntro, help: T.helpUp },
+  { id: "idea", kind: "show", mood: "proud", help: T.helpIdea }, // onEnter: the idea and its lines
+  { id: "practice", kind: "practice" }, // each round says its own line and help
 ];
 
 export function SixtyStory() {
@@ -37,8 +37,6 @@ export function SixtyStory() {
   const [ex, setEx] = useState<number | null>(null);
   const [from, setFrom] = useState<"idea" | "examples">("idea");
   const [roundDone, setRoundDone] = useState(-1);
-  // Where the right answer of a steep pick sits, shuffled per practice visit and walked round by round.
-  const [cycle, setCycle] = useState<readonly Slot[]>([0, 1, 2]);
   // Set just before s.go: which example to reopen, where practice was opened from.
   const exStart = useRef<number | null>(null);
   const lastEx = useRef(0);
@@ -67,7 +65,6 @@ export function SixtyStory() {
       if (id === "practice") {
         setFrom(nextFrom.current ?? "idea");
         nextFrom.current = null;
-        setCycle(shuffle([0, 1, 2] as Slot[]));
         setRoundDone(-1);
         practice.next();
       }
@@ -99,15 +96,13 @@ export function SixtyStory() {
             </TitleCard>
           </Scene>
           <Actions>
-            <BigButton
+            <StartButton
               quiet
               onClick={() => {
                 sfx.meow();
                 s.go("seconds");
               }}
-            >
-              {k.t(KIT.start)} ▶
-            </BigButton>
+            />
           </Actions>
         </>
       );
@@ -166,7 +161,7 @@ export function SixtyStory() {
       const round = practice.round;
       const bar = <PracticeBar practice={practice} guide={roundDone === round} back={{ label: from === "idea" ? T.toIdea : T.exBack, onClick: backFromPractice }} />;
       board = practice.nums ? (
-        <Round key={round} draw={practice.nums} slot={cycle[round % 3]} onDone={() => setRoundDone(round)} bar={bar} />
+        <Round key={round} draw={practice.nums} onDone={() => setRoundDone(round)} bar={bar} />
       ) : (
         <>
           <Scene>{null}</Scene>

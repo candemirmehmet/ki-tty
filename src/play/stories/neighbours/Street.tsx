@@ -1,6 +1,6 @@
 // The street of four houses, the written sum beside it, and the digit pad.
 import type { ReactNode } from "react";
-import { Spot, pieceCaption, useKitty } from "../../kit/index.ts";
+import { Decision, Spot, nudgeWatch, pieceCaption, useKitty, useWatching } from "../../kit/index.ts";
 import { MoneyPieces, Pieces, color } from "./art.tsx";
 import type { StreetKind } from "./lines.ts";
 import { linesFor } from "./lines.ts";
@@ -23,7 +23,7 @@ export interface StreetProps {
   readonly shown?: (p: number) => number;
   readonly top?: (p: number) => ReactNode;
   readonly porch?: (p: number) => ReactNode;
-  /** The house she should click next: the show-me hand points at it. */
+  /** The house she should look at next (in the digit phase, the one whose digit she writes): the show-me hand points at it. */
   readonly tap?: number | null;
   /** X01: coins and notes instead of blocks. */
   readonly street?: StreetKind;
@@ -177,16 +177,30 @@ export function Written({ sum, res, carry = [], marks = [], cur = null, money = 
   );
 }
 
-/** `mark`: the digit the show-me hand points at (the one on the yellow house); null in "Nur im Kopf", where the pad is a Decision. */
-export function DigitPad({ onPick, mark = null, disabled = false }: { onPick: (d: number) => void; mark?: number | null; disabled?: boolean }) {
+/** Her digit is a decision: no digit carries the hand (it rings the house or the whole pad). Still during KI-tty's show. */
+export function DigitPad({ onPick }: { onPick: (d: number) => void }) {
   const k = useKitty();
+  const watching = useWatching();
   return (
-    <div className="nb-pad" data-pop role="group" aria-label={k.t(T.digitsLabel)}>
-      {Array.from({ length: 10 }, (_, d) => (
-        <button key={d} type="button" aria-disabled={disabled || undefined} data-guide={mark === d ? "tap" : undefined} onClick={() => onPick(d)}>
-          {d}
-        </button>
-      ))}
-    </div>
+    <Decision className="nb-pad-wrap">
+      <div className="nb-pad" data-pop role="group" aria-label={k.t(T.digitsLabel)}>
+        {Array.from({ length: 10 }, (_, d) => (
+          <button
+            key={d}
+            type="button"
+            aria-disabled={watching}
+            onClick={() => {
+              if (watching) {
+                nudgeWatch();
+                return;
+              }
+              onPick(d);
+            }}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+    </Decision>
   );
 }
