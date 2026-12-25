@@ -18,7 +18,8 @@ const bowlStacks = (page: Page, i: 0 | 1) => story(page).locator(".mp-bowl").nth
 /** Presses a bowl as a finger would: on its Spot, or on its first stack once coins lie over the Spot's middle (a
  *  tap on a bowl's stack places the held coin there too; the Spot alone is then covered and never takes the click). */
 async function pressBowl(page: Page, walk: Walk, i: 0 | 1): Promise<void> {
-  const slot = bowlStacks(page, i).first();
+  // A kind leaving in a flight stays a moment as an aria-hidden picture (data-leaving) with no target: skip it.
+  const slot = bowlStacks(page, i).and(page.locator(":not([data-leaving])")).first();
   await walk.press((await slot.count()) > 0 ? slot : bowl(page, i));
 }
 
@@ -40,16 +41,21 @@ function coins(amount: number): string[] {
   return out;
 }
 
-/** Presses Nochmal until a round of `marker` shows, at most 12 times (plan Task 10, as untilRound in types.ts), each
- *  round given up to 3 s to show. The walk's seeded draws bring the first steep pair round only at about the 12th
- *  press, so one look 900 ms after a press is too tight there on a busy tablet. */
-async function untilRound(page: Page, walk: Walk, marker: string, max = 12): Promise<void> {
+/** Presses Nochmal until a round of `marker` shows, at most 40 times, waiting after each press until the old round has
+ *  left (a busy tablet is slow). Not plan Task 10's 12: any change to the draws moves the seeded sequence (quiet.ts),
+ *  and the pair round once came only at the 12th press. Four steep kinds drawn evenly miss one in 40 presses about
+ *  once in 100 000. */
+async function untilRound(page: Page, walk: Walk, marker: string, max = 40): Promise<void> {
   const shown = story(page).locator(marker).first();
-  const seen = () => expect(shown).toBeVisible({ timeout: 3000 }).then(() => true, () => false);
-  if (await seen()) return;
-  for (let i = 0; i < max; i++) {
+  const current = story(page).locator(".mp-round").first();
+  await expect(current).toBeVisible({ timeout: 3000 });
+  for (let i = 0; i <= max; i++) {
+    if (await shown.isVisible()) return;
+    if (i === max) break;
+    const old = await current.elementHandle();
     await walk.press(page.locator(".pl-practice .pl-big").first());
-    if (await seen()) return;
+    await old?.waitForElementState("hidden", { timeout: 3000 }).catch(() => undefined);
+    await expect(current).toBeVisible({ timeout: 3000 });
   }
   throw new Error(`walk: no ${marker} round after ${max} presses of Nochmal`);
 }

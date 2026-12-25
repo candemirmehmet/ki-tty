@@ -164,17 +164,13 @@ test("walk:R1-touch-coin: a finger drag of a coin lands in the bowl", async ({ p
   }
   expect(found, "a step with a purse coin and a bowl").toBe(true);
   const before = await trayNames(page);
-  // The purse is shuffled: drag the first coin into the bowl it belongs in (Franken bowl first, then Rappen). A coin
-  // lifted over the other bowl is refused by design (b01.2.toRappen), which is not what this check is about.
-  const from = await page
-    .locator(coin)
-    .first()
-    .evaluate((e) => {
-      const r = e.getBoundingClientRect();
-      return { key: e.closest("[data-stack]")?.getAttribute("data-stack") ?? "", box: { x: r.left, y: r.top, w: r.width, h: r.height } };
-    });
-  const rappen = Number(from.key.slice(1)) < 100;
-  const to = (await walk.boxes(`${TRAY} > .pl-spot`))[rappen ? 1 : 0] as { box: Box };
+  // A bowl takes only its own coins (a Rappen coin dropped on the Frankenschale goes back with a line), so the drag
+  // goes to the bowl whose name ends in the coin's unit: "20 Rappen" to "Rappenschale, 0 Rappen".
+  const unit = (name: string) => name.replace(/"$/, "").split(" ").pop();
+  const from = (await walk.boxes(coin))[0] as { name: string; box: Box };
+  const to = (await walk.boxes(`${TRAY} > .pl-spot`)).find((s) => unit(s.name) === unit(from.name));
+  expect(to, `a bowl for ${from.name}`).toBeDefined();
+  if (!to) return;
   await walk.touchDrag(from.box, to.box);
   await expect.poll(() => trayNames(page), { timeout: 2000, message: "the bowl's stacks changed" }).not.toBe(before);
 });
