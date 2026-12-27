@@ -149,5 +149,7 @@ export {
 export type { Counting, JudgeChoice, JudgeSize, Reason, Tone } from "./ui.tsx";
 export { BalanceScale, panWidth, tiltOf } from "./balance-scale.tsx";
 export type { BalanceScaleProps, Tilt } from "./balance-scale.tsx";
+export { CountStrip, PB_GOLD, PB_SLACK, PB_VIOLET, PatternBoard, countBlockFit, countUnitFit, patternFit, ruleAt, useMeasuredWidth } from "./pattern-board.tsx";
+export type { CountStripProps, PatternArc, PatternBoardProps, PatternCover, PatternEnd, PatternGeometry, PatternRule } from "./pattern-board.tsx";
 export { SEEN_PREFIX, markSeen, seenKey, wasSeen } from "./seen.ts";
 export { PawMark } from "./paw.tsx";
