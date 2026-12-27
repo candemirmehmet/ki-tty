@@ -12,19 +12,8 @@ import { useKitty } from "./kitty.tsx";
 import { useRoving } from "./targets.tsx";
 import type { Bi } from "./types.ts";
 
-export type PatternRule =
-  | { readonly kind: "repeat"; readonly core: readonly string[] }
-  | { readonly kind: "add"; readonly start: number; readonly jump: number };
-
-/** The item at place n (1-based). Repeat wraps both ways, so place 0 is the core's last item. */
-export function ruleAt<T extends string>(rule: { readonly kind: "repeat"; readonly core: readonly T[] }, n: number): T;
-export function ruleAt(rule: { readonly kind: "add"; readonly start: number; readonly jump: number }, n: number): number;
-export function ruleAt(rule: PatternRule, n: number): string | number;
-export function ruleAt(rule: PatternRule, n: number): string | number {
-  if (rule.kind === "add") return rule.start + (n - 1) * rule.jump;
-  const L = rule.core.length;
-  return rule.core[(((n - 1) % L) + L) % L];
-}
+export { ruleAt } from "./pattern-rule.ts";
+export type { PatternRule } from "./pattern-rule.ts";
 
 /** Room kept free of the measured width (16 px of slack). */
 export const PB_SLACK = 16;

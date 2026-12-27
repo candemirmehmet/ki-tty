@@ -480,7 +480,8 @@ weights" maths, stays in the story.
 ## Pattern strip (`pattern-board.tsx`)
 
 `ruleAt(rule, n)` is the item at place n (1-based): `{ kind: "repeat", core }` wraps the core both ways (place 0 is
-its last item), `{ kind: "add", start, jump }` gives `start + (n - 1) * jump`.
+its last item), `{ kind: "add", start, jump }` gives `start + (n - 1) * jump`. It lives in `pattern-rule.ts`, which
+imports nothing with React, so a story's draws (loaded by its unit test in Node) import it from there.
 
 `<PatternBoard window={{ from, count }} fit={{ max, min, rowH? }} renderItem label scope>` measures its box and lays
 one row of places on a Grid, with `lead` left and `cover` right (`{ width, top?, className?, art }`; `width` may be a
