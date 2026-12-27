@@ -1,7 +1,7 @@
 // Practice of kitchen-scale. Normal: weigh a Säckli (2 in 3) or judge KI-tty's "the bigger thing is heavier".
 // Steep: lay a recipe's grams with the fewest weights, or add up a kilo and more (sometimes KI-tty says a sum).
 // A language switch keeps the round's kind and numbers, empties the board and says its first line again.
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Actions,
   BackArrow,
@@ -58,6 +58,8 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
   const [tried, setTried] = useState<readonly number[]>([]);
   const [open, setOpen] = useState(false);
   const [verdict, setVerdict] = useState<boolean | null>(null);
+  // Counts language switches: the board is keyed by it, so a switch rebuilds it (pour, done and the scale's memory).
+  const [gen, setGen] = useState(0);
 
   const opener = () => {
     if (r.kind === "weigh") k.say(T.practice.weigh);
@@ -84,6 +86,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
     setTried([]);
     setOpen(false);
     setVerdict(null);
+    setGen((n) => n + 1);
     opener();
   }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -100,7 +103,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
     : r.kind === "weigh" ? (phase === "ask" ? T.practice.weighHelp : T.common.help)
     : r.kind === "big" ? (phase === "start" ? T.practice.bigHelp : T.practice.bigCheck)
     : r.kind === "fewest" ? T.common.help
-    : r.claim ? T.practice.bigHelp
+    : r.claim ? T.practice.bigHint
     : T.practice.convertHelp;
   const hint: Bi =
     done ? T.practice.doneHint
@@ -272,7 +275,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
     <>
       <Scene>
         <div className="ks-wrap">
-          {board}
+          <Fragment key={gen}>{board}</Fragment>
           <div className="ks-hint-row">
             <Hint line={hint} silent={!done && phase === "start" && r.kind !== "weigh"} />
           </div>

@@ -18,7 +18,8 @@ const table = (page: Page) => page.locator(".pl-story .ks-table").first();
 const again = (page: Page) => page.locator(".pl-practice .pl-big").first();
 const steeper = (page: Page) => page.locator(".pl-practice .pl-steep");
 const decision = (page: Page) => page.locator(".pl-story .pl-actions .pl-decision button");
-const rightPan = (page: Page) => page.locator(`.pl-story .pl-spot[aria-label="${T.L.rightPan.de}"][data-open=true]`);
+type Lang = "de" | "tr";
+const rightPan = (page: Page, lang: Lang = "de") => page.locator(`.pl-story .pl-spot[aria-label="${T.L.rightPan[lang]}"][data-open=true]`);
 
 /** The weights of `t` grams from the full set, largest first (the fewest). */
 function greedy(t: number, from = SET): number[] {
@@ -31,15 +32,15 @@ function greedy(t: number, from = SET): number[] {
 }
 
 /** Lays one weight from Oma's box into the right pan, by tap and tap (a lone open spot takes it on the first tap). */
-async function lay(page: Page, walk: Walk, g: number): Promise<void> {
-  await walk.press(page.locator(`.pl-story .ks-box .pl-piece[aria-label="${T.weightLabel(g).de}"]:not([aria-disabled=true])`).first());
+async function lay(page: Page, walk: Walk, g: number, lang: Lang = "de"): Promise<void> {
+  await walk.press(page.locator(`.pl-story .ks-box .pl-piece[aria-label="${T.weightLabel(g)[lang]}"]:not([aria-disabled=true])`).first());
   await page.waitForTimeout(150);
-  if (await page.locator(".pl-story .pl-piece.is-held").count()) await walk.press(rightPan(page));
+  if (await page.locator(".pl-story .pl-piece.is-held").count()) await walk.press(rightPan(page, lang));
   await page.waitForTimeout(350);
 }
 
-async function layAll(page: Page, walk: Walk, gs: readonly number[]): Promise<void> {
-  for (const g of gs) await lay(page, walk, g);
+async function layAll(page: Page, walk: Walk, gs: readonly number[], lang: Lang = "de"): Promise<void> {
+  for (const g of gs) await lay(page, walk, g, lang);
 }
 
 /** Lays one thing from the shelf into a pan. */
@@ -189,6 +190,32 @@ test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round, empt
   const heard = (await walk.heard()).slice(before);
   expect(heard.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), "German heard after the switch").toEqual([]);
   await checkScreen(walk, "practice in Turkish", TABLETS.includes(info.project.name));
+});
+
+test("walk:kitchen-scale-lang-after-done: Turkish during Oma's pour in a steep fewest round rebuilds the board, and the round can be laid again", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(300_000);
+  await walk.open(ID);
+  await toPractice(walk);
+  await page.waitForTimeout(1200);
+  await nextRound(page, walk, true);
+  for (let i = 0; i < 16 && (await kindOf(page)) !== "fewest"; i++) await nextRound(page, walk);
+  expect(await kindOf(page), "a steep fewest round").toBe("fewest");
+  const target = Number(await table(page).getAttribute("data-target"));
+  await layAll(page, walk, greedy(target));
+  await expect(table(page), "the pour runs").toHaveAttribute("data-pour", "pouring", { timeout: 3000 });
+  await expect(again(page), "the bar after the round").toBeVisible({ timeout: 3000 });
+  await walk.setLang("tr");
+  await page.waitForTimeout(1200);
+  await expect(table(page), "the pan emptied").toHaveAttribute("data-weights", "0");
+  await expect(table(page), "no flour on the left").toHaveAttribute("data-pour", "idle");
+  await expect(table(page), "the same round").toHaveAttribute("data-target", String(target));
+  await expect(again(page), "the bar waits for the new answer").toHaveCount(0);
+  await expect(page.locator(".pl-turn[data-turn='watch']"), "no watch left from the old pour").toHaveCount(0, { timeout: 3000 });
+  await layAll(page, walk, greedy(target), "tr");
+  await expect(table(page), "the pour runs again").toHaveAttribute("data-pour", /pouring|poured/, { timeout: 3000 });
+  await expect(again(page), "the bar after the round in Turkish").toBeVisible({ timeout: 5000 });
+  await checkScreen(walk, "fewest relaid in Turkish", TABLETS.includes(info.project.name));
 });
 
 test("walk:kitchen-scale-leave-mid-show: Nochmal during the flour pour ends the show and says only the new round's lines", TAGS, async ({ page, walk }, info) => {
