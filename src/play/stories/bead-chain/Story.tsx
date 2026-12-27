@@ -7,7 +7,6 @@ import {
   Actions,
   BigButton,
   Decision,
-  GridTap,
   Hint,
   JudgeButtons,
   KIT,
@@ -20,7 +19,6 @@ import {
   sfx,
   useHelp,
   useKitty,
-  useRoving,
   useSteps,
 } from "../../kit/index.ts";
 import type { Bi, JudgeChoice, StepDef } from "../../kit/index.ts";
@@ -91,6 +89,7 @@ function NextButton({ onClick }: { onClick: () => void }) {
 }
 
 const main = (n: number) => beadAt(MAIN, n);
+const CORE_PLACES = Array.from({ length: PLACES }, (_, i) => i + 1);
 const upTo = (k: number) => (n: number) => (n <= k ? main(n) : null);
 
 export function BeadChainStory() {
@@ -229,7 +228,6 @@ function CorePart({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   const [found, setFound] = useState(false);
   const [frames, setFrames] = useState(0);
-  const roving = useRoving({ count: PLACES });
   const act = useRef<HTMLDivElement>(null);
   const done = frames >= 4;
   useHelp(found && !done ? T.core.stampHelp : null);
@@ -271,23 +269,10 @@ function CorePart({ onNext }: { onNext: () => void }) {
             lupe={found ? 4 : 1}
             label={T.board.label}
             scope="bc-main"
-            taps={() =>
-              !found && (
-                <Decision className="pl-decision bc-taps">
-                  {Array.from({ length: PLACES }, (_, i) => (
-                    <GridTap
-                      key={i}
-                      at={{ r: 0, c: i }}
-                      label={placeName(i + 1, main(i + 1))}
-                      tabIndex={roving.tabIndexOf(i)}
-                      onKeyDown={roving.onKeyDown}
-                      ref={roving.refOf(i)}
-                      onFocus={() => roving.focus(i)}
-                      onTap={() => tapBead(i + 1)}
-                    />
-                  ))}
-                </Decision>
-              )
+            taps={
+              found
+                ? undefined
+                : { places: CORE_PLACES, onTap: tapBead, label: (n) => placeName(n, main(n)), decision: "pl-decision bc-taps" }
             }
           />
           <Strip core={MAIN} blocks={frames} />

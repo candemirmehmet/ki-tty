@@ -1,9 +1,10 @@
 // Trains and practice rounds of "number-train", pure: no React and no text.ts, so the unit test loads it in Node.
 import { answerOptions, claimRound, kittyRight } from "../../kit/practice.ts";
 import type { Band } from "../../kit/practice.ts";
+import { ruleAt } from "../../kit/pattern-rule.ts";
 
 /** Wagon k (from 1) of a train that starts at `a` and jumps `d`. */
-export const wagonAt = (a: number, d: number, k: number): number => a + (k - 1) * d;
+export const wagonAt = (a: number, d: number, k: number): number => ruleAt({ kind: "add", start: a, jump: d }, k);
 
 /** The main train of steps 1, 2 and 4 to 7. */
 export const MAIN = { a: 2, d: 5 } as const;

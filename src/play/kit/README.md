@@ -477,6 +477,32 @@ would lift that pan's dish and draw a level scale tipped. Classes: `.pl-scale` (
 `.pl-scale-stand`, `.pl-scale-beam`, `.pl-scale-post`, `.pl-scale-foot`. What lies in a pan, and any "fewest
 weights" maths, stays in the story.
 
+## Pattern strip (`pattern-board.tsx`)
+
+`ruleAt(rule, n)` is the item at place n (1-based): `{ kind: "repeat", core }` wraps the core both ways (place 0 is
+its last item), `{ kind: "add", start, jump }` gives `start + (n - 1) * jump`. It lives in `pattern-rule.ts`, which
+imports nothing with React, so a story's draws (loaded by its unit test in Node) import it from there.
+
+`<PatternBoard window={{ from, count }} fit={{ max, min, rowH? }} renderItem label scope>` measures its box and lays
+one row of places on a Grid, with `lead` left and `cover` right (`{ width, top?, className?, art }`; `width` may be a
+function of the box width). `patternFit(boxW, count, { max, min, lead, cover })` is the pitch: the box minus 16 px
+of slack, lead and cover, over `count`, between `min` and `max`; cells are square unless `rowH` is given.
+`renderItem(n, pitch)` draws place n; `null` draws an empty place as a dashed ring (`glow` lights one). Each place
+is the cell `p<n>` (for `fly` orders). Optional layers: `rings`, `frames` (`{ from, len }` dashed outlines over runs,
+cut to the window), `line` (`y` 0.5 a thread, 1 a rail), the place numbers under the row (`numH`, default 22, 0
+hides them), `marks` (a picture over places), `band` (px above the row) with `arcs` (scenery from place i to i + 1:
+`label`, `lit`, `dashed`, `badge`) and `gaps` (live GridGapTaps between place i and i + 1, moved up into the band,
+one tab stop; after a tapped gap leaves, focus goes to the next one), `taps` (GridTaps on places, one tab stop,
+places outside `live` answer disabled, `decision` wraps them in a `Decision`), `cover.far` (the far place's tag, a
+span with `cover.farClassName` inside the cover box), `above` (a row over the board; `render(g)` gets `g.x(n)`, the
+centre of place n) and `children` (more Grid layers). The pictures, the tag's text and every class that places
+them stay in the story.
+
+`<CountStrip kind="blocks" len blocks renderUnit dimAfter? ring? after?>` draws the whole pattern small, one dashed
+block per run of `len` with the run's last place under it (`countBlockFit`); `kind="units"` draws `n` small boxes
+with an arc per jump, `numbers`, `dots`, `lit`, `rings` and `draw` (`countUnitFit`: 30 px below 800 px of width,
+up to 39). Both are `aria-hidden`: nothing on them is a target. `useMeasuredWidth()` is the width hook both use.
+
 ## Money (`money-math.ts`, `money.tsx`, pictures in `art.tsx`)
 
 **Amounts.** An amount is a whole number of minor units (`Minor`): Rappen in German, kuruş in Turkish. The language

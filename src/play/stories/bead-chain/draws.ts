@@ -1,6 +1,7 @@
 // Beads, cores and practice rounds of "bead-chain", pure: no React and no text.ts, so the unit test loads it in Node.
 import { answerOptions, claimRound, kittyRight, shuffle } from "../../kit/practice.ts";
 import type { Band } from "../../kit/practice.ts";
+import { ruleAt } from "../../kit/pattern-rule.ts";
 
 export type Bead = "blau" | "gelb" | "rot" | "gruen" | "lila";
 export const PALETTE: readonly Bead[] = ["blau", "gelb", "rot", "gruen", "lila"];
@@ -10,7 +11,7 @@ export const MAIN: readonly Bead[] = ["blau", "gelb", "rot"];
 export const KITTY: readonly Bead[] = ["gelb", "blau"];
 
 /** Bead n (from 1) of a thread that repeats `core`. */
-export const beadAt = (core: readonly Bead[], n: number): Bead => core[(((n - 1) % core.length) + core.length) % core.length];
+export const beadAt = (core: readonly Bead[], n: number): Bead => ruleAt({ kind: "repeat", core }, n);
 
 const pickOne = <T,>(xs: readonly T[], rand: () => number): T => xs[Math.floor(rand() * xs.length)];
 
