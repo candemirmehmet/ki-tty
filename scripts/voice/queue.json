@@ -1,9 +1,9 @@
 {
  "summary": {
-  "files": 1225,
-  "characters": 81034,
-  "de": 615,
-  "tr": 610
+  "files": 1691,
+  "characters": 109052,
+  "de": 848,
+  "tr": 843
  },
  "files": [
   {
@@ -3486,6 +3486,1966 @@
    "text": "Ein grosser Sprung bis zur Note! Zuerst springst du ein kleines Stück. Tipp auf den nächsten ganzen Franken."
   },
   {
+   "file": "public/audio/kitty/de/kitchen_scale.sack_name.nuts.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.sack_name.nuts",
+   "why": "new",
+   "text": "Säckli mit Nüssen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.sack_name.nuts.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.sack_name.nuts",
+   "why": "new",
+   "text": "Fındık torbası."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.sack_name.sugar.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.sack_name.sugar",
+   "why": "new",
+   "text": "Säckli mit Zucker."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.sack_name.sugar.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.sack_name.sugar",
+   "why": "new",
+   "text": "Şeker torbası."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.sack_name.potatoes.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.sack_name.potatoes",
+   "why": "new",
+   "text": "Säckli mit Kartoffeln."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.sack_name.potatoes.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.sack_name.potatoes",
+   "why": "new",
+   "text": "Patates torbası."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.sack_name.apples.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.sack_name.apples",
+   "why": "new",
+   "text": "Säckli mit Äpfeln."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.sack_name.apples.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.sack_name.apples",
+   "why": "new",
+   "text": "Elma torbası."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.title.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.title",
+   "why": "new",
+   "text": "Ein Kilo auf Omas Küchenwaage."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.title.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.title",
+   "why": "new",
+   "text": "Babaannenin mutfak terazisi."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.intro.intro.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.intro.intro",
+   "why": "new",
+   "text": "Miau! Oma hat wieder ihre alte Küchenwaage geholt. Heute bringt sie auch ihre Gewichte mit. Auf jedem steht eine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.intro.intro.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.intro.intro",
+   "why": "new",
+   "text": "Miyav! Babaanne eski mutfak terazisini yine çıkardı. Bugün ağırlıklarını da getirdi. Her birinin üstünde bir sayı var."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.intro.wonder.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.intro.wonder",
+   "why": "new",
+   "text": "Wie schwer ist ein Kilo? Finden wir es zusammen heraus!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.intro.wonder.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.intro.wonder",
+   "why": "new",
+   "text": "Bir kilo ne kadar ağır? Hadi birlikte bulalım!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.intro.help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.intro.help",
+   "why": "new",
+   "text": "Klick auf Los geht's, dann fangen wir an."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.intro.help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.intro.help",
+   "why": "new",
+   "text": "Hadi başlayalım'a tıkla, sonra başlıyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.scene.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.scene",
+   "why": "new",
+   "text": "Schau, auf dem Regal liegen eine grosse Tüte Popcorn und ein kleines Glas Honig. Welches ist schwerer?"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.scene.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.scene",
+   "why": "new",
+   "text": "Bak, rafta büyük bir paket patlamış mısır ve küçük bir kavanoz bal var. Hangisi daha ağır?"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.claim.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.claim",
+   "why": "new",
+   "text": "Ich weiss es! Das Popcorn ist viel grösser, also ist es schwerer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.claim.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.claim",
+   "why": "new",
+   "text": "Ben biliyorum! Patlamış mısır çok daha büyük, demek ki daha ağır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.popcorn.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.popcorn",
+   "why": "new",
+   "text": "Das Popcorn ist schwerer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.popcorn.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.popcorn",
+   "why": "new",
+   "text": "Patlamış mısır daha ağır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.honey.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.honey",
+   "why": "new",
+   "text": "Der Honig ist schwerer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.honey.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.honey",
+   "why": "new",
+   "text": "Bal daha ağır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.hint",
+   "why": "new",
+   "text": "Was meinst du? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.hint",
+   "why": "new",
+   "text": "Sen ne dersin? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.help",
+   "why": "new",
+   "text": "Ich sage: Das Popcorn ist schwerer, weil es gross ist. Stimmt das? Klick auf eine der zwei Antworten."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.help",
+   "why": "new",
+   "text": "Ben patlamış mısır daha ağır diyorum, çünkü büyük. Doğru mu? İki cevaptan birine tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.check.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.check",
+   "why": "new",
+   "text": "Prüfen wir es mit Omas Waage! Leg das Popcorn in eine Schale und den Honig in die andere."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.check.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.check",
+   "why": "new",
+   "text": "Hadi babaannenin terazisiyle kontrol edelim! Patlamış mısırı bir kefeye, balı öbür kefeye koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.check_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.check_hint",
+   "why": "new",
+   "text": "Leg beides in die Schalen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.check_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.check_hint",
+   "why": "new",
+   "text": "İkisini de kefelere koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.check_help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.check_help",
+   "why": "new",
+   "text": "Zieh das Popcorn in eine Schale und den Honig in die andere. Oder tipp zuerst auf ein Ding, dann auf eine Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.check_help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.check_help",
+   "why": "new",
+   "text": "Patlamış mısırı bir kefeye, balı öbür kefeye sürükle. Ya da önce bir şeye, sonra bir kefeye dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.other.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.other",
+   "why": "new",
+   "text": "In dieser Schale liegt schon etwas. Leg es in die andere Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.other.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.other",
+   "why": "new",
+   "text": "Bu kefede zaten bir şey var. Onu öbür kefeye koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.down.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.down",
+   "why": "new",
+   "text": "Oh! Die Schale mit dem Honig geht nach unten. Der Honig ist schwerer!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.down.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.down",
+   "why": "new",
+   "text": "Aa! Balın olduğu kefe aşağı iniyor. Bal daha ağır!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.learn.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.learn",
+   "why": "new",
+   "text": "Das Popcorn ist gross und leicht. Der Honig ist klein und schwer. Die Waage zeigt, was schwerer ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.learn.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.learn",
+   "why": "new",
+   "text": "Patlamış mısır büyük ve hafif. Bal küçük ve ağır. Hangisinin daha ağır olduğunu terazi gösterir."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.heavy.both.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.heavy.both",
+   "why": "new",
+   "text": "Wir haben beide auf das Popcorn getippt. Jetzt wissen wir es."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.heavy.both.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.heavy.both",
+   "why": "new",
+   "text": "İkimiz de patlamış mısır dedik. Artık biliyoruz."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.gram.scene.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.gram.scene",
+   "why": "new",
+   "text": "Oma backt einen Zopf. Dafür braucht sie Butter. Auf der Packung steht zweihundertfünfzig Gramm. Stimmt das? Wir wiegen nach."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.gram.scene.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.gram.scene",
+   "why": "new",
+   "text": "Babaanne kek yapıyor. Bunun için tereyağı lazım. Paketin üstünde iki yüz elli gram yazıyor. Doğru mu? Hadi tartalım."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.gram.weights.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.gram.weights",
+   "why": "new",
+   "text": "Das sind Omas Gewichte. Auf jedem steht, wie viele Gramm es wiegt. Leg Gewichte in die rechte Schale, bis die Waage gerade ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.gram.weights.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.gram.weights",
+   "why": "new",
+   "text": "Bunlar babaannenin ağırlıkları. Her birinin üstünde kaç gram geldiği yazıyor. Terazi dümdüz olana kadar sağ kefeye ağırlık koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.gram.level.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.gram.level",
+   "why": "new",
+   "text": "Schnurr! Die Waage ist gerade. Unter der Schale steht zweihundertfünfzig Gramm. Die Packung stimmt!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.gram.level.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.gram.level",
+   "why": "new",
+   "text": "Mır mır! Terazi dümdüz. Kefenin altında iki yüz elli gram yazıyor. Paket doğru söylüyor!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.gram.ways_a.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.gram.ways_a",
+   "why": "new",
+   "text": "Es gibt noch andere Wege zu zweihundertfünfzig Gramm. Zum Beispiel zweihundert, zwanzig, zwanzig und zehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.gram.ways_a.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.gram.ways_a",
+   "why": "new",
+   "text": "iki yüz elli grama başka yollar da var. Örneğin iki yüz, yirmi, yirmi ve on."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.gram.ways_b.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.gram.ways_b",
+   "why": "new",
+   "text": "Es geht auch mit nur zwei Gewichten: zweihundert und fünfzig."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.gram.ways_b.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.gram.ways_b",
+   "why": "new",
+   "text": "Sadece iki ağırlıkla da olur: iki yüz ve elli."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.hint",
+   "why": "new",
+   "text": "Leg Gewichte in die rechte Schale, bis die Waage gerade ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.hint",
+   "why": "new",
+   "text": "Terazi dümdüz olana kadar sağ kefeye ağırlık koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.help",
+   "why": "new",
+   "text": "Zieh ein Gewicht in die rechte Schale. Oder tipp zuerst auf das Gewicht, dann auf die Schale. Tippst du ein Gewicht in der Schale an, kommt es zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.help",
+   "why": "new",
+   "text": "Bir ağırlığı sağ kefeye sürükle. Ya da önce ağırlığa, sonra kefeye dokun. Kefedeki bir ağırlığa dokunursan geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.zettel.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.zettel",
+   "why": "new",
+   "text": "Unter der Schale steht, wie viele Gramm drin sind."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.zettel.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.zettel",
+   "why": "new",
+   "text": "Kefenin altında kaç gram olduğu yazıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.light.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.light",
+   "why": "new",
+   "text": "Die linke Seite ist noch schwerer. Leg noch ein Gewicht dazu."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.light.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.light",
+   "why": "new",
+   "text": "Sol taraf hâlâ daha ağır. Bir ağırlık daha koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.heavy.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.heavy",
+   "why": "new",
+   "text": "Jetzt ist die rechte Seite schwerer. Tausch ein Gewicht gegen ein kleineres."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.heavy.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.heavy",
+   "why": "new",
+   "text": "Şimdi sağ taraf daha ağır. Bir ağırlığı daha küçüğüyle değiştir."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.to_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.to_right",
+   "why": "new",
+   "text": "Die Gewichte kommen in die rechte Schale. Links liegt, was wir wiegen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.to_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.to_right",
+   "why": "new",
+   "text": "Ağırlıklar sağ kefeye gider. Solda tarttığımız şey duruyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.over.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.over",
+   "why": "new",
+   "text": "Das ist mehr als auf dem Rezept. Tippst du ein Gewicht in der Schale an, kommt es zurück."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.over.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.over",
+   "why": "new",
+   "text": "Bu, tarifte yazandan fazla. Kefedeki bir ağırlığa dokunursan geri gelir."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.fewer.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.fewer",
+   "why": "new",
+   "text": "Genau so viel! Kannst du ein paar Gewichte gegen ein grösseres tauschen?"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.fewer.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.fewer",
+   "why": "new",
+   "text": "Tam o kadar! Birkaç ağırlığı daha büyük bir ağırlıkla değiştirebilir misin?"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.i_say.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.i_say",
+   "why": "new",
+   "text": "Ich habe zusammengezählt. Ich sage."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.i_say.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.i_say",
+   "why": "new",
+   "text": "Topladım. Bence."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.common.gram.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.common.gram",
+   "why": "new",
+   "text": "Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.common.gram.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.common.gram",
+   "why": "new",
+   "text": "gram."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.scene.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.scene",
+   "why": "new",
+   "text": "Jetzt das Mehl. Auf der Packung steht ein Kilo. Wie viele Gramm sind das? Mach die Waage gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.scene.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.scene",
+   "why": "new",
+   "text": "Şimdi un. Paketin üstünde bir kilo yazıyor. Bu kaç gram eder? Teraziyi dümdüz yap."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.level.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.level",
+   "why": "new",
+   "text": "Gerade! Unter der Schale steht tausend Gramm. So schwer ist ein Kilo Mehl."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.level.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.level",
+   "why": "new",
+   "text": "Dümdüz! Kefenin altında bin gram yazıyor. Bir kilo un bu kadar ağır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.ask.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.ask",
+   "why": "new",
+   "text": "Oma hat ein einziges Gewicht, das so schwer ist wie alle in der Schale. Welches wohl?"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.ask.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.ask",
+   "why": "new",
+   "text": "Babaannenin, kefedekilerin hepsi kadar ağır tek bir ağırlığı var. Hangisi acaba?"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.ask_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.ask_hint",
+   "why": "new",
+   "text": "Tipp auf das Gewicht, das gleich schwer ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.ask_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.ask_hint",
+   "why": "new",
+   "text": "Aynı ağırlıkta olana dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.ask_help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.ask_help",
+   "why": "new",
+   "text": "In der Schale liegen tausend Gramm. Unten sind drei Gewichte. Welches ist gleich schwer? Tipp es an."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.ask_help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.ask_help",
+   "why": "new",
+   "text": "Kefede bin gram var. Aşağıda üç ağırlık var. Hangisi aynı ağırlıkta? Ona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.right",
+   "why": "new",
+   "text": "Schnurr! Das Kilogewicht. tausend Gramm sind ein Kilo. Die Waage bleibt gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.right",
+   "why": "new",
+   "text": "Mır mır! Bir kiloluk ağırlık. bin gram bir kilo eder. Terazi dümdüz kalıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.g100.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.g100",
+   "why": "new",
+   "text": "Hmm, schau, die Waage kippt. hundert Gramm sind ein kleines Gewicht. In der Schale lagen tausend Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.g100.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.g100",
+   "why": "new",
+   "text": "Hmm, bak, terazi yana yattı. yüz gram küçük bir ağırlık. Kefede bin gram vardı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.g200.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.g200",
+   "why": "new",
+   "text": "Hmm, schau, die Waage kippt. zweihundert Gramm sind leichter. In der Schale lagen tausend Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.g200.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.g200",
+   "why": "new",
+   "text": "Hmm, bak, terazi yana yattı. iki yüz gram daha hafif. Kefede bin gram vardı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.g500.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.g500",
+   "why": "new",
+   "text": "Hmm, schau, die Waage kippt. fünfhundert Gramm sind ein halbes Kilo. In der Schale lagen tausend Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.g500.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.g500",
+   "why": "new",
+   "text": "Hmm, bak, terazi yana yattı. beş yüz gram yarım kilo eder. Kefede bin gram vardı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.g2000.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.g2000",
+   "why": "new",
+   "text": "Hmm, schau, die Waage kippt. zwei Kilo sind zweitausend Gramm. In der Schale lagen tausend Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.g2000.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.g2000",
+   "why": "new",
+   "text": "Hmm, bak, terazi yana yattı. iki kilo iki bin gram eder. Kefede bin gram vardı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.kilo.g5000.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.kilo.g5000",
+   "why": "new",
+   "text": "Hmm, schau, die Waage kippt. fünf Kilo sind fünftausend Gramm. In der Schale lagen tausend Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.kilo.g5000.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.kilo.g5000",
+   "why": "new",
+   "text": "Hmm, bak, terazi yana yattı. beş kilo beş bin gram eder. Kefede bin gram vardı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.scene.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.scene",
+   "why": "new",
+   "text": "Oma hat ein Rätsel: Was ist schwerer, ein Kilo Eisen oder ein Kilo Watte? Links liegt ihr Kilogewicht aus Eisen. Daneben steht ein Sack mit einem Kilo Watte."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.scene.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.scene",
+   "why": "new",
+   "text": "Babaannenin bir bilmecesi var: Bir kilo demir mi ağır, bir kilo pamuk mu? Solda demirden bir kiloluk ağırlığı var. Yanında içinde bir kilo pamuk olan bir çuval duruyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.claim.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.claim",
+   "why": "new",
+   "text": "Das ist leicht! Das Eisen ist schwerer. Eisen ist hart und schwer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.claim.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.claim",
+   "why": "new",
+   "text": "Bu çok kolay! Demir daha ağır. Demir sert ve ağırdır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.card.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.card",
+   "why": "new",
+   "text": "Eisen ist schwerer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.card.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.card",
+   "why": "new",
+   "text": "Demir daha ağır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.iron.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.iron",
+   "why": "new",
+   "text": "Das Eisen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.iron.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.iron",
+   "why": "new",
+   "text": "Demir."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.cotton.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.cotton",
+   "why": "new",
+   "text": "Die Watte."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.cotton.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.cotton",
+   "why": "new",
+   "text": "Pamuk."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.same.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.same",
+   "why": "new",
+   "text": "Beide gleich."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.same.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.same",
+   "why": "new",
+   "text": "İkisi eşit."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.hint",
+   "why": "new",
+   "text": "Was ist schwerer? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.hint",
+   "why": "new",
+   "text": "Hangisi daha ağır? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.help",
+   "why": "new",
+   "text": "Links ein Kilo Eisen, im Sack ein Kilo Watte. Ich sage: Das Eisen ist schwerer. Was meinst du? Klick auf eine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.help",
+   "why": "new",
+   "text": "Solda bir kilo demir, çuvalda bir kilo pamuk var. Ben demir daha ağır diyorum. Sen ne dersin? Bir cevaba tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.check.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.check",
+   "why": "new",
+   "text": "Prüfen wir es! Leg den Sack Watte in die rechte Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.check.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Pamuk çuvalını sağ kefeye koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.check_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.check_hint",
+   "why": "new",
+   "text": "Leg den Sack in die rechte Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.check_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.check_hint",
+   "why": "new",
+   "text": "Çuvalı sağ kefeye koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.to_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.to_right",
+   "why": "new",
+   "text": "Links liegt schon das Eisen. Der Sack kommt in die rechte Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.to_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.to_right",
+   "why": "new",
+   "text": "Solda demir var. Çuval sağ kefeye gider."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.claim.level.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.claim.level",
+   "why": "new",
+   "text": "Oh! Die Waage ist gerade. Ein Kilo Eisen und ein Kilo Watte sind gleich schwer. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.claim.level.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.claim.level",
+   "why": "new",
+   "text": "Aa! Terazi dümdüz. Bir kilo demir ile bir kilo pamuk aynı ağırlıkta. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why.ask.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why.ask",
+   "why": "new",
+   "text": "Warum ist die Waage gerade? Lies die Karten. Klick auf den Grund, der passt."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why.ask.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why.ask",
+   "why": "new",
+   "text": "Terazi neden dümdüz? Kartları oku. Uyan nedene tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why.hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why.hint",
+   "why": "new",
+   "text": "Klick auf den Grund, der passt."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why.hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why.hint",
+   "why": "new",
+   "text": "Uyan nedene tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why.help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why.help",
+   "why": "new",
+   "text": "Warum ist die Waage gerade? Klick auf eine Karte. Den Lautsprecher auf der Karte kannst du antippen, dann hörst du sie."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why.help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why.help",
+   "why": "new",
+   "text": "Terazi neden dümdüz? Bir karta tıkla. Kartın üstündeki hoparlöre dokunursan onu dinlersin."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why.gentle_b.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, die Waage schaut nur auf das Gewicht. Schau, wie sie steht: ganz gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why.gentle_b.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, terazi sadece ağırlığa bakar. Bak, nasıl duruyor: dümdüz."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why.gentle_c.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, die Watte braucht viel Platz. Die Waage schaut nur auf das Gewicht. Schau, wie sie steht: ganz gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why.gentle_c.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, pamuk çok yer kaplar. Terazi sadece ağırlığa bakar. Bak, nasıl duruyor: dümdüz."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why.right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why.right",
+   "why": "new",
+   "text": "Schnurr! Genau! Ein Kilo ist ein Kilo, ob Eisen oder Watte. Die Watte braucht nur viel mehr Platz."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why.right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why.right",
+   "why": "new",
+   "text": "Mır mır! Bildin! Demir de olsa pamuk da olsa bir kilo bir kilodur. Pamuk sadece çok daha fazla yer kaplar."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why.sign.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why.sign",
+   "why": "new",
+   "text": "eins kg ist gleich eins kg."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why.sign.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why.sign",
+   "why": "new",
+   "text": "bir kg eşittir bir kg."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why_a.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why_a",
+   "why": "new",
+   "text": "Beide wiegen ein Kilo. Darum bleibt sie gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why_a.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why_a",
+   "why": "new",
+   "text": "İkisi de bir kilo. Bu yüzden terazi dümdüz kalıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why_b.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why_b",
+   "why": "new",
+   "text": "Eisen ist hart. Darum bleibt die Waage gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why_b.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why_b",
+   "why": "new",
+   "text": "Demir serttir. Bu yüzden terazi dümdüz kalıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.why_c.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.why_c",
+   "why": "new",
+   "text": "Der Sack ist gross. Darum ist die Watte schwerer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.why_c.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.why_c",
+   "why": "new",
+   "text": "Çuval büyük. Bu yüzden pamuk daha ağırdır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.idea.idea.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.idea.idea",
+   "why": "new",
+   "text": "tausend Gramm sind ein Kilogramm. Man sagt kurz: ein Kilo. Ein halbes Kilo sind fünfhundert Gramm, ein Viertel Kilo zweihundertfünfzig Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.idea.idea.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.idea.idea",
+   "why": "new",
+   "text": "bin gram bir kilogram eder. Kısaca bir kilo deriz. Yarım kilo beş yüz gram, çeyrek kilo iki yüz elli gramdır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.idea.big.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.idea.big",
+   "why": "new",
+   "text": "Und: Was gross ist, kann leicht sein. Was klein ist, kann schwer sein. Die Waage sagt es dir."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.idea.big.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.idea.big",
+   "why": "new",
+   "text": "Bir de: Büyük olan hafif olabilir. Küçük olan ağır olabilir. Bunu sana terazi söyler."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.idea.useful.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.idea.useful",
+   "why": "new",
+   "text": "Das hilft beim Backen, auf dem Markt und beim Kofferpacken."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.idea.useful.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.idea.useful",
+   "why": "new",
+   "text": "Bu, kek yaparken, pazarda ve bavul hazırlarken işine yarar."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.idea.hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.idea.hint",
+   "why": "new",
+   "text": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.idea.hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.idea.hint",
+   "why": "new",
+   "text": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.idea.help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.idea.help",
+   "why": "new",
+   "text": "Du weisst jetzt: tausend Gramm sind ein Kilo. Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.idea.help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.idea.help",
+   "why": "new",
+   "text": "Artık biliyorsun: bin gram bir kilo eder. Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.idea.more.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.idea.more",
+   "why": "new",
+   "text": "Noch ein Beispiel."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.idea.more.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.idea.more",
+   "why": "new",
+   "text": "Bir örnek daha."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.ex1.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.ex1",
+   "why": "new",
+   "text": "Papa hat auf dem Markt ein halbes Kilo Käse gekauft. Ist es wirklich ein halbes Kilo? Mach die Waage gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.ex1.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.ex1",
+   "why": "new",
+   "text": "Baba pazardan yarım kilo peynir aldı. Gerçekten yarım kilo mu? Teraziyi dümdüz yap."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.ex1_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.ex1_right",
+   "why": "new",
+   "text": "Gerade bei fünfhundert Gramm. Genau ein halbes Kilo! Zwei halbe Kilo sind ein ganzes."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.ex1_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.ex1_right",
+   "why": "new",
+   "text": "beş yüz gramda dümdüz. Tam yarım kilo! İki yarım kilo, bir kilo eder."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.ex2.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.ex2",
+   "why": "new",
+   "text": "Oma braucht siebenhundertfünfzig Gramm Mehl. Zuerst kommen die Gewichte auf die Waage. Nimm so wenige Gewichte wie möglich."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.ex2.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.ex2",
+   "why": "new",
+   "text": "Babaanneye yedi yüz elli gram un lazım. Önce ağırlıklar teraziye konur. Olabildiğince az ağırlık kullan."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.ex2_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.ex2_hint",
+   "why": "new",
+   "text": "Leg siebenhundertfünfzig Gramm in die rechte Schale, mit wenigen Gewichten."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.ex2_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.ex2_hint",
+   "why": "new",
+   "text": "Sağ kefeye az ağırlıkla yedi yüz elli gram koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.ex2_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.ex2_right",
+   "why": "new",
+   "text": "Schnurr! fünfhundert, zweihundert und fünfzig. Mit drei Gewichten geht es."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.ex2_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.ex2_right",
+   "why": "new",
+   "text": "Mır mır! beş yüz, iki yüz ve elli. Üç ağırlıkla oluyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.pour.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.pour",
+   "why": "new",
+   "text": "Jetzt schüttet Oma Mehl in die linke Schale, bis die Waage gerade ist."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.pour.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.pour",
+   "why": "new",
+   "text": "Şimdi babaanne sol kefeye un döküyor, terazi dümdüz olana kadar."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.done.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.done",
+   "why": "new",
+   "text": "Fertig! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.done.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.done",
+   "why": "new",
+   "text": "Bitti! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.ex.done_last.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.ex.done_last",
+   "why": "new",
+   "text": "Fertig! Jetzt kannst du üben. Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.ex.done_last.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.ex.done_last",
+   "why": "new",
+   "text": "Bitti! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.weigh.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.weigh",
+   "why": "new",
+   "text": "Oma hat ein Säckli gefüllt. Wie schwer ist es? Mach die Waage gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.weigh.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.weigh",
+   "why": "new",
+   "text": "Babaanne bir torbayı doldurdu. Ne kadar ağır? Teraziyi dümdüz yap."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.weigh_ask.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.weigh_ask",
+   "why": "new",
+   "text": "Gerade! Zähl die Gewichte in der Schale zusammen. Wie viele Gramm sind es?"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.weigh_ask.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.weigh_ask",
+   "why": "new",
+   "text": "Dümdüz! Kefedeki ağırlıkları topla. Kaç gram ediyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.weigh_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.weigh_hint",
+   "why": "new",
+   "text": "Tipp auf die Zahl, die zu den Gewichten passt."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.weigh_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.weigh_hint",
+   "why": "new",
+   "text": "Ağırlıklara uyan sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.weigh_help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.weigh_help",
+   "why": "new",
+   "text": "Lies die Zahlen auf den Gewichten in der Schale. Zähl sie zusammen. Dann tipp unten auf die Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.weigh_help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.weigh_help",
+   "why": "new",
+   "text": "Kefedeki ağırlıkların üstündeki sayıları oku. Onları topla. Sonra aşağıdaki sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.weigh_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.weigh_right",
+   "why": "new",
+   "text": "Schnurr! Das Säckli und die Gewichte sind gleich schwer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.weigh_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.weigh_right",
+   "why": "new",
+   "text": "Mır mır! Torba ve ağırlıklar aynı ağırlıkta."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.weigh_look.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.weigh_look",
+   "why": "new",
+   "text": "Hmm, schau unter die Schale. Dort steht, wie viele Gramm es sind."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.weigh_look.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.weigh_look",
+   "why": "new",
+   "text": "Hmm, kefenin altına bak. Orada kaç gram olduğu yazıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.big.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.big",
+   "why": "new",
+   "text": "Ich sage: Das grössere Ding ist schwerer. Stimmt das?"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.big.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.big",
+   "why": "new",
+   "text": "Ben büyük olan daha ağır diyorum. Doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.yes.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.yes",
+   "why": "new",
+   "text": "Ja, das stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.yes.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.yes",
+   "why": "new",
+   "text": "Evet, doğru."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.no.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.no",
+   "why": "new",
+   "text": "Nein, es ist anders."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.no.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.no",
+   "why": "new",
+   "text": "Hayır, farklı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.big_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.big_hint",
+   "why": "new",
+   "text": "Stimmt das? Klick auf Ja oder Nein."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.big_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.big_hint",
+   "why": "new",
+   "text": "Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.big_help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.big_help",
+   "why": "new",
+   "text": "Ich sage: Das grössere Ding ist schwerer. Klick auf Ja oder Nein. Dann prüfst du es auf der Waage."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.big_help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.big_help",
+   "why": "new",
+   "text": "Ben büyük olan daha ağır diyorum. Evet'e ya da Hayır'a tıkla. Sonra terazide kontrol edersin."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.big_check.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.big_check",
+   "why": "new",
+   "text": "Prüfen wir es! Leg jedes Ding in eine eigene Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.big_check.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.big_check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Her birini ayrı bir kefeye koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.big_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.big_right",
+   "why": "new",
+   "text": "Schau, diesmal ist das grössere auch schwerer. Diesmal stimmt es!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.big_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.big_right",
+   "why": "new",
+   "text": "Bak, bu sefer büyük olan daha ağır. Bu sefer doğru!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.big_oops.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.big_oops",
+   "why": "new",
+   "text": "Oh! Das kleinere ist schwerer. Da habe ich mich vertan. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.big_oops.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.big_oops",
+   "why": "new",
+   "text": "Aa! Küçük olan daha ağır. Yanılmışım. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.fewest.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.fewest",
+   "why": "new",
+   "text": "Oma braucht genau so viel, wie auf dem Rezept steht. Nimm so wenige Gewichte wie möglich."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.fewest.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.fewest",
+   "why": "new",
+   "text": "Babaanneye tarifte yazan kadar lazım. Olabildiğince az ağırlık kullan."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.fewest_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.fewest_hint",
+   "why": "new",
+   "text": "Leg genau so viel in die rechte Schale, mit wenigen Gewichten."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.fewest_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.fewest_hint",
+   "why": "new",
+   "text": "Sağ kefeye tam o kadar, az ağırlıkla koy."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.fewest_done.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.fewest_done",
+   "why": "new",
+   "text": "Genau, und mit ganz wenigen Gewichten!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.fewest_done.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.fewest_done",
+   "why": "new",
+   "text": "Tam oldu, hem de çok az ağırlıkla!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.convert.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.convert",
+   "why": "new",
+   "text": "In der Schale liegen ein Kilo und noch andere Gewichte. Wie viele Gramm sind das zusammen?"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.convert.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.convert",
+   "why": "new",
+   "text": "Kefede bir kilo ve başka ağırlıklar var. Hepsi kaç gram ediyor?"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.convert_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.convert_hint",
+   "why": "new",
+   "text": "Tipp auf die Zahl, die zu allen Gewichten passt."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.convert_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.convert_hint",
+   "why": "new",
+   "text": "Bütün ağırlıklara uyan sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.convert_help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.convert_help",
+   "why": "new",
+   "text": "Das Kilogewicht wiegt tausend Gramm. Zähl die anderen Gewichte dazu. Dann tipp unten auf die Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.convert_help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.convert_help",
+   "why": "new",
+   "text": "Bir kiloluk ağırlık bin gram gelir. Öbür ağırlıkları da ekle. Sonra aşağıdaki sayıya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.convert_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.convert_right",
+   "why": "new",
+   "text": "Schnurr! Ein Kilo sind tausend Gramm, und dazu kommen die anderen Gewichte."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.convert_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.convert_right",
+   "why": "new",
+   "text": "Mır mır! Bir kilo bin gram eder, üstüne öbür ağırlıklar eklenir."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.convert_look.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.convert_look",
+   "why": "new",
+   "text": "Hmm, schau unter die Schale. Das Kilogewicht zählt tausend Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.convert_look.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.convert_look",
+   "why": "new",
+   "text": "Hmm, kefenin altına bak. Bir kiloluk ağırlık bin gram sayılır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.convert_check.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.convert_check",
+   "why": "new",
+   "text": "Prüfen wir es! Ich zeige, was unter der Schale steht."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.convert_check.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.convert_check",
+   "why": "new",
+   "text": "Hadi kontrol edelim! Kefenin altında ne yazdığını gösteriyorum."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.claim_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.claim_right",
+   "why": "new",
+   "text": "Schau, es stimmt. Diesmal habe ich richtig gezählt!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.claim_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.claim_right",
+   "why": "new",
+   "text": "Bak, doğru. Bu sefer doğru saydım!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.claim_oops.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.claim_oops",
+   "why": "new",
+   "text": "Oh! Unter der Schale steht etwas anderes. Da habe ich mich vertan. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.claim_oops.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.claim_oops",
+   "why": "new",
+   "text": "Aa! Kefenin altında başka bir şey yazıyor. Yanılmışım. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.done_hint.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.done_hint",
+   "why": "new",
+   "text": "Nochmal oder Steiler? Du wählst."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.done_hint.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.done_hint",
+   "why": "new",
+   "text": "Bir daha mı, daha zor mu? Sen seç."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.practice.done_help.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.practice.done_help",
+   "why": "new",
+   "text": "Fertig! Klick auf Nochmal. Oder probier Steiler."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.practice.done_help.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.practice.done_help",
+   "why": "new",
+   "text": "Bitti! Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.praise.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.praise",
+   "why": "new",
+   "text": "Du hast es gewusst. Danke!"
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.praise.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.praise",
+   "why": "new",
+   "text": "Sen biliyordun. Teşekkürler!"
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.next.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.next",
+   "why": "new",
+   "text": "Fertig! Du hast genau hingeschaut. Klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.next.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.next",
+   "why": "new",
+   "text": "Bitti! Çok iyi baktın. Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.again.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.again",
+   "why": "new",
+   "text": "Wähl noch einmal."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.again.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.again",
+   "why": "new",
+   "text": "Bir daha seç."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.scale_left.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.scale_left",
+   "why": "new",
+   "text": "Waage, links schwerer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.scale_left.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.scale_left",
+   "why": "new",
+   "text": "Terazi, sol daha ağır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.scale_level.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.scale_level",
+   "why": "new",
+   "text": "Waage, gerade."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.scale_level.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.scale_level",
+   "why": "new",
+   "text": "Terazi, dümdüz."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.scale_right.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.scale_right",
+   "why": "new",
+   "text": "Waage, rechts schwerer."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.scale_right.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.scale_right",
+   "why": "new",
+   "text": "Terazi, sağ daha ağır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.kilo_weight.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.kilo_weight",
+   "why": "new",
+   "text": "Gewicht, ein Kilo."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.kilo_weight.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.kilo_weight",
+   "why": "new",
+   "text": "Ağırlık, bir kilo."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.box.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.box",
+   "why": "new",
+   "text": "Omas Gewichtskasten."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.box.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.box",
+   "why": "new",
+   "text": "Babaannenin ağırlık kutusu."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.left_pan.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.left_pan",
+   "why": "new",
+   "text": "linke Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.left_pan.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.left_pan",
+   "why": "new",
+   "text": "sol kefe."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.right_pan.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.right_pan",
+   "why": "new",
+   "text": "rechte Schale."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.right_pan.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.right_pan",
+   "why": "new",
+   "text": "sağ kefe."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.zettel_hidden.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.zettel_hidden",
+   "why": "new",
+   "text": "Zettel, noch zugedeckt."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.zettel_hidden.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.zettel_hidden",
+   "why": "new",
+   "text": "Kâğıt, henüz kapalı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.butter.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.butter",
+   "why": "new",
+   "text": "Packung Butter, zweihundertfünfzig Gramm."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.butter.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.butter",
+   "why": "new",
+   "text": "Tereyağı paketi, iki yüz elli gram."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.flour.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.flour",
+   "why": "new",
+   "text": "Packung Mehl, ein Kilo."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.flour.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.flour",
+   "why": "new",
+   "text": "Un paketi, bir kilo."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.cheese.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.cheese",
+   "why": "new",
+   "text": "Käse, ein halbes Kilo."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.cheese.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.cheese",
+   "why": "new",
+   "text": "Peynir, yarım kilo."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.sack.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.sack",
+   "why": "new",
+   "text": "Sack mit einem Kilo Watte."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.sack.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.sack",
+   "why": "new",
+   "text": "İçinde bir kilo pamuk olan çuval."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.flour_bag.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.flour_bag",
+   "why": "new",
+   "text": "Mehlsack."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.flour_bag.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.flour_bag",
+   "why": "new",
+   "text": "Un çuvalı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.pumpkin_small.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.pumpkin_small",
+   "why": "new",
+   "text": "Kleiner Kürbis."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.pumpkin_small.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.pumpkin_small",
+   "why": "new",
+   "text": "Küçük balkabağı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.choices.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.choices",
+   "why": "new",
+   "text": "Gewichte zur Wahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.choices.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.choices",
+   "why": "new",
+   "text": "Seçilecek ağırlıklar."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.t.l.sums.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.t.l.sums",
+   "why": "new",
+   "text": "Zahlen zur Wahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.t.l.sums.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.t.l.sums",
+   "why": "new",
+   "text": "Seçilecek sayılar."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.popcorn.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.popcorn",
+   "why": "new",
+   "text": "Tüte Popcorn."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.popcorn.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.popcorn",
+   "why": "new",
+   "text": "paket patlamış mısır."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.honey.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.honey",
+   "why": "new",
+   "text": "Glas Honig."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.honey.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.honey",
+   "why": "new",
+   "text": "kavanoz bal."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.balloon.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.balloon",
+   "why": "new",
+   "text": "Ballon."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.balloon.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.balloon",
+   "why": "new",
+   "text": "balon."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.apple.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.apple",
+   "why": "new",
+   "text": "Apfel."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.apple.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.apple",
+   "why": "new",
+   "text": "elma."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.wool.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.wool",
+   "why": "new",
+   "text": "Wollknäuel."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.wool.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.wool",
+   "why": "new",
+   "text": "yün yumağı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.tomatoes.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.tomatoes",
+   "why": "new",
+   "text": "Dose Tomaten."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.tomatoes.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.tomatoes",
+   "why": "new",
+   "text": "domates konservesi."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.pumpkin.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.pumpkin",
+   "why": "new",
+   "text": "Kürbis."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.pumpkin.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.pumpkin",
+   "why": "new",
+   "text": "balkabağı."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.lemon.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.lemon",
+   "why": "new",
+   "text": "Zitrone."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.lemon.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.lemon",
+   "why": "new",
+   "text": "limon."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.book.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.book",
+   "why": "new",
+   "text": "Buch."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.book.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.book",
+   "why": "new",
+   "text": "kitap."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.eraser.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.eraser",
+   "why": "new",
+   "text": "Radiergummi."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.eraser.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.eraser",
+   "why": "new",
+   "text": "silgi."
+  },
+  {
+   "file": "public/audio/kitty/de/kitchen_scale.thing_name.cushion.mp3",
+   "lang": "de",
+   "cueId": "kitchen_scale.thing_name.cushion",
+   "why": "new",
+   "text": "Kissen."
+  },
+  {
+   "file": "public/audio/kitty/tr/kitchen_scale.thing_name.cushion.mp3",
+   "lang": "tr",
+   "cueId": "kitchen_scale.thing_name.cushion",
+   "why": "new",
+   "text": "yastık."
+  },
+  {
    "file": "public/audio/kitty/de/money_point.title.mp3",
    "lang": "de",
    "cueId": "money_point.title",
@@ -6270,6 +8230,1308 @@
    "cueId": "neighbours.money.head.done",
    "why": "new",
    "text": "Bitti! Evler uyanıyor. Senin işleminle aynı şeyi söylüyorlar."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.title.mp3",
+   "lang": "de",
+   "cueId": "number_train.title",
+   "why": "new",
+   "text": "Der Zahlenzug im Tunnel."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.title.mp3",
+   "lang": "tr",
+   "cueId": "number_train.title",
+   "why": "new",
+   "text": "Tüneldeki sayı treni."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.board.label.mp3",
+   "lang": "de",
+   "cueId": "number_train.board.label",
+   "why": "new",
+   "text": "Zahlenzug."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.board.label.mp3",
+   "lang": "tr",
+   "cueId": "number_train.board.label",
+   "why": "new",
+   "text": "Sayı treni."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.intro.line.mp3",
+   "lang": "de",
+   "cueId": "number_train.intro.line",
+   "why": "new",
+   "text": "Miau! Ein langer Zug fährt aus dem Tunnel. Auf jedem Wagen steht eine Zahl. Das Ende ist noch im Tunnel. Finden wir heraus, welche Zahlen dort stehen!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.intro.line.mp3",
+   "lang": "tr",
+   "cueId": "number_train.intro.line",
+   "why": "new",
+   "text": "Miyav! Uzun bir tren tünelden çıkıyor. Her vagonda bir sayı yazıyor. Trenin sonu hâlâ tünelde. Oradaki sayıları bulalım mı?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.intro.help.mp3",
+   "lang": "de",
+   "cueId": "number_train.intro.help",
+   "why": "new",
+   "text": "Das ist der Zahlenzug. Klick auf Los geht's, dann schauen wir die Wagen an."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.intro.help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.intro.help",
+   "why": "new",
+   "text": "Bu, sayı treni. Hadi başlayalım'a tıkla, sonra vagonlara bakarız."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.any.pick_hint.mp3",
+   "lang": "de",
+   "cueId": "number_train.any.pick_hint",
+   "why": "new",
+   "text": "Klick auf eine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.any.pick_hint.mp3",
+   "lang": "tr",
+   "cueId": "number_train.any.pick_hint",
+   "why": "new",
+   "text": "Bir sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.any.gap_hint.mp3",
+   "lang": "de",
+   "cueId": "number_train.any.gap_hint",
+   "why": "new",
+   "text": "Tipp zwischen zwei Wagen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.any.gap_hint.mp3",
+   "lang": "tr",
+   "cueId": "number_train.any.gap_hint",
+   "why": "new",
+   "text": "İki vagonun arasına dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.any.next.mp3",
+   "lang": "de",
+   "cueId": "number_train.any.next",
+   "why": "new",
+   "text": "Klick auf Weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.any.next.mp3",
+   "lang": "tr",
+   "cueId": "number_train.any.next",
+   "why": "new",
+   "text": "Devam'a tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.watch.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.watch",
+   "why": "new",
+   "text": "Schau zu! Ich tippe zwischen Wagen eins und Wagen zwei. Von zwei auf sieben ist der Sprung plus fünf."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.watch.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.watch",
+   "why": "new",
+   "text": "İzle! Birinci ve ikinci vagonun arasına dokunuyorum. İkiden yediye sıçrama artı beş."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.ask.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.ask",
+   "why": "new",
+   "text": "Jetzt du! Wie gross ist der Sprung von sieben auf zwölf? Klick auf eine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.ask.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.ask",
+   "why": "new",
+   "text": "Şimdi sen! Yediden on ikiye sıçrama ne kadar? Bir sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.ask_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.ask_help",
+   "why": "new",
+   "text": "Schau auf die zwei Wagen mit sieben und zwölf. Wie viel kommt von sieben bis zwölf dazu? Klick auf diese Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.ask_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.ask_help",
+   "why": "new",
+   "text": "Üstünde yedi ve on iki yazan iki vagona bak. Yediden on ikiye ne kadar eklenir? O sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.gentle.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.gentle",
+   "why": "new",
+   "text": "Hmm, zählen wir von sieben bis zwölf zusammen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.gentle.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.gentle",
+   "why": "new",
+   "text": "Hmm, yediden on ikiye birlikte sayalım."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.right.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.right",
+   "why": "new",
+   "text": "Schnurr! Plus fünf. Prüf jetzt die anderen Sprünge: Tipp zwischen die Wagen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.right.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.right",
+   "why": "new",
+   "text": "Mır mır! Artı beş. Şimdi öbür sıçramaları kontrol et: Vagonların arasına dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.gap_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.gap_help",
+   "why": "new",
+   "text": "Über den Wagen sind Stellen zum Tippen. Tipp auf eine Stelle, die noch leer ist. Dann siehst du den Sprung."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.gap_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.gap_help",
+   "why": "new",
+   "text": "Vagonların üstünde dokunacak yerler var. Henüz boş olan bir yere dokun. Sonra sıçramayı görürsün."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.see.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.see",
+   "why": "new",
+   "text": "Jeder Sprung ist plus fünf. Zwischen Nachbarn ist der Sprung immer gleich."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.see.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.see",
+   "why": "new",
+   "text": "Her sıçrama artı beş. Komşu vagonlar arasında sıçrama hep aynı."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.jumps.sign.mp3",
+   "lang": "de",
+   "cueId": "number_train.jumps.sign",
+   "why": "new",
+   "text": "Sprung: plus fünf."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.jumps.sign.mp3",
+   "lang": "tr",
+   "cueId": "number_train.jumps.sign",
+   "why": "new",
+   "text": "Sıçrama: artı beş."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.one.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.one",
+   "why": "new",
+   "text": "Ein anderer Zug. Auf Wagen vier liegt Schnee. Welche Zahl steht darunter? Schau zuerst auf die Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.one.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.one",
+   "why": "new",
+   "text": "Başka bir tren. Dördüncü vagonun üstü karla kaplı. Altında hangi sayı var? Önce sıçramalara bak."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.tap_hint.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.tap_hint",
+   "why": "new",
+   "text": "Tipp auf den Wagen mit Schnee."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.tap_hint.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.tap_hint",
+   "why": "new",
+   "text": "Karlı vagona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.help.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.help",
+   "why": "new",
+   "text": "Schau auf zwei Nachbarn, die du lesen kannst. So gross ist jeder Sprung. Zähl vom Wagen vor dem Schnee so weit weiter und klick auf diese Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.help",
+   "why": "new",
+   "text": "Okuyabildiğin iki komşu vagona bak. Her sıçrama o kadar büyük. Kardan önceki vagondan o kadar ileri say ve o sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.right1.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.right1",
+   "why": "new",
+   "text": "Schnurr! siebzehn. Der Schnee fällt herunter."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.right1.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.right1",
+   "why": "new",
+   "text": "Mır mır! on yedi. Kar aşağı düşüyor."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.gentle1.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.gentle1",
+   "why": "new",
+   "text": "Hmm, schau auf den Sprung von fünf auf neun. Gleich gross geht es weiter."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.gentle1.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.gentle1",
+   "why": "new",
+   "text": "Hmm, beşten dokuza sıçramaya bak. Hep aynı büyüklükte devam ediyor."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.two.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.two",
+   "why": "new",
+   "text": "Jetzt liegt Schnee auf zwei Wagen. Von sieben bis sechzehn sind es drei gleiche Sprünge. Welche Zahl hat Wagen drei?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.two.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.two",
+   "why": "new",
+   "text": "Şimdi iki vagonun üstünde kar var. Yediden on altıya üç eşit sıçrama var. Üçüncü vagonda hangi sayı var?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.two_next.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.two_next",
+   "why": "new",
+   "text": "Und Wagen vier?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.two_next.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.two_next",
+   "why": "new",
+   "text": "Peki dördüncü vagon?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.gentle2.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.gentle2",
+   "why": "new",
+   "text": "Hmm, schau auf den Sprung von vier auf sieben. Jeder Sprung ist gleich gross."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.gentle2.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.gentle2",
+   "why": "new",
+   "text": "Hmm, dörtten yediye sıçramaya bak. Her sıçrama aynı büyüklükte."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.snow.see.mp3",
+   "lang": "de",
+   "cueId": "number_train.snow.see",
+   "why": "new",
+   "text": "Drei gleiche Sprünge von sieben bis sechzehn: zehn, dreizehn, sechzehn. Immer plus drei."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.snow.see.mp3",
+   "lang": "tr",
+   "cueId": "number_train.snow.see",
+   "why": "new",
+   "text": "Yediden on altıya üç eşit sıçrama: on, on üç, on altı. Hep artı üç."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.line.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.line",
+   "why": "new",
+   "text": "Wagen zwanzig ist noch im Tunnel. Das ist ganz leicht: zwanzig mal der Sprung. zwanzig mal fünf ist hundert. Wagen zwanzig hat die hundert! Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.line.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.line",
+   "why": "new",
+   "text": "Yirminci vagon hâlâ tünelde. Bu çok kolay: yirmi kere sıçrama. yirmi kere beş, yüz eder. Yirminci vagonda yüz yazıyor! Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.yes.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.yes",
+   "why": "new",
+   "text": "Ja, die hundert."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.yes.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.yes",
+   "why": "new",
+   "text": "Evet, yüz."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.no.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.no",
+   "why": "new",
+   "text": "Nein, eine andere Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.no.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.no",
+   "why": "new",
+   "text": "Hayır, başka bir sayı."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.hint.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.hint",
+   "why": "new",
+   "text": "Stimmt das? Klick auf deine Antwort."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.hint.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.hint",
+   "why": "new",
+   "text": "Doğru mu? Cevabına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.help.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.help",
+   "why": "new",
+   "text": "Ich sage: Wagen zwanzig hat zwanzig mal den Sprung, also hundert. Was meinst du? Klick auf eine Antwort. Dann prüfen wir meine Regel bei einem Wagen, den wir sehen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.help",
+   "why": "new",
+   "text": "Diyorum ki: Yirminci vagonda yirmi kere sıçrama var, yani yüz. Sen ne dersin? Bir cevaba tıkla. Sonra kuralımı gördüğümüz bir vagonda kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.check_yes.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.check_yes",
+   "why": "new",
+   "text": "Prüfen wir meine Regel bei Wagen zwei. Nach meiner Regel hat Wagen zwei die zehn, denn zwei mal fünf ist zehn. Tipp auf Wagen zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.check_yes.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.check_yes",
+   "why": "new",
+   "text": "Kuralımı ikinci vagonda kontrol edelim. O zaman ikinci vagonda iki kere beş, yani on yazmalı. İkinci vagona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.check_no.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.check_no",
+   "why": "new",
+   "text": "Eine andere Zahl? Prüfen wir meine Regel bei Wagen zwei. Nach meiner Regel hat Wagen zwei die zehn, denn zwei mal fünf ist zehn. Tipp auf Wagen zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.check_no.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.check_no",
+   "why": "new",
+   "text": "Başka bir sayı mı? Kuralımı ikinci vagonda kontrol edelim. O zaman ikinci vagonda iki kere beş, yani on yazmalı. İkinci vagona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.tap_hint.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.tap_hint",
+   "why": "new",
+   "text": "Tipp auf Wagen zwei."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.tap_hint.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.tap_hint",
+   "why": "new",
+   "text": "İkinci vagona dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.tap_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.tap_help",
+   "why": "new",
+   "text": "Wagen zwei steht gleich hinter Wagen eins. Tipp ihn an, dann vergleichen wir seine Zahl mit meiner Regel."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.tap_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.tap_help",
+   "why": "new",
+   "text": "İkinci vagon, birinci vagonun hemen arkasında. Ona dokun, sonra sayısını kuralımla karşılaştırırız."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.oops.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.oops",
+   "why": "new",
+   "text": "Wagen zwei hat die sieben. Meine Regel sagt zehn. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.oops.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.oops",
+   "why": "new",
+   "text": "İkinci vagonda yedi yazıyor. Benim kuralım on diyor. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.you_right.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.you_right",
+   "why": "new",
+   "text": "Du hattest recht. Gut, dass du es geprüft hast!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.you_right.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.you_right",
+   "why": "new",
+   "text": "Haklıymışsın. İyi ki kontrol ettin!"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.we_both.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.we_both",
+   "why": "new",
+   "text": "Wir haben es beide geglaubt. Gut, dass wir es geprüft haben!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.we_both.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.we_both",
+   "why": "new",
+   "text": "İkimiz de öyle sandık. İyi ki kontrol ettik!"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.claim.fix.mp3",
+   "lang": "de",
+   "cueId": "number_train.claim.fix",
+   "why": "new",
+   "text": "Der Zug fängt bei der zwei an. Wagen eins hat schon die zwei, dann kommen die Sprünge dazu."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.claim.fix.mp3",
+   "lang": "tr",
+   "cueId": "number_train.claim.fix",
+   "why": "new",
+   "text": "Tren ikiden başlıyor. Birinci vagonda iki var, sonra sıçramalar ekleniyor."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.count.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.count",
+   "why": "new",
+   "text": "Wie viele Sprünge sind es von Wagen eins bis Wagen vier? Tipp jeden Sprung dazwischen an."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.count.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.count",
+   "why": "new",
+   "text": "Birinci vagondan dördüncü vagona kaç sıçrama var? Aradaki her sıçramaya dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.count_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.count_help",
+   "why": "new",
+   "text": "Die Stellen zwischen Wagen eins und Wagen vier leuchten. Tipp jede an, dann zählen wir die Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.count_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.count_help",
+   "why": "new",
+   "text": "Birinci ve dördüncü vagon arasındaki yerler parlıyor. Her birine dokun, sonra sıçramaları sayarız."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.three.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.three",
+   "why": "new",
+   "text": "Drei Sprünge für vier Wagen. Wagen eins ist der Start."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.three.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.three",
+   "why": "new",
+   "text": "Dört vagon için üç sıçrama. Birinci vagon başlangıç."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gaps_ask.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gaps_ask",
+   "why": "new",
+   "text": "Und von Wagen eins bis Wagen zwanzig? Wie viele Sprünge sind das?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gaps_ask.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gaps_ask",
+   "why": "new",
+   "text": "Peki birinci vagondan yirminci vagona? Kaç sıçrama eder?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gaps_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gaps_help",
+   "why": "new",
+   "text": "Unten siehst du alle zwanzig Wagen. Bei vier Wagen waren es drei Sprünge. Zähl so für zwanzig Wagen und klick auf die Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gaps_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gaps_help",
+   "why": "new",
+   "text": "Aşağıda yirmi vagonun hepsini görüyorsun. Dört vagonda üç sıçrama vardı. Yirmi vagon için de böyle say ve sayıya tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gaps_right.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gaps_right",
+   "why": "new",
+   "text": "Schnurr! neunzehn Sprünge. Immer einer weniger als Wagen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gaps_right.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gaps_right",
+   "why": "new",
+   "text": "Mır mır! on dokuz sıçrama. Vagon sayısından hep bir eksik."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gaps_gentle.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gaps_gentle",
+   "why": "new",
+   "text": "Hmm, bei vier Wagen waren es drei Sprünge. Wie ist es bei zwanzig Wagen?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gaps_gentle.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gaps_gentle",
+   "why": "new",
+   "text": "Hmm, dört vagonda üç sıçrama vardı. Yirmi vagonda kaç olur?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.far_ask.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.far_ask",
+   "why": "new",
+   "text": "Wagen zwanzig ist also die zwei und neunzehn Fünfersprünge. Welche Zahl hat Wagen zwanzig?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.far_ask.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.far_ask",
+   "why": "new",
+   "text": "Yani yirminci vagon: iki ve on dokuz kere artı beş. Yirminci vagonda hangi sayı var?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.far_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.far_help",
+   "why": "new",
+   "text": "Wagen eins hat die zwei. Dazu kommen neunzehn Fünfersprünge. Zehn Sprünge sind fünfzig, neun Sprünge sind fünfundvierzig. Klick auf deine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.far_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.far_help",
+   "why": "new",
+   "text": "Birinci vagonda iki var. Üstüne on dokuz kere beş eklenir. On sıçrama elli eder, dokuz sıçrama kırk beş eder. Sayına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.far_right.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.far_right",
+   "why": "new",
+   "text": "Schnurr! siebenundneunzig. Schau, der Zug fährt aus dem Tunnel."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.far_right.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.far_right",
+   "why": "new",
+   "text": "Mır mır! doksan yedi. Bak, tren tünelden çıkıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gentle100.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gentle100",
+   "why": "new",
+   "text": "Hmm, hundert wären zwanzig Sprünge von der null aus. Unser Zug fängt bei der zwei an und macht neunzehn Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gentle100.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gentle100",
+   "why": "new",
+   "text": "Hmm, yüz, sıfırdan yirmi sıçrama olurdu. Bizim tren ikiden başlıyor ve on dokuz kere sıçrıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gentle95.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gentle95",
+   "why": "new",
+   "text": "Hmm, fünfundneunzig sind die neunzehn Sprünge. Dazu kommt die zwei von Wagen eins."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gentle95.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gentle95",
+   "why": "new",
+   "text": "Hmm, doksan beş, on dokuz sıçramanın toplamı. Birinci vagondaki iki de eklenir."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gentle102.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gentle102",
+   "why": "new",
+   "text": "Hmm, hundertzwei sind zwanzig Sprünge ab der zwei. Bis Wagen zwanzig sind es neunzehn Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gentle102.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gentle102",
+   "why": "new",
+   "text": "Hmm, yüz iki, ikiden sonra yirmi sıçrama eder. Yirminci vagona kadar on dokuz sıçrama var."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.gentle92.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.gentle92",
+   "why": "new",
+   "text": "Hmm, zweiundneunzig sind die zwei und achtzehn Sprünge. Bis Wagen zwanzig sind es neunzehn Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.gentle92.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.gentle92",
+   "why": "new",
+   "text": "Hmm, doksan iki, ikiden sonra on sekiz sıçrama eder. Yirminci vagona kadar on dokuz sıçrama var."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.tunnel.see.mp3",
+   "lang": "de",
+   "cueId": "number_train.tunnel.see",
+   "why": "new",
+   "text": "Wagen zwanzig hat die siebenundneunzig: die Startzahl und neunzehn Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.tunnel.see.mp3",
+   "lang": "tr",
+   "cueId": "number_train.tunnel.see",
+   "why": "new",
+   "text": "Yirminci vagonda doksan yedi yazıyor: başlangıç sayısı ve on dokuz sıçrama."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.lead.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.lead",
+   "why": "new",
+   "text": "Wagen zwanzig ist die zwei und neunzehn Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.lead.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.lead",
+   "why": "new",
+   "text": "Yirminci vagon: iki ve on dokuz sıçrama."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.a.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.a",
+   "why": "new",
+   "text": "Weil von Wagen eins bis zwanzig nur neunzehn Sprünge sind."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.a.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.a",
+   "why": "new",
+   "text": "Çünkü ilk vagondan yirminciye on dokuz sıçrama var."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.b.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.b",
+   "why": "new",
+   "text": "Weil zwanzig Wagen auch genau zwanzig Sprünge machen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.b.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.b",
+   "why": "new",
+   "text": "Çünkü yirmi vagon da tam yirmi kere sıçrar."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.c.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.c",
+   "why": "new",
+   "text": "Weil im Tunnel noch genau neunzehn Wagen sind."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.c.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.c",
+   "why": "new",
+   "text": "Çünkü tünelin içinde tam on dokuz vagon daha var."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.hint.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.hint",
+   "why": "new",
+   "text": "Klick auf den Grund, der stimmt."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.hint.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.hint",
+   "why": "new",
+   "text": "Doğru sebebe tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.help.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.help",
+   "why": "new",
+   "text": "Schau dir die drei Karten an. Warum rechnen wir die zwei und neunzehn Sprünge? Klick auf den Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.help",
+   "why": "new",
+   "text": "Üç karta bak. Neden iki ve on dokuz sıçrama hesaplıyoruz? Sebebin kartına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.gentle_b.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, vier Wagen hatten drei Sprünge. Zähl unten noch einmal nach."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.gentle_b.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.gentle_b",
+   "why": "new",
+   "text": "Hmm, dört vagonda üç sıçrama vardı. Aşağıda bir daha say."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.gentle_c.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, wir zählen die Sprünge ab Wagen eins, auch die vor dem Tunnel. Schau unten auf die Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.gentle_c.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.gentle_c",
+   "why": "new",
+   "text": "Hmm, sıçramaları birinci vagondan sayıyoruz, tünelin dışındakileri de. Aşağıdaki sıçramalara bak."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.once.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.once",
+   "why": "new",
+   "text": "Wähl noch einmal einen Grund."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.once.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.once",
+   "why": "new",
+   "text": "Bir sebep daha seç."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.why.right.mp3",
+   "lang": "de",
+   "cueId": "number_train.why.right",
+   "why": "new",
+   "text": "Schnurr! Wagen eins ist der Start. Jeder weitere Wagen bringt einen Sprung. Bis Wagen zwanzig sind das neunzehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.why.right.mp3",
+   "lang": "tr",
+   "cueId": "number_train.why.right",
+   "why": "new",
+   "text": "Mır mır! Birinci vagon başlangıç. Sonraki her vagon bir sıçrama getirir. Yirminci vagona kadar bu on dokuz eder."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.idea.idea.mp3",
+   "lang": "de",
+   "cueId": "number_train.idea.idea",
+   "why": "new",
+   "text": "Bei einem Zug mit gleichen Sprüngen findest du jeden Wagen: Nimm die Startzahl und zähl die Sprünge dazu."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.idea.idea.mp3",
+   "lang": "tr",
+   "cueId": "number_train.idea.idea",
+   "why": "new",
+   "text": "Eşit sıçramalı bir trende her vagonu bulursun: Başlangıç sayısını al ve sıçramaları ekle."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.idea.idea2.mp3",
+   "lang": "de",
+   "cueId": "number_train.idea.idea2",
+   "why": "new",
+   "text": "Bis Wagen zehn sind es neun Sprünge, bis Wagen zwanzig sind es neunzehn Sprünge. Immer einer weniger als die Wagennummer."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.idea.idea2.mp3",
+   "lang": "tr",
+   "cueId": "number_train.idea.idea2",
+   "why": "new",
+   "text": "Onuncu vagona kadar dokuz sıçrama, yirminci vagona kadar on dokuz sıçrama var. Hep vagon numarasından bir eksik."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.idea.useful.mp3",
+   "lang": "de",
+   "cueId": "number_train.idea.useful",
+   "why": "new",
+   "text": "Das hilft dir bei jeder Zahlenfolge mit gleichen Sprüngen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.idea.useful.mp3",
+   "lang": "tr",
+   "cueId": "number_train.idea.useful",
+   "why": "new",
+   "text": "Bu, eşit sıçramalı her sayı dizisinde işine yarar."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.idea.card.mp3",
+   "lang": "de",
+   "cueId": "number_train.idea.card",
+   "why": "new",
+   "text": "Wagen zwanzig: Startzahl und neunzehn Sprünge."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.idea.card.mp3",
+   "lang": "tr",
+   "cueId": "number_train.idea.card",
+   "why": "new",
+   "text": "Vagon yirmi: başlangıç sayısı ve on dokuz sıçrama."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.idea.hint.mp3",
+   "lang": "de",
+   "cueId": "number_train.idea.hint",
+   "why": "new",
+   "text": "Klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.idea.hint.mp3",
+   "lang": "tr",
+   "cueId": "number_train.idea.hint",
+   "why": "new",
+   "text": "Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.idea.help.mp3",
+   "lang": "de",
+   "cueId": "number_train.idea.help",
+   "why": "new",
+   "text": "Hier siehst du den Zug mit seinen Sprüngen. Schau ihn dir in Ruhe an. Dann klick auf Jetzt üben."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.idea.help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.idea.help",
+   "why": "new",
+   "text": "Burada treni sıçramalarıyla görüyorsun. Ona rahatça bak. Sonra Şimdi dene'ye tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.scene.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.scene",
+   "why": "new",
+   "text": "Jetzt du! Neue Züge kommen aus dem Tunnel."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.scene.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.scene",
+   "why": "new",
+   "text": "Şimdi sen! Tünelden yeni trenler çıkıyor."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.far_ask.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.far_ask",
+   "why": "new",
+   "text": "Welche Zahl hat der Wagen mit dem Schild? Er ist noch im Tunnel."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.far_ask.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.far_ask",
+   "why": "new",
+   "text": "Etiketli vagonda hangi sayı var? O vagon hâlâ tünelde."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.far_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.far_help",
+   "why": "new",
+   "text": "Lies die Startzahl auf Wagen eins und den Sprung zwischen zwei Nachbarn. Zähl die Sprünge bis zum Schild: einer weniger als die Wagennummer. Rechne zuerst zehn Sprünge, dann den Rest. Klick auf deine Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.far_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.far_help",
+   "why": "new",
+   "text": "Birinci vagondaki başlangıç sayısını ve iki komşu arasındaki sıçramayı oku. Etikete kadar sıçramaları say: vagon numarasından bir eksik. Önce on sıçramayı hesapla, sonra kalanı. Sayına tıkla."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.snow_ask.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.snow_ask",
+   "why": "new",
+   "text": "Auf einem Wagen liegt Schnee. Welche Zahl steht darunter?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.snow_ask.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.snow_ask",
+   "why": "new",
+   "text": "Bir vagonun üstünde kar var. Altında hangi sayı var?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.snow_ask2.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.snow_ask2",
+   "why": "new",
+   "text": "Auf zwei Wagen liegt Schnee. Welche Zahl hat der erste davon?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.snow_ask2.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.snow_ask2",
+   "why": "new",
+   "text": "İki vagonun üstünde kar var. Birincisinde hangi sayı var?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.snow_next.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.snow_next",
+   "why": "new",
+   "text": "Und der zweite?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.snow_next.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.snow_next",
+   "why": "new",
+   "text": "Peki ikincisi?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.snow_ask3.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.snow_ask3",
+   "why": "new",
+   "text": "Auf drei Wagen liegt Schnee. Welche Zahl hat der erste davon?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.snow_ask3.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.snow_ask3",
+   "why": "new",
+   "text": "Üç vagonun üstünde kar var. Birincisinde hangi sayı var?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.snow_next3.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.snow_next3",
+   "why": "new",
+   "text": "Und der dritte?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.snow_next3.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.snow_next3",
+   "why": "new",
+   "text": "Peki üçüncüsü?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.snow_gentle.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.snow_gentle",
+   "why": "new",
+   "text": "Hmm, schau auf zwei Nachbarn, die du lesen kannst. So gross ist jeder Sprung."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.snow_gentle.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.snow_gentle",
+   "why": "new",
+   "text": "Hmm, okuyabildiğin iki komşu vagona bak. Her sıçrama o kadar büyük."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.right.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.right",
+   "why": "new",
+   "text": "Schnurr! Genau diese Zahl."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.right.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.right",
+   "why": "new",
+   "text": "Mır mır! Tam bu sayı."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.look.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.look",
+   "why": "new",
+   "text": "Hmm, schau: Der Zug ist aus dem Tunnel. Der Wagen mit dem Schild zeigt die Zahl. Jeder goldene Bogen ist der gleiche Sprung."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.look.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.look",
+   "why": "new",
+   "text": "Hmm, bak: Tren tünelden çıktı. Etiketli vagon sayıyı gösteriyor. Her altın yay aynı sıçrama."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.kitty_rule.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.kitty_rule",
+   "why": "new",
+   "text": "Ich rechne einfach: Wagennummer mal Sprung. Was meinst du?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.kitty_rule.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.kitty_rule",
+   "why": "new",
+   "text": "Ben kolayca hesaplıyorum: vagon numarası kere sıçrama. Sen ne dersin?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.kitty_oops_why.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.kitty_oops_why",
+   "why": "new",
+   "text": "Dieser Zug startet mit einer anderen Zahl als dem Sprung. Startzahl und Sprünge, so geht es immer."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.kitty_oops_why.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.kitty_oops_why",
+   "why": "new",
+   "text": "Bu tren sıçramadan başka bir sayıyla başlıyor. Başlangıç sayısı ve sıçramalar, hep böyle olur."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.kitty_oops.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.kitty_oops",
+   "why": "new",
+   "text": "Oh! Da habe ich mich vertan. Gut, dass du hingeschaut hast!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.kitty_oops.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.kitty_oops",
+   "why": "new",
+   "text": "Aa! Yanılmışım. İyi ki baktın!"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.kitty_good_why.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.kitty_good_why",
+   "why": "new",
+   "text": "Hier startet der Zug mit dem Sprung selbst. Dann passt Wagennummer mal Sprung."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.kitty_good_why.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.kitty_good_why",
+   "why": "new",
+   "text": "Burada tren sıçramanın kendisiyle başlıyor. O zaman vagon numarası kere sıçrama tutuyor."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.kitty_good.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.kitty_good",
+   "why": "new",
+   "text": "Diesmal hatte ich recht. Du hast gut geprüft!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.kitty_good.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.kitty_good",
+   "why": "new",
+   "text": "Bu sefer haklıymışım. İyi kontrol ettin!"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.practice.next.mp3",
+   "lang": "de",
+   "cueId": "number_train.practice.next",
+   "why": "new",
+   "text": "Noch ein Zug? Klick auf Nochmal. Oder probier Steiler."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.practice.next.mp3",
+   "lang": "tr",
+   "cueId": "number_train.practice.next",
+   "why": "new",
+   "text": "Bir tren daha mı? Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.fall.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.fall",
+   "why": "new",
+   "text": "Bei diesem Zug werden die Zahlen kleiner. Jeder Sprung ist minus."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.fall.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.fall",
+   "why": "new",
+   "text": "Bu trende sayılar küçülüyor. Her sıçrama eksi."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.claim.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.claim",
+   "why": "new",
+   "text": "Von zwei auf fünf sind es drei. Also kommt immer drei dazu, und Wagen sechs hat die siebzehn! Stimmt doch, oder?"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.claim.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.claim",
+   "why": "new",
+   "text": "İkiden beşe üç eder. Demek ki hep üç ekleniyor ve altıncı vagonda on yedi yazıyor! Sence doğru mu?"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.claim_yes.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.claim_yes",
+   "why": "new",
+   "text": "Ja, die siebzehn."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.claim_yes.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.claim_yes",
+   "why": "new",
+   "text": "Evet, on yedi."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.claim_help.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.claim_help",
+   "why": "new",
+   "text": "Ich sage: Jeder Sprung ist plus drei, also hat Wagen sechs die siebzehn. Was meinst du? Klick auf eine Antwort. Dann prüfen wir jeden Sprung."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.claim_help.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.claim_help",
+   "why": "new",
+   "text": "Diyorum ki: Her sıçrama artı üç, yani altıncı vagonda on yedi var. Sen ne dersin? Bir cevaba tıkla. Sonra her sıçramayı kontrol ederiz."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.claim_check.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.claim_check",
+   "why": "new",
+   "text": "Prüfen wir jeden Sprung! Tipp zwischen die Wagen."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.claim_check.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.claim_check",
+   "why": "new",
+   "text": "Her sıçramayı kontrol edelim! Vagonların arasına dokun."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.claim_oops.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.claim_oops",
+   "why": "new",
+   "text": "Oh! Die Sprünge werden immer grösser: plus drei, plus sechs, plus zwölf. Wagen sechs hat die fünfundneunzig. Ich habe nur den ersten Sprung angeschaut. Da habe ich mich vertan!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.claim_oops.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.claim_oops",
+   "why": "new",
+   "text": "Aa! Sıçramalar hep büyüyor: artı üç, artı altı, artı on iki. Altıncı vagonda doksan beş yazıyor. Sadece ilk sıçramaya baktım. Yanılmışım!"
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.claim_fix.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.claim_fix",
+   "why": "new",
+   "text": "Prüf immer alle Sprünge. Dann weisst du, wie der Zug weitergeht."
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.claim_fix.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.claim_fix",
+   "why": "new",
+   "text": "Her zaman bütün sıçramaları kontrol et. Böylece trenin nasıl devam ettiğini bilirsin."
+  },
+  {
+   "file": "public/audio/kitty/de/number_train.steep.claim_true_see.mp3",
+   "lang": "de",
+   "cueId": "number_train.steep.claim_true_see",
+   "why": "new",
+   "text": "Jeder Sprung ist plus drei. Wagen sechs hat die siebzehn. Du hast jeden Sprung geprüft!"
+  },
+  {
+   "file": "public/audio/kitty/tr/number_train.steep.claim_true_see.mp3",
+   "lang": "tr",
+   "cueId": "number_train.steep.claim_true_see",
+   "why": "new",
+   "text": "Her sıçrama artı üç. Altıncı vagonda on yedi yazıyor. Her sıçramayı kontrol ettin!"
   },
   {
    "file": "public/audio/kitty/de/times_board.title.mp3",
