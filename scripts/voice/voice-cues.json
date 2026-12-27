@@ -29096,6 +29096,1126 @@
     "secondaryText": "«Baştan başla» düğmesine tıkla."
   },
   {
+    "cueId": "kitchen_scale.sack_name.nuts",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Säckli mit Nüssen",
+    "secondaryText": "Fındık torbası"
+  },
+  {
+    "cueId": "kitchen_scale.sack_name.sugar",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Säckli mit Zucker",
+    "secondaryText": "Şeker torbası"
+  },
+  {
+    "cueId": "kitchen_scale.sack_name.potatoes",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Säckli mit Kartoffeln",
+    "secondaryText": "Patates torbası"
+  },
+  {
+    "cueId": "kitchen_scale.sack_name.apples",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Säckli mit Äpfeln",
+    "secondaryText": "Elma torbası"
+  },
+  {
+    "cueId": "kitchen_scale.t.title",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ein Kilo auf Omas Küchenwaage",
+    "secondaryText": "Babaannenin mutfak terazisi"
+  },
+  {
+    "cueId": "kitchen_scale.t.intro.intro",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Miau! Oma hat wieder ihre alte Küchenwaage geholt. Heute bringt sie auch ihre Gewichte mit. Auf jedem steht eine Zahl.",
+    "secondaryText": "Miyav! Babaanne eski mutfak terazisini yine çıkardı. Bugün ağırlıklarını da getirdi. Her birinin üstünde bir sayı var."
+  },
+  {
+    "cueId": "kitchen_scale.t.intro.wonder",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Wie schwer ist ein Kilo? Finden wir es zusammen heraus!",
+    "secondaryText": "Bir kilo ne kadar ağır? Hadi birlikte bulalım!"
+  },
+  {
+    "cueId": "kitchen_scale.t.intro.help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Los geht's, dann fangen wir an.",
+    "secondaryText": "Hadi başlayalım'a tıkla, sonra başlıyoruz."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.scene",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Schau, auf dem Regal liegen eine grosse Tüte Popcorn und ein kleines Glas Honig. Welches ist schwerer?",
+    "secondaryText": "Bak, rafta büyük bir paket patlamış mısır ve küçük bir kavanoz bal var. Hangisi daha ağır?"
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.claim",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich weiss es! Das Popcorn ist viel grösser, also ist es schwerer.",
+    "secondaryText": "Ben biliyorum! Patlamış mısır çok daha büyük, demek ki daha ağır."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.popcorn",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Popcorn ist schwerer",
+    "secondaryText": "Patlamış mısır daha ağır"
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.honey",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Der Honig ist schwerer",
+    "secondaryText": "Bal daha ağır"
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Was meinst du? Klick auf deine Antwort.",
+    "secondaryText": "Sen ne dersin? Cevabına tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich sage: Das Popcorn ist schwerer, weil es gross ist. Stimmt das? Klick auf eine der zwei Antworten.",
+    "secondaryText": "Ben patlamış mısır daha ağır diyorum, çünkü büyük. Doğru mu? İki cevaptan birine tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.check",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es mit Omas Waage! Leg das Popcorn in eine Schale und den Honig in die andere.",
+    "secondaryText": "Hadi babaannenin terazisiyle kontrol edelim! Patlamış mısırı bir kefeye, balı öbür kefeye koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.check_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg beides in die Schalen.",
+    "secondaryText": "İkisini de kefelere koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.check_help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh das Popcorn in eine Schale und den Honig in die andere. Oder tipp zuerst auf ein Ding, dann auf eine Schale.",
+    "secondaryText": "Patlamış mısırı bir kefeye, balı öbür kefeye sürükle. Ya da önce bir şeye, sonra bir kefeye dokun."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.other",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "In dieser Schale liegt schon etwas. Leg es in die andere Schale.",
+    "secondaryText": "Bu kefede zaten bir şey var. Onu öbür kefeye koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.down",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oh! Die Schale mit dem Honig geht nach unten. Der Honig ist schwerer!",
+    "secondaryText": "Aa! Balın olduğu kefe aşağı iniyor. Bal daha ağır!"
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.learn",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Popcorn ist gross und leicht. Der Honig ist klein und schwer. Die Waage zeigt, was schwerer ist.",
+    "secondaryText": "Patlamış mısır büyük ve hafif. Bal küçük ve ağır. Hangisinin daha ağır olduğunu terazi gösterir."
+  },
+  {
+    "cueId": "kitchen_scale.t.heavy.both",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wir haben beide auf das Popcorn getippt. Jetzt wissen wir es.",
+    "secondaryText": "İkimiz de patlamış mısır dedik. Artık biliyoruz."
+  },
+  {
+    "cueId": "kitchen_scale.t.gram.scene",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Oma backt einen Zopf. Dafür braucht sie Butter. Auf der Packung steht 250 Gramm. Stimmt das? Wir wiegen nach.",
+    "secondaryText": "Babaanne kek yapıyor. Bunun için tereyağı lazım. Paketin üstünde 250 gram yazıyor. Doğru mu? Hadi tartalım."
+  },
+  {
+    "cueId": "kitchen_scale.t.gram.weights",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das sind Omas Gewichte. Auf jedem steht, wie viele Gramm es wiegt. Leg Gewichte in die rechte Schale, bis die Waage gerade ist.",
+    "secondaryText": "Bunlar babaannenin ağırlıkları. Her birinin üstünde kaç gram geldiği yazıyor. Terazi dümdüz olana kadar sağ kefeye ağırlık koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.gram.level",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Schnurr! Die Waage ist gerade. Unter der Schale steht 250 Gramm. Die Packung stimmt!",
+    "secondaryText": "Mır mır! Terazi dümdüz. Kefenin altında 250 gram yazıyor. Paket doğru söylüyor!"
+  },
+  {
+    "cueId": "kitchen_scale.t.gram.ways_a",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Es gibt noch andere Wege zu 250 Gramm. Zum Beispiel 200, 20, 20 und 10.",
+    "secondaryText": "250 grama başka yollar da var. Örneğin 200, 20, 20 ve 10."
+  },
+  {
+    "cueId": "kitchen_scale.t.gram.ways_b",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Es geht auch mit nur zwei Gewichten: 200 und 50.",
+    "secondaryText": "Sadece iki ağırlıkla da olur: 200 ve 50."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg Gewichte in die rechte Schale, bis die Waage gerade ist.",
+    "secondaryText": "Terazi dümdüz olana kadar sağ kefeye ağırlık koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh ein Gewicht in die rechte Schale. Oder tipp zuerst auf das Gewicht, dann auf die Schale. Tippst du ein Gewicht in der Schale an, kommt es zurück.",
+    "secondaryText": "Bir ağırlığı sağ kefeye sürükle. Ya da önce ağırlığa, sonra kefeye dokun. Kefedeki bir ağırlığa dokunursan geri gelir."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.zettel",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Unter der Schale steht, wie viele Gramm drin sind.",
+    "secondaryText": "Kefenin altında kaç gram olduğu yazıyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.light",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Die linke Seite ist noch schwerer. Leg noch ein Gewicht dazu.",
+    "secondaryText": "Sol taraf hâlâ daha ağır. Bir ağırlık daha koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.heavy",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt ist die rechte Seite schwerer. Tausch ein Gewicht gegen ein kleineres.",
+    "secondaryText": "Şimdi sağ taraf daha ağır. Bir ağırlığı daha küçüğüyle değiştir."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.to_right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Die Gewichte kommen in die rechte Schale. Links liegt, was wir wiegen.",
+    "secondaryText": "Ağırlıklar sağ kefeye gider. Solda tarttığımız şey duruyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.over",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist mehr als auf dem Rezept. Tippst du ein Gewicht in der Schale an, kommt es zurück.",
+    "secondaryText": "Bu, tarifte yazandan fazla. Kefedeki bir ağırlığa dokunursan geri gelir."
+  },
+  {
+    "cueId": "kitchen_scale.t.common.fewer",
+    "category": "kitchen_scale",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Genau so viel! Kannst du ein paar Gewichte gegen ein grösseres tauschen?",
+    "secondaryText": "Tam o kadar! Birkaç ağırlığı daha büyük bir ağırlıkla değiştirebilir misin?"
+  },
+  {
+    "cueId": "kitchen_scale.t.common.i_say",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ich habe zusammengezählt. Ich sage:",
+    "secondaryText": "Topladım. Bence:"
+  },
+  {
+    "cueId": "kitchen_scale.t.common.gram",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Gramm.",
+    "secondaryText": "gram."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.scene",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Jetzt das Mehl. Auf der Packung steht 1 Kilo. Wie viele Gramm sind das? Mach die Waage gerade.",
+    "secondaryText": "Şimdi un. Paketin üstünde 1 kilo yazıyor. Bu kaç gram eder? Teraziyi dümdüz yap."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.level",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Gerade! Unter der Schale steht 1000 Gramm. So schwer ist ein Kilo Mehl.",
+    "secondaryText": "Dümdüz! Kefenin altında 1000 gram yazıyor. Bir kilo un bu kadar ağır."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.ask",
+    "category": "kitchen_scale",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Oma hat ein einziges Gewicht, das so schwer ist wie alle in der Schale. Welches wohl?",
+    "secondaryText": "Babaannenin, kefedekilerin hepsi kadar ağır tek bir ağırlığı var. Hangisi acaba?"
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.ask_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf das Gewicht, das gleich schwer ist.",
+    "secondaryText": "Aynı ağırlıkta olana dokun."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.ask_help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "In der Schale liegen 1000 Gramm. Unten sind drei Gewichte. Welches ist gleich schwer? Tipp es an.",
+    "secondaryText": "Kefede 1000 gram var. Aşağıda üç ağırlık var. Hangisi aynı ağırlıkta? Ona dokun."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Das Kilogewicht. 1000 Gramm sind 1 Kilo. Die Waage bleibt gerade.",
+    "secondaryText": "Mır mır! Bir kiloluk ağırlık. 1000 gram 1 kilo eder. Terazi dümdüz kalıyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.g100",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau, die Waage kippt. 100 Gramm sind ein kleines Gewicht. In der Schale lagen 1000 Gramm.",
+    "secondaryText": "Hmm, bak, terazi yana yattı. 100 gram küçük bir ağırlık. Kefede 1000 gram vardı."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.g200",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau, die Waage kippt. 200 Gramm sind leichter. In der Schale lagen 1000 Gramm.",
+    "secondaryText": "Hmm, bak, terazi yana yattı. 200 gram daha hafif. Kefede 1000 gram vardı."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.g500",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau, die Waage kippt. 500 Gramm sind ein halbes Kilo. In der Schale lagen 1000 Gramm.",
+    "secondaryText": "Hmm, bak, terazi yana yattı. 500 gram yarım kilo eder. Kefede 1000 gram vardı."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.g2000",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau, die Waage kippt. 2 Kilo sind 2000 Gramm. In der Schale lagen 1000 Gramm.",
+    "secondaryText": "Hmm, bak, terazi yana yattı. 2 kilo 2000 gram eder. Kefede 1000 gram vardı."
+  },
+  {
+    "cueId": "kitchen_scale.t.kilo.g5000",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau, die Waage kippt. 5 Kilo sind 5000 Gramm. In der Schale lagen 1000 Gramm.",
+    "secondaryText": "Hmm, bak, terazi yana yattı. 5 kilo 5000 gram eder. Kefede 1000 gram vardı."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.scene",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oma hat ein Rätsel: Was ist schwerer, ein Kilo Eisen oder ein Kilo Watte? Links liegt ihr Kilogewicht aus Eisen. Daneben steht ein Sack mit einem Kilo Watte.",
+    "secondaryText": "Babaannenin bir bilmecesi var: Bir kilo demir mi ağır, bir kilo pamuk mu? Solda demirden bir kiloluk ağırlığı var. Yanında içinde bir kilo pamuk olan bir çuval duruyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.claim",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Das ist leicht! Das Eisen ist schwerer. Eisen ist hart und schwer.",
+    "secondaryText": "Bu çok kolay! Demir daha ağır. Demir sert ve ağırdır."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.card",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Eisen ist schwerer",
+    "secondaryText": "Demir daha ağır"
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.iron",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Das Eisen",
+    "secondaryText": "Demir"
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.cotton",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Die Watte",
+    "secondaryText": "Pamuk"
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.same",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Beide gleich",
+    "secondaryText": "İkisi eşit"
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.hint",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Was ist schwerer? Klick auf deine Antwort.",
+    "secondaryText": "Hangisi daha ağır? Cevabına tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.help",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Links ein Kilo Eisen, im Sack ein Kilo Watte. Ich sage: Das Eisen ist schwerer. Was meinst du? Klick auf eine Antwort.",
+    "secondaryText": "Solda bir kilo demir, çuvalda bir kilo pamuk var. Ben demir daha ağır diyorum. Sen ne dersin? Bir cevaba tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.check",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir es! Leg den Sack Watte in die rechte Schale.",
+    "secondaryText": "Hadi kontrol edelim! Pamuk çuvalını sağ kefeye koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.check_hint",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Leg den Sack in die rechte Schale.",
+    "secondaryText": "Çuvalı sağ kefeye koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.to_right",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Links liegt schon das Eisen. Der Sack kommt in die rechte Schale.",
+    "secondaryText": "Solda demir var. Çuval sağ kefeye gider."
+  },
+  {
+    "cueId": "kitchen_scale.t.claim.level",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Die Waage ist gerade. Ein Kilo Eisen und ein Kilo Watte sind gleich schwer. Da habe ich mich vertan!",
+    "secondaryText": "Aa! Terazi dümdüz. Bir kilo demir ile bir kilo pamuk aynı ağırlıkta. Yanılmışım!"
+  },
+  {
+    "cueId": "kitchen_scale.t.why.ask",
+    "category": "kitchen_scale",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Warum ist die Waage gerade? Lies die Karten. Klick auf den Grund, der passt.",
+    "secondaryText": "Terazi neden dümdüz? Kartları oku. Uyan nedene tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.why.hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf den Grund, der passt.",
+    "secondaryText": "Uyan nedene tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.why.help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Warum ist die Waage gerade? Klick auf eine Karte. Den Lautsprecher auf der Karte kannst du antippen, dann hörst du sie.",
+    "secondaryText": "Terazi neden dümdüz? Bir karta tıkla. Kartın üstündeki hoparlöre dokunursan onu dinlersin."
+  },
+  {
+    "cueId": "kitchen_scale.t.why.gentle_b",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die Waage schaut nur auf das Gewicht. Schau, wie sie steht: ganz gerade.",
+    "secondaryText": "Hmm, terazi sadece ağırlığa bakar. Bak, nasıl duruyor: dümdüz."
+  },
+  {
+    "cueId": "kitchen_scale.t.why.gentle_c",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die Watte braucht viel Platz. Die Waage schaut nur auf das Gewicht. Schau, wie sie steht: ganz gerade.",
+    "secondaryText": "Hmm, pamuk çok yer kaplar. Terazi sadece ağırlığa bakar. Bak, nasıl duruyor: dümdüz."
+  },
+  {
+    "cueId": "kitchen_scale.t.why.right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau! Ein Kilo ist ein Kilo, ob Eisen oder Watte. Die Watte braucht nur viel mehr Platz.",
+    "secondaryText": "Mır mır! Bildin! Demir de olsa pamuk da olsa bir kilo bir kilodur. Pamuk sadece çok daha fazla yer kaplar."
+  },
+  {
+    "cueId": "kitchen_scale.t.why.sign",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 kg = 1 kg",
+    "secondaryText": "1 kg = 1 kg"
+  },
+  {
+    "cueId": "kitchen_scale.t.why_a",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Beide wiegen ein Kilo. Darum bleibt sie gerade.",
+    "secondaryText": "İkisi de bir kilo. Bu yüzden terazi dümdüz kalıyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.why_b",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Eisen ist hart. Darum bleibt die Waage gerade.",
+    "secondaryText": "Demir serttir. Bu yüzden terazi dümdüz kalıyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.why_c",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Der Sack ist gross. Darum ist die Watte schwerer.",
+    "secondaryText": "Çuval büyük. Bu yüzden pamuk daha ağırdır."
+  },
+  {
+    "cueId": "kitchen_scale.t.idea.idea",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "1000 Gramm sind 1 Kilogramm. Man sagt kurz: 1 Kilo. Ein halbes Kilo sind 500 Gramm, ein Viertel Kilo 250 Gramm.",
+    "secondaryText": "1000 gram 1 kilogram eder. Kısaca 1 kilo deriz. Yarım kilo 500 gram, çeyrek kilo 250 gramdır."
+  },
+  {
+    "cueId": "kitchen_scale.t.idea.big",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Und: Was gross ist, kann leicht sein. Was klein ist, kann schwer sein. Die Waage sagt es dir.",
+    "secondaryText": "Bir de: Büyük olan hafif olabilir. Küçük olan ağır olabilir. Bunu sana terazi söyler."
+  },
+  {
+    "cueId": "kitchen_scale.t.idea.useful",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Das hilft beim Backen, auf dem Markt und beim Kofferpacken.",
+    "secondaryText": "Bu, kek yaparken, pazarda ve bavul hazırlarken işine yarar."
+  },
+  {
+    "cueId": "kitchen_scale.t.idea.hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.idea.help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Du weisst jetzt: 1000 Gramm sind 1 Kilo. Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Artık biliyorsun: 1000 gram 1 kilo eder. Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.idea.more",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Noch ein Beispiel",
+    "secondaryText": "Bir örnek daha"
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.ex1",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Papa hat auf dem Markt ein halbes Kilo Käse gekauft. Ist es wirklich ein halbes Kilo? Mach die Waage gerade.",
+    "secondaryText": "Baba pazardan yarım kilo peynir aldı. Gerçekten yarım kilo mu? Teraziyi dümdüz yap."
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.ex1_right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Gerade bei 500 Gramm. Genau ein halbes Kilo! Zwei halbe Kilo sind ein ganzes.",
+    "secondaryText": "500 gramda dümdüz. Tam yarım kilo! İki yarım kilo, bir kilo eder."
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.ex2",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oma braucht 750 Gramm Mehl. Zuerst kommen die Gewichte auf die Waage. Nimm so wenige Gewichte wie möglich.",
+    "secondaryText": "Babaanneye 750 gram un lazım. Önce ağırlıklar teraziye konur. Olabildiğince az ağırlık kullan."
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.ex2_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg 750 Gramm in die rechte Schale, mit wenigen Gewichten.",
+    "secondaryText": "Sağ kefeye az ağırlıkla 750 gram koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.ex2_right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 500, 200 und 50. Mit drei Gewichten geht es.",
+    "secondaryText": "Mır mır! 500, 200 ve 50. Üç ağırlıkla oluyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.pour",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt schüttet Oma Mehl in die linke Schale, bis die Waage gerade ist.",
+    "secondaryText": "Şimdi babaanne sol kefeye un döküyor, terazi dümdüz olana kadar."
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.done",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.ex.done_last",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Jetzt kannst du üben. Klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.weigh",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oma hat ein Säckli gefüllt. Wie schwer ist es? Mach die Waage gerade.",
+    "secondaryText": "Babaanne bir torbayı doldurdu. Ne kadar ağır? Teraziyi dümdüz yap."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.weigh_ask",
+    "category": "kitchen_scale",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Gerade! Zähl die Gewichte in der Schale zusammen. Wie viele Gramm sind es?",
+    "secondaryText": "Dümdüz! Kefedeki ağırlıkları topla. Kaç gram ediyor?"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.weigh_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf die Zahl, die zu den Gewichten passt.",
+    "secondaryText": "Ağırlıklara uyan sayıya dokun."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.weigh_help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Lies die Zahlen auf den Gewichten in der Schale. Zähl sie zusammen. Dann tipp unten auf die Zahl.",
+    "secondaryText": "Kefedeki ağırlıkların üstündeki sayıları oku. Onları topla. Sonra aşağıdaki sayıya dokun."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.weigh_right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Das Säckli und die Gewichte sind gleich schwer.",
+    "secondaryText": "Mır mır! Torba ve ağırlıklar aynı ağırlıkta."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.weigh_look",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau unter die Schale. Dort steht, wie viele Gramm es sind.",
+    "secondaryText": "Hmm, kefenin altına bak. Orada kaç gram olduğu yazıyor."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.big",
+    "category": "kitchen_scale",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Ich sage: Das grössere Ding ist schwerer. Stimmt das?",
+    "secondaryText": "Ben büyük olan daha ağır diyorum. Doğru mu?"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.yes",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, das stimmt",
+    "secondaryText": "Evet, doğru"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.no",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Nein, es ist anders",
+    "secondaryText": "Hayır, farklı"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.big_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Stimmt das? Klick auf Ja oder Nein.",
+    "secondaryText": "Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.big_help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich sage: Das grössere Ding ist schwerer. Klick auf Ja oder Nein. Dann prüfst du es auf der Waage.",
+    "secondaryText": "Ben büyük olan daha ağır diyorum. Evet'e ya da Hayır'a tıkla. Sonra terazide kontrol edersin."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.big_check",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Leg jedes Ding in eine eigene Schale.",
+    "secondaryText": "Hadi kontrol edelim! Her birini ayrı bir kefeye koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.big_right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schau, diesmal ist das grössere auch schwerer. Diesmal stimmt es!",
+    "secondaryText": "Bak, bu sefer büyük olan daha ağır. Bu sefer doğru!"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.big_oops",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Das kleinere ist schwerer. Da habe ich mich vertan. Danke!",
+    "secondaryText": "Aa! Küçük olan daha ağır. Yanılmışım. Teşekkürler!"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.fewest",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oma braucht genau so viel, wie auf dem Rezept steht. Nimm so wenige Gewichte wie möglich.",
+    "secondaryText": "Babaanneye tarifte yazan kadar lazım. Olabildiğince az ağırlık kullan."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.fewest_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg genau so viel in die rechte Schale, mit wenigen Gewichten.",
+    "secondaryText": "Sağ kefeye tam o kadar, az ağırlıkla koy."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.fewest_done",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Genau, und mit ganz wenigen Gewichten!",
+    "secondaryText": "Tam oldu, hem de çok az ağırlıkla!"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.convert",
+    "category": "kitchen_scale",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "In der Schale liegen ein Kilo und noch andere Gewichte. Wie viele Gramm sind das zusammen?",
+    "secondaryText": "Kefede bir kilo ve başka ağırlıklar var. Hepsi kaç gram ediyor?"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.convert_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf die Zahl, die zu allen Gewichten passt.",
+    "secondaryText": "Bütün ağırlıklara uyan sayıya dokun."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.convert_help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Das Kilogewicht wiegt 1000 Gramm. Zähl die anderen Gewichte dazu. Dann tipp unten auf die Zahl.",
+    "secondaryText": "Bir kiloluk ağırlık 1000 gram gelir. Öbür ağırlıkları da ekle. Sonra aşağıdaki sayıya dokun."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.convert_right",
+    "category": "kitchen_scale",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Ein Kilo sind 1000 Gramm, und dazu kommen die anderen Gewichte.",
+    "secondaryText": "Mır mır! Bir kilo 1000 gram eder, üstüne öbür ağırlıklar eklenir."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.convert_look",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau unter die Schale. Das Kilogewicht zählt 1000 Gramm.",
+    "secondaryText": "Hmm, kefenin altına bak. Bir kiloluk ağırlık 1000 gram sayılır."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.convert_check",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Ich zeige, was unter der Schale steht.",
+    "secondaryText": "Hadi kontrol edelim! Kefenin altında ne yazdığını gösteriyorum."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.claim_right",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Schau, es stimmt. Diesmal habe ich richtig gezählt!",
+    "secondaryText": "Bak, doğru. Bu sefer doğru saydım!"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.claim_oops",
+    "category": "kitchen_scale",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Unter der Schale steht etwas anderes. Da habe ich mich vertan. Danke!",
+    "secondaryText": "Aa! Kefenin altında başka bir şey yazıyor. Yanılmışım. Teşekkürler!"
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.done_hint",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Nochmal oder Steiler? Du wählst.",
+    "secondaryText": "Bir daha mı, daha zor mu? Sen seç."
+  },
+  {
+    "cueId": "kitchen_scale.t.practice.done_help",
+    "category": "kitchen_scale",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Fertig! Klick auf Nochmal. Oder probier Steiler.",
+    "secondaryText": "Bitti! Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+    "cueId": "kitchen_scale.t.praise",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Du hast es gewusst. Danke!",
+    "secondaryText": "Sen biliyordun. Teşekkürler!"
+  },
+  {
+    "cueId": "kitchen_scale.t.next",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Fertig! Du hast genau hingeschaut. Klick auf Weiter.",
+    "secondaryText": "Bitti! Çok iyi baktın. Devam'a tıkla."
+  },
+  {
+    "cueId": "kitchen_scale.t.again",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wähl noch einmal.",
+    "secondaryText": "Bir daha seç."
+  },
+  {
+    "cueId": "kitchen_scale.t.l.scale_left",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Waage, links schwerer",
+    "secondaryText": "Terazi, sol daha ağır"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.scale_level",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Waage, gerade",
+    "secondaryText": "Terazi, dümdüz"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.scale_right",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Waage, rechts schwerer",
+    "secondaryText": "Terazi, sağ daha ağır"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.kilo_weight",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Gewicht, 1 Kilo",
+    "secondaryText": "Ağırlık, 1 kilo"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.box",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Omas Gewichtskasten",
+    "secondaryText": "Babaannenin ağırlık kutusu"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.left_pan",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "linke Schale",
+    "secondaryText": "sol kefe"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.right_pan",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "rechte Schale",
+    "secondaryText": "sağ kefe"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.zettel_hidden",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zettel, noch zugedeckt",
+    "secondaryText": "Kâğıt, henüz kapalı"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.butter",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Packung Butter, 250 Gramm",
+    "secondaryText": "Tereyağı paketi, 250 gram"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.flour",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Packung Mehl, 1 Kilo",
+    "secondaryText": "Un paketi, 1 kilo"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.cheese",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Käse, ein halbes Kilo",
+    "secondaryText": "Peynir, yarım kilo"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.sack",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Sack mit einem Kilo Watte",
+    "secondaryText": "İçinde bir kilo pamuk olan çuval"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.flour_bag",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Mehlsack",
+    "secondaryText": "Un çuvalı"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.pumpkin_small",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kleiner Kürbis",
+    "secondaryText": "Küçük balkabağı"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.choices",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Gewichte zur Wahl",
+    "secondaryText": "Seçilecek ağırlıklar"
+  },
+  {
+    "cueId": "kitchen_scale.t.l.sums",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zahlen zur Wahl",
+    "secondaryText": "Seçilecek sayılar"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.popcorn",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Tüte Popcorn",
+    "secondaryText": "paket patlamış mısır"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.honey",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Glas Honig",
+    "secondaryText": "kavanoz bal"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.balloon",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ballon",
+    "secondaryText": "balon"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.apple",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Apfel",
+    "secondaryText": "elma"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.wool",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Wollknäuel",
+    "secondaryText": "yün yumağı"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.tomatoes",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Dose Tomaten",
+    "secondaryText": "domates konservesi"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.pumpkin",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kürbis",
+    "secondaryText": "balkabağı"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.lemon",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zitrone",
+    "secondaryText": "limon"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.book",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Buch",
+    "secondaryText": "kitap"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.eraser",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Radiergummi",
+    "secondaryText": "silgi"
+  },
+  {
+    "cueId": "kitchen_scale.thing_name.cushion",
+    "category": "kitchen_scale",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kissen",
+    "secondaryText": "yastık"
+  },
+  {
     "cueId": "machine.title",
     "category": "machine",
     "emotion": "warm",

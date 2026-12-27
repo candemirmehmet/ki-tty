@@ -331,6 +331,7 @@ export const STORIES: readonly StoryWalk[] = [
     },
   },
   // R2 slot kitchen-scale: its row goes right under this line (r2/B04).
+  { id: "kitchen-scale", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script section 9)" } },
   // R2 slots are kept apart by this line so the three story merges stay clean.
   // R2 slot bead-chain: its row goes right under this line (r2/P02).
   { id: "bead-chain", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script step 8)", drag: "beads are threaded and picked by taps; no free piece and open spot" } },
