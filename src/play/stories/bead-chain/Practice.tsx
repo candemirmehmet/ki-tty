@@ -25,6 +25,8 @@ import { PLACES, Thread } from "./Board.tsx";
 import { BeadChoices, StampButton, useFocusIn } from "./Story.tsx";
 import { Strip } from "./Strip.tsx";
 import { T } from "./text.ts";
+import { endHelp } from "./help.ts";
+import type { EndPhase } from "./help.ts";
 
 /** One block of the auto-stamp; slow enough to watch, and to catch with "Nochmal". */
 const STAMP_MS = 200;
@@ -281,8 +283,6 @@ function BothView({ round, practice, back, onDone }: RoundProps & { round: BothR
   );
 }
 
-type EndPhase = "verdict" | "stamp" | "done";
-
 const CLAIM_LINE: Readonly<Record<number, Bi>> = { 12: T.steep.claim.n12, 13: T.steep.claim.n13, 14: T.steep.claim.n14, 23: T.steep.claim.n23 };
 
 function EndView({ round, practice, back, onDone }: RoundProps & { round: EndRound }) {
@@ -298,7 +298,7 @@ function EndView({ round, practice, back, onDone }: RoundProps & { round: EndRou
   const verdictRef = useRef<"yes" | "no" | null>(null);
   const scene = useRef<HTMLDivElement>(null);
   const act = useRef<HTMLDivElement>(null);
-  useHelp(phase === "verdict" ? T.steep.claimHelp : T.claim.stampHelp);
+  useHelp(endHelp(phase));
   useFocusIn(phase === "verdict" ? scene : act, phase === "done" ? ".pl-practice .pl-big" : phase === "verdict" ? ".pl-decision button" : "button:not(.pl-back)", phase);
   useEffect(() => {
     k.say(CLAIM_LINE[far], { mood: "proud" });

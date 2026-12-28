@@ -18,6 +18,8 @@ import {
 } from "../../src/play/stories/bead-chain/draws.ts";
 import type { Bead, Round } from "../../src/play/stories/bead-chain/draws.ts";
 import { mulberry32 } from "./rng.ts";
+import { endHelp } from "../../src/play/stories/bead-chain/help.ts";
+import { T } from "../../src/play/stories/bead-chain/text.ts";
 
 const periodic = (core: readonly Bead[]): boolean => {
   for (let p = 1; p < core.length; p++) if (core.length % p === 0 && core.every((b, i) => b === core[i % p])) return true;
@@ -214,5 +216,23 @@ describe("bead-chain rounds", () => {
       if (next.kind === "pick" && n.kind === "pick") expect(next.far).not.toBe(n.far);
       n = next;
     }
+  });
+});
+
+describe("bead-chain end-digit round help", () => {
+  it("names no colour: the bracelet on screen has its own core", () => {
+    const words = Object.values(T.colour).flatMap((c) => [c.de, c.tr]);
+    for (const phase of ["verdict", "stamp", "done"] as const) {
+      const help = endHelp(phase);
+      for (const w of words) {
+        expect(help.de.toLowerCase(), `${phase} de`).not.toContain(w);
+        expect(help.tr.toLowerCase(), `${phase} tr`).not.toContain(w);
+      }
+    }
+  });
+  it("fits the phase: the claim, then the stamp, then what comes next", () => {
+    expect(endHelp("verdict")).toBe(T.steep.claimHelp);
+    expect(endHelp("stamp").de).toContain(T.any.stampBtn.de);
+    expect(endHelp("done")).toBe(T.practice.next);
   });
 });
