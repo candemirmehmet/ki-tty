@@ -16,9 +16,8 @@ export function usePour(ms = 2600): { state: "idle" | "pouring" | "poured"; star
   return { state, start: () => setState(k.calm ? "poured" : "pouring") };
 }
 
-/** A value shown for a moment under the watch, then null again (a wrong weight in the pan). Calm: never shown. */
+/** A value shown for a moment under the watch, then null again (a wrong weight in the pan). Calm shows it too: the line names what the pan shows. */
 export function useMoment<V>(ms = 1600): { value: V | null; show(v: V): void } {
-  const k = useKitty();
   const [value, setValue] = useState<V | null>(null);
   useWatch(value !== null);
   useEffect(() => {
@@ -26,5 +25,5 @@ export function useMoment<V>(ms = 1600): { value: V | null; show(v: V): void } {
     const t = window.setTimeout(() => setValue(null), ms);
     return () => window.clearTimeout(t);
   }, [value, ms]);
-  return { value, show: (v) => setValue(k.calm ? null : v) };
+  return { value, show: (v) => setValue(v) };
 }

@@ -92,7 +92,7 @@ async function verdictRow(page: Page, what: string, three: boolean): Promise<voi
   await expect
     .poll(() => page.evaluate(() => [...document.querySelectorAll(".pl-story .pl-actions .pl-decision button")].every((b) => ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(getComputedStyle(b).transform))), { timeout: 4000, message: `${what}: verdicts at rest` })
     .toBe(true);
-  const boxes = await decision(page).evaluateAll((els) => els.map((e) => ({ top: (e as HTMLElement).offsetTop, w: (e as HTMLElement).offsetWidth, h: (e as HTMLElement).offsetHeight, cut: (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1 })));
+  const boxes = await decision(page).evaluateAll((els) => els.map((e) => ({ top: (e as HTMLElement).offsetTop, left: e.getBoundingClientRect().left, right: e.getBoundingClientRect().right, w: (e as HTMLElement).offsetWidth, h: (e as HTMLElement).offsetHeight, cut: (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1 })));
   expect(boxes.length, `${what}: verdicts`).toBe(three ? 3 : 2);
   expect(new Set(boxes.map((b) => b.top)).size, `${what}: one row ${JSON.stringify(boxes)}`).toBe(1);
   expect(boxes.filter((b) => b.cut), `${what}: no label cut`).toEqual([]);
@@ -101,6 +101,8 @@ async function verdictRow(page: Page, what: string, three: boolean): Promise<voi
     expect(Math.max(...ws) - Math.min(...ws), `${what}: equal widths ${JSON.stringify(ws)}`).toBeLessThanOrEqual(2);
     expect(Math.min(...boxes.map((b) => b.h)), `${what}: at least 48 px high`).toBeGreaterThanOrEqual(48);
   }
+  const gaps = boxes.slice(1).map((b, i) => Math.round(b.left - boxes[i].right));
+  expect(Math.min(...gaps), `${what}: 8 px between verdicts ${JSON.stringify(gaps)}`).toBeGreaterThanOrEqual(8);
 }
 
 test("walk:kitchen-scale-gram-level: the butter levels at 250 g, laid two ways", TAGS, async ({ page, walk }, info) => {
@@ -307,4 +309,79 @@ test("walk:kitchen-scale-door: the Messen door shows exactly one tile and Home's
   expect(overflows(doc), `Home scrolls ${JSON.stringify(doc)}`).toBe(false);
   const out = await page.locator(".pl-doors .pl-door").evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > innerHeight || r.right > innerWidth || r.left < 0 || r.top < 0; }).length);
   expect(out, "doors inside the screen").toBe(0);
+});
+
+/** The scale's label while it is not level, polled often enough to see a short dip. */
+async function seesTilt(page: Page, ms: number): Promise<boolean> {
+  return page.evaluate(
+    ([level, ms]) =>
+      new Promise<boolean>((done) => {
+        const end = Date.now() + ms;
+        const tick = () => {
+          const s = document.querySelector(".pl-story .pl-scale");
+          if (s && s.getAttribute("aria-label") !== level) return done(true);
+          if (Date.now() > end) return done(false);
+          requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+    [T.L.scaleLevel.de, ms] as const,
+  );
+}
+
+async function pickWrongWhy(page: Page, walk: Walk): Promise<void> {
+  const card = page.locator(".pl-why-card").filter({ hasText: T.whyB.de }).first();
+  await expect(card).toBeVisible();
+  await expect(card).not.toHaveAttribute("aria-disabled", "true", { timeout: 20_000 });
+  await walk.press(card);
+}
+
+test("walk:kitchen-scale-why-dip: a wrong why card dips the pans once, then they settle level", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(180_000);
+  await walk.open(ID);
+  await walk.goStep(STEP.why);
+  await page.waitForTimeout(800);
+  const dipped = seesTilt(page, 25_000);
+  await pickWrongWhy(page, walk);
+  expect(await dipped, "the pans dip").toBe(true);
+  await expect(page.locator(".pl-story .pl-scale").first(), "level again").toHaveAttribute("aria-label", T.L.scaleLevel.de, { timeout: 4000 });
+});
+
+test("walk:kitchen-scale-calm-wrong: calm mode, a wrong kilo pick tips the scale and a wrong why card lights the sign", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await walk.open(ID);
+  await walk.goStep(STEP.gram);
+  await walk.goStep(STEP.kilo);
+  await page.waitForTimeout(600);
+  await layAll(page, walk, [500, 200, 200, 100]);
+  const wrong = page.locator(".pl-story .pl-actions button").filter({ hasText: /^\d/ }).filter({ hasNotText: /^1 kg/ }).first();
+  await expect(wrong).toBeVisible({ timeout: 5000 });
+  const tipped = seesTilt(page, 3000);
+  await walk.press(wrong);
+  expect(await tipped, "kilo: the line says it tips, the scale tips").toBe(true);
+  await walk.goStep(STEP.why);
+  await page.waitForTimeout(800);
+  await pickWrongWhy(page, walk);
+  await expect(page.locator(".pl-story .ks-sign"), "the 1 kg = 1 kg sign lights").toHaveAttribute("data-pulse", "true", { timeout: 2000 });
+});
+
+test("walk:kitchen-scale-table-holds: the scale table keeps its place on every step", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(300_000);
+  await walk.open(ID);
+  const tops: Record<string, number> = {};
+  for (const name of ["heavy", "gram", "kilo", "claim", "why", "examples", "practice"]) {
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), ["ki-tty.resume", `${ID}:${STEP[name]}`] as const);
+    await page.goto("about:blank");
+    await walk.open(ID);
+    await table(page).waitFor({ timeout: 10_000 });
+    await page.waitForTimeout(1200);
+    tops[name] = Math.round(await table(page).evaluate((e) => e.getBoundingClientRect().top));
+  }
+  info.annotations.push({ type: "table tops", description: JSON.stringify(tops) });
+  const ys = Object.values(tops);
+  expect(Math.max(...ys) - Math.min(...ys), `table tops ${JSON.stringify(tops)}`).toBeLessThanOrEqual(4);
 });

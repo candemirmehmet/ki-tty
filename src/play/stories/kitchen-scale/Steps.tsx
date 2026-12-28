@@ -357,6 +357,7 @@ export function ClaimStep({ nav }: { nav: Nav }) {
 
 export function WhyStep({ nav }: { nav: Nav }) {
   const k = useKitty();
+  const dip = useMoment<true>(700);
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
@@ -366,6 +367,7 @@ export function WhyStep({ nav }: { nav: Nav }) {
     }
     sfx.lookAgain();
     k.react("wrongPick");
+    dip.show(true);
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC);
   };
   return (
@@ -374,7 +376,7 @@ export function WhyStep({ nav }: { nav: Nav }) {
         <div className="ks-wrap">
           <Table
             onPlace={() => undefined}
-            tilt={0}
+            tilt={dip.value && !k.calm ? 1 : 0}
             load={120}
             left={iron}
             right={
@@ -383,7 +385,7 @@ export function WhyStep({ nav }: { nav: Nav }) {
               </Still>
             }
             sign={
-              <div className="ks-sign">
+              <div className="ks-sign" data-pulse={(dip.value && k.calm) || undefined}>
                 <Txt line={T.why.sign} />
               </div>
             }
