@@ -285,3 +285,29 @@ test("walk:number-train-every-step-fresh: every step opens fresh from a stored r
   }
   console.log(`[${info.project.name}] number-train kinds seen: ${[...seen].join(", ")}`);
 });
+
+test("walk:number-train-ask-no-lupe: the jumps question shows no magnifier", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(120_000);
+  await walk.open(ID);
+  await walk.goStep(JUMPS);
+  const stage = page.locator(".pl-story .number-train-jumps");
+  await expect(stage).toHaveAttribute("data-phase", "ask", { timeout: 5000 });
+  await page.waitForTimeout(800);
+  await expect(stage.locator("svg[viewBox='0 0 48 48']"), "no magnifier while she answers").toHaveCount(0);
+});
+
+test("walk:number-train-steep-check-help: while she taps the jumps, help says the gap help", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(180_000);
+  await walk.open(ID);
+  await toPractice(walk);
+  await page.waitForTimeout(1200);
+  await nextRound(page, walk, true);
+  expect(await kindOf(page), "the first steep round is the check").toBe("check");
+  await pressOpen(walk, round(page).locator(".nt-choices button").first());
+  await expect(gaps(page)).toHaveCount(4);
+  const at = (await walk.heard()).length;
+  await walk.press(page.locator(".pl-help"));
+  await expect.poll(async () => (await walk.heard()).slice(at).map(lineOf), { timeout: 5000, message: "the gap help" }).toContain(T.jumps.gapHelp.de);
+});
