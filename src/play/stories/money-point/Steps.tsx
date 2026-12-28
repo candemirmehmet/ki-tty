@@ -290,7 +290,11 @@ export function TagsStep({ order, onNext }: { order: TagsOrder; onNext: () => vo
 
 // ---------- Step 5 ----------
 
-export function ClaimStep({ onNext }: { onNext: () => void }) {
+/** Step 5's verdict order, drawn once per visit: the step remounts on a language switch, and a new draw then would
+ *  swap the two buttons under her eyes (K1). */
+export const drawClaimOrder = (): readonly number[] => shuffle([0, 1]);
+
+export function ClaimStep({ order: judgeOrder, onNext }: { order: readonly number[]; onNext: () => void }) {
   const k = useKitty();
   const lang = k.lang;
   const a = SIGN_A[lang];
@@ -378,6 +382,7 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
           <>
             <JudgeButtons
               size="compact"
+              order={judgeOrder}
               choices={[
                 { id: "yes", line: T.claim.yes },
                 { id: "no", line: T.claim.no },
