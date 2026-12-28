@@ -53,6 +53,9 @@ export function roundLines(r: KsRound, phase: Phase): { help: Bi; hint: Bi } {
     : r.kind === "weigh" ? (phase === "ask" ? T.practice.weighHelp : T.common.help)
     : r.kind === "big" ? (phase === "start" ? T.practice.bigHelp : T.practice.bigCheck)
     : r.kind === "fewest" ? T.common.help
+    // A convert claim round shows only Ja / Nein; convertHelp names a number to tap,
+    // so the claim keeps bigHint as its help (same as the hint) until the owner gives a line.
+    : r.claim ? T.practice.bigHint
     : T.practice.convertHelp;
   const hint: Bi =
     done ? T.practice.doneHint
