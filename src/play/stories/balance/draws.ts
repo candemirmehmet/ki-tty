@@ -84,3 +84,20 @@ export function riddleSay(h: number, a: number, right: boolean, slip: RiddleSlip
 export function isRiddleRound(roundIndex: number, rand: () => number = Math.random): boolean {
   return roundIndex > 0 && claimRound(rand);
 }
+
+/** Each practice round's kind (true: riddle) and the round she came into practice with. */
+export interface RoundKinds {
+  readonly riddle: ReadonlyMap<number, boolean>;
+  readonly entry: number;
+}
+export const NO_ROUNDS: RoundKinds = { riddle: new Map(), entry: 0 };
+
+/** Pure, so it can run as a state updater: draw `riddle` in the handler, never in here or in render. */
+export function withRound(k: RoundKinds, round: number, riddle: boolean, fresh: boolean): RoundKinds {
+  return { riddle: new Map(k.riddle).set(round, riddle), entry: fresh ? round : k.entry };
+}
+
+/** Whether `round` is a riddle with no riddle before it. */
+export function firstRiddle(k: RoundKinds, round: number): boolean {
+  return k.riddle.get(round) === true && ![...k.riddle].some(([n, r]) => r && n < round);
+}

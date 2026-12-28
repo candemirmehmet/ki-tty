@@ -160,18 +160,17 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
   };
 
   const place = (piece: string, spot: string): boolean => {
+    k.cut();
     if (piece !== "src") return false;
     if (phase === "hide" && spot === "box") {
       if (h >= BOX_MAX) return false;
       setH(h + 1);
       if (h + 1 === BOX_MAX) {
-        k.cut();
         k.say(R.full, { mood: "sleepy" });
       }
       return true;
     }
     if (phase === "beside" && spot === "right") {
-      k.cut();
       k.say(R.leftFirst, { mood: "sleepy" });
       return false;
     }
@@ -179,7 +178,6 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
       if (a >= BESIDE_MAX) return false;
       setA(a + 1);
       if (a + 1 === BESIDE_MAX) {
-        k.cut();
         k.say(R.besideFull, { mood: "sleepy" });
       }
       return true;
@@ -194,6 +192,7 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
 
   // A tap on what lies in the box, beside it or on the right pan gives one apple back.
   const giveBack = (where: "box" | "left" | "right") => {
+    k.cut();
     if (where === "box" && phase === "hide" && h > 0) setH(h - 1);
     else if (where === "left" && phase === "beside" && a > 0) setA(a - 1);
     else if (where === "right" && phase === "level" && r > 0) {

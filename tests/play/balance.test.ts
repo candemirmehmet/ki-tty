@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Band, Draw } from "../../src/play/kit/practice.ts";
 import type { Bi } from "../../src/play/kit/types.ts";
-import { MAIN, PRACTICE, askLine, boxMistakes, boxOptions, cfgOf, isRiddleRound, mainOptions, mainWrongLine, riddleSay, riddleSlip } from "../../src/play/stories/balance/draws.ts";
+import { MAIN, NO_ROUNDS, PRACTICE, askLine, boxMistakes, boxOptions, cfgOf, firstRiddle, isRiddleRound, mainOptions, withRound, mainWrongLine, riddleSay, riddleSlip } from "../../src/play/stories/balance/draws.ts";
 import type { Cfg, PKey, RiddleSlip } from "../../src/play/stories/balance/draws.ts";
 import { EXAMPLES } from "../../src/play/stories/balance/Run.tsx";
 import { T } from "../../src/play/stories/balance/text.ts";
@@ -202,6 +202,21 @@ describe("balance: three boxes and the riddle", () => {
     for (let i = 0; i < 300; i++) if (isRiddleRound(1 + (i % 5), r)) n++;
     expect(n).toBeGreaterThan(60);
     expect(n).toBeLessThan(140);
+  });
+
+  it("round kinds: drawn once per round in the handler, the entry round is a scale, the first riddle is known", () => {
+    let k = NO_ROUNDS;
+    k = withRound(k, 1, isRiddleRound(0), true);
+    k = withRound(k, 2, true, false);
+    k = withRound(k, 3, true, false);
+    expect(k.riddle.get(1)).toBe(false);
+    expect(k.entry).toBe(1);
+    expect(firstRiddle(k, 2)).toBe(true);
+    expect(firstRiddle(k, 3)).toBe(false);
+    const back = withRound(k, 4, false, true);
+    expect(back.entry).toBe(4);
+    expect(k.entry).toBe(1); // the old state is left as it was
+    expect(back.riddle.get(2)).toBe(true);
   });
 
   it("riddle lines: every new line in both languages, no dash, no sharp s, at most 230 characters", () => {
