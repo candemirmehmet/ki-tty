@@ -128,7 +128,7 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
           still={phase === "done"}
           decide={phase === "pairs" && isFull(bed) && !pairs.solved}
           rowAccepts={phase === "pairs"}
-          under={bagsOut ? undefined : phase === "line" ? <div className="magic-square-choices"><NumberChoices options={options} picked={picked} onPick={pick} guide /></div> : SPACER}
+          under={bagsOut ? undefined : phase === "line" ? <div className="magic-square-choices"><NumberChoices options={options} picked={picked} onPick={pick} /></div> : SPACER}
           guideBag={phase === "pairs" ? (pairs.guide?.bag ?? null) : null}
           guidePatch={phase === "pairs" ? (pairs.guide?.patch ?? null) : null}
           // The centre bag is the answer (the one with 4 pairs): the hand only taps the middle patch, also after a miss.
@@ -341,7 +341,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
             </div>
             {phase === "pick" ? (
               <div className="magic-square-tri-choices">
-                <NumberChoices options={options} picked={picked} onPick={pick} guide />
+                <NumberChoices options={options} picked={picked} onPick={pick} />
               </div>
             ) : (
               phase !== "pour" && (
@@ -513,7 +513,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
             </div>
             {phase === "pick" ? (
               <div className="magic-square-choices">
-                <NumberChoices options={options} picked={picked} onPick={pick} guide />
+                <NumberChoices options={options} picked={picked} onPick={pick} />
               </div>
             ) : phase === "corners" || phase === "done" ? (
               <BagRow

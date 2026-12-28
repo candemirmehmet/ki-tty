@@ -160,7 +160,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
         {!done && (
           <>
             <Hint line={T.hintPick} />
-            <NumberChoices options={ex.options} picked={picked} onPick={pick} guide />
+            <NumberChoices options={ex.options} picked={picked} onPick={pick} />
           </>
         )}
         <div className="magic-square-navrow">
