@@ -18,10 +18,10 @@ import {
   useKitty,
   useSteps,
 } from "../../kit/index.ts";
-import type { StepDef } from "../../kit/index.ts";
+import type { Band, StepDef } from "../../kit/index.ts";
 import { GiftFor, KioskSvg, LOOK, NotePic, Slip, Tagged } from "./art.tsx";
 import { ComicPart } from "./Comic.tsx";
-import { BothWays, CountPart, NOTE, PRICE, SamePart, TestPart } from "./Count.tsx";
+import { BothWays, CARDS, CountPart, NOTE, PRICE, SamePart, TestPart } from "./Count.tsx";
 import { NextButton, useFocusWhen } from "./parts.tsx";
 import { ChangePractice } from "./Practice.tsx";
 import { T } from "./text.ts";
@@ -49,6 +49,8 @@ export function ChangeStory() {
   const lang = k.lang;
   // Her verdict in step 2, for the praise in step 3. Any step start clears it, so step 3 from the bar praises nothing.
   const verdict = useRef<"yes" | "no" | null>(null);
+  // Practice remounts per visit; the band lives here so «Steiler» survives a way out and back.
+  const band = useRef<Band>("normal");
   const [whyDone, setWhyDone] = useState(false);
   const whyNext = useRef<HTMLDivElement>(null);
   // The picked card leaves with WhyChooser: focus goes to Weiter, not to the page.
@@ -94,7 +96,7 @@ export function ChangeStory() {
   if (step === "practice") {
     return (
       <>
-        <ChangePractice key={s.visit} onBack={() => s.go("idea")} />
+        <ChangePractice key={s.visit} band={band} onBack={() => s.go("idea")} />
         {look}
       </>
     );
@@ -172,8 +174,8 @@ export function ChangeStory() {
             <span role="img" aria-label={T.label.flag(NOTE)[lang]}>
               <NotePic lang={lang} value={NOTE} size={64} />
             </span>
-            <span role="img" aria-label={T.label.slip(2700)[lang]}>
-              <Slip text={money(lang, 2700, { trWhole: true })} />
+            <span role="img" aria-label={T.label.slip(CARDS.quick)[lang]}>
+              <Slip text={money(lang, CARDS.quick, { trWhole: true })} />
             </span>
           </div>
         )}
@@ -191,11 +193,11 @@ export function ChangeStory() {
         {step === "idea" && (
           <div className="ch-col change-idea">
             <div className="ch-row">
-              <MathCard>37 → 40 → 50</MathCard>
-              <MathCard delay={0.4}>3 + 10 = 13</MathCard>
+              <MathCard>{CARDS.path}</MathCard>
+              <MathCard delay={0.4}>{CARDS.jumps}</MathCard>
             </div>
             <div className="ch-row">
-              <MathCard delay={0.8}>50 − 37 = 13</MathCard>
+              <MathCard delay={0.8}>{CARDS.minus}</MathCard>
             </div>
           </div>
         )}
