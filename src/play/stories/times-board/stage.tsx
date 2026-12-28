@@ -169,14 +169,14 @@ export function useLanding(o: {
 
 /**
  * Focus never falls to the page: on mount and whenever `group` changes, if focus fell to the page, it goes to the
- * PracticeBar's "Nochmal" when it is there (not its back arrow), else to the first button in `ref`.
+ * PracticeBar's "Nochmal" when it is there (not its back arrow), else to the first button in `ref` that is not a back arrow.
  */
 export function useActionsFocus(ref: RefObject<HTMLDivElement | null>, group: string): void {
   useLayoutEffect(() => {
     const a = document.activeElement;
     if (a && a !== document.body && a.isConnected) return;
     const el = ref.current;
-    (el?.querySelector<HTMLButtonElement>(".pl-practice .pl-big") ?? el?.querySelector<HTMLButtonElement>("button"))?.focus();
+    (el?.querySelector<HTMLButtonElement>(".pl-practice .pl-big") ?? el?.querySelector<HTMLButtonElement>("button:not(.pl-back)"))?.focus();
   }, [group]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 

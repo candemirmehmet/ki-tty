@@ -326,7 +326,7 @@ export const STORIES: readonly StoryWalk[] = [
     id: "times-board", pkg: "R1", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
     drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false,
     why: {
-      steep: "the practice bar shows once a round reaches its paint, done or shown phase (Practice.tsx:173, 307, 407)",
+      steep: "the practice bar shows once a round reaches its paint, done or shown phase (Practice.tsx:177, 312, 413)",
       drag: "no step with a free piece and an open spot; rows and cells are taps",
     },
   },

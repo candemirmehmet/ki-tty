@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
+  BackArrow,
   HundredBoard,
   Hint,
   JudgeButtons,
@@ -96,16 +97,18 @@ export function PracticeView({ p, onBack }: { p: TimesPractice; onBack: () => vo
   const st = p.st;
   if (!st) return null;
   const bar = (guide: boolean) => <PracticeBar practice={p.bar} back={{ label: KIT.back, onClick: onBack }} guide={guide} />;
-  if (st.round.kind === "B") return <BothRound key={st.n} round={st.round} bar={bar} />;
-  if (st.round.kind === "C") return <ClaimRound key={st.n} round={st.round} bar={bar} />;
-  return <InOutRound key={st.n} round={st.round} guess={st.guess} bar={bar} />;
+  // A way out from the first moment of a round; the bar brings its own arrow once it shows.
+  const back = <BackArrow label={KIT.back} onClick={onBack} />;
+  if (st.round.kind === "B") return <BothRound key={st.n} round={st.round} bar={bar} back={back} />;
+  if (st.round.kind === "C") return <ClaimRound key={st.n} round={st.round} bar={bar} back={back} />;
+  return <InOutRound key={st.n} round={st.round} guess={st.guess} bar={bar} back={back} />;
 }
 
 type Bar = (guide: boolean) => ReactNode;
 
 const rowLayer = (id: string, cells: readonly number[]): BoardLayer => ({ id, cells, look: "fill", color: COLOR.row, state: T.cell.painted });
 
-function InOutRound({ round, guess, bar }: { round: Round; guess: "in" | "out" | null; bar: Bar }) {
+function InOutRound({ round, guess, bar, back }: { round: Round; guess: "in" | "out" | null; bar: Bar; back: ReactNode }) {
   const k = useKitty();
   const key = useKeys();
   const act = useRef<HTMLDivElement>(null);
@@ -159,6 +162,7 @@ function InOutRound({ round, guess, bar }: { round: Round; guess: "in" | "out" |
       </Scene>
       <Actions compact>
         <div ref={act} className="tb-act">
+          {(phase === "verdict" || phase === "fill") && back}
           {phase === "verdict" && (
             <JudgeButtons
               size="compact"
@@ -177,7 +181,7 @@ function InOutRound({ round, guess, bar }: { round: Round; guess: "in" | "out" |
   );
 }
 
-function BothRound({ round, bar }: { round: Round; bar: Bar }) {
+function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNode }) {
   const k = useKitty();
   const count = useCounting();
   const key = useKeys();
@@ -302,6 +306,7 @@ function BothRound({ round, bar }: { round: Round; bar: Bar }) {
       </Scene>
       <Actions compact>
         <div ref={act} className="tb-act">
+          {(phase === "hunt" || phase === "next" || phase === "fill") && back}
           {phase === "next" && <NumberChoices options={opts} onPick={choose} />}
           {phase === "fill" && <FillButton onClick={fill} />}
           {(phase === "paint" || phase === "done") && bar(phase === "done")}
@@ -311,7 +316,7 @@ function BothRound({ round, bar }: { round: Round; bar: Bar }) {
   );
 }
 
-function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
+function ClaimRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNode }) {
   const k = useKitty();
   const key = useKeys();
   const idle = useIdleTap();
@@ -394,6 +399,7 @@ function ClaimRound({ round, bar }: { round: Round; bar: Bar }) {
       </Scene>
       <Actions compact>
         <div ref={act} className="tb-act">
+          {(phase === "verdict" || phase === "tap") && back}
           {phase === "verdict" && (
             <JudgeButtons
               size="compact"
