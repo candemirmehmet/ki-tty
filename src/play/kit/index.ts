@@ -143,6 +143,7 @@ export {
   StartButton,
   TitleCard,
   Txt,
+  WHY_SETTLE_MS,
   WhyChooser,
   useCounting,
 } from "./ui.tsx";
