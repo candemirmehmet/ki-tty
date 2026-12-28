@@ -14,6 +14,7 @@ import {
   StartButton,
   TitleCard,
   Txt,
+  WHY_SETTLE_MS,
   WhyChooser,
   pick,
   sfx,
@@ -88,6 +89,8 @@ export function CoinsStory() {
   const [tries10, setTries10] = useState(0);
   // A double tap says a reaction once: "Ja, immer" while its explanation runs, a WHY card while its own runs.
   const gentle = useRef(false);
+  // When the WHY opened: the second tap of a double tap on «Nein, nur manchmal» lands on the hint below the cards.
+  const whyAt = useRef(0);
   const whyRun = useRef<string | null>(null);
   const [exIdx, setExIdx] = useState(0);
   const [from, setFrom] = useState<"idea" | "examples">("examples");
@@ -311,6 +314,7 @@ export function CoinsStory() {
     k.cut();
     if (a === "sometimes") {
       sfx.page();
+      whyAt.current = performance.now();
       setDecidePhase("why");
       return;
     }
@@ -517,7 +521,17 @@ export function CoinsStory() {
                 right="a"
                 onPick={why}
               />
-              <Hint key={`h${s.visit}`} line={T.hintWhy} />
+              <div
+                style={{ display: "contents" }}
+                onClickCapture={(e) => {
+                  if (performance.now() - whyAt.current < WHY_SETTLE_MS) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }
+                }}
+              >
+                <Hint key={`h${s.visit}`} line={T.hintWhy} />
+              </div>
             </>
           )}
         </Actions>
