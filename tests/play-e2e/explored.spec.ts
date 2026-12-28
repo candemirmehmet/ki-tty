@@ -2,6 +2,7 @@
 import type { Page, TestInfo } from "@playwright/test";
 import { KIT } from "../../src/play/kit/text.ts";
 import { T as BALANCE } from "../../src/play/stories/balance/text.ts";
+import { T as CLOCK } from "../../src/play/stories/clock-hands/text.ts";
 import { T as COINS } from "../../src/play/stories/coins/text.ts";
 import { fits, only, shot } from "./checks/helpers.ts";
 import { expect, test } from "./fixtures.ts";
@@ -143,7 +144,15 @@ test.describe("explored map", { tag: [...KIT_TAGS] }, () => {
     expect(many?.inside, "the paw lies inside its narrow tile").toBe(true);
     expect(many?.fromTop).toBe(8);
     expect(many?.fromRight).toBe(8);
+    expect(many?.iconOverlapPx2, "the paw stays clear of the narrow icon").toBe(0);
     await expect(page.locator(PAW)).toHaveCount(1);
+    // The cuckoo clock is the tallest door icon (126 px, play.css): its paw on a narrow tile is the tightest case.
+    await openAndBack(page, walk, info, CLOCK.title.de);
+    const clock = await pawPlace(page, CLOCK.title.de);
+    info.annotations.push({ type: "paw cuckoo clock", description: JSON.stringify(clock) });
+    expect(clock?.inside, "the paw lies inside the cuckoo clock tile").toBe(true);
+    expect(clock?.iconOverlapPx2, "the paw stays clear of the cuckoo clock").toBe(0);
+    await expect(page.locator(PAW), "a paw on coins and on the cuckoo clock, both opened").toHaveCount(2);
     await fits(walk, "full door with a paw");
     await noCount(page, "full door with a paw");
     await shot(page, info, "U02", "full-door-with-paw");

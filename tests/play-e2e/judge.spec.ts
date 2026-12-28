@@ -292,10 +292,22 @@ for (const s of STORIES) {
       await walk.open(id);
       await walk.goStep((await walk.stepsOfKind("practice"))[0] ?? (await walk.stepCount()) - 1);
       await page.waitForTimeout(3000);
-      const numbers = await boardNumbers(page);
-      await walk.setLang("tr");
-      await page.waitForTimeout(800);
-      expect(await boardNumbers(page), "walk:K1-lang-holds: the round's numbers").toEqual(numbers);
+      if (s.langNumbers === "perLang") {
+        // The digits change with the money; the round kind on the root is what the switch keeps.
+        const kind = () =>
+          page.locator(`[class*='${id}-round-']`).first().evaluate((e, p) => [...e.classList].find((c) => c.startsWith(p)) ?? null, `${id}-round-`);
+        const before = await kind();
+        expect(before, `a ${id}-round-<kind> root on the practice step`).not.toBeNull();
+        await walk.setLang("tr");
+        await page.waitForTimeout(800);
+        expect(await kind(), "walk:K1-lang-holds: the round's kind").toBe(before);
+        test.info().annotations.push({ type: "langNumbers", description: `${id}: ${s.why.langNumbers ?? ""}` });
+      } else {
+        const numbers = await boardNumbers(page);
+        await walk.setLang("tr");
+        await page.waitForTimeout(800);
+        expect(await boardNumbers(page), "walk:K1-lang-holds: the round's numbers").toEqual(numbers);
+      }
     });
 
     test(`walk:K1-double-tap ${id}: a double tap while KI-tty speaks says no line twice and moves on at most once`, async ({ page, walk }) => {

@@ -168,7 +168,7 @@ test("walk:number-train-claim-check: after the verdict wagon 2 shows 7 beside th
 
 test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, clears her arcs, says the opener in Turkish", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
-  test.setTimeout(180_000);
+  test.setTimeout(420_000);
   await walk.open(ID);
   await toPractice(walk);
   await page.waitForTimeout(1200);
@@ -188,6 +188,40 @@ test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, clear
   const heard = (await walk.heard()).slice(before);
   expect(heard.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), "German heard after the switch").toEqual([]);
   await checkScreen(walk, "practice in Turkish", TABLETS.includes(info.project.name));
+
+  // Snow half cleared: a round with two wagons under snow, the first one found, then the switch.
+  await walk.setLang("de");
+  await page.waitForTimeout(1500);
+  const twoSnow = page.locator(".pl-story .number-train-round-snow[data-hidden='2']");
+  for (let i = 0; i < 20 && (await twoSnow.count()) === 0; i++) await nextRound(page, walk);
+  await expect(twoSnow, "a snow round with two hidden wagons within 20 rounds").toHaveCount(1);
+  // The train's digits with the snow on: the same round shows the same ones after the switch.
+  const digits = () =>
+    round(page).evaluate((e) => {
+      const c = e.cloneNode(true) as HTMLElement;
+      c.querySelectorAll(".pl-hint, .nt-choices, [aria-hidden='true']").forEach((x) => x.remove());
+      return (c.textContent ?? "").match(/\d+/g) ?? [];
+    });
+  await page.waitForTimeout(800);
+  const start = await digits();
+  await pressOpen(walk, round(page).locator(".nt-wagon-tap").first());
+  await page.waitForTimeout(400);
+  await tryChoices(walk, round(page).locator(".nt-choices button"), async () => (await round(page).getAttribute("data-solved")) !== "0");
+  await expect(round(page), "half the snow cleared").toHaveAttribute("data-solved", "1");
+  const snowStep = await walk.currentStep();
+  const at = (await walk.heard()).length;
+  await walk.setLang("tr");
+  await expect
+    .poll(async () => (await walk.heard()).slice(at).map(lineOf).includes(T.practice.snowAsk2.tr), { timeout: 10_000, message: "snow: the two-wagon opener in Turkish" })
+    .toBe(true);
+  expect(await walk.currentStep(), "snow: the same step").toBe(snowStep);
+  await expect(twoSnow, "snow: the same kind").toHaveCount(1);
+  await expect(round(page), "snow: the snow is back").toHaveAttribute("data-solved", "0");
+  await expect(round(page), "snow: back at the wagon tap").toHaveAttribute("data-phase", "tap");
+  expect(await digits(), "snow: the same train").toEqual(start);
+  const snowHeard = (await walk.heard()).slice(at);
+  expect(snowHeard.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), "snow: German heard after the switch").toEqual([]);
+  await checkScreen(walk, "snow half cleared in Turkish", TABLETS.includes(info.project.name));
 });
 
 test("walk:number-train-leave-mid-show: Nochmal during the roll-out ends the show and says only the new round's lines", TAGS, async ({ page, walk }, info) => {

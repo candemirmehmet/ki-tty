@@ -50,6 +50,11 @@ test("walk:fish-steep-b-empties: part b eats every piece and the need panel read
   const card = page.locator(".pl-why-card").first();
   await expect(card).toBeVisible({ timeout: 10_000 });
   expect(await pressOpen(walk, card), "a guess card opens").toBe(true);
+  // The kit WhyChooser drops a tap within WHY_SETTLE_MS (400 ms) of showing, without aria-disabled: a press
+  // that fast is lost and part b stays in its guess phase. Any guess moves on, so press once more if needed.
+  await page.waitForTimeout(800);
+  if ((await page.locator(".pl-why").count()) > 0) await walk.press(card);
+  await expect(page.locator(".pl-why"), "the guess is taken").toHaveCount(0, { timeout: 5000 });
   await page.waitForTimeout(800);
   await walk.press(page.locator(".pl-help"));
   await page.waitForTimeout(800);

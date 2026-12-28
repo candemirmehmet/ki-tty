@@ -31,7 +31,12 @@ describe("walk stories", () => {
       if (!s.drag) expect(s.why.drag, `${s.id} drag`).toBeTruthy();
       if (!s.uprightArea) expect(s.why.uprightArea, `${s.id} uprightArea`).toBeTruthy();
       if (s.decision === "none") expect(s.why.decision, `${s.id} decision`).toBeTruthy();
+      if (s.langNumbers === "perLang") expect(s.why.langNumbers, `${s.id} langNumbers`).toBeTruthy();
     }
+  });
+
+  it("money-point shows its amounts in the local money of each language", () => {
+    expect(STORIES.find((s) => s.id === "money-point")?.langNumbers).toBe("perLang");
   });
 
   it("the wide list is closed", () => {
