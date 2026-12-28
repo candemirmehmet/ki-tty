@@ -360,7 +360,7 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
           </span>
         )}
         {(building || phase === "solve" || phase === "over") && bar}
-        {phase === "over" && whenOver}
+        {phase === "over" && <span className="bl-over-more">{whenOver}</span>}
       </Actions>
       <style href="ki-tty-balance" precedence="default">
         {LOOK}
@@ -391,5 +391,8 @@ const RIDDLE_LOOK = `
 .pl-spot.bl-panspot { box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; align-content: flex-end; gap: 2px; width: 256px; min-height: 52px; border-radius: 14px; }
 /* Her phase button beside the bar (back, Nochmal, Steiler: 421 px) in one row: the compact verdict size, one line. */
 .pl-actions .bl-act { display: inline-flex; white-space: nowrap; }
+/* Over: "Noch ein Beispiel" is a second row at the story's bottom edge, where its hover spring (scale and tilt) overhung
+   the story by 2 px and made it scroll. The margin gives the spring room; the scene has slack above. */
+.pl-actions .bl-over-more { display: inline-flex; margin-bottom: 12px; }
 .pl-actions .bl-act .pl-big { min-height: 64px; padding: 8px 20px; font-size: 22px; gap: 8px; }
 `;
