@@ -518,6 +518,7 @@ export function Worker({
       <Scene>
         <PickPlace onPlace={place}>
           <div className="nb-fit">
+            {/* data-says is read only by the walk driver (tests/play-e2e/mid/neighbours.ts); nothing in the app uses it. */}
             <div ref={root} className={`nb-wrap${marker ? ` ${marker}` : ""}`} data-calm={k.calm} data-says={says}>
               <Street
                 h={s.h}

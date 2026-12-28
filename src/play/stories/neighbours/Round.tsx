@@ -371,6 +371,7 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
         <Scene>
           <PickPlace onPlace={() => undefined}>
             <div className="nb-fit">
+              {/* data-says is read only by the walk driver (tests/play-e2e/mid/neighbours.ts); nothing in the app uses it. */}
               <div ref={wrap} className={`nb-wrap neighbours-round-${part}`} data-calm={k.calm} data-says={soundsOf(opening, k.lang) + soundsOf(hint, k.lang)}>
                 <Street
                   h={h}
