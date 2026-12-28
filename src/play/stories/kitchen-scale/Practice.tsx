@@ -45,6 +45,25 @@ function makeRound(n: Draw<PKey>, band: Band): KsRound {
 
 type Phase = "start" | "ask" | "check" | "done";
 
+/** The help (Was soll ich tun?) and the hint under the board for a round in a phase. */
+export function roundLines(r: KsRound, phase: Phase): { help: Bi; hint: Bi } {
+  const done = phase === "done";
+  const help: Bi =
+    done ? T.practice.doneHelp
+    : r.kind === "weigh" ? (phase === "ask" ? T.practice.weighHelp : T.common.help)
+    : r.kind === "big" ? (phase === "start" ? T.practice.bigHelp : T.practice.bigCheck)
+    : r.kind === "fewest" ? T.common.help
+    : T.practice.convertHelp;
+  const hint: Bi =
+    done ? T.practice.doneHint
+    : r.kind === "weigh" ? (phase === "ask" ? T.practice.weighHint : T.common.hint)
+    : r.kind === "big" ? (phase === "start" ? T.practice.bigHint : T.practice.bigCheck)
+    : r.kind === "fewest" ? T.practice.fewestHint
+    : r.claim ? T.practice.bigHint
+    : T.practice.convertHint;
+  return { help, hint };
+}
+
 export function PracticeStep({ practice, onBack }: { practice: PracticeT<PKey>; onBack: () => void }) {
   if (!practice.nums) return null;
   return <Round key={practice.round} nums={practice.nums} band={practice.band} practice={practice} onBack={onBack} />;
@@ -98,20 +117,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
 
   // ---- the help and hint of the moment
   const done = phase === "done";
-  const help: Bi =
-    done ? T.practice.doneHelp
-    : r.kind === "weigh" ? (phase === "ask" ? T.practice.weighHelp : T.common.help)
-    : r.kind === "big" ? (phase === "start" ? T.practice.bigHelp : T.practice.bigCheck)
-    : r.kind === "fewest" ? T.common.help
-    : r.claim ? T.practice.bigHint
-    : T.practice.convertHelp;
-  const hint: Bi =
-    done ? T.practice.doneHint
-    : r.kind === "weigh" ? (phase === "ask" ? T.practice.weighHint : T.common.hint)
-    : r.kind === "big" ? (phase === "start" ? T.practice.bigHint : T.practice.bigCheck)
-    : r.kind === "fewest" ? T.practice.fewestHint
-    : r.claim ? T.practice.bigHint
-    : T.practice.convertHint;
+  const { help, hint } = roundLines(r, phase);
   useHelp(help);
 
   // ---- weigh
