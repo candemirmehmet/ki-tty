@@ -331,8 +331,10 @@
   border: 0; border-radius: 32px; background: var(--card); box-shadow: 0 8px 0 #0001;
 }
 @media (hover: hover) { .pl-tile:hover { background: #fff; } }
-/* Clip: an icon scaled down still lays out at full width, and the outer columns then scroll the story box sideways. */
-.pl-tile-icon { display: grid; place-items: center; min-height: 110px; overflow: clip; }
+.pl-tile-icon { display: grid; place-items: center; min-height: 110px; }
+/* A door icon is 110 px wide with about 20 px blank on each side; a door in six columns is narrower, so the outer
+   icons spilled 9 px past the story box and it scrolled sideways. The door clips only that blank margin. */
+.pl-doors .pl-door { overflow: clip; }
 /* U01: one wide tile above the doors. The story's icon is drawn for a 110 px tile, so it is scaled into the row. */
 .pl-tile.pl-resume {
   flex-direction: row; align-self: center; width: min(100%, 640px); min-height: 72px; padding: 8px 28px; gap: 18px;

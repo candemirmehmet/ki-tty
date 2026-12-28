@@ -29,8 +29,9 @@ describe("kit: Monday batch", () => {
     expect(Number(frames![1])).toBeLessThanOrEqual(1.08);
   });
 
-  it("story icons on Home are clipped to their box (MB-3)", () => {
-    expect(css).toMatch(/\.pl-tile-icon \{[^}]*overflow: clip/);
+  it("a door clips its icon's blank margin; the icon box itself is not clipped (MB-3)", () => {
+    expect(css).toMatch(/\.pl-doors \.pl-door \{[^}]*overflow: clip/);
+    expect(css).not.toMatch(/\.pl-tile-icon \{[^}]*overflow: clip/);
   });
 
   it("grid hover rules sit only inside @media (hover: hover) (1b m8)", () => {
