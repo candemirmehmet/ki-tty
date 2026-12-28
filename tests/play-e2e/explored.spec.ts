@@ -160,9 +160,9 @@ test.describe("explored map", { tag: [...KIT_TAGS] }, () => {
     await expect(page.locator(".pl-resume")).toHaveCount(1);
     await expect(page.locator(PAW)).toHaveCount(0);
     await noCount(page, "home");
-    // Page scroll only: the door icons of the outer columns already spill 9 px sideways inside the story box at
-    // 1024 x 768, with or without a paw (the doors carry none); that belongs to the doors, not to this check.
     expect(overflows(await walk.scrollView("document")), "home after one story: the page scrolls").toBe(false);
+    // The door icons of the outer columns once spilled 9 px sideways inside the story box at 1024 x 768.
+    expect(overflows(await walk.scrollView(".pl-story")), "home after one story: the story box scrolls").toBe(false);
     await shot(page, info, "U02", "home-no-paw");
   });
 });
