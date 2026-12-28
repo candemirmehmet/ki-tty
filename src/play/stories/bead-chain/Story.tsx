@@ -60,13 +60,29 @@ export function useFocusIn(ref: RefObject<HTMLElement | null>, sel: string, key:
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** Bead pictures to pick one from, in the Scene under the strip: JudgeButtons, shuffled per mount, one tone. */
-export function BeadChoices({ beads, onPick }: { beads: readonly Bead[]; onPick: (b: Bead) => void }) {
+/**
+ * Bead pictures to pick one from, in the Scene under the strip: JudgeButtons, one tone. Shuffled per mount, or with
+ * `kept` in the order of `beads` (practice: the draw places the right one, and a language switch remounts).
+ * `picked` marks her pick while the choices stay on screen, `disabled` after it.
+ */
+export function BeadChoices({
+  beads,
+  onPick,
+  kept = false,
+  picked = null,
+  disabled = false,
+}: {
+  beads: readonly Bead[];
+  onPick: (b: Bead) => void;
+  kept?: boolean;
+  picked?: Bead | null;
+  disabled?: boolean;
+}) {
   // JudgeButtons takes 2 or 3 choices as a tuple; the draws never give more than 3.
   const choices = beads.map((b): JudgeChoice<Bead> => ({ id: b, line: T.bead[b], picture: <BeadSvg bead={b} size={48} /> })) as unknown as readonly [JudgeChoice<Bead>, JudgeChoice<Bead>];
   return (
-    <div className="bc-choices">
-      <JudgeButtons size="compact" choices={choices} onPick={onPick} />
+    <div className="bc-choices" data-picked={picked === null ? undefined : beads.indexOf(picked)}>
+      <JudgeButtons size="compact" choices={choices} onPick={onPick} disabled={disabled} order={kept ? beads.map((_, i) => i) : undefined} />
     </div>
   );
 }
@@ -94,10 +110,21 @@ const upTo = (k: number) => (n: number) => (n <= k ? main(n) : null);
 
 export function BeadChainStory() {
   const k = useKitty();
-  const sayIdea = () => k.say(T.idea.idea, { mood: "proud", then: () => k.say(T.idea.idea2, { then: () => k.say(T.idea.useful, { mood: "happy" }) }) });
+  // The long bar is scenery that idea2 explains, so it shows with that line. Its room is kept, so a lost `then`
+  // only leaves it hidden and never blocks the step.
+  const [long, setLong] = useState(false);
+  const sayIdea = () =>
+    k.say(T.idea.idea, {
+      mood: "proud",
+      then: () => {
+        setLong(true);
+        k.say(T.idea.idea2, { then: () => k.say(T.idea.useful, { mood: "happy" }) });
+      },
+    });
   const s = useSteps(STEPS, {
     onEnter: (id) => {
       k.setHat(null);
+      setLong(false);
       if (id === "why") k.say(T.why.lead, { mood: "thinking", then: () => k.say(KIT.whyPrompt, { mood: "curious" }) });
       if (id === "idea") sayIdea();
     },
@@ -134,7 +161,7 @@ export function BeadChainStory() {
           />
         );
       case "idea":
-        return <IdeaPart key={s.visit} onPractise={() => s.go("practice")} />;
+        return <IdeaPart key={s.visit} long={long} onPractise={() => s.go("practice")} />;
       case "practice":
         return <PracticeView key={s.visit} onBack={() => s.go("idea")} />;
     }
@@ -514,7 +541,7 @@ function WhyPart({ onRight }: { onRight: () => void }) {
   );
 }
 
-function IdeaPart({ onPractise }: { onPractise: () => void }) {
+function IdeaPart({ long, onPractise }: { long: boolean; onPractise: () => void }) {
   return (
     <>
       <Scene>
@@ -523,7 +550,7 @@ function IdeaPart({ onPractise }: { onPractise: () => void }) {
             <CoreSign core={MAIN} />
           </div>
           <Thread from={1} bead={main} len={3} frames={4} label={T.board.label} scope="bc-idea" />
-          <Strip core={MAIN} blocks={7} long />
+          <Strip core={MAIN} blocks={7} long longShown={long} />
           <div className="bc-card">
             <Txt line={T.idea.card} />
           </div>

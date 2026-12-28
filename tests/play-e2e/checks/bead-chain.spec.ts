@@ -6,7 +6,7 @@ import { expect, lineOf, test } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
 import { TABLETS, checkScreen } from "../mid/types.ts";
 import { storyTags } from "../stories.ts";
-import { actionsButton, fits, only, pressOpen, row, shot, toPractice } from "./helpers.ts";
+import { actionsButton, fits, helpRing, only, pressOpen, ringAgainst, row, shot, toPractice } from "./helpers.ts";
 
 const ID = "bead-chain";
 const TAGS = { tag: storyTags(row(ID)) };
@@ -235,4 +235,65 @@ test("walk:bead-chain-every-step-fresh: every step opens fresh from a stored res
       await shot(page, info, ID, `practice-steep-${kind}`);
     }
   }
+});
+
+/** The beads of the round's choices, in screen order, read from their names in either language. */
+async function choiceBeads(page: Page): Promise<string[]> {
+  const names = await round(page).locator(".bc-choices button").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label") ?? ""));
+  return names.map((n) => Object.entries(T.bead).find(([, l]) => l.de === n || l.tr === n)?.[0] ?? `?${n}`);
+}
+
+test("walk:bead-chain-pick-kept: practice choices keep the drawn order through language switches, the hand goes to the stamp, her pick stays during the show", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(180_000);
+  await walk.open(ID);
+  await toPractice(walk);
+  await page.waitForTimeout(1200);
+  await expect(round(page)).toHaveAttribute("data-phase", "pick");
+  const first = await choiceBeads(page);
+  // Three switch pairs: a fresh shuffle per mount keeps the order by chance at most 1 in 8 times.
+  for (let i = 0; i < 3; i++) {
+    await walk.setLang("tr");
+    await page.waitForTimeout(700);
+    await walk.setLang("de");
+    await page.waitForTimeout(700);
+    expect(await choiceBeads(page), `the order after switch pair ${i + 1}`).toEqual(first);
+  }
+  await page.waitForTimeout(800);
+  const ring = await helpRing(page, walk);
+  expect(ring, "help brings a ring").not.toBeNull();
+  expect((await ringAgainst(page, ring!, ".pl-story .pl-actions .pl-big[data-tone='sun']")).is, "the hand rings the stamp").toBe(true);
+  const n = first.length;
+  await pressOpen(walk, round(page).locator(".bc-choices button").first());
+  await expect(page.locator(".pl-turn[data-turn='watch']"), "the auto-stamp runs").not.toHaveCount(0, { timeout: 2000 });
+  const picked = round(page).locator(".bc-choices button").first();
+  await expect(round(page).locator(".bc-choices button"), "the choices stay during the show").toHaveCount(n);
+  expect(await picked.evaluate((b) => getComputedStyle(b).outlineStyle), "her pick is marked").toBe("solid");
+  await expect(round(page)).toHaveAttribute("data-phase", "done", { timeout: 20_000 });
+  await expect(round(page).locator(".bc-choices button"), "the choices stay after the reveal").toHaveCount(n);
+  expect(await choiceBeads(page), "in the same order").toEqual(first);
+  await checkScreen(walk, "practice after the reveal", TABLETS.includes(info.project.name));
+});
+
+test("walk:bead-chain-idea-bar: the long bar comes with the line idea2, not before", TAGS, async ({ page, walk }, info) => {
+  only(info, "chrome", "tablet-landscape");
+  test.setTimeout(120_000);
+  await walk.open(ID);
+  // The walk's voice ends lines fast, so this records what was heard at the first frame the bar is visible.
+  await page.evaluate(() => {
+    const w = window as unknown as { __barHeard: string[] | null; __walkHeard?: string[] };
+    w.__barHeard = null;
+    const from = (w.__walkHeard ?? []).length;
+    const seen = () => {
+      const bar = document.querySelector<HTMLElement>(".pl-story .bead-chain-idea .bc-long");
+      if (w.__barHeard === null && bar && getComputedStyle(bar).visibility === "visible") w.__barHeard = (w.__walkHeard ?? []).slice(from);
+    };
+    new MutationObserver(seen).observe(document.body, { subtree: true, childList: true, attributes: true });
+  });
+  await walk.goStep(STEP_NAMES.indexOf("idea"));
+  const bar = page.locator(".pl-story .bead-chain-idea .bc-long");
+  await expect(bar, "the long bar comes").toBeVisible({ timeout: 40_000 });
+  const atShow = ((await page.evaluate(() => (window as unknown as { __barHeard: string[] | null }).__barHeard)) ?? []).map(lineOf);
+  expect(atShow, "the line idea was said before the bar showed").toContain(T.idea.idea.de);
+  expect(atShow, "the line useful (after idea2) was not said before the bar showed").not.toContain(T.idea.useful.de);
 });

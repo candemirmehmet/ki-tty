@@ -84,6 +84,8 @@ export const LOOK = `
 .bc-stage .bc-choices { display: flex; justify-content: center; min-height: 64px; gap: 8px; }
 .bc-stage .bc-choices .pl-decision { flex-wrap: nowrap; gap: 8px; }
 .bc-stage .bc-choices .pl-big { flex: none; white-space: nowrap; }
+/* Her pick stays marked while the choices are locked for the show, as NumberChoices' picked. */
+.bc-choices[data-picked="0"] .pl-big:nth-child(1), .bc-choices[data-picked="1"] .pl-big:nth-child(2), .bc-choices[data-picked="2"] .pl-big:nth-child(3) { outline: 4px solid var(--violet, #6c7bd9); outline-offset: 2px; opacity: 1; }
 .bc-picked { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; }
 .bc-card { padding: 8px 16px; border-radius: 14px; background: #fff; border: 2px solid ${FRAME_COLOR}; font-size: 20px; font-weight: 700; text-align: center; max-width: 560px; }
 .bc-both { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }

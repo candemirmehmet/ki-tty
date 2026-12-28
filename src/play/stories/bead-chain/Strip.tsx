@@ -15,9 +15,11 @@ export interface StripProps {
   readonly ring?: readonly number[];
   /** Below the blocks: the long bar of 99 beads and place 100 (step idea). */
   readonly long?: boolean;
+  /** False keeps the long bar's room but hides it, until the line idea2 explains it. */
+  readonly longShown?: boolean;
 }
 
-export function Strip({ core, blocks, tag, ring = [], long = false }: StripProps) {
+export function Strip({ core, blocks, tag, ring = [], long = false, longShown = true }: StripProps) {
   return (
     <CountStrip
       kind="blocks"
@@ -30,7 +32,7 @@ export function Strip({ core, blocks, tag, ring = [], long = false }: StripProps
       after={
         long
           ? (avail) => (
-              <div className="bc-long" style={{ justifyContent: "center", marginTop: 6 }}>
+              <div className="bc-long" style={{ justifyContent: "center", marginTop: 6, visibility: longShown ? undefined : "hidden" }}>
                 <span>1</span>
                 <span className="bc-long-bar" style={{ width: Math.min(420, avail - 120) }} />
                 <span>99</span>
