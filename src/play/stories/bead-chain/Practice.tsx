@@ -127,6 +127,7 @@ function PickView({ round, practice, back, first, onDone }: RoundProps & { round
   const need = Math.ceil(far / L);
   const [frames, setFrames] = useState(0);
   const [phase, setPhase] = useState<PickPhase>("pick");
+  const [picked, setPicked] = useState<Bead | null>(null);
   const [out, setOut] = useState(false);
   const scene = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -147,6 +148,7 @@ function PickView({ round, practice, back, first, onDone }: RoundProps & { round
     k.cut();
     const right = b === beadAt(core, far);
     if (!right) sfx.lookAgain();
+    setPicked(b);
     setPhase("show");
     auto.run(frames, need, () => {
       setOut(true);
@@ -187,14 +189,15 @@ function PickView({ round, practice, back, first, onDone }: RoundProps & { round
             fly={out ? { key: "out", order: [], stagger: 0 } : null}
           />
           <Strip core={core} blocks={frames} tag={far} ring={frames >= need ? [far] : []} />
-          {phase === "pick" ? <BeadChoices beads={round.options} onPick={pick} /> : <div className="bc-picked" />}
+          <BeadChoices beads={round.options} onPick={pick} kept picked={picked} disabled={phase !== "pick"} />
           {phase === "pick" && <Hint line={hint} />}
         </div>
       </Scene>
       {phase === "pick" ? (
         <Actions compact>
           <BackArrow label={back.label} onClick={back.onClick} />
-          {frames < need && <StampButton onClick={stamp} />}
+          {/* The help line names the stamp first, so the hand goes there and not to the decision. */}
+          {frames < need && <StampButton guide onClick={stamp} />}
         </Actions>
       ) : (
         <Bar practice={practice} back={back} done={phase === "done"} bar={bar} />
