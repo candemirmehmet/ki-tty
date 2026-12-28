@@ -199,6 +199,40 @@ describe("number-train rounds", () => {
     for (let i = 2; i < kinds.length; i++) expect(kinds[i] === kinds[i - 1] && kinds[i] === kinds[i - 2]).toBe(false);
   });
 
+  it("every claim round holds KI-tty's number f x d among the options (normal and steep, 2000 rounds each)", () => {
+    const rand = mulberry32(47);
+    let seen = 0;
+    for (const band of ["normal", "steep"] as const) {
+      let r: Round = nextRound(firstRound(rand), band, band === "steep", rand);
+      for (let i = 0; i < 2000; i++) {
+        r = nextRound(r, band, false, rand);
+        if ((r.kind !== "far" && r.kind !== "far2") || !r.claim) continue;
+        seen++;
+        const right = wagonAt(r.a, r.d, r.f);
+        expect(r.options).toContain(r.f * r.d);
+        expect(r.options).toContain(right);
+        expect(r.options).toHaveLength(r.kind === "far" ? 3 : 4);
+        expect(new Set(r.options).size).toBe(r.options.length);
+        expect([...r.options].sort((x, y) => x - y)).toEqual(r.options);
+        expect(r.options.includes(right - 1) && r.options.includes(right + 1)).toBe(false);
+        expect(Math.min(...r.options)).toBeGreaterThanOrEqual(1);
+      }
+    }
+    expect(seen).toBeGreaterThan(200);
+  });
+
+  it("farOptions with KI-tty's number kept: every fails draw, count 3 and 4, holds f x d", () => {
+    const rand = mulberry32(53);
+    for (let i = 0; i < 2000; i++) {
+      const band = i % 2 ? "normal" : "far2";
+      const r = drawFar(undefined, band, "fails", rand);
+      const o = farOptions(r.a, r.d, r.f, band === "normal" ? 3 : 4, rand, r.f * r.d);
+      expect(o).toContain(r.f * r.d);
+      expect(o).toContain(wagonAt(r.a, r.d, r.f));
+      expect(new Set(o).size).toBe(o.length);
+    }
+  });
+
   it("relang keeps the kind and the numbers", () => {
     const rand = mulberry32(43);
     const r = nextRound(firstRound(rand), "steep", false, rand);

@@ -245,7 +245,7 @@ function CheckView({ round, practice, back }: RoundProps & { round: CheckRound }
   const said = useRef<"yes" | "no">("yes");
   const scene = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  useHelp(T.steep.claimHelp);
+  useHelp(phase === "check" ? T.jumps.gapHelp : T.steep.claimHelp);
   useFocusIn(phase === "done" ? bar : scene, phase === "verdict" ? "[data-decision] button" : phase === "check" ? ".nt-gap" : ".pl-practice .pl-big", phase);
   useEffect(() => {
     k.say(T.steep.claim, { mood: "proud" });
