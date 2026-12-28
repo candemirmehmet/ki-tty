@@ -43,10 +43,23 @@ export function drawFar(last: Far | undefined, band: "normal" | "far2", rule: "n
   return { a, d, f };
 }
 
-/** Options for wagon f: slips forgot the start (f d, left out when a = d), one jump too many, the start left out, one jump short. */
-export function farOptions(a: number, d: number, f: number, count: 3 | 4, rand: () => number = Math.random): number[] {
+/**
+ * Options for wagon f: slips forgot the start (f d, left out when a = d), one jump too many, the start left out, one jump short.
+ * `keep`: a number that must be among the options (in claim rounds KI-tty's f x d, so she finds KI-tty's number). When the
+ * draw left it out, it takes the place of a wrong face: a filler before a slip, the biggest first, and never so that the
+ * answer sits between its two neighbours.
+ */
+export function farOptions(a: number, d: number, f: number, count: 3 | 4, rand: () => number = Math.random, keep?: number): number[] {
+  const right = wagonAt(a, d, f);
   const slips = [...(a === d ? [] : [f * d]), a + f * d, (f - 1) * d, a + (f - 2) * d];
-  return answerOptions(wagonAt(a, d, f), slips, { count, key: "p03-far", min: 1, rand });
+  const options = answerOptions(right, slips, { count, key: "p03-far", min: 1, rand });
+  if (keep === undefined || keep === right || keep < 1 || options.includes(keep) || options.length < 2) return options;
+  const wrong = options.filter((n) => n !== right).reverse();
+  const order = [...wrong.filter((n) => !slips.includes(n)), ...wrong.filter((n) => slips.includes(n))];
+  const swap = (out: number) => [...options.filter((n) => n !== out), keep].sort((x, y) => x - y);
+  const threeInRow = (o: readonly number[]) => o.includes(right - 1) && o.includes(right + 1);
+  const ok = order.map(swap).find((o) => !threeInRow(o));
+  return ok ?? swap(order[0]);
 }
 
 export interface Snow {
@@ -119,7 +132,7 @@ const lastSnow = (prev: Round | null): Snow | undefined => (prev && "hidden" in 
 function farRound(kind: "far" | "far2", prev: Round | null, claim: boolean, rand: () => number): FarRound {
   const right = claim ? kittyRight(undefined, rand) : false;
   const t = drawFar(lastFar(prev), kind === "far" ? "normal" : "far2", claim ? (right ? "holds" : "fails") : "none", rand);
-  return { kind, band: kind === "far" ? "normal" : "steep", ...t, options: farOptions(t.a, t.d, t.f, kind === "far" ? 3 : 4, rand), claim: claim ? { right } : null, streak: streakOf(prev, kind) };
+  return { kind, band: kind === "far" ? "normal" : "steep", ...t, options: farOptions(t.a, t.d, t.f, kind === "far" ? 3 : 4, rand, claim ? t.f * t.d : undefined), claim: claim ? { right } : null, streak: streakOf(prev, kind) };
 }
 
 function snowRound(kind: "snow" | "big", prev: Round | null, rand: () => number): SnowRound {

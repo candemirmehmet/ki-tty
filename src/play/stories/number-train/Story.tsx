@@ -220,7 +220,6 @@ function JumpsPart({ onNext }: { onNext: () => void }) {
             num={main}
             tag={20}
             arcs={arcs}
-            lupe={phase === "ask" ? [1, 2] : []}
             gaps={phase === "gaps" ? open : []}
             onGap={gap}
             guideGap={phase === "gaps"}
