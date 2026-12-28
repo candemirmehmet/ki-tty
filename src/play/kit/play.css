@@ -280,7 +280,6 @@
 .pl-piece.pl-grid-piece { padding: 0; min-width: 48px; min-height: 48px; background: transparent; }
 .pl-spot.pl-grid-spot { display: grid; place-items: center; min-width: 48px; min-height: 48px; border-radius: 12px; }
 /* Grid targets sit above the cells: a see-through tint keeps the cells visible, and hover only where a mouse hovers. */
-.pl-spot.pl-grid-spot:hover { background: transparent; }
 .pl-spot.pl-grid-spot.is-ready { background: #fff7d166; }
 .pl-grid-tap {
   position: absolute; z-index: 1; display: grid; place-items: center; padding: 0; font: inherit;
@@ -288,10 +287,10 @@
 }
 @media (hover: hover) {
   .pl-grid-tap:hover, .pl-spot.pl-grid-spot:hover { background: #fff7d166; }
+  .pl-grid-tap[aria-disabled="true"]:hover { background: transparent; }
 }
 .pl-grid-tap:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
 .pl-grid-tap[aria-disabled="true"] { cursor: default; }
-.pl-grid-tap[aria-disabled="true"]:hover { background: transparent; }
 
 .pl-help { margin-left: 6px; background: #fff1b8; }
 .pl-frame .pl-help { color: #6b4a00; }
@@ -333,6 +332,9 @@
 }
 @media (hover: hover) { .pl-tile:hover { background: #fff; } }
 .pl-tile-icon { display: grid; place-items: center; min-height: 110px; }
+/* A door icon is 110 px wide with about 20 px blank on each side; a door in six columns is narrower, so the outer
+   icons spilled 9 px past the story box and it scrolled sideways. The door clips only that blank margin. */
+.pl-doors .pl-door { overflow: clip; }
 /* U01: one wide tile above the doors. The story's icon is drawn for a 110 px tile, so it is scaled into the row. */
 .pl-tile.pl-resume {
   flex-direction: row; align-self: center; width: min(100%, 640px); min-height: 72px; padding: 8px 28px; gap: 18px;
@@ -354,6 +356,8 @@
 [data-pl-turn="you"] .pl-story .pl-piece:not([aria-disabled="true"]),
 [data-pl-turn="you"] .pl-story [data-pop] { animation: pl-your-turn 0.6s ease-out 2; }
 @keyframes pl-your-turn { 0%, 100% { scale: 1; } 45% { scale: 1.22; } }
+[data-pl-turn="you"] .pl-actions[data-compact] [data-pop] { animation: pl-your-turn-compact 0.6s ease-out 2; }
+@keyframes pl-your-turn-compact { 0%, 100% { scale: 1; } 45% { scale: 1.08; } }
 
 /* Clock (clock.tsx) and Dial (dial.tsx): the SVG draws, HTML buttons on top take the taps. A locked knob is
    styled by aria-disabled; it is never a .pl-piece, so the watch dims nothing of the clock. */

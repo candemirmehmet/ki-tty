@@ -207,7 +207,7 @@ export function BigButton({
       }}
       initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      whileHover={calm || still ? undefined : { scale: 1.06, rotate: -1 }}
+      whileHover={calm || still ? undefined : { y: -3 }}
       whileTap={calm || still ? undefined : { scale: 0.92 }}
       transition={calm ? undefined : POP}
     >
@@ -243,7 +243,8 @@ export function useMountOrder(n: number): readonly number[] {
 /**
  * Her verdict on a claim: 2 or 3 big buttons, shuffled once per mount, in one neutral tone, locked while KI-tty
  * shows something. `disabled`: not yet, a tap reads the help and shows the hand. `size="compact"`: smaller buttons
- * whenever asked (see `JudgeSize`). Start `onPick` with `k.cut()`.
+ * whenever asked (see `JudgeSize`). Start `onPick` with `k.cut()`. `order`: indices into `choices` kept by the caller
+ * (for an order that must hold across remounts); one of the wrong length is ignored and the mount order is used.
  */
 export function JudgeButtons<I extends string>({
   choices,
@@ -251,15 +252,18 @@ export function JudgeButtons<I extends string>({
   label,
   disabled = false,
   size = "big",
+  order: kept,
 }: {
   choices: readonly [JudgeChoice<I>, JudgeChoice<I>] | readonly [JudgeChoice<I>, JudgeChoice<I>, JudgeChoice<I>];
   onPick: (id: I) => void;
   label?: Bi;
   disabled?: boolean;
   size?: JudgeSize;
+  order?: readonly number[];
 }) {
   const { lang } = useKitty();
-  const order = useMountOrder(choices.length);
+  const drawn = useMountOrder(choices.length);
+  const order = kept !== undefined && kept.length === choices.length ? kept : drawn;
   return (
     <div {...DECISION_ATTR} className="pl-decision" role="group" aria-label={label?.[lang]} data-size={size === "compact" ? "compact" : undefined}>
       {order.map((i) => {
