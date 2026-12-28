@@ -298,6 +298,14 @@ test("walk:balance-riddle-level-only: the riddle is built only when the right pa
   await phaseIs(page, "over", 40_000);
   await expect(again(page)).toBeVisible();
   await snap("riddle-R6-over");
+  // Two rows of buttons under the scene: the mouse on the lower one (its hover scale) still fits, in both languages.
+  await actionsButton(page, T.moreBtn.de).hover();
+  await snap("riddle-R6-over-hover");
+  await walk.setLang("tr");
+  await page.waitForTimeout(800);
+  await expect(riddle(page)).toHaveAttribute("data-phase", "over");
+  await actionsButton(page, T.moreBtn.tr).hover();
+  await snap("riddle-R6-over-hover-tr");
 });
 
 test("walk:balance-riddle-phases-shots: pictures of R1 to R3 while she builds", { tag: storyTags(row("balance")) }, async ({ page, walk }, info) => {
