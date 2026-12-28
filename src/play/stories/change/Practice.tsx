@@ -20,7 +20,7 @@ import {
   useKitty,
 } from "../../kit/index.ts";
 import type { RefObject } from "react";
-import type { Bi, NlArc, NlMark, NlView, Practice } from "../../kit/index.ts";
+import type { Band, Bi, NlArc, NlMark, NlView, Practice } from "../../kit/index.ts";
 import { BagSvg, NotePic, Slip, Tagged } from "./art.tsx";
 import { atOf, drawRound, land, relang, slipOf, totalOptions } from "./draws.ts";
 import type { RoundState } from "./draws.ts";
@@ -33,9 +33,9 @@ import type { Customer } from "./text.ts";
 const CUSTOMERS: readonly Customer[] = ["papa", "mama", "babaanne"];
 
 /** The practice step: owns the round, so a language switch can carry it over (`relang`) and a band switch starts solo. */
-export function ChangePractice({ onBack }: { onBack: () => void }) {
+export function ChangePractice({ band: kept, onBack }: { band: RefObject<Band>; onBack: () => void }) {
   const k = useKitty();
-  const [st, setSt] = useState(() => ({ rs: drawRound("normal", k.lang, null, true), round: 0 }));
+  const [st, setSt] = useState(() => ({ rs: drawRound(kept.current, k.lang, null, true), round: 0 }));
   const lastLang = useRef(k.lang);
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -53,6 +53,7 @@ export function ChangePractice({ onBack }: { onBack: () => void }) {
     round: st.round,
     next: (band) => {
       k.cut();
+      if (band) kept.current = band;
       setSt((p) => {
         const b = band ?? p.rs.round.band;
         return { rs: drawRound(b, k.lang, p.rs.round, b !== p.rs.round.band), round: p.round + 1 };

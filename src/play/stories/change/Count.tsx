@@ -30,6 +30,18 @@ export const PRICE = 3700;
 export const NOTE = 5000;
 const ROUND = 4000;
 const KITTY = 6400;
+const whole = (v: number) => v / 100;
+/** Card sums and KI-tty's quick answer, built from the amounts above so a changed price cannot leave a stale card. */
+export const CARDS = {
+  path: `${whole(PRICE)} → ${whole(ROUND)} → ${whole(NOTE)}`,
+  jumps: `${whole(ROUND - PRICE)} + ${whole(NOTE - ROUND)} = ${whole(NOTE - PRICE)}`,
+  minus: `${whole(NOTE)} − ${whole(PRICE)} = ${whole(NOTE - PRICE)}`,
+  minusAsk: `${whole(NOTE)} − ${whole(PRICE)} = ?`,
+  plus: `${whole(PRICE)} + ${whole(NOTE - PRICE)} = ${whole(NOTE)}`,
+  upAll: `${whole(PRICE)} + ${whole(ROUND - PRICE)} + ${whole(NOTE - ROUND)} = ${whole(NOTE)}`,
+  landed: `${whole(KITTY)}`,
+  quick: KITTY - PRICE,
+} as const;
 /** 30 to 70 by 5, labels at the tens: a tick per Franken would be 41 ticks, under the 24 px pitch (nothing is tapped). */
 const TEST_VIEW: NlView = { from: 3000, to: 7000, step: 500 };
 export const COUNT_VIEW: NlView = { from: 3000, to: 5000, step: 100 };
@@ -79,7 +91,7 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
 
   const marks = [
     ...sceneMarks(lang, { id: "present", accepts: !landed }),
-    ...(landed ? [{ id: "kitty", at: KITTY, kind: "pin" as const, label: T.label.landedAt(KITTY), pic: <span className="ch-chip">64</span> }] : []),
+    ...(landed ? [{ id: "kitty", at: KITTY, kind: "pin" as const, label: T.label.landedAt(KITTY), pic: <span className="ch-chip">{CARDS.landed}</span> }] : []),
   ];
   return (
     <>
@@ -186,9 +198,9 @@ export function CountPart({ onNext }: { onNext: () => void }) {
           <div className="ch-col change-count" ref={box}>
             {stage === "done" ? (
               <div className="ch-row">
-                <MathCard>37 + 3 + 10 = 50</MathCard>
+                <MathCard>{CARDS.upAll}</MathCard>
                 <MathCard delay={0.4}>
-                  {T.label.change()[lang]}: 3 + 10 = 13
+                  {T.label.change()[lang]}: {CARDS.jumps}
                 </MathCard>
               </div>
             ) : (
@@ -296,8 +308,8 @@ export function SamePart({ onNext }: { onNext: () => void }) {
           />
           {/* The subtraction stands under the line from the start; the right answer puts the addition beside it. */}
           <div className="ch-row">
-            <MathCard>50 − 37 = {stage === "done" ? "13" : "?"}</MathCard>
-            {stage === "done" && <MathCard delay={0.4}>37 + 13 = 50</MathCard>}
+            <MathCard>{stage === "done" ? CARDS.minus : CARDS.minusAsk}</MathCard>
+            {stage === "done" && <MathCard delay={0.4}>{CARDS.plus}</MathCard>}
           </div>
         </div>
       </Scene>
