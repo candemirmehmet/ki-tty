@@ -120,7 +120,7 @@ test("walk:bead-chain-keys-only: step core by arrows and Enter only, focus never
 
 test("walk:bead-chain-lang-mid-round: Turkish mid-round keeps the step, clears the frames, says the opener in Turkish", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
-  test.setTimeout(180_000);
+  test.setTimeout(480_000);
   await walk.open(ID);
   await toPractice(walk);
   await page.waitForTimeout(1200);
@@ -141,6 +141,54 @@ test("walk:bead-chain-lang-mid-round: Turkish mid-round keeps the step, clears t
   const heard = (await walk.heard()).slice(before);
   expect(heard.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), "German heard after the switch").toEqual([]);
   await checkScreen(walk, "practice in Turkish", TABLETS.includes(info.project.name));
+
+  /** Switches to Turkish and checks the round replays from its start: same step and tag, no frame, no German. */
+  const switchHolds = async (what: string, kind: string, phase: string, opener: Set<string>) => {
+    const at = (await walk.heard()).length;
+    const tagBefore = await page.locator(".pl-story .bc-tag").textContent();
+    const stepBefore = await walk.currentStep();
+    await walk.setLang("tr");
+    await expect.poll(async () => (await walk.heard()).slice(at).map(lineOf).some((l) => opener.has(l)), { timeout: 10_000, message: `${what}: the opener in Turkish` }).toBe(true);
+    expect(await walk.currentStep(), `${what}: the same step`).toBe(stepBefore);
+    await expect(round(page), `${what}: the same kind`).toHaveClass(new RegExp(`bead-chain-round-${kind}`));
+    await expect(round(page), `${what}: back at the start`).toHaveAttribute("data-phase", phase);
+    await expect(round(page), `${what}: the frames cleared`).toHaveAttribute("data-blocks", "0");
+    expect(await page.locator(".pl-story .bc-tag").textContent(), `${what}: the same round`).toBe(tagBefore);
+    const after = (await walk.heard()).slice(at);
+    expect(after.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), `${what}: German heard after the switch`).toEqual([]);
+    await checkScreen(walk, `${what} in Turkish`, TABLETS.includes(info.project.name));
+    await walk.setLang("de");
+    await page.waitForTimeout(1500);
+  };
+
+  // Mid claim: KI-tty has said her guess (a third of the normal rounds); one frame stamped, then the switch.
+  await walk.setLang("de");
+  await page.waitForTimeout(1500);
+  const guessDe = new Set<string>(Object.values(T.practice.kittyGuess).map((l) => l.de));
+  let claim = false;
+  for (let i = 0; i < 15 && !claim; i++) {
+    const at = (await walk.heard()).length;
+    await nextRound(page, walk);
+    claim = await expect
+      .poll(async () => (await walk.heard()).slice(at).map(lineOf).some((l) => guessDe.has(l)), { timeout: 6000 })
+      .toBe(true)
+      .then(() => true, () => false);
+  }
+  expect(claim, "a round with KI-tty's claim within 15 rounds").toBe(true);
+  await pressOpen(walk, stampBtn(page));
+  await expect(round(page), "mid claim: one frame stamped").toHaveAttribute("data-blocks", "1");
+  await switchHolds("mid claim", "pick", "pick", new Set<string>(Object.values(T.practice.kittyGuess).map((l) => l.tr)));
+
+  // Steep C: the first steep round is KI-tty's end-digit claim; her verdict given, one frame stamped, then the switch.
+  await nextRound(page, walk, true);
+  await expect(round(page), "steep C").toHaveClass(/bead-chain-round-end/);
+  await pressOpen(walk, round(page).locator(".bc-choices button").first());
+  await expect(round(page), "steep C: stamping").toHaveAttribute("data-phase", "stamp");
+  await pressOpen(walk, stampBtn(page));
+  await page.waitForTimeout(300);
+  if ((await round(page).getAttribute("data-phase")) === "stamp") await expect(round(page)).toHaveAttribute("data-blocks", "1");
+  else test.info().annotations.push({ type: "steep C", description: "one frame reached the tag; the switch came after the reveal" });
+  await switchHolds("steep C", "end", "verdict", new Set<string>(Object.values(T.steep.claim).map((l) => l.tr)));
 });
 
 test("walk:bead-chain-leave-mid-show: Nochmal during the auto-stamp ends the show and says only the new round's lines", TAGS, async ({ page, walk }, info) => {

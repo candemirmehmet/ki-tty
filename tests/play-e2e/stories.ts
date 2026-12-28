@@ -7,7 +7,7 @@ export type SpecName = "flow" | "judge" | "hand" | "layout" | "touch" | "place" 
 export type Colour = "GO" | "SUN";
 /** What judge.spec checks on the first decide (else why) step. */
 export type DecisionKind = "judge" | "numbers" | "why" | "none";
-export type WhyKey = "steep" | "practiceEntry" | "backIntoExample" | "fixedOrder" | "drag" | "uprightArea" | "decision";
+export type WhyKey = "steep" | "practiceEntry" | "backIntoExample" | "fixedOrder" | "drag" | "uprightArea" | "decision" | "langNumbers";
 
 /** The six playtest stories of Phase 1a, in the order she meets them. Round 1 specs read these lists. */
 export const PLAYTEST = ["apples", "apples-away", "clock-hands", "garden", "magic-square", "float-sink"] as const;
@@ -42,6 +42,8 @@ export interface StoryWalk {
   readonly decision: DecisionKind;
   /** A one-row practice budget: layout also in Turkish. */
   readonly tightRow: boolean;
+  /** "perLang": a practice round's amounts follow each language's money, so a switch keeps the round, not its digits. */
+  readonly langNumbers?: "same" | "perLang";
   readonly why: Readonly<Partial<Record<WhyKey, string>>>;
 }
 
@@ -314,8 +316,11 @@ export const STORIES: readonly StoryWalk[] = [
   // by colour (text:check --colour). Wide: Round 1 walked their layout on the landscape tablet too.
   {
     id: "money-point", pkg: "R1", steep: "shown", practiceEntry: "button", backIntoExample: true, colourNamed: [], fixedOrder: null,
-    drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false,
-    why: { backIntoExample: "practice entered from an example goes back into the last example (Story.tsx:130)" },
+    drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, langNumbers: "perLang",
+    why: {
+      backIntoExample: "practice entered from an example goes back into the last example (Story.tsx:130)",
+      langNumbers: "amounts follow the local money, Franken and Rappen against lira and kuruş; relang keeps the round's draws (draws.ts:115-135, 297-299)",
+    },
   },
   {
     id: "change", pkg: "R1", steep: "shown", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null,
@@ -330,13 +335,8 @@ export const STORIES: readonly StoryWalk[] = [
       drag: "no step with a free piece and an open spot; rows and cells are taps",
     },
   },
-  // R2 slot kitchen-scale: its row goes right under this line (r2/B04).
   { id: "kitchen-scale", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script section 9)" } },
-  // R2 slots are kept apart by this line so the three story merges stay clean.
-  // R2 slot bead-chain: its row goes right under this line (r2/P02).
   { id: "bead-chain", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script step 8)", drag: "beads are threaded and picked by taps; no free piece and open spot" } },
-  // R2 slots are kept apart by this line so the three story merges stay clean.
-  // R2 slot number-train: its row goes right under this line (r2/P03).
   { id: "number-train", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script step 8)", drag: "wagons and gaps are tapped; no free piece and open spot" } },
 ];
 
