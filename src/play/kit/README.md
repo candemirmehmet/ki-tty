@@ -59,7 +59,7 @@ something. `BigButton guide` makes the show-me hand point at it; inside a Decisi
 more example. `quiet` and `pop` work as on `BigButton` and default to false. Swap a hand-made button for either only where its visible and aria labels stay the same.
 
 **Decisions.** The right answer is never findable by colour or position.
-- `<JudgeButtons choices={[{ id, line, sign?, tone?, picture? }, ...]} onPick={id => ...} label? disabled? size? />` for every verdict
+- `<JudgeButtons choices={[{ id, line, sign?, tone?, picture? }, ...]} onPick={id => ...} label? disabled? size? order? />` for every verdict
   on a claim: 2 or 3 choices, shuffled once per mount (a language switch or a re-render keeps the order), one
   neutral tone, locked while KI-tty shows something; `disabled` answers a tap with the help and the hand. Give a choice
   `tone` only where an existing line names that button's colour. No `guide`: the hand never points at a verdict.
@@ -72,6 +72,9 @@ more example. `quiet` and `pop` work as on `BigButton` and default to false. Swa
   `keepTone` keeps mint and coral where a line names the colour; that line goes to section 11 (FT8). `size` as above.
 - `<Decision>` wraps any choice of your own (piles, sort targets, rule cards, a digit pad) so the kit knows it is
   a decision. Never write `data-decision` by hand.
+
+JudgeButtons `order` (optional): indices into `choices` kept by the caller, used in place of the per-mount
+shuffle, so an order can hold across a remount (a revisited step). An array of the wrong length is ignored.
 
 **A number to pick.** `<NumberChoices options={[4, 5, 6]} onPick={n => ...} picked? tried? text? say? label? disabled? guide? size? pic? />`
 shows 2 to 6 numbers, smallest first, for a prediction or a guess. The kit never judges: no right or wrong colour;
@@ -476,6 +479,8 @@ would lift that pan's dish and draw a level scale tipped. Classes: `.pl-scale` (
 `.pl-scale-pans`, `.pl-scale-pan`, `.pl-scale-load`, `.pl-scale-dish`, `.pl-scale-unders`, `.pl-scale-under`,
 `.pl-scale-stand`, `.pl-scale-beam`, `.pl-scale-post`, `.pl-scale-foot`. What lies in a pan, and any "fewest
 weights" maths, stays in the story.
+The BalanceScale beam is drawn 300 px wide whatever `width` is: tested at widths 452 to 540 px; above about 630 px the pan
+stems hang beside the beam.
 
 ## Pattern strip (`pattern-board.tsx`)
 
