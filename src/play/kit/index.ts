@@ -19,7 +19,7 @@ export {
   useGrid,
 } from "./grid.tsx";
 export type { CellRect, FitShape, GridCell, GridFly, GridLine, GridOutline, Pitch, Reserve } from "./grid.tsx";
-export { ClockFace, ClockHand, TurnButton, useClock } from "./clock.tsx";
+export { ClockFace, ClockHand, TurnButton, useClock, useClockShown } from "./clock.tsx";
 export type { ClockAround, ClockFaceProps, ClockInput, ClockLabels, ClockSlice, ClockSpoke, ClockSweep } from "./clock.tsx";
 export { DigitalClock } from "./digital-clock.tsx";
 export type { Ease } from "./turning.tsx";

@@ -296,7 +296,7 @@
   position: absolute; top: -20px; left: -20px; display: grid; place-items: center; width: 38px; height: 38px;
   font-size: 22px; font-weight: 700; color: #fff; background: var(--violet); border-radius: 50%;
 }
-.pl-guide-hand { position: fixed; width: 64px; height: 64px; filter: drop-shadow(0 4px 4px #0004); }
+.pl-guide-hand { position: fixed; width: 64px; height: 64px; filter: drop-shadow(0 4px 4px #0004); will-change: transform; }
 
 /* Home */
 .pl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; align-content: center; }
@@ -358,6 +358,9 @@
    styled by aria-disabled; it is never a .pl-piece, so the watch dims nothing of the clock. */
 .pl-clock, .pl-dial { position: relative; flex: none; }
 .pl-clock-svg, .pl-dial-svg { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 6px 0 #0000000f); }
+/* While a hand turns the picture changes every frame and the filter would be drawn again each time (P8): the faint
+   shadow waits until the hand rests. */
+.pl-clock[data-turning] .pl-clock-svg, .pl-dial[data-turning] .pl-dial-svg { filter: none; }
 .pl-dial-wedges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .pl-dial-wedges path { pointer-events: all; cursor: pointer; }
 .pl-clock-over, .pl-dial-over { position: absolute; inset: 0; pointer-events: none; }

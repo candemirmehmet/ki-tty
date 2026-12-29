@@ -5,7 +5,7 @@
 // between two still drawings. The drawing carries no words: the small signs around her ("?", "z", the
 // KI tag) are paths, and every text she says comes from data.
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { APP_NAME } from "../app-info.ts";
 import { Mood } from "../schemas/story.ts";
@@ -17,6 +17,22 @@ export type CatId = (typeof CATS)[number];
 export const MOODS: readonly Mood[] = Mood.options;
 
 type Pt = readonly [number, number];
+
+/** A look that changes outside React state (the play panel's pointer): only the eyes re-render when it moves. */
+export interface LookSource {
+  get(): Pt;
+  subscribe(fn: () => void): () => void;
+}
+
+const NO_LOOK = (): undefined => undefined;
+const NO_SUBSCRIBE = () => () => {};
+
+/** The look now: a plain value as given, a source read through useSyncExternalStore. */
+function useLook(pointer: Pt | LookSource | undefined): Pt | undefined {
+  const src = pointer !== undefined && "get" in pointer ? pointer : null;
+  const live = useSyncExternalStore<Pt | undefined>(src ? src.subscribe : NO_SUBSCRIBE, src ? src.get : NO_LOOK);
+  return src ? live : (pointer as Pt | undefined);
+}
 
 interface Design {
   readonly ink: string;
@@ -295,7 +311,8 @@ function lidPath([cx, cy]: Pt, [rx, ry]: Pt, f: number) {
   return { d: `M${cx - w} ${y0} A${rx} ${ry} 0 ${f > 0.5 ? 1 : 0} 1 ${cx + w} ${y0} Z`, y0, w };
 }
 
-function Eyes({ d, mood, blink, pointer }: { d: Design; mood: Mood; blink: boolean; pointer?: Pt }) {
+function Eyes({ d, mood, blink, pointer: given }: { d: Design; mood: Mood; blink: boolean; pointer?: Pt | LookSource }) {
+  const pointer = useLook(given);
   const w = Math.min(d.eyeR[0], 15);
   const state = blink ? "closed" : "open";
   if (mood === "happy" || mood === "sleepy") {
@@ -501,7 +518,7 @@ function Extras({ d, mood, idle }: { d: Design; mood: Mood; idle: boolean }) {
 }
 
 /** One drawing of one cat in one mood. `idle` runs her idle life; without it nothing moves. */
-function Drawing({ cat, mood, idle, blink, pointer }: { cat: CatId; mood: Mood; idle: boolean; blink: boolean; pointer?: Pt }) {
+function Drawing({ cat, mood, idle, blink, pointer }: { cat: CatId; mood: Mood; idle: boolean; blink: boolean; pointer?: Pt | LookSource }) {
   const d = DESIGNS[cat];
   const tilt = TILT[mood];
   const rep = (duration: number) => (idle ? { repeat: Infinity, duration, ease: "easeInOut" as const } : { duration: 0 });
@@ -609,11 +626,40 @@ const LOOK = `
 `;
 
 /** KI-tty, `cat` in `mood`. Outside calm mode she is alive; in calm mode she is still and a change fades. */
-export function KiTty({ cat, mood, look }: { cat: CatId; mood: Mood; look?: readonly [number, number] }) {
+/**
+ * False while she is out of view (scrolled away, the tab hidden): her endless loops then stop (P7), so a hidden cat
+ * costs no frames. Without IntersectionObserver (old browsers, tests) she counts as seen.
+ */
+function useSeen(ref: { readonly current: Element | null }): boolean {
+  const [inView, setInView] = useState(true);
+  const [shown, setShown] = useState(() => typeof document === "undefined" || document.visibilityState !== "hidden");
+  useEffect(() => {
+    const el = ref.current;
+    const onVis = () => setShown(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", onVis);
+    let io: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((list) => {
+        const last = list[list.length - 1];
+        if (last) setInView(last.isIntersecting);
+      });
+      io.observe(el);
+    }
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      io?.disconnect();
+    };
+  }, [ref]);
+  return inView && shown;
+}
+
+export function KiTty({ cat, mood, look }: { cat: CatId; mood: Mood; look?: Pt | LookSource }) {
   const { calm } = useCalmMode();
-  const blink = useBlink(!calm && OPEN_EYES.has(mood));
+  const box = useRef<HTMLSpanElement>(null);
+  const seen = useSeen(box);
+  const blink = useBlink(!calm && seen && OPEN_EYES.has(mood));
   return (
-    <span role="img" aria-label={APP_NAME} className="kt-kitty" data-cat={cat} data-mood={mood}>
+    <span ref={box} role="img" aria-label={APP_NAME} className="kt-kitty" data-cat={cat} data-mood={mood}>
       <style href="ki-tty-kitty" precedence="default">
         {LOOK}
       </style>
@@ -634,7 +680,7 @@ export function KiTty({ cat, mood, look }: { cat: CatId; mood: Mood; look?: read
         </AnimatePresence>
       ) : (
         <span className="kt-kitty-layer" data-layer="" data-mood={mood}>
-          <Drawing cat={cat} mood={mood} idle blink={blink} pointer={look} />
+          <Drawing cat={cat} mood={mood} idle={seen} blink={blink} pointer={look} />
         </span>
       )}
     </span>

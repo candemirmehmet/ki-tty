@@ -305,6 +305,14 @@ give loops and transforms a calm variant (`initial={{ opacity: 0 }}`). Mount eff
 `setHat`; start `later` chains from clicks (React StrictMode runs mount effects twice). Story CSS goes in a
 `<style href="ki-tty-<id>" precedence="default">` with class names prefixed by your id.
 
+## Render cost
+
+- `useKitty()` changes only with the language or calm mode: her lines, mood and cheers re-render only her panel.
+  `k.mood` is read when asked; never render from it.
+- Grid cells, HundredBoard cells and her drawing are memoised (`same.ts` compares props by what they draw). A story
+  still pays for its own renders: keep per-frame work (a sweep, a drag) in a MotionValue or a small child, as
+  ClockFace and Dial do with `live`.
+
 ## Motion (`tuning.ts`, `motion.ts`)
 
 Every story moves with the same values, all in `tuning.ts`; no story writes its own spring, flight or glow.
@@ -821,7 +829,8 @@ const turn = (to: number) => {             // KI-tty turns: value and sweep in o
 
 Sizes: `size` is the face, `margin` the room for chips and the arrow; the box is `size + 2 * margin` (count that
 against the 556 px Scene). `frame="watch"` adds a strap and a crown: its box is at least `1.1 * size` wide and
-`1.75 * size` high (a larger margin wins; `useClock().boxH` is the height). Numbers are tappable from `size` 280 (48 px
+`1.75 * size` high (a larger margin wins; `useClock().boxH` is the height). `useClock().shown` is the value at rest;
+a child that must follow the hand frame by frame during a sweep or drag reads `useClockShown()`. Numbers are tappable from `size` 280 (48 px
 circles, 52 from 304); below that `numberTap` is off and the console says so. **The overlap rule:** a number under the
 knob's 56 px circle is covered and inert while it lies there (its button stays, `aria-disabled`, so focus stays). A
 knob tap without moving goes one `snap` forward, or calls `onKnobTap`. Without `onKnobTap`, a tap without moving

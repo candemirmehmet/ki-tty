@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { DigitalClock, GOLD, Hint, TurnButton, nudgeWatch, sfx, useClock, useKitty, useWatching } from "../../kit/index.ts";
+import { DigitalClock, GOLD, Hint, TurnButton, nudgeWatch, sfx, useClockShown, useKitty, useWatching } from "../../kit/index.ts";
 import type { Bi, ClockAround, ClockLabels } from "../../kit/index.ts";
 import { GoalFlag, INK } from "./art.tsx";
 import { T, digital, durShort, timeSaid } from "./text.ts";
@@ -46,7 +46,7 @@ export function useLive(live: Live): number {
 
 /** Put inside a ClockFace: feeds the drawn value into the store. */
 export function Feed({ live }: { live: Live }) {
-  const { shown } = useClock();
+  const shown = useClockShown();
   useLayoutEffect(() => live.set(shown), [shown, live]);
   return null;
 }

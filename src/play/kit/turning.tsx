@@ -1,5 +1,7 @@
 // Turning a clock face or a dial: the controlled value, KI-tty's sweeps, her drags, taps and keys (split from clock.tsx).
-import { useLayoutEffect, useRef, useState } from "react";
+import { useMotionValue } from "motion/react";
+import type { MotionValue } from "motion/react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { crossings, mod, pointerDeg, snapValue, unwrapDelta } from "./clock-math.ts";
 import { helpNow, showMe } from "./guide.tsx";
@@ -18,6 +20,16 @@ export function notYetHelp(lang: Lang): void {
 }
 
 // Shared by ClockFace and Dial.
+
+const NO_SUB = () => () => {};
+
+/**
+ * The drawn value frame by frame, for the few parts that move with a hand (P8): only the component that calls this
+ * re-renders on each frame of a sweep or drag. With null it returns `rest` and never re-renders.
+ */
+export function useLiveValue(live: MotionValue<number> | null, rest = 0): number {
+  return useSyncExternalStore(live ? (fn) => live.on("change", fn) : NO_SUB, live ? () => live.get() : () => rest);
+}
 
 export type Ease = "linear" | "inOut" | "spring";
 export type TurnHow = "drag" | "tap" | "key" | "sweep";
@@ -113,7 +125,15 @@ const NONE = Symbol("none");
 
 /** For kit parts: the drawn value of a turnable face and every way of changing it. */
 export function useTurning(o: TurningOpts) {
-  const [shown, setShown] = useState(o.value);
+  // `shown` is React state and changes only when a way ends (a sweep, a glide, her release); `live` follows every
+  // frame. The face draws its hands from `live` and everything else (tap bands, covered numbers) from `shown`.
+  const [shown, setShownState] = useState(o.value);
+  const live = useMotionValue(o.value);
+  const [moving, setMoving] = useState(false);
+  const setShown = (v: number) => {
+    live.set(v);
+    setShownState(v);
+  };
   const [watchOn, setWatchOn] = useState(false);
   const [touched, setTouched] = useState(false);
   useWatch(watchOn);
@@ -144,6 +164,7 @@ export function useTurning(o: TurningOpts) {
     window.clearTimeout(r.timer);
     emit(r.at, r.to, flushed);
     setShown(r.to);
+    setMoving(false);
     setWatchOn(false);
     r.done?.();
   };
@@ -172,14 +193,15 @@ export function useTurning(o: TurningOpts) {
       return;
     }
     if (watch) setWatchOn(true);
-    setShown(from);
+    live.set(from);
+    setMoving(true);
     const t0 = performance.now();
     const dir = to > from ? 1 : -1;
     const tick = (now: number) => {
       if (cur.current !== entry) return;
       const t = Math.min(1, (now - t0) / ms);
       const p = from + (to - from) * EASE[ease](t);
-      setShown(p);
+      live.set(p);
       // Events only move forward along the way, also when a spring overshoots.
       const mono = dir > 0 ? Math.min(to, Math.max(entry.at, p)) : Math.max(to, Math.min(entry.at, p));
       if (mono !== entry.at) {
@@ -313,6 +335,7 @@ export function useTurning(o: TurningOpts) {
       if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 6) return;
       g.moved = true;
       setTouched(true);
+      setMoving(true);
       sfx.pickUp();
     }
     if (d === null) return;
@@ -326,7 +349,7 @@ export function useTurning(o: TurningOpts) {
     if (next === g.raw) return;
     emit(g.raw, next, false);
     g.raw = next;
-    setShown(next);
+    live.set(next);
     const whole = Math.round(next);
     const step = whole > g.whole ? 1 : -1;
     while (g.whole !== whole) {
@@ -342,6 +365,8 @@ export function useTurning(o: TurningOpts) {
     gesture.current = null;
     (e.currentTarget as Element).releasePointerCapture?.(e.pointerId);
     if (!g.moved) return true;
+    // Her release: the value she let go at becomes state; run() glides it to the snap from here.
+    setShownState(g.raw);
     const to = Math.min(g.hi, Math.max(g.lo, snapValue(g.raw, o.snap)));
     own.current = to;
     o.onChange?.(to, "drag");
@@ -361,5 +386,5 @@ export function useTurning(o: TurningOpts) {
     return false;
   };
 
-  return { shown, touched, walk, nudge, keyDown, begin, move, end, dragging: () => gesture.current !== null };
+  return { shown, live, moving, touched, walk, nudge, keyDown, begin, move, end, dragging: () => gesture.current !== null };
 }

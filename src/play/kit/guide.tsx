@@ -278,7 +278,16 @@ export function GuideLayer({ calm }: { calm: boolean }) {
     // By itself: once per step, idleMs after KI-tty's speech queue ends, never during her show; capMs bounds the
     // wait when the end of a line is lost (D7 in tuning.ts). A tick that finds nothing to point at does not spend
     // the once: the next tick looks again, so a piece or spot that comes later in the step still gets the hand.
-    const tick = window.setInterval(() => {
+    // The tick runs only while the hand can still come by itself (P12): once it was shown in this step (once per
+    // step) and during her show (this effect starts again when the show ends) it stops; a step change or showMe()
+    // starts it again. A spent clock or a show only ever returned "no show", so nothing she sees changes.
+    let tick = 0;
+    const spent = () => HAND_TIMING.oncePerStep && clock.current?.shown === true;
+    const stop = () => {
+      window.clearInterval(tick);
+      tick = 0;
+    };
+    const run = () => {
       const before = clock.current;
       if (!before) return;
       // Behind the start screen (deep link, reload) the step has not begun for her: its clock starts at her tap.
@@ -288,7 +297,12 @@ export function GuideLayer({ calm }: { calm: boolean }) {
       }
       const r = handTick(before, Date.now(), { speaking: isSpeaking(), watching: isWatching() });
       clock.current = r.show && !show() ? handMiss(before, r.clock) : r.clock;
-    }, HAND_TIMING.tickMs);
+      if (spent()) stop();
+    };
+    const go = () => {
+      if (tick === 0 && !watching && !spent()) tick = window.setInterval(run, HAND_TIMING.tickMs);
+    };
+    go();
     const act = () => {
       off();
       if (clock.current) clock.current = handAct(clock.current, Date.now());
@@ -296,6 +310,7 @@ export function GuideLayer({ calm }: { calm: boolean }) {
     const step = () => {
       off();
       clock.current = handStart(Date.now());
+      go();
     };
     const now = () => {
       // After the click that asked for it has been handled.
@@ -303,6 +318,7 @@ export function GuideLayer({ calm }: { calm: boolean }) {
       soon = window.setTimeout(() => {
         show();
         clock.current = handStart(Date.now());
+        go();
       }, 60);
     };
     window.addEventListener("pointerdown", act);
@@ -316,7 +332,7 @@ export function GuideLayer({ calm }: { calm: boolean }) {
       window.removeEventListener("resize", act);
       demoSubs.delete(now);
       stepSubs.delete(step);
-      window.clearInterval(tick);
+      stop();
       window.clearTimeout(soon);
       window.clearTimeout(hide);
     };
@@ -343,8 +359,8 @@ export function GuideLayer({ calm }: { calm: boolean }) {
     const last = pts[pts.length - 1];
     const k = pts.length - 1;
     return {
-      left: [f.x, f.x, f.x, ...inner.map((p) => p.x), last.x, last.x, last.x],
-      top: [f.y, f.y, f.y, ...inner.map((p) => p.y), last.y, last.y, last.y],
+      x: [f.x, f.x, f.x, ...inner.map((p) => p.x), last.x, last.x, last.x],
+      y: [f.y, f.y, f.y, ...inner.map((p) => p.y), last.y, last.y, last.y],
       opacity: [0, 1, 1, ...inner.map(() => 1), 1, 1, 0],
       scale: [1, 1, 0.82, ...inner.map(() => 0.82), 0.82, 1, 1],
       times: [0, 0.12, 0.28, ...inner.map((_, i) => 0.28 + (0.42 * (i + 1)) / k), 0.7, 0.86, 1],
@@ -362,8 +378,10 @@ export function GuideLayer({ calm }: { calm: boolean }) {
       ) : g ? (
         <motion.div
           className="pl-guide-hand"
-          initial={{ left: f.x, top: f.y, opacity: 0, scale: 1 }}
-          animate={{ left: g.left, top: g.top, opacity: g.opacity, scale: g.scale }}
+          // Moved by transform from the corner (P9): no layout per frame; will-change (play.css) keeps it on its own layer.
+          style={{ left: 0, top: 0 }}
+          initial={{ x: f.x, y: f.y, opacity: 0, scale: 1 }}
+          animate={{ x: g.x, y: g.y, opacity: g.opacity, scale: g.scale }}
           transition={{ duration: HAND_MOVE.durationS, times: g.times, repeat: HAND_MOVE.plays - 1, repeatDelay: HAND_MOVE.restS }}
         >
           <Hand />
@@ -371,7 +389,8 @@ export function GuideLayer({ calm }: { calm: boolean }) {
       ) : (
         <motion.div
           className="pl-guide-hand"
-          initial={{ left: f.x, top: f.y, opacity: 0 }}
+          style={{ left: 0, top: 0 }}
+          initial={{ x: f.x, y: f.y, opacity: 0 }}
           animate={{ opacity: 1, scale: [1, 0.8, 1] }}
           transition={{ scale: { repeat: Infinity, duration: HAND_MOVE.tapS } }}
         >

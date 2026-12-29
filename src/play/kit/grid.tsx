@@ -2,8 +2,8 @@
 // it draws cells (they fly when they change place), ghost, glow, ring and badge states, outlines, bands,
 // lines and bars. What she can take or tap sits in the Grid's overlay: GridPiece, GridSpot, GridTap,
 // and GridAt for plain scenery placed at a cell rect. The overlay parts pad every target to 48 px.
-import { motion } from "motion/react";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LayoutGroup, motion } from "motion/react";
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, ReactNode, Ref } from "react";
 import { Piece, Spot } from "./drag.tsx";
 import type { PieceProps, SpotProps } from "./drag.tsx";
@@ -11,6 +11,7 @@ import { useKitty } from "./kitty.tsx";
 import { useTapGate } from "./targets.tsx";
 import { useWatch, useWatching } from "./turn.tsx";
 import { CountBadge } from "./ui.tsx";
+import { sameProps } from "./same.ts";
 import type { Bi } from "./types.ts";
 import { FADE } from "../../ui/calm.tsx";
 import { FLY, FLY_MS } from "./tuning.ts";
@@ -292,7 +293,9 @@ interface Look {
   readonly fadeNew: boolean;
 }
 
-function CellView({ cell, g, pic, layoutId, delay, look }: { cell: GridCell; g: GridGeometry; pic: ReactNode; layoutId?: string; delay: number; look: Look }) {
+// Memoised with `sameProps` (P6): a Grid render that leaves a cell as it was skips it, so its layout node is not
+// measured. The Grid's LayoutGroup still measures every cell of the board when one of them moves.
+const CellView = memo(function CellView({ cell, g, pic, layoutId, delay, look }: { cell: GridCell; g: GridGeometry; pic: ReactNode; layoutId?: string; delay: number; look: Look }) {
   useLayoutKey(layoutId);
   const [fade] = useState(() => look.fadeNew && !hasSource(layoutId));
   const b = g.box({ r: cell.r, c: cell.c });
@@ -317,7 +320,7 @@ function CellView({ cell, g, pic, layoutId, delay, look }: { cell: GridCell; g: 
       {cell.badge !== undefined && <CountBadge n={cell.badge} />}
     </motion.div>
   );
-}
+}, sameProps);
 
 interface Bar {
   readonly key: string;
@@ -361,7 +364,7 @@ function barsOf(cells: readonly GridCell[], order: ReadonlyMap<string, number>):
   });
 }
 
-function BarView({ bar, g, opts, layoutId, delay, look }: { bar: Bar; g: GridGeometry; opts: GridBars; layoutId?: string; delay: number; look: Look }) {
+const BarView = memo(function BarView({ bar, g, opts, layoutId, delay, look }: { bar: Bar; g: GridGeometry; opts: GridBars; layoutId?: string; delay: number; look: Look }) {
   useLayoutKey(layoutId);
   const [grow] = useState(() => look.fadeNew && !hasSource(layoutId));
   const thick = Math.min(16, Math.max(4, g.py - 6));
@@ -394,7 +397,7 @@ function BarView({ bar, g, opts, layoutId, delay, look }: { bar: Bar; g: GridGeo
       )}
     </motion.div>
   );
-}
+}, sameProps);
 
 const LINE_LOOK = {
   dashed: { color: "#555", width: 3, dash: "8 6", opacity: 1 },
@@ -444,7 +447,11 @@ export function Grid({
   children,
 }: GridProps) {
   const { lang, calm } = useKitty();
-  const g = gridGeometry({ rows, cols, pitch, gap, reserve });
+  // The same geometry object while its inputs draw the same: the cells' memo and useGrid() readers depend on it.
+  const geoIn = { rows, cols, pitch, gap, reserve };
+  const geo = useRef<{ readonly at: typeof geoIn; readonly g: GridGeometry } | null>(null);
+  if (geo.current === null || !sameProps(geo.current.at, geoIn)) geo.current = { at: geoIn, g: gridGeometry(geoIn) };
+  const g = geo.current.g;
 
   // Flights: a new key starts one; its onDone comes from a window timer that only unmount clears.
   const pending = useRef<{ timer: number; done?: () => void } | null>(null);
@@ -482,7 +489,8 @@ export function Grid({
   useEffect(() => {
     ready.current = true;
   }, []);
-  const look: Look = { calm, ghostMs, fadeNew: ready.current || fly !== null };
+  const fadeNew = ready.current || fly !== null;
+  const look = useMemo<Look>(() => ({ calm, ghostMs, fadeNew }), [calm, ghostMs, fadeNew]);
 
   const order = new Map<string, number>();
   if (fly && !calm) fly.order.forEach((id, i) => order.set(id, i));
@@ -493,121 +501,124 @@ export function Grid({
   const frame: CSSProperties = { left: g.left, top: g.top, width: g.w, height: g.h };
   const center = (r: number, c: number) => ({ x: c * g.px + (g.px - g.gap) / 2, y: r * g.py + (g.py - g.gap) / 2 });
 
+  // One LayoutGroup per board (P6): a moving cell measures its own board, not every layout node on the stage.
   return (
-    <GridCtx value={g}>
-      <div className={`pl-grid${className ? ` ${className}` : ""}`} data-calm={calm || undefined} style={{ width: g.outerW, height: g.outerH }}>
-        {ground === "lines" ? (
-          <svg className="pl-grid-ground" style={frame} aria-hidden="true">
-            <defs>
-              <pattern id={`pl-grid-lines-${g.px}-${g.py}-${gap}`} width={g.px} height={g.py} patternUnits="userSpaceOnUse">
-                <rect x={0.5} y={0.5} width={Math.max(0, g.px - gap - 1)} height={Math.max(0, g.py - gap - 1)} fill="none" stroke="#00000026" strokeWidth={1} />
-              </pattern>
-            </defs>
-            <rect width={g.w} height={g.h} fill={`url(#pl-grid-lines-${g.px}-${g.py}-${gap})`} />
-          </svg>
-        ) : ground !== "none" && ground !== null && ground !== undefined && ground !== false ? (
-          <div className="pl-grid-ground" style={frame} aria-hidden="true">
-            {Array.from({ length: rows * cols }, (_, i) => {
-              const b = g.box({ r: Math.floor(i / cols), c: i % cols });
-              return (
-                <div key={i} className="pl-grid-ground-cell" style={b}>
-                  {ground}
-                </div>
-              );
-            })}
+    <LayoutGroup>
+      <GridCtx value={g}>
+        <div className={`pl-grid${className ? ` ${className}` : ""}`} data-calm={calm || undefined} style={{ width: g.outerW, height: g.outerH }}>
+          {ground === "lines" ? (
+            <svg className="pl-grid-ground" style={frame} aria-hidden="true">
+              <defs>
+                <pattern id={`pl-grid-lines-${g.px}-${g.py}-${gap}`} width={g.px} height={g.py} patternUnits="userSpaceOnUse">
+                  <rect x={0.5} y={0.5} width={Math.max(0, g.px - gap - 1)} height={Math.max(0, g.py - gap - 1)} fill="none" stroke="#00000026" strokeWidth={1} />
+                </pattern>
+              </defs>
+              <rect width={g.w} height={g.h} fill={`url(#pl-grid-lines-${g.px}-${g.py}-${gap})`} />
+            </svg>
+          ) : ground !== "none" && ground !== null && ground !== undefined && ground !== false ? (
+            <div className="pl-grid-ground" style={frame} aria-hidden="true">
+              {Array.from({ length: rows * cols }, (_, i) => {
+                const b = g.box({ r: Math.floor(i / cols), c: i % cols });
+                return (
+                  <div key={i} className="pl-grid-ground-cell" style={b}>
+                    {ground}
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {bands && bands.length > 0 && (
+            <svg className="pl-grid-svg" style={frame} aria-hidden="true">
+              {bands.map((band) => {
+                const a = center(band.from[0], band.from[1]);
+                const z = center(band.to[0], band.to[1]);
+                return (
+                  <line
+                    key={band.id}
+                    x1={a.x}
+                    y1={a.y}
+                    x2={z.x}
+                    y2={z.y}
+                    stroke={band.lit ? "#ffd23f" : (band.color ?? "#6c7bd940")}
+                    strokeWidth={0.6 * Math.min(g.px, g.py)}
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+            </svg>
+          )}
+
+          <div
+            className="pl-grid-cells"
+            style={frame}
+            role={label ? "img" : undefined}
+            aria-label={label?.[lang]}
+            aria-hidden={label ? undefined : true}
+          >
+            {barOpts
+              ? barsOf(cells, order).map((bar) => (
+                  <BarView
+                    key={calm ? `${bar.key}@${bar.r},${bar.c0},${bar.c1}` : bar.key}
+                    bar={bar}
+                    g={g}
+                    opts={barOpts}
+                    layoutId={scope && !calm ? `${scope}:bar:${bar.key}` : undefined}
+                    delay={delayOf(bar.first)}
+                    look={look}
+                  />
+                ))
+              : cells.map((cell) => (
+                  <CellView
+                    // Calm: a cell that changed place is remounted there and fades in.
+                    key={calm ? `${cell.id}@${cell.r},${cell.c}` : cell.id}
+                    cell={cell}
+                    g={g}
+                    pic={pic}
+                    layoutId={idOf(cell.id)}
+                    delay={delayOf(order.get(cell.id))}
+                    look={look}
+                  />
+                ))}
           </div>
-        ) : null}
 
-        {bands && bands.length > 0 && (
-          <svg className="pl-grid-svg" style={frame} aria-hidden="true">
-            {bands.map((band) => {
-              const a = center(band.from[0], band.from[1]);
-              const z = center(band.to[0], band.to[1]);
-              return (
-                <line
-                  key={band.id}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={z.x}
-                  y2={z.y}
-                  stroke={band.lit ? "#ffd23f" : (band.color ?? "#6c7bd940")}
-                  strokeWidth={0.6 * Math.min(g.px, g.py)}
-                  strokeLinecap="round"
-                />
-              );
-            })}
-          </svg>
-        )}
+          {((outlines && outlines.length > 0) || (lines && lines.length > 0)) && (
+            <svg className="pl-grid-svg" style={frame} aria-hidden="true">
+              {outlines?.map((o) => {
+                const b = g.box(o.at);
+                const pad = o.pad ?? 0;
+                return (
+                  <rect
+                    key={o.id}
+                    className={o.glow ? "pl-glow" : undefined}
+                    x={b.left - pad}
+                    y={b.top - pad}
+                    width={b.width + 2 * pad}
+                    height={b.height + 2 * pad}
+                    rx={o.radius ?? 6}
+                    fill={o.fill ?? "none"}
+                    stroke={o.color ?? INK}
+                    strokeWidth={o.width ?? 3}
+                    strokeDasharray={o.look === "dashed" ? "8 6" : undefined}
+                  />
+                );
+              })}
+              {lines?.map((line) => <LineView key={line.id} line={line} g={g} calm={calm} />)}
+            </svg>
+          )}
 
-        <div
-          className="pl-grid-cells"
-          style={frame}
-          role={label ? "img" : undefined}
-          aria-label={label?.[lang]}
-          aria-hidden={label ? undefined : true}
-        >
-          {barOpts
-            ? barsOf(cells, order).map((bar) => (
-                <BarView
-                  key={calm ? `${bar.key}@${bar.r},${bar.c0},${bar.c1}` : bar.key}
-                  bar={bar}
-                  g={g}
-                  opts={barOpts}
-                  layoutId={scope && !calm ? `${scope}:bar:${bar.key}` : undefined}
-                  delay={delayOf(bar.first)}
-                  look={look}
-                />
-              ))
-            : cells.map((cell) => (
-                <CellView
-                  // Calm: a cell that changed place is remounted there and fades in.
-                  key={calm ? `${cell.id}@${cell.r},${cell.c}` : cell.id}
-                  cell={cell}
-                  g={g}
-                  pic={pic}
-                  layoutId={idOf(cell.id)}
-                  delay={delayOf(order.get(cell.id))}
-                  look={look}
-                />
-              ))}
+          {barOpts?.shape && (
+            <span className="pl-grid-shape" aria-hidden="true" style={{ left: g.left + g.w, top: g.top }}>
+              {barOpts.shape}
+            </span>
+          )}
+
+          <div className="pl-grid-over" style={frame}>
+            {children}
+          </div>
         </div>
-
-        {((outlines && outlines.length > 0) || (lines && lines.length > 0)) && (
-          <svg className="pl-grid-svg" style={frame} aria-hidden="true">
-            {outlines?.map((o) => {
-              const b = g.box(o.at);
-              const pad = o.pad ?? 0;
-              return (
-                <rect
-                  key={o.id}
-                  className={o.glow ? "pl-glow" : undefined}
-                  x={b.left - pad}
-                  y={b.top - pad}
-                  width={b.width + 2 * pad}
-                  height={b.height + 2 * pad}
-                  rx={o.radius ?? 6}
-                  fill={o.fill ?? "none"}
-                  stroke={o.color ?? INK}
-                  strokeWidth={o.width ?? 3}
-                  strokeDasharray={o.look === "dashed" ? "8 6" : undefined}
-                />
-              );
-            })}
-            {lines?.map((line) => <LineView key={line.id} line={line} g={g} calm={calm} />)}
-          </svg>
-        )}
-
-        {barOpts?.shape && (
-          <span className="pl-grid-shape" aria-hidden="true" style={{ left: g.left + g.w, top: g.top }}>
-            {barOpts.shape}
-          </span>
-        )}
-
-        <div className="pl-grid-over" style={frame}>
-          {children}
-        </div>
-      </div>
-    </GridCtx>
+      </GridCtx>
+    </LayoutGroup>
   );
 }
 

@@ -3,6 +3,7 @@
 // The story owns the value (minutes, unwrapped); KI-tty's shows set the end value and a sweep with a new
 // key in the same update, and the face draws the way there.
 import { motion } from "motion/react";
+import type { MotionValue } from "motion/react";
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
@@ -12,7 +13,7 @@ import { useKitty } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi, Lang } from "./types.ts";
-import { notYetHelp, useTurning } from "./turning.tsx";
+import { notYetHelp, useLiveValue, useTurning } from "./turning.tsx";
 import type { TurnHow, TurnSweep } from "./turning.tsx";
 import { calmMotion } from "./motion.ts";
 import { POP } from "./tuning.ts";
@@ -253,7 +254,9 @@ interface ClockGeo {
   /** The box's width and height: size + 2 * margin, larger round a watch strap. */
   readonly box: number;
   readonly boxH: number;
+  /** The value at rest: it changes when a sweep, a glide or her drag ends. useClockShown() follows every frame. */
   readonly shown: number;
+  readonly live: MotionValue<number>;
   point(at: number, scale?: Scale, r?: number): { x: number; y: number };
 }
 const ClockCtx = createContext<ClockGeo | undefined>(undefined);
@@ -263,6 +266,11 @@ export function useClock(): ClockGeo {
   const g = useContext(ClockCtx);
   if (g === undefined) throw new Error("useClock needs a ClockFace around it");
   return g;
+}
+
+/** Inside ClockFace children: the drawn value on every frame of a sweep or drag (the component re-renders with it). */
+export function useClockShown(): number {
+  return useLiveValue(useClock().live);
 }
 
 /** 0 to 1 over ms after mount (calm or off: 1 at once). */
@@ -283,7 +291,9 @@ function useGrow(ms: number, on: boolean): number {
   return p;
 }
 
-function SliceView({ s, R, cx, cy, ring, shown, calm, hatchId }: { s: ClockSlice; R: number; cx: number; cy: number; ring: Ring; shown: number; calm: boolean; hatchId: string }) {
+function SliceView({ s, R, cx, cy, ring, live, calm, hatchId }: { s: ClockSlice; R: number; cx: number; cy: number; ring: Ring; live: MotionValue<number>; calm: boolean; hatchId: string }) {
+  // Only a slice that ends at the hand follows it frame by frame.
+  const shown = useLiveValue(s.to === "hand" ? live : null);
   const grows = !calm && s.to !== "hand";
   const p = useGrow(200, grows);
   const scale = s.scale ?? "long";
@@ -312,6 +322,50 @@ function SliceView({ s, R, cx, cy, ring, shown, calm, hatchId }: { s: ClockSlice
     );
   }
   return body;
+}
+
+// The parts that move with the hands (P8): each follows `live` by itself, so a frame of a sweep or drag re-renders
+// these few, not the face, its ticks and numbers.
+
+function LiveHand({ kind, live, ring, R, cx, cy, glow }: { kind: "short" | "long"; live: MotionValue<number>; ring: Ring; R: number; cx: number; cy: number; glow: boolean }) {
+  const v = useLiveValue(live);
+  return <ClockHand kind={kind} R={R} cx={cx} cy={cy} deg={kind === "short" ? angleAt(v, "short") : angleAt(v, "long", ring)} glow={glow} />;
+}
+
+function LiveKnob({ live, ring, R, cx, cy, r, pulse }: { live: MotionValue<number>; ring: Ring; R: number; cx: number; cy: number; r: number; pulse: boolean }) {
+  const knob = polar(cx, cy, 0.86 * R, angleAt(useLiveValue(live), "long", ring));
+  return (
+    <g>
+      {pulse && <circle cx={knob.x} cy={knob.y} r={r + 7} fill="none" stroke={GOLD} strokeWidth={4} className="pl-glow" />}
+      <circle cx={knob.x} cy={knob.y + 2} r={r} fill="#00000026" />
+      <circle cx={knob.x} cy={knob.y} r={r} fill={HAND_INK.long} stroke={HAND_INK.halo} strokeWidth={3} />
+      <circle cx={knob.x} cy={knob.y} r={r * 0.45} fill="#ffffff" fillOpacity={0.35} />
+    </g>
+  );
+}
+
+function SliceBadge({ s, live, ring, R, cx, cy }: { s: ClockSlice; live: MotionValue<number>; ring: Ring; R: number; cx: number; cy: number }) {
+  const shown = useLiveValue(s.to === "hand" ? live : null);
+  const toVal = s.to === "hand" ? shown : s.to;
+  const sc = s.scale ?? "long";
+  const mid = (spanDeg(s.from, sc, ring) + spanDeg(toVal, sc, ring)) / 2;
+  const p = polar(cx, cy, 0.45 * R, mid);
+  return (
+    <div className="pl-clock-badge" aria-hidden="true" style={{ left: p.x - 22, top: p.y - 22 }}>
+      {s.badge}
+    </div>
+  );
+}
+
+function HandTag({ h, text, live, rest, ring, at, R, cx, cy }: { h: HandKind; text: string; live: MotionValue<number> | null; rest: number; ring: Ring; at: number; R: number; cx: number; cy: number }) {
+  const v = useLiveValue(live);
+  const deg = live === null ? rest : h === "short" ? angleAt(v, "short") : angleAt(v, "long", ring);
+  const p = polar(cx, cy, at * R, deg);
+  return (
+    <span className="pl-clock-tag" aria-hidden="true" style={{ left: p.x, top: p.y, borderColor: HAND_INK[h] }}>
+      {text}
+    </span>
+  );
 }
 
 /** The clock she turns with her own hand. The story owns `value`; see the README for the sweep pattern. */
@@ -538,7 +592,7 @@ export function ClockFace(props: ClockFaceProps) {
     else onHandTap?.(pick);
   };
 
-  const geo: ClockGeo = { R, cx, cy, box: boxW, boxH, shown, point };
+  const geo: ClockGeo = { R, cx, cy, box: boxW, boxH, shown, live: t.live, point };
   const aroundR = margin > 0 ? 1 + margin / 2 / R : 1;
   const tagAt: Record<HandKind, number> = { short: 0.36, long: 0.56, second: 0.72 };
   const handDeg: Record<HandKind, number> = { short: shortDeg, long: longDeg, second: sec.deg };
@@ -549,6 +603,7 @@ export function ClockFace(props: ClockFaceProps) {
         ref={root}
         className="pl-clock"
         data-calm={calm || undefined}
+        data-turning={t.moving || undefined}
         data-frame={frame}
         role="group"
         aria-label={labels.face[lang]}
@@ -581,7 +636,7 @@ export function ClockFace(props: ClockFaceProps) {
           <circle cx={cx} cy={cy} r={R * 0.965} fill="none" stroke="#E6D3B3" strokeWidth={Math.max(1, 0.012 * R)} />
 
           {slices?.map((s, i) => (
-            <SliceView key={s.id} s={s} R={R} cx={cx} cy={cy} ring={ring} shown={shown} calm={calm} hatchId={`${uid}-hatch-${i}`} />
+            <SliceView key={s.id} s={s} R={R} cx={cx} cy={cy} ring={ring} live={t.live} calm={calm} hatchId={`${uid}-hatch-${i}`} />
           ))}
 
           {spokes?.map((s) => {
@@ -687,8 +742,8 @@ export function ClockFace(props: ClockFaceProps) {
             <ClockHand key={g.id} kind={g.hand} R={R} cx={cx} cy={cy} deg={angleAt(g.value, g.hand, ring)} ghost />
           ))}
 
-          {shortOn && <ClockHand kind="short" R={R} cx={cx} cy={cy} deg={shortDeg} glow={glowHand === "short"} />}
-          {longOn && <ClockHand kind="long" R={R} cx={cx} cy={cy} deg={longDeg} glow={glowHand === "long"} />}
+          {shortOn && <LiveHand kind="short" live={t.live} ring={ring} R={R} cx={cx} cy={cy} glow={glowHand === "short"} />}
+          {longOn && <LiveHand kind="long" live={t.live} ring={ring} R={R} cx={cx} cy={cy} glow={glowHand === "long"} />}
           {seconds !== null && (
             <g style={{ transform: `rotate(${sec.deg}deg)`, transformOrigin: `${cx}px ${cy}px`, transition: sec.smooth ? "transform 1s linear" : "none" }}>
               <ClockHand kind="second" R={R} cx={cx} cy={cy} deg={0} glow={glowHand === "second"} />
@@ -698,16 +753,7 @@ export function ClockFace(props: ClockFaceProps) {
           <circle cx={cx} cy={cy} r={Math.max(4, 0.07 * R)} fill={RIM} />
           <circle cx={cx} cy={cy} r={Math.max(1.5, 0.028 * R)} fill={GOLD} />
 
-          {knobOn && (
-            <g>
-              {pulse && !t.touched && (
-                <circle cx={knob.x} cy={knob.y} r={knobR + 7} fill="none" stroke={GOLD} strokeWidth={4} className="pl-glow" />
-              )}
-              <circle cx={knob.x} cy={knob.y + 2} r={knobR} fill="#00000026" />
-              <circle cx={knob.x} cy={knob.y} r={knobR} fill={HAND_INK.long} stroke={HAND_INK.halo} strokeWidth={3} />
-              <circle cx={knob.x} cy={knob.y} r={knobR * 0.45} fill="#ffffff" fillOpacity={0.35} />
-            </g>
-          )}
+          {knobOn && <LiveKnob live={t.live} ring={ring} R={R} cx={cx} cy={cy} r={knobR} pulse={!!pulse && !t.touched} />}
 
           {tier === 2 && <path d={wedgePath(cx, cy, 0.82 * R, 0.93 * R, 292, 338)} fill="#fff" fillOpacity={0.28} />}
 
@@ -717,18 +763,7 @@ export function ClockFace(props: ClockFaceProps) {
         <div className="pl-clock-over">
           {guide?.face && <div className="pl-clock-face-guide" data-guide="tap" style={{ left: cx - R, top: cy - R, width: size, height: size }} />}
 
-          {slices?.map((s) => {
-            if (s.badge === undefined) return null;
-            const toVal = s.to === "hand" ? shown : s.to;
-            const sc = s.scale ?? "long";
-            const mid = (spanDeg(s.from, sc, ring) + spanDeg(toVal, sc, ring)) / 2;
-            const p = polar(cx, cy, 0.45 * R, mid);
-            return (
-              <div key={`b${s.id}`} className="pl-clock-badge" aria-hidden="true" style={{ left: p.x - 22, top: p.y - 22 }}>
-                {s.badge}
-              </div>
-            );
-          })}
+          {slices?.map((s) => (s.badge === undefined ? null : <SliceBadge key={`b${s.id}`} s={s} live={t.live} ring={ring} R={R} cx={cx} cy={cy} />))}
 
           {ghosts?.map((g) => {
             if (g.chip === undefined) return null;
@@ -744,12 +779,7 @@ export function ClockFace(props: ClockFaceProps) {
             (["short", "long", "second"] as const).map((h) => {
               const line = tags[h];
               if (!line) return null;
-              const p = polar(cx, cy, tagAt[h] * R, handDeg[h]);
-              return (
-                <span key={`t${h}`} className="pl-clock-tag" aria-hidden="true" style={{ left: p.x, top: p.y, borderColor: HAND_INK[h] }}>
-                  {line[lang]}
-                </span>
-              );
+              return <HandTag key={`t${h}`} h={h} text={line[lang]} live={h === "second" ? null : t.live} rest={handDeg[h]} ring={ring} at={tagAt[h]} R={R} cx={cx} cy={cy} />;
             })}
 
           {bands.map(([h, r0, r1, w, deg]) => {
