@@ -166,7 +166,7 @@ test("walk:number-train-claim-check: after the verdict wagon 2 shows 7 beside th
   await shot(page, info, ID, "claim-checked");
 });
 
-test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, clears her arcs, says the opener in Turkish", TAGS, async ({ page, walk }, info) => {
+test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, her arcs and her found wagons (B2)", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(420_000);
   await walk.open(ID);
@@ -180,10 +180,9 @@ test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, clear
   const step = await walk.currentStep();
   const before = (await walk.heard()).length;
   await walk.setLang("tr");
-  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "the opener in Turkish" }).toBeGreaterThan(before);
   await page.waitForTimeout(1500);
   expect(await walk.currentStep(), "the same step").toBe(step);
-  await expect(round(page), "her arcs cleared").toHaveAttribute("data-checked", "0");
+  await expect(round(page), "her arcs kept").toHaveAttribute("data-checked", "1");
   expect(await round(page).getAttribute("data-far"), "the same round").toBe(far);
   const heard = (await walk.heard()).slice(before);
   expect(heard.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), "German heard after the switch").toEqual([]);
@@ -209,16 +208,16 @@ test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, clear
   await tryChoices(walk, round(page).locator(".nt-choices button"), async () => (await round(page).getAttribute("data-solved")) !== "0");
   await expect(round(page), "half the snow cleared").toHaveAttribute("data-solved", "1");
   const snowStep = await walk.currentStep();
+  const mid = await digits();
+  expect(mid, "snow: the found wagon shows its number").not.toEqual(start);
   const at = (await walk.heard()).length;
   await walk.setLang("tr");
-  await expect
-    .poll(async () => (await walk.heard()).slice(at).map(lineOf).includes(T.practice.snowAsk2.tr), { timeout: 10_000, message: "snow: the two-wagon opener in Turkish" })
-    .toBe(true);
+  await page.waitForTimeout(1500);
   expect(await walk.currentStep(), "snow: the same step").toBe(snowStep);
   await expect(twoSnow, "snow: the same kind").toHaveCount(1);
-  await expect(round(page), "snow: the snow is back").toHaveAttribute("data-solved", "0");
-  await expect(round(page), "snow: back at the wagon tap").toHaveAttribute("data-phase", "tap");
-  expect(await digits(), "snow: the same train").toEqual(start);
+  await expect(round(page), "snow: the found wagon stays found").toHaveAttribute("data-solved", "1");
+  await expect(round(page), "snow: still at the wagon tap").toHaveAttribute("data-phase", "tap");
+  expect(await digits(), "snow: the same train, the found wagon kept").toEqual(mid);
   const snowHeard = (await walk.heard()).slice(at);
   expect(snowHeard.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), "snow: German heard after the switch").toEqual([]);
   await checkScreen(walk, "snow half cleared in Turkish", TABLETS.includes(info.project.name));

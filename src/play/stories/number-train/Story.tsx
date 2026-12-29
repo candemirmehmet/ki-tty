@@ -1,15 +1,14 @@
 // P03 Der Zahlenzug im Tunnel: she finds the jump between neighbours, checks it on every pair, fills wagons under
 // snow, catches KI-tty's "20 times the jump" on wagon 2 and finds wagon 20 as the start plus 19 jumps. Every step part
 // mounts fresh per visit (key s.visit) and builds its board in its own state, as if the steps before it were done.
-import { useLayoutEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
   Hint,
   JudgeButtons,
   KIT,
   NUMBERS,
+  NextButton,
   NumberChoices,
   PractiseButton,
   Scene,
@@ -19,6 +18,7 @@ import {
   answerOptions,
   sfx,
   useCounting,
+  useFocusRecovery,
   useHelp,
   useKitty,
   useSteps,
@@ -57,24 +57,6 @@ export function Look() {
     <style href="ki-tty-number-train" precedence="default">
       {LOOK}
     </style>
-  );
-}
-
-/** Moves focus into `ref` (the first match of `sel`) when `key` changes and focus fell to the page. */
-export function useFocusIn(ref: RefObject<HTMLElement | null>, sel: string, key: unknown): void {
-  useLayoutEffect(() => {
-    const a = document.activeElement;
-    if (a && a !== document.body && a.isConnected) return;
-    ref.current?.querySelector<HTMLElement>(sel)?.focus();
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
-function NextButton({ onClick }: { onClick: () => void }) {
-  const { t } = useKitty();
-  return (
-    <BigButton guide onClick={onClick}>
-      {t(KIT.next)} ▶
-    </BigButton>
   );
 }
 
@@ -183,11 +165,10 @@ function JumpsPart({ onNext }: { onNext: () => void }) {
   const act = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   useHelp(phase === "ask" ? null : phase === "gaps" ? T.jumps.gapHelp : null);
-  useFocusIn(phase === "gaps" ? scene : act, phase === "gaps" ? ".nt-gap" : "button:not(.pl-hint)", phase);
+  useFocusRecovery(phase === "gaps" ? scene : act, phase === "gaps" ? ".nt-gap" : "button:not(.pl-hint)", phase);
   const pick = (n: number) => {
     k.cut();
     if (n !== 5) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.jumps.gentle, { then: () => c.run("jump", 5, { speak: true }) });
       return;
@@ -267,7 +248,7 @@ function SnowPart({ onNext }: { onNext: () => void }) {
   const hidden = new Set(t.hidden.slice(solved));
   const visibleGaps = [1, 2, 3, 4, 5].filter((i) => !hidden.has(i) && !hidden.has(i + 1) && !checked.includes(i));
   useHelp(T.snow.help);
-  useFocusIn(asking ? act : scene, asking ? "button" : ".nt-wagon-tap:not([aria-disabled='true'])", `${part}-${solved}-${asking}`);
+  useFocusRecovery(asking ? act : scene, asking ? "button" : ".nt-wagon-tap:not([aria-disabled='true'])", `${part}-${solved}-${asking}`);
   const tapWagon = () => {
     k.cut();
     setAsking(true);
@@ -277,7 +258,6 @@ function SnowPart({ onNext }: { onNext: () => void }) {
     k.cut();
     if (current === null) return;
     if (n !== num(current)) {
-      sfx.lookAgain();
       k.react("wrongPick");
       setRing(1);
       k.say(part === 1 ? T.snow.gentle1 : T.snow.gentle2);
@@ -355,7 +335,7 @@ function ClaimPart({ onNext }: { onNext: () => void }) {
   const scene = useRef<HTMLDivElement>(null);
   const act = useRef<HTMLDivElement>(null);
   useHelp(phase === "check" ? T.claim.tapHelp : null);
-  useFocusIn(phase === "check" ? scene : act, phase === "check" ? ".nt-wagon-tap:not([aria-disabled='true'])" : "button:not(.pl-hint)", phase);
+  useFocusRecovery(phase === "check" ? scene : act, phase === "check" ? ".nt-wagon-tap:not([aria-disabled='true'])" : "button:not(.pl-hint)", phase);
   const verdict = (id: "yes" | "no") => {
     k.cut();
     said.current = id;
@@ -431,7 +411,7 @@ function TunnelPart({ onNext }: { onNext: () => void }) {
   const act = useRef<HTMLDivElement>(null);
   useHelp(phase === "gaps" ? T.tunnel.gapsHelp : phase === "far" ? T.tunnel.farHelp : null);
   // Keyed on the roll-out too: Weiter appears only when the train is out, after the phase change.
-  useFocusIn(phase === "count" ? scene : act, phase === "count" ? ".nt-gap" : "button:not(.pl-hint)", `${phase}-${roll.running}`);
+  useFocusRecovery(phase === "count" ? scene : act, phase === "count" ? ".nt-gap" : "button:not(.pl-hint)", `${phase}-${roll.running}`);
   const gap = (i: number) => {
     k.cut();
     sfx.place();
@@ -447,7 +427,6 @@ function TunnelPart({ onNext }: { onNext: () => void }) {
   const pickGaps = (n: number) => {
     k.cut();
     if (n !== 19) {
-      sfx.lookAgain();
       k.react("wrongPick");
       setRingFour(true);
       k.say(T.tunnel.gapsGentle);
@@ -461,7 +440,6 @@ function TunnelPart({ onNext }: { onNext: () => void }) {
   const pickFar = (n: number) => {
     k.cut();
     if (n !== 97) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(FAR_GENTLE[n] ?? T.tunnel.gentle100);
       return;
@@ -518,7 +496,6 @@ function WhyPart({ onRight }: { onRight: () => void }) {
       onRight();
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC, { then: () => k.say(T.why.once) });
   };
