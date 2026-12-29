@@ -196,11 +196,12 @@ test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, her a
   const twoSnow = page.locator(".pl-story .number-train-round-snow[data-hidden='2']");
   for (let i = 0; i < 20 && (await twoSnow.count()) === 0; i++) await nextRound(page, walk);
   await expect(twoSnow, "a snow round with two hidden wagons within 20 rounds").toHaveCount(1);
-  // The train's digits with the snow on: the same round shows the same ones after the switch.
+  // The train's digits with the snow on: the same round shows the same ones after the switch. The wagon numbers are
+  // drawn in aria-hidden SVGs (the train's img label names them), so those stay in; other hidden decoration goes.
   const digits = () =>
     round(page).evaluate((e) => {
       const c = e.cloneNode(true) as HTMLElement;
-      c.querySelectorAll(".pl-hint, .nt-choices, [aria-hidden='true']").forEach((x) => x.remove());
+      c.querySelectorAll(".pl-hint, .nt-choices, [aria-hidden='true']:not(svg)").forEach((x) => x.remove());
       return (c.textContent ?? "").match(/\d+/g) ?? [];
     });
   await page.waitForTimeout(800);
