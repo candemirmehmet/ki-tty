@@ -18,10 +18,12 @@ import {
   Hint,
   MONTHS,
   NumberChoices,
+  PawSvg,
   Person,
   PracticeBar,
   Scene,
   WEEKDAYS,
+  celebrate,
   dayAt,
   daysIn,
   pick as pickLine,
@@ -32,7 +34,7 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Band, Bi, Draw, GridCell, GridLine, Practice, Who } from "../../kit/index.ts";
-import { PawSvg, SunSvg } from "./art.tsx";
+import { SunSvg } from "./art.tsx";
 import { useFill } from "./boards.tsx";
 import { dateOptions } from "./draws.ts";
 import type { K } from "./draws.ts";
@@ -86,13 +88,13 @@ function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; 
   const [options] = useState(() => (steep ? dateOptions(t, d0 + j, L) : []));
 
   const scene: Bi = steep ? T.pSeam : T.pScene;
-  useEffect(() => k.say(scene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => k.say(scene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opener, once per round
 
   const wheel = useWheel(s);
   const finish = () => {
     setPhase("done");
     onDone();
-    k.react("cheer");
+    celebrate(k, "task");
   };
   // The end of a round: KI-tty's line, then the Hint names Nochmal (pNext), said once.
   const pick = useDayPick(
@@ -146,13 +148,11 @@ function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; 
     if (phase !== "date") return;
     setDatePicked(x);
     if (x === t) {
-      sfx.done();
       setSeamShown(true);
       finish();
       k.say(T.pDateRight, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (x === d0 + j) {
       k.say(T.pDateNoWrap);

@@ -3,20 +3,19 @@
 import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   Decision,
   Hint,
   JudgeButtons,
-  KIT,
+  NextButton,
   NumberChoices,
   Person,
   Scene,
   StartButton,
   TurnButton,
-  Txt,
   WhyChooser,
   answerOptions,
+  celebrate,
   handsApart,
   mod,
   sfx,
@@ -47,24 +46,6 @@ import { T } from "./text.ts";
 
 export const LABELS: ClockFaceProps["labels"] = { face: T.clockFace, knob: T.knob, valueText: T.valueText, number: T.numberAria, short: T.handShort, long: T.handLong };
 const G = MAIN_GEO;
-
-/** "Weiter": the one way on once a board is done. */
-export function NextButton({ onNext }: { onNext: () => void }) {
-  const k = useKitty();
-  return (
-    <BigButton
-      tone="go"
-      pop
-      guide
-      onClick={() => {
-        k.cut();
-        onNext();
-      }}
-    >
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
-}
 
 /** The hint, with the show-me hand on it: for a decision, where the hand must never point at an answer. */
 export function GuideHint({ line }: { line: Bi }) {
@@ -168,7 +149,6 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
     k.cut();
     if (phase === "short") {
       if (hand !== "short") {
-        sfx.lookAgain();
         k.say(T.wrongWantShort);
         k.react("wrongPick");
         return;
@@ -182,7 +162,6 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
     }
     if (phase === "long") {
       if (hand !== "long") {
-        sfx.lookAgain();
         k.say(T.wrongWantLong);
         k.react("wrongPick");
         return;
@@ -202,7 +181,6 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
     }
     if (phase === "ask") {
       if (hand !== asked) {
-        sfx.lookAgain();
         setFlash(hand);
         k.say(asked === "short" ? T.askWrongShort : T.askWrongLong);
         k.react("wrongPick");
@@ -266,7 +244,7 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
       </Scene>
       <Actions>
         <Hint line={hint} />
-        {phase === "done" && <NextButton onNext={onNext} />}
+        {phase === "done" && <NextButton onClick={() => (k.cut(), onNext())} />}
       </Actions>
     </>
   );
@@ -355,7 +333,7 @@ export function TurnBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         <Hint line={done ? T.hintTurnDone : T.hintTurn} />
-        {done && <NextButton onNext={onNext} />}
+        {done && <NextButton onClick={() => (k.cut(), onNext())} />}
       </Actions>
     </>
   );
@@ -457,7 +435,7 @@ export function HoursBoard({ onNext }: { onNext: () => void }) {
         <Hint line={picked === null ? T.hintPredict : done ? T.hintTurnDone : T.hintHours} />
         {/* The choices belong to the prediction only: while she turns, Actions hold the hint alone (DE wraps to two lines). */}
         {done ? (
-          <NextButton onNext={onNext} />
+          <NextButton onClick={() => (k.cut(), onNext())} />
         ) : (
           picked === null && <NumberChoices options={options} picked={picked} onPick={pick} label={T.yourGuess} />
         )}
@@ -490,7 +468,6 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
   const onHand = (hand: HandKind) => {
     k.cut();
     if (hand !== "short") {
-      sfx.lookAgain();
       flashNum(12);
       k.say(T.tapLongInClaim);
       k.react("wrongPick");
@@ -503,6 +480,8 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
       then: () => {
         counting.current = false;
         k.setHat(null);
+        // The count shows KI-tty's twelve was wrong (B18): the one reaction for it, with its own sound.
+        k.react("tumble");
         k.say(T.claimFix, { mood: "confused" });
         k.say(T.readRule, { mood: "happy", queue: true });
       },
@@ -554,7 +533,7 @@ export function ClaimBoard({ onNext }: { onNext: () => void }) {
             onPick={judge}
           />
         )}
-        {phase === "done" && <NextButton onNext={onNext} />}
+        {phase === "done" && <NextButton onClick={() => (k.cut(), onNext())} />}
       </Actions>
     </>
   );
@@ -589,13 +568,13 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
     if (phase !== "b") return;
     if (x === HALF_TARGET) {
       k.cut();
-      sfx.done();
+      celebrate(k, "step");
       setPhase("done");
       flashGhosts(true);
       k.say(T.halfSetDone, { mood: "happy" });
     } else if (x > HALF_TARGET) {
       k.cut();
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.stopBackHalf, { mood: "thinking" });
     } else if (k.lang === "tr" && x === HALF_TARGET - 60) {
       k.cut();
@@ -709,7 +688,7 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         <Hint line={phase === "a" ? T.hintHalf : phase === "b" ? T.hintHalfSet : T.hintTurnDone} />
-        {phase === "done" && <NextButton onNext={onNext} />}
+        {phase === "done" && <NextButton onClick={() => (k.cut(), onNext())} />}
       </Actions>
     </>
   );
@@ -773,7 +752,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       <Actions>
         {done ? <Hint line={T.hintTurnDone} /> : <GuideHint line={T.hintWhy} />}
         {done ? (
-          <NextButton onNext={onNext} />
+          <NextButton onClick={() => (k.cut(), onNext())} />
         ) : (
           <WhyChooser
             prompt={null}

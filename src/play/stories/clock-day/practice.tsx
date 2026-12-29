@@ -2,7 +2,7 @@
 // Steep: 5 minute steps, read or set with both hands, and now and then the twelve twist (noon or midnight).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, Txt, clockDigits, forwardTo, mod, pick as pickLine, sfx, useCounting, useHelp, useKitty, useWatching, nudgeWatch } from "../../kit/index.ts";
+import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, TapButton, Txt, clockDigits, forwardTo, mod, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { ActPic, HandyPic, SkyStrip } from "./art.tsx";
 import { planOf, readHours } from "./draws.ts";
@@ -69,7 +69,7 @@ function useRoundLine(p: Plan, intro: boolean) {
       k.say(first, { queue: true });
     } else k.say(first, { mood: "curious" });
     for (const l of rest) k.say(l, { queue: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's lines, once per round
 }
 
 function useFinish(p: Plan, onDone: () => void) {
@@ -245,7 +245,6 @@ function SetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () =>
 function SteepSetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: () => void }) {
   const k = useKitty();
   const cnt = useCounting();
-  const watching = useWatching();
   const start = p.pm ? 720 : 0;
   const c = useDayClock(start);
   useRoundLine(p, intro);
@@ -281,24 +280,20 @@ function SteepSetRound({ p, intro, onDone }: { p: Plan; intro: boolean; onDone: 
     else c.turnTo(forwardTo(c.v, n, "long"));
   };
   const chipButton = (which: "hour" | "min", line: Bi) => (
-    <button
-      type="button"
+    <TapButton
       className="clockday-chip"
       aria-pressed={chip === which}
-      aria-disabled={watching || done}
+      aria-disabled={done || undefined}
       data-pop=""
+      quiet
       onClick={() => {
-        if (watching) {
-          nudgeWatch();
-          return;
-        }
         if (done) return;
         sfx.tap();
         setChip(which);
       }}
     >
       <Txt line={line} />
-    </button>
+    </TapButton>
   );
   return (
     <Frame

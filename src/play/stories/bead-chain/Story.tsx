@@ -1,8 +1,7 @@
 // P02 Omas Perlenarmband: she threads the bracelet, finds its core, stamps the cores to a far tag and checks KI-tty's
 // even-number claim. Every step part mounts fresh per visit (key s.visit) and builds its board in its own state, as if
 // the steps before it were done (resume and step dots).
-import { useLayoutEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
@@ -10,13 +9,17 @@ import {
   Hint,
   JudgeButtons,
   KIT,
+  NextButton,
   Person,
   PractiseButton,
+  SHOW_BEAT,
   Scene,
   StartButton,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
+  useFocusRecovery,
   useHelp,
   useKitty,
   useSteps,
@@ -51,18 +54,9 @@ export function Look() {
   );
 }
 
-/** Moves focus into `ref` (the first match of `sel`) when `key` changes and focus fell to the page. */
-export function useFocusIn(ref: RefObject<HTMLElement | null>, sel: string, key: unknown): void {
-  useLayoutEffect(() => {
-    const a = document.activeElement;
-    if (a && a !== document.body && a.isConnected) return;
-    ref.current?.querySelector<HTMLElement>(sel)?.focus();
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
 /**
  * Bead pictures to pick one from, in the Scene under the strip: JudgeButtons, one tone. Shuffled per mount, or with
- * `kept` in the order of `beads` (practice: the draw places the right one, and a language switch remounts).
+ * `kept` in the order of `beads` (practice: the draw places the right one).
  * `picked` marks her pick while the choices stay on screen, `disabled` after it.
  */
 export function BeadChoices({
@@ -91,15 +85,6 @@ export function StampButton({ onClick, guide = false }: { onClick: () => void; g
   return (
     <BigButton tone="sun" guide={guide} onClick={onClick}>
       <StampSvg /> <Txt line={T.any.stampBtn} />
-    </BigButton>
-  );
-}
-
-function NextButton({ onClick }: { onClick: () => void }) {
-  const { t } = useKitty();
-  return (
-    <BigButton guide onClick={onClick}>
-      {t(KIT.next)} ▶
     </BigButton>
   );
 }
@@ -202,13 +187,12 @@ function ThreadPart({ onNext }: { onNext: () => void }) {
   const [rings, setRings] = useState<ReadonlyMap<number, "on" | "strong">>(new Map());
   const act = useRef<HTMLDivElement>(null);
   const done = filled >= PLACES;
-  useFocusIn(act, "button", done);
+  useFocusRecovery(act, "button", done);
   const tap = (b: Bead) => {
     k.cut();
     if (done) return;
     setRings(new Map());
     if (b !== main(filled + 1)) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.thread.gentle);
       if (k.calm) setRings(new Map([[1, "on"], [2, "on"], [3, "on"]]));
@@ -258,7 +242,7 @@ function CorePart({ onNext }: { onNext: () => void }) {
   const act = useRef<HTMLDivElement>(null);
   const done = frames >= 4;
   useHelp(found && !done ? T.core.stampHelp : null);
-  useFocusIn(act, "button:not(.pl-hint)", `${found}-${done}`);
+  useFocusRecovery(act, "button:not(.pl-hint)", `${found}-${done}`);
   const tapBead = (n: number) => {
     k.cut();
     if (n === 4) {
@@ -269,7 +253,6 @@ function CorePart({ onNext }: { onNext: () => void }) {
       k.say(T.core.found, { mood: "happy", then: () => k.say(T.core.stamp) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(n === 1 ? T.core.hint : main(n) === "blau" ? T.core.gentleFar : T.core.gentleColour);
   };
@@ -337,7 +320,7 @@ function KittyPart({ onNext }: { onNext: () => void }) {
   const [even, setEven] = useState(0);
   const act = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
-  useFocusIn(phase === "pick" ? scene : act, "button:not(.pl-hint)", phase);
+  useFocusRecovery(phase === "pick" ? scene : act, "button:not(.pl-hint)", phase);
   const out = phase === "done";
   const stamp = () => {
     k.cut();
@@ -353,20 +336,19 @@ function KittyPart({ onNext }: { onNext: () => void }) {
   const pick = (b: Bead) => {
     k.cut();
     if (b !== "blau") {
-      sfx.lookAgain();
       k.react("wrongPick");
       setRing([9, 10]);
       k.say(T.kitty.gentle);
       return;
     }
     setPhase("done");
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(T.kitty.right, {
       mood: "happy",
       then: () => {
         // The even beads ring one after the other while KI-tty names them (calm: together).
         if (k.calm) setEven(5);
-        else for (let i = 1; i <= 5; i++) k.later(i * 300, () => setEven(i));
+        else for (let i = 1; i <= 5; i++) k.later(i * SHOW_BEAT.short, () => setEven(i));
         k.say(T.kitty.even, { mood: "proud" });
       },
     });
@@ -413,7 +395,7 @@ function ClaimPart({ onNext }: { onNext: () => void }) {
   const act = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   useHelp(phase === "verdict" ? null : T.claim.stampHelp);
-  useFocusIn(phase === "pick" ? scene : act, "button:not(.pl-hint)", phase);
+  useFocusRecovery(phase === "pick" ? scene : act, "button:not(.pl-hint)", phase);
   const out = phase === "done";
   const verdict = (id: "yes" | "no") => {
     k.cut();
@@ -435,7 +417,6 @@ function ClaimPart({ onNext }: { onNext: () => void }) {
   const pick = (b: Bead) => {
     k.cut();
     if (b !== "gelb") {
-      sfx.lookAgain();
       k.react("wrongPick");
       setRing([20]);
       k.say(T.claim.gentle);
@@ -498,11 +479,10 @@ function WhyPart({ onRight }: { onRight: () => void }) {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       onRight();
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC, { then: () => k.say(T.why.once) });
   };

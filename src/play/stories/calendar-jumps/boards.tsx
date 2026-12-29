@@ -6,12 +6,13 @@ import type { ReactNode } from "react";
 import {
   Actions,
   BigButton,
+  FLY,
   ClockFace,
   GridTap,
   Hint,
   JudgeButtons,
-  KIT,
   MonthSheet,
+  NextButton,
   Person,
   PractiseButton,
   Scene,
@@ -20,6 +21,7 @@ import {
   Txt,
   WEEKDAYS,
   WhyChooser,
+  celebrate,
   monthLayout,
   sfx,
   useCounting,
@@ -38,16 +40,12 @@ type Looks = Record<number, DayLook>;
 export function Next({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   return (
-    <BigButton
-      tone="go"
-      guide
+    <NextButton
       onClick={() => {
         k.cut();
         onNext();
       }}
-    >
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
+    />
   );
 }
 
@@ -58,6 +56,7 @@ function Flyer({ who, size, calm, extra }: { who: Who; size: number; calm: boole
       layoutId={calm ? undefined : `cj-${who}`}
       initial={calm ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
+      transition={{ layout: FLY }}
       style={{ position: "relative", display: "grid", placeItems: "center" }}
     >
       <Person who={who} size={size} />
@@ -138,7 +137,7 @@ export function HopBoard({ scope, onNext }: { scope: string; onNext: () => void 
     k.cut();
     if (done) return;
     if (d !== pos + 1) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.hopOneByOne, { mood: "thinking" });
       return;
     }
@@ -278,7 +277,7 @@ export function useFill(total: number, wheel: Wheel | null, onFull: (segs: reado
     week: () => {
       k.cut();
       if (b.left < 7) {
-        sfx.lookAgain();
+        k.react("wrongPick");
         if (b.left > 0) k.say(T.noWeek, { mood: "thinking" });
         return;
       }
@@ -351,7 +350,8 @@ export function ClaimBoard({ scope, onNext }: { scope: string; onNext: () => voi
     30,
     wheel,
     () => {
-      sfx.group();
+      // The beads show KI-tty's claim was wrong (B18): the one reaction for it, with its own sound.
+      k.react("tumble");
       k.say(T.claimLand, { mood: "confused" });
       k.say(T.claimSplit, { mood: "happy", queue: true });
     },
@@ -437,7 +437,7 @@ export function WhyBoard({ scope, onNext }: { scope: string; onNext: () => void 
     if (done) return;
     if (id === "right") {
       sfx.group();
-      k.react("cheer");
+      celebrate(k, "task");
       setDone(true);
       k.say(T.whyDone, { mood: "happy" });
     } else if (id === "month") {

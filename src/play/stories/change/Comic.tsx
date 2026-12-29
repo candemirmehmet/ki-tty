@@ -6,22 +6,26 @@ import {
   Hint,
   MoneySource,
   MoneyTray,
+  NextButton,
   NumberChoices,
   NumberLine,
   PickPlace,
   Scene,
+  celebrate,
   money,
   moneyWords,
   sfx,
+  useFocusRecovery,
   useHelp,
   useKitty,
+  useLangChange,
 } from "../../kit/index.ts";
 import type { Bi, Lang, NlArc, NlMark, NlView } from "../../kit/index.ts";
 import { ComicSvg, KittyPays, NotePic, SellerTag, Tagged } from "./art.tsx";
 import { comicOptions } from "./draws.ts";
 import { jumpName, jumpText } from "./jumps.ts";
 import { inView, tickName, tickText } from "./look.ts";
-import { NextButton, focusIn, pieces, useFocusWhen, useLineFocusOnMount, useTray } from "./parts.tsx";
+import { focusIn, pieces, useFocusWhen, useLineFocusOnMount, useTray } from "./parts.tsx";
 import { T } from "./text.ts";
 
 const PRICE = { de: 1360, tr: 13600 } as const;
@@ -55,9 +59,9 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   useHelp(HELP[stage]);
-  // Two calls: the options leave on "done" and Weiter comes, so each change of the live part moves focus.
+  // "total": focus is still on the Kasse, so it moves to the options; "done": the options leave for Weiter.
   useFocusWhen(stage === "total", actions, "button");
-  useFocusWhen(stage === "done", actions, "button");
+  useFocusRecovery(actions, "button", stage === "done");
   const toKasse = () => focusIn(box, ".ch-kasse .pl-piece");
 
   const tray = useTray(stage === "lay40" ? whole - price : stage === "lay6" ? note - whole : null, stage === "lay6" ? whole - price : 0, () => {
@@ -73,9 +77,17 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
       setStage("total");
     }
   });
+  // A language switch keeps her place (B2): the stops, the line's zoom, the options and the tray in the other money.
+  useLangChange((to, from) => {
+    const f = (v: number) => (v * PRICE[to]) / PRICE[from];
+    setReached((r) => r.map(f));
+    setView((v) => (v.from === FINE[from].from && v.step === FINE[from].step ? FINE[to] : COARSE[to]));
+    setOptions((o) => o.map(f));
+    tray.relang(to, f);
+  });
 
   const miss = (line: Bi) => {
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(line, { mood: "thinking" });
   };
   const onTick = (v: number) => {
@@ -112,11 +124,10 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
   const pick = (n: number) => {
     k.cut();
     if (n === note - price) {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.comic.right, { mood: "proud", then: () => k.say(T.shared.next) });
       setStage("done");
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.comic.gentle, { mood: "thinking" });
     }
@@ -185,7 +196,7 @@ export function ComicPart({ onNext }: { onNext: () => void }) {
               size={56}
             />
           )}
-          {stage === "done" && <NextButton onNext={onNext} />}
+          {stage === "done" && <NextButton onClick={onNext} />}
         </div>
         {stage !== "done" && <Hint line={HINT[stage]} silent />}
       </Actions>

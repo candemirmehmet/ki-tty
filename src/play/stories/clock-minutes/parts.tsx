@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Hint, angleAt, polar, useKitty } from "../../kit/index.ts";
+import { EMPH, Hint, POP, angleAt, calmMotion, polar, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockAround, ClockLabels, ClockSweep } from "../../kit/index.ts";
 import { CHIP_BLUE } from "./art.tsx";
 import { T } from "./text.ts";
@@ -49,19 +49,17 @@ export function useSweep(first?: SweepOpts) {
   return { sw, start: (o: SweepOpts) => setSw(make(o)) };
 }
 
-/** One blue chip of the Minutenkranz: pops in (calm: fades in), a soft glow as a help, a flash in a wave. */
+/** One blue chip of the Minutenkranz: pops in (calm: fades in), the kit glow as a help, a flash in a wave. */
 export function MinuteChip({ text, size = 40, glow = false, flash }: { text: string; size?: number; glow?: boolean; flash?: number }) {
   const { calm } = useKitty();
   const wave = flash !== undefined && !calm;
   return (
     <motion.span
-      className="cm-chip"
-      data-glow={glow || undefined}
-      data-calm={calm || undefined}
+      className={glow ? "cm-chip pl-glow" : "cm-chip"}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.45), background: CHIP_BLUE }}
       initial={calm ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
-      animate={wave ? { scale: [1, 1.35, 1], opacity: 1 } : calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      transition={wave ? { delay: flash, duration: 0.35 } : { duration: calm ? 0.15 : 0.25 }}
+      animate={wave ? { scale: [1, EMPH.peak, 1], opacity: 1 } : calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+      transition={wave ? { delay: flash, duration: EMPH.durationS } : calmMotion(calm, POP)}
     >
       {text}
     </motion.span>
@@ -144,11 +142,8 @@ export function Look() {
 .cm-recipe { display: inline-flex; align-items: center; gap: 6px; width: 110px; min-height: 70px; padding: 4px 8px; box-sizing: border-box;
   font-size: 18px; font-weight: 700; line-height: 1.1; background: #fffdf2; border: 2px solid #e6d3b3; border-radius: 10px; rotate: -4deg; }
 .cm-chip { display: grid; place-items: center; color: #fff; font-weight: 800; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 0 #0002; }
-.cm-chip[data-glow] { animation: cm-glow 1.4s ease-in-out infinite; }
-.cm-chip[data-glow][data-calm] { animation: none; outline: 4px solid #f5c542; outline-offset: 1px; }
-@keyframes cm-glow { 0%, 100% { box-shadow: 0 0 0 0 #f5c542; } 50% { box-shadow: 0 0 0 7px #f5c542aa; } }
 .cm-badge { display: grid; place-items: center; width: 40px; height: 40px; font-size: 20px; font-weight: 800; color: #fff;
-  background: var(--violet, #6c7bd9); border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 0 #0002; }
+  background: var(--violet); border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 0 #0002; }
 .cm-q { display: grid; place-items: center; width: 100%; height: 100%; font-size: 26px; font-weight: 800; color: #4a2e1f;
   border: 4px solid #f5c542; border-radius: 50%; box-sizing: border-box; }
 .cm-dot { display: block; width: 14px; height: 14px; border-radius: 50%; background: #f5c542; border: 2px solid #b38a1c; }

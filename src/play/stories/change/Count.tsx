@@ -8,21 +8,25 @@ import {
   MoneyBundle,
   MoneySource,
   MoneyTray,
+  NextButton,
   NumberLine,
   PickPlace,
   Piece,
   SameOrDifferent,
   Scene,
+  celebrate,
   money,
   sfx,
+  useFocusRecovery,
   useHelp,
   useKitty,
+  useLangChange,
 } from "../../kit/index.ts";
 import type { Bi, Lang, NlArc, NlMark, NlView } from "../../kit/index.ts";
 import { GiftFor, NotePic, Tagged } from "./art.tsx";
 import { changePieces, jumpName, jumpText } from "./jumps.ts";
 import { inView, tickName, tickText } from "./look.ts";
-import { NextButton, focusIn, pieces, useFocusWhen, useLineFocusOnMount, useTray } from "./parts.tsx";
+import { focusIn, pieces, useFocusWhen, useLineFocusOnMount, useTray } from "./parts.tsx";
 import { T } from "./text.ts";
 
 /** Papa's present (TR magazine) at 37, his 50 note: the same minor units in both languages. */
@@ -73,7 +77,7 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
   const bundle = useRef<HTMLDivElement>(null);
   // The help names what is on screen: the bundle, then the landing, then Weiter.
   useHelp(done ? T.shared.next : landed ? T.test.land : T.test.help);
-  useFocusWhen(done, next, "button");
+  useFocusRecovery(next, "button", done);
   // On mount the live part is KI-tty's bundle.
   useEffect(() => focusIn(bundle, ".pl-piece"), []);
 
@@ -87,6 +91,12 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
       then: () => (saidNo ? k.say(T.shared.looked, { mood: "happy", then: () => k.say(T.test.opa) }) : k.say(T.test.opa)),
     });
     return true;
+  };
+
+  // The arc lands at 64, past the 50 note: the proof KI-tty's 27 was wrong (B18), the one reaction with its own sound.
+  const landedPast = () => {
+    k.react("tumble");
+    setDone(true);
   };
 
   const marks = [
@@ -107,7 +117,7 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
               long={(v) => v % 1000 === 0}
               marks={marks}
               arcs={landed ? [arc(lang, "kitty", PRICE, KITTY)] : []}
-              draw={landed ? { key: 1, ids: ["kitty"], onDone: () => setDone(true) } : null}
+              draw={landed ? { key: 1, ids: ["kitty"], onDone: landedPast } : null}
             />
             <div className="ch-row" ref={bundle}>
               {!landed && (
@@ -122,7 +132,7 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
       <Actions compact>
         {done ? (
           <div ref={next} style={{ display: "contents" }}>
-            <NextButton onNext={onNext} />
+            <NextButton onClick={onNext} />
           </div>
         ) : (
           <Hint line={T.test.hint} silent />
@@ -149,7 +159,7 @@ export function CountPart({ onNext }: { onNext: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLDivElement>(null);
   useHelp(COUNT_HELP[stage]);
-  useFocusWhen(stage === "done", next, "button");
+  useFocusRecovery(next, "button", stage === "done");
   const toKasse = () => focusIn(box, ".ch-kasse .pl-piece");
 
   const tray = useTray(stage === "lay3" ? 300 : stage === "lay10" ? 1000 : null, stage === "lay10" ? 300 : 0, () => {
@@ -163,6 +173,8 @@ export function CountPart({ onNext }: { onNext: () => void }) {
       setStage("done");
     }
   });
+  // The amounts are the same minor units in both languages; only the tray's pieces change to the other money (B2).
+  useLangChange((to) => tray.relang(to));
 
   const jump = (v: number, line: Bi, then: CountStage) => {
     sfx.place();
@@ -172,7 +184,7 @@ export function CountPart({ onNext }: { onNext: () => void }) {
     setStage(then);
   };
   const miss = (line: Bi) => {
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(line, { mood: "thinking" });
   };
   const onTick = (v: number) => {
@@ -230,7 +242,7 @@ export function CountPart({ onNext }: { onNext: () => void }) {
       <Actions compact>
         {stage === "done" ? (
           <div ref={next} style={{ display: "contents" }}>
-            <NextButton onNext={onNext} />
+            <NextButton onClick={onNext} />
           </div>
         ) : (
           <Hint line={COUNT_HINT[stage]} silent />
@@ -252,9 +264,9 @@ export function SamePart({ onNext }: { onNext: () => void }) {
   // On mount focus goes to the note on the line, where the backward jumps start.
   const [focus] = useLineFocusOnMount(NOTE);
   useHelp(stage === "ask" ? T.same.helpAsk : stage === "done" ? T.shared.next : T.same.help);
-  // Two calls: SameOrDifferent leaves on "done" and Weiter comes, so each change of the live part moves focus.
+  // "ask": focus is still on the locked line, so it moves to SameOrDifferent; "done": SameOrDifferent leaves for Weiter.
   useFocusWhen(stage === "ask", actions, "button");
-  useFocusWhen(stage === "done", actions, "button");
+  useFocusRecovery(actions, "button", stage === "done");
 
   const onTick = (v: number) => {
     k.cut();
@@ -268,18 +280,17 @@ export function SamePart({ onNext }: { onNext: () => void }) {
       setDraw({ key: 2, ids: ["b2"], onDone: () => setStage("ask") });
       k.say(T.same.ask, { mood: "curious" });
     } else {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(stage === "tap37" ? T.same.hint37 : T.same.hint, { mood: "thinking" });
     }
   };
   const pick = (choice: "same" | "different") => {
     k.cut();
     if (choice === "same") {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.same.right, { mood: "happy", then: () => k.say(T.shared.next) });
       setStage("done");
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.same.gentle, { mood: "thinking" });
     }
@@ -316,7 +327,7 @@ export function SamePart({ onNext }: { onNext: () => void }) {
       <Actions compact>
         <div ref={actions} style={{ display: "contents" }}>
           {stage === "ask" && <SameOrDifferent onPick={pick} size="compact" />}
-          {stage === "done" && <NextButton onNext={onNext} />}
+          {stage === "done" && <NextButton onClick={onNext} />}
         </div>
         {tapping && <Hint line={stage === "tap40" ? T.same.hint : T.same.hint37} silent />}
         {stage === "ask" && <Hint line={T.same.hintAsk} silent />}

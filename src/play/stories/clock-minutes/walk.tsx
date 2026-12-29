@@ -3,16 +3,14 @@
 import { useEffect, useState } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   DigitalClock,
   JudgeButtons,
-  KIT,
+  NextButton,
   PASSED_COLOR,
   Person,
   Scene,
   TurnButton,
-  Txt,
   pick,
   sfx,
   useCounting,
@@ -118,9 +116,7 @@ export function Walk({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         {done ? (
-          <BigButton guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         ) : (
           <HintBox line={pick(T.hintTo, targetN)} />
         )}
@@ -164,7 +160,8 @@ export function Claim({ onNext }: { onNext: () => void }) {
       then: () => {
         sfx.ding(3);
         k.say(T.counted, { mood: "happy" });
-        k.react("hop");
+        // The count shows KI-tty's 3 minutes were wrong (B18): the one reaction for it (was a hop).
+        k.react("tumble");
       },
     });
   };
@@ -212,9 +209,7 @@ export function Claim({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         {done ? (
-          <BigButton guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         ) : judged ? null : (
           <div className="cm-judge">
             <JudgeButtons<Judge>
