@@ -82,7 +82,7 @@ export function Round({
       then: same ? () => k.say(T.exSame, { mood: "proud", then: predict }) : predict,
     });
     // Mount only: the round's opening lines, once per round (a new round or example is a new mount).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines
 
   const choose = (g: number) => {
     k.cut();
