@@ -350,7 +350,7 @@ export function ClaimBoard({ scope, onNext }: { scope: string; onNext: () => voi
     30,
     wheel,
     () => {
-      sfx.group();
+      // The beads show KI-tty's claim was wrong (B18): the one reaction for it, with its own sound.
       k.react("tumble");
       k.say(T.claimLand, { mood: "confused" });
       k.say(T.claimSplit, { mood: "happy", queue: true });
