@@ -6,7 +6,7 @@ import { ClaimBoard, WhyBoard } from "./claim.tsx";
 import { HikeBoard } from "./hike.tsx";
 import { HourBoard } from "./hour.tsx";
 import { EXAMPLES, ExampleScene, IdeaBoard } from "./idea.tsx";
-import { SixtyLook } from "./parts.tsx";
+import { SEC_COLOR, SixtyLook, TokenSvg } from "./parts.tsx";
 import { SPEC } from "./draws.ts";
 import { Round } from "./practice.tsx";
 import { SecondsBoard } from "./seconds.tsx";
@@ -121,6 +121,8 @@ export function SixtyStory() {
         <ClaimBoard
           key={s.visit}
           onProof={() => {
+            // She caught KI-tty's clock of 100 wrong (B18): KI-tty tumbles and drops a minute token.
+            k.react("tumble", { item: <TokenSvg parts={[{ v: 60, color: SEC_COLOR }]} size={30} /> });
             s.to("why");
             k.say(T.judgeMore, { mood: "happy" });
             k.say(KIT.whyPrompt, { queue: true });

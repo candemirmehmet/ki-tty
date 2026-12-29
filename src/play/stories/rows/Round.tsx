@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, JudgeButtons, MathCard, SameOrDifferent, Scene, Txt, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, JudgeButtons, MathCard, POP, SameOrDifferent, Scene, Txt, calmMotion, celebrate, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { practiceCards } from "./draws.ts";
 import { ChairGrid, LOOK, TurnIcon, countRows, fitCell, seatsOriginal, seatsTurned } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -32,7 +32,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
       mood: "curious",
       then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pDoPredict, { mood: "thinking" }) }),
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each round is keyed by its number
 
   const predict = (id: "turned" | "same") => {
     k.cut();
@@ -40,7 +40,6 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
     setPhase("turn");
     if (id === "turned") k.say(T.pPredictRight, { mood: "happy" });
     else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.pPredictSame);
     }
@@ -59,6 +58,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
     if (k.calm) after();
     else {
       setTurning(true);
+      // 1000: the picture's quarter turn (0.95 s) ends first.
       k.later(1000, after);
     }
   };
@@ -68,11 +68,9 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
     k.cut();
     if (choice === "same") {
       setPhase("done");
-      k.react("cheer");
-      sfx.done();
+      celebrate(k, "task");
       k.say(T.pRight, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       checkingNow.current = true;
       setChecking(true);
@@ -124,7 +122,7 @@ export function RowsRound({ r, c, children }: { r: number; c: number; children: 
                 aria-label={k.t(T.rowsOf(c, r))}
                 initial={k.calm ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
                 animate={k.calm ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4 }}
+                transition={calmMotion(k.calm, POP)}
               >
                 <ChairGrid rows={c} cols={r} cell={big} seat={seatsTurned(r)} rowsShown={count.shown("pa")} />
               </motion.div>

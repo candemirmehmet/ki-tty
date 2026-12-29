@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, CountBadge, Hint, MathCard, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Hint, MathCard, POP, Scene, Txt, calmMotion, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { EggSvg, KidSvg, Look, MARBLE_COLORS, MarbleSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
@@ -21,7 +21,7 @@ export function SharingExample({ ex, back, children }: { ex: ExampleId; back: Re
   useEffect(() => {
     k.setHat(null);
     k.say(X.intro, { mood: "curious", then: () => k.say(X.do) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each example is keyed by its visit
   return ex === "marbles" ? <Marbles back={back}>{children}</Marbles> : <Eggs back={back}>{children}</Eggs>;
 }
 
@@ -40,8 +40,7 @@ function Marbles({ back, children }: { back: ReactNode; children: ReactNode }) {
     const r = rounds + 1;
     setRounds(r);
     if (r * KIDS === MARBLES) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.num(r * KIDS), { then: () => k.say(X.done, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) }) });
     } else k.say(T.num(r * KIDS), { mood: "happy" });
   };
@@ -61,7 +60,12 @@ function Marbles({ back, children }: { back: ReactNode; children: ReactNode }) {
                 <KidSvg i={i} size={50} />
                 <span className="sh-kid-m">
                   {Array.from({ length: rounds }, (_, j) => (
-                    <motion.span key={j} initial={k.calm ? { opacity: 0 } : { y: -30, opacity: 0 }} animate={k.calm ? { opacity: 1 } : { y: 0, opacity: 1 }}>
+                    <motion.span
+                      key={j}
+                      initial={k.calm ? { opacity: 0 } : { y: -30, opacity: 0 }}
+                      animate={k.calm ? { opacity: 1 } : { y: 0, opacity: 1 }}
+                      transition={calmMotion(k.calm, POP)}
+                    >
                       <MarbleSvg size={22} color={MARBLE_COLORS[(j * KIDS + i) % MARBLE_COLORS.length]} />
                     </motion.span>
                   ))}
@@ -123,8 +127,7 @@ function Eggs({ back, children }: { back: ReactNode; children: ReactNode }) {
         sfx.group();
         if (EGGS - b * BOX < BOX) {
           setDone(true);
-          sfx.done();
-          k.react("cheer");
+          celebrate(k, "task");
           k.say(X.done, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
         } else {
           k.react("hop");

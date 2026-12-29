@@ -33,7 +33,7 @@ export function ExampleBoard({ index }: { index: number }) {
   useHelp(solved ? T.helpExDone : ex.kind === "tri" ? T.exHelpTri : T.exHelp);
   useEffect(() => {
     k.say(ex.line, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each example is keyed by its index
 
   const right = ex.kind === "par" ? ex.b * ex.h : (ex.a * ex.d) / 2;
   const rows = ex.kind === "par" ? ex.h : ex.d;

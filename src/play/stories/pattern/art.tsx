@@ -1,18 +1,5 @@
-// Pictures for the pattern story: a Guetzli, the Guetzli jar, a crate of blocks, the magnifying glass.
+// Pictures for the pattern story: the Guetzli jar, a crate of blocks, the magnifying glass. The Guetzli is the kit's (D7).
 import { BLOCK_COLORS } from "../../kit/index.ts";
-
-export function GuetzliSvg({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="17" fill="#e9b765" stroke="#b9823a" strokeWidth="2.5" />
-      <circle cx="20" cy="20" r="12" fill="#f3cd85" />
-      <circle cx="14" cy="15" r="2.4" fill="#6b3f1f" />
-      <circle cx="25" cy="13" r="2" fill="#6b3f1f" />
-      <circle cx="23" cy="24" r="2.6" fill="#6b3f1f" />
-      <circle cx="13" cy="25" r="1.8" fill="#6b3f1f" />
-    </svg>
-  );
-}
 
 export function JarSvg({ size = 96 }: { size?: number }) {
   return (

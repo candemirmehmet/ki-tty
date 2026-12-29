@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Grid, GridAt, GridTap, Hint, NumberChoices, PickPlace, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Grid, GridAt, GridTap, Hint, NumberChoices, PickPlace, Scene, celebrate, pick as pickLine, useHelp, useKitty } from "../../kit/index.ts";
 import { FlagSvg, SackSvg } from "./art.tsx";
 import { TerraceBoard } from "./board.tsx";
 import { cardsOf, lengthsOf, stopOf } from "./logic.ts";
@@ -26,7 +26,7 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
   useEffect(() => {
     k.setHat(null);
     k.say(T.mostIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each practice round is keyed
 
   const choose = (x: number) => {
     k.cut();
@@ -39,14 +39,12 @@ export function MostRound({ sacks, ready, onDone, actions }: { sacks: readonly [
     setPick(x);
     if (x === win) {
       setDone(true);
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(pickLine(T.mostRight, x), { mood: "proud" });
       k.say(T.pNextDo, { queue: true });
       onDone();
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const r = Math.sqrt(x);
     k.say(Number.isInteger(r) ? pickLine(T.mostLonely, r) : T.mostWrong);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions, BigButton, Card, Grid, Hint, KIT, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Card, Grid, Hint, NextButton, Scene, WhyChooser, celebrate, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { StoneSvg } from "./art.tsx";
 import { RectLook } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -30,13 +30,11 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
   const pick = (id: string) => {
     k.cut();
     if (id === "oddRect") {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setRight(true);
       k.say(T.whyYes, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "confirm" ? T.gentleConfirm : T.gentleSock);
     c.run("nine", 3, { say: (i) => String(i * 3) });
@@ -74,11 +72,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
         </div>
       </Scene>
       <Actions compact>
-        {right && (
-          <BigButton pop guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
-        )}
+        {right && <NextButton onClick={onNext} />}
       </Actions>
       <RectLook />
     </>

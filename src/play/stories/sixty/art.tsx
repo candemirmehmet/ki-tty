@@ -1,7 +1,7 @@
 // Story pictures. Static unless a prop says otherwise; every motion has a calm variant.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { GOLD, HAND_INK, polar, wedgePath } from "../../kit/index.ts";
+import { GOLD, HAND_INK, calmMotion, polar, wedgePath } from "../../kit/index.ts";
 
 const RIM = "#5B3A29";
 const FACE = "#FFF8EC";
@@ -131,7 +131,7 @@ export function HillSvg({ t, calm }: { t: number; calm: boolean }) {
       <motion.g
         initial={false}
         animate={{ x: p.x, y: p.y }}
-        transition={calm ? { duration: 0 } : { type: "tween", duration: 0.2 }}
+        transition={calmMotion(calm, { type: "tween", duration: 0.2 })}
       >
         <circle cx="-7" cy="-14" r="9" fill="#9C9CA8" stroke="#fff" strokeWidth="2" />
         <path d="M-14 -21 L-12 -28 L-8 -22 Z M0 -21 L-2 -28 L-6 -22 Z" fill="#9C9CA8" />

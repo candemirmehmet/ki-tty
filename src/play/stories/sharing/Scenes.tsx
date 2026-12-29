@@ -2,9 +2,30 @@
 // the 13 Guetzli on 4 plates (KI-tty's claim) and the 3 rows of 4 for the idea.
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Actions, BigButton, CountBadge, Hint, NumberChoices, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import {
+  Actions,
+  BigButton,
+  CountBadge,
+  FLY,
+  Hint,
+  NumberChoices,
+  POP,
+  PickPlace,
+  Piece,
+  SHOW_BEAT,
+  Scene,
+  Spot,
+  TapButton,
+  Txt,
+  calmMotion,
+  celebrate,
+  sfx,
+  useHelp,
+  useKitty,
+  useWatch,
+} from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
-import { BagSvg, GuetzliSvg, Look, OwnerPic, SPRING, ownerName } from "./art.tsx";
+import { BagSvg, GuetzliSvg, Look, OwnerPic, ownerName } from "./art.tsx";
 import type { Owner } from "./art.tsx";
 import { T } from "./text.ts";
 
@@ -33,12 +54,12 @@ export function DealScene({ onDone }: { onDone: () => void }) {
       mood: "happy",
       then: () => {
         DEAL_WHO.forEach((_, i) =>
-          k.later(200 + i * 900, () => {
+          k.later(200 + i * SHOW_BEAT.long, () => {
             sfx.place();
             setOn((o) => ({ ...o, [COOKIES[i] as string]: i }));
           }),
         );
-        k.later(200 + DEAL_WHO.length * 900, () => {
+        k.later(200 + DEAL_WHO.length * SHOW_BEAT.long, () => {
           sfx.group();
           setDemo("done");
           k.say(T.dealYou, { mood: "curious" });
@@ -61,7 +82,7 @@ export function DealScene({ onDone }: { onDone: () => void }) {
     const total = Object.keys(nextOn).length;
     if (total === COOKIES.length) {
       sfx.group();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.num(total), { mood: "proud", then: onDone });
     } else if (total % DEAL_WHO.length === 0) {
       sfx.group();
@@ -99,7 +120,7 @@ export function DealScene({ onDone }: { onDone: () => void }) {
                     className={`sh-plate${ready && (counts[i] ?? 0) === low ? " sh-wait" : ""}`}
                   >
                     {COOKIES.filter((c) => on[c] === i).map((c) => (
-                      <motion.span key={c} className="sh-c" layoutId={k.calm ? undefined : c} transition={SPRING}>
+                      <motion.span key={c} className="sh-c" layoutId={k.calm ? undefined : c} transition={calmMotion(k.calm, FLY)}>
                         <GuetzliSvg size={28} />
                       </motion.span>
                     ))}
@@ -149,8 +170,7 @@ export function BagScene({ onDone }: { onDone: () => void }) {
     const inBag = next.length % 4 || 4;
     if (next.length === BAG_COOKIES.length) {
       sfx.group();
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.num(inBag), {
         then: () => k.say(guess === 3 ? T.bagsHit : T.bagsShow, { mood: "proud", then: () => k.say(T.bothWays, { mood: "happy", then: onDone }) }),
       });
@@ -183,6 +203,7 @@ export function BagScene({ onDone }: { onDone: () => void }) {
                   aria-label={k.t(T.bagsN(b + 1))}
                   initial={k.calm ? { opacity: 0 } : { scale: 0.8 }}
                   animate={k.calm ? { opacity: 1 } : { scale: 1 }}
+                  transition={calmMotion(k.calm, POP)}
                 >
                   <BagSvg size={84} closed />
                   <span className="sh-total" data-on="true" style={{ position: "absolute", bottom: 20 }}>
@@ -242,8 +263,8 @@ export function RestPlates({ extraOnPapa, count, onCount }: { extraOnPapa: boole
                 <OwnerPic o={o} size={38} />
                 <Txt line={ownerName(o)} />
               </span>
-              <button
-                type="button"
+              <TapButton
+                quiet
                 className="sh-plate"
                 data-extra={extraOnPapa && i === 0}
                 aria-label={k.t(T.plateCount(ownerName(o), n))}
@@ -256,7 +277,7 @@ export function RestPlates({ extraOnPapa, count, onCount }: { extraOnPapa: boole
                     {shown > j && <CountBadge n={j + 1} />}
                   </span>
                 ))}
-              </button>
+              </TapButton>
               <span className="sh-total" data-on={count.shown("tot") > i}>
                 {(i + 1) * 3}
               </span>
@@ -266,7 +287,7 @@ export function RestPlates({ extraOnPapa, count, onCount }: { extraOnPapa: boole
       </div>
       <div className="sh-restbox" role="img" aria-label={k.t(T.restBox)}>
         {!extraOnPapa && (
-          <motion.span className="sh-c" layoutId={k.calm ? undefined : "extra"} transition={SPRING}>
+          <motion.span className="sh-c" layoutId={k.calm ? undefined : "extra"} transition={calmMotion(k.calm, FLY)}>
             <GuetzliSvg size={34} />
             {count.shown("rest") > 0 && <CountBadge n={13} />}
           </motion.span>

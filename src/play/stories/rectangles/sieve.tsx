@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Grid, GridTap, Hint, Person, Scene, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Grid, GridTap, Hint, Person, Scene, Txt, celebrate, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { GridCell } from "../../kit/index.ts";
 import { isPrime } from "./logic.ts";
 import { RectLook } from "./parts.tsx";
@@ -26,7 +26,7 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
   useEffect(() => {
     k.setHat(null);
     k.say(part === 0 ? T.sieveIntro : T.sieve50Intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each practice round is keyed
 
   const standing = (v: number, f: ReadonlySet<number> = fallen) => v >= 2 && v <= max && !f.has(v);
   const multiples = (p: number, f: ReadonlySet<number> = fallen) => all.filter((v) => v > p && v % p === 0 && standing(v, f));
@@ -35,7 +35,7 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
     k.cut();
     if (done) return;
     if (fallen.has(v)) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.sieveFallen, { mood: "thinking" });
       return;
     }
@@ -54,12 +54,12 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
         }
         return;
       }
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(pick(T.sieveOff, active), { mood: "thinking" });
       return;
     }
     if (!isPrime(v)) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.sieveComposite, { mood: "thinking" });
       return;
     }
@@ -77,14 +77,13 @@ export function SieveRound({ part, onDone, actions }: { part: number; onDone: ()
     k.cut();
     const c = all.find((v) => standing(v) && !isPrime(v));
     if (c !== undefined) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.sieveEarly, { mood: "thinking" });
       return;
     }
     setDone(true);
     setActive(null);
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(part === 0 ? T.sieveDone30 : T.sieveDone50, { mood: "proud" });
     k.say(T.pNextDo, { queue: true });
     onDone();

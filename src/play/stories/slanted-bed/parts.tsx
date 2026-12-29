@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BigButton, Grid, GridAt, KIT, Person, Txt, useGrid } from "../../kit/index.ts";
+import { Grid, GridAt, Person, useGrid } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, GridLine, GridOutline, Reserve, Who } from "../../kit/index.ts";
 import { BED_LINE, CellPic, Fence, Grass } from "./art.tsx";
 import type { Look } from "./art.tsx";
@@ -175,14 +175,8 @@ export function Top({ left, tool, people }: { left?: ReactNode; tool?: ReactNode
   );
 }
 
-/** "Weiter ▶": the one way on once a step is done. */
-export function NextButton({ onClick }: { onClick: () => void }) {
-  return (
-    <BigButton pop guide onClick={onClick}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
-}
+/** "Weiter ▶": the one way on once a step is done, the kit's (B3). */
+export { NextButton } from "../../kit/index.ts";
 
 /** The scene's column: top strip, board, the band below it and the hint. */
 export function Column({ top, board, below, hint }: { top: ReactNode; board: ReactNode; below?: ReactNode; hint?: ReactNode }) {
@@ -250,7 +244,7 @@ const LOOK = `
 .pl-spot.pl-grid-spot.slanted-bed-chip.is-cut { background: #ffe3a3; }
 .slanted-bed-morph { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
 .slanted-bed-hide .pl-grid-cells { opacity: 0; }
-.slanted-bed-piece { filter: drop-shadow(0 0 6px #ffd23f); }
+.slanted-bed-piece { filter: drop-shadow(0 0 6px var(--sun)); }
 .slanted-bed-tray {
   position: relative; width: 260px; height: 264px; box-sizing: border-box; padding: 8px; flex: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;

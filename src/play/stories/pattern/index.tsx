@@ -1,5 +1,6 @@
 import { defineStory, lazyStory } from "../../kit/index.ts";
-import { GuetzliSvg, MagnifierSvg } from "./art.tsx";
+import { GuetzliSvg } from "../../kit/index.ts";
+import { MagnifierSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({

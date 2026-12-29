@@ -1,7 +1,7 @@
 // Step "hour": she turns the big hand one whole round from 15:00; the small hand walks from 3 to 4. At 60 the
 // full disc flies to the shelf as an hour token and the hands get their second names.
 import { useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, DigitalClock, KIT, PASSED_COLOR, Scene, Txt, clampValue, clockDigits, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, NextButton, ClockFace, DigitalClock, PASSED_COLOR, Scene, clampValue, clockDigits, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { Board, FACE, FaceDisc, HintBox, LABELS60, MARGIN, MinuteCard, Nudges, Shelf, SixtyLook, nextNum, useLive, useTokens } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -93,16 +93,12 @@ export function HourBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         {done && (
-          <BigButton
-            tone="go"
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         )}
       </Actions>
       <SixtyLook />

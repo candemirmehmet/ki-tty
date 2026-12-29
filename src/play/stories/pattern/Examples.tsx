@@ -7,18 +7,21 @@ import type { ComponentType, ReactNode } from "react";
 import {
   Actions,
   BLOCK_COLORS,
-  BigButton,
   BlockSvg,
   Hint,
-  KIT,
   MathCard,
+  NextButton,
   NumberChoices,
+  POP,
   Person,
   PickPlace,
   Piece,
+  SHOW_BEAT,
   Scene,
   Spot,
   Txt,
+  calmMotion,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -56,7 +59,7 @@ function Stairs({ n, filled, building, count }: FigProps) {
             if (at >= filled) return <span key={i} className="pa-ghost pa-ghost-block" data-show={building} style={{ width: STEP, height: STEP }} />;
             const badge = c === n - 1 && n > 1 && count.shown(`new${n}`) > i ? i + 1 : null;
             return (
-              <motion.span key={i} className="pa-block" initial={calm ? { opacity: 0 } : { scale: 0 }} animate={calm ? { opacity: 1 } : { scale: 1 }}>
+              <motion.span key={i} className="pa-block" initial={calm ? { opacity: 0 } : { scale: 0 }} animate={calm ? { opacity: 1 } : { scale: 1 }} transition={calmMotion(calm, POP)}>
                 <BlockSvg size={STEP} color={BLOCK_COLORS[c % BLOCK_COLORS.length]} />
                 {badge !== null && <span className="pa-badge">{badge}</span>}
               </motion.span>
@@ -81,7 +84,7 @@ function Pond({ n, filled, building, count }: FigProps) {
         const fresh = n > 1 && i >= half;
         const badge = fresh && count.shown(`new${n}`) > i - half ? i - half + 1 : null;
         return (
-          <motion.span key={i} className="pa-block" initial={calm ? { opacity: 0 } : { scale: 0 }} animate={calm ? { opacity: 1 } : { scale: 1 }}>
+          <motion.span key={i} className="pa-block" initial={calm ? { opacity: 0 } : { scale: 0 }} animate={calm ? { opacity: 1 } : { scale: 1 }} transition={calmMotion(calm, POP)}>
             <LilyPadSvg size={PAD} fresh={fresh} />
             {badge !== null && <span className="pa-badge">{badge}</span>}
           </motion.span>
@@ -168,7 +171,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
 
   useEffect(() => {
     k.say(spec.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; the example is keyed by its id and visit
 
   const building = phase === "b3" ? 3 : phase === "b4" ? 4 : 0;
   const todo: Readonly<Record<Phase, readonly [Bi, Bi]>> = {
@@ -185,12 +188,11 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
     k.cut();
     setPhase("checked");
     if (guess === d) {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(spec.right, { mood: "proud" });
       return;
     }
     const w = spec.wrong.find((x) => x.n === guess);
-    sfx.lookAgain();
     k.react("wrongPick");
     if (w) k.say(w.line);
     count.run("new4", d - c, { speak: true });
@@ -205,7 +207,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
     if (have + 1 < size(n)) return true;
     sfx.group();
     k.react("hop");
-    k.later(600, () => {
+    k.later(SHOW_BEAT.beat, () => {
       if (n === 4) judge();
       else {
         sfx.page();
@@ -294,7 +296,7 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
                   className="pa-jump"
                   initial={k.calm ? { opacity: 0 } : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: k.calm ? 0 : i * 0.25 }}
+                  transition={calmMotion(k.calm, { delay: i * 0.25 })}
                 >
                   +{j}
                 </motion.span>
@@ -315,12 +317,8 @@ export function PatternExample({ id, back, menu }: { id: ExampleId; back: ReactN
         <div className="pa-choices">
           <Hint line={hint} />
           {back}
-          {phase === "checked" && (
-            // The back button is a second big button, so the show-me hand needs to be told.
-            <span data-guide="tap" className="pa-tap">
-              <BigButton onClick={toRule}>{k.t(KIT.next)} ▶</BigButton>
-            </span>
-          )}
+          {/* The back button is a second big button, so the show-me hand is told (NextButton guides). */}
+          {phase === "checked" && <NextButton onClick={toRule} />}
           {phase === "rule" && menu}
         </div>
       </Actions>

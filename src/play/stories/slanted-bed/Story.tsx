@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, Hint, MoreExamples, NumberChoices, PracticeBar, PractiseButton, Scene, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, MoreExamples, NumberChoices, PracticeBar, PractiseButton, Scene, celebrate, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Practice, StepDef } from "../../kit/index.ts";
 import { ClaimBoard, IdeaPics, IntroBoard, StraightBoard, WhyBoard, parFence } from "./boards.tsx";
 import { CornerBoard } from "./corner.tsx";
@@ -139,7 +139,7 @@ function CornerStep({ onNext }: { onNext: () => void }) {
     if (n === 12) {
       setRight(true);
       k.say(T.halfRight, { mood: "proud" });
-      k.react("cheer");
+      celebrate(k, "task");
       return;
     }
     const line = n === 24 ? T.wFull : n === 18 ? T.wRowLess : n === 8 ? T.wWhole : T.wSides;

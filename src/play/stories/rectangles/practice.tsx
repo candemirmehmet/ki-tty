@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { sfx, useKitty } from "../../kit/index.ts";
+import { celebrate, useKitty } from "../../kit/index.ts";
 import type { Draw } from "../../kit/index.ts";
 import { HUNT, LISTS, MOST } from "./draws.ts";
 import type { K } from "./draws.ts";
@@ -30,7 +30,7 @@ function NormalRound({ n, onDone, actions }: { n: number; onDone: () => void; ac
   useEffect(() => {
     k.setHat(null);
     k.say(T.pScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each practice round is keyed
 
   return (
     <TerraceBoard
@@ -45,7 +45,7 @@ function NormalRound({ n, onDone, actions }: { n: number; onDone: () => void; ac
       }}
       onFlagDone={(cards) => {
         setDone(true);
-        sfx.done();
+        celebrate(k, "step");
         k.react("hop");
         k.say(cards.length === 1 ? T.pDoneSingle : T.pDone, { mood: "proud", queue: true });
         k.say(T.pNextDo, { queue: true });
