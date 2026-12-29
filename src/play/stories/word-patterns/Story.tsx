@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   JudgeButtons,
@@ -11,6 +12,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useKitty,
@@ -19,7 +21,7 @@ import {
   useSteps,
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
-import { BackButton, Compose, LOOK, Pic } from "./art.tsx";
+import { Compose, LOOK, Pic } from "./art.tsx";
 import { FIRSTS, JoinBoard, compoundLine } from "./Compound.tsx";
 import { practiceSpec } from "./draws.ts";
 import { EXAMPLES, WpExample } from "./Examples.tsx";
@@ -170,8 +172,7 @@ export function WordPatternsStory() {
       });
     } else if (s.step === "claim" && n === TR_SCENE.length) {
       sfx.group();
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.bothNew, {
         mood: "happy",
         then: () => {
@@ -186,13 +187,12 @@ export function WordPatternsStory() {
   const answerClaim = (choice: "heart" | "pattern") => {
     k.cut();
     if (choice === "pattern") {
-      k.react("hop");
+      k.react("tumble");
       setMark(null);
       setAskPhase("place");
       k.say(T.fixedMe, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setStepwise(true);
     setMark("last");
@@ -204,13 +204,12 @@ export function WordPatternsStory() {
     k.cut();
     setMark(null);
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       sfx.page();
       s.to("compound");
       k.say(T.right, { mood: "happy", then: () => k.say(T.compound, { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
@@ -238,8 +237,7 @@ export function WordPatternsStory() {
     sfx.group();
     const line = compoundLine(piece, spot);
     if (Object.keys(next).length === FIRSTS.length) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(line, {
         mood: "happy",
         then: () =>
@@ -287,7 +285,7 @@ export function WordPatternsStory() {
       else s.go("idea");
     };
     return (
-      <WpExample key={s.visit} which={which} back={<BackButton onClick={back} />}>
+      <WpExample key={s.visit} which={which} back={<BackPill onClick={back} />}>
         {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
         {practise(() => goPractice({ kind: "examples", nav }))}
       </WpExample>
@@ -302,10 +300,10 @@ export function WordPatternsStory() {
     };
     const { k: kind, i } = practice.nums;
     const steep = practice.band === "steep";
-    const ways = (
+    const ways = (done: boolean) => (
       <>
-        <BackButton onClick={back} />
-        <PracticeBar practice={practiceFrom(undefined)} />
+        <BackPill onClick={back} />
+        <PracticeBar practice={practiceFrom(undefined)} guide={done} />
         {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }), true)}
       </>
     );

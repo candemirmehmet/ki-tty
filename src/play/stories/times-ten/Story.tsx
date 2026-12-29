@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   JudgeButtons,
@@ -13,6 +14,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -26,7 +28,7 @@ import { DigitStreet } from "./Digits.tsx";
 import { PRACTICE, roundOf } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { EXAMPLES, TimesExample } from "./Example.tsx";
-import { BackButton, CoinSvg, LOOK, PieceArt } from "./parts.tsx";
+import { CoinSvg, LOOK, PieceArt } from "./parts.tsx";
 import { TimesRound } from "./Round.tsx";
 import { Street } from "./Street.tsx";
 import { T } from "./text.ts";
@@ -162,7 +164,7 @@ export function TimesTenStory() {
     k.cut();
     wrongRun.current = null;
     if (!agree) {
-      k.react("hop");
+      k.react("tumble");
       setFixed(true);
       k.say(T.fixedMe, {
         mood: "happy",
@@ -173,7 +175,6 @@ export function TimesTenStory() {
       });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     wrongRun.current = "agree";
     const over = () => {
@@ -190,7 +191,7 @@ export function TimesTenStory() {
     setMoving(false);
     if (id === "a") {
       setSolved(true);
-      k.react("cheer");
+      celebrate(k, "task");
       setFrancs(50);
       k.say(T.right, {
         mood: "happy",
@@ -202,7 +203,6 @@ export function TimesTenStory() {
       });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     wrongRun.current = id;
     // calmDown is a state reset after the show, not a reaction to her pick.
@@ -218,6 +218,7 @@ export function TimesTenStory() {
           setMoving(true);
           sfx.whoosh();
           setFrancs(50);
+          // Waits for the francs to fly over (the moving picture), not a show beat.
           k.later(1100, () => {
             if (run.current !== mine) return;
             setMoving(false);
@@ -270,7 +271,7 @@ export function TimesTenStory() {
     };
     if (ex) {
       return (
-        <TimesExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
+        <TimesExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
           <PractiseButton onClick={() => goPractice({ kind: "examples", nav })} />
         </TimesExample>
@@ -286,9 +287,13 @@ export function TimesTenStory() {
     };
     return (
       <TimesRound key={`${s.visit}-${practice.round}`} round={roundOf(practice.nums, practice.band)}>
-        <BackButton onClick={back} />
-        <PracticeBar practice={practiceFrom(undefined)} />
-        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+        {(done) => (
+          <>
+            <BackPill onClick={back} />
+            <PracticeBar practice={practiceFrom(undefined)} guide={done} />
+            {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+          </>
+        )}
       </TimesRound>
     );
   }

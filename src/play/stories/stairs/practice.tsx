@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Card, Hint, NumberChoices, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Card, Hint, NumberChoices, Scene, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { CellarStairSvg } from "./art.tsx";
 import { CarryRound } from "./carry.tsx";
@@ -31,7 +31,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
         intro={T.pOpaScene}
         actions={actions}
         onEnd={() => {
-          sfx.done();
+          celebrate(k, "task");
           k.say(T.pOpaDone, { mood: "proud" });
           k.say(T.pNextDo, { queue: true });
           onDone();
@@ -46,8 +46,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
       intro={T.pScene}
       actions={actions}
       onEnd={(pick) => {
-        sfx.done();
-        k.react("cheer");
+        celebrate(k, "task");
         k.say(pickLine(pick === FIB[n] ? T.doneRight : T.doneOther, n), { mood: "proud" });
         k.say(T.saved, { queue: true });
         k.say(T.pNextDo, { queue: true });
@@ -76,7 +75,7 @@ function RowRound({ n, onDone, actions }: { n: number; onDone: () => void; actio
     k.setHat(null);
     k.say(T.pRowScene, { mood: "curious" });
     k.say(T.pRowNext, { queue: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines, once per round
 
   const choose = (x: number) => {
     k.cut();
@@ -89,14 +88,13 @@ function RowRound({ n, onDone, actions }: { n: number; onDone: () => void; actio
       k.say(pickLine(T.pRowRight, next), { mood: "happy" });
       if (next < n) k.say(T.pRowNext, { queue: true });
       else {
-        k.react("cheer");
+        celebrate(k, "task");
         k.say(T.pRowDone, { mood: "proud", queue: true });
         k.say(T.pNextDo, { queue: true });
         onDone();
       }
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setPick(x);
     setGlow([next - 2, next - 3]);

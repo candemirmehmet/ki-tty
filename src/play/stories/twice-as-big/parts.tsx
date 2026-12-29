@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BigButton, CountBadge, Grid, GridAt, GridPiece, GridSpot, KIT, Txt } from "../../kit/index.ts";
+import { CountBadge, Grid, GridAt, GridPiece, GridSpot, NextButton as KitNext, Txt } from "../../kit/index.ts";
 import type { Bi, CellRect, GridCell, GridLine, GridOutline } from "../../kit/index.ts";
 import { CakePieceSvg, NailSvg, SpoolSvg } from "./art.tsx";
 import { T } from "./text.ts";
@@ -68,13 +68,9 @@ export function Label({ line }: { line: Bi }) {
   );
 }
 
-/** "Weiter", hers to press when a step is done (s.go plays the page sound). */
+/** "Weiter", hers to press when a step is done: the kit's (B3), quiet since s.go plays the page sound. */
 export function NextButton({ onClick }: { onClick: () => void }) {
-  return (
-    <BigButton tone="go" quiet pop guide onClick={onClick}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
+  return <KitNext quiet onClick={onClick} />;
 }
 
 /** A CountBadge in the middle of a slot. */
@@ -176,7 +172,9 @@ function GridSpoolPiece({ guide }: { guide?: boolean }) {
 export function NailSpot({ at, guide, unmarked }: { at: CellRect; guide?: boolean; unmarked?: boolean }) {
   return (
     <GridSpot at={at} id="nail" label={T.ariaNail} guide={guide} unmarked={unmarked} className="twice-nail">
-      <NailSvg />
+      <span className="twice-nail-glow pl-glow">
+        <NailSvg />
+      </span>
     </GridSpot>
   );
 }
@@ -205,9 +203,7 @@ const LOOK = `
 .twice-bowl { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 .twice-mid { position: relative; display: block; width: 28px; height: 28px; }
 .twice-mid .pl-badge { top: 0; right: 0; }
-.twice-nail svg { filter: drop-shadow(0 0 6px #FFD23F); animation: twice-nail 1.4s ease-in-out infinite; }
-.pl-grid[data-calm] .twice-nail svg { animation: none; }
-@keyframes twice-nail { 0%, 100% { filter: drop-shadow(0 0 2px #FFD23F); } 50% { filter: drop-shadow(0 0 9px #FFB000); } }
+.twice-nail-glow { display: inline-flex; }
 .twice-body.pl-spot.pl-grid-spot, .twice-body.pl-spot.pl-grid-spot:hover { background: transparent; outline: none; }
 .twice-why .pl-why { width: 100%; gap: 10px; }
 .twice-why .pl-why-card { min-height: 0; padding: 12px 14px; font-size: 18px; }

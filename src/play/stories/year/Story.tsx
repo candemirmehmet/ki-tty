@@ -53,7 +53,7 @@ export function YearStory() {
   });
   useEffect(() => {
     sayWeek();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the week's opening lines, once per visit
 
   const openEx = (i: number) => {
     k.cut();

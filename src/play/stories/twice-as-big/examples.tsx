@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Card, FLY_MS, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, celebrate, pick as pickLine, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { CubeDemoSvg } from "./art.tsx";
 import { TwiceLook } from "./parts.tsx";
@@ -35,7 +35,8 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
 
   useEffect(() => {
     if (cubes >= CUBES) return;
-    const t = window.setTimeout(() => setCubes(cubes + 1), 450);
+    // The next cube starts when the last one has landed. A plain timer: a k.cut() must not stop the box filling.
+    const t = window.setTimeout(() => setCubes(cubes + 1), FLY_MS);
     return () => window.clearTimeout(t);
   }, [cubes]);
 
@@ -54,14 +55,13 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
     const { a, d } = EXAMPLES[ex];
     setPicked(x);
     if (x === a * d) {
-      sfx.done();
+      celebrate(k, "step");
       setDone(true);
       k.say(pickLine(T.exRight, pairKey(a, d)), { mood: "happy" });
       k.say(T.helpExDone, { queue: true });
       return;
     }
     k.react("wrongPick");
-    sfx.lookAgain();
     k.say(x === a + d ? T.exPlus : x === a ? T.exOne : T.exOther);
   };
 

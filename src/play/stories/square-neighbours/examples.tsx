@@ -2,9 +2,9 @@
 // a click makes KI-tty tell it.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { Person, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { GuetzliSvg, POP, Person, Txt, calmMotion, useKitty, useTapGate, useWatching } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { BroetliSvg, GuetzliSvg, TulipSvg } from "./art.tsx";
+import { BroetliSvg, TulipSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
 interface Example {
@@ -23,6 +23,8 @@ const EXAMPLES: readonly Example[] = [
 
 export function ExampleCards() {
   const k = useKitty();
+  const tap = useTapGate();
+  const watching = useWatching();
   return (
     <div className="square-neighbours-excards">
       {EXAMPLES.map((ex, i) => (
@@ -30,17 +32,19 @@ export function ExampleCards() {
           key={ex.id}
           type="button"
           className="square-neighbours-excard"
-          initial={k.calm ? { opacity: 0 } : { scale: 0.8, opacity: 0 }}
-          animate={k.calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+          aria-disabled={watching || undefined}
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
           // Motion's hover ignores touch pointers, so this lift shows on hover devices only; off in calm mode.
           whileHover={k.calm ? undefined : { y: -3 }}
           whileTap={k.calm ? undefined : { scale: 0.95 }}
-          transition={k.calm ? { duration: 0.3 } : { type: "spring", stiffness: 320, damping: 14, delay: 1.2 + i * 0.15 }}
-          onClick={() => {
-            k.cut();
-            sfx.tap();
-            k.say(ex.line, { mood: "happy" });
-          }}
+          transition={calmMotion(k.calm, { ...POP, delay: 1.2 + i * 0.15 })}
+          onClick={() =>
+            tap(() => {
+              k.cut();
+              k.say(ex.line, { mood: "happy" });
+            })
+          }
         >
           <span className="square-neighbours-expics">
             <Person who={ex.who} size={44} />

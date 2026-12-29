@@ -3,11 +3,10 @@
 // With `demo`, KI-tty makes the first move herself after "Zeig es mir"; the pieces wait until then.
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Actions, BigButton, Hint, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, FLY, Hint, PickPlace, Piece, SHOW_BEAT, Scene, Spot, Txt, calmMotion, celebrate, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { HOUSES, LOOK, PieceArt, digitAt, houseVar } from "./parts.tsx";
 import { T } from "./text.ts";
 
-const SPRING = { type: "spring", stiffness: 260, damping: 20 } as const;
 const WIDE = [0, 0, 84, 82]; // plates and blocks overlap a little so five fit in a house
 
 type Demo = "wait" | "run" | "done";
@@ -40,10 +39,10 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
       then: () => {
         const i = start.findIndex((h) => h === 1);
         sfx.pickUp();
-        k.later(500, () => {
+        k.later(SHOW_BEAT.beat, () => {
           sfx.place();
           setPos((p) => p.map((h, j) => (j === i ? h + 1 : h)));
-          k.later(900, () => {
+          k.later(SHOW_BEAT.long, () => {
             setShow("done");
             k.say(T.demo2, { mood: "happy" });
           });
@@ -59,6 +58,7 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
     if (from === undefined || moved(i)) return false;
     if (h !== from + 1) {
       setGlow(from + 1);
+      k.react("wrongPick");
       k.say(T.oneLeft, { mood: "thinking" });
       return false;
     }
@@ -66,9 +66,7 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
     setPos(next);
     setGlow(null);
     if (next.every((p, j) => p !== start[j])) {
-      sfx.group();
-      sfx.done();
-      k.react("dance");
+      celebrate(k, "task");
       onDone();
     } else if (start.every((s, j) => s !== from || next[j] !== s)) {
       sfx.group();
@@ -110,12 +108,10 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
                       i !== live ? (
                         <motion.span
                           key={`p${i}`}
-                          layoutId={k.calm ? undefined : `p${i}`}
+                          layoutId={`p${i}`}
                           className="tt-placed"
                           style={{ marginLeft: ml(n) }}
-                          transition={SPRING}
-                          initial={k.calm ? { opacity: 0 } : undefined}
-                          animate={k.calm ? { opacity: 1 } : undefined}
+                          transition={calmMotion(k.calm, FLY)}
                         >
                           <PieceArt h={h} />
                         </motion.span>
@@ -126,7 +122,7 @@ export function Street({ start, demo = false, onDone }: { start: readonly number
                           label={T.pieceIn(h)}
                           disabled={show === "wait"}
                           guide={show === "done" && i === nextI}
-                          layoutId={k.calm ? undefined : `p${i}`}
+                          layoutId={`p${i}`}
                           wiggle={show === "done" && i === nextI}
                           className="tt-piece"
                           style={{ marginLeft: ml(n) }}

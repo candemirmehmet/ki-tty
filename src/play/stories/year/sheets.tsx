@@ -2,7 +2,7 @@
 // Februar to Juni and guesses the rest with a pattern; she checks Juli and August and judges the pattern.
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Actions, BigButton, GridPiece, Hint, JudgeButtons, KIT, MONTHS, MonthSheet, PickPlace, Scene, Txt, dayAt, monthLayout, pick, polar, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, FLY, GridPiece, Hint, JudgeButtons, MONTHS, MonthSheet, NextButton, PickPlace, Scene, calmMotion, dayAt, monthLayout, pick, polar, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { Abs, CenterDisc, DayChip, SlotFace, YEAR, YearRing, len } from "./parts.tsx";
 import { BdStickers, allBirthdays } from "./rings.tsx";
 import { T } from "./text.ts";
@@ -100,7 +100,8 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
     setFlipRest(true);
     if (!calm) setFlipWatch(true);
     setPhase("done");
-    sfx.group();
+    // She caught KI-tty's pattern claim wrong (B18).
+    k.react("tumble");
     k.say(T.judgeRight, { mood: "happy" });
     k.say(T.restLine, { queue: true });
   };
@@ -111,7 +112,13 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
     if (n !== undefined) {
       const rest = flipRest && j >= 9;
       const c = <DayChip n={n} size={22} flip={rest} delay={rest ? (j - 9) * 0.25 : 0} onDone={rest && j === 12 ? () => setFlipWatch(false) : undefined} />;
-      return arrived === j && !calm ? <motion.span layoutId={`year-last-${j}`}>{c}</motion.span> : c;
+      return arrived === j ? (
+        <motion.span layoutId={`year-last-${j}`} transition={calmMotion(calm, FLY)}>
+          {c}
+        </motion.span>
+      ) : (
+        c
+      );
     }
     const g = ghosts[j];
     return g === undefined ? null : <DayChip n={g} ghost size={22} delay={phase === "show" ? 2.4 : 0} />;
@@ -151,7 +158,7 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
                   reveal={{ key: sheetKey }}
                 >
                   {phase === "drag" && (
-                    <GridPiece at={dayAt(YEAR, sheet, len(sheet))} id="last" label={T.lblLastDay} guide layoutId={calm ? undefined : `year-last-${sheet}`}>
+                    <GridPiece at={dayAt(YEAR, sheet, len(sheet))} id="last" label={T.lblLastDay} guide layoutId={`year-last-${sheet}`}>
                       <span className="year-lastday">{len(sheet)}</span>
                     </GridPiece>
                   )}
@@ -178,7 +185,7 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
                     style={{ left: to.x, top: to.y + 12 }}
                     initial={{ x: from.x - to.x, y: from.y - to.y - 12 }}
                     animate={{ x: 0, y: 0 }}
-                    transition={{ duration: 0.45, delay: 0.3 + i * 0.4 }}
+                    transition={calmMotion(calm, { ...FLY, delay: 0.3 + i * 0.4 })}
                     onAnimationComplete={
                       i === 4
                         ? () => {
@@ -216,11 +223,7 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
           // At "done" restLine has just said "Klick auf Weiter": the hint shows it without reading it twice.
           <Hint line={phase === "drag" ? T.hintSheetDrag : phase === "done" ? T.hintNext : T.hintSheetTap} silent={phase === "done"} />
         )}
-        {phase === "done" && (
-          <BigButton tone="go" guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
-        )}
+        {phase === "done" && <NextButton onClick={onNext} />}
       </Actions>
     </>
   );

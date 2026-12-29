@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { CountBadge, Decision, PickPlace, Piece, Spot, useKitty } from "../../kit/index.ts";
+import { CountBadge, Decision, FLY, PickPlace, Piece, Spot, calmMotion, useKitty } from "../../kit/index.ts";
 import type { OnPlace } from "../../kit/index.ts";
 import { Pic } from "./art.tsx";
 import { lastVowelAt } from "./draws.ts";
@@ -100,7 +100,7 @@ export function SortBoard({
         {cards
           .filter((c) => placed[c.w] === side)
           .map((c) => (
-            <motion.span key={c.w} layoutId={k.calm ? undefined : `wp-${c.w}`} className="wp-chip">
+            <motion.span key={c.w} layoutId={`wp-${c.w}`} transition={calmMotion(k.calm, FLY)} className="wp-chip">
               {c.pic && <Pic name={c.pic} size={28} />}
               <Word w={c.w} mark={markOf(c.w)} suffix={ends[side]} />
             </motion.span>
@@ -121,7 +121,7 @@ export function SortBoard({
                 disabled={trayOff}
                 wiggle={i === 0 && !trayOff}
                 guide={c.w === next}
-                layoutId={k.calm ? undefined : `wp-${c.w}`}
+                layoutId={`wp-${c.w}`}
                 className="wp-card"
               >
                 {c.pic && <Pic name={c.pic} size={40} />}

@@ -1,7 +1,6 @@
 // Pictures, helpers and the look of the times-ten story. Houses are counted from the right: 0 Einer, 1 Zehner,
 // 2 Hunderter, 3 Tausender, so "times ten" is always house + 1.
 import type { CSSProperties } from "react";
-import { KIT, sfx, useKitty } from "../../kit/index.ts";
 
 export const HOUSE_COLORS = ["#2EC4B6", "#6C7BD9", "#E9A23B", "#FF7A6B"] as const;
 export const HOUSES = [3, 2, 1, 0] as const; // left to right on screen
@@ -13,24 +12,6 @@ export function digitAt(n: number, h: number): number | null {
   const d = String(n);
   const i = d.length - 1 - h;
   return i >= 0 ? Number(d[i]) : null;
-}
-
-/** The way back inside an extra example or a practice round. */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <button
-      type="button"
-      className="tt-back"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
-    </button>
-  );
 }
 
 export function CubeSvg({ size = 26, color }: { size?: number; color: string }) {
@@ -144,7 +125,7 @@ export const LOOK = `
 .tt-house { position: relative; width: 150px; height: 182px; }
 .tt-roof { display: grid; place-items: end center; height: 34px; padding-bottom: 4px; font-size: 14px; font-weight: 700; color: #fff; background: var(--tt-c); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
 .tt-floor { position: absolute; left: 0; right: 0; top: 34px; bottom: 0; width: 100%; padding: 0; background: #fffaf0; border: 3px solid var(--tt-c); border-top: none; border-radius: 0 0 16px 16px; }
-.tt-glow { box-shadow: 0 0 0 5px #FFD23F, 0 0 18px 6px #FFD23F; }
+.tt-glow { box-shadow: 0 0 0 5px var(--sun), 0 0 18px 6px var(--sun); }
 .tt-in { position: absolute; left: 6px; right: 6px; top: 40px; bottom: 8px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; pointer-events: none; }
 .tt-in > * { pointer-events: auto; }
 .tt-piece { display: grid; place-items: end center; min-width: 48px; min-height: 48px; padding: 0; background: transparent; border: none; }
@@ -184,6 +165,4 @@ export const LOOK = `
 .tt-groups { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
 .tt-groups span { display: grid; place-items: center; min-width: 44px; height: 40px; padding: 0 6px; font-size: 18px; font-weight: 700; background: #f3ede3; border-radius: 12px; }
 .tt-groups span[data-on="true"] { background: #fff3c4; }
-.tt-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.tt-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 `;

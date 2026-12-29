@@ -1,7 +1,7 @@
 // Pictures, the composed compound picture, the back button and the story's CSS.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { KIT, sfx, useKitty } from "../../kit/index.ts";
+import { POP, calmMotion, useKitty } from "../../kit/index.ts";
 
 const SKIN = "#F2C9A0";
 
@@ -199,9 +199,9 @@ export function Compose({ a, b, size = 80 }: { a: string; b: string; size?: numb
     <motion.span
       className="wp-compose"
       style={{ width: size, height: size }}
-      initial={calm ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
-      animate={calm ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-      transition={calm ? undefined : { type: "spring", stiffness: 300, damping: 14 }}
+      initial={{ opacity: 0, scale: 0.4 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={calmMotion(calm, POP)}
     >
       <Pic name={b} size={size} />
       <span className="wp-compose-a" style={{ width: badge, height: badge }}>
@@ -229,24 +229,6 @@ export function CompoundWord({ parts, lastOn = true }: { parts: readonly string[
 
 export const joinWord = (parts: readonly string[]): string => parts.map((p, i) => (i === 0 ? p : p.toLowerCase())).join("");
 
-/** The way back inside an extra example or a practice round, to where she came from. */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <button
-      type="button"
-      className="wp-back"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
-    </button>
-  );
-}
-
 export const LOOK = `
 .wp-sort, .wp-join { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .wp-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 56px; }
@@ -258,7 +240,7 @@ export const LOOK = `
 .pl-spot.wp-pile { background: #f7f2ea; }
 /* Cards she can take look like cards to lift; places that take nothing now are quiet (solid, pale). */
 .pl-piece.wp-card:not([aria-disabled="true"]) { border-color: #c9a96e; box-shadow: 0 4px 0 #e0cba3; }
-@media (hover: hover) { .pl-piece.wp-card:not([aria-disabled="true"]):hover { border-color: #6c7bd9; } }
+@media (hover: hover) { .pl-piece.wp-card:not([aria-disabled="true"]):hover { border-color: var(--violet); } }
 .pl-piece.wp-card[aria-disabled="true"] { filter: grayscale(0.7); opacity: 0.6; border-color: #ebe3d6; cursor: default; }
 .pl-spot.wp-pile[data-open="false"], .pl-spot.wp-target[data-open="false"], .pl-spot.wp-slot[data-open="false"] { border-style: solid; border-color: #ebe3d6; }
 .wp-tap { display: inline-flex; }
@@ -266,7 +248,7 @@ export const LOOK = `
 .wp-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .wp-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; font-size: 19px; background: #fff; border: 2px solid #e8d9bf; border-radius: 12px; }
 .wp-word { letter-spacing: 0.5px; }
-.wp-mark { color: #fff; background: #6c7bd9; border-radius: 6px; padding: 0 2px; }
+.wp-mark { color: #fff; background: var(--violet); border-radius: 6px; padding: 0 2px; }
 .wp-suf { color: #c0504d; font-weight: 700; }
 .wp-strip { display: flex; justify-content: center; gap: 24px; }
 .wp-letters { display: inline-flex; gap: 4px; }
@@ -290,6 +272,4 @@ export const LOOK = `
 .wp-result { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 150px; }
 .wp-target-word { margin: 0; font-size: 30px; text-align: center; }
 .wp-controls { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
-.wp-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.wp-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 `;

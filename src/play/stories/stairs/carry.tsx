@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Card, CountBadge, Hint, KIT, NumberChoices, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Card, CountBadge, Hint, NextButton, NumberChoices, PickPlace, Piece, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { HopCardSvg, JumpCardSvg, StairSvg } from "./art.tsx";
 import { BuilderButtons, NumberRow, OpaRuleSign, RouteRow, RouteStrip, StairsLook, Wall, pinsOf, useRouteBuilder, wallWidth } from "./parts.tsx";
@@ -58,7 +58,7 @@ export function CarryRound({
 
   useEffect(() => {
     if (intro) k.say(intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
 
   const help = useMemo<Bi | null>(() => {
     if (phase === "done") return mode === "five" ? T.helpFiveDone : T.helpPDone;
@@ -77,12 +77,12 @@ export function CarryRound({
     // With one step left every finish ends with a hop, which is refused: lead her to undo instead.
     onOvershoot: () => {
       k.cut();
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.overshootEnd, { mood: "thinking" });
     },
     onRuleRefuse: () => {
       k.cut();
-      sfx.lookAgain();
+      k.react("wrongPick");
       refuse();
       // A hop now still leaves room for [1, 2] at the end only with 3 or more steps left.
       k.say(n - sum(b.row) >= 3 ? T.opaRefuse : T.opaRefuseEnd, { mood: "thinking" });
@@ -91,13 +91,13 @@ export function CarryRound({
       k.cut();
       const key = keyOf(route);
       if (last(route) === 1) {
-        sfx.lookAgain();
+        k.react("wrongPick");
         refuse();
         k.say(T.endsHop, { mood: "thinking" });
         return { pin: false, twin: key };
       }
       if (lower.some((p) => keyOf(p.r) === key)) {
-        sfx.lookAgain();
+        k.react("wrongPick");
         refuse();
         k.say(T.duplicate, { mood: "thinking" });
         return { pin: false, twin: key };
@@ -153,6 +153,7 @@ export function CarryRound({
   useEffect(() => {
     if (!demo) return;
     const { cards, at } = demo;
+    // A plain timer by design (see `demo` above): a k.later would be dropped by k.cut() and leave the watch on.
     const t = window.setTimeout(
       () => {
         if (at < cards.length - 1) {
@@ -167,7 +168,7 @@ export function CarryRound({
       at === 0 ? 1850 : 450,
     );
     return () => window.clearTimeout(t);
-  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps -- one run per demo step; `b` is this render's builder
 
   const values = Array.from({ length: n }, (_, i) => (i + 1 < n || phase === "done" ? ways(i + 1, rule) : null));
   const showBtn = phase === "build" && refusals >= 2 && demo === null;
@@ -248,11 +249,7 @@ export function CarryRound({
             <Txt line={T.showBtn} />
           </BigButton>
         )}
-        {phase === "done" && onNext && (
-          <BigButton tone="go" pop guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
-        )}
+        {phase === "done" && onNext && <NextButton onClick={onNext} />}
         {hint && <Hint line={hint} />}
         {/* No card marked: building the jump routes is her task; the hand goes to "Zeig es mir" or the hint. */}
         {phase === "build" && <BuilderButtons b={b} guide={null} />}

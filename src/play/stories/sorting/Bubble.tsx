@@ -2,7 +2,7 @@
 // Each walk stops one place earlier: the biggest of that walk has arrived at the end and stays.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, PickPlace, Piece, SHOW_BEAT, Scene, Spot, TapButton, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LookIcon, Shelf } from "./parts.tsx";
 import type { Item } from "./draws.ts";
 import { T, kindKey } from "./text.ts";
@@ -65,7 +65,7 @@ export function BubbleBoard({
     }
     if (phase !== "pick") return;
     if (i !== pos) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.inOrder, { mood: "thinking" });
       return;
     }
@@ -113,9 +113,8 @@ export function BubbleBoard({
     const b = row[pos + 1];
     if ((demoing && !byKitty) || phase !== "compare" || !a || !b) return false;
     if (!byKitty) k.cut();
-    // Her wrong pick: the drag keeps today's silence, only the buttons had sfx.lookAgain (Task 8: add none).
+    // Her wrong pick, by button or drag: the reaction alone (B1, O1: no sound).
     const wrong = (line: Parameters<typeof k.say>[0]) => {
-      if (by === "button") sfx.lookAgain();
       k.react("wrongPick");
       k.say(line);
     };
@@ -157,14 +156,14 @@ export function BubbleBoard({
     const a = L.row[L.pos];
     const b = L.row[L.pos + 1];
     const swap = !!a && !!b && a.v > b.v;
-    k.later(400, () => showMe());
+    k.later(SHOW_BEAT.short, () => showMe());
     k.say(swap ? T.demoSwap : T.demoLeave, {
       mood: "thinking",
       then: () => {
         live.current.decide(swap ? "swap" : "leave", "kitty");
         if (swap) sfx.place();
         if (left > 1) {
-          k.later(500, () => showMe());
+          k.later(SHOW_BEAT.beat, () => showMe());
           k.say(T.demoNext, { mood: "curious", then: () => demoPair(left - 1) });
           return;
         }
@@ -176,7 +175,7 @@ export function BubbleBoard({
   const startDemo = () => {
     k.cut();
     setDemoing(true);
-    k.later(300, () => showMe());
+    k.later(SHOW_BEAT.short, () => showMe());
     k.say(T.demoStart, { mood: "curious", then: () => demoPair(2) });
   };
 
@@ -245,21 +244,16 @@ export function BubbleBoard({
                   ? (i) => {
                       const next = phase === "pick" && i === pos;
                       return (
-                        <button
-                          type="button"
-                          className="so-pair"
+                        <TapButton
+                          className={next ? "so-pair pl-glow" : "so-pair"}
                           data-next={next}
-                          data-calm={k.calm}
                           data-guide={next ? "tap" : undefined}
                           aria-label={k.t(T.pairLabel(i + 1, i + 2))}
                           disabled={phase === "done" || i > end}
-                          onClick={() => {
-                            sfx.tap();
-                            choosePair(i);
-                          }}
+                          onClick={() => choosePair(i)}
                         >
                           <LookIcon />
-                        </button>
+                        </TapButton>
                       );
                     }
                   : undefined

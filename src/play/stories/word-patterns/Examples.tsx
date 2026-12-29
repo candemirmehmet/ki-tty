@@ -1,7 +1,7 @@
 // The two shorter worked examples: Turkish -de or -da with the same vowel rule, and German words she invents.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, celebrate, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { LOOK } from "./art.tsx";
 import { InventExample } from "./Compound.tsx";
 import { LOC, SortBoard, sideOf } from "./Plural.tsx";
@@ -30,7 +30,7 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
   useEffect(() => {
     k.setHat(null);
     k.say(T.locIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line, once per example
 
   // KI-tty moves the first card (ev, last vowel e) herself, then it is her turn. Nothing can drop the
   // `then` during the show: the board is locked and the help button is an aside.
@@ -64,8 +64,7 @@ function LocExample({ back, children }: { back: ReactNode; children: ReactNode }
     setPlaced(next);
     if (Object.keys(next).length === TR_LOC.length) {
       sfx.group();
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.locDone, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
     } else k.say(lineOf(T.placed, piece + LOC[side]), { mood: "happy" });
     return true;

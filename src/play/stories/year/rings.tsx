@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, Dial, Hint, KIT, Person, PickPlace, Piece, Scene, Txt, WEEKDAYS, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, Dial, EMPH, FLY, Hint, NextButton, POP, Person, PickPlace, Piece, Scene, Txt, WEEKDAYS, calmMotion, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSweep, DialTurn, Who } from "../../kit/index.ts";
 import { BagSvg, CakeSvg, KiteSvg, SeasonIcon, SunSvg, WallCalendarSvg, seasonOf } from "./art.tsx";
 import type { Season } from "./art.tsx";
@@ -18,7 +18,7 @@ export function BdStickers({ placed, r, size, layout = false }: { placed: Placed
     <>
       {(Object.entries(placed) as [Who | "you", number][]).map(([who, m]) => (
         <AtPos key={who} pos={m + 0.34} r={r} w={size} h={size}>
-          <motion.div layoutId={layout && !calm ? `year-bd-${who}` : undefined} style={{ display: "grid", placeItems: "center" }}>
+          <motion.div layoutId={layout ? `year-bd-${who}` : undefined} transition={calmMotion(calm, FLY)} style={{ display: "grid", placeItems: "center" }}>
             {who === "you" ? <CakeSvg size={size} calm={calm} /> : <Person who={who} size={size * 0.88} />}
           </motion.div>
         </AtPos>
@@ -29,14 +29,6 @@ export function BdStickers({ placed, r, size, layout = false }: { placed: Placed
 
 /** Every family birthday, plus her cake when she has placed it. */
 export const allBirthdays = (you: number | null): Placed => ({ ...BD, ...(you === null ? {} : { you }) });
-
-function Next({ onNext }: { onNext: () => void }) {
-  return (
-    <BigButton tone="go" guide onClick={onNext}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
-}
 
 // ------------------------------------------------------------------------------------------------
 
@@ -94,7 +86,7 @@ export function WeekBoard({ onNext }: { onNext: () => void }) {
                 }))}
                 center={
                   done ? (
-                    <motion.div className="year-center" style={{ width: 56, height: 56, fontSize: 30 }} initial={calm ? { opacity: 0 } : { scale: 0 }} animate={{ scale: 1, opacity: 1 }}>
+                    <motion.div className="year-center" style={{ width: 56, height: 56, fontSize: 30 }} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={calmMotion(calm, POP)}>
                       7
                     </motion.div>
                   ) : (
@@ -103,7 +95,7 @@ export function WeekBoard({ onNext }: { onNext: () => void }) {
                 }
               >
                 <AtPos pos={day % 7} r={208} w={60} h={60}>
-                  <Piece id="sun" label={T.lblSun} disabled={done} layoutId={calm ? undefined : "year-sun"}>
+                  <Piece id="sun" label={T.lblSun} disabled={done} layoutId="year-sun">
                     <SunSvg size={52} />
                   </Piece>
                 </AtPos>
@@ -114,7 +106,7 @@ export function WeekBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         <Hint line={done ? T.hintNext : T.hintWeek} silent={done} />
-        {done && <Next onNext={onNext} />}
+        {done && <NextButton onClick={onNext} />}
       </Actions>
     </>
   );
@@ -208,7 +200,7 @@ export function RingBoard({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         <Hint line={done ? T.hintNext : T.hintRing} silent={done} />
-        {done && <Next onNext={onNext} />}
+        {done && <NextButton onClick={onNext} />}
       </Actions>
     </>
   );
@@ -224,7 +216,7 @@ const BD_WRONG: Readonly<Record<Who, Bi>> = { papa: T.bdWrongPapa, mama: T.bdWro
 function Pulse({ on, n, children }: { on: boolean; n: number; children: ReactNode }) {
   const { calm } = useKitty();
   return (
-    <motion.span key={on ? n : 0} style={{ display: "grid", placeItems: "center" }} animate={on && !calm ? { scale: [1, 1.15, 1] } : { scale: 1 }} transition={{ duration: 0.4 }}>
+    <motion.span key={on ? n : 0} style={{ display: "grid", placeItems: "center" }} animate={on ? { scale: [1, EMPH.peak, 1] } : { scale: 1 }} transition={calmMotion(calm, { duration: EMPH.durationS })}>
       {children}
     </motion.span>
   );
@@ -253,6 +245,7 @@ export function BirthdaysBoard({ onNext, onYou }: { onNext: () => void; onYou: (
       return true;
     }
     if (j !== BD[cur]) {
+      k.react("wrongPick");
       k.say(BD_WRONG[cur], { mood: "thinking" });
       setPulse((p) => ({ m: BD[cur], n: (p?.n ?? 0) + 1 }));
       return false;
@@ -293,7 +286,7 @@ export function BirthdaysBoard({ onNext, onYou }: { onNext: () => void; onYou: (
             {ORDER.map((w, i) =>
               placed[w] === undefined ? (
                 <Abs key={w} x={464} y={24 + i * 82}>
-                  <Piece id={`card-${w}`} label={CARD[w]} disabled={w !== cur} guide={w === cur} layoutId={calm ? undefined : `year-bd-${w}`}>
+                  <Piece id={`card-${w}`} label={CARD[w]} disabled={w !== cur} guide={w === cur} layoutId={`year-bd-${w}`}>
                     <span className="year-card">
                       {w === "you" ? <CakeSvg size={56} calm={calm} /> : <Person who={w} size={50} />}
                       <Txt line={CARD[w]} />
@@ -307,7 +300,7 @@ export function BirthdaysBoard({ onNext, onYou }: { onNext: () => void; onYou: (
       </Scene>
       <Actions>
         <Hint line={done ? T.hintNext : T.hintBd} silent={done} />
-        {done && <Next onNext={onNext} />}
+        {done && <NextButton onClick={onNext} />}
       </Actions>
     </>
   );
