@@ -154,7 +154,7 @@ test("walk:balance-shots: one picture of each step's first screen and of each wo
     }
     expect(await solveByClicks(page, walk), `her number row in example ${id}`).toBe(true);
     await walk.press(page.locator(ASK).getByRole("button", { name: String(h), exact: true }));
-    const more = page.locator(".pl-story").getByRole("button", { name: "Noch ein Beispiel", exact: true });
+    const more = page.locator(".pl-story").getByRole("button", { name: "Noch ein Beispiel ▶", exact: true });
     await expect(more, `the next example after ${id}`).toBeVisible({ timeout: 20_000 });
     expect(await pressOpen(walk, more), `the next example after ${id} opens`).toBe(true);
   }
@@ -231,7 +231,7 @@ test("walk:balance-three-boxes: the fourth example reaches three plates and her 
     }
     expect(await solveByClicks(page, walk), `her number row in example ${id}`).toBe(true);
     await walk.press(page.locator(ASK).getByRole("button", { name: String(h), exact: true }));
-    const more = page.locator(".pl-story").getByRole("button", { name: "Noch ein Beispiel", exact: true });
+    const more = page.locator(".pl-story").getByRole("button", { name: "Noch ein Beispiel ▶", exact: true });
     await expect(more, `the next example after ${id}`).toBeVisible({ timeout: 20_000 });
     expect(await pressOpen(walk, more), `the next example after ${id} opens`).toBe(true);
   }

@@ -1,6 +1,6 @@
 // Pictures and the equation trail for the balance story; the scale is the kit's BalanceScale.
 import { motion } from "motion/react";
-import { AppleSvg, PearSvg, Pile, useKitty } from "../../kit/index.ts";
+import { AppleSvg, PearSvg, Pile, calmMotion, useKitty } from "../../kit/index.ts";
 import type { FruitKind } from "./text.ts";
 
 export { MAIN } from "./draws.ts";
@@ -101,8 +101,9 @@ export function EqTrail({ eqs }: { eqs: readonly string[] }) {
           key={`${i}-${e}`}
           className="bl-eq"
           data-last={i === eqs.length - 1}
-          initial={k.calm ? { opacity: 0 } : { opacity: 0, y: -8 }}
-          animate={k.calm ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={calmMotion(k.calm, undefined)}
         >
           {i > 0 && <span className="bl-down" aria-hidden="true">↓</span>}
           {e}
@@ -129,7 +130,7 @@ export const LOOK = `
 .bl-trail { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bl-eq { display: flex; flex-direction: column; align-items: center; padding: 4px 12px; font-size: 22px; font-weight: 700; color: #8a8072; white-space: nowrap; }
 .bl-eq[data-last="true"] { color: #2f2a24; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 14px; }
-.bl-down { font-size: 18px; color: #6C7BD9; }
+.bl-down { font-size: 18px; color: var(--violet); }
 .pl-spot.bl-basket { display: flex; flex-direction: column; align-items: center; min-width: 110px; min-height: 96px; padding: 6px; background: #f3ede3; border-radius: 20px; font-size: 15px; }
 .bl-plates { display: flex; justify-content: center; gap: 18px; }
 .pl-spot.bl-plate { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0; width: 150px; min-height: 58px; padding: 4px 8px; background: radial-gradient(ellipse at center, #ffffff 55%, #e9e1d4 56%, #e9e1d4 62%, #ffffff 63%); border: 3px solid #d8cdbb; border-radius: 50%; }
