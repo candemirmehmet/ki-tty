@@ -130,6 +130,7 @@ export function FractionsStory() {
     }
     setGhost(["mid"]);
     k.later(1300, () => sfx.snip());
+    // 2600 ms: the second knife starts one knife-length (1300) after the first snip; 3900 ms: it lands and snips.
     // Only while the show still runs: a short line may already have ended it, and a late knife would lock the board.
     k.later(2600, () => setGhost((g) => (g.length ? ["mid", "across"] : g)));
     k.later(3900, () => sfx.snip());
@@ -221,7 +222,7 @@ export function FractionsStory() {
   const decide = (choice: "half" | "quarter") => {
     k.cut();
     if (choice === "half") {
-      k.react("hop");
+      k.react("tumble", { item: <HalfSvg size={60} /> });
       setFixed(true);
       k.say(T.fixedMe, {
         mood: "happy",

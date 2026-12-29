@@ -96,7 +96,7 @@ type Phase = "place" | "ask" | "open" | "found";
 
 /**
  * KI-tty hides in shed `at` of n. Each round she places the fence, asks, and the half without
- * KI-tty fades. `after` shows once KI-tty is found; `children` are always in the bar (practice).
+ * KI-tty fades. `after` shows once KI-tty is found; `children` are always in the bar, then `bar(found)` (practice).
  * `afterLine` is said once she has found KI-tty. `solved` starts with KI-tty already found by middle cuts
  * (coming back to this step from an example). `demo`: a "Zeig es mir" button lets KI-tty make the first cut
  * herself (its lines say 8 and 8, so only for 16 sheds). `doneHint` and `doneHelp` explain the buttons once found.
@@ -111,6 +111,7 @@ export function ShedGame({
   demo = false,
   doneHint,
   doneHelp,
+  bar,
   children,
 }: {
   n: number;
@@ -122,6 +123,7 @@ export function ShedGame({
   demo?: boolean;
   doneHint: Bi;
   doneHelp: Bi;
+  bar?: (found: boolean) => ReactNode;
   children?: ReactNode;
 }) {
   const k = useKitty();
@@ -362,6 +364,7 @@ export function ShedGame({
           </>
         )}
         {children}
+        {bar?.(phase === "found")}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

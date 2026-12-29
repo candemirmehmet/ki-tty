@@ -9,7 +9,7 @@ import { T } from "./text.ts";
 type Phase = "ready" | "guess" | "found" | "empty";
 
 /** `back` is always in the bar; `bar` (new numbers, steeper) whenever she is not answering a guess. */
-export function KittyGuess({ total, back, bar }: { total: number; back: ReactNode; bar: ReactNode }) {
+export function KittyGuess({ total, back, bar }: { total: number; back: ReactNode; bar: (found: boolean) => ReactNode }) {
   const k = useKitty();
   const [steps, setSteps] = useState<readonly Span[]>([{ lo: 1, hi: total }]);
   const [marks, setMarks] = useState<readonly Mark[]>([]);
@@ -120,7 +120,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
           </>
         )}
         {phase === "found" && <Hint line={T.practiceDoneHint} />}
-        {phase !== "guess" && bar}
+        {phase !== "guess" && bar(phase === "found")}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

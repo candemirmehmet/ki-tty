@@ -398,7 +398,7 @@ export function GardenStory() {
   const decide = (choice: "same" | "different") => {
     k.cut();
     if (choice === "same") {
-      sfx.group();
+      k.react("tumble", { item: <SeedlingSvg size={44} /> });
       flowTo("why", "why");
       k.say(T.fixedMe, { mood: "happy", then: () => k.say(KIT.whyPrompt, { queue: true }) });
       return;
@@ -496,7 +496,8 @@ export function GardenStory() {
           </>
         }
       >
-        <PracticeBar practice={newRound} />
+        {/* GardenRound mounts its children only once the round is done, and no decision is left then. */}
+        <PracticeBar practice={newRound} guide />
       </GardenRound>
     );
   }

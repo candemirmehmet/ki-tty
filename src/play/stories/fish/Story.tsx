@@ -5,6 +5,7 @@ import {
   BigButton,
   Card,
   EMPH,
+  FishSvg,
   GLOW,
   Hint,
   MathCard,
@@ -173,7 +174,8 @@ export function FishStory() {
       setHelp(null);
       setHatOn(false);
       k.setHat(null);
-      k.react("cheer");
+      // KI-tty owns her mistake here ("Da habe ich mich vertan"), so this is the catch (B18), not the verdict.
+      k.react("tumble", { item: <FishSvg size={40} /> });
       s.to("idea");
       k.say(T.right, {
         mood: "happy",

@@ -144,7 +144,7 @@ export function FloatSinkStory() {
     if (!fits) {
       // The verdict buttons go at once; the table she judged from stays while KI-tty names it, then the clay board.
       setFixed(true);
-      k.react("hop");
+      k.react("tumble", { item: <ThingPic id="log" size={44} /> });
       k.say(T.fixedMe, { mood: "happy", then: toClay });
       return;
     }

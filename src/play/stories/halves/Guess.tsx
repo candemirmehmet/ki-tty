@@ -34,7 +34,7 @@ export function GuessExample({
   after?: Bi;
   secret?: number;
   knob?: Knob;
-  bar?: ReactNode;
+  bar?: (found: boolean) => ReactNode;
   doneHint?: Bi;
   doneHelp?: Bi;
 }) {
@@ -138,7 +138,7 @@ export function GuessExample({
             <Hint line={doneHint} />
           </>
         )}
-        {bar}
+        {bar?.(found)}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

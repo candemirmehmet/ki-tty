@@ -130,7 +130,7 @@ export function HalvesStory() {
         </BigButton>
       );
     return (
-      <HalvesRound key={`${s.visit}-${practice.round}`} band={practice.band} nums={practice.nums} back={back} bar={<PracticeBar practice={practice} />} />
+      <HalvesRound key={`${s.visit}-${practice.round}`} band={practice.band} nums={practice.nums} back={back} bar={(found) => <PracticeBar practice={practice} guide={found} />} />
     );
   }
 
