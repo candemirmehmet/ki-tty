@@ -44,6 +44,8 @@ export function ChangePractice({ band: kept, onBack }: { band: RefObject<Band>; 
     k.cut();
     setSt((p) => ({ rs, round: p.round + 1 }));
   };
+  /** The round went on in place in the other money: the bar's numbers and the next draw's `previous` follow it. */
+  const relanged = (rs: RoundState) => setSt((p) => ({ ...p, rs }));
 
   const { round } = st.rs;
   const practice: Practice<"price" | "note"> = {
@@ -61,7 +63,7 @@ export function ChangePractice({ band: kept, onBack }: { band: RefObject<Band>; 
   };
   return (
     <>
-      <PracticeRound key={st.round} start={st.rs} bar={bar} onRestart={restart} />
+      <PracticeRound key={st.round} start={st.rs} bar={bar} onRestart={restart} onRelang={relanged} />
       <Actions compact>
         <div ref={bar} style={{ display: "contents" }}>
           <PracticeBar practice={practice} back={{ label: KIT.back, onClick: onBack }} />
@@ -74,7 +76,17 @@ export function ChangePractice({ band: kept, onBack }: { band: RefObject<Band>; 
 type Phase = "judge" | "count" | "total" | "done";
 type Show = { key: number; ids: string[]; onDone: () => void } | null;
 
-function PracticeRound({ start, bar, onRestart }: { start: RoundState; bar: RefObject<HTMLDivElement | null>; onRestart: (rs: RoundState) => void }) {
+function PracticeRound({
+  start,
+  bar,
+  onRestart,
+  onRelang,
+}: {
+  start: RoundState;
+  bar: RefObject<HTMLDivElement | null>;
+  onRestart: (rs: RoundState) => void;
+  onRelang: (rs: RoundState) => void;
+}) {
   const k = useKitty();
   const [s, setS] = useState(start);
   // The round in play, read by a landing's end when a language switch came during its arc.
@@ -134,14 +146,16 @@ function PracticeRound({ start, bar, onRestart }: { start: RoundState; bar: RefO
   // A language switch keeps her round (B2): the same jumps in the other money, her phase, verdict and options.
   useLangChange((to) => {
     const ns = relang(s, to);
-    if (ns.reached.length !== s.reached.length) {
+    const f = (v: number) => (to === "tr" ? v * 10 : v / 10);
+    // Not the times-ten image (a new draw, or the kept round that is not its image): the round starts again.
+    if (ns.round.price !== f(s.round.price) || ns.round.note !== f(s.round.note) || ns.reached.length !== s.reached.length) {
       onRestart(ns);
       return;
     }
-    const f = (v: number) => (to === "tr" ? v * 10 : v / 10);
     const r = ns.round;
     const stand = [...ns.reached].reverse().find((v) => v < r.note) ?? r.price;
     setS(ns);
+    onRelang(ns);
     setOptions((o) => o.map(f));
     setView(viewFor(r.band === "normal" ? r.price : stand, stops(stand, r.note, r.band, to)[0] ?? r.note, r.band, to));
   });
@@ -160,8 +174,10 @@ function PracticeRound({ start, bar, onRestart }: { start: RoundState; bar: RefO
     const result = rs.right ? T.practice.claimRight : T.practice.claimWrong;
     const done = () => k.say(T.practice.done);
     const tell = () => k.say(result, { mood: rs.right ? "proud" : "confused", then: done });
+    // The jumps show KI-tty's slip was wrong (B18): the tumble, with its own sound, and no task chord beside it.
+    if (!rs.right) k.react("tumble");
     if (matched) {
-      celebrate(k, "task");
+      if (rs.right) celebrate(k, "task");
       k.say(T.shared.looked, { mood: "happy", then: tell });
     } else tell();
   };

@@ -93,6 +93,12 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
     return true;
   };
 
+  // The arc lands at 64, past the 50 note: the proof KI-tty's 27 was wrong (B18), the one reaction with its own sound.
+  const landedPast = () => {
+    k.react("tumble");
+    setDone(true);
+  };
+
   const marks = [
     ...sceneMarks(lang, { id: "present", accepts: !landed }),
     ...(landed ? [{ id: "kitty", at: KITTY, kind: "pin" as const, label: T.label.landedAt(KITTY), pic: <span className="ch-chip">{CARDS.landed}</span> }] : []),
@@ -111,7 +117,7 @@ export function TestPart({ saidNo, onNext }: { saidNo: boolean; onNext: () => vo
               long={(v) => v % 1000 === 0}
               marks={marks}
               arcs={landed ? [arc(lang, "kitty", PRICE, KITTY)] : []}
-              draw={landed ? { key: 1, ids: ["kitty"], onDone: () => setDone(true) } : null}
+              draw={landed ? { key: 1, ids: ["kitty"], onDone: landedPast } : null}
             />
             <div className="ch-row" ref={bundle}>
               {!landed && (

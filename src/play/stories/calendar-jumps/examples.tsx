@@ -89,7 +89,8 @@ export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWhe
         return;
       }
       setTried(tried.includes(p) ? tried : [...tried, p]);
-      const miss = missFor(p, s, j, misses.miss());
+      // A slice tapped again is not a new miss (the count before B12 was her distinct wrong slices).
+      const miss = missFor(p, s, j, tried.includes(p) ? misses.count : misses.miss());
       k.react("wrongPick");
       k.say(miss.line);
       if (!miss.count) return;

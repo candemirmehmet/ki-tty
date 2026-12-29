@@ -153,6 +153,8 @@ function PickView({ round, practice, back, first, onDone }: RoundProps & { round
         const verdict = () => {
           setPhase("done");
           onDone();
+          // The pulled-out bead shows KI-tty's guess was wrong (B18): the tumble, with its own sound.
+          if (round.claim && !round.claim.right) k.react("tumble");
           if (round.claim) k.say(round.claim.right ? T.practice.kittyGood : T.practice.kittyOops, { mood: round.claim.right ? "proud" : "confused", then: after });
           else after();
         };
