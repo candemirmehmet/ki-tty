@@ -1,40 +1,18 @@
 // Pictures and the chair grid for the rows story.
-import { CountBadge, KIT, sfx, useKitty } from "../../kit/index.ts";
+import { CountBadge, TapButton, useKitty } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
-/** NEW: the way back inside an extra example or a practice round, to where she came from. */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <button
-      type="button"
-      className="rw-back"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
-    </button>
-  );
-}
-
-/** "Noch ein Beispiel": a real button look, but its own class, so the show-me hand never picks it alone. */
+/**
+ * "Noch ein Beispiel": a real button look, but its own class, so the show-me hand never picks it alone. Not the
+ * kit's MoreExamples: that adds "▶" to the label (text freeze, C1).
+ */
 export function MoreButton({ onClick }: { onClick: () => void }) {
   const k = useKitty();
   return (
-    <button
-      type="button"
-      className="rw-back rw-more"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
+    <TapButton className="rw-back rw-more" onClick={onClick}>
       {k.t(T.moreBtn)}
-    </button>
+    </TapButton>
   );
 }
 
@@ -164,7 +142,6 @@ export const LOOK = `
 .rw-frame { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .rw-frame h3 { margin: 0; font-size: 20px; }
 .rw-gridbtn { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 12px; font: inherit; color: var(--ink); background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; cursor: pointer; }
-.rw-gridbtn:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .rw-gridbtn:disabled { cursor: default; }
 .rw-grid { display: grid; gap: 4px; }
 .rw-row { display: flex; align-items: center; gap: 3px; }
@@ -182,10 +159,9 @@ export const LOOK = `
 .rw-turnlabel { display: inline-flex; align-items: center; gap: 10px; }
 .rw-pbox { display: grid; place-items: center; }
 .rw-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; color: var(--ink); background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.rw-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
-.rw-more { font-weight: 700; border-color: #6c7bd9; box-shadow: 0 4px 0 #d9dcf5; }
-@media (hover: hover) { .rw-more:hover, .rw-back:hover { background: #f4f5ff; } }
-.rw-pic-row[data-now="true"] { box-shadow: 0 0 0 3px #6c7bd9; }
+.rw-more { font-weight: 700; border-color: var(--violet); box-shadow: 0 4px 0 #d9dcf5; }
+@media (hover: hover) { .rw-more:hover { background: #f4f5ff; } }
+.rw-pic-row[data-now="true"] { box-shadow: 0 0 0 3px var(--violet); }
 .rw-slot.rw-later { cursor: default; opacity: 0.5; }
 @media (hover: hover) { .rw-slot.rw-later:hover { background: transparent; } }
 .rw-turnwrap { display: inline-flex; border-radius: 999px; }
