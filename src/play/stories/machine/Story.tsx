@@ -4,11 +4,11 @@ import {
   BigButton,
   Card,
   Hint,
-  KIT,
   MoreExamples,
   NumberChoices,
   Person,
   PickPlace,
+  PractiseButton,
   PracticeBar,
   Scene,
   StartButton,
@@ -387,7 +387,6 @@ export function MachineStory() {
       k.say(T.whyRight, { mood: "happy", then: () => k.say(askForward(first), { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const odd = testX % 2 === 1;
     setChips(id === "b" ? 1 : odd ? 4 : 3);
@@ -449,7 +448,6 @@ export function MachineStory() {
       k.say(T.backRight, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.backWrong);
   };
@@ -574,9 +572,7 @@ export function MachineStory() {
           ) : (
             <>
               <MoreExamples line={T.exMore} quiet guide onClick={() => openExample(0)} />
-              <BigButton tone="go" onClick={startPractice}>
-                <Txt line={KIT.practise} />
-              </BigButton>
+              <PractiseButton onClick={startPractice} />
               <Hint key={s.visit} line={T.hintIdea} />
             </>
           )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, NumberChoices, PickPlace, Scene, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, NumberChoices, PickPlace, Scene, celebrate, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw } from "../../kit/index.ts";
 import { NumberBall } from "./art.tsx";
 import { judge, optionsFor, retarget, setup } from "./draws.ts";
@@ -41,7 +41,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
     k.setHat(null);
     if (s.kind === "bakery") k.say(T.pSceneSteep, { mood: "curious", then: () => k.say(T.pHowSteep) });
     else k.say(T.pScene, { mood: "curious", then: () => k.say(three ? T.pThree : T.pHow) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the round's opening lines, once (the round is keyed per draw)
 
   const forwardAsk = s.kind === "bakery" ? T.pForwardAskSteep : T.pForwardAsk;
   const backAsk = s.kind === "bakery" ? T.pBackAskSteep : T.pBackAsk;
@@ -172,12 +172,11 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
       setPick(null);
       sfx.clack();
       if (y === goal.t) {
-        sfx.done();
+        celebrate(k, "step");
         setPhase("done");
         onDone();
         k.say(T.backRight, { mood: "proud", then: () => k.say(T.pNextDo) });
       } else {
-        sfx.lookAgain();
         k.react("wrongPick");
         k.say(T.backWrong);
       }
