@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { FLY, calmMotion } from "../../kit/index.ts";
 
 /** One square of apple cake. `lit`: the light rim of a piece she has not counted yet. */
 export function CakePieceSvg({ size = 44, lit = false }: { size?: number; lit?: boolean }) {
@@ -118,9 +119,9 @@ export function CubeDemoSvg({ n, calm }: { n: number; calm: boolean }) {
         return (
           <motion.g
             key={i}
-            initial={calm ? { opacity: 0 } : { x: from[0] - at[0], y: from[1] - at[1], opacity: 0.6 }}
-            animate={calm ? { opacity: 1 } : { x: 0, y: 0, opacity: 1 }}
-            transition={calm ? { duration: 0.3 } : { type: "spring", visualDuration: 0.4, bounce: 0.2 }}
+            initial={{ x: from[0] - at[0], y: from[1] - at[1], opacity: 0.6 }}
+            animate={{ x: 0, y: 0, opacity: 1 }}
+            transition={calmMotion(calm, FLY)}
           >
             <CubeFaces o={BOX} x={x} y={y} z={z} />
           </motion.g>
