@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BigButton, MoreExamples, PractiseButton, Txt } from "../../kit/index.ts";
+import { BigButton, KIT, MoreExamples, Txt } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { makeChain } from "./chain.ts";
 import type { Chain } from "./chain.ts";
@@ -63,7 +63,10 @@ export function ExampleScene({
             {onMore && (
               <MoreExamples line={T.exMore} onClick={onMore} quiet guide />
             )}
-            <PractiseButton guide={!onMore} onClick={() => practice.next()} />
+            {/* Hand-made without the ▶ that PractiseButton adds: its label stays (FT47). */}
+            <BigButton tone="go" quiet guide={!onMore} onClick={() => practice.next()}>
+              <Txt line={KIT.practise} />
+            </BigButton>
           </>
         )
       }

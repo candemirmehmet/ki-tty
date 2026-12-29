@@ -3,10 +3,10 @@ import {
   Actions,
   BigButton,
   Hint,
+  KIT,
   MoreExamples,
   NumberChoices,
   PickPlace,
-  PractiseButton,
   Scene,
   Txt,
   celebrate,
@@ -94,7 +94,10 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
         {checked && (
           <>
             <MoreExamples line={T.exMore} onClick={onMore} quiet guide />
-            <PractiseButton onClick={() => practice.next()} />
+            {/* Hand-made without the ▶ that PractiseButton adds: its label stays (FT47). */}
+            <BigButton tone="go" quiet onClick={() => practice.next()}>
+              <Txt line={KIT.practise} />
+            </BigButton>
           </>
         )}
         <Hint line={hint} />
