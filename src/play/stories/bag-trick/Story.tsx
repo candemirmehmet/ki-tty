@@ -11,7 +11,6 @@ import {
   PickPlace,
   Piece,
   PracticeBar,
-  PractiseButton,
   SameOrDifferent,
   Scene,
   Spot,
@@ -502,7 +501,10 @@ export function BagTrickStory() {
         {step === "idea" && (
           <>
             <MoreExamples line={T.exMore} quiet onClick={() => openExample(0)} />
-            <PractiseButton onClick={() => toPractice()} />
+            {/* Hand-made without the ▶ that PractiseButton adds: its label stays (FT47). */}
+            <BigButton tone="go" quiet onClick={() => toPractice()}>
+              <Txt line={KIT.practise} />
+            </BigButton>
             <Hint key={s.visit} line={T.hintIdea} />
           </>
         )}

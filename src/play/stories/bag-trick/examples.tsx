@@ -5,10 +5,10 @@ import {
   BigButton,
   CoinSvg,
   Hint,
+  KIT,
   MoreExamples,
   NumberChoices,
   Person,
-  PractiseButton,
   Scene,
   Txt,
   celebrate,
@@ -61,7 +61,10 @@ export function ExampleScene({
           <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}
         {done && (
-          <PractiseButton guide={!onMore} onClick={onPractise} />
+          // Hand-made without the ▶ that PractiseButton adds: its label stays (FT47).
+          <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>
+            <Txt line={KIT.practise} />
+          </BigButton>
         )}
         {/* Small and last, so the two buttons KI-tty names keep the first row. */}
         <span className="bt-small">
