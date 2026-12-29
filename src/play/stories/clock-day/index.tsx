@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { DayClockIcon } from "./art.tsx";
-import { ClockDayStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -9,5 +8,5 @@ export default defineStory({
   order: 190,
   title: T.title,
   icon: <DayClockIcon size={110} />,
-  Component: ClockDayStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.ClockDayStory)),
 });

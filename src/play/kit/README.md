@@ -7,8 +7,15 @@ Import only from `../../kit/index.ts`. Examples: `stories/apples/`, `stories/fis
 
 ```tsx
 // index.tsx
-export default defineStory({ id: "coins", category: "zeit-geld", order: 30, title: T.title, icon: <CoinSvg size={90} />, Component: CoinsStory });
+export default defineStory({
+  id: "coins", category: "zeit-geld", order: 30, title: T.title, icon: <CoinSvg size={90} />,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.CoinsStory)),
+});
 ```
+
+`lazyStory` keeps the story's code in its own chunk, loaded when she opens it (a door preloads its tiles'
+stories), so the home screen does not wait for every story. Do not import `Story.tsx` statically in
+`index.tsx`: the chunk would fold back into the app's first load. The tile's `title` and `icon` load with the app.
 
 `category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door. A door with more than six stories shows smaller tiles in more columns (`.pl-tiles[data-many]` in `play.css`), so ten fit without scrolling at 1024 x 768 and on the tablet both ways round; the story icons are scaled to 0.64 there, so an icon drawn for the 110 px tile must stay within 126 px. The door `messen` (Messen / Ölçme, a kitchen weight on aqua `#a3e4db`) hangs after `zeit-geld`; like every door it shows only once a story lives behind it. Twelve doors fill two rows of six.
 
@@ -303,6 +310,14 @@ can be recorded:
 
 `soundsOf(line, lang)` says how many sounds a line makes: one per recorded piece, or one per sentence group when
 it falls to the device voice (a placeholder clip is not a recording). The walk counts heard sounds with it.
+
+The index of recordings (`voice-index-de.ts`, `voice-index-tr.ts`, written by `npm run voice:cues`) loads when
+first needed, not with the app; a story opens only once both are in (`lazyStory`), and a line said before waits
+for its language's index up to 4 s. A clip asks for `<cueId>.mp3?v=<signature>`, so a new recording is a new
+address. A clip that fails to load gives that line to the device voice and rests (10 s, doubling, at most 5 min)
+before it is tried again. In a production build a service worker (`public/sw.js`, `offline.ts`) keeps the open
+story's clips, the kit's and the numbers 0 to 100 in the current language; a spoken count fetches its next
+numbers ahead (`warmLines`).
 
 Only one line sounds at a time: `speech.ts` queues every line, recorded or not. In development,
 `window.__voiceLog` is a timeline, and the console warns when a line has no recording. Kit code only:

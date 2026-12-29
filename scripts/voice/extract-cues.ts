@@ -1,5 +1,6 @@
 // Writes the voice script, scripts/voice/voice-cues.json, from the play app's text, and the app's
-// index of it, src/play/kit/voice-index.ts. Run with `npm run voice:cues`. The contract between the
+// index of it, one module per language: src/play/kit/voice-index-de.ts and voice-index-tr.ts (loaded
+// by src/play/kit/voice-index.ts when first needed). Run with `npm run voice:cues`. The contract between the
 // app and the voice generator is in scripts/voice/README.md.
 //
 // A line is an object { de, tr } of two strings in src/play/kit/text.ts or src/play/stories/*/text.ts.
@@ -7,6 +8,7 @@
 // Lines made by functions carry changing numbers and are skipped. Emotion (it sets the voice's settings) and
 // styleDirection (how the line should sound, for a person reviewing) already in voice-cues.json win over the
 // suggestion here; delete one to get it back.
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join } from "node:path";
@@ -31,7 +33,7 @@ function writeIfChanged(path: string, text: string): void {
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const CUES_PATH = join(ROOT, "scripts/voice/voice-cues.json");
-const INDEX_PATH = join(ROOT, "src/play/kit/voice-index.ts");
+const INDEX_PATHS = { de: join(ROOT, "src/play/kit/voice-index-de.ts"), tr: join(ROOT, "src/play/kit/voice-index-tr.ts") } as const;
 const KIT_TEXT = join(ROOT, "src/play/kit/text.ts");
 const NUMBERS_FILE = join(ROOT, "src/play/kit/pieces.ts");
 const STORIES = join(ROOT, "src/play/stories");
@@ -157,26 +159,36 @@ function writeIndex(cues: readonly VoiceCue[]): void {
   // A cue whose file is still the placeholder clip stays out of the index, so the app reads that
   // line with the device voice until the next voice run records it.
   const placeholder = readFileSync(join(ROOT, "scripts/voice/placeholder/todo.mp3"));
-  const recorded = (lang: "de" | "tr", id: string): boolean => {
+  // The file's signature: the app asks for <cueId>.mp3?v=<signature>, so a new recording under the
+  // same name is a new address and no cache keeps the old one (docs/tasks/0021-offline.md).
+  const signature = (lang: "de" | "tr", id: string): string | null => {
     const file = join(ROOT, "public/audio/kitty", lang, `${id}.mp3`);
-    return existsSync(file) && !readFileSync(file).equals(placeholder);
+    if (!existsSync(file)) return null;
+    const bytes = readFileSync(file);
+    return bytes.equals(placeholder) ? null : createHash("sha1").update(bytes).digest("hex").slice(0, 10);
   };
   for (const c of cues) {
     // The same line under two ids uses the first recorded one's file.
-    if (c.primaryText.trim() && recorded("de", c.cueId)) index.de[c.primaryText] ??= c.cueId;
-    if (c.secondaryText.trim() && recorded("tr", c.cueId)) index.tr[c.secondaryText] ??= c.cueId;
+    for (const [lang, text] of [["de", c.primaryText], ["tr", c.secondaryText]] as const) {
+      if (!text.trim() || Object.hasOwn(index[lang], text)) continue;
+      const sig = signature(lang, c.cueId);
+      if (sig) index[lang][text] = `${c.cueId} ${sig}`;
+    }
   }
-  writeIfChanged(
-    INDEX_PATH,
-    "// Written by `npm run voice:cues` from scripts/voice/voice-cues.json; do not edit by hand.\n" +
-      "// Exact line to cue id; its recording is public/audio/kitty/<lang>/<cueId>.mp3 (scripts/voice/README.md).\n" +
-      `export const VOICE_INDEX: { readonly de: Readonly<Record<string, string>>; readonly tr: Readonly<Record<string, string>> } = ${JSON.stringify(index, null, 2)};\n`,
-  );
+  for (const lang of ["de", "tr"] as const) {
+    writeIfChanged(
+      INDEX_PATHS[lang],
+      "// Written by `npm run voice:cues` from scripts/voice/voice-cues.json; do not edit by hand.\n" +
+        `// Exact ${lang === "de" ? "German" : "Turkish"} line to "<cueId> <signature>": its recording is public/audio/kitty/${lang}/<cueId>.mp3,\n` +
+        "// asked for as <cueId>.mp3?v=<signature> (scripts/voice/README.md). Loaded by voice-index.ts when first needed.\n" +
+        `const INDEX: Readonly<Record<string, string>> = ${JSON.stringify(index[lang], null, 2)};\nexport default INDEX;\n`,
+    );
+  }
 }
 
 async function main(): Promise<void> {
-  // The kit imports the index, so it has to exist before the text files are loaded.
-  if (!existsSync(INDEX_PATH)) writeIndex([]);
+  // The kit's loader names both index modules, so they have to exist before the text files are loaded.
+  if (!existsSync(INDEX_PATHS.de) || !existsSync(INDEX_PATHS.tr)) writeIndex([]);
 
   const sources: { source: string; file: string }[] = [
     { source: "kit", file: KIT_TEXT },
@@ -226,7 +238,7 @@ async function main(): Promise<void> {
   writeIndex(cues);
   const chars = cues.reduce((n, c) => n + c.primaryText.length + c.secondaryText.length, 0);
   console.log(`\n${cues.length} cues written to scripts/voice/voice-cues.json (${chars} characters of text).`);
-  console.log(`Index written to src/play/kit/voice-index.ts.`);
+  console.log(`Index written to src/play/kit/voice-index-de.ts and voice-index-tr.ts.`);
   console.log(`Emotions: ${[...moods].map(([m, n]) => `${m} ${n}`).join(", ")}.`);
   console.log(`${totalSkipped} lines made by functions skipped: they keep the browser voice.`);
   console.log(`${edited} cues kept fields a person set; ${dropped} old cues are no longer in the app and were dropped.`);

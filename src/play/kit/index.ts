@@ -105,6 +105,8 @@ export { RESUME_KEY, forgetResume, readResume, setOpenStory } from "./resume.ts"
 export { CATEGORIES, DoorIcon } from "./categories.tsx";
 export type { Category } from "./categories.tsx";
 export { defineStory } from "./types.ts";
+export { lazyStory, preloadStory } from "./lazy-story.ts";
+export { StoryClips, registerOffline } from "./offline.ts";
 export type { Bi, CategoryId, Lang, Mood, StoryDef } from "./types.ts";
 export {
   Actions,

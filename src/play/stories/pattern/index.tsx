@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { GuetzliSvg, MagnifierSvg } from "./art.tsx";
-import { PatternStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -19,5 +18,5 @@ export default defineStory({
       <MagnifierSvg size={64} />
     </span>
   ),
-  Component: PatternStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.PatternStory)),
 });

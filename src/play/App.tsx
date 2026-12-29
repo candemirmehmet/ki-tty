@@ -1,7 +1,7 @@
-import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Component, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { CategoryScreen, Home } from "./Home.tsx";
-import { CATEGORIES, forgetResume, readResume, setOpenStory } from "./kit/index.ts";
+import { CATEGORIES, StoryClips, forgetResume, readResume, setOpenStory } from "./kit/index.ts";
 import type { CategoryId } from "./kit/index.ts";
 import { useKittyControl } from "./kit/kitty.tsx";
 import { sfx } from "./kit/sound.ts";
@@ -175,8 +175,12 @@ function Screens() {
     return (
       <Stage onHome={back}>
         <StoryBoundary key={story.id} storyId={story.id} onHome={recover}>
-          <story.Component key={story.id} goHome={back} />
+          {/* The story's code loads on first open (lazyStory); the stage shows nothing else meanwhile. */}
+          <Suspense fallback={null}>
+            <story.Component key={story.id} goHome={back} />
+          </Suspense>
         </StoryBoundary>
+        <StoryClips storyId={story.id} />
       </Stage>
     );
   }

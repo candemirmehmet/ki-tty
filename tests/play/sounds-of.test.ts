@@ -1,10 +1,13 @@
-import { expect, it } from "vitest";
+import { beforeAll, expect, it } from "vitest";
 import { joined } from "../../src/play/kit/pieces.ts";
 import { soundsOf } from "../../src/play/kit/speech.ts";
-import { VOICE_INDEX } from "../../src/play/kit/voice-index.ts";
+import INDEX_DE from "../../src/play/kit/voice-index-de.ts";
+import { loadVoiceIndex } from "../../src/play/kit/voice-index.ts";
 
 // Two recorded lines from the index, whatever they are today, and lines no recording has.
-const [a, b] = Object.keys(VOICE_INDEX.de).filter((t) => t.length > 3);
+const [a, b] = Object.keys(INDEX_DE).filter((t) => t.length > 3);
+// The app loads a language's index on first use; a story waits for it before it opens.
+beforeAll(() => loadVoiceIndex("de"));
 const rec = (de: string) => ({ de, tr: "" });
 const unrecorded = "Diese Zeile ist nicht aufgenommen 41.";
 

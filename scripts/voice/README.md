@@ -20,12 +20,14 @@ checked in.
 | Who | Writes |
 |---|---|
 | The owner | the lines in `src/play/**/text.ts`; emotion and style edits in `voice-cues.json` |
-| `npm run voice:cues` | `voice-cues.json` and the app's index `src/play/kit/voice-index.ts` |
+| `npm run voice:cues` | `voice-cues.json` and the app's index, `src/play/kit/voice-index-de.ts` and `voice-index-tr.ts` |
 | `generate-voices-local.py` | the MP3 files, `.local-cache/made.json`, `.local-cache/flagged.json`; with `--write-queue`, `queue.json` |
 
-The app reads only the index: exact line to `cueId`, per language. A line whose file is the
-placeholder clip is left out of the index and read by the device voice, so code and recordings can
-arrive in any order.
+The app reads only the index: exact line to `cueId` and the file's signature (the start of its
+SHA-1), per language. The app asks for `<cueId>.mp3?v=<signature>`, so a new recording under the
+same name is a new address and no cache keeps the old one. Each language's index is loaded when
+first needed, not with the app. A line whose file is the placeholder clip is left out of the index
+and read by the device voice, so code and recordings can arrive in any order.
 
 ## After lines change
 

@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { AverageIcon } from "./art.tsx";
-import { AverageStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -9,5 +8,5 @@ export default defineStory({
   order: 135,
   title: T.title,
   icon: <AverageIcon size={110} />,
-  Component: AverageStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.AverageStory)),
 });

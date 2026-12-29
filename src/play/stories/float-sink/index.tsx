@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { ThingPic } from "./art.tsx";
-import { FloatSinkStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -15,5 +14,5 @@ export default defineStory({
       <ThingPic id="boat" size={40} />
     </span>
   ),
-  Component: FloatSinkStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.FloatSinkStory)),
 });

@@ -8,7 +8,7 @@ import { onKittyInterrupt, useKitty } from "./kitty.tsx";
 import { barMisplaced } from "./limits.ts";
 import type { Practice } from "./practice.ts";
 import { sfx } from "./sound.ts";
-import { dropOwned, holdLines, speak, speakLine } from "./speech.ts";
+import { dropOwned, holdLines, speak, speakLine, warmLines } from "./speech.ts";
 import { currentStepKind } from "./steps.tsx";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
@@ -316,8 +316,21 @@ export function useCounting(): Counting {
       // number can take longer than a beat.
       const release = holdLines();
       holds.current.push(release);
+      // The next few numbers' clips are fetched ahead, so a slow network does not stretch the rhythm.
+      const wordOf = (i: number) => (opts.say ? opts.say(i) : String(i));
+      const AHEAD = 4;
+      const warm = (from: number, to: number) => {
+        const words: string[] = [];
+        for (let i = from; i <= Math.min(to, n); i++) {
+          const w = wordOf(i);
+          if (w) words.push(w);
+        }
+        warmLines(words, lang);
+      };
+      warm(1, AHEAD);
       const beat = (i: number) => {
         if (runs.current !== run) return;
+        warm(i + AHEAD, i + AHEAD);
         setShown((s) => ({ ...s, [key]: i }));
         sfx.ding(i);
         let said = false;
@@ -336,7 +349,7 @@ export function useCounting(): Counting {
           waited = true;
           next();
         }, step);
-        const word = opts.say ? opts.say(i) : String(i);
+        const word = wordOf(i);
         if (word)
           speak(word, lang, {
             queue: true,

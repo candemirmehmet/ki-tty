@@ -92,10 +92,11 @@ folder. It never deletes a file.
 
 ## After a run, on the Mac
 
-`git pull`. The app looks a recording up in `src/play/kit/voice-index.ts`; every build rebuilds it
+`git pull`. The app looks a recording up in `src/play/kit/voice-index-de.ts` and `voice-index-tr.ts`;
+every build rebuilds them
 (`npm run build` starts with `npm run voice:cues`), so the hosted site is right without any further
 step. For the dev server, run `npm run voice:cues` once after the pull, then `npm run voice:queue`,
-and commit the two refreshed files.
+and commit the refreshed files.
 
 ## If something goes wrong
 

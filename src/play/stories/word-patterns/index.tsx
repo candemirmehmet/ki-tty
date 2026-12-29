@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { Pic } from "./art.tsx";
-import { WordPatternsStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -15,5 +14,5 @@ export default defineStory({
       <Pic name="shoe" size={50} />
     </span>
   ),
-  Component: WordPatternsStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.WordPatternsStory)),
 });

@@ -5,7 +5,8 @@ import type { CDPSession, Locator, Page } from "@playwright/test";
 import type { Box, ScrollView } from "./measure.ts";
 import type { StepKind } from "../../src/play/kit/limits.ts";
 import { KIT } from "../../src/play/kit/text.ts";
-import { VOICE_INDEX } from "../../src/play/kit/voice-index.ts";
+import INDEX_DE from "../../src/play/kit/voice-index-de.ts";
+import INDEX_TR from "../../src/play/kit/voice-index-tr.ts";
 import { quietBrowser } from "./quiet.ts";
 
 export { expect } from "@playwright/test";
@@ -245,11 +246,12 @@ export function boardNumbers(page: Page): Promise<string[]> {
 }
 
 const CUE_TEXT = new Map<string, string>();
-for (const lang of ["de", "tr"] as const) for (const [text, cue] of Object.entries(VOICE_INDEX[lang])) CUE_TEXT.set(`${lang}/${cue}`, text);
+for (const [lang, index] of [["de", INDEX_DE], ["tr", INDEX_TR]] as const)
+  for (const [text, entry] of Object.entries(index)) CUE_TEXT.set(`${lang}/${entry.split(" ")[0]}`, text);
 
 /** The line a heard entry stands for: the text behind a recording's cue id, or the device voice's text. */
 export function lineOf(entry: string): string {
   if (entry.startsWith("tts:")) return entry.slice(4);
-  const m = /audio\/kitty\/(de|tr)\/(.+)\.mp3$/.exec(decodeURIComponent(entry));
+  const m = /audio\/kitty\/(de|tr)\/(.+)\.mp3(\?v=\w+)?$/.exec(decodeURIComponent(entry));
   return (m && CUE_TEXT.get(`${m[1]}/${m[2]}`)) ?? entry;
 }
