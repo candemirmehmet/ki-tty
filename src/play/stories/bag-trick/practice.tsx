@@ -232,7 +232,11 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
     <Scene>
       <div className="bt-board">
         <TrickCards cards={cards} active={playing ? progress(play) : -1} />
-        <Trails numbers={showNumbers ? numberTrail(cfg) : null} pictures={playing && cfg ? pictureTrail(cfg).slice(0, progress(play) + 1) : null} tip={tip} />
+        {/* While the contrast question waits the trails are empty; their rows would push the board past 768 px
+            (the two long answers take two compact rows). They come in with the play, as the question goes. */}
+        {stage !== "answer" && (
+          <Trails numbers={showNumbers ? numberTrail(cfg) : null} pictures={playing && cfg ? pictureTrail(cfg).slice(0, progress(play) + 1) : null} tip={tip} />
+        )}
         <PickPlace onPlace={place}>
           <Table
             play={play}
@@ -258,6 +262,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
           {stage === "tip" && tipRow && <NumberChoices options={tipRow} onPick={pickTip} label={T.label.tipRow} />}
           {stage === "answer" && (
             <JudgeButtons
+              size="compact"
               choices={[
                 { id: "always", line: T.cAlways },
                 { id: "depends", line: T.cDepends },
