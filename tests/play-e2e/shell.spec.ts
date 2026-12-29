@@ -43,7 +43,9 @@ test.describe("shell", { tag: [...KIT_TAGS] }, () => {
   // The walk fixture brings the quiet browser and the error guard; the gate is tapped here, not through `walk.open`.
   test("walk:K11-first-line-deeplink by touch: the tap on the gate presses nothing under it", async ({ page, walk, hasTouch }, info) => {
     test.skip(info.project.name !== "tablet-upright" || !hasTouch, "touch, upright tablet");
-    await page.goto("/#apples");
+    // Wait for the story's lazy chunk before the tap: Playwright's own page checks count as a user gesture in
+    // Chromium, so a first line spoken after them wakes the page and the gate closes by itself, untapped.
+    await page.goto("/#apples", { waitUntil: "networkidle" });
     await walk.press(page.locator(".pl-start button"));
     await expect(page.locator(".pl-start")).toHaveCount(0, { timeout: 2000 });
     await page.waitForTimeout(500);
