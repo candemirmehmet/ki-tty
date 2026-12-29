@@ -10,6 +10,8 @@ import {
   GOLD,
   GridAt,
   MonthSheet,
+  PawGlyph,
+  PawSvg,
   TURN_COLORS,
   Txt,
   WEEKDAYS,
@@ -20,7 +22,6 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Bi, DayLook, DialSlice, DialSlot, DialTurn, GridCell } from "../../kit/index.ts";
-import { PawGlyph, PawSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
 /** Week 1 light blue, 2 light green, 3 lilac, 4 peach; the rest is gold. The same on sheet, beads and wheel. */
@@ -475,7 +476,7 @@ export function CalendarJumpsLook() {
 .cj-flag span { padding: 2px 6px; font-size: 13px; font-weight: 800; color: #fff; background: #3b2f2f; border-radius: 8px 2px 2px 8px; white-space: nowrap; }
 .cj-sunmark { position: absolute; left: 2px; top: 2px; display: flex; pointer-events: none; }
 .cj-claimed { position: relative; display: grid; place-items: center; }
-.cj-think { position: absolute; right: -12px; top: -14px; padding: 0 5px; font-size: 12px; font-weight: 800; line-height: 18px; color: #4b58b8; background: #fff; border: 2px dashed #6c7bd9; border-radius: 10px; white-space: nowrap; pointer-events: none; }
+.cj-think { position: absolute; right: -12px; top: -14px; padding: 0 5px; font-size: 12px; font-weight: 800; line-height: 18px; color: #4b58b8; background: #fff; border: 2px dashed var(--violet); border-radius: 10px; white-space: nowrap; pointer-events: none; }
 .cj-idea { display: flex; align-items: center; justify-content: center; gap: 28px; }
 .cj-idea-left, .cj-idea-right { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cj-blocks { display: flex; gap: 6px; }
