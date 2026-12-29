@@ -73,7 +73,7 @@ export function BalanceRun({
     }, 60);
     return () => window.clearTimeout(t);
     // Mount only: a new round is a new mount, and only then may focus have fallen to the page (refocus is fixed for it).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: focus after a new round (refocus is fixed for the mount)
 
   useEffect(() => {
     k.setHat(null);
@@ -81,7 +81,7 @@ export function BalanceRun({
     const how = teach ? T.watchFirst : hasTake(cfg) ? T.goTake : T.goShare;
     k.say(intro, { mood: "curious", then: () => k.say(how) });
     // Mount only: the round's opening lines, once per round (a new round is a new mount).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines
 
   const finished = (shared: boolean) => {
     const line = askLine(shared);

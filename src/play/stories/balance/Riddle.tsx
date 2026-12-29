@@ -75,7 +75,7 @@ export function Riddle({ first, after, bar, whenOver, onOver }: { first: boolean
     k.setHat(null);
     k.say(first ? R.first : R.again, { mood: "sleepy", then: () => k.say(R.hide, { mood: "sleepy" }) });
     // Mount only: the round's opening lines, once per round (a new round is a new mount).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines
 
   // A language switch keeps her apples and the phase; the phase line comes again in the new language.
   const lastLang = useRef(k.lang);
@@ -85,7 +85,7 @@ export function Riddle({ first, after, bar, whenOver, onOver }: { first: boolean
     const p = phaseLine();
     if (p) k.say(p.line, { mood: p.mood });
     // Only a language switch decides; phaseLine is this render's, so the phase it reads is current (no stale closure).
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps -- only a language switch decides: phaseLine is this render's, so it reads the current phase
 
   // A pressed button that leaves with its phase (or the bar of the last round) drops focus on the page: it goes to her next part.
   useEffect(() => {
