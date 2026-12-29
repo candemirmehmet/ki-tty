@@ -68,8 +68,13 @@ async function asset(req) {
   const kept = await cache.match(req);
   if (kept) return kept;
   const res = await fetch(req);
-  if (res.ok) await cache.put(req, res.clone());
+  // A host's SPA fallback answers a gone chunk with index.html and 200: never keep that under a .js address.
+  if (res.ok && !isHtml(res)) await cache.put(req, res.clone());
   return res;
+}
+
+function isHtml(res) {
+  return (res.headers.get("Content-Type") || "").toLowerCase().startsWith("text/html");
 }
 
 /** A clip from the cache, else from the network (whole file, stored). A range request gets its slice (Safari needs 206). */
@@ -80,7 +85,8 @@ async function clip(req) {
 
 async function fetchClip(address) {
   const res = await fetch(address);
-  if (res.status === 200) {
+  // Only a real clip: an HTML fallback kept cache first would mute this line for good.
+  if (res.status === 200 && (res.headers.get("Content-Type") || "").toLowerCase().startsWith("audio/")) {
     const cache = await caches.open(CLIPS);
     await cache.put(address, res.clone());
     // The same file under an older signature is a replaced recording.

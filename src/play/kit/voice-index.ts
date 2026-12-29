@@ -19,7 +19,10 @@ export function voiceIndex(lang: Lang): VoiceIndex | undefined {
   return loaded[lang];
 }
 
-/** Loads the index of `lang` once. Never rejects: a failed load resolves undefined and the next call tries again. */
+/**
+ * Loads the index of `lang` once. Never rejects: a failed load resolves undefined (her lines use the device voice).
+ * The next call asks again, but a browser may keep the failed import in its module map, so it may fail until reload.
+ */
 export function loadVoiceIndex(lang: Lang): Promise<VoiceIndex | undefined> {
   const have = loaded[lang];
   if (have) return Promise.resolve(have);

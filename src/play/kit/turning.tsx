@@ -1,7 +1,7 @@
 // Turning a clock face or a dial: the controlled value, KI-tty's sweeps, her drags, taps and keys (split from clock.tsx).
 import { useMotionValue } from "motion/react";
 import type { MotionValue } from "motion/react";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { crossings, mod, pointerDeg, snapValue, unwrapDelta } from "./clock-math.ts";
 import { helpNow, showMe } from "./guide.tsx";
@@ -28,7 +28,9 @@ const NO_SUB = () => () => {};
  * re-renders on each frame of a sweep or drag. With null it returns `rest` and never re-renders.
  */
 export function useLiveValue(live: MotionValue<number> | null, rest = 0): number {
-  return useSyncExternalStore(live ? (fn) => live.on("change", fn) : NO_SUB, live ? () => live.get() : () => rest);
+  // Stable subscribe: an inline one would unsubscribe and resubscribe on every frame of a sweep.
+  const subscribe = useCallback((fn: () => void) => (live ? live.on("change", fn) : NO_SUB()), [live]);
+  return useSyncExternalStore(subscribe, live ? () => live.get() : () => rest);
 }
 
 export type Ease = "linear" | "inOut" | "spring";

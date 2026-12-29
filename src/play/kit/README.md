@@ -80,7 +80,8 @@ decision waits beside it). `BigButton lock` is that lock without `pop` (it does 
 builds its own Weiter. The step bar's arrows are navigation and stay free during a show, like `BackArrow`.
 `<BackPill onClick />` is the labelled way back, "◀ Zurück" / "◀ Geri" as a white pill (B4): where a story showed a
 word for back (inside an extra example or a practice round). It turns the page and is never locked. `BackArrow` (the
-round 52 px icon) stays where a story has it; no story draws its own back button.
+round 52 px icon) stays where a story has it; no story draws its own back button. `arrowInName` keeps a pill whose
+accessible name is "◀ Zurück" today (no aria-hidden arrow, word in `Txt`) exactly as it reads.
 `<TapButton onClick notYet? disabled? quiet? ...button props>` is a story's own `<button>` under the kit's tap rule (B6):
 `aria-disabled` and a nudge during a show, `notYet` answers with the help and the hand, else the tap sound and
 `onClick`. Every raw `<button>` she presses in a story is a TapButton (or uses `useTapGate`).

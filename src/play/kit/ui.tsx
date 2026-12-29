@@ -465,9 +465,10 @@ export function NextButton({ onClick, guide = true, quiet = false }: { onClick: 
 /**
  * The labelled way back, "◀ Zurück" / "◀ Geri", as a white pill (B4): inside an extra example or a practice round,
  * to where she came from. The 52 px `BackArrow` stays where a story has it. Navigation: never locked by a show; it
- * turns the page (`sfx.page`), like `BackArrow`.
+ * turns the page (`sfx.page`), like `BackArrow`. `arrowInName` keeps "◀ " in the accessible name and the word in a
+ * `Txt` lang span, for pills that read "◀ Zurück" today (apples-away, fish), so their name stays the same.
  */
-export function BackPill({ onClick }: { onClick: () => void }) {
+export function BackPill({ onClick, arrowInName = false }: { onClick: () => void; arrowInName?: boolean }) {
   const k = useKitty();
   return (
     <button
@@ -478,8 +479,16 @@ export function BackPill({ onClick }: { onClick: () => void }) {
         onClick();
       }}
     >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
+      {arrowInName ? (
+        <>
+          ◀ <Txt line={KIT.back} />
+        </>
+      ) : (
+        <>
+          <span aria-hidden="true">◀ </span>
+          {k.t(KIT.back)}
+        </>
+      )}
     </button>
   );
 }
