@@ -45,7 +45,7 @@ export function AwayRound({ a, b, steep, onDone }: { a: number; b: number; steep
     k.setHat(null);
     k.say(T.pScene, { mood: "curious" });
     // Mount only: the round's opening line, once per round (a new round is a new mount).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line
 
   const place = (piece: string, spot: string): boolean | void => {
     const panel = piece as Panel;

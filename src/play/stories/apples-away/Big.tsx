@@ -111,7 +111,7 @@ export function BigAway({
     k.setHat(null);
     k.say(T.bIntroP, { mood: "curious" });
     // Mount only: the practice round's opening line, once per round (mode is fixed for the mount).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the practice round's opening line (mode is fixed for the mount)
 
   /** Counts the missing apples on: 100, 101, ... with a ding and the number spoken for each group. */
   const countMissing = (then?: () => void) => {
