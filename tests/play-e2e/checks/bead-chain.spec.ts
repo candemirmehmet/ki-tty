@@ -118,7 +118,7 @@ test("walk:bead-chain-keys-only: step core by arrows and Enter only, focus never
   await expect(page.locator(".pl-story").getByRole("button", { name: new RegExp(`^${KIT.next.de}`) }).first(), "Weiter reached").toBeVisible();
 });
 
-test("walk:bead-chain-lang-mid-round: Turkish mid-round keeps the step, clears the frames, says the opener in Turkish", TAGS, async ({ page, walk }, info) => {
+test("walk:bead-chain-lang-mid-round: Turkish mid-round keeps the step and the round with its frames, says the line in Turkish", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(480_000);
   await walk.open(ID);
@@ -133,26 +133,28 @@ test("walk:bead-chain-lang-mid-round: Turkish mid-round keeps the step, clears t
   const step = await walk.currentStep();
   const before = (await walk.heard()).length;
   await walk.setLang("tr");
-  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "the opener in Turkish" }).toBeGreaterThan(before);
+  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "the line in Turkish" }).toBeGreaterThan(before);
   await page.waitForTimeout(1500);
   expect(await walk.currentStep(), "the same step").toBe(step);
-  await expect(round(page), "the frames cleared").toHaveAttribute("data-blocks", "0");
+  await expect(round(page), "the frames kept").toHaveAttribute("data-blocks", "2");
   expect(await page.locator(".pl-story .bc-tag").textContent(), "the same round").toBe(tag);
   const heard = (await walk.heard()).slice(before);
   expect(heard.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), "German heard after the switch").toEqual([]);
   await checkScreen(walk, "practice in Turkish", TABLETS.includes(info.project.name));
 
-  /** Switches to Turkish and checks the round replays from its start: same step and tag, no frame, no German. */
-  const switchHolds = async (what: string, kind: string, phase: string, opener: Set<string>) => {
+  /** Switches to Turkish and checks her round stays (B2): same step, tag, phase and frames, the line in Turkish, no German. */
+  const switchHolds = async (what: string, kind: string) => {
     const at = (await walk.heard()).length;
     const tagBefore = await page.locator(".pl-story .bc-tag").textContent();
     const stepBefore = await walk.currentStep();
+    const phaseBefore = await round(page).getAttribute("data-phase");
+    const blocksBefore = await round(page).getAttribute("data-blocks");
     await walk.setLang("tr");
-    await expect.poll(async () => (await walk.heard()).slice(at).map(lineOf).some((l) => opener.has(l)), { timeout: 10_000, message: `${what}: the opener in Turkish` }).toBe(true);
+    await expect.poll(async () => (await walk.heard()).length, { timeout: 10_000, message: `${what}: the line in Turkish` }).toBeGreaterThan(at);
     expect(await walk.currentStep(), `${what}: the same step`).toBe(stepBefore);
     await expect(round(page), `${what}: the same kind`).toHaveClass(new RegExp(`bead-chain-round-${kind}`));
-    await expect(round(page), `${what}: back at the start`).toHaveAttribute("data-phase", phase);
-    await expect(round(page), `${what}: the frames cleared`).toHaveAttribute("data-blocks", "0");
+    await expect(round(page), `${what}: the same phase`).toHaveAttribute("data-phase", phaseBefore ?? "");
+    await expect(round(page), `${what}: the frames kept`).toHaveAttribute("data-blocks", blocksBefore ?? "");
     expect(await page.locator(".pl-story .bc-tag").textContent(), `${what}: the same round`).toBe(tagBefore);
     const after = (await walk.heard()).slice(at);
     expect(after.filter((e) => /audio\/kitty\/de\//.test(decodeURIComponent(e))), `${what}: German heard after the switch`).toEqual([]);
@@ -177,7 +179,7 @@ test("walk:bead-chain-lang-mid-round: Turkish mid-round keeps the step, clears t
   expect(claim, "a round with KI-tty's claim within 15 rounds").toBe(true);
   await pressOpen(walk, stampBtn(page));
   await expect(round(page), "mid claim: one frame stamped").toHaveAttribute("data-blocks", "1");
-  await switchHolds("mid claim", "pick", "pick", new Set<string>(Object.values(T.practice.kittyGuess).map((l) => l.tr)));
+  await switchHolds("mid claim", "pick");
 
   // Steep C: the first steep round is KI-tty's end-digit claim; her verdict given, one frame stamped, then the switch.
   await nextRound(page, walk, true);
@@ -188,7 +190,7 @@ test("walk:bead-chain-lang-mid-round: Turkish mid-round keeps the step, clears t
   await page.waitForTimeout(300);
   if ((await round(page).getAttribute("data-phase")) === "stamp") await expect(round(page)).toHaveAttribute("data-blocks", "1");
   else test.info().annotations.push({ type: "steep C", description: "one frame reached the tag; the switch came after the reveal" });
-  await switchHolds("steep C", "end", "verdict", new Set<string>(Object.values(T.steep.claim).map((l) => l.tr)));
+  await switchHolds("steep C", "end");
 });
 
 test("walk:bead-chain-leave-mid-show: Nochmal during the auto-stamp ends the show and says only the new round's lines", TAGS, async ({ page, walk }, info) => {
