@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as KEvent, PointerEvent as PEvent, ReactNode } from "react";
-import { NumberChoices, useCounting, useKitty } from "../../kit/index.ts";
+import { NumberChoices, calmMotion, useCounting, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { productOptions, totalOptions } from "./draws.ts";
 import { FINGER_STEP_PX, fingerGap } from "./spool.ts";
@@ -114,10 +114,20 @@ export const askText = (ask: Ask, values: readonly number[]): string =>
   ask.key === "total" ? `${values.join(" + ")} = ?` : `${ask.p} × ${ask.q} = ?`;
 
 export function Choices({ ask, values, onPick }: { ask: Ask; values: readonly number[]; onPick: (n: number) => void }) {
+  // Her last pick keeps its outline until her next pick (B11); a new question (a new Ask) starts clean.
+  const [mine, setMine] = useState<{ ask: Ask; n: number } | null>(null);
+  const picked = mine && mine.ask === ask ? mine.n : null;
   return (
     <div className="gd-choices">
       <span className="gd-ask">{askText(ask, values)}</span>
-      <NumberChoices options={ask.options} onPick={onPick} />
+      <NumberChoices
+        options={ask.options}
+        picked={picked}
+        onPick={(n) => {
+          setMine({ ask, n });
+          onPick(n);
+        }}
+      />
     </div>
   );
 }
@@ -213,7 +223,7 @@ export function CutBed({
   };
   useEffect(() => {
     if (active && demo !== null) setPv({ axis: active, gap: demo });
-  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps -- only KI-tty's demo moves the string here; her own moves set pv
   const gapAt = (e: PEvent<HTMLDivElement>): number => {
     const r = box.current?.getBoundingClientRect();
     if (!r) return preview;
@@ -323,7 +333,7 @@ export function CutBed({
         strokeLinecap="round"
         initial={k.calm ? { opacity: 0 } : { pathLength: 0 }}
         animate={k.calm ? { opacity: 1 } : { pathLength: 1 }}
-        transition={{ duration: 0.4 }}
+        transition={calmMotion(k.calm, { duration: 0.4 })}
       />
     </g>
   );
@@ -609,7 +619,11 @@ export function useTalkCount() {
 }
 export type TalkCount = ReturnType<typeof useTalkCount>;
 
-/** A small way-back or way-on button in the corner of an example or a practice round (48 px high). */
+/**
+ * A small way-back or way-on button in the corner of an example or a practice round (48 px high). Navigation, so a
+ * plain button: like BackArrow it is never locked by KI-tty's show. Its labels (T.backPractice, T.backIdea, T.moreBtn) are not the
+ * kit BackPill's word, so it stays the garden's own (text freeze).
+ */
 export function NavBtn({ line, dir, onClick }: { line: Bi; dir: "back" | "on"; onClick: () => void }) {
   const k = useKitty();
   return (
@@ -701,7 +715,6 @@ export const LOOK = `
 .gd-knob { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: #fff; border: 3px solid #8a5a2b; border-radius: 50%; box-shadow: 0 4px 0 #0002; cursor: grab; }
 .gd-goal { position: absolute; pointer-events: none; }
 @media (hover: hover) { .gd-knob:hover { background: #fff3c4; } }
-.gd-knob:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .gd-legend { display: flex; flex-direction: column; gap: 8px; min-width: 250px; max-width: 330px; }
 .gd-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 5px 14px; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 18px; }
 .gd-chip[data-active="true"] { outline: 4px solid #F4B942; outline-offset: 2px; }
@@ -717,7 +730,6 @@ export const LOOK = `
 .gd-navrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .gd-nav { min-height: 48px; padding: 6px 14px; font: inherit; font-size: 17px; font-weight: 700; color: #3b2a1a; background: #fff; border: 3px solid #e8d9bf; border-radius: 24px; cursor: pointer; }
 @media (hover: hover) { .gd-nav:hover { background: #fff8dd; } }
-.gd-nav:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .gd-extitle { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
 .gd-ask { padding: 6px 18px; font-size: 30px; font-weight: 700; background: #fff; border-radius: 18px; }
 `;

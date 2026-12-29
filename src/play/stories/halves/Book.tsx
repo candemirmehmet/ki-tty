@@ -25,7 +25,7 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
   useEffect(() => {
     k.setHat(null);
     k.say(T.bIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: an example remounts (key)
 
   const openMiddle = () => {
     if (phase !== "open") return;
@@ -52,7 +52,6 @@ export function BookExample({ back: backBtn, menu, after }: { back: ReactNode; m
     if (phase !== "choose" || page === null) return;
     k.cut();
     if (back !== PAGE > page) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(back ? pick(T.bGentleBack, page) : T.bGentleFront);
       return;

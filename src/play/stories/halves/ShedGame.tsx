@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Person, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, FLY, Hint, Person, PickPlace, Piece, SHOW_BEAT, Scene, Spot, TapButton, Txt, calmMotion, pick, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { gapTracks, pitchFor, shedButton } from "./draws.ts";
 import { FenceSvg, KeySvg, LOOK, ShedSvg, Strip, Tap, halving, last, size } from "./parts.tsx";
@@ -67,9 +67,9 @@ export function ShedRow({
             </>
           );
           return i === next && onOpen ? (
-            <button
+            <TapButton
               key={i}
-              type="button"
+              quiet
               className="hv-shed"
               data-guide="tap"
               style={{ width: b.width, marginLeft: b.margin, marginRight: b.margin }}
@@ -77,7 +77,7 @@ export function ShedRow({
               onClick={() => onOpen(i)}
             >
               {body}
-            </button>
+            </TapButton>
           ) : (
             <span key={i} className="hv-shed" role="img" style={{ width: p }} aria-label={k.t(label)} data-out={i < span.lo || i > span.hi} onClick={state === "closed" && next !== null ? onStray : undefined}>
               {body}
@@ -96,7 +96,7 @@ type Phase = "place" | "ask" | "open" | "found";
 
 /**
  * KI-tty hides in shed `at` of n. Each round she places the fence, asks, and the half without
- * KI-tty fades. `after` shows once KI-tty is found; `children` are always in the bar (practice).
+ * KI-tty fades. `after` shows once KI-tty is found; `children` are always in the bar, then `bar(found)` (practice).
  * `afterLine` is said once she has found KI-tty. `solved` starts with KI-tty already found by middle cuts
  * (coming back to this step from an example). `demo`: a "Zeig es mir" button lets KI-tty make the first cut
  * herself (its lines say 8 and 8, so only for 16 sheds). `doneHint` and `doneHelp` explain the buttons once found.
@@ -111,6 +111,7 @@ export function ShedGame({
   demo = false,
   doneHint,
   doneHelp,
+  bar,
   children,
 }: {
   n: number;
@@ -122,6 +123,7 @@ export function ShedGame({
   demo?: boolean;
   doneHint: Bi;
   doneHelp: Bi;
+  bar?: (found: boolean) => ReactNode;
   children?: ReactNode;
 }) {
   const k = useKitty();
@@ -175,9 +177,9 @@ export function ShedGame({
     k.setHat(null);
     if (solved) k.say(afterLine ?? intro, { mood: "happy" });
     else k.say(intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the game remounts (key) for each visit or round
 
-  // true: the kit plays the place sound; false: its gentle look-again sound.
+  // true: the kit plays the place sound; false is her wrong pick and follows WRONG_PICK.
   const place = (_piece: string, spot: string): boolean => {
     const g = Number(spot.replace("gap-", ""));
     if (phase !== "place" || !(g >= span.lo && g < span.hi)) return false;
@@ -204,7 +206,7 @@ export function ShedGame({
       then: () =>
         k.say(T.demo2, {
           mood: "curious",
-          then: () => k.later(500, () => cut(mid, T.nowYou)),
+          then: () => k.later(SHOW_BEAT.beat, () => cut(mid, T.nowYou)),
         }),
     });
   };
@@ -218,7 +220,7 @@ export function ShedGame({
     const kept = isLeft ? leftN : rightN;
     const other = isLeft ? rightN : leftN;
     sfx.whoosh();
-    if (kept === 1) k.later(400, () => sfx.group());
+    if (kept === 1) k.later(SHOW_BEAT.short, () => sfx.group());
     setSteps([...steps, isLeft ? { lo: span.lo, hi: g } : { lo: g + 1, hi: span.hi }]);
     setFence(null);
     setPhase(kept === 1 ? "open" : "place");
@@ -289,7 +291,7 @@ export function ShedGame({
                     className="hv-placed"
                     layoutId={k.calm ? undefined : fenceId}
                     style={{ left: fence * p - (p * 1.1 * 12) / 64 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                    transition={calmMotion(k.calm, FLY)}
                   >
                     <FenceSvg h={p * 1.1} />
                   </motion.span>
@@ -362,6 +364,7 @@ export function ShedGame({
           </>
         )}
         {children}
+        {bar?.(phase === "found")}
       </Actions>
       <style href="ki-tty-halves" precedence="default">
         {LOOK}

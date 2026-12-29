@@ -4,16 +4,22 @@ import {
   Actions,
   BigButton,
   Card,
+  EMPH,
+  FishSvg,
+  GLOW,
   Hint,
-  KIT,
   MathCard,
+  NextButton,
+  POP,
   PlateSvg,
   PracticeBar,
   PractiseButton,
   SameOrDifferent,
   Scene,
+  SHOW_BEAT,
   Txt,
   WhyChooser,
+  calmMotion,
   sfx,
   useCounting,
   useHelp,
@@ -109,7 +115,7 @@ export function FishStory() {
 
   useEffect(() => {
     k.setMood("proud");
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: her first mood when the story opens
 
   const arrive = (i: number) => {
     sfx.chomp();
@@ -117,12 +123,14 @@ export function FishStory() {
     const next = [...eatenRef.current, i];
     eatenRef.current = next;
     setEaten(next);
-    k.later(600, () => k.setMood("curious"));
+    k.later(SHOW_BEAT.beat, () => k.setMood("curious"));
     if (step === "seven" && next.length === 3)
       k.later(800, () => {
         sfx.group();
         k.say(T.left4, { mood: "happy", then: () => k.say(T.toNext) });
       });
+    // The empty plate show: plate gone (800 ms, after the last chomp), the plate on her head while she hears
+    // T.empty, then the question. A paced show, not a fallback for a line's end.
     if (step === "three" && next.length === 3) {
       k.later(800, () => {
         setEmpty(true);
@@ -148,7 +156,7 @@ export function FishStory() {
       s.go("why");
       return;
     }
-    sfx.lookAgain();
+    k.react("wrongPick");
     setHelp({ kind: "compare", have: 3, want: 7 });
     k.say(T.gentleSame, {
       mood: "happy",
@@ -166,7 +174,8 @@ export function FishStory() {
       setHelp(null);
       setHatOn(false);
       k.setHat(null);
-      k.react("cheer");
+      // KI-tty owns her mistake here ("Da habe ich mich vertan"), so this is the catch (B18), not the verdict.
+      k.react("tumble", { item: <FishSvg size={40} /> });
       s.to("idea");
       k.say(T.right, {
         mood: "happy",
@@ -174,7 +183,6 @@ export function FishStory() {
       });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const again = () => k.say(T.whyAgain, { mood: "thinking" });
     if (id === "b") {
@@ -287,18 +295,14 @@ export function FishStory() {
       <Actions>
         {step === "intro" && (
           <>
-            <BigButton quiet onClick={() => s.go("seven")}>
-              {k.t(KIT.next)} ▶
-            </BigButton>
+            <NextButton quiet onClick={() => s.go("seven")} />
             <Hint line={T.toNext} />
           </>
         )}
         {feeding && !fedSeven && !empty && <Hint key={step} line={T.doIt} />}
         {fedSeven && (
           <>
-            <BigButton quiet onClick={() => s.go("three")}>
-              {k.t(KIT.next)} ▶
-            </BigButton>
+            <NextButton quiet onClick={() => s.go("three")} />
             <Hint line={T.toNext} silent />
           </>
         )}
@@ -342,13 +346,13 @@ function Claim({ sign }: { sign: "=" | "≠" }) {
       className="fi-claim"
       initial={calm ? { opacity: 0 } : { scale: 0, rotate: -8 }}
       animate={calm ? { opacity: 1 } : { scale: 1, rotate: -3 }}
-      transition={calm ? undefined : { type: "spring", stiffness: 320, damping: 13 }}
+      transition={calmMotion(calm, POP)}
     >
       <span>7 − 3</span>
       <motion.span
         className="fi-claim-eq"
-        animate={calm ? { scale: 1 } : { scale: [1, 1.25, 1] }}
-        transition={calm ? { duration: 0 } : { repeat: Infinity, duration: 1 }}
+        animate={calm ? { scale: 1 } : { scale: [1, EMPH.peak, 1] }}
+        transition={calmMotion(calm, { repeat: Infinity, duration: GLOW.periodS })}
       >
         {sign}
       </motion.span>
@@ -361,7 +365,7 @@ function Claim({ sign }: { sign: "=" | "≠" }) {
 const LOOK = `
 .fi-claim { align-self: center; display: flex; gap: 20px; align-items: center; padding: 28px 44px; font-size: 64px; background: #fff; border-radius: 32px; box-shadow: 0 8px 0 #0001; }
 .fi-claim-eq { color: #c9483a; }
-.fi-q { color: #6c7bd9; font-size: 1.1em; }
+.fi-q { color: var(--violet); font-size: 1.1em; }
 .fi-idea { align-self: center; font-size: 28px; }
 .fi-plate-area { position: relative; align-self: center; width: min(100%, 640px); min-height: 150px; }
 .fi-row { position: absolute; left: 0; right: 0; top: -16px; z-index: 2; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 6px; padding: 0 50px; }

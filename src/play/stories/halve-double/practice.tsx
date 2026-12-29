@@ -59,7 +59,7 @@ export function PracticeRound({
 
   useEffect(() => {
     k.say(hasHandle ? T.pScene[kind] : T.pSceneNoHandle, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the story keys this component by round
 
   const slideAxis = (m: Moment) => (m.tray.phase.kind === "slide" ? m.tray.phase.axis : null);
   const cfg: HandleConfig = {

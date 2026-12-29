@@ -6,11 +6,13 @@ import {
   GridSpot,
   GridTap,
   Hint,
-  KIT,
+  NextButton,
   NumberChoices,
   PickPlace,
   Scene,
   Txt,
+  celebrate,
+  poolOptions,
   sfx,
   useCounting,
   useHelp,
@@ -23,8 +25,9 @@ import type { Deco, Placed } from "./parts.tsx";
 import { T } from "./text.ts";
 import { WHOLE, chainText, cutTray, freshTray, mergeTray, staggerFor } from "./tray.ts";
 
-/** Party: the right answer is the smallest; 96, the guest number, is no option. */
-const PARTY_OPTIONS = [100, 110, 200];
+/** Party: 4 x 25 = 100 among slips (one row, half, near, double); 96, the guest number, is no option. */
+const PARTY_RIGHT = 100;
+const PARTY_POOL = [25, 50, 110, 200];
 
 export interface ScraperProps {
   /** cut: Mama's 8 x 15 (the slow way, then the scraper). party: the 4 x 25 tray for 96 guests. */
@@ -53,6 +56,8 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
   const [chain, setChain] = useState<readonly (readonly [number, number])[]>([[r0, L0]]);
   const [fly, setFly] = useState<GridFly | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  // Drawn once per board, by the kit, so the answer is not always in one place (B15).
+  const [partyOptions] = useState(() => poolOptions(PARTY_RIGHT, PARTY_POOL, { key: "halve-double:party" }));
   const [done, setDone] = useState(false);
   // The middle gap is the answer of the first cut: the hand shows it only after a ragged try. Party's help and the
   // lines after a slide name the middle themselves.
@@ -155,14 +160,12 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
     k.cut();
     setPicked(n);
     if (n === total) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setDone(true);
       k.say(T.partyRight, { mood: "proud" });
       k.say(T.goOn, { queue: true });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const L = tray.L;
     k.say(n === 2 * total ? T.missDouble : T.missNear, {
@@ -263,15 +266,11 @@ export function ScraperBoard({ mode, start, scope, onCounted, onNext }: ScraperP
           </BigButton>
         )}
         {mode === "cut" && phase === "whole" && slides > 0 && (
-          <BigButton pop guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         )}
-        {picking && !done && <NumberChoices options={PARTY_OPTIONS} picked={picked} onPick={pick} />}
+        {picking && !done && <NumberChoices options={partyOptions} picked={picked} onPick={pick} />}
         {done && (
-          <BigButton pop guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         )}
       </Actions>
       <HdLook />

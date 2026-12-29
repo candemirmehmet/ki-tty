@@ -36,8 +36,21 @@ export function useHalvesPractice(): Practice<K> {
   };
 }
 
-/** `back` (the way she came) and `bar` (new numbers, steeper) sit in the bar of every round. */
-export function HalvesRound({ band, nums, back, bar }: { band: Band; nums: Draw<K>; back: ReactNode; bar: ReactNode }) {
+/**
+ * `back` (the way she came) and `bar` (new numbers, steeper) sit in the bar of every round. `bar` gets `found`: once
+ * the round is solved no decision is left on the board, so the practice bar is the hand's target.
+ */
+export function HalvesRound({
+  band,
+  nums,
+  back,
+  bar,
+}: {
+  band: Band;
+  nums: Draw<K>;
+  back: ReactNode;
+  bar: (found: boolean) => ReactNode;
+}) {
   const n = sizeOf(band, nums.size);
   if (band === "steep") {
     return steepKind(nums.size) === "guess" ? (
@@ -47,9 +60,8 @@ export function HalvesRound({ band, nums, back, bar }: { band: Band; nums: Draw<
     );
   }
   return (
-    <ShedGame n={n} at={nums.at} intro={pick(T.pScene, n)} doneHint={T.practiceDoneHint} doneHelp={T.helpPracticeDone}>
+    <ShedGame n={n} at={nums.at} intro={pick(T.pScene, n)} doneHint={T.practiceDoneHint} doneHelp={T.helpPracticeDone} bar={bar}>
       {back}
-      {bar}
     </ShedGame>
   );
 }

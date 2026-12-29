@@ -2,7 +2,7 @@
 // things from "floats high" to "sinks", test, then pick the rule that fits all three.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, WhyChooser, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, WhyChooser, celebrate, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
@@ -13,19 +13,21 @@ import { NAMES, T } from "./text.ts";
 import { bigFail, floats, heavyFail, setOf } from "./things.ts";
 import type { K, Level, Thing } from "./things.ts";
 
-export function FsRound({ nums, band, children }: { nums: Draw<K>; band: Band; children: ReactNode }) {
+/** `children` gets whether the round is solved: the practice bar's "Nochmal" then takes the show-me hand (B13). */
+export function FsRound({ nums, band, children }: { nums: Draw<K>; band: Band; children: (done: boolean) => ReactNode }) {
   const [things] = useState(() => shuffle(setOf(nums, band)));
   return band === "steep" ? <SteepRound things={things}>{children}</SteepRound> : <NormalRound things={things}>{children}</NormalRound>;
 }
 
-function NormalRound({ things, children }: { things: readonly Thing[]; children: ReactNode }) {
+function NormalRound({ things, children }: { things: readonly Thing[]; children: (done: boolean) => ReactNode }) {
   const k = useKitty();
   const [phase, setPhase] = useState<LabPhase>("guess");
+  const [done, setDone] = useState(false);
   const hint = labHint(phase, "allFirst");
   useEffect(() => {
     k.setHat(null);
     k.say(T.pIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: a round remounts (key) for new things
 
   return (
     <>
@@ -35,8 +37,8 @@ function NormalRound({ things, children }: { things: readonly Thing[]; children:
           mode="allFirst"
           onPhase={setPhase}
           onDone={(g) => {
-            sfx.done();
-            k.react("cheer");
+            celebrate(k, "task");
+            setDone(true);
             const surprise = things.find((t) => g[t.id] && (g[t.id] === "float") !== floats(t));
             k.say(surprise ? T.pSurprise : T.pSame, { mood: "proud", then: () => k.say(T.pMore, { mood: "curious" }) });
           }}
@@ -44,7 +46,7 @@ function NormalRound({ things, children }: { things: readonly Thing[]; children:
       </Scene>
       <Actions>
         {hint && <Hint line={hint} silent />}
-        {children}
+        {children(done)}
       </Actions>
       <style href="ki-tty-float-sink" precedence="default">
         {LOOK}
@@ -56,7 +58,7 @@ function NormalRound({ things, children }: { things: readonly Thing[]; children:
 const LEVELS: readonly Level[] = [0, 1, 2];
 type Phase = "order" | "tested" | "rule" | "done";
 
-function SteepRound({ things, children }: { things: readonly Thing[]; children: ReactNode }) {
+function SteepRound({ things, children }: { things: readonly Thing[]; children: (done: boolean) => ReactNode }) {
   const k = useKitty();
   const [slots, setSlots] = useState<Readonly<Partial<Record<Level, ThingId>>>>({});
   const [phase, setPhase] = useState<Phase>("order");
@@ -66,7 +68,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
   useEffect(() => {
     k.setHat(null);
     k.say(T.sIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: a round remounts (key) for new things
 
   const placedAt = (id: ThingId): Level | undefined => LEVELS.find((l) => slots[l] === id);
   const full = LEVELS.every((l) => slots[l]);
@@ -113,13 +115,11 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
     setHi(null);
     if (id === "size") {
       setPhase("done");
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.sRuleRight, { mood: "proud", then: () => k.say(T.pMore, { mood: "curious" }) });
       return;
     }
     k.react("wrongPick");
-    sfx.lookAgain();
     const t = things.find(other === "big" ? bigFail : heavyFail) ?? things[0]!;
     setHi(t.id);
     const line: Bi =
@@ -206,7 +206,7 @@ function SteepRound({ things, children }: { things: readonly Thing[]; children: 
             onPick={rule}
           />
         )}
-        {(phase === "done" || phase === "order") && children}
+        {(phase === "done" || phase === "order") && children(phase === "done")}
       </Actions>
       <style href="ki-tty-float-sink" precedence="default">
         {LOOK}

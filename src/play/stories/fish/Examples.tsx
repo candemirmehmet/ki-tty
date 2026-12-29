@@ -1,7 +1,7 @@
 // NEW: two shorter worked examples of the same idea (stairs, pocket money), no WHY round.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, CoinSvg, Hint, KIT, MathCard, PickPlace, Piece, PractiseButton, Scene, Spot, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackPill, BigButton, CoinSvg, Hint, MathCard, NextButton, PickPlace, Piece, PractiseButton, SHOW_BEAT, Scene, Spot, Txt, celebrate, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { BallSvg, KiteSvg, KittyTokenSvg, PurseSvg, TillSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
@@ -23,15 +23,6 @@ const TOP_STEP = 5;
 const STEP_W = 76;
 const STEP_GAP = 4;
 const stepHeight = (i: number) => 48 + i * 30;
-
-/** The visible way back inside an example or a practice round. Quiet: the caller plays the page sound (s.go does). */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <BigButton tone="plain" quiet onClick={onClick}>
-      ◀ <Txt line={KIT.back} />
-    </BigButton>
-  );
-}
 
 /** Marks the one button to press next for the show-me hand, when a back button sits beside it. */
 export function TapHere({ children }: { children: ReactNode }) {
@@ -68,10 +59,10 @@ export function Example({
   useEffect(() => {
     k.setHat(null);
     k.say(L.a, { mood: "curious", then: () => k.say(L.doIt) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: an example remounts (key) for each new one
   useHelp(!over ? L.help : done ? T.helpChoose : round === "a" ? T.helpNext : null);
 
-  // The kit plays "place" on true and "look again" on false.
+  // The kit plays "place" on true; a refused drop (false) is her wrong pick and follows WRONG_PICK.
   const place = (pieceId: string): boolean => {
     if (over || paidRef.current.length >= stop || paidRef.current.includes(pieceId)) {
       k.say(L.doIt, { mood: "thinking" });
@@ -82,7 +73,7 @@ export function Example({
     setPaid(next);
     k.setMood("happy");
     if (next.length < stop) {
-      k.later(500, () => k.setMood("curious"));
+      k.later(SHOW_BEAT.beat, () => k.setMood("curious"));
       return true;
     }
     setOver(true);
@@ -90,17 +81,17 @@ export function Example({
     if (round === "b") setDone(true);
     if (round === "a") {
       sfx.group();
-      k.later(500, () => {
+      k.later(SHOW_BEAT.beat, () => {
         k.react("cheer");
         k.say(L.left, { mood: "happy", then: () => k.say(T.toNext) });
       });
     } else {
-      k.later(500, () => {
+      k.later(SHOW_BEAT.beat, () => {
         k.react("search");
         k.say(L.end, {
           mood: "confused",
           then: () => {
-            sfx.done();
+            celebrate(k, "step");
             k.say(T.sameIdea, { mood: "proud", then: () => k.say(T.choose) });
           },
         });
@@ -142,15 +133,11 @@ export function Example({
         </div>
       </Scene>
       <Actions>
-        <BackButton onClick={round === "b" ? () => startRound("a") : onBack} />
+        <BackPill arrowInName onClick={round === "b" ? () => startRound("a") : onBack} />
         {!over && <Hint key={round} line={L.doIt} silent />}
         {over && round === "a" && (
           <>
-            <TapHere>
-              <BigButton quiet onClick={() => startRound("b")}>
-                {k.t(KIT.next)} ▶
-              </BigButton>
-            </TapHere>
+            <NextButton quiet onClick={() => startRound("b")} />
             <Hint line={T.toNext} silent />
           </>
         )}

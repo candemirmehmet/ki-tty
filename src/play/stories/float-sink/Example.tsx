@@ -2,7 +2,7 @@
 // a big ball and a small marble.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, Scene, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, Scene, celebrate, useKitty } from "../../kit/index.ts";
 import { Lab, labHint } from "./Lab.tsx";
 import type { LabPhase } from "./Lab.tsx";
 import { LOOK, THINGS } from "./parts.tsx";
@@ -31,7 +31,7 @@ export function FsExample({ ex, children }: { ex: Example; children: ReactNode }
   useEffect(() => {
     k.setHat(null);
     k.say(ex.text.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: an example remounts (key) for each new one
 
   return (
     <>
@@ -41,8 +41,7 @@ export function FsExample({ ex, children }: { ex: Example; children: ReactNode }
           mode="each"
           onPhase={setPhase}
           onDone={() => {
-            sfx.done();
-            k.react("cheer");
+            celebrate(k, "task");
             setDone(true);
             k.say(ex.text.done, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
           }}

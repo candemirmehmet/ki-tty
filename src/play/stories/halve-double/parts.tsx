@@ -8,11 +8,10 @@ import {
   GridPiece,
   GridSpot,
   MathCard,
+  TapButton,
   Txt,
-  nudgeWatch,
   useGrid,
   useKitty,
-  useWatching,
 } from "../../kit/index.ts";
 import type { Bi, CellRect, GridCell, GridFly, GridLine, GridOutline, Pitch, Reserve } from "../../kit/index.ts";
 import { BrotliSvg, GuetzliSvg, HandleSvg, PotSvg } from "./art.tsx";
@@ -267,30 +266,22 @@ export function TrayGrid({ tray, pitch, kind, label, bars, scope, fly = null, re
   );
 }
 
-/** A round knife handle: story-made, so it locks itself while KI-tty shows something and pops on her turn. */
+/** A round knife handle: a TapButton, so it locks while KI-tty shows something; it pops on her turn. Quiet: the cut plays its own sound. */
 function Handle({ axis, x, y, guide, btnRef, onTap }: { axis: Axis; x: number; y: number; guide: boolean; btnRef: Ref<HTMLButtonElement>; onTap: () => void }) {
   const { lang } = useKitty();
-  const watching = useWatching();
   return (
-    <button
+    <TapButton
       ref={btnRef}
-      type="button"
+      quiet
       className="hd-handle"
       style={{ left: x - 26, top: y - 26 }}
       aria-label={(axis === "rows" ? T.handleRows : T.handleLen)[lang]}
-      aria-disabled={watching}
       data-pop=""
       data-guide={guide ? "tap" : undefined}
-      onClick={() => {
-        if (watching) {
-          nudgeWatch();
-          return;
-        }
-        onTap();
-      }}
+      onClick={onTap}
     >
       <HandleSvg dir={axis} />
-    </button>
+    </TapButton>
   );
 }
 
@@ -351,20 +342,19 @@ const CSS = `
 .hd-top { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; }
 .hd-top .pl-math { font-size: var(--hd-fs, 32px); padding: 2px 18px; white-space: nowrap; }
 .hd-counter { position: absolute; right: 4px; top: 1px; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px;
-  font-size: 22px; font-weight: 700; background: #fff; border: 3px solid var(--violet, #6c7bd9); border-radius: 999px; }
+  font-size: 22px; font-weight: 700; background: #fff; border: 3px solid var(--violet); border-radius: 999px; }
 .hd-board { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; width: 660px; max-width: 100%; height: 400px; }
 .hd-board[data-size="practice"] { height: 352px; }
 .hd-board[data-center] { justify-content: center; }
 .hd-tray .pl-grid-bar-body { border-radius: 4px; }
 .hd-rowend { position: absolute; translate: 0 -50%; font-size: 14px; font-weight: 700; line-height: 1; color: #5a4630; white-space: nowrap; pointer-events: none; }
 .hd-rowchip { padding: 2px 12px; font-size: 18px; font-weight: 700; white-space: nowrap; background: #fff; border: 2px solid #c9cde8; border-radius: 999px; }
-.hd-arrow { font-size: 26px; color: var(--violet, #6c7bd9); }
+.hd-arrow { font-size: 26px; color: var(--violet); }
 .hd-check { font-size: 24px; color: #2e9e5b; }
 .hd-handle { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
   background: #fff; border: 3px solid #6d7784; border-radius: 50%; box-shadow: 0 3px 0 #0000001a; }
 /* Ready look without hover: the white disc, its 3 px border and its drop shadow. */
 @media (hover: hover) { .hd-handle:hover { background: #fff7d1; } }
-.pl-frame .pl-story .hd-handle:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
 /* No box of its own: the handles keep their place in the Grid overlay, Decision or not. */
 .hd-handles { display: contents; }
 .hd-handle[aria-disabled="true"] { opacity: 0.55; cursor: default; }

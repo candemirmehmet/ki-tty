@@ -159,7 +159,7 @@ export const SACKS: readonly Sack[] = ["nuts", "sugar", "potatoes", "apples"];
 
 export type RoundKind = "weigh" | "big" | "fewest" | "convert";
 
-/** One practice round: what was drawn (kept through a language switch) and what lies on the board. */
+/** One practice round: what was drawn and what lies on the board (a language switch keeps both). */
 export interface KsRound {
   readonly kind: RoundKind;
   /** weigh: the Säckli's grams. */
@@ -180,11 +180,6 @@ export interface KsRound {
   readonly pan: readonly WeightId[];
   /** big: which pan each thing went into. */
   readonly placed: Readonly<Partial<Record<"left" | "right", "L" | "R">>>;
-}
-
-/** The same round after a language switch: kind and numbers kept, the board empty. */
-export function relang<R extends KsRound>(round: R): R {
-  return { ...round, pan: [], placed: {} };
 }
 
 /** KI-tty's convert claim: the right sum, or one of her two slips. */

@@ -37,9 +37,6 @@ export const LOOK = `
 .ks-shelf { width: 172px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .ks-card { width: 172px; min-height: 56px; box-sizing: border-box; padding: 6px 8px; display: grid; place-items: center; text-align: center; background: #fff; border: 3px solid #e0b84b; border-radius: 12px; font-size: 20px; font-weight: 700; color: #3b2f2f; }
 .ks-sign { margin-top: -4px; font-size: 22px; font-weight: 700; color: #3b2f2f; background: #fff; border-radius: 10px; padding: 4px 14px; }
-.ks-sign[data-pulse] { animation: ks-sign-pulse 0.7s ease-in-out; }
-@keyframes ks-sign-pulse { 50% { scale: 1.12; } }
-@media (prefers-reduced-motion: reduce) { .ks-sign[data-pulse] { animation: none; outline: 3px solid #ff9f1c; outline-offset: 2px; } }
 .ks-hint-row { display: flex; justify-content: center; min-height: 52px; }
 .ks-claim .pl-decision[data-size="compact"] { display: grid; grid-template-columns: repeat(3, 190px); gap: 8px; }
 .ks-claim .pl-decision[data-size="compact"] .pl-big { justify-content: center; }
