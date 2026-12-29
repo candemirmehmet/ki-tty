@@ -205,7 +205,6 @@ export function ChangeStory() {
       <Actions compact>
         {step === "intro" && (
           <StartButton
-            guide
             onClick={() => {
               sfx.meow();
               s.go("claim");

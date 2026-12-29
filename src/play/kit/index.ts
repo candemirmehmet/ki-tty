@@ -81,18 +81,33 @@ export { HundredBoard } from "./hundred-board.tsx";
 export type { BoardLayer, HundredBoardProps } from "./hundred-board.tsx";
 export { cellOf, columnOf, lineOf, multiplesOf, numberAt, openThroughLineOf } from "./hundred-math.ts";
 export { Decision, showMe, useHelp } from "./guide.tsx";
-export { useKitty } from "./kitty.tsx";
+export { celebrate, useKitty } from "./kitty.tsx";
 export { rovingNext } from "./roving.ts";
 export type { RovingKey } from "./roving.ts";
-export { useRoving, useTapGate } from "./targets.tsx";
+export { TapButton, useRoving, useTapGate } from "./targets.tsx";
+export { focusLost, useFocusRecovery } from "./focus.ts";
+export { useLangChange } from "./lang-change.ts";
 export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";
 export { useSteps } from "./steps.tsx";
 export type { StepDef, Steps } from "./steps.tsx";
 export type { StepKind } from "./limits.ts";
 export type { Kitty, SayOptions } from "./kitty.tsx";
-export { KITTY_CLAIM_P, KITTY_RIGHT_P, answerOptions, claimRound, drawNumbers, kittyRight, randInt, shuffle, usePractice } from "./practice.ts";
+export {
+  KITTY_CLAIM_P,
+  KITTY_RIGHT_P,
+  afterMisses,
+  answerOptions,
+  claimRound,
+  drawNumbers,
+  kittyRight,
+  poolOptions,
+  randInt,
+  shuffle,
+  useMisses,
+  usePractice,
+} from "./practice.ts";
 export type { Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
-export { sfx } from "./sound.ts";
+export { sfx, wrongPickSound } from "./sound.ts";
 export { NUMBERS, joined, pick, variants } from "./pieces.ts";
 export type { Variants } from "./pieces.ts";
 export type { SoundName } from "./sound.ts";
@@ -111,12 +126,14 @@ export type { Bi, CategoryId, Lang, Mood, StoryDef } from "./types.ts";
 export {
   Actions,
   BackArrow,
+  BackPill,
   BigButton,
   Card,
   CountBadge,
   Hint,
   MathCard,
   MoreExamples,
+  NextButton,
   Pile,
   PracticeBar,
   PractiseButton,
@@ -128,7 +145,7 @@ export {
 } from "./ui.tsx";
 export type { Counting } from "./ui.tsx";
 // Motion: one value per kind of moment (README "Motion").
-export { EMPH, FLY, FLY_MS, GLOW, POP, SHOW_BEAT } from "./tuning.ts";
+export { EMPH, FLY, FLY_MS, GLOW, MISS_HELP_AT, POP, SHOW_BEAT, WRONG_PICK } from "./tuning.ts";
 export { calmMotion, useCalmMotion } from "./motion.ts";
 export { JudgeButtons, NumberChoices, SameOrDifferent, WHY_SETTLE_MS, WhyChooser } from "./decide.tsx";
 export type { JudgeChoice, Reason } from "./decide.tsx";

@@ -7,6 +7,7 @@ import type { OnPlace } from "../../src/play/kit/drag.tsx";
 import { Decision } from "../../src/play/kit/guide.tsx";
 import { sfx } from "../../src/play/kit/sound.ts";
 import { useWatch } from "../../src/play/kit/turn.tsx";
+import { WRONG_PICK } from "../../src/play/kit/tuning.ts";
 import { Stage } from "./stage.tsx";
 
 const bi = (de: string) => ({ de, tr: de });
@@ -46,15 +47,17 @@ describe("kit PickPlace, Piece and Spot (click to place)", () => {
     expect(sfx.place).toHaveBeenCalledTimes(1);
   });
 
-  it("false refuses with lookAgain; nothing returned plays no kit sound", () => {
+  it("false refuses as her wrong pick (lookAgain only with WRONG_PICK.sound); nothing returned plays no kit sound", () => {
     const onPlace = vi.fn<OnPlace>(() => false);
+    const wrong = WRONG_PICK.sound ? 1 : 0;
     const { rerender } = render(
       <Stage>
         <Board onPlace={onPlace} spots={["a"]} />
       </Stage>,
     );
     fireEvent.click(piece());
-    expect(sfx.lookAgain).toHaveBeenCalledTimes(1);
+    expect(sfx.place).not.toHaveBeenCalled();
+    expect(sfx.lookAgain).toHaveBeenCalledTimes(wrong);
     onPlace.mockImplementation(() => undefined);
     rerender(
       <Stage>
@@ -63,7 +66,7 @@ describe("kit PickPlace, Piece and Spot (click to place)", () => {
     );
     fireEvent.click(piece());
     expect(sfx.place).not.toHaveBeenCalled();
-    expect(sfx.lookAgain).toHaveBeenCalledTimes(1);
+    expect(sfx.lookAgain).toHaveBeenCalledTimes(wrong);
   });
 
   it("with two Spots, a click holds the Piece, the Spots show ready, a Spot click puts it down", () => {

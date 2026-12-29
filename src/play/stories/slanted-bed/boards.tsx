@@ -36,7 +36,7 @@ export function IntroBoard({ onStart }: { onStart: () => void }) {
         />
       }
       below={
-        <StartButton pop guide onClick={onStart} />
+        <StartButton pop onClick={onStart} />
       }
     />
   );

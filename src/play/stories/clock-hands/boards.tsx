@@ -132,7 +132,6 @@ export function IntroBoard({ onNext }: { onNext: () => void }) {
       <Actions>
         <Hint line={T.hintIntro} />
         <StartButton
-          guide
           onClick={() => {
             k.cut();
             sfx.meow();

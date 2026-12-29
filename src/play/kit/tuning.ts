@@ -35,8 +35,14 @@ export const FROM_ONLY_SWEEP_DEG = 90;
 /** D6 (b): the step bar dims the dots she has not reached. (a) "keep", (c) "hideOnDecide" (see `StepBarMode`). */
 export const STEP_BAR: StepBarMode = "dim";
 
-/** D23: her wrong pick sets this mood and nothing else (no sound, no tumble). `tumble` stays for KI-tty's own mistake. */
-export const WRONG_PICK: { readonly mood: Mood } = { mood: "thinking" };
+/**
+ * D23: her wrong pick (`k.react("wrongPick")`, a refused drop) sets this mood; `sound` plays `lookAgain` with it.
+ * Owner decision O1: no sound. `tumble` stays for KI-tty's own mistake.
+ */
+export const WRONG_PICK: { readonly mood: Mood; readonly sound: boolean } = { mood: "thinking", sound: false };
+
+/** After this many misses in one question the story's stronger help takes over (`afterMisses`, B12). */
+export const MISS_HELP_AT = 2;
 
 // Motion (A1): one value per kind of moment, used by the kit and every story, so a verdict on "feel" is one line.
 // Calm mode swaps each for the short fade: `calmMotion(calm, X)` in kit/motion.ts.

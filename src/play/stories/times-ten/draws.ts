@@ -1,6 +1,6 @@
 // Practice draws, the round plan and the first-step options, pure so they can be checked in Node: no React, no text.
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
-import { answerOptions } from "../../kit/practice.ts";
+import { poolOptions } from "../../kit/practice.ts";
 
 export type K = "op" | "n" | "m";
 
@@ -99,17 +99,6 @@ export function firstSlips(r: TtRound): readonly FirstSlip[] {
     ];
   }
   return [];
-}
-
-/** Task 8 pool rank space: fillers are pool members only, and the place rule holds under the key. */
-function poolOptions(right: number, pool: readonly number[], o: { count: 2 | 3 | 4; key: string; rand?: () => number }): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((x, y) => x - y);
-  const idx = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: o.count, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
-  );
-  return idx.map((i) => ranked[i]);
 }
 
 /** The three numbers of the steep first step (ops 3 and 4); empty for a round without one. */

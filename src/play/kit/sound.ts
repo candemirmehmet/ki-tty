@@ -1,7 +1,26 @@
 // Every sound is made in the browser, as in prototype/src/sound.ts: no files, works offline. Off in calm
 // mode and when the sound switch is off (the stage sets that).
+import { WRONG_PICK } from "./tuning.ts";
+
 let ctx: AudioContext | null = null;
 let enabled = true;
+
+/**
+ * One moment, one sound (B7, B17): a second `page`, or a second rising chord (`done`, `tada`), within `ONCE_MS` of
+ * the first is dropped. So "Jetzt üben" plus the step change turns one page, and `done` plus `k.react("cheer")`
+ * plays one chord.
+ */
+const ONCE_MS = 250;
+const lastAt = new Map<string, number>();
+function once(group: "page" | "chord", play: () => void): () => void {
+  return () => {
+    const now = Date.now();
+    const at = lastAt.get(group);
+    if (at !== undefined && now - at >= 0 && now - at < ONCE_MS) return;
+    lastAt.set(group, now);
+    play();
+  };
+}
 
 export function setSoundEnabled(on: boolean): void {
   // Silent in a browser driven by a check script.
@@ -179,11 +198,12 @@ export const sfx = {
     [0, 0.12, 0.24, 0.36].forEach((d, i) => tone("sine", 700 - i * 110, 300 - i * 45, 0.08, 0.25, 0.35 + d));
     tone("sine", 130, 45, 0.35, 0.5, 0.82);
   },
-  tada: () =>
+  tada: once("chord", () =>
     [0, 4, 7, 12].forEach((s, i) => {
       const f = 523.25 * Math.pow(2, s / 12);
       tone("triangle", f, f, 0.2, 0.18, i * 0.09);
     }),
+  ),
   /** Picked up: a small rising pop. Automatic in PickPlace (click to hold, or start of a drag). */
   pickUp: () => tone("sine", 520, 980, 0.08, 0.24),
   /** Put down where it belongs: a soft falling pop with a little thud. Automatic when `onPlace` returns true. */
@@ -197,23 +217,23 @@ export const sfx = {
     tone("triangle", 987.77, 987.77, 0.26, 0.18, 0.12);
   },
   /** The whole task is done: a rising chord with a sparkle. The story calls it (`k.react("cheer")` plays tada and purr). */
-  done: () => {
+  done: once("chord", () => {
     [0, 4, 7, 12].forEach((s, i) => {
       const f = 523.25 * Math.pow(2, s / 12);
       tone("triangle", f, f, 0.22, 0.18, i * 0.09);
     });
     [0, 1, 2].forEach((i) => tone("sine", 2093 * Math.pow(2, (i * 4) / 12), 2093 * Math.pow(2, (i * 4) / 12), 0.12, 0.07, 0.45 + i * 0.08));
-  },
-  /** Look again: a soft "hm hm", never a buzzer. Automatic when `onPlace` returns false. */
+  }),
+  /** Look again: a soft "hm hm", never a buzzer. A tap on a not-yet target; on her wrong pick only when `WRONG_PICK.sound`. */
   lookAgain: () => {
     tone("sine", 392, 370, 0.16, 0.14);
     tone("sine", 349.23, 330, 0.22, 0.14, 0.2);
   },
   /** A page turns: a new step, a new round, another screen. Automatic in StepNav, PracticeBar, home tiles and the home button. */
-  page: () => {
+  page: once("page", () => {
     noise(0.18, "bandpass", 2600, 0.12, 0, 0.6);
     noise(0.12, "highpass", 4200, 0.06, 0.1, 0.8);
-  },
+  }),
   /** A button press: a tiny tick. Automatic in BigButton, the why cards and the top bar. */
   tap: () => tone("sine", 660, 560, 0.05, 0.12),
   /** "Du bist dran": her turn begins. */
@@ -224,3 +244,9 @@ export const sfx = {
 };
 
 export type SoundName = keyof typeof sfx;
+
+/** Her wrong pick's sound: `lookAgain` only when `WRONG_PICK.sound` (D23; O1: none). `k.react("wrongPick")` and a
+ *  refused drop call it; a story never plays `lookAgain` for a wrong pick itself. */
+export function wrongPickSound(): void {
+  if (WRONG_PICK.sound) sfx.lookAgain();
+}

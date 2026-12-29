@@ -14,7 +14,7 @@ import { AppleSvg, HeartSvg, SpeakerIcon } from "./art.tsx";
 import { DECISION_SELECTOR, helpNow, showMe } from "./guide.tsx";
 import { MAX_LINE } from "./limits.ts";
 import { isWatching, nudgeWatch } from "./turn.tsx";
-import { setSoundEnabled, sfx } from "./sound.ts";
+import { setSoundEnabled, sfx, wrongPickSound } from "./sound.ts";
 import { dropQueued, isSpeaking, setSpeechEnabled, speak, stopSpeech, speakLine } from "./speech.ts";
 import { KIT } from "./text.ts";
 import { WRONG_PICK } from "./tuning.ts";
@@ -28,7 +28,13 @@ export interface SayOptions {
   readonly mood?: Mood;
   /** Speak after the current line instead of cutting it off. The bubble changes at once. */
   readonly queue?: boolean;
-  /** Runs when this line is over, unless another line or the home button came first. */
+  /**
+   * Runs once when this line is over: said by a clip or the device voice, cut by an aside (replay, the help button,
+   * a hint click: it runs after the aside), silent (sound off, no voice: after the time the line would take), or a
+   * lost end event (at the latest twice that time plus 4 s). Before her first tap the line waits, and so does `then`.
+   * Only a new line without `queue`, `k.cut()`, a step change and the home button drop it. So a story never needs a
+   * timer of its own as a fallback for `then` (no `sayThen`, no fixed `later` beside a `then`).
+   */
   readonly then?: () => void;
 }
 
@@ -40,8 +46,9 @@ export interface Kitty {
   say(line: Bi, opts?: SayOptions): void;
   setMood(mood: Mood): void;
   /**
-   * A body reaction. "cheer" is a dance with hearts, a purr and a tada. "wrongPick" (her wrong pick) only sets
-   * the `WRONG_PICK` mood: no sound, no body move. Only the mood changes in calm mode.
+   * A body reaction. "cheer" is a dance with hearts, a purr and a tada. "wrongPick" (her wrong pick) sets the
+   * `WRONG_PICK` mood and plays its sound only if `WRONG_PICK.sound` (O1: none); no body move. "tumble" is the one
+   * reaction when she catches KI-tty's own mistake. Only the mood changes in calm mode.
    */
   react(reaction: Reaction, opts?: { item?: ReactNode }): void;
   /** Something on her head (a plate, a crown of blocks), or null. */
@@ -72,7 +79,7 @@ interface Inner extends Kitty {
   readonly soundOn: boolean;
   setSoundOn(on: boolean): void;
   setOverride(text: string | null): void;
-  /** A line that leaves a pending `then` alone (the help button): `say` would drop it and strand the step. */
+  /** A line said as an aside (the help button): a pending `then` runs after it, so the help never strands a step. */
   tell(line: Bi, mood?: Mood): void;
   reset(): void;
   /** Stops speech, pending `then` and `later`, and kit counting; keeps mood and hat. */
@@ -261,6 +268,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       react(r, opts = {}) {
         if (r === "wrongPick") {
           setMood(WRONG_PICK.mood);
+          wrongPickSound();
           return;
         }
         if (r === "cheer") {
@@ -313,6 +321,16 @@ export function KittyProvider({ children }: { children: ReactNode }) {
   }, [lang, calm, mood, line, override, effect, hat, hearts, cat, soundOn]);
 
   return <Ctx value={value}>{children}</Ctx>;
+}
+
+/**
+ * Her right answer, one sound (B7): `"step"` (one right pick, a row filled) plays `done`; `"task"` (the whole task or
+ * round solved) is `k.react("cheer")`: dance, hearts, purr and the chord. Never both: `done` beside a cheer is one
+ * chord anyway (`sound.ts` plays one rising chord per moment).
+ */
+export function celebrate(k: Kitty, size: "step" | "task"): void {
+  if (size === "task") k.react("cheer");
+  else sfx.done();
 }
 
 /** Where a thing at `el` has to move to reach her mouth, or null when she is not on screen. */

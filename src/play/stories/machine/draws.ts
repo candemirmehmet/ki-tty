@@ -1,7 +1,7 @@
 // Pure parts of the machine story, loaded by the node tests: no React, no text.ts, type-only kit imports.
 // The practice draws and their setups (moved here unchanged from practice.tsx), the options of the forward and
 // backward rounds (main scene and practice), and which reaction line a wrong pick hears.
-import { answerOptions } from "../../kit/practice.ts";
+import { answerOptions, poolOptions } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 import { SQUARE, apply, firstMiss, fitsAll, fitsRow, mal, malplus, minus, plus, sameRule, trayOrder } from "./rules.ts";
 import type { Row, Rule } from "./rules.ts";
@@ -141,17 +141,6 @@ export function judge(card: Rule, rows: readonly Row[], cards: readonly Rule[], 
   return { kind: "found" };
 }
 
-/** Options in pool rank space (B8 rule `poolOptions`): every filler is a pool member, and the place rule under `key` holds. */
-export function poolOptions(right: number, pool: readonly number[], key: string, rand?: () => number): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((x, y) => x - y);
-  const idx = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: 4, key, min: 0, max: ranked.length - 1, rand },
-  );
-  return idx.map((i) => ranked[i]);
-}
-
 export const PRACTICE_FORWARD_KEY = "machine-forward";
 export const PRACTICE_BACKWARD_KEY = "machine-backward";
 
@@ -213,8 +202,8 @@ export function optionsFor(s: Setup, a: Aim, rand?: () => number): { forward: nu
   const rx = apply(s.rule, a.fx);
   const ball = (z: number) => (s.kind === "bakery" ? z >= 1 : apply(s.rule, z) >= 0);
   return {
-    forward: poolOptions(rx, pool(rx, forwardSlips(s, a), () => true), PRACTICE_FORWARD_KEY, rand),
-    backward: poolOptions(a.by, pool(a.by, backwardSlips(s, a), ball), PRACTICE_BACKWARD_KEY, rand),
+    forward: poolOptions(rx, pool(rx, forwardSlips(s, a), () => true), { count: 4, key: PRACTICE_FORWARD_KEY, rand }),
+    backward: poolOptions(a.by, pool(a.by, backwardSlips(s, a), ball), { count: 4, key: PRACTICE_BACKWARD_KEY, rand }),
   };
 }
 

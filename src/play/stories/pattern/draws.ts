@@ -1,6 +1,6 @@
 // Practice draws and the options of every number she picks, pure so they can be checked in Node: no React, no text.
 import type { PracticeSpec } from "../../kit/practice.ts";
-import { answerOptions } from "../../kit/practice.ts";
+import { poolOptions } from "../../kit/practice.ts";
 
 // s = figure 1, d = what each figure adds. Steep skips ahead to figure 10, where s = d would make
 // "10 times the jump" come out right by accident.
@@ -16,17 +16,6 @@ export const PRACTICE: PracticeSpec<"s" | "d"> = {
  * and `off` (T.pTenOff, the count of jumps).
  */
 export type Kind = "ok" | "double" | "plusOne" | "noStart" | "off";
-
-/** Task 8 pool rank space: fillers are pool members only, and the place rule holds under the key. */
-function poolOptions(right: number, pool: readonly number[], o: { count: 2 | 3; key: string; rand?: () => number }): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((a, b) => a - b);
-  const at = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: o.count, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
-  );
-  return at.map((i) => ranked[i]);
-}
 
 /**
  * Figure 4 in a normal round, three options. Today's slips sit one on each side of s + 3d (the double of

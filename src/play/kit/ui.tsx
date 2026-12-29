@@ -148,6 +148,7 @@ export function BigButton({
   label,
   quiet = false,
   pop = false,
+  lock = false,
   guide = false,
   enter = "pop",
   notYet = false,
@@ -163,6 +164,8 @@ export function BigButton({
   label?: Bi;
   /** Hers to press when her turn begins: it pops with the pieces, and while KI-tty shows something it is locked like a piece. */
   pop?: boolean;
+  /** Locked while KI-tty shows something (a tap nudges the badge), without popping with the pieces: the way on (`NextButton`). */
+  lock?: boolean;
   /** The show-me hand points here. Never on the one right answer of a decision. */
   guide?: boolean;
   /** "fade": appears in place with no pop, for navigation that can appear during a show (its box is final at once). */
@@ -175,7 +178,7 @@ export function BigButton({
 }) {
   const { lang, calm } = useKitty();
   const watching = useWatching();
-  const locked = pop && watching;
+  const locked = (pop || lock) && watching;
   const still = disabled || locked || notYet;
   return (
     <motion.button
@@ -414,7 +417,10 @@ function useStructureCheck(part: "practiceBar" | "practiseButton"): void {
   }, [part]);
 }
 
-/** The way into practice: "Jetzt üben ▶". `guide` only where it is the one way on, never on a decision. */
+/**
+ * The way into practice: "Jetzt üben ▶". `guide` only where it is the one way on, never on a decision. It turns the
+ * page; the step change it leads to (`s.go`) adds no second page sound (one sound per moment, `sound.ts`).
+ */
 export function PractiseButton({ onClick, guide = false }: { onClick: () => void; guide?: boolean }) {
   useStructureCheck("practiseButton");
   return (
@@ -432,26 +438,56 @@ export function PractiseButton({ onClick, guide = false }: { onClick: () => void
   );
 }
 
-/** The start of a story: "Los geht's! ▶" in the green `go` tone. `quiet` and `pop` as on BigButton. */
-export function StartButton({
-  onClick,
-  guide = false,
-  quiet = false,
-  pop = false,
-}: {
-  onClick: () => void;
-  guide?: boolean;
-  quiet?: boolean;
-  pop?: boolean;
-}) {
+/**
+ * The start of a story: "Los geht's! ▶" in the green `go` tone. The show-me hand points at it (it is always the way
+ * on). `pop`: it pops with the pieces and is locked during a show; `quiet`: no tap sound (the click plays its own).
+ */
+export function StartButton({ onClick, quiet = false, pop = false }: { onClick: () => void; quiet?: boolean; pop?: boolean }) {
   return (
-    <BigButton tone="go" guide={guide} quiet={quiet} pop={pop} onClick={onClick}>
+    <BigButton tone="go" guide quiet={quiet} pop={pop} onClick={onClick}>
       <Txt line={KIT.start} /> ▶
     </BigButton>
   );
 }
 
-/** One more example: the story's own `line` and "▶" in the yellow `sun` tone. `quiet` as on BigButton. */
+/**
+ * "Weiter ▶", the way on from a finished part, in the green `go` tone (B3). Locked while KI-tty shows something
+ * (a tap nudges the badge). The show-me hand points at it unless `guide` is false (a decision waits beside it).
+ */
+export function NextButton({ onClick, guide = true, quiet = false }: { onClick: () => void; guide?: boolean; quiet?: boolean }) {
+  return (
+    <BigButton tone="go" lock guide={guide} quiet={quiet} onClick={onClick}>
+      <Txt line={KIT.next} /> ▶
+    </BigButton>
+  );
+}
+
+/**
+ * The labelled way back, "◀ Zurück" / "◀ Geri", as a white pill (B4): inside an extra example or a practice round,
+ * to where she came from. The 52 px `BackArrow` stays where a story has it. Navigation: never locked by a show; it
+ * turns the page (`sfx.page`), like `BackArrow`.
+ */
+export function BackPill({ onClick }: { onClick: () => void }) {
+  const k = useKitty();
+  return (
+    <button
+      type="button"
+      className="pl-back-pill"
+      onClick={() => {
+        sfx.page();
+        onClick();
+      }}
+    >
+      <span aria-hidden="true">◀ </span>
+      {k.t(KIT.back)}
+    </button>
+  );
+}
+
+/**
+ * One more example: the story's own `line` and "▶" in the yellow `sun` tone, the one look for it in every story (B8).
+ * `quiet` as on BigButton; `guide` where it is the one way on.
+ */
 export function MoreExamples({
   line,
   onClick,
@@ -472,8 +508,9 @@ export function MoreExamples({
 
 /**
  * "Nochmal mit neuen Zahlen" and the "Steiler" switch. Both start a new round; steep stays until she switches it off.
- * `back` puts a BackArrow first and keeps the three in one row; `guide` points the show-me hand at "Nochmal"
- * (set it when the round is done).
+ * `back` puts a BackArrow first and keeps the three in one row. The show-me hand points at "Nochmal" by itself once
+ * no decision on the board waits (every choice answered, `guide.tsx`); `guide` points it there in any case (set it
+ * when the round is done, in a round without a decision).
  */
 export function PracticeBar<K extends string>({
   practice,

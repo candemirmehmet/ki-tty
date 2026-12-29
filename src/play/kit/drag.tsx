@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { isOnKitty, kittyMouthDelta, useKitty } from "./kitty.tsx";
 import { clickIsDragTail, dropPoint } from "./pointer.ts";
 import { helpNow, showMe } from "./guide.tsx";
-import { sfx } from "./sound.ts";
+import { sfx, wrongPickSound } from "./sound.ts";
 import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
@@ -28,7 +28,7 @@ interface PickCtx {
   place(piece: string, spot: string): void;
 }
 
-/** Return true when the piece may stay (the kit plays `place`), false to refuse (it plays `lookAgain`), nothing to play your own sound. */
+/** Return true when the piece may stay (the kit plays `place`), false to refuse (her wrong pick: `wrongPickSound`, silent while `WRONG_PICK.sound` is false), nothing to play your own sound. */
 export type OnPlace = (piece: string, spot: string) => boolean | void;
 
 const Pick = createContext<PickCtx | undefined>(undefined);
@@ -64,7 +64,7 @@ export function PickPlace({ onPlace, children }: { onPlace: OnPlace; children: R
         hold(null);
         const ok = onPlaceRef.current(piece, spot);
         if (ok === true) sfx.place();
-        else if (ok === false) sfx.lookAgain();
+        else if (ok === false) wrongPickSound();
       },
     }),
     [held, spots],

@@ -291,7 +291,7 @@ export function DoubleBoard({
         {hint && <Hint key={`${step}:${hint.de}`} line={hint} />}
       </Scene>
       <Actions compact={step !== "why" || whyDone}>
-        {step === "intro" && <StartButton pop guide onClick={onStart} />}
+        {step === "intro" && <StartButton pop onClick={onStart} />}
         {step === "claim" && pick === null && <NumberChoices options={options} onPick={predict} />}
         {step === "why" && !whyDone && (
           <div className="twice-why">

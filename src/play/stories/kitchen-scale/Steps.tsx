@@ -605,7 +605,7 @@ export function IntroStep({ nav, pics }: { nav: Nav; pics: ReactNode }) {
         <TitleCard title={T.title}>{pics}</TitleCard>
       </Scene>
       <Actions>
-        <StartButton onClick={nav.next} guide />
+        <StartButton onClick={nav.next} />
       </Actions>
     </>
   );

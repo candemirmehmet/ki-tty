@@ -166,7 +166,7 @@ function ClaimStep({ claim, onStart, onPick }: { claim: boolean; onStart: () => 
         {claim ? (
           <ShortHint line={T.hintClaim} guide />
         ) : (
-          <StartButton pop guide onClick={onStart} />
+          <StartButton pop onClick={onStart} />
         )}
       </Actions>
       <SquareNeighboursLook />
@@ -619,7 +619,7 @@ function BigStep({ onNext }: { onNext: () => void }) {
           <NextButton onNext={onNext} />
         ) : phase === "ready" || phase === "ready2" ? (
           <>
-            <StartButton pop guide onClick={phase === "ready" ? show20 : show30} />
+            <StartButton pop onClick={phase === "ready" ? show20 : show30} />
             <ShortHint line={T.hintGo} />
           </>
         ) : phase === "product" ? (

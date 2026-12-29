@@ -201,7 +201,6 @@ export function ClockDurationStory() {
       <Actions compact>
         <StartButton
           quiet
-          guide
           onClick={() => {
             sfx.meow();
             s.go("bake");

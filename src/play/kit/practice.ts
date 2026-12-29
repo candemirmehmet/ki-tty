@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { KITTY_CLAIM_P, KITTY_RIGHT_P } from "./tuning.ts";
+import { KITTY_CLAIM_P, KITTY_RIGHT_P, MISS_HELP_AT } from "./tuning.ts";
 
 export type Band = "normal" | "steep";
 export type Ranges<K extends string> = Readonly<Record<K, readonly [min: number, max: number]>>;
@@ -115,6 +115,50 @@ export function answerOptions(right: number, mistakes: readonly number[], o: Ans
   }
   if (import.meta.env?.DEV) console.warn(`[answerOptions] the bounds ${lo}..${hi} hold no second option for ${right}`);
   return [right];
+}
+
+/**
+ * Options whose fillers all come from `pool` (her likely slips for this question), smallest first (D5). `answerOptions`
+ * runs over the ranks of `right` and the pool, so the place rule under `key` holds even when the values are far apart
+ * (minutes, money). `count` defaults to 3; with a pool too small it gives fewer, down to 2.
+ */
+export function poolOptions(
+  right: number,
+  pool: readonly number[],
+  o: { readonly count?: 2 | 3 | 4; readonly key: string; readonly rand?: () => number },
+): number[] {
+  const ranked = [...new Set([right, ...pool])].sort((a, b) => a - b);
+  const at = answerOptions(
+    ranked.indexOf(right),
+    pool.map((v) => ranked.indexOf(v)),
+    { count: o.count ?? 3, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
+  );
+  return at.map((i) => ranked[i] as number);
+}
+
+/** The stronger help once she missed `MISS_HELP_AT` times in one question, else the normal one (B12). Only with lines the story already has. */
+export function afterMisses<T>(misses: number, normal: T, stronger: T): T {
+  return misses >= MISS_HELP_AT ? stronger : normal;
+}
+
+/**
+ * Her misses in the current question: `miss()` counts one and returns the new count; a new `question` (the round,
+ * the step) starts again at 0. Pair it with `afterMisses` for the help line and any extra show.
+ */
+export function useMisses(question: unknown): { readonly count: number; miss(): number } {
+  const [st, setSt] = useState({ question, count: 0 });
+  const current = st.question === question ? st.count : 0;
+  const ref = useRef({ question, count: current });
+  ref.current = { question, count: current };
+  return {
+    count: current,
+    miss() {
+      const next = ref.current.count + 1;
+      ref.current = { question, count: next };
+      setSt({ question, count: next });
+      return next;
+    },
+  };
 }
 
 export { KITTY_CLAIM_P, KITTY_RIGHT_P } from "./tuning.ts";

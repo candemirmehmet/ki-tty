@@ -118,7 +118,7 @@ function IntroPart({ onStart }: { onStart: () => void }) {
         <Stage col={<Oma size={110} />}>{(pitch) => <HundredBoard pitch={pitch} label={T.board.label} />}</Stage>
       </Scene>
       <Actions compact>
-        <StartButton guide onClick={onStart} />
+        <StartButton onClick={onStart} />
       </Actions>
     </>
   );

@@ -166,7 +166,7 @@ function IntroPart({ onStart }: { onStart: () => void }) {
         </div>
       </Scene>
       <Actions compact>
-        <StartButton guide onClick={onStart} />
+        <StartButton onClick={onStart} />
       </Actions>
     </>
   );

@@ -202,6 +202,11 @@ function targets(): Omit<Demo, "id"> | null {
     );
     if (buttons.length === 1) return pair(buttons[0], null);
   }
+  // 4b. Every decision on the board is answered: the round is over, and the hand points at "Nochmal" (B13).
+  if (!waiting && decisions.length > 0) {
+    const again = find(root, ".pl-practice .pl-big");
+    if (again) return pair(again, null);
+  }
   // 5. A decision is ringed as a whole, never one of its choices.
   const decision = waiting ?? decisions[0];
   if (decision) return ring(decision);
