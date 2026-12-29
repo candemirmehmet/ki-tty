@@ -48,6 +48,12 @@ export function swapAll(b: Bowls, lang: Lang): Bowls {
   return now;
 }
 
+/** An amount laid as the fewest pieces of `lang`: the whole Franken in the left bowl, the Rappen in the right. */
+export function bowlsFor(amount: number, lang: Lang): Bowls {
+  const major = Math.floor(amount / 100) * 100;
+  return { franken: stacksOf(fewestPieces(major, BIG[lang])), rappen: stacksOf(fewestPieces(amount - major, SMALL[lang])) };
+}
+
 /** The Franken bowl as the fewest pieces: seven 1 Franken coins become 5 and 2 Franken. */
 export function tidyFranken(b: Bowls, lang: Lang): Bowls {
   return { ...b, franken: stacksOf(fewestPieces(stacksTotal(b.franken), BIG[lang])) };

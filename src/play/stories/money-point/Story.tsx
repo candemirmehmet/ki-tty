@@ -2,12 +2,12 @@
 // step's visit (a dot jump opens it fresh) and by the language (the purse, plates and tags are per language; KI-tty
 // reads her current line again in the new voice).
 import { useEffect, useRef, useState } from "react";
-import { Actions, Hint, KIT, MoreExamples, PracticeBar, PractiseButton, Scene, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, Hint, KIT, MoreExamples, PracticeBar, PractiseButton, Scene, useFocusRecovery, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Practice, StepDef } from "../../kit/index.ts";
 import { usePiggyCheck, usePourCheck } from "./Examples.tsx";
 import type { CheckView } from "./Examples.tsx";
 import { EX1, EX1_TOTAL, PIGGY_EX, ex1Options, ex2Options } from "./draws.ts";
-import { FOCUS, useFocusWhen, useOnce } from "./parts.tsx";
+import { FOCUS, STORY, useOnce } from "./parts.tsx";
 import { PracticeRound, ROUND_SPEC } from "./Practice.tsx";
 import { ClaimStep, drawClaimOrder, drawTagsOrder, IdeaStep, IntroStep, PayStep, TagsStep, TenStep, WhyStep } from "./Steps.tsx";
 import type { TagsOrder } from "./Steps.tsx";
@@ -34,6 +34,7 @@ export function MoneyPointStory() {
   const exStart = useRef(0);
   const lastEx = useRef(0);
   const from = useRef<"idea" | "examples">("examples");
+  const [doneRound, setDoneRound] = useState(-1);
 
   const sayClaim = () => k.say(T.claim.scene, { then: () => k.say(T.claim.claim, { mood: "proud" }) });
   const sayIdea = () => k.say(T.idea.idea, { mood: "proud", then: () => k.say(T.idea.say, { then: () => k.say(T.idea.useful) }) });
@@ -80,7 +81,7 @@ export function MoneyPointStory() {
         if (def?.line) k.say(def.line, def.mood ? { mood: def.mood } : undefined);
       }
     });
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps -- runs on a language switch only and reads the step of that moment
 
   const openExample = (i: number) => {
     exStart.current = i;
@@ -126,10 +127,11 @@ export function MoneyPointStory() {
         <PracticeRound
           key={practice.round}
           band={practice.band}
-          onDone={() => undefined}
+          onDone={() => setDoneRound(practice.round)}
           bar={
             <PracticeBar
               practice={newRound}
+              guide={doneRound === practice.round}
               back={{
                 label: KIT.back,
                 onClick: () => (from.current === "idea" ? s.go("idea") : openExample(lastEx.current)),
@@ -156,7 +158,7 @@ function Example({ idx, onMore, onPractise }: { idx: number; onMore: () => void;
 
 function ExampleFrame({ v, last, onMore, onPractise }: { v: CheckView; last: boolean; onMore: () => void; onPractise: () => void }) {
   // The tag row leaves with the pressed tag: focus goes to Noch ein Beispiel (example 1) or Jetzt üben (example 2).
-  useFocusWhen(v.done, FOCUS.big);
+  useFocusRecovery(STORY, FOCUS.big, v.done);
   return (
     <>
       <Scene>{v.scene}</Scene>

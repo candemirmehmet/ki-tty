@@ -3,7 +3,7 @@
 // only when it matches, and on a mismatch she compares the bowls with the tags and picks again (UX B01-8).
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Hint, MoneyPic, NumberChoices, Piece, Spot, fewestPieces, money, sfx, stacksOf, useHelp, useKitty } from "../../kit/index.ts";
+import { Hint, MoneyPic, NumberChoices, Piece, Spot, celebrate, fewestPieces, money, stacksOf, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, MoneyPiece } from "../../kit/index.ts";
 import { GoodSvg, PiggySvg, PlateMoney } from "./art.tsx";
 import type { Good } from "./art.tsx";
@@ -47,7 +47,7 @@ export function usePourCheck({ plates, total, options, help, right, after, onDon
 
   const finish = () => {
     setPhase("done");
-    sfx.done();
+    celebrate(k, "step");
     k.say(right, { mood: "happy", queue: true, then: after ? () => k.say(after) : undefined });
     onDone?.();
   };
@@ -169,7 +169,7 @@ export function usePiggyCheck({ amount, options, help, right, after, onDone }: P
 
   const finish = () => {
     setPhase("done");
-    sfx.done();
+    celebrate(k, "step");
     k.say(right, { mood: "happy", queue: true, then: after ? () => k.say(after) : undefined });
     onDone?.();
   };
