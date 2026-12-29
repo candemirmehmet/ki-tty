@@ -1,7 +1,7 @@
 // Steps 5 and 6: the months on two fists (knuckle = 31 days), then why the trick fits the calendar.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Dial, Hint, MONTHS, PickPlace, Piece, Scene, WhyChooser, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, Dial, Hint, MONTHS, PickPlace, Piece, Scene, WhyChooser, celebrate, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { Abs, AtPos, DayChip, FistsBoard, MONTHS_1_12, MiniFists, PLACE_X, isHill, len } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -29,6 +29,7 @@ export function FistsStepBoard({ onDone }: { onDone: () => void }) {
     k.cut();
     if (spot !== `p${PLACE_X[next]}`) {
       // Right of Juli is the gap, so wrongPlace would send August there: it gets its own line.
+      k.react("wrongPick");
       const line = next === 8 ? (spot === "gap" ? T.gapLine : T.augustPlace) : next === 1 ? T.firstPlace : T.wrongPlace;
       k.say(line, { mood: "thinking" });
       return false;
@@ -37,7 +38,7 @@ export function FistsStepBoard({ onDone }: { onDone: () => void }) {
     k.say(placeLine(next), { mood: "happy" });
     if (next === 7) k.say(T.julyEdge, { queue: true, mood: "curious" });
     if (next === 12) {
-      sfx.done();
+      celebrate(k, "task");
       k.say(T.fistsDone, { mood: "proud" });
       onDone();
     }
@@ -97,8 +98,7 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
         },
       });
     } else {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.whyRight, { mood: "happy" });
       onRight();
     }

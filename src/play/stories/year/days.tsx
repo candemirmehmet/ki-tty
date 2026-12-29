@@ -5,26 +5,28 @@ import { useState } from "react";
 import {
   Actions,
   BigButton,
+  FLY,
   Hint,
-  KIT,
   MonthSheet,
+  NextButton,
   NumberChoices,
   Person,
   PickPlace,
   Piece,
   Scene,
   Spot,
+  TapButton,
   ToKitty,
   Txt,
+  calmMotion,
+  celebrate,
   dayAt,
-  nudgeWatch,
   polar,
   sfx,
   useCounting,
   useHelp,
   useKitty,
   useWatch,
-  useWatching,
 } from "../../kit/index.ts";
 import { DayCircleSvg, EarthLoopSvg, PearlSvg, QuarterSvg } from "./art.tsx";
 import { Abs, CenterDisc, DayChip, MONTHS_1_12, MiniFists, SlotFace, YearRing, isHill } from "./parts.tsx";
@@ -45,7 +47,6 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
   const k = useKitty();
   const { calm } = k;
   const c = useCounting();
-  const watching = useWatching();
   const [phase, setPhase] = useState<Phase>("p360");
   const [pick, setPick] = useState<number | null>(null);
   // Month -> the pearl (0..6) on it.
@@ -84,7 +85,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
       k.react("wrongPick");
       k.say(n === 36 ? T.miss36 : T.miss300);
     } else {
-      sfx.group();
+      celebrate(k, "step");
       setPhase("pearls");
       k.say(T.right360, { mood: "happy" });
     }
@@ -95,10 +96,12 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
       const m = Number(spot.slice(1));
       k.cut();
       if (!isHill(m)) {
+        k.react("wrongPick");
         k.say(T.pearlWrong, { mood: "thinking" });
         return false;
       }
       if (pearlAt[m] !== undefined) {
+        k.react("wrongPick");
         k.say(T.pearlFull, { mood: "thinking" });
         return false;
       }
@@ -114,8 +117,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
       const next = [...quarters, Number(piece.slice(1))];
       setQuarters(next);
       if (next.length === 4) {
-        sfx.done();
-        k.react("cheer");
+        celebrate(k, "task");
         setPhase("leapDone");
         if (!calm) setGoldFly(true);
         k.say(T.leapDone, { mood: "proud" });
@@ -125,13 +127,9 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
     return false;
   };
 
+  // TapButton keeps the tray still during the count (nudge) and plays the tap.
   const sendRest = () => {
-    if (watching) {
-      nudgeWatch();
-      return;
-    }
     k.cut();
-    sfx.tap();
     const rest = HILL_MONTHS.filter((m) => pearlAt[m] === undefined);
     const next: Record<number, number> = { ...pearlAt };
     rest.forEach((m, i) => {
@@ -154,8 +152,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
     const next = [...eaten, i];
     setEaten(next);
     if (next.length === 2) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("leapBtn");
       k.say(T.yearDone, { mood: "happy" });
     }
@@ -203,7 +200,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
                     })}
                     center={
                       <CenterDisc d={110} size={32}>
-                        <motion.span key={total ?? "none"} initial={calm ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+                        <motion.span key={total ?? "none"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={calmMotion(calm, { duration: 0.15 })}>
                           {total ?? ""}
                         </motion.span>
                       </CenterDisc>
@@ -227,7 +224,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
                         style={{ left: p.x, top: p.y }}
                         initial={{ x: from.x - p.x, y: from.y - p.y }}
                         animate={{ x: 0, y: 0 }}
-                        transition={{ duration: 0.35, delay: 0.05 + flyIdx * 0.4 }}
+                        transition={calmMotion(calm, { ...FLY, delay: 0.05 + flyIdx * 0.4 })}
                         onAnimationComplete={flyIdx === flying.length - 1 ? () => setPhase("feb") : undefined}
                       >
                         <PearlSvg size={24} />
@@ -235,7 +232,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
                     );
                   }
                   return (
-                    <motion.div key={m} className="year-fly" style={{ left: p.x, top: p.y }} layoutId={calm || flying.includes(m) ? undefined : `year-pearl-${i}`}>
+                    <motion.div key={m} className="year-fly" style={{ left: p.x, top: p.y }} layoutId={flying.includes(m) ? undefined : `year-pearl-${i}`} transition={calmMotion(calm, FLY)}>
                       <PearlSvg size={24} />
                     </motion.div>
                   );
@@ -244,7 +241,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
                 {phase === "pearls" &&
                   freePearls.map((i) => (
                     <Abs key={i} x={pearlCell(i).x - 6} y={pearlCell(i).y - 6}>
-                      <Piece id={`pearl${i}`} label={T.lblPearl} guide={i === freePearls[0]} layoutId={calm ? undefined : `year-pearl-${i}`}>
+                      <Piece id={`pearl${i}`} label={T.lblPearl} guide={i === freePearls[0]} layoutId={`year-pearl-${i}`}>
                         <PearlSvg size={40} />
                       </Piece>
                     </Abs>
@@ -252,11 +249,11 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
 
                 {phase === "stack" && (
                   <Abs x={TRAY.x} y={TRAY.y}>
-                    <button type="button" className="year-pearl-tray" aria-label={k.t(T.lblPearlStack)} aria-disabled={watching} data-pop="" data-guide="tap" onClick={sendRest}>
+                    <TapButton className="year-pearl-tray" aria-label={k.t(T.lblPearlStack)} data-pop="" data-guide="tap" onClick={sendRest}>
                       {freePearls.map((i) => (
                         <PearlSvg key={i} size={32} />
                       ))}
-                    </button>
+                    </TapButton>
                   </Abs>
                 )}
 
@@ -307,9 +304,10 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
                     <motion.div
                       className="year-fly year-gold29"
                       style={{ left: cell29.x, top: cell29.y }}
-                      initial={calm ? { opacity: 0 } : { x: circleMid.x - cell29.x, y: circleMid.y - cell29.y, scale: 3 }}
+                      // Calm: the 29 fades in at its place (the move jumps); else it flies from the circle, big.
+                      initial={{ x: circleMid.x - cell29.x, y: circleMid.y - cell29.y, scale: 3, opacity: calm ? 0 : 1 }}
                       animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
-                      transition={calm ? { duration: 0.3 } : { duration: 0.6, delay: 0.5 }}
+                      transition={calmMotion(calm, { ...FLY, delay: 0.5 })}
                       onAnimationComplete={() => setGoldFly(false)}
                     >
                       29
@@ -334,11 +332,7 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
             <Txt line={T.btnLeap} />
           </BigButton>
         )}
-        {phase === "leapDone" && !goldFly && (
-          <BigButton tone="go" guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
-        )}
+        {phase === "leapDone" && !goldFly && <NextButton onClick={onNext} />}
       </Actions>
     </>
   );

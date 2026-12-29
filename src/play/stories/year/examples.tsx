@@ -18,9 +18,9 @@ import {
   PractiseButton,
   Scene,
   Txt,
+  celebrate,
   mod,
   pick,
-  sfx,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
@@ -269,7 +269,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
     k.cut();
     setPicked(n);
     if (n === ex.right) {
-      sfx.group();
+      celebrate(k, "task");
       setSolved(true);
       k.say(ex.done, { mood: "happy" });
       k.say(doneLine, { queue: true });

@@ -7,20 +7,21 @@ import {
   BigButton,
   Hint,
   NumberChoices,
+  PawSvg,
   Person,
   PickPlace,
   Piece,
   Scene,
   Txt,
+  celebrate,
   mod,
   pick,
-  sfx,
   useCounting,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Bi, DialTurn, Draw } from "../../kit/index.ts";
-import { FlagSvg, PawSvg, StoneSvg, SuitcaseSvg, UmbrellaSvg } from "./art.tsx";
+import { FlagSvg, StoneSvg, SuitcaseSvg, UmbrellaSvg } from "./art.tsx";
 import { MonthCard, placeLine } from "./fists.tsx";
 import { Abs, CenterDisc, DayChip, FAMILY, FistsBoard, MiniFists, PLACE_X, SlotFace, StoneStrip, YearRing, len, mon, stepSlices } from "./parts.tsx";
 import { KEY, leapPool, leapYear, poolOptions, ringPool, runPool } from "./draws.ts";
@@ -35,7 +36,7 @@ function useAsk(lines: readonly Bi[]) {
     if (said.current) return;
     said.current = true;
     lines.forEach((l) => k.say(l, { queue: true }));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's question, once per round
 }
 
 function usePickRound(answer: number, miss: (n: number) => Bi, right: Bi, onDone: () => void) {
@@ -48,8 +49,7 @@ function usePickRound(answer: number, miss: (n: number) => Bi, right: Bi, onDone
     setPicked(n);
     if (n === answer) {
       setSolved(true);
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(right, { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       onDone();
@@ -107,13 +107,14 @@ function FistsRound({ n, onDone, bar }: RoundProps) {
     k.cut();
     if (spot === `p${PLACE_X[m]}`) {
       setSolved(true);
-      sfx.done();
+      celebrate(k, "task");
       k.say(placeLine(m), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
       onDone();
       return true;
     }
     setCounted(true);
+    k.react("wrongPick");
     k.say(T.pFistsCount, { mood: "curious" });
     c.run("count", m, { say: (i) => pick(T.monthOnly, i)[k.lang] });
     return false;

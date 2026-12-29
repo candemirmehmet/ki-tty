@@ -2,7 +2,7 @@
 // and as a small picture), the stone strip of leap years, and the story's CSS.
 import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
-import { Dial, GOLD, MONTHS, Spot, daysIn, polar, useDial, useKitty } from "../../kit/index.ts";
+import { Dial, GOLD, MONTHS, POP, Spot, calmMotion, daysIn, polar, useDial, useKitty } from "../../kit/index.ts";
 import type { Bi, DialHand, DialSlice, DialSlot, DialTurn, Who } from "../../kit/index.ts";
 import { FistsG, FistsSvg, LEN_COLOR, SEASON, SeasonGlyph, seasonOf } from "./art.tsx";
 import type { Season } from "./art.tsx";
@@ -58,9 +58,9 @@ export function DayChip({
       className="year-chip"
       data-ghost={ghost || undefined}
       style={{ background: ghost || hidden ? "#fff" : grey ? "#E4E1DC" : LEN_COLOR(n), fontSize: Math.round(size * 0.62), minWidth: size + 4, height: size }}
-      initial={calm ? false : flip ? { rotateY: 180 } : ghost ? { opacity: 0 } : false}
+      initial={flip ? { rotateY: 180 } : ghost ? { opacity: 0 } : false}
       animate={{ rotateY: 0, opacity: 1 }}
-      transition={{ duration: 0.25, delay: calm ? 0 : delay }}
+      transition={calmMotion(calm, { duration: 0.25, delay })}
       onAnimationComplete={onDone}
     >
       {hidden ? "?" : n}
@@ -208,9 +208,9 @@ export function PlaceChip({ m }: { m: number }) {
     <motion.span
       className="year-place-chip"
       style={{ background: LEN_COLOR(n) }}
-      initial={calm ? { opacity: 0 } : { scale: 0.8, opacity: 0 }}
+      initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      transition={{ duration: calm ? 0.15 : 0.2 }}
+      transition={calmMotion(calm, POP)}
     >
       <b>{MONTHS[m - 1].short[lang]}</b>
       <span>{n}</span>
@@ -369,7 +369,7 @@ export function StoneStrip({
         <div key={y} className="year-stone" style={{ left: xOf(i), top: 40, width: stone, height: stone }}>
           {stonePic}
           {labelled(y) && (
-            <motion.span className="year-stone-year" style={{ fontSize: Math.round(stone * 0.28) }} initial={calm ? false : { opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.span className="year-stone-year" style={{ fontSize: Math.round(stone * 0.28) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={calmMotion(calm, { duration: 0.25 })}>
               {y}
             </motion.span>
           )}
@@ -387,9 +387,9 @@ export function StoneStrip({
           key={paw}
           className="year-paw"
           style={{ left: xOf(paw) + stone / 2 - 20, top: 14 }}
-          initial={calm || paw === 0 ? false : { x: -(stone + gap), y: 0 }}
+          initial={paw === 0 ? false : { x: -(stone + gap), y: 0 }}
           animate={calm ? { x: 0, y: 0 } : { x: 0, y: [0, -26, 0] }}
-          transition={{ duration: 0.4 }}
+          transition={calmMotion(calm, { duration: 0.4 })}
         >
           {pawPic}
         </motion.div>

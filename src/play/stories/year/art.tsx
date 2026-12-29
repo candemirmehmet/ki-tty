@@ -310,22 +310,6 @@ export function FlagSvg({ size = 32 }: { size?: number }) {
   );
 }
 
-export function PawSvg({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <ellipse cx={20} cy={26} rx={10} ry={8.5} fill="#8A5A3C" />
-      {[
-        [9, 14],
-        [16, 9],
-        [24, 9],
-        [31, 14],
-      ].map(([x, y]) => (
-        <ellipse key={x} cx={x} cy={y} rx={4} ry={5} fill="#8A5A3C" />
-      ))}
-    </svg>
-  );
-}
-
 export function StoneSvg({ size = 48 }: { size?: number }) {
   return (
     <svg width={size} height={size * 0.7} viewBox="0 0 48 34" aria-hidden="true">
