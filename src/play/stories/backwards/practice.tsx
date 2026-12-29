@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, NumberChoices, PickPlace, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, NumberChoices, PickPlace, Scene, Txt, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi } from "../../kit/index.ts";
 import { TableSvg } from "./art.tsx";
 import { calcOptions, calcReply, moved, predictOptions, rightDir, wrongOf } from "./chain.ts";
@@ -10,7 +10,8 @@ import { SETS, T } from "./text.ts";
 
 type TryRec = { v: number; fwd: number } | null;
 /** Steep: the right bundle is placed, and she works out the value on card j before the token moves on. */
-type Calc = { readonly j: number; readonly v: number; readonly card: Bi; readonly opts: readonly number[]; readonly tried: readonly number[] };
+/** `picked`: her last wrong pick, marked until her next pick (B11). */
+type Calc = { readonly j: number; readonly v: number; readonly card: Bi; readonly opts: readonly number[]; readonly picked: number | null };
 
 /**
  * One chain to walk back: predict the morning, drag the evening container back card by card choosing in or
@@ -80,6 +81,7 @@ export function Round({
       mood: "curious",
       then: same ? () => k.say(T.exSame, { mood: "proud", then: predict }) : predict,
     });
+    // Mount only: the round's opening lines, once per round (a new round or example is a new mount).
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (g: number) => {
@@ -137,7 +139,7 @@ export function Round({
       setOpen(null);
       setTry(null);
       if (steep) {
-        setCalc({ j: open, v, card: T.calcCard(ev.op, afterV, ev.n), opts: calcOptions(ev, afterV), tried: [] });
+        setCalc({ j: open, v, card: T.calcCard(ev.op, afterV, ev.n), opts: calcOptions(ev, afterV), picked: null });
         k.setMood("curious");
         k.say(T.pCalc);
         return true;
@@ -155,17 +157,15 @@ export function Round({
       arrive(calc.j);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
-    setCalc({ ...calc, tried: [...calc.tried, g] });
+    setCalc({ ...calc, picked: g });
     k.say(T.pCalcAgain);
   };
 
   const check = () => {
     k.cut();
     setDone(true);
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     onDone();
     const g = pick ?? start;
     k.say(T.pCheckOk, {
@@ -241,7 +241,7 @@ export function Round({
       <Actions>
         {back}
         {pick === null && <NumberChoices key="predict" options={options} onPick={choose} />}
-        {calc && <NumberChoices key={`calc${calc.j}`} options={calc.opts} onPick={pickCalc} tried={calc.tried} />}
+        {calc && <NumberChoices key={`calc${calc.j}`} options={calc.opts} onPick={pickCalc} picked={calc.picked} />}
         {phase === "morning" && (
           <BigButton tone="go" pop guide onClick={check}>
             <Txt line={T.checkBtn} />
