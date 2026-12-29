@@ -41,7 +41,7 @@ export function mountOrder(rand: () => number = Math.random): (n: number) => rea
   };
 }
 
-export interface AnswerOptionsOpts {
+interface AnswerOptionsOpts {
   /** How many options, the right answer included (default 3). Fewer only when the bounds hold no more. */
   readonly count?: 2 | 3 | 4;
   /** One key per question kind: under a key the answer's place never repeats three times or alternates past four. */

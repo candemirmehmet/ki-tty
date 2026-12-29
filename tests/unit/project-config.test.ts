@@ -20,7 +20,7 @@ describe("index.html", () => {
 describe("npm run typecheck", () => {
   it("runs tsc on every project tsconfig.json references, each once, in the same order", () => {
     const projects = [...read("tsconfig.json").matchAll(/"path":\s*"\.\/([^"]+)"/g)].map((m) => m[1]);
-    expect(projects).toEqual(["tsconfig.app.json", "tsconfig.node.json", "tsconfig.component.json"]);
+    expect(projects).toEqual(["tsconfig.app.json", "tsconfig.node.json", "tsconfig.component.json", "tsconfig.walk.json"]);
     const { scripts } = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
     expect(scripts.typecheck?.split(" && ")).toEqual(projects.map((project) => `tsc -p ${project}`));
   });

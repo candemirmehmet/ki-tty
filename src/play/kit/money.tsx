@@ -25,7 +25,7 @@ const CSS = `
 .pl-money-face { position: relative; display: grid; place-items: center; min-width: 52px; min-height: 52px; }
 .pl-money-face > * { grid-area: 1 / 1; }
 .pl-money-face > .pl-piece { position: absolute; inset: 0; min-width: 52px; min-height: 52px; padding: 0; }
-.pl-money-cap { font-size: 16px; line-height: 1.15; font-weight: 600; color: #2B1D12; white-space: nowrap; }
+.pl-money-cap { font-size: 16px; line-height: 1.15; font-weight: 600; color: var(--ink); white-space: nowrap; }
 `;
 
 const both = (f: (l: Lang) => string): Bi => ({ de: f("de"), tr: f("tr") });
@@ -93,7 +93,7 @@ function useStackFocus(root: RefObject<HTMLDivElement | null>, keys: readonly st
   };
 }
 
-export interface MoneySourceProps {
+interface MoneySourceProps {
   /** Spot id of the source itself: pieces from a tray can be dragged back onto it. */
   readonly id: string;
   readonly lang: Lang;
@@ -154,7 +154,7 @@ export function MoneySource({ id, lang, items, label, accepts = false, disabled 
   );
 }
 
-export interface MoneyTrayProps {
+interface MoneyTrayProps {
   /** The Spot id: "franken", "rappen", "tray". */
   readonly id: string;
   readonly lang: Lang;

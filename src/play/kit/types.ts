@@ -11,7 +11,7 @@ export interface Bi {
   readonly parts?: { readonly de: readonly string[]; readonly tr: readonly string[] };
 }
 
-export interface StoryProps {
+interface StoryProps {
   /** Back to the story tiles. The bar has a home button too, so a story never has to offer one. */
   readonly goHome: () => void;
 }

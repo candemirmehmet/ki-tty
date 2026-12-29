@@ -2,7 +2,7 @@
 // ("../../kit/calendar-math.ts"). Weeks start on Monday (index 0) in both languages.
 import type { Bi } from "./types.ts";
 
-export interface YMD {
+interface YMD {
   readonly y: number;
   /** 1..12 */
   readonly m: number;
@@ -37,7 +37,7 @@ export const WEEKDAYS: readonly { readonly long: Bi; readonly short: Bi }[] = [
 ];
 
 /** The full Gregorian rule: every 4th year, except every 100th, except every 400th. */
-export function isLeap(y: number): boolean {
+function isLeap(y: number): boolean {
   return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 }
 
@@ -48,7 +48,7 @@ export function daysIn(m: number, y: number): number {
 const utc = (date: YMD) => Date.UTC(date.y, date.m - 1, date.d);
 
 /** 0 = Monday ... 6 = Sunday. */
-export function weekdayOf(date: YMD): number {
+function weekdayOf(date: YMD): number {
   return (new Date(utc(date)).getUTCDay() + 6) % 7;
 }
 

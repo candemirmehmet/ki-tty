@@ -25,7 +25,7 @@ export interface DayLook {
   readonly lit?: boolean;
 }
 
-export interface MonthSheetProps {
+interface MonthSheetProps {
   readonly year: number;
   /** 1..12 */
   readonly month: number;

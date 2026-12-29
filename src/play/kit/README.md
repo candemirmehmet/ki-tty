@@ -683,7 +683,7 @@ const two = multiplesOf(2);
 // "Fertig malen": setPainted(two); setPaint({ key: ++n, layer: "two", cells: rest, onDone: () => k.say(T.see) });
 ```
 
-## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
+## Clock and calendar (`clock.tsx`, `turning.tsx`, `digital-clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
 
 **The time model.** A clock value is a whole number of minutes since the story's midnight, unwrapped: it may pass
 720 and 1440 (12:00 and 24:00 draw the same but stay apart). A story that keeps 1 to 12 o'clock as `h * 60 + m`

@@ -23,6 +23,12 @@ export interface VoiceCue {
   secondaryText: string;
 }
 
+/** Writes only when the content differs, so a build with nothing new leaves the tree and Vite's watcher alone. */
+function writeIfChanged(path: string, text: string): void {
+  if (existsSync(path) && readFileSync(path, "utf8") === text) return;
+  writeFileSync(path, text);
+}
+
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const CUES_PATH = join(ROOT, "scripts/voice/voice-cues.json");
 const INDEX_PATH = join(ROOT, "src/play/kit/voice-index.ts");
@@ -160,7 +166,7 @@ function writeIndex(cues: readonly VoiceCue[]): void {
     if (c.primaryText.trim() && recorded("de", c.cueId)) index.de[c.primaryText] ??= c.cueId;
     if (c.secondaryText.trim() && recorded("tr", c.cueId)) index.tr[c.secondaryText] ??= c.cueId;
   }
-  writeFileSync(
+  writeIfChanged(
     INDEX_PATH,
     "// Written by `npm run voice:cues` from scripts/voice/voice-cues.json; do not edit by hand.\n" +
       "// Exact line to cue id; its recording is public/audio/kitty/<lang>/<cueId>.mp3 (scripts/voice/README.md).\n" +
@@ -216,7 +222,7 @@ async function main(): Promise<void> {
   }
 
   const dropped = [...existing.keys()].filter((id) => !seen.has(id)).length;
-  writeFileSync(CUES_PATH, JSON.stringify(cues, null, 2) + "\n");
+  writeIfChanged(CUES_PATH, JSON.stringify(cues, null, 2) + "\n");
   writeIndex(cues);
   const chars = cues.reduce((n, c) => n + c.primaryText.length + c.secondaryText.length, 0);
   console.log(`\n${cues.length} cues written to scripts/voice/voice-cues.json (${chars} characters of text).`);

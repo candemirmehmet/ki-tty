@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useWatch } from "../../src/play/kit/turn.tsx";
 import { helpNow } from "../../src/play/kit/guide.tsx";
 import { sfx } from "../../src/play/kit/sound.ts";
-import { BigButton, Hint, JudgeButtons } from "../../src/play/kit/ui.tsx";
+import { JudgeButtons } from "../../src/play/kit/decide.tsx";
+import { BigButton, Hint } from "../../src/play/kit/ui.tsx";
 import { spoken } from "./spoken.ts";
 import { Stage } from "./stage.tsx";
 

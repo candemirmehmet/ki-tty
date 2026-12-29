@@ -21,7 +21,7 @@ export interface Pitch {
   readonly y: number;
 }
 /** A number is square cells; a Pitch may be non-integer and differ per axis. */
-export type PitchIn = number | Pitch;
+type PitchIn = number | Pitch;
 
 /** Cell units from the frame's top-left. Fractions and values outside the frame are allowed; rows and cols default 1. */
 export interface CellRect {
@@ -90,7 +90,7 @@ export function cellBox(at: CellRect, pitch: PitchIn, gap = 0, min = 0): { left:
   return { left, top, width, height };
 }
 
-export interface GridGeometry {
+interface GridGeometry {
   readonly px: number;
   readonly py: number;
   readonly gap: number;
@@ -183,7 +183,7 @@ export interface GridOutline {
   readonly glow?: boolean;
 }
 
-export interface GridBand {
+interface GridBand {
   readonly id: string;
   readonly from: readonly [r: number, c: number];
   readonly to: readonly [r: number, c: number];
@@ -204,7 +204,7 @@ export interface GridLine {
   readonly width?: number;
 }
 
-export interface GridBars {
+interface GridBars {
   /** A thin mark at every markEvery-th cell boundary. Default 1, or 5 below a 4 px pitch. */
   readonly markEvery?: number;
   /** The bar's cell count at its right end. */
@@ -226,7 +226,7 @@ export interface GridFly {
   readonly watch?: boolean;
 }
 
-export interface GridProps {
+interface GridProps {
   readonly rows: number;
   readonly cols: number;
   readonly pitch: PitchIn;
@@ -622,7 +622,7 @@ export function GridAt({ at, min = 0, className, style, children }: { readonly a
   );
 }
 
-export type GridPieceProps = PieceProps & { readonly at: CellRect; readonly min?: number };
+type GridPieceProps = PieceProps & { readonly at: CellRect; readonly min?: number };
 
 /** A kit Piece at a cell rect, padded to 48 px. Put the cells that move with it in a nested Grid as its children. */
 export function GridPiece({ at, min = 48, className, style, ...rest }: GridPieceProps) {
@@ -638,7 +638,7 @@ export function GridPiece({ at, min = 48, className, style, ...rest }: GridPiece
   );
 }
 
-export type GridSpotProps = SpotProps & { readonly at: CellRect; readonly min?: number };
+type GridSpotProps = SpotProps & { readonly at: CellRect; readonly min?: number };
 
 /** A kit Spot at a cell rect, padded to 48 px. Its children are scenery drawn inside. */
 export function GridSpot({ at, min = 48, className, style, ...rest }: GridSpotProps) {
@@ -646,7 +646,7 @@ export function GridSpot({ at, min = 48, className, style, ...rest }: GridSpotPr
   return <Spot {...rest} className={`pl-grid-spot${className ? ` ${className}` : ""}`} style={{ position: "absolute", zIndex: 1, ...g.box(at, min), ...style }} />;
 }
 
-export interface GridTapProps {
+interface GridTapProps {
   readonly at: CellRect;
   readonly label: Bi;
   /** Start the handler with k.cut(). */
@@ -701,7 +701,7 @@ function TapAt({ box, label, onTap, guide = false, pop = false, disabled = false
 }
 
 /** Two cells that share an edge: same row and columns c, c + 1, or same column and rows r, r + 1 (either order). */
-export type GapBetween = readonly [CellRect, CellRect];
+type GapBetween = readonly [CellRect, CellRect];
 
 /**
  * Frame-relative px box centred on the edge two cells share (in the middle of the gap when gap > 0), `min` px
@@ -732,7 +732,7 @@ export function gapBox(g: GridGeometry, between: GapBetween, min = 48, along = 0
 }
 
 /** What a gap part takes in place of `at`. A step makes the gaps or the cells live, never both: the boxes overlap. */
-export interface GapAt {
+interface GapAt {
   readonly between: GapBetween;
   /** Default 48. */
   readonly min?: number;

@@ -4,8 +4,9 @@ import { isValidElement, createContext, useContext, useEffect, useId, useRef } f
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { HTML_LANG } from "../../ui/lang.ts";
-import { ClockHand, notYetHelp, useTurning } from "./clock.tsx";
-import type { Ease } from "./clock.tsx";
+import { ClockHand } from "./clock.tsx";
+import { notYetHelp, useTurning } from "./turning.tsx";
+import type { Ease } from "./turning.tsx";
 import { GOLD, HAND_INK, mod, polar, posAngle, wedgePath } from "./clock-math.ts";
 import { Spot } from "./drag.tsx";
 import { useKitty } from "./kitty.tsx";
@@ -53,7 +54,7 @@ export interface DialSlot {
   readonly wedge?: boolean;
   readonly children?: ReactNode;
 }
-export interface DialItem {
+interface DialItem {
   readonly id: string;
   readonly pos: number;
   /** Fraction of R, default 0.6; more than 1 for stickers outside the rim. */
@@ -100,7 +101,7 @@ export interface DialTurn {
   readonly watch?: boolean;
   readonly onDone?: () => void;
 }
-export interface DialProps {
+interface DialProps {
   /** 4, 7, 12, 24 */
   readonly n: number;
   /** Diameter in px. */

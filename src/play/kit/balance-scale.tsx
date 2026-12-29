@@ -20,7 +20,7 @@ export function panWidth(width: number): number {
   return (width - BETWEEN) / 2;
 }
 
-export interface BalanceScaleProps {
+interface BalanceScaleProps {
   /** What lies in the left pan. */
   readonly left: ReactNode;
   readonly right: ReactNode;
@@ -45,7 +45,7 @@ const CSS = `
 .pl-scale-unders { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; margin-top: 26px; padding-bottom: 18px; }
 .pl-scale-under { width: var(--pl-scale-pan); display: flex; justify-content: center; }
 .pl-scale-stand { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
-.pl-scale-beam { width: 300px; height: 10px; background: #6C7BD9; border-radius: 5px; }
+.pl-scale-beam { width: 300px; height: 10px; background: var(--violet); border-radius: 5px; }
 .pl-scale-post { width: 14px; height: 34px; background: #5865B8; }
 .pl-scale-foot { width: 150px; height: 14px; background: #5865B8; border-radius: 7px; }
 `;

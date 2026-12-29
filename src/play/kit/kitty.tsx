@@ -20,7 +20,7 @@ import { KIT } from "./text.ts";
 import { WRONG_PICK } from "./tuning.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
 
-export type Reaction = "hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick";
+type Reaction = "hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick";
 
 export interface SayOptions {
   readonly mood?: Mood;

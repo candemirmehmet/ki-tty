@@ -42,7 +42,7 @@ function recordingFor(text: string, lang: Lang): string | null {
   return broken.has(url) ? null : url;
 }
 
-export function onVoicesChanged(fn: () => void): () => void {
+function onVoicesChanged(fn: () => void): () => void {
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
@@ -60,7 +60,7 @@ export function voicesLoaded(): boolean {
   return voices.length > 0;
 }
 
-export function hasVoice(lang: Lang): boolean {
+function hasVoice(lang: Lang): boolean {
   return pickVoice(lang) !== null;
 }
 
@@ -97,7 +97,7 @@ export function setSpeechEnabled(on: boolean): void {
 // recording is paused and the device voice is quiet. Nothing else in the app starts a voice.
 // ---------------------------------------------------------------------------------------------------
 
-export interface SpeakOptions {
+interface SpeakOptions {
   /** Wait for what is being said instead of cutting it off. */
   readonly queue?: boolean;
   /** With `queue`: also waits out KI-tty's following lines instead of being dropped by them (a hint). */

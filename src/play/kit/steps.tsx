@@ -44,7 +44,7 @@ export interface Steps<S extends string> {
   to(id: S): void;
 }
 
-export interface StepsOptions<S extends string> {
+interface StepsOptions<S extends string> {
   /** Put the screen into the state where step `id` begins, as if she had done every step before it. */
   readonly onEnter?: (id: S) => void;
 }

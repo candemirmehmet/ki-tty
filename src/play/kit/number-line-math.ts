@@ -18,9 +18,9 @@ export interface NlLayout {
 }
 
 /** Half a 48 px target: the first and last tick sit this far in, so their targets stay inside the box. */
-export const NL_MARGIN = 24;
+const NL_MARGIN = 24;
 /** Under this pitch even staggered 48 px targets overlap (each row has one every 2 pitches). */
-export const NL_MIN_PITCH = 24;
+const NL_MIN_PITCH = 24;
 const STAGGER_UNDER = 48;
 const MAX_TICKS = 1000;
 

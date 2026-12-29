@@ -16,7 +16,7 @@ import type { Bi } from "./types.ts";
 
 export type { NlView } from "./number-line-math.ts";
 
-export type NlTickState = "plain" | "landed";
+type NlTickState = "plain" | "landed";
 
 export interface NlMark {
   readonly id: string;
