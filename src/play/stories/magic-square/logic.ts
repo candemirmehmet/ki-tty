@@ -1,8 +1,12 @@
 // The bed's arithmetic, no React. Patches are numbered 0..8 in reading order; 4 is the centre and the patch
 // opposite i through the centre is 8 - i, so every line through the centre is a pair (i, 8 - i).
+import { at } from "../../kit/at.ts";
 import { answerOptions } from "../../kit/practice.ts";
 
 export type Bed = readonly (number | null)[];
+
+/** The bag on patch i, or null when the patch is empty; a patch outside the bed is a bug. */
+export const cell = (bed: Bed, i: number): number | null => at(bed, i, "bed patch");
 export const EMPTY: Bed = [null, null, null, null, null, null, null, null, null];
 export const CENTRE = 4;
 
@@ -31,12 +35,12 @@ export function withCentre(c: number | null): Bed {
 }
 
 export function lineSum(bed: Bed, li: number, lines: readonly (readonly number[])[] = LINES): number | null {
-  const vals = lines[li].map((i) => bed[i]).filter((v): v is number => v !== null);
+  const vals = at(lines, li, "line").map((i) => cell(bed, i)).filter((v): v is number => v !== null);
   return vals.length === 0 ? null : vals.reduce((a, b) => a + b, 0);
 }
 
 export function lineGlows(bed: Bed, li: number, target: number | null, lines: readonly (readonly number[])[] = LINES): boolean {
-  return target !== null && lines[li].every((i) => bed[i] !== null) && lineSum(bed, li, lines) === target;
+  return target !== null && at(lines, li, "line").every((i) => cell(bed, i) !== null) && lineSum(bed, li, lines) === target;
 }
 
 export function litCount(bed: Bed, target: number, which: readonly number[] = LINES.map((_, i) => i)): number {
@@ -68,7 +72,7 @@ export function pairMove(bed: Bed, a: number, to: number | "row", t: number, set
     return b;
   }
   if (to === CENTRE) return null;
-  const there = b[to];
+  const there = cell(b, to);
   if (there !== null && from >= 0) {
     if (to === from) return null;
     if (to === 8 - from) {
@@ -76,8 +80,8 @@ export function pairMove(bed: Bed, a: number, to: number | "row", t: number, set
       b[to] = a;
       return b;
     }
-    const aPartner = b[8 - from];
-    const tPartner = b[8 - to];
+    const aPartner = cell(b, 8 - from);
+    const tPartner = cell(b, 8 - to);
     b[to] = a;
     b[8 - to] = aPartner;
     b[from] = there;
@@ -108,7 +112,7 @@ export function freeMove(bed: Bed, a: number, to: number | "row"): Bed {
     return b;
   }
   if (from === to) return b;
-  if (from >= 0) b[from] = b[to];
+  if (from >= 0) b[from] = cell(b, to);
   b[to] = a;
   return b;
 }
@@ -157,8 +161,8 @@ export function triGuide(
 
 /** 2 7 6 / 9 5 1 / 4 3 8 and its 3 turns and 4 mirrors. */
 export const LO_SHU: readonly number[] = [2, 7, 6, 9, 5, 1, 4, 3, 8];
-const turn = (s: readonly number[]) => s.map((_, i) => s[(2 - (i % 3)) * 3 + Math.floor(i / 3)]);
-const mirror = (s: readonly number[]) => s.map((_, i) => s[Math.floor(i / 3) * 3 + 2 - (i % 3)]);
+const turn = (s: readonly number[]) => s.map((_, i) => at(s, (2 - (i % 3)) * 3 + Math.floor(i / 3)));
+const mirror = (s: readonly number[]) => s.map((_, i) => at(s, Math.floor(i / 3) * 3 + 2 - (i % 3)));
 export const SOLUTIONS: readonly (readonly number[])[] = (() => {
   const out: number[][] = [];
   let s: readonly number[] = LO_SHU;
@@ -186,7 +190,8 @@ export function nearestFix(bed: Bed, k: number): { bag: number; patch: number } 
   if (!best) return null;
   for (let i = 0; i < 9; i++) {
     if (i === CENTRE) continue;
-    if (bed[i] !== best[i] + k) return { bag: best[i] + k, patch: i };
+    const want = at(best, i) + k;
+    if (cell(bed, i) !== want) return { bag: want, patch: i };
   }
   return null;
 }

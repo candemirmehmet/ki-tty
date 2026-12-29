@@ -4,7 +4,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, GridPiece, GridSpot, Hint, PickPlace, Piece, Txt, nudgeWatch, sfx, showMe, useCounting, useGrid, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
+import { BigButton, GridPiece, GridSpot, Hint, PickPlace, Piece, Txt, at, nudgeWatch, sfx, showMe, useCounting, useGrid, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
 import type { Bi, GridLine, GridOutline, Mood, Who } from "../../kit/index.ts";
 import { BED_LINE, ChipIcon, PAPER_EDGE, SOIL, ScissorsSvg, pathOf } from "./art.tsx";
 import type { Look } from "./art.tsx";
@@ -263,7 +263,7 @@ export function CutBoard(p: CutBoardProps) {
             accepts={canCut}
             unmarked
             onClick={() => tapChip(l)}
-            at={{ r: H + CHIP_GAP / p.pitch, c: (xs[i] - CHIP / 2) / p.pitch, rows: CHIP / p.pitch, cols: CHIP / p.pitch }}
+            at={{ r: H + CHIP_GAP / p.pitch, c: (at(xs, i, "chip x") - CHIP / 2) / p.pitch, rows: CHIP / p.pitch, cols: CHIP / p.pitch }}
             className={`slanted-bed-chip${tried.includes(l.id) ? " is-tried" : ""}${line?.id === l.id ? " is-cut" : ""}`}
           >
             <ChipIcon />

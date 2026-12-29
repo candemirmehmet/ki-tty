@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, FLY_MS, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, celebrate, pick as pickLine, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Card, FLY_MS, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, at, celebrate, pick as pickLine, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { CubeDemoSvg } from "./art.tsx";
 import { TwiceLook } from "./parts.tsx";
@@ -46,13 +46,13 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
     setEx(next);
     setDone(false);
     setPicked(null);
-    k.say(EXAMPLES[next].line, { mood: "curious" });
+    k.say(at(EXAMPLES, next, "twice example").line, { mood: "curious" });
   };
 
   const choose = (x: number) => {
     k.cut();
     if (ex === null) return;
-    const { a, d } = EXAMPLES[ex];
+    const { a, d } = at(EXAMPLES, ex, "twice example");
     setPicked(x);
     if (x === a * d) {
       celebrate(k, "step");

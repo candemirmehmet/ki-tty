@@ -168,16 +168,17 @@ export function HelpFrame({ have, need, unit, shown, item, look }: { have: Named
 
 /** "6 + 4 = 10   10 + 3 = 13": a sum that makes the target (whole tens, or whole hundreds with bags of ten) is marked. */
 export function Steps({ values, ten = 10 }: { values: readonly number[]; ten?: number }) {
-  if (values.length < 2) return <div className="mt-steps" />;
-  const s = values[0] + values[1];
+  const [a, b, c] = values;
+  if (a === undefined || b === undefined) return <div className="mt-steps" />;
+  const s = a + b;
   return (
     <div className="mt-steps">
       <span>
-        {values[0]} + {values[1]} = <span className={s % ten === 0 ? "mt-ten" : undefined}>{s}</span>
+        {a} + {b} = <span className={s % ten === 0 ? "mt-ten" : undefined}>{s}</span>
       </span>
-      {values.length > 2 && (
+      {c !== undefined && (
         <span>
-          {s} + {values[2]} = {s + values[2]}
+          {s} + {c} = {s + c}
         </span>
       )}
     </div>

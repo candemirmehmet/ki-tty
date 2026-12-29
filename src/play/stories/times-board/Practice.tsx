@@ -5,14 +5,15 @@ import type { ReactNode } from "react";
 import {
   Actions,
   BackArrow,
-  HundredBoard,
   Hint,
+  HundredBoard,
   JudgeButtons,
   KIT,
   NumberChoices,
   PracticeBar,
   Scene,
   multiplesOf,
+  must,
   sfx,
   useCounting,
   useHelp,
@@ -22,7 +23,7 @@ import type { Band, BoardLayer, HundredBoardProps, Kitty, Practice } from "../..
 import { COLOR, PencilSvg, RowSign } from "./art.tsx";
 import { claimC, guessOf, nextNormal, nextSteep, pairOptions } from "./draws.ts";
 import type { Round } from "./draws.ts";
-import { PAIRS } from "./rows.ts";
+import { pairAt } from "./rows.ts";
 import { FillButton, Stage, useActionsFocus, useIdleTap, useKeys } from "./stage.tsx";
 import { T } from "./text.ts";
 
@@ -46,13 +47,13 @@ export interface TimesPractice {
   readonly bar: Practice<"n">;
 }
 
-const rowName = (r: number) => T.practice.rowLabel[r] ?? T.practice.rowLabel[2];
+const rowName = (r: number) => T.practice.rowLabel[r] ?? must(T.practice.rowLabel[2], "row label");
 
 /** Says a new round's first part: the ask (and KI-tty's guess), the pair line, or the claim. */
 function sayRound(k: Kitty, st: PState, first: boolean): void {
   const { round, guess } = st;
   if (round.kind === "B") {
-    const p = PAIRS[round.pair ?? 0];
+    const p = pairAt(round.pair ?? 0);
     k.say(T.steep.both[`${p.b}_${p.a}`] ?? T.steep.bothHint);
     return;
   }
@@ -191,7 +192,7 @@ function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNo
   const key = useKeys();
   const idle = useIdleTap();
   const act = useRef<HTMLDivElement>(null);
-  const P = PAIRS[round.pair ?? 0];
+  const P = pairAt(round.pair ?? 0);
   const { a, b } = P;
   const [phase, setPhase] = useState<"hunt" | "next" | "fill" | "paint" | "done">("hunt");
   const [big, setBig] = useState<readonly number[]>(() => multiplesOf(b, P.open));

@@ -1,6 +1,7 @@
 // The words of "Der kleine und der grosse Zeiger" / "Akrep ile yelkovan". Every line is a draft for the
 // native check (ADR-0015), so every line is marked NEW. Each language says a time its own way: German looks
 // ahead ("halb vier" is 3:30), Turkish names the hour passed ("üç buçuk"). No time is translated word for word.
+import { at } from "../../kit/at.ts";
 import { mod } from "../../kit/clock-math.ts";
 import { count } from "../../kit/numbers.ts";
 import { variants } from "../../kit/pieces.ts";
@@ -35,7 +36,7 @@ const BUCUK: Readonly<Record<TrTimeCase, string>> = { nom: "buçuk", loc: "buçu
 
 /** A Turkish hour word in a case: trWord(5, "dat") is "beşe". */
 export function trWord(h: number, c: TrTimeCase = "nom"): string {
-  return c === "nom" ? WORD_TR[h] : TR_CASE[c][h];
+  return at(c === "nom" ? WORD_TR : TR_CASE[c], h, "Turkish hour word");
 }
 /** German: "drei Uhr", "ein Uhr", or "halb vier" for 3:30. */
 export function deTime(v: number): string {

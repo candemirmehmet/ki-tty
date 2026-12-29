@@ -1,4 +1,5 @@
 // The numbers of P01's practice: in and out pools per row, her likely slips, and the steep B pairs. Pure, so tests load it in node.
+import { at } from "../../kit/at.ts";
 import type { Band } from "../../kit/practice.ts";
 
 /** Normal stays inside the Einmaleins (10 x r, teacher M3); steep goes up to 99 on purpose. */
@@ -62,6 +63,9 @@ function pair(a: number, b: number): Pair {
 }
 
 /** (3,7) and (6,9) stand for (3,8) and (6,8): with 4L = 96 nothing fits above the answer (teacher M4). */
+/** Steep B pair i, checked (a round's `pair` is always an index into PAIRS). */
+export const pairAt = (i: number): Pair => at(PAIRS, i, "PAIRS");
+
 export const PAIRS: readonly Pair[] = [
   pair(2, 3),
   pair(2, 5),

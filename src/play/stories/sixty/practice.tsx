@@ -5,7 +5,7 @@
 // largest as the kit draws it (draws.ts).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, DigitalClock, NumberChoices, PASSED_COLOR, Scene, Txt, clockDigits, crossings, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, DigitalClock, NumberChoices, PASSED_COLOR, Scene, Txt, clockDigits, crossings, must, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Draw } from "../../kit/index.ts";
 import { BookSvg, HammockSvg, LakeSvg, NotesSvg, PanSvg, RicePotSvg, ShoeSvg, TeapotSvg, ToothbrushSvg } from "./art.tsx";
 import {
@@ -25,6 +25,7 @@ import {
   SEC_COLOR,
   Shelf,
   SixtyLook,
+  colorAt,
   nextNum,
   useLive,
   useTokens,
@@ -131,7 +132,7 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
     for (let i = 0; i < shown; i++) {
       const from = i * m;
       const to = (i + 1) * m;
-      const color = PCOLOR[people[i]];
+      const color = colorAt(people, i);
       // Only the part past the 12 is dashed; a slice that crosses it keeps its part inside the hour solid.
       if (to <= 60) slices.push({ id: `d${i}`, from, to, color, look: "solid", badge: m >= 8 ? badge(m) : undefined });
       else {
@@ -258,7 +259,7 @@ function WordRound({ a, onDone, bar }: RoundProps & { a: number }) {
         <>
           <PicCard>
             {WORD_PIC[a]}
-            <span className="sixty-tag">{k.t(WORD_TAG[a])}</span>
+            <span className="sixty-tag">{k.t(must(WORD_TAG[a], "word tag"))}</span>
           </PicCard>
           <MinuteCard m={L.live - start} color={PASSED_COLOR} />
           <HintBox line={done ? T.pNextDo : T.hintPTurn} guide={!done && L.live > start} />

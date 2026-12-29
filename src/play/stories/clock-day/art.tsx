@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useId } from "react";
 import type { ReactNode } from "react";
-import { AppleSvg, HAND_INK, Person, calmMotion, useKitty } from "../../kit/index.ts";
+import { AppleSvg, HAND_INK, Person, at, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Lang } from "../../kit/index.ts";
 
 /** The sky colour of the hour that starts at h (0..23): the band cells and the clock slices use it too. */
@@ -12,7 +12,7 @@ const SKY_BY_HOUR = [
   "#6EC6F0", "#6EC6F0", "#6EC6F0", "#86CDEE", "#86CDEE", "#F6C177", "#F08A5D", "#7A5BA6", "#22306A", "#22306A", "#22306A", "#22306A",
 ];
 export function skyColor(h: number): string {
-  return SKY_BY_HOUR[((Math.floor(h) % 24) + 24) % 24];
+  return at(SKY_BY_HOUR, ((Math.floor(h) % 24) + 24) % 24, "sky");
 }
 const NIGHT = (t: number) => t >= 20 || t <= 4;
 

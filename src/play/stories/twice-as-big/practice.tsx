@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BackArrow, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, celebrate, fitPitch, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, at, celebrate, fitPitch, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw, GridCell, GridOutline, Practice } from "../../kit/index.ts";
 import { CakePieceSvg } from "./art.tsx";
 import {
@@ -62,7 +62,7 @@ export function Round({
   const k = useKitty();
   const cnt = useCounting();
   const { r, c } = draw;
-  const [a, d] = band === "steep" ? STEEP_PAIRS[draw.pair] : NORMAL_PAIRS[draw.pair];
+  const [a, d] = band === "steep" ? at(STEEP_PAIRS, draw.pair, "pair") : at(NORMAL_PAIRS, draw.pair, "pair");
   const judged = band === "steep";
   const reverse = judged && draw.rev === 2;
   const R = r * d;

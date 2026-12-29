@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { at } from "./at.ts";
 import { KITTY_CLAIM_P, KITTY_RIGHT_P, MISS_HELP_AT } from "./tuning.ts";
 
 export type Band = "normal" | "steep";
@@ -23,7 +24,7 @@ export function shuffle<T>(items: readonly T[], rand: () => number = Math.random
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [a[i], a[j]] = [at(a, j), at(a, i)];
   }
   return a;
 }
@@ -109,7 +110,7 @@ export function answerOptions(right: number, mistakes: readonly number[], o: Ans
     const history = o.key === undefined ? [] : (slotRuns.get(o.key) ?? []);
     const allowed = feasible.filter((f) => slotAllowed(f.slot, history));
     const from = allowed.length > 0 ? allowed : feasible;
-    const pick = from[Math.floor(rand() * from.length)];
+    const pick = at(from, Math.floor(rand() * from.length), "answer options");
     if (o.key !== undefined) slotRuns.set(o.key, [...history, pick.slot].slice(-4));
     return pick.options;
   }
@@ -206,12 +207,10 @@ function everyDraw<K extends string>(ranges: Ranges<K>, keys: readonly K[], wher
     if (!where || where(draw)) found.push(draw);
     // Count up like an odometer: the last key turns fastest.
     let i = keys.length - 1;
-    while (i >= 0 && n[keys[i]] === ranges[keys[i]][1]) {
-      n[keys[i]] = ranges[keys[i]][0];
-      i--;
-    }
-    if (i < 0) return found;
-    n[keys[i]] += 1;
+    for (let key = keys[i]; key !== undefined && n[key] === ranges[key][1]; key = keys[--i]) n[key] = ranges[key][0];
+    const turn = keys[i];
+    if (turn === undefined) return found;
+    n[turn] += 1;
   }
 }
 
@@ -237,7 +236,7 @@ export function drawNumbers<K extends string>(ranges: Ranges<K>, where?: (n: Dra
   if (all && all.length > 0) {
     const fresh = previous ? all.filter((n) => !same(n, previous)) : all;
     const from = fresh.length > 0 ? fresh : all;
-    return from[Math.floor(Math.random() * from.length)];
+    return at(from, Math.floor(Math.random() * from.length), "drawNumbers");
   }
   throw new Error("drawNumbers: no draw fits the ranges and the rule");
 }

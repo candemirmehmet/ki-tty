@@ -1,3 +1,5 @@
+import { at } from "./at.ts";
+
 // The rule of a pattern on a strip, pure: no React, so a story's draws (and its unit test in Node) can use it.
 export type PatternRule =
   | { readonly kind: "repeat"; readonly core: readonly string[] }
@@ -10,5 +12,5 @@ export function ruleAt(rule: PatternRule, n: number): string | number;
 export function ruleAt(rule: PatternRule, n: number): string | number {
   if (rule.kind === "add") return rule.start + (n - 1) * rule.jump;
   const L = rule.core.length;
-  return rule.core[(((n - 1) % L) + L) % L];
+  return at(rule.core, (((n - 1) % L) + L) % L, "pattern core");
 }

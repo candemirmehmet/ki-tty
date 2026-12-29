@@ -1,7 +1,7 @@
 // Steps 5 and 6: the months on two fists (knuckle = 31 days), then why the trick fits the calendar.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Dial, Hint, MONTHS, PickPlace, Piece, Scene, WhyChooser, celebrate, useKitty } from "../../kit/index.ts";
+import { Actions, Dial, Hint, PickPlace, Piece, Scene, WhyChooser, celebrate, monthAt, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { Abs, AtPos, DayChip, FistsBoard, MONTHS_1_12, MiniFists, PLACE_X, isHill, len } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -12,7 +12,7 @@ export function MonthCard({ m, left, extra }: { m: number; left: number; extra?:
   return (
     <span className="year-deck" style={{ boxShadow: Array.from({ length: Math.min(left - 1, 6) }, (_, i) => `${(i + 1) * 2}px ${(i + 1) * 2}px 0 #e9dcc8`).join(", ") || undefined }}>
       {extra}
-      <b>{MONTHS[m - 1].long[lang]}</b>
+      <b>{monthAt(m).long[lang]}</b>
     </span>
   );
 }

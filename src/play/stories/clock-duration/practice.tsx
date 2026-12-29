@@ -4,7 +4,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockFace, FLY, NumberChoices, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { ClockFace, FLY, NumberChoices, Scene, at, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, ClockSweep, HandKind } from "../../kit/index.ts";
 import { BikeScene, CORAL, HikeScene, SwimScene, TEAL, TEAL_DARK, TrainTicket, VIOLET } from "./art.tsx";
 import type { Kind, Piece, RoundData, Setting } from "./draws.ts";
@@ -62,7 +62,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
     const limit = r.ask === 1 && x !== r.e ? Math.min(x, r.lastHour) : x;
     const now = r.pieces.filter((p) => p.to > before && p.to <= limit);
     if (now.length === 0) return;
-    const to = now[now.length - 1].to;
+    const to = at(now, now.length - 1).to;
     reachedRef.current = to;
     setReached(to);
     if (r.ask === 1 && x > r.e) return;
@@ -82,7 +82,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
       }
     }
     const sayAll = () => lines.forEach((l, i) => k.say(l, { mood: "happy", queue: i > 0 }));
-    const restNow = now[now.length - 1].kind === "rest";
+    const restNow = at(now, now.length - 1).kind === "rest";
     if (countFirst > 0) c.run("first", countFirst, { say: (i) => String(5 * i), then: sayAll });
     else if (restNow && normal) c.run("rest", r.rest / 5, { say: (i) => String(5 * i), then: sayAll });
     else sayAll();

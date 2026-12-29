@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { Card, Decision, Hint, PickPlace, SHOW_BEAT, Scene, Spot, TapButton, Txt, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Card, Decision, Hint, PickPlace, SHOW_BEAT, Scene, Spot, TapButton, Txt, at, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw } from "../../kit/index.ts";
 import { BowlSvg } from "./art.tsx";
-import { layout } from "./draws.ts";
+import { layout, pairSum } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
 import { T } from "./text.ts";
 import type { Named } from "./text.ts";
+
+type Bowl = "b0" | "b1";
+const isBowl = (s: string): s is Bowl => s === "b0" || s === "b1";
 
 /**
  * A practice round: piles on top, one bowl (three piles) or two bowls (four piles, two pairs). In the
@@ -17,16 +20,17 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
   const count = useCounting();
   const [{ piles, unit }] = useState(() => layout(draw, band));
   const steep = band === "steep";
-  const bowls = steep ? ["b0", "b1"] : ["b0"];
+  const bowls: readonly Bowl[] = steep ? ["b0", "b1"] : ["b0"];
   const cap = steep ? 2 : 3;
-  const [inB, setInB] = useState<Readonly<Record<string, readonly number[]>>>({ b0: [], b1: [] });
+  const [inB, setInB] = useState<Readonly<Record<Bowl, readonly number[]>>>({ b0: [], b1: [] });
   const [help, setHelp] = useState<{ have: Named; need: number } | null>(null);
   const [done, setDone] = useState(false);
   const v = piles.map((p) => p.n);
+  const val = (i: number) => at(v, i, "heap");
   const used = (i: number) => bowls.some((b) => inB[b].includes(i));
   const round = (s: number) => s % 10 === 0;
-  const open = (b: string) => !done && inB[b].length < cap && (b === "b0" || inB.b0.length >= cap);
-  const pair = (b: string) => inB[b].length >= 2 && !round(v[inB[b][0]] + v[inB[b][1]]);
+  const open = (b: Bowl) => !done && inB[b].length < cap && (b === "b0" || inB.b0.length >= cap);
+  const pair = (b: Bowl) => inB[b].length >= 2 && !round(pairSum(v, inB[b]));
   // Her first pair does not make whole tens: that is allowed; the hand then offers to empty the bowl.
   const offPair = !done && bowls.some(pair);
 
@@ -61,14 +65,14 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
 
   const place = (piece: string, spot: string): boolean => {
     const i = Number(piece.split(":")[1]);
-    if (done || used(i) || !(spot in inB) || !open(spot)) return false;
+    if (done || used(i) || !isBowl(spot) || !open(spot)) return false;
     k.cut();
     const list = [...inB[spot], i];
     const next = { ...inB, [spot]: list };
     setInB(next);
     setHelp(null);
     if (list.length === 2) {
-      const s = v[list[0]] + v[list[1]];
+      const s = pairSum(v, list);
       if (round(s)) {
         sfx.group();
         k.react("hop");
@@ -78,16 +82,16 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
         const free = v.map((_, j) => j).filter((j) => !bowls.some((b) => next[b].includes(j)));
         let hint: { c: number; p: number } | null = null;
         for (const c of list) {
-          const p = free.find((j) => round(v[c] + v[j]));
+          const p = free.find((j) => round(val(c) + val(j)));
           if (p !== undefined) {
             hint = { c, p };
             break;
           }
         }
         if (hint) {
-          const have = v[hint.c];
-          const need = v[hint.p];
-          setHelp({ have: piles[hint.c], need });
+          const have = val(hint.c);
+          const need = val(hint.p);
+          setHelp({ have: at(piles, hint.c, "heap"), need });
           const target = (have + need) * unit;
           k.say(target === 100 ? T.pMissing100 : target === 20 ? T.pMissing20 : T.pMissing, { then: () => countN("help", need) });
         } else k.say(hundred ? T.pNoPartner100 : T.pNoPartner);
@@ -99,8 +103,8 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
     setHelp(null);
     onDone();
     if (steep) {
-      const s1 = v[next.b0[0]] + v[next.b0[1]];
-      const s2 = v[next.b1[0]] + v[next.b1[1]];
+      const s1 = pairSum(v, next.b0);
+      const s2 = pairSum(v, next.b1);
       if (round(s1) && round(s2)) {
         k.later(SHOW_BEAT.long, () => celebrate(k, "task"));
         k.say(hundred ? T.pBoth100 : pick(T.pBoth, s1), { mood: "proud", queue: true });
@@ -109,9 +113,10 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
         k.say(hundred ? T.pDoneOther100 : T.pDoneOther, { mood: "curious", queue: true });
       }
     } else {
-      const s = v[list[0]] + v[list[1]];
-      const t = s + v[list[2]];
-      k.say(joined(s * unit, T.plus, v[list[2]] * unit, T.gives, t * unit), { queue: true });
+      const s = pairSum(v, list);
+      const third = val(at(list, 2, "third heap"));
+      const t = s + third;
+      k.say(joined(s * unit, T.plus, third * unit, T.gives, t * unit), { queue: true });
       if (round(s)) {
         k.later(SHOW_BEAT.long, () => celebrate(k, "task"));
         k.say(T.pDone, { mood: "proud", queue: true });
@@ -124,15 +129,15 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
     return true;
   };
 
-  const empty = (b: string) => {
+  const empty = (b: Bowl) => {
     k.cut();
     sfx.whoosh();
     setHelp(null);
     setInB((x) => ({ ...x, [b]: [] }));
   };
 
-  const countBowl = (b: string) => {
-    const n = inB[b].reduce((s, i) => s + v[i], 0);
+  const countBowl = (b: Bowl) => {
+    const n = inB[b].reduce((s, i) => s + val(i), 0);
     if (n === 0) return;
     count.clear();
     countN(b, n);
@@ -158,12 +163,12 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
         <div className="mt-pbowls" data-n={bowls.length}>
           {bowls.map((b) => {
             const list = inB[b];
-            const parts = list.map((i) => piles[i]);
+            const parts = list.map((i) => at(piles, i, "heap"));
             const n = parts.reduce((s, p) => s + p.n, 0) * unit;
             return (
               <Card key={b} active={open(b)} className="mt-card">
                 <Spot id={b} label={n ? T.bowl(n) : T.emptyBowl} accepts={open(b)} onClick={() => countBowl(b)} className="mt-bowl">
-                  <Frames parts={parts} unit={unit} cell={cell} glow={list.length >= 2 && round(v[list[0]] + v[list[1]])} shown={count.shown(b)} />
+                  <Frames parts={parts} unit={unit} cell={cell} glow={list.length >= 2 && round(pairSum(v, list))} shown={count.shown(b)} />
                   <BowlSvg />
                 </Spot>
                 <div className="mt-under">

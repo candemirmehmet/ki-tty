@@ -20,12 +20,12 @@ import {
   WhyChooser,
   calmMotion,
   celebrate,
-  randInt,
+  pickFrom,
   sfx,
   useCounting,
   useHelp,
-  usePractice,
   useKitty,
+  usePractice,
   useSteps,
 } from "../../kit/index.ts";
 import type { Band, Bi, Practice, StepDef } from "../../kit/index.ts";
@@ -113,7 +113,7 @@ export function BagTrickStory() {
       }
       if (id === "decide" || id === "why" || id === "idea") {
         // Never 7 (her open pile) and never 5, or the why card "auch 5 Nüsse" would be true.
-        const hidden = [4, 6, 8, 9][randInt(0, 3)];
+        const hidden = pickFrom([4, 6, 8, 9]);
         setFilling(false);
         setBagPlay(finished(bagCfg(hidden)));
         setLeftover(10 - hidden);

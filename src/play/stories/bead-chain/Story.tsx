@@ -72,8 +72,10 @@ export function BeadChoices({
   picked?: Bead | null;
   disabled?: boolean;
 }) {
-  // JudgeButtons takes 2 or 3 choices as a tuple; the draws never give more than 3.
-  const choices = beads.map((b): JudgeChoice<Bead> => ({ id: b, line: T.bead[b], picture: <BeadSvg bead={b} size={48} /> })) as unknown as readonly [JudgeChoice<Bead>, JudgeChoice<Bead>];
+  // JudgeButtons takes 2 or 3 choices as a tuple; the draws give 2 or 3, anything else is a bug.
+  const [c1, c2, c3, ...more] = beads.map((b): JudgeChoice<Bead> => ({ id: b, line: T.bead[b], picture: <BeadSvg bead={b} size={48} /> }));
+  if (c1 === undefined || c2 === undefined || more.length > 0) throw new RangeError(`BeadChoices: ${beads.length} beads, 2 or 3 expected`);
+  const choices = c3 === undefined ? ([c1, c2] as const) : ([c1, c2, c3] as const);
   return (
     <div className="bc-choices" data-picked={picked === null ? undefined : beads.indexOf(picked)}>
       <JudgeButtons size="compact" choices={choices} onPick={onPick} disabled={disabled} order={kept ? beads.map((_, i) => i) : undefined} />

@@ -8,11 +8,10 @@ import {
   JudgeButtons,
   MoneyPic,
   MoreExamples,
-  NUMBERS,
   NextButton,
   NumberChoices,
-  Piece,
   PickPlace,
+  Piece,
   PractiseButton,
   Scene,
   Spot,
@@ -20,11 +19,13 @@ import {
   TapButton,
   Txt,
   WhyChooser,
+  at,
+  celebrate,
   money,
   moneyWords,
+  numberLine,
   pieceFromKey,
   pieceKey,
-  celebrate,
   sfx,
   shuffle,
   splitAmount,
@@ -135,12 +136,12 @@ export function TenStep({ onNext }: { onNext: () => void }) {
     onSettle: (b) => {
       const total = stacksTotal(b.rappen);
       if (total < 100) {
-        if (total > 0) k.say(NUMBERS[`n${total}`]);
+        if (total > 0) k.say(numberLine(total));
         return;
       }
       setOptions(tenOptions());
       setPart("choice");
-      k.say(NUMBERS.n100, { then: () => k.say(T.ten.ask, { mood: "thinking" }) });
+      k.say(numberLine(100), { then: () => k.say(T.ten.ask, { mood: "thinking" }) });
     },
   });
   useHelp(part === "choice" ? T.ten.askHelp : part === "done" ? T.shared.next : null);
@@ -450,8 +451,8 @@ export function WhyStep({ onNext }: { onNext: () => void }) {
           <PlateMoney lang={lang} pieces={PLATE5[lang](50)} size={32} />
           {showC && (
             <span className="mp-small-tags">
-              <span className="mp-tag-chip">{money(lang, plateAmount(PLATES[lang][1]))}</span>
-              <span className="mp-tag-chip">{money(lang, plateAmount(PLATES[lang][0]))}</span>
+              <span className="mp-tag-chip">{money(lang, plateAmount(at(PLATES[lang], 1, "plate")))}</span>
+              <span className="mp-tag-chip">{money(lang, plateAmount(at(PLATES[lang], 0, "plate")))}</span>
             </span>
           )}
         </div>

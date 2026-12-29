@@ -201,7 +201,7 @@ export const KEYS_ONLY: MidStep = {
       .locator(".mp-counter")
       .evaluate((c) => {
         const [src, tag, bowls] = [".mp-source", ".mp-tag", ".mp-bowls"].map((sel) => c.querySelector(sel));
-        const after = (a: Element | null, b: Element | null) => !!a && !!b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+        const after = (a: Element | null | undefined, b: Element | null | undefined) => !!a && !!b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
         return after(src, tag) && after(tag, bowls);
       });
     expect(order, "DOM order purse, tag, bowls").toBe(true);

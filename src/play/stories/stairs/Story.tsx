@@ -13,6 +13,7 @@ import {
   StartButton,
   TitleCard,
   Txt,
+  at,
   celebrate,
   pick as pickLine,
   sfx,
@@ -30,7 +31,7 @@ import type { K } from "./draws.ts";
 import { BuilderButtons, NumberRow, RouteRow, StairsLook, Wall, pinsOf, useRouteBuilder } from "./parts.tsx";
 import type { Pin } from "./parts.tsx";
 import { Round } from "./practice.tsx";
-import { FIB, keyOf, nextCardFor, routes } from "./routes.ts";
+import { FIB, fib, keyOf, nextCardFor, routes } from "./routes.ts";
 import { SortBoard } from "./sort.tsx";
 import { T } from "./text.ts";
 
@@ -145,7 +146,7 @@ export function StairsStory() {
       sfx.group();
       const next = [...pinned, { r: route, fly }];
       setWalls({ ...walls, [stair]: next });
-      const full = next.length === FIB[stair];
+      const full = next.length === fib(stair);
       if (stair === 1) {
         if (!firstPin.current) k.say(T.firstPin, { mood: "happy" });
         firstPin.current = true;
@@ -221,7 +222,7 @@ export function StairsStory() {
   // The full 5-step wall and its 8 stay on screen with the end lines; her "Weiter" opens the idea.
   const endFive = (pick: number) => {
     celebrate(k, "task");
-    k.say(pickLine(pick === FIB[5] ? T.doneRight : T.doneOther, 5), { mood: "happy" });
+    k.say(pickLine(pick === fib(5) ? T.doneRight : T.doneOther, 5), { mood: "happy" });
     k.say(T.saved, { queue: true });
   };
   const fiveToIdea = () => {
@@ -235,7 +236,7 @@ export function StairsStory() {
     return (
       <ExampleScene
         key={`${s.visit}:${exIdx}`}
-        ex={EXAMPLES[exIdx]}
+        ex={at(EXAMPLES, exIdx, "stairs example")}
         backLine={exIdx === 0 ? T.toIdea : T.exPrev}
         onBack={() => (exIdx === 0 ? s.go("idea") : openExample(exIdx - 1))}
         onMore={isLast ? undefined : () => openExample(exIdx + 1)}
@@ -345,7 +346,7 @@ export function StairsStory() {
             </div>
             {/* In the claim the 4-step card stays blank: a "?" would tell her the wall is unfinished. */}
             <NumberRow
-              values={shown.map((w) => ((walls[w]?.length ?? 0) === FIB[w] ? FIB[w] : null))}
+              values={shown.map((w) => ((walls[w]?.length ?? 0) === fib(w) ? fib(w) : null))}
               blank={step === "claim" ? [3] : []}
             />
           </Card>

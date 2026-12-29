@@ -7,7 +7,6 @@ import {
   Hint,
   JudgeButtons,
   KIT,
-  NUMBERS,
   NextButton,
   NumberChoices,
   PractiseButton,
@@ -16,6 +15,8 @@ import {
   Txt,
   WhyChooser,
   answerOptions,
+  at,
+  numberLine,
   sfx,
   useCounting,
   useFocusRecovery,
@@ -244,7 +245,7 @@ function SnowPart({ onNext }: { onNext: () => void }) {
   const act = useRef<HTMLDivElement>(null);
   const t = part === 1 ? SNOW1 : SNOW2;
   const done = solved >= t.hidden.length;
-  const current = done ? null : t.hidden[solved];
+  const current = t.hidden[solved] ?? null;
   const num = (k: number) => wagonAt(t.a, t.d, k);
   const hidden = new Set(t.hidden.slice(solved));
   const visibleGaps = [1, 2, 3, 4, 5].filter((i) => !hidden.has(i) && !hidden.has(i + 1) && !checked.includes(i));
@@ -319,7 +320,7 @@ function SnowPart({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         <div ref={act} style={{ display: "contents" }}>
-          {asking && current !== null && <NumberChoices key={`${part}-${solved}`} options={opts[part][solved]} onPick={pick} />}
+          {asking && current !== null && <NumberChoices key={`${part}-${solved}`} options={at(opts[part], solved, "options")} onPick={pick} />}
           {done && <NextButton onClick={part === 1 ? toPart2 : onNext} />}
         </div>
       </Actions>
@@ -419,11 +420,11 @@ function TunnelPart({ onNext }: { onNext: () => void }) {
     const c = [...counted, i];
     setCounted(c);
     if (c.length < 3) {
-      k.say(NUMBERS[`n${c.length}`]);
+      k.say(numberLine(c.length));
       return;
     }
     setPhase("gaps");
-    k.say(NUMBERS.n3, { then: () => k.say(T.tunnel.three, { then: () => k.say(T.tunnel.gapsAsk) }) });
+    k.say(numberLine(3), { then: () => k.say(T.tunnel.three, { then: () => k.say(T.tunnel.gapsAsk) }) });
   };
   const pickGaps = (n: number) => {
     k.cut();

@@ -10,15 +10,16 @@ import {
   MoneyPic,
   SameOrDifferent,
   Scene,
+  at,
+  celebrate,
   fewestPieces,
   money,
   splitAmount,
   stacksTotal,
+  useFocusRecovery,
   useHelp,
   useKitty,
   useLangChange,
-  useFocusRecovery,
-  celebrate,
 } from "../../kit/index.ts";
 import type { Band, Bi, PracticeSpec } from "../../kit/index.ts";
 import { CounterView, PriceTag, useCounter } from "./Counter.tsx";
@@ -307,7 +308,7 @@ function PairRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "pair" }>; k
   useHelp(done ? T.practice.doneHelp : verdict === null ? T.practice.pairHelp : slips.length === 0 ? T.practice.pairCheck : T.practice.pairSecond);
   // At done the counter leaves with the focus in it: focus goes to Nochmal, never to the page.
   useFocusRecovery(STORY, FOCUS.again, done);
-  const target = values[Math.min(slips.length, 1)];
+  const target = at(values, Math.min(slips.length, 1), "pair value");
   const c = useCounter({
     lang,
     source: "kasse",
@@ -323,7 +324,7 @@ function PairRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "pair" }>; k
           k.say(T.practice.pairSecond, { queue: swapped });
           return;
         }
-        setSlips([slips[0], b]);
+        setSlips([at(slips, 0, "first slip"), b]);
         c.reset(EMPTY_BOWLS);
         setDone(true);
         kept.slips = 2;
@@ -349,7 +350,7 @@ function PairRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "pair" }>; k
         {values.map((v, i) => (
           <span key={i} className="mp-pair-tag">
             <span className="mp-tag-chip" role="img" aria-label={T.label.tag(v, v)[lang]}>
-              {money(lang, v, { decimals: signDecimals(forms[i]) })}
+              {money(lang, v, { decimals: signDecimals(at(forms, i, "pair form")) })}
             </span>
             {slips[i] && <Slip b={slips[i]} />}
           </span>

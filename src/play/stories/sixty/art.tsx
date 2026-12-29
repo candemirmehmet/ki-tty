@@ -1,7 +1,7 @@
 // Story pictures. Static unless a prop says otherwise; every motion has a calm variant.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { GOLD, HAND_INK, calmMotion, polar, wedgePath } from "../../kit/index.ts";
+import { GOLD, HAND_INK, at, calmMotion, polar, wedgePath } from "../../kit/index.ts";
 
 const RIM = "#5B3A29";
 const FACE = "#FFF8EC";
@@ -111,7 +111,9 @@ export function HillSvg({ t, calm }: { t: number; calm: boolean }) {
   const along = (pts: number[][], f: number) => {
     const seg = Math.min(pts.length - 2, Math.floor(f * (pts.length - 1)));
     const u = f * (pts.length - 1) - seg;
-    return { x: pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * u, y: pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * u };
+    const [x0 = 0, y0 = 0] = at(pts, seg, "path");
+    const [x1 = 0, y1 = 0] = at(pts, seg + 1, "path");
+    return { x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u };
   };
   const tt = Math.max(0, Math.min(90, t));
   const p = tt <= 45 ? along(up, tt / 45) : along(down, (tt - 45) / 45);

@@ -1,7 +1,7 @@
 // Three examples inside the idea step: Mama's fabric, Papa's attic wall, Opa's garden path. Any pick shows
 // the solved board at once (no watch), the rows are counted, then KI-tty names the number.
 import { useEffect, useState } from "react";
-import { Hint, NumberChoices, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Hint, NumberChoices, at, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, GridCell, Who } from "../../kit/index.ts";
 import type { Look } from "./art.tsx";
 import { PAPER_EDGE } from "./art.tsx";
@@ -24,7 +24,7 @@ export const EXAMPLES: readonly Ex[] = [
 ];
 
 export function ExampleBoard({ index }: { index: number }) {
-  const ex = EXAMPLES[index];
+  const ex = at(EXAMPLES, index, "slanted-bed example");
   const k = useKitty();
   const c = useCounting();
   const [pick, setPick] = useState<number | null>(null);

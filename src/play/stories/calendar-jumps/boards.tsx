@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 import {
   Actions,
   BigButton,
-  FLY,
   ClockFace,
+  FLY,
   GridTap,
   Hint,
   JudgeButtons,
@@ -21,6 +21,7 @@ import {
   Txt,
   WEEKDAYS,
   WhyChooser,
+  at,
   celebrate,
   monthLayout,
   sfx,
@@ -69,7 +70,7 @@ function Strip({ wd, d, plus, who, arrived, todayPic, skate = false }: { wd: num
   const { calm } = useKitty();
   return (
     <div className="cj-strip">
-      <Chip pic={todayPic ?? <SunSvg size={32} />} text={T.chipDay(WEEKDAYS[wd].short, d)} />
+      <Chip pic={todayPic ?? <SunSvg size={32} />} text={T.chipDay(at(WEEKDAYS, wd, "weekday").short, d)} />
       <span className="cj-arrow" aria-hidden="true">
         →
       </span>
@@ -374,7 +375,7 @@ export function ClaimBoard({ scope, onNext }: { scope: string; onNext: () => voi
     ) : (
       <span className="cj-claimed">
         <AskSvg size={28} />
-        <span className="cj-think">{WEEKDAYS[1].short[k.lang]}</span>
+        <span className="cj-think">{at(WEEKDAYS, 1, "weekday").short[k.lang]}</span>
       </span>
     ),
   };

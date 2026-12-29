@@ -22,6 +22,7 @@ import {
   Txt,
   WhyChooser,
   celebrate,
+  must,
   sfx,
   showMe,
   useCounting,
@@ -265,7 +266,7 @@ export function MomentsBoard({ onNext }: { onNext: () => void }) {
       k.say(T.sameEight, { queue: true });
       return;
     }
-    k.say(MOMENT_LINE[h]);
+    k.say(must(MOMENT_LINE[h], "moment line"));
     if (h === 18) k.say(T.predictSleep, { queue: true });
   };
   const settledRef = useRef(settled);

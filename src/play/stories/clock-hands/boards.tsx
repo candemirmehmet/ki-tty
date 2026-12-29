@@ -15,11 +15,11 @@ import {
   TurnButton,
   WhyChooser,
   answerOptions,
+  at,
   celebrate,
   handsApart,
   mod,
   sfx,
-  shuffle,
   useCounting,
   useHelp,
   useKitty,
@@ -136,7 +136,7 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
   const [cards, setCards] = useState({ short: false, long: false });
   const [glow, setGlow] = useState<Hand | null>(null);
   const [flash, setFlash] = useFlash<Hand>(1000);
-  const [order] = useState<readonly Hand[]>(() => shuffle(["short", "long"] as const));
+  const [order] = useState<readonly [Hand, Hand]>(() => (Math.random() < 0.5 ? ["short", "long"] : ["long", "short"]));
   const [askIdx, setAskIdx] = useState(0);
   const [v, setV] = useState(180);
   const [sw, setSw] = useState<ClockFaceProps["sweep"]>(null);
@@ -167,7 +167,7 @@ export function NamesBoard({ cycle, onNext }: { cycle: number; onNext: () => voi
         return;
       }
       // The board changes at once: both cards, the hands move to a new hour, the first question.
-      const to = CHECK[cycle % CHECK.length];
+      const to = at(CHECK, cycle % CHECK.length, "check time");
       const key = ++keys.current;
       setCards({ short: true, long: true });
       setGlow(null);
@@ -623,7 +623,7 @@ export function HalfBoard({ onNext }: { onNext: () => void }) {
   const stop = nextStop(tc.v, HALF_TARGET);
   const guide: ClockFaceProps["guide"] =
     phase === "a" ? { knob: "from", number: { n: 6, kind: "to" } } : phase === "b" && !over && !stop.round ? { knob: "from", number: { n: stop.n, kind: "to" } } : undefined;
-  const ghostAt = phase === "done" ? [300, 360] : [180, 240];
+  const ghostAt: readonly [number, number] = phase === "done" ? [300, 360] : [180, 240];
 
   return (
     <>

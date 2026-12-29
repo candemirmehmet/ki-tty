@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, ClockFace, Dial, EMPH, FLY, Hint, NextButton, POP, Person, PickPlace, Piece, Scene, Txt, WEEKDAYS, calmMotion, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, Dial, EMPH, FLY, Hint, NextButton, POP, Person, PickPlace, Piece, Scene, Txt, WEEKDAYS, at, calmMotion, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSweep, DialTurn, Who } from "../../kit/index.ts";
 import { BagSvg, CakeSvg, KiteSvg, SeasonIcon, SunSvg, WallCalendarSvg, seasonOf } from "./art.tsx";
 import type { Season } from "./art.tsx";
@@ -52,7 +52,7 @@ export function WeekBoard({ onNext }: { onNext: () => void }) {
       k.react("hop");
       k.say(T.weekRound, { mood: "happy" });
       k.say(T.weekMore, { queue: true });
-    } else k.say(DAY_LINES[d - 1]);
+    } else k.say(at(DAY_LINES, d - 1, "day line"));
     return true;
   };
 

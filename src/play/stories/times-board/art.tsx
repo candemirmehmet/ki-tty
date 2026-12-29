@@ -91,10 +91,10 @@ export type Way = "left" | "right" | "two";
 export function WayPicture({ way }: { way: Way }) {
   const c = 18;
   const mid = (i: number) => i * c + c / 2 + 1;
-  const end = way === "left" ? [0, 1] : way === "right" ? [2, 1] : [1, 2];
+  const end: readonly [number, number] = way === "left" ? [0, 1] : way === "right" ? [2, 1] : [1, 2];
   const pts = [
-    [1, 0],
-    [1, 1],
+    [1, 0] as const,
+    [1, 1] as const,
     end,
   ].map(([x, y]) => `${mid(x)},${mid(y)}`);
   return (

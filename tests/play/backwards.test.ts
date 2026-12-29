@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import type { Band } from "../../src/play/kit/practice.ts";
 import { calcOptions, calcReply, moved, predictOptions, rightDir } from "../../src/play/stories/backwards/chain.ts";
@@ -20,8 +21,8 @@ function steepQuestions(n: number): Q[] {
   for (const d of sample(SPEC, "steep", n)) {
     const c = chainOf(d);
     c.events.forEach((ev, j) => {
-      const after = c.values[j + 1];
-      seen.set(`${ev.op}:${ev.n}:${after}`, { ev, after, v: c.values[j] });
+      const after = at(c.values, j + 1);
+      seen.set(`${ev.op}:${ev.n}:${after}`, { ev, after, v: at(c.values, j) });
     });
   }
   return [...seen.values()];

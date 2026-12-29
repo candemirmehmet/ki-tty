@@ -31,8 +31,8 @@ async function choicesApart(page: Page, what: string): Promise<void> {
       const bs = [...box.querySelectorAll<HTMLElement>("button")].filter((b) => b.offsetParent);
       bs.forEach((b, i) => {
         if (b.scrollWidth > b.clientWidth + 1) out.push(`cut: ${b.textContent}`);
-        if (i === 0) return;
         const a = bs[i - 1];
+        if (a === undefined) return;
         if (a.offsetTop !== b.offsetTop) out.push(`two rows: ${b.textContent}`);
         const gap = b.offsetLeft - (a.offsetLeft + a.offsetWidth);
         if (gap < 8) out.push(`gap ${gap}: ${a.textContent} | ${b.textContent}`);

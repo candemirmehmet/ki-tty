@@ -1,7 +1,7 @@
 // Practice: set the cuckoo clock, read it, or say how many rounds lie between two full hours.
 // A time is minutes on the 12 hour dial; a counts half hours from 12:00.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, handsApart, mod, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, at, celebrate, handsApart, mod, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw, Practice, Who } from "../../kit/index.ts";
 import type { ReactNode } from "react";
 import { BackRoundButton, LABELS, PersonWithWatch, RoundButton } from "./boards.tsx";
@@ -35,7 +35,7 @@ export function PracticeStep({ practice, onBack }: { practice: Practice<K>; onBa
     );
   }
   const round = p.round;
-  return <Round key={round} draw={p.nums} band={p.band} who={WHO[round % 4]} onDone={() => setDoneRound(round)} bar={bar} />;
+  return <Round key={round} draw={p.nums} band={p.band} who={at(WHO, round % WHO.length)} onDone={() => setDoneRound(round)} bar={bar} />;
 }
 
 interface RoundProps {

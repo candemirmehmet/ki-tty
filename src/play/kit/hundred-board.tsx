@@ -8,6 +8,7 @@ import { Grid, GridAt, GridTap } from "./grid.tsx";
 import type { GridOutline } from "./grid.tsx";
 import { Decision } from "./guide.tsx";
 import { cellOf, numberAt } from "./hundred-math.ts";
+import { at as atIndex } from "./at.ts";
 import { useKitty } from "./kitty.tsx";
 import { useShow } from "./show.ts";
 import { useRoving } from "./targets.tsx";
@@ -258,7 +259,7 @@ export function HundredBoard(props: HundredBoardProps) {
       const p = cellOf(n, start);
       return { x: p.c * pitch + pitch / 2 - size / 2, y: p.r * pitch + pitch / 2 - size / 2 };
     };
-    const b = centre(hop.path[i]);
+    const b = centre(atIndex(hop.path, i, "hop path"));
     const ms = HOP_MS / 2 / 1000;
     if (i === 0) {
       paw = (
@@ -267,7 +268,7 @@ export function HundredBoard(props: HundredBoardProps) {
         </motion.div>
       );
     } else {
-      const a = centre(hop.path[i - 1]);
+      const a = centre(atIndex(hop.path, i - 1, "hop path"));
       // The apex stays inside the board, so a hop on the top line or across a line end is never clipped.
       const apex = Math.max(0, Math.min(a.y, b.y) - pitch * 0.6);
       paw = (

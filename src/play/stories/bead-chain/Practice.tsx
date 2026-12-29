@@ -15,6 +15,7 @@ import {
   PracticeBar,
   Scene,
   celebrate,
+  must,
   sfx,
   useFocusRecovery,
   useHelp,
@@ -301,7 +302,7 @@ function EndView({ round, practice, back, onDone }: RoundProps & { round: EndRou
   useHelp(endHelp(phase));
   useFocusRecovery(phase === "verdict" ? scene : act, phase === "done" ? ".pl-practice .pl-big" : phase === "verdict" ? ".pl-decision button" : "button:not(.pl-back)", phase);
   useEffect(() => {
-    k.say(CLAIM_LINE[far], { mood: "proud" });
+    k.say(must(CLAIM_LINE[far], "claim line"), { mood: "proud" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: KI-tty's claim, once per round
   const verdict = (id: "yes" | "no") => {
     k.cut();

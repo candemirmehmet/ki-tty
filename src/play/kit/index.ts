@@ -1,4 +1,5 @@
 // Everything a story needs, from one place: import from "../../kit/index.ts".
+export { at, last, must, pickFrom } from "./at.ts";
 export * from "./art.tsx";
 export { PickPlace, Piece, Spot, ToKitty } from "./drag.tsx";
 export type { OnPlace, PieceProps, SpotProps } from "./drag.tsx";
@@ -51,7 +52,7 @@ export {
   wedgePath,
 } from "./clock-math.ts";
 export type { HandKind, Ring, Scale } from "./clock-math.ts";
-export { MONTHS, WEEKDAYS, addDays, daysIn, monthLayout, spanLayout } from "./calendar-math.ts";
+export { MONTHS, WEEKDAYS, addDays, daysIn, monthAt, monthLayout, spanLayout } from "./calendar-math.ts";
 export {
   PIECES,
   addPiece,
@@ -108,7 +109,7 @@ export {
 } from "./practice.ts";
 export type { Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
 export { sfx, wrongPickSound } from "./sound.ts";
-export { NUMBERS, joined, pick, variants } from "./pieces.ts";
+export { NUMBERS, joined, numberLine, pick, variants } from "./pieces.ts";
 export type { Variants } from "./pieces.ts";
 export type { SoundName } from "./sound.ts";
 export { count, one, sein, trCase, trToo } from "./numbers.ts";

@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -184,10 +185,10 @@ describe("kit Hint", () => {
     act(() => vi.advanceTimersByTime(10));
     const mine = () => spoken.filter((s) => s.text === line.de);
     expect(mine()).toHaveLength(1);
-    expect(mine()[0].opts).toMatchObject({ queue: true });
+    expect(at(mine(), 0).opts).toMatchObject({ queue: true });
     fireEvent.click(screen.getByRole("button", { name: /Leg es hin/ }));
     expect(mine()).toHaveLength(2);
-    expect(mine()[1].opts).toMatchObject({ aside: true });
+    expect(at(mine(), 1).opts).toMatchObject({ aside: true });
   });
 
   it("silent shows the line and does not read it", () => {

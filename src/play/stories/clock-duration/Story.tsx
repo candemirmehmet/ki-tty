@@ -13,6 +13,7 @@ import {
   StartButton,
   TitleCard,
   WhyChooser,
+  at,
   sfx,
   useKitty,
   usePractice,
@@ -66,7 +67,7 @@ export function ClockDurationStory() {
     const list = SETTINGS[b];
     const forceAsk0 = b === "steep" && !t.steepSeen;
     if (b === "steep") t.steepSeen = true;
-    meta.current = { setting: list[t.n % list.length], forceAsk0 };
+    meta.current = { setting: at(list, t.n % list.length, "setting"), forceAsk0 };
     t.n += 1;
     practice.next(band);
   };
@@ -85,7 +86,7 @@ export function ClockDurationStory() {
         const i = exStart.current;
         exStart.current = 0;
         setExIdx(i);
-        k.say(EXAMPLES[i].line, { mood: "curious" });
+        k.say(at(EXAMPLES, i, "clock-duration example").line, { mood: "curious" });
       }
       if (id === "practice") {
         from.current = nextFrom.current ?? "examples";
@@ -103,7 +104,7 @@ export function ClockDurationStory() {
     if (step === "examples") {
       k.cut();
       setExIdx(i);
-      k.say(EXAMPLES[i].line, { mood: "curious" });
+      k.say(at(EXAMPLES, i, "clock-duration example").line, { mood: "curious" });
     } else {
       exStart.current = i;
       s.go("examples");

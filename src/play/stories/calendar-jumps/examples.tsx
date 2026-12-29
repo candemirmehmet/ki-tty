@@ -1,6 +1,6 @@
 // The three examples: KI-tty turns the whole weeks on the wheel, she taps the day the rest leads to.
 import { useEffect, useState } from "react";
-import { Actions, BackArrow, Hint, KIT, MoreExamples, Person, PractiseButton, Scene, WEEKDAYS, afterMisses, pick as pickLine, sfx, useCounting, useHelp, useKitty, useMisses, useWatch } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, KIT, MoreExamples, Person, PractiseButton, Scene, WEEKDAYS, afterMisses, at, pick as pickLine, sfx, useCounting, useHelp, useKitty, useMisses, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { SunSvg } from "./art.tsx";
 import { BeadBar, Chip, WeekWheel, mod7, useWheel } from "./parts.tsx";
@@ -122,7 +122,7 @@ export function ExampleBoard({ ex, first, last, onBack, onMore, onPractise }: { 
         <div className="cj-col">
           <div className="cj-card">
             <Person who={ex.who} size={56} />
-            <Chip pic={<SunSvg size={28} />} text={T.today(WEEKDAYS[ex.s].short)} />
+            <Chip pic={<SunSvg size={28} />} text={T.today(at(WEEKDAYS, ex.s, "weekday").short)} />
             <Chip text={`+${ex.j}`} />
           </div>
           <BeadBar total={ex.j} segs={splitSegs(ex.j)} size={16} split />

@@ -1,7 +1,8 @@
 // Scene money, practice draws and answer options for money-point. Pure (no React, no text.ts), so the test loads it in Node.
+import { at, pickFrom } from "../../kit/at.ts";
 import { pieceFromKey } from "../../kit/money-math.ts";
 import type { MoneyPiece, PerLang } from "../../kit/money-math.ts";
-import { claimRound, drawNumbers, kittyRight, poolOptions, randInt, shuffle } from "../../kit/practice.ts";
+import { claimRound, drawNumbers, kittyRight, poolOptions, shuffle } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec, Ranges } from "../../kit/practice.ts";
 import type { Lang } from "../../kit/types.ts";
 import { EMPTY_BOWLS } from "./counter.ts";
@@ -239,7 +240,7 @@ function perLang<K extends string>(spec: PerLang<PracticeSpec<K>>, band: Band, k
 }
 
 export function drawRound(band: Band, o: { readonly claim?: boolean; readonly truth?: boolean; readonly kind?: RoundKind } = {}): Draws {
-  const kind: RoundKind = o.kind ?? (band === "normal" ? ((o.claim ?? claimRound()) ? "claim" : "pay") : STEEP_KINDS[randInt(0, STEEP_KINDS.length - 1)]);
+  const kind: RoundKind = o.kind ?? (band === "normal" ? ((o.claim ?? claimRound()) ? "claim" : "pay") : pickFrom(STEEP_KINDS));
   switch (kind) {
     case "pay":
     case "fewest": {
@@ -248,9 +249,9 @@ export function drawRound(band: Band, o: { readonly claim?: boolean; readonly tr
     }
     case "claim": {
       const truth = o.truth ?? kittyRight();
-      const de = drawNumbers(CLAIM.de.normal, (n) => claimTrue(FORMS[n.f], CARDS[n.c]) === truth);
+      const de = drawNumbers(CLAIM.de.normal, (n) => claimTrue(at(FORMS, n.f, "FORMS"), at(CARDS, n.c, "CARDS")) === truth);
       const tr = drawNumbers(CLAIM.tr.normal);
-      return { kind, a: { de: de.a, tr: tr.a }, form: FORMS[de.f], card: CARDS[de.c] };
+      return { kind, a: { de: de.a, tr: tr.a }, form: at(FORMS, de.f, "FORMS"), card: at(CARDS, de.c, "CARDS") };
     }
     case "basket": {
       const de = basketPrices(drawIn(BASKET.de, "steep"), "de");
@@ -259,7 +260,7 @@ export function drawRound(band: Band, o: { readonly claim?: boolean; readonly tr
     }
     case "pair": {
       const n = perLang(PAIR, "steep", ["p", "s"]);
-      const pair = PAIRS[n.de.p];
+      const pair = at(PAIRS, n.de.p, "PAIRS");
       const [left, right] = n.de.s === 1 ? [pair.forms[1], pair.forms[0]] : pair.forms;
       return { kind, a: { de: n.de.a, tr: n.tr.a }, left, right, same: pair.same };
     }

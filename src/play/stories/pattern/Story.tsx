@@ -20,6 +20,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  at,
   celebrate,
   sfx,
   useCounting,
@@ -114,7 +115,7 @@ export function PatternStory() {
   // Counts the rings one after another, each number spoken.
   const countRings = (keys: readonly [string, number][]) => {
     const run = (i: number) => {
-      const [key, n] = keys[i];
+      const [key, n] = at(keys, i, "ring count");
       count.run(key, n, { speak: true, step: 450, then: i + 1 < keys.length ? () => run(i + 1) : undefined });
     };
     run(0);

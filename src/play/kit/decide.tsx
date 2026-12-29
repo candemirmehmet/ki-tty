@@ -6,6 +6,7 @@ import { HTML_LANG } from "../../ui/lang.ts";
 import { SpeakerIcon } from "./art.tsx";
 import { DECISION_ATTR } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
+import { at } from "./at.ts";
 import { mountOrder } from "./practice.ts";
 import { sfx } from "./sound.ts";
 import { speakLine } from "./speech.ts";
@@ -69,7 +70,7 @@ export function JudgeButtons<I extends string>({
   return (
     <div {...DECISION_ATTR} className="pl-decision" role="group" aria-label={label?.[lang]} data-size={size === "compact" ? "compact" : undefined}>
       {order.map((i) => {
-        const c = choices[i];
+        const c = at(choices, i, "JudgeButtons order");
         return c.picture !== undefined ? (
           <BigButton key={c.id} pop notYet={disabled} tone={c.tone ?? "plain"} label={c.line} focusLine={c.line} onClick={() => onPick(c.id)}>
             {c.picture}
@@ -150,7 +151,7 @@ export function WhyChooser({
   return (
     <div className="pl-why" role="group" data-count={order.length} {...DECISION_ATTR}>
       {order.map((i) => {
-        const r = reasons[i];
+        const r = at(reasons, i, "WhyChooser order");
         return (
           <div key={r.id} className="pl-why-item" data-tried={tried.has(r.id) || undefined}>
             <motion.button

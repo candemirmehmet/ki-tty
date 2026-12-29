@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { DigitalClock, FLY, GOLD, Hint, POP, TapButton, TurnButton, calmMotion, useClockShown, useKitty } from "../../kit/index.ts";
+import { DigitalClock, FLY, GOLD, Hint, POP, TapButton, TurnButton, at, calmMotion, useClockShown, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockAround, ClockLabels } from "../../kit/index.ts";
 import { GoalFlag, INK } from "./art.tsx";
 import { T, digital, durShort, timeSaid } from "./text.ts";
@@ -92,7 +92,8 @@ export function goalAround(at: number, wiggle: number, calm: boolean, icon?: Rea
  */
 export function lineScale(from: number, to: number, marks: readonly number[], width: number, minW: number): (t: number) => number {
   const pts = [...new Set([from, to, ...marks.filter((m) => m > from && m < to)])].sort((a, b) => a - b);
-  const lens = pts.slice(1).map((p, i) => p - pts[i]);
+  const pt = (i: number) => at(pts, i, "lineScale point");
+  const lens = pts.slice(1).map((p, i) => p - pt(i));
   const fixed = lens.map(() => false);
   let k = width / (to - from);
   for (let it = 0; it <= lens.length; it++) {
@@ -111,13 +112,15 @@ export function lineScale(from: number, to: number, marks: readonly number[], wi
   }
   if (k <= 0) return (t) => ((t - from) / (to - from)) * width;
   const xs = [0];
-  lens.forEach((l, i) => xs.push(xs[i] + (fixed[i] ? minW : l * k)));
+  let x = 0;
+  lens.forEach((l, i) => xs.push((x += fixed[i] ? minW : l * k)));
+  const xAt = (i: number) => at(xs, i, "lineScale x");
   return (t) => {
-    if (t <= pts[0]) return 0;
+    if (t <= pt(0)) return 0;
     for (let i = 1; i < pts.length; i++) {
-      if (t <= pts[i]) return xs[i - 1] + ((t - pts[i - 1]) / (pts[i] - pts[i - 1])) * (xs[i] - xs[i - 1]);
+      if (t <= pt(i)) return xAt(i - 1) + ((t - pt(i - 1)) / (pt(i) - pt(i - 1))) * (xAt(i) - xAt(i - 1));
     }
-    return xs[xs.length - 1];
+    return x;
   };
 }
 

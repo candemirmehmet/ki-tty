@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { at, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { ClaimBoard, HopBoard, IdeaBoard, IntroBoard, TenBoard, WeekBoard, WhyBoard } from "./boards.tsx";
 import { EXAMPLES, ExampleBoard } from "./examples.tsx";
@@ -41,7 +41,7 @@ export function CalendarJumpsStory() {
       }
       if (id === "examples") {
         setExIdx(0);
-        k.say(EXAMPLES[0].line, { mood: "curious" });
+        k.say(at(EXAMPLES, 0, "calendar example").line, { mood: "curious" });
       }
       if (id === "practice") practice.next();
     },
@@ -49,7 +49,7 @@ export function CalendarJumpsStory() {
   const openExample = (i: number) => {
     k.cut();
     setExIdx(i);
-    k.say(EXAMPLES[i].line, { mood: "curious" });
+    k.say(at(EXAMPLES, i, "calendar example").line, { mood: "curious" });
   };
 
   const key = `${s.step}-${s.visit}`;
@@ -81,7 +81,7 @@ export function CalendarJumpsStory() {
       board = (
         <ExampleBoard
           key={`${key}-${exIdx}`}
-          ex={EXAMPLES[exIdx]}
+          ex={at(EXAMPLES, exIdx, "calendar example")}
           first={exIdx === 0}
           last={exIdx === EXAMPLES.length - 1}
           onBack={() => (exIdx === 0 ? s.go("idea") : openExample(exIdx - 1))}

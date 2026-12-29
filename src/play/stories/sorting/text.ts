@@ -1,14 +1,14 @@
 // Story "sorting": compare two neighbours, swap, repeat until nothing swaps; then the clever way,
 // merging two sorted rows. Every line here is NEW: a draft without a native-speaker review (ADR-0015).
 // KIT lines (start, back, again, steeper, family names) come from the kit.
-import { variants } from "../../kit/index.ts";
+import { at, variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 
 export type Kind = "pot" | "card" | "book";
 const KINDS: readonly Kind[] = ["pot", "card", "book"];
 /** The variants key of a kind, for lines recorded once per kind. */
 export const kindKey = (kind: Kind): number => KINDS.indexOf(kind);
-const byKind = (make: (kind: Kind) => Bi) => variants([0, 1, 2], (i) => make(KINDS[i]));
+const byKind = (make: (kind: Kind) => Bi) => variants([0, 1, 2], (i) => make(at(KINDS, i)));
 /** The variants key of a compare question: the kind, and which side holds the bigger one. */
 export const cmpKey = (kind: Kind, leftBigger: boolean): number => 2 * kindKey(kind) + (leftBigger ? 0 : 1);
 /** The variants key of a checked pair: pair i (1 to 4) and whether it fits. */
@@ -116,7 +116,7 @@ export const T = {
   }, // NEW
   swapBtn: { de: "Tauschen", tr: "Yer değiştir" }, // NEW
   leaveBtn: { de: "So lassen", tr: "Böyle kalsın" }, // NEW
-  cmpAsk: variants([0, 1, 2, 3, 4, 5], (v) => ({ de: `${CMP[v].de} Tauschen oder so lassen?`, tr: `${CMP[v].tr} Yer değiştirelim mi, böyle mi kalsın?` })), // NEW
+  cmpAsk: variants([0, 1, 2, 3, 4, 5], (v) => ({ de: `${at(CMP, v).de} Tauschen oder so lassen?`, tr: `${at(CMP, v).tr} Yer değiştirelim mi, böyle mi kalsın?` })), // NEW
   noNeed: byKind((kind) => ({
     de: `Hmm, schau nochmal: Links steht schon ${KIND[kind].small.de}. So darf es bleiben. Drück So lassen.`,
     tr: `Hmm, bir daha bak: ${KIND[kind].small.tr} zaten solda. Böyle kalabilir. Böyle kalsın'a bas.`,

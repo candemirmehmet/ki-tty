@@ -18,6 +18,7 @@ import {
   WHY_SETTLE_MS,
   WhyChooser,
   afterMisses,
+  at,
   celebrate,
   pick,
   sfx,
@@ -191,7 +192,7 @@ export function CoinsStory() {
 
   const notesDone = (d: HomeDone) => {
     sfx.group();
-    const paidLine = pick(T.lightDone, NOTES[round]);
+    const paidLine = pick(T.lightDone, at(NOTES, round, "NOTES"));
     if (round === 0) {
       setRound(1);
       const go = () => k.say(T.notes27);
@@ -404,7 +405,7 @@ export function CoinsStory() {
   }
 
   if (step === "notes") {
-    const amt = NOTES[round];
+    const amt = at(NOTES, round, "NOTES");
     return (
       <HomePay
         key={`n${s.visit}-${round}`}

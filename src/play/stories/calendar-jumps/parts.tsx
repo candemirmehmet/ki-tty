@@ -15,6 +15,7 @@ import {
   TURN_COLORS,
   Txt,
   WEEKDAYS,
+  at as atIdx,
   dayAt,
   monthLayout,
   useGrid,
@@ -27,7 +28,7 @@ import { T } from "./text.ts";
 /** Week 1 light blue, 2 light green, 3 lilac, 4 peach; the rest is gold. The same on sheet, beads and wheel. */
 export const WEEK_COLORS: readonly string[] = [TURN_COLORS[0], TURN_COLORS[2], TURN_COLORS[4], TURN_COLORS[3]];
 export const REST = GOLD;
-export const weekColor = (i: number) => WEEK_COLORS[i % WEEK_COLORS.length];
+export const weekColor = (i: number): string => atIdx(WEEK_COLORS, i % WEEK_COLORS.length, "week colour");
 export const mod7 = (n: number) => ((n % 7) + 7) % 7;
 
 export const YEAR = 2026;
@@ -345,7 +346,7 @@ export function WeekWheel({
       n={7}
       size={size}
       label={T.wheelName}
-      labels={taps ? undefined : (p) => WEEKDAYS[p].short}
+      labels={taps ? undefined : (p) => atIdx(WEEKDAYS, p, "weekday").short}
       labelSize={Math.round(0.14 * R)}
       ticks
       slices={slices}

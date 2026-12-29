@@ -15,6 +15,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  at,
   pick as pickLine,
   sfx,
   useHelp,
@@ -506,7 +507,7 @@ export function MachineStory() {
     return (
       <ExampleScene
         key={`${s.visit}:${exIdx}`}
-        ex={EXAMPLES[exIdx]}
+        ex={at(EXAMPLES, exIdx, "machine example")}
         onBack={() => s.go("idea")}
         onMore={last ? undefined : () => openExample(exIdx + 1)}
         onPractice={startPractice}

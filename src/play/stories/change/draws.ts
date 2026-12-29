@@ -1,6 +1,7 @@
 // Practice draws and options of "change", pure: no React and no text.ts, so the test loads it in Node.
 // Each language draws its own amounts (owner question B02 point 1, option A): German Franken with Rappen, Turkish
 // whole lira. The draw ranges are indices; `roundOf` turns them into amounts, and `validRound` is the one rule.
+import { at } from "../../kit/at.ts";
 import { addPiece, pieceKey } from "../../kit/money-math.ts";
 import type { PerLang, Stacks } from "../../kit/money-math.ts";
 import { answerOptions, claimRound, drawNumbers, kittyRight } from "../../kit/practice.ts";
@@ -36,7 +37,7 @@ const RANGES: PerLang<Readonly<Record<Band, Ranges<K>>>> = {
 };
 
 export function roundOf(d: Draw<K>, band: Band, lang: Lang): Round {
-  return { price: PRICE[lang][band](d.price), note: NOTES[lang][band][d.note] ?? NOTES[lang][band][0], band, lang, claim: null };
+  return { price: PRICE[lang][band](d.price), note: NOTES[lang][band][d.note] ?? at(NOTES[lang][band], 0, "NOTES"), band, lang, claim: null };
 }
 
 /** The options' step: 50 Rappen in normal German (prices on the half Franken), 5 Rappen steep, 1 lira. */

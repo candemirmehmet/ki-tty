@@ -1,4 +1,5 @@
 // The practice draws and the hunt's options, pure so they can be checked in Node: no React, no text.
+import { at } from "../../kit/at.ts";
 import type { PracticeSpec } from "../../kit/practice.ts";
 import { poolOptions, shuffle } from "../../kit/practice.ts";
 import { KATZEN, LANDS, SETS, fewest, greedy } from "./money.ts";
@@ -16,7 +17,7 @@ export const SPEC: PracticeSpec<K> = {
   steep: { a: [6, 14], set: [0, 1], win: [0, 1] },
   where: (n, band) => {
     if (band === "normal") return greedy(n.a, SETS.de).length >= 2 && greedy(n.a, SETS.tr).length >= 2;
-    const values = LANDS[n.set].values;
+    const values = at(LANDS, n.set, "LANDS").values;
     const g = greedy(n.a, values).length;
     const lose = g > fewest(n.a, values);
     return n.win === 1 ? !lose && g <= 3 && (g - 1) * Math.max(...values) < n.a : lose;

@@ -2,7 +2,7 @@
 // and as a small picture), the stone strip of leap years, and the story's CSS.
 import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
-import { Dial, GOLD, MONTHS, POP, Spot, calmMotion, daysIn, polar, useDial, useKitty } from "../../kit/index.ts";
+import { Dial, GOLD, POP, Spot, at, calmMotion, daysIn, monthAt as monthNames, must, polar, useDial, useKitty } from "../../kit/index.ts";
 import type { Bi, DialHand, DialSlice, DialSlot, DialTurn, Who } from "../../kit/index.ts";
 import { FistsG, FistsSvg, LEN_COLOR, SEASON, SeasonGlyph, seasonOf } from "./art.tsx";
 import type { Season } from "./art.tsx";
@@ -74,7 +74,7 @@ export function SlotFace({ m, size, num = false, chip, live = false }: { m: numb
   const { lang } = useKitty();
   return (
     <span className="year-slot" data-live={live || undefined} style={{ fontSize: Math.round(size * 0.26), ...(live ? { width: size - 8, height: size - 8 } : null) }}>
-      <b>{MONTHS[mon(m) - 1].short[lang]}</b>
+      <b>{monthNames(mon(m)).short[lang]}</b>
       {num && <small>{mon(m)}</small>}
       {chip}
     </span>
@@ -212,7 +212,7 @@ export function PlaceChip({ m }: { m: number }) {
       animate={{ scale: 1, opacity: 1 }}
       transition={calmMotion(calm, POP)}
     >
-      <b>{MONTHS[m - 1].short[lang]}</b>
+      <b>{monthNames(m).short[lang]}</b>
       <span>{n}</span>
       {m === 2 && <i className="year-chip-star">29</i>}
     </motion.span>
@@ -307,14 +307,14 @@ export function MiniFists({
       ))}
       {months.map((m) => {
         const hill = isHill(m);
-        const x = PLACE_X[m] - 30;
+        const x = must(PLACE_X[m], "month place") - 30;
         const y = placeY(hill);
         return (
           <g key={m}>
             {outline.includes(m) && <circle cx={x} cy={y} r={40} fill="none" stroke={GOLD} strokeWidth={6} />}
             <circle cx={x} cy={y} r={34} fill={lit.includes(m) ? LEN_COLOR(len(m)) : hill ? "#FFF3C4" : m === 2 ? "#EFE6FB" : "#DCEAFB"} stroke={LEN_COLOR(len(m))} strokeWidth={lit.includes(m) ? 6 : 3} />
             <text x={x} y={y + 14} fontSize={40} fontWeight={800} textAnchor="middle" fill="#3b3a55">
-              {MONTHS[m - 1].short[lang]}
+              {monthNames(m).short[lang]}
             </text>
           </g>
         );
@@ -377,7 +377,7 @@ export function StoneStrip({
         </div>
       ))}
       {flagYear !== undefined && flag && (
-        <div className="year-flag" style={{ left: xOf(0) + stone / 2 + ((flagYear - years[0]) / 4) * (stone + gap) - 6, top: 0 }}>
+        <div className="year-flag" style={{ left: xOf(0) + stone / 2 + ((flagYear - at(years, 0, "years")) / 4) * (stone + gap) - 6, top: 0 }}>
           {flag}
           <span>{flagYear}</span>
         </div>

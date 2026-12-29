@@ -126,15 +126,19 @@ export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: b
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening lines
 
   const units = (panel: PanelId): readonly string[] => (spec.grouped ? spec.orders[panel] : itemSeq(spec, panel));
+  /** Whose unit comes at place n of a panel; null once the panel is full. */
+  const whoAt = (panel: PanelId, n: number): Who | null => {
+    const unit = units(panel)[n];
+    return unit === undefined ? null : whoOf(unit);
+  };
   const total = (list: readonly string[]) =>
     spec.grouped ? list.reduce((s, w) => s + (spec.amounts[w as Who] ?? 0), 0) : list.length;
   const sum = total(units("left"));
 
   // Whose things are next in the holder she is filling; null when she is not filling.
   const fillPanel: PanelId | null = step === "a" ? "left" : step === "b" ? "right" : null;
-  const fillUnits = fillPanel ? units(fillPanel) : [];
   const fillCount = fillPanel ? placed[fillPanel].length : 0;
-  const nextWho: Who | null = fillPanel && fillCount < fillUnits.length ? whoOf(fillUnits[fillCount]) : null;
+  const nextWho: Who | null = fillPanel ? whoAt(fillPanel, fillCount) : null;
   useHelp(
     nextWho ? (spec.help[nextWho] ?? spec.doIt) : step === "decide" ? spec.decideHelp : step === "done" ? (last ? T.helpExLast : T.helpExMore) : null,
   );
@@ -147,7 +151,8 @@ export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: b
     const list = placed[panel];
     if (list.includes(unit)) return false;
     k.cut();
-    const expected = whoOf(units(panel)[list.length]);
+    const expected = whoAt(panel, list.length);
+    if (expected === null) return false;
     if (whoOf(unit) !== expected) {
       k.react("wrongPick");
       k.say(spec.turn[expected] ?? T.turn[expected]);
@@ -155,7 +160,7 @@ export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: b
     }
     const next = [...list, unit];
     setPlaced((p) => ({ ...p, [panel]: next }));
-    const after = next.length < units(panel).length ? whoOf(units(panel)[next.length]) : null;
+    const after = whoAt(panel, next.length);
     // A new giver's turn is said aloud, so she hears whose turn it is without a wrong try.
     if (after && after !== whoOf(unit)) k.say(spec.turn[after] ?? T.turn[after]);
     if (next.length === units(panel).length) {
@@ -207,7 +212,7 @@ export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: b
             {(["left", "right"] as const).map((panel) => {
               const active = (panel === "left" && step === "a") || (panel === "right" && step === "b");
               const list = placed[panel];
-              const expected = list.length < units(panel).length ? whoOf(units(panel)[list.length]) : null;
+              const expected = whoAt(panel, list.length);
               const placedWho = spec.orders[panel].filter((w) => list.some((u) => whoOf(u) === w));
               let badge = 0;
               return (

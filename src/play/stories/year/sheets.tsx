@@ -2,7 +2,7 @@
 // Februar to Juni and guesses the rest with a pattern; she checks Juli and August and judges the pattern.
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Actions, FLY, GridPiece, Hint, JudgeButtons, MONTHS, MonthSheet, NextButton, PickPlace, Scene, calmMotion, dayAt, monthLayout, pick, polar, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, FLY, GridPiece, Hint, JudgeButtons, MonthSheet, NextButton, PickPlace, Scene, at, calmMotion, dayAt, monthAt, monthLayout, must, pick, polar, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { Abs, CenterDisc, DayChip, SlotFace, YEAR, YearRing, len } from "./parts.tsx";
 import { BdStickers, allBirthdays } from "./rings.tsx";
 import { T } from "./text.ts";
@@ -11,11 +11,12 @@ type Phase = "open" | "drag" | "show" | "judge" | "done";
 
 // KI-tty's show: five mini sheets (pitch 12), Februar to Juni.
 const MINI: Readonly<Record<number, readonly [number, number]>> = { 2: [392, 40], 3: [480, 40], 4: [568, 40], 5: [436, 160], 6: [524, 160] };
+const mini = (m: number) => must(MINI[m], "mini sheet");
 const RING = { x: 8, y: 8, R: 180, slotR: 130 } as const;
 const slotPoint = (m: number) => polar(RING.x + RING.R, RING.y + RING.R, RING.slotR, m * 30);
 const lastDayPoint = (m: number) => {
-  const [sx, sy] = MINI[m];
-  const cell = monthLayout(YEAR, m).cells[len(m) - 1];
+  const [sx, sy] = mini(m);
+  const cell = at(monthLayout(YEAR, m).cells, len(m) - 1, "last day");
   return { x: sx + cell.c * 12 + 6, y: sy + cell.r * 12 + 6 };
 };
 
@@ -168,8 +169,8 @@ export function SheetsBoard({ onNext, you }: { onNext: () => void; you: number |
 
             {minis &&
               [2, 3, 4, 5, 6].map((m) => (
-                <Abs key={m} x={MINI[m][0]} y={MINI[m][1] - 22} style={{ display: "block" }}>
-                  <div className="year-mini-name">{MONTHS[m - 1].short[lang]}</div>
+                <Abs key={m} x={mini(m)[0]} y={mini(m)[1] - 22} style={{ display: "block" }}>
+                  <div className="year-mini-name">{monthAt(m).short[lang]}</div>
                   <MonthSheet year={YEAR} month={m} pitch={12} title={false} weekdays={false} label={T.lblSheet(m, YEAR)} look={(d) => (d === len(m) ? { mark: "circled" } : undefined)} />
                 </Abs>
               ))}

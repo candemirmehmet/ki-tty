@@ -2,7 +2,7 @@
 // into 2, 3, 4, 5, 6, 10 and 12 parts, KI-tty's clock of 100 does not share into 3. Every line is a NEW draft
 // for the owner (ADR-0015). [CHECK] with the family: "saniye ibresi", "pul" for the tokens, "Sıra değişsin",
 // "eineinhalb Stunden". Each language says a time its own way (halb vier, üç buçuk, 15.30 Uhr).
-import { variants } from "../../kit/index.ts";
+import { at, must, variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { count, trCase } from "../../kit/numbers.ts";
 
@@ -191,8 +191,8 @@ export const T = {
   btnSwitch: { de: "Wechseln", tr: "Sıra değişsin" }, // NEW
   /** Keyed by the turn: 0 Papa, 1 Mama, 2 Opa. */
   hintShareWho: variants([0, 1, 2], (i) => ({
-    de: `Dreh bis zum Ende von ${GEN_DE[TURNS[i]]} Zeit. Dann klick auf Wechseln.`,
-    tr: `${GEN_TR[TURNS[i]]} süresinin sonuna kadar çevir. Sonra Sıra değişsin'e tıkla.`,
+    de: `Dreh bis zum Ende von ${GEN_DE[at(TURNS, i)]} Zeit. Dann klick auf Wechseln.`,
+    tr: `${GEN_TR[at(TURNS, i)]} süresinin sonuna kadar çevir. Sonra Sıra değişsin'e tıkla.`,
   })), // NEW
   helpShare: {
     de: "Jeder bekommt ein Stück von der Uhr in seiner Farbe. Dreh den grossen Zeiger, bis das Stück für die Person mit dem leuchtenden Ring gross genug ist. Klick dann auf Wechseln. Der Letzte bekommt den Rest bis zur 12.",
@@ -452,13 +452,13 @@ export const T = {
   })), // NEW
   /** The quarters that leave a piece on the clock (a % 4 > 0). */
   pHoursAim: variants([5, 6, 7, 9, 10, 11], (a) => ({
-    de: `Schau die Plättchen und die Uhr an. ${cap(PHRASE_DE[a])} sind ${RUNDEN_DE[Math.floor(a / 4)]} und dann bis zur ${3 * (a % 4)}.`, // num-ok: a dial number
-    tr: `Pullara ve saate bak. ${capTr(PHRASE_TR[a])}: ${Math.floor(a / 4)} tam tur, sonra ${trCase(3 * (a % 4), "dat")} kadar.`,
+    de: `Schau die Plättchen und die Uhr an. ${cap(must(PHRASE_DE[a], "PHRASE_DE"))} sind ${RUNDEN_DE[Math.floor(a / 4)]} und dann bis zur ${3 * (a % 4)}.`, // num-ok: a dial number
+    tr: `Pullara ve saate bak. ${capTr(must(PHRASE_TR[a], "PHRASE_TR"))}: ${Math.floor(a / 4)} tam tur, sonra ${trCase(3 * (a % 4), "dat")} kadar.`,
   })), // NEW
   /** Whole hours (a % 4 === 0). */
   pHoursAimFull: variants([8, 12], (a) => ({
-    de: `Schau die Plättchen und die Uhr an. ${cap(PHRASE_DE[a])} sind genau ${RUNDEN_DE[a / 4]}.`,
-    tr: `Pullara ve saate bak. ${capTr(PHRASE_TR[a])}: tam ${a / 4} tur.`,
+    de: `Schau die Plättchen und die Uhr an. ${cap(must(PHRASE_DE[a], "PHRASE_DE"))} sind genau ${RUNDEN_DE[a / 4]}.`,
+    tr: `Pullara ve saate bak. ${capTr(must(PHRASE_TR[a], "PHRASE_TR"))}: tam ${a / 4} tur.`,
   })), // NEW
   pHoursPick: { de: "Wie viele Minuten sind das zusammen? Wähl eine Zahl.", tr: "Toplam kaç dakika eder? Bir sayı seç." }, // NEW
   pHoursRight: variants([5, 6, 7, 8, 9, 10, 11, 12], (a) => {
@@ -473,7 +473,7 @@ export const T = {
   /** For whole hours: no piece on the clock to count. */
   pMiss100Full: { de: "Das wäre mit meiner Hunderter-Uhr. Jedes Plättchen ist 60 Minuten. Zähl die Plättchen: 60, 120 und so weiter.", tr: "Bu benim yüzlük saatimle olurdu. Her pul 60 dakika. Pulları say: 60, 120, böyle devam." }, // NEW
   /** The trip's length under the lake picture. */
-  hoursTag: (a: number): Bi => ({ de: PHRASE_DE[a], tr: PHRASE_TR[a] }), // NEW
+  hoursTag: (a: number): Bi => ({ de: must(PHRASE_DE[a], "PHRASE_DE"), tr: must(PHRASE_TR[a], "PHRASE_TR") }), // NEW
   pMissPart: { de: "Das sind nur die Plättchen. Das Stück auf der Uhr kommt noch dazu.", tr: "Bu sadece pullar. Saatteki parça da eklenir." }, // NEW
   pMissNear: { de: "Schau das Stück auf der Uhr noch einmal an. Ein Viertel sind 15 Minuten.", tr: "Saatteki parçaya bir daha bak. Bir çeyrek 15 dakikadır." }, // NEW
   pMissHour: { de: "Zähl die Plättchen noch einmal. Jedes ist 60 Minuten.", tr: "Pulları bir daha say. Her biri 60 dakika." }, // NEW

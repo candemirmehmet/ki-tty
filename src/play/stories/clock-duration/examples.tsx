@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, ClockFace, FLY, MoreExamples, NumberChoices, PractiseButton, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, ClockFace, FLY, MoreExamples, NumberChoices, PractiseButton, Scene, at, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSweep } from "../../kit/index.ts";
 import { BikeScene, CORAL, LakeScene, SwimScene, TEAL, VIOLET } from "./art.tsx";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, Readout, SumStrip, TimeChip, TimeLine, useLiveStore } from "./parts.tsx";
@@ -75,7 +75,7 @@ export function ExampleScene({
   onPractise: () => void;
 }) {
   const k = useKitty();
-  const ex = EXAMPLES[idx];
+  const ex = at(EXAMPLES, idx, "clock-duration example");
   const live = useLiveStore(ex.s);
   const [v, setV] = useState(ex.s);
   const [filled, setFilled] = useState(0);
@@ -88,7 +88,7 @@ export function ExampleScene({
   const n = ex.cuts.length;
   const total = ex.e - ex.s;
   const pieces = ex.cuts.map((to, i) => {
-    const from = i === 0 ? ex.s : ex.cuts[i - 1];
+    const from = i === 0 ? ex.s : at(ex.cuts, i - 1, "cut");
     return { i, from, to, color: pieceColor(i, n, from, to) };
   });
   const asking = filled === n && !right;
@@ -104,7 +104,7 @@ export function ExampleScene({
       return;
     }
     setOrderGlow(false);
-    const to = pieces[i].to;
+    const to = at(pieces, i, "piece").to;
     const key = ++sweeps.current;
     setSw({
       key,

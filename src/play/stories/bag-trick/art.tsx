@@ -110,8 +110,8 @@ export function BagIcon({ size = 110 }: { size?: number }) {
         <path d="M30 31 l2.4 5 5.4 0.6 -4 3.7 1.1 5.3 -4.9 -2.7 -4.9 2.7 1.1 -5.3 -4 -3.7 5.4 -0.6 Z" fill="#f4c430" stroke="#b8860b" strokeWidth="1" />
       </g>
       {[
-        [30, 84],
-        [44, 90],
+        [30, 84] as const,
+        [44, 90] as const,
       ].map(([cx, cy]) => (
         <g key={cx}>
           <ellipse cx={cx} cy={cy} rx="10" ry="10.6" fill="#b07a45" stroke="#5c3a1e" strokeWidth="2" />

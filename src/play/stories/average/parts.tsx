@@ -12,6 +12,7 @@ import {
   Spot,
   Txt,
   afterMisses,
+  at,
   calmMotion,
   sfx,
   useKitty,
@@ -101,15 +102,17 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
     const i = Number(piece.split(":")[1]);
     const j = Number(spot.split(":")[1]);
     const v = ribbon * o.unit;
-    if (i === j || piles[i] <= v) return false;
-    if (piles[j] >= v) {
+    const from = piles[i];
+    const to = piles[j];
+    if (from === undefined || to === undefined || i === j || from <= v) return false;
+    if (to >= v) {
       k.say(T.noGap);
       return false;
     }
     const next = piles.map((p, x) => (x === i ? p - 1 : x === j ? p + 1 : p));
     setPiles(next);
     // Ten loose chestnuts in a layer become a rod.
-    if (o.unit === 10 && next[j] % 10 === 0) sfx.group();
+    if (o.unit === 10 && (to + 1) % 10 === 0) sfx.group();
     if (next.every((p) => p === v)) {
       setPhase("done");
       o.onLevel();
@@ -166,7 +169,8 @@ export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, 
   };
 
   const column = (p: number, i: number) => {
-    const place = placeName(carriers[i]);
+    const c = at(carriers, i, "carrier");
+    const place = placeName(c);
     const rules = spotRules(i, p);
     const piece = phase !== "done";
     const take = canTake(p);
@@ -259,7 +263,6 @@ export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, 
       }
     }
 
-    const c = carriers[i];
     return (
       <div key={i} className="average-col">
         <div className="average-stack" style={{ height: rows * ROW }}>

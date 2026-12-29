@@ -5,7 +5,7 @@ import type { Bi, GridFly, StepDef } from "../../kit/index.ts";
 import { TulipBedIcon } from "./art.tsx";
 import { ExampleScreen, EXAMPLES, IdeaScreen } from "./examples.tsx";
 import { HeapBoard } from "./heap.tsx";
-import { CENTRE, CENTRE_LINES, EMPTY, STORY_SET, freeMove, inRow, isFull, litCount, nextPair, pairMove, pairsFor, roundOptions, withCentre } from "./logic.ts";
+import { CENTRE, CENTRE_LINES, EMPTY, STORY_SET, cell, freeMove, inRow, isFull, litCount, nextPair, pairMove, pairsFor, roundOptions, withCentre } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { usePairs } from "./pairs.ts";
 import { BedBoard, CentreList, MagicLook } from "./parts.tsx";
@@ -121,7 +121,7 @@ export function MagicSquareStory() {
   const step = s.step;
 
   // The centre step: the centre set, how many pairs it has, how many lines glow; stuck when all its pairs lie.
-  const c = bed[CENTRE];
+  const c = cell(bed, CENTRE);
   const p = c === null ? 0 : pairsFor(c, STORY_SET, 15).length;
   const litC = litCount(bed, 15, CENTRE_LINES);
   const choosing = c === null || litC >= p;

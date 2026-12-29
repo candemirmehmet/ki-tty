@@ -159,8 +159,9 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       return;
     }
     const open = [...ctx.spots].filter(([, s]) => s.accepts && s.marked);
-    if (open.length === 1) {
-      ctx.place(id, open[0][0]);
+    const [only] = open;
+    if (open.length === 1 && only) {
+      ctx.place(id, only[0]);
       return;
     }
     if (!held) sfx.pickUp();

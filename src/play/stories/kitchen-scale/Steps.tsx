@@ -14,13 +14,14 @@ import {
   Person,
   Piece,
   PractiseButton,
+  SHOW_BEAT,
   Scene,
   StartButton,
   TitleCard,
   Txt,
-  SHOW_BEAT,
   WhyChooser,
   celebrate,
+  must,
   tiltOf,
   useCalmMotion,
   useHelp,
@@ -219,7 +220,7 @@ export function KiloStep({ nav }: { nav: Nav }) {
     }
     k.react("wrongPick");
     probe.show(n);
-    k.say(KILO_WRONG[n]);
+    k.say(must(KILO_WRONG[n], "kilo wrong line"));
     k.say(T.again, { queue: true });
   };
   return (

@@ -1,10 +1,11 @@
+import { at } from "../../kit/at.ts";
 // Pictures of the machine story: number balls, Papa's cardboard machine, its crank and the tile icon.
 
 const INK = "#3b2f2f";
 const BALL_COLORS = ["#FF7A6B", "#2EC4B6", "#FFD23F", "#6C7BD9", "#9AD66B", "#F2A81D", "#C77DDB"] as const;
 
 /** A ball's colour follows its number, so the same number always looks the same. */
-export const ballColor = (n: number): string => BALL_COLORS[((n % BALL_COLORS.length) + BALL_COLORS.length) % BALL_COLORS.length];
+export const ballColor = (n: number): string => at(BALL_COLORS, ((n % BALL_COLORS.length) + BALL_COLORS.length) % BALL_COLORS.length, "ball colour");
 
 /**
  * A number ball. `blank` is a test ball with no number yet; `text` replaces the number ("14?", "?").

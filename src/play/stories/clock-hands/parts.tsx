@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockHand, CountBadge, FLY, MotionTapButton, POP, TURN_COLORS, calmMotion, sfx, useClock, useKitty } from "../../kit/index.ts";
+import { ClockHand, CountBadge, FLY, MotionTapButton, POP, TURN_COLORS, at, calmMotion, sfx, useClock, useKitty } from "../../kit/index.ts";
 import type { ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { BirdSvg, HouseArt, OpenShutter, Scorpion, Snail, TickArc, Vane } from "./art.tsx";
 import { T, hour12 } from "./text.ts";
@@ -30,7 +30,7 @@ export function useFlash<V>(ms: number): [V | null, (v: V) => void] {
   return [state ? state.v : null, (v: V) => setState({ v, n: ++n.current })];
 }
 
-export const turnColor = (i: number): string => TURN_COLORS[i % TURN_COLORS.length];
+export const turnColor = (i: number): string => at(TURN_COLORS, i % TURN_COLORS.length, "turn colour");
 /** The inner hour ring where the short hand's path is painted, as fractions of R. */
 export const HOUR_BAND = [0.36, 0.5] as const;
 const RING: ClockSlice = { id: "ring", from: 0, to: 720, scale: "short", band: HOUR_BAND, color: "#D9C7AA", opacity: 0.25 };

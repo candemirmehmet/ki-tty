@@ -2,7 +2,7 @@
 // with Mama's copies. Steep: a triangle with its top over the base, or a bed with one slanted side, cut into
 // corner beds. She always picks the count from three numbers; the right one changes its place.
 import { useEffect, useState } from "react";
-import { NumberChoices, celebrate, drawNumbers, randInt, shuffle, useKitty } from "../../kit/index.ts";
+import { NumberChoices, at, celebrate, drawNumbers, randInt, shuffle, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { CornerBoard } from "./corner.tsx";
 import { CutBoard } from "./cut.tsx";
@@ -47,7 +47,7 @@ export function roundPlanner(): (band: Band) => RoundInfo {
   let m = randInt(0, 1);
   const vs = cycle([0, 1, 2]);
   return (band) => {
-    const kind = band === "normal" ? normal[n++ % 3] : steep[m++ % 2];
+    const kind = band === "normal" ? at(normal, n++ % normal.length) : at(steep, m++ % steep.length);
     return { kind, vslot: vs(), seed: Math.random() };
   };
 }

@@ -25,6 +25,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  at,
   calmMotion,
   celebrate,
   sfx,
@@ -244,7 +245,7 @@ export function ApplesStory() {
   }
 
   if (step === "examples") {
-    const exId = EXAMPLE_ORDER[exIndex];
+    const exId = at(EXAMPLE_ORDER, exIndex, "apples example");
     const last = exIndex === EXAMPLE_ORDER.length - 1;
     const back =
       exIndex === 0 ? (

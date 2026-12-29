@@ -15,6 +15,7 @@ import {
   Txt,
   WhyChooser,
   afterMisses,
+  at,
   celebrate,
   sfx,
   useCounting,
@@ -190,8 +191,10 @@ export function AverageStory() {
     k.cut();
     const i = Number(piece.split(":")[1]);
     const j = Number(spot.split(":")[1]);
-    if (i === j || piles[i] <= 0) return false;
-    if (piles[j] >= ROWS1 - 1) {
+    const from = piles[i];
+    const to = piles[j];
+    if (from === undefined || to === undefined || i === j || from <= 0) return false;
+    if (to >= ROWS1 - 1) {
       k.say(T.tooTall);
       return false;
     }
@@ -267,7 +270,7 @@ export function AverageStory() {
     return (
       <ExampleScene
         key={`${s.visit}:${exIdx}`}
-        ex={EXAMPLES[exIdx]}
+        ex={at(EXAMPLES, exIdx, "average example")}
         backLine={exIdx === 0 ? T.toIdea : T.exPrev}
         onBack={() => (exIdx === 0 ? s.go("idea") : openExample(exIdx - 1))}
         onMore={last ? undefined : () => openExample(exIdx + 1)}

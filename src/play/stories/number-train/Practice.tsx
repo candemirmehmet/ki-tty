@@ -4,7 +4,7 @@
 // PracticeBar, so "Nochmal" also leaves a running roll-out.
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { Actions, BackArrow, Hint, JudgeButtons, KIT, NumberChoices, PracticeBar, Scene, sfx, useFocusRecovery, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, JudgeButtons, KIT, NumberChoices, PracticeBar, Scene, at, sfx, useFocusRecovery, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { WagonSvg } from "./art.tsx";
 import { CHECK_TRAINS, firstRound, nextRound, wagonAt } from "./draws.ts";
@@ -159,7 +159,7 @@ function SnowView({ round, practice, back, first }: RoundProps & { round: SnowRo
   const scene = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const done = solved >= hidden.length;
-  const current = done ? null : hidden[solved];
+  const current = hidden[solved] ?? null;
   const snow = new Set(hidden.slice(solved));
   const visible = gapsOf(cols).filter((i) => !snow.has(i) && !snow.has(i + 1));
   useHelp(T.snow.help);
@@ -221,7 +221,7 @@ function SnowView({ round, practice, back, first }: RoundProps & { round: SnowRo
             onGap={gap}
             scope={`nt-p${practice.round}`}
           />
-          <Choices>{asking && current !== null && <NumberChoices key={solved} options={options[solved]} onPick={pick} />}</Choices>
+          <Choices>{asking && current !== null && <NumberChoices key={solved} options={at(options, solved, "options")} onPick={pick} />}</Choices>
           {!done && <Hint line={asking ? T.any.pickHint : T.snow.tapHint} />}
         </div>
       </Scene>
@@ -235,7 +235,7 @@ type CheckPhase = "verdict" | "check" | "done";
 function CheckView({ round, practice, back }: RoundProps & { round: CheckRound }) {
   const k = useKitty();
   const train = round.right ? CHECK_TRAINS.right : CHECK_TRAINS.wrong;
-  const num = (n: number) => train[n - 1];
+  const num = (n: number): number => at(train, n - 1, "check train");
   const [phase, setPhase] = useState<CheckPhase>("verdict");
   const [open, setOpen] = useState<readonly number[]>([2, 3, 4, 5]);
   const said = useRef<"yes" | "no">("yes");

@@ -5,8 +5,8 @@ import { useRef, useState } from "react";
 import {
   Actions,
   GridAt,
-  HundredBoard,
   Hint,
+  HundredBoard,
   JudgeButtons,
   PractiseButton,
   Scene,
@@ -15,6 +15,7 @@ import {
   WhyChooser,
   celebrate,
   multiplesOf,
+  must,
   sfx,
   useCounting,
   useHelp,
@@ -52,7 +53,7 @@ const rim = (id: string, cells: readonly number[], color: string = COLOR.second)
 const dots = (cells: readonly number[]): BoardLayer => ({ id: "two", cells, look: "dots", color: COLOR.dots, state: T.cell.dots });
 // Only step two's sign lists numbers (2, 4, 6: KI-tty's three hops). Five and nine show the row name alone, so none of
 // her landings is printed beside the board (script steps 3 and 4).
-const sign = (r: number) => <RowSign name={T.practice.rowLabel[r]} nums={r === 2 ? [2, 4, 6] : undefined} />;
+const sign = (r: number) => <RowSign name={must(T.practice.rowLabel[r], "row label")} nums={r === 2 ? [2, 4, 6] : undefined} />;
 const onlyTwo = multiplesOf(2).filter((n) => n % 4 !== 0);
 
 /** Closures made at mount (a show's onDone) speak through this, so they use KI-tty as she is when they run. */
@@ -519,7 +520,7 @@ function FourPart({ onNext }: { onNext: () => void }) {
     <>
       <Scene>
         <Stage
-          sign={<RowSign name={T.practice.rowLabel[4]} />}
+          sign={<RowSign name={must(T.practice.rowLabel[4], "row label")} />}
           col={
             <>
               {hint && <Hint line={hint} />}
@@ -635,7 +636,7 @@ function BothPart({ onNext }: { onNext: () => void }) {
     <>
       <Scene>
         <Stage
-          sign={<RowSign name={T.practice.rowLabel[4]} nums={[4, 8, 12]} />}
+          sign={<RowSign name={must(T.practice.rowLabel[4], "row label")} nums={[4, 8, 12]} />}
           col={
             <>
               {hint && <Hint line={hint} />}

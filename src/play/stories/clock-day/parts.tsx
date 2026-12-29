@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, ClockFace, EMPH, GOLD, POP, PawSvg, Txt, calmMotion, sfx, useKitty, wedgePath } from "../../kit/index.ts";
+import { BigButton, ClockFace, EMPH, GOLD, POP, PawSvg, Txt, at, calmMotion, sfx, useKitty, wedgePath } from "../../kit/index.ts";
 import type { Bi, ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { MOMENTS, MoonIcon, SunIcon, skyColor } from "./art.tsx";
 import { T, disp } from "./text.ts";
@@ -271,7 +271,7 @@ export function Tagesplan({ reached, outline, pulse }: { reached: readonly numbe
         const ring = outline.includes(m.h);
         return (
           <div key={m.h} className="clockday-plan-row" data-ring={ring || undefined}>
-            <span className="clockday-plan-pic" role="img" aria-label={MOMENT_NAMES[i][lang]}>
+            <span className="clockday-plan-pic" role="img" aria-label={at(MOMENT_NAMES, i, "moment name")[lang]}>
               {m.pic(40)}
             </span>
             <span className="clockday-plan-socket">

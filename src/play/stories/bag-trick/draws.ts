@@ -1,6 +1,7 @@
 // Pure draws and options for the bag trick: the practice bands, a round's board, and every number row with a
 // right answer. No React and no text here, so the test loads in node.
 import type { Who } from "../../kit/art.tsx";
+import { at } from "../../kit/at.ts";
 import { answerOptions } from "../../kit/practice.ts";
 import type { Draw, PracticeSpec } from "../../kit/practice.ts";
 import { unitsFor } from "./trick.ts";
@@ -35,8 +36,10 @@ const KINDS: readonly Kind[] = ["normal", "triple", "read", "contrast"];
 
 export function specOf(d: Draw<K>): RoundSpec {
   const r = STEEP[d.kind];
-  if (!r) return { kind: KINDS[d.kind], who: WHO[d.who], s: d.s, k: d.k };
-  return { kind: KINDS[d.kind], who: WHO[d.who], k: r[0] + (d.k % r[1]), s: r[2] + (d.s % r[3]) };
+  const kind = at(KINDS, d.kind, "kind");
+  const who = at(WHO, d.who, "who");
+  if (!r) return { kind, who, s: d.s, k: d.k };
+  return { kind, who, k: r[0] + (d.k % r[1]), s: r[2] + (d.s % r[3]) };
 }
 
 /** The add card of a drawn round: one share per row. */

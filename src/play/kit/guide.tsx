@@ -12,6 +12,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { last as lastOf } from "./at.ts";
 import { arcPoints, handAct, handMiss, handStart, handTick, sweepTo } from "./hand.ts";
 import type { GuideDir, HandClock, Pt } from "./hand.ts";
 import { isActivated, isSpeaking } from "./speech.ts";
@@ -200,7 +201,8 @@ function targets(): Omit<Demo, "id"> | null {
     const buttons = [...root.querySelectorAll(".pl-actions .pl-big:not(:disabled)")].filter(
       (b) => !b.closest(".pl-practice") && !b.closest(DECISION_SELECTOR),
     );
-    if (buttons.length === 1) return pair(buttons[0], null);
+    const [only] = buttons;
+    if (buttons.length === 1 && only) return pair(only, null);
   }
   // 4b. Every decision on the board is answered: the round is over, and the hand points at "Nochmal" (B13).
   if (!waiting && decisions.length > 0) {
@@ -356,7 +358,7 @@ export function GuideLayer({ calm }: { calm: boolean }) {
   const path = kind === "arc" && demo.path ? demo.path.map(at) : kind === "move" && to ? [f, at(mid(to))] : null;
   const glide = (pts: readonly Pt[]) => {
     const inner = pts.slice(1, -1);
-    const last = pts[pts.length - 1];
+    const last = lastOf(pts, "hand glide");
     const k = pts.length - 1;
     return {
       x: [f.x, f.x, f.x, ...inner.map((p) => p.x), last.x, last.x, last.x],

@@ -2,7 +2,7 @@
 // the pairs. Steiler: Opa's triangle (sides of 9, then 12) or Dürer's 4 x 4 square, where she lays the corners.
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, celebrate, pick as pickLine, sfx, showMe, shuffle, useHelp, useKitty, useTapGate } from "../../kit/index.ts";
+import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, at, celebrate, pick as pickLine, sfx, showMe, shuffle, useHelp, useKitty, useTapGate } from "../../kit/index.ts";
 import type { Bi, GridFly, GridOutline, PracticeSpec } from "../../kit/index.ts";
 import { PatchSvg, TulipBagSvg } from "./art.tsx";
 import { CENTRE, DUERER, DUERER_CORNERS, EMPTY, LINES4, TRI_SIDES, isFull, pairsFor, range, triGuide, withCentre } from "./logic.ts";
@@ -235,7 +235,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
       k.say(T.helpTriPlace, { mood: "thinking" });
       return false;
     }
-    const [a, b] = TRI_SIDES[i - 3];
+    const [a, b] = at(TRI_SIDES, i - 3, "triangle side");
     const sum = (placed[a] ?? 0) + (placed[b] ?? 0) + n;
     if (sum !== S) {
       setSidesOff(sidesOff + 1);
@@ -287,7 +287,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
             </svg>
             {TRI_AT.map((p, i) => {
               const size = i < 3 ? 72 : 64;
-              const n = placed[i];
+              const n = at(placed, i, "triangle spot");
               const open = phase === "place" && n === null;
               return (
                 <div key={i} className="magic-square-tri-at" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size }}>
@@ -316,7 +316,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
                   key={j}
                   className={full && sum === S ? "magic-square-chip pl-glow" : "magic-square-chip"}
                   data-glow={(full && sum === S) || undefined}
-                  style={{ left: TRI_CHIP[j].x - 24, top: TRI_CHIP[j].y - 24 }}
+                  style={{ left: at(TRI_CHIP, j).x - 24, top: at(TRI_CHIP, j).y - 24 }}
                   aria-hidden="true"
                 >
                   {sum ?? ""}
@@ -387,7 +387,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
   useMountSay(T.duererScene);
 
   const filled = phase === "fill" || phase === "corners" || phase === "done";
-  const values: (number | null)[] = range(0, 16).map((i) => (DUERER_CORNERS.includes(i) ? (corners[i] ?? null) : filled ? DUERER[i] : null));
+  const values: (number | null)[] = range(0, 16).map((i) => (DUERER_CORNERS.includes(i) ? (corners[i] ?? null) : filled ? at(DUERER, i) : null));
   const sums = LINES4.map((line) => {
     const v = line.map((i) => values[i]).filter((x): x is number => x !== null);
     return v.length === 0 ? null : v.reduce((a, b) => a + b, 0);
@@ -476,7 +476,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
                       key={i}
                       at={{ r: Math.floor(i / 4), c: i % 4 }}
                       id={`c${i}`}
-                      label={T.patchAria([0, 2, 6, 8][DUERER_CORNERS.indexOf(i)])}
+                      label={T.patchAria(at([0, 2, 6, 8], DUERER_CORNERS.indexOf(i), "Duerer corner"))}
                       accepts={corners[i] === undefined}
                       guide={refused > 0 && i === firstEmpty}
                       onClick={corners[i] === undefined ? tapCorner : undefined}

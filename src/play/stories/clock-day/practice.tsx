@@ -2,7 +2,7 @@
 // Steep: 5 minute steps, read or set with both hands, and now and then the twelve twist (noon or midnight).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, TapButton, Txt, clockDigits, forwardTo, mod, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { BigButton, ClockFace, DigitalClock, Hint, NumberChoices, Person, Scene, TapButton, Txt, at, clockDigits, forwardTo, mod, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { ActPic, HandyPic, SkyStrip } from "./art.tsx";
 import { planOf, readHours } from "./draws.ts";
@@ -18,12 +18,12 @@ function readMiss(p: Plan, x: number): Bi {
 }
 
 function actOf(p: Plan): Bi {
-  return p.kind === "mid" ? PART.night : ACT[p.h24];
+  return p.kind === "mid" ? PART.night : at(ACT, p.h24, "ACT");
 }
 
 /** Whole recorded lines said one after the other: the part of the day and the act (exported, so recorded), then the ask. */
-function roundLines(p: Plan): readonly Bi[] {
-  const act = ACT[p.h24];
+function roundLines(p: Plan): readonly [Bi, ...Bi[]] {
+  const act = at(ACT, p.h24, "ACT");
   if (p.kind === "noon") return [T.pNoon];
   if (p.kind === "mid") return [T.pMidnight];
   if (!p.steep) return p.kind === "read" ? [partOfDay(p.h24), act, T.pReadAsk] : [act, T.pSetAsk];

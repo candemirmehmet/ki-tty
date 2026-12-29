@@ -307,6 +307,14 @@ give loops and transforms a calm variant (`initial={{ opacity: 0 }}`). Mount eff
 `setHat`; start `later` chains from clicks (React StrictMode runs mount effects twice). Story CSS goes in a
 `<style href="ki-tty-<id>" precedence="default">` with class names prefixed by your id.
 
+## Reading a list by index (`at.ts`)
+
+The compiler runs with `noUncheckedIndexedAccess`: `xs[i]` is `T | undefined`. Where a miss is a bug (a draw index,
+a fixed table, an example number), read with `at(xs, i, "what")`, `last(xs)`, `pickFrom(xs, rand)` or
+`must(record[key], "what")`: they throw a RangeError naming the read. Where a miss is normal (a drop on no pile, the
+end of a list), check for `undefined` in place. Fixed-length tables get tuple types so a literal index needs neither.
+Number words: `numberLine(n)` gives the `NUMBERS` line, the digits outside its range. Month names: `monthAt(m)`.
+
 ## Render cost
 
 - `useKitty()` changes only with the language or calm mode: her lines, mood and cheers re-render only her panel.
@@ -887,7 +895,7 @@ slot, a tap slot and its wedge do nothing and a spot accepts nothing (and drops 
 ```
 
 **MonthSheet: one real month on the Grid**, Monday first, title band and weekday row. Day looks come from `look(d)`;
-targets go in the children at `dayAt(...)`, with the Grid's 48 px rule. Names: `MONTHS[m - 1].long`, `WEEKDAYS[i].short`
+targets go in the children at `dayAt(...)`, with the Grid's 48 px rule. Names: `monthAt(m).long`, `at(WEEKDAYS, i).short`
 (capitalised, the dated form; lower them in a Turkish sentence with `toLocaleLowerCase("tr-TR")`, and build every case
 ending in your `text.ts`). These tables live in `calendar-math.ts`, where `text:check` and the voice cues do not read
 them yet: use them for what is shown, and write every line KI-tty says (`k.say`, `Hint`) in your `text.ts` with the

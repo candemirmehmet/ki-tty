@@ -1,4 +1,5 @@
 // Pure parts of the practice and the bus question, loaded by the node tests: no React, no text.ts.
+import { at } from "../../kit/at.ts";
 import { poolOptions, shuffle } from "../../kit/practice.ts";
 import type { Band, PracticeSpec } from "../../kit/practice.ts";
 import { disp } from "./time.ts";
@@ -13,7 +14,7 @@ export const SPEC: PracticeSpec<K> = {
 
 export type Kind = "read" | "set" | "vor";
 export function kindOf(round: number, band: Band): Kind {
-  return band === "normal" ? ((round - 1) % 2 === 0 ? "read" : "set") : (["read", "set", "vor"] as const)[(round - 1) % 3];
+  return band === "normal" ? ((round - 1) % 2 === 0 ? "read" : "set") : at(["read", "set", "vor"] as const, (((round - 1) % 3) + 3) % 3, "kind");
 }
 
 /** The minutes before the full hour of a "vor" round. */

@@ -36,7 +36,8 @@ const FRANKEN: Noun = { de: ["Franken", "Franken"], tr: "lira" };
 const MURMEL: Noun = { de: ["Murmel", "Murmeln"], tr: "bilye" };
 const APFEL: Noun = { de: ["Apfel", "Äpfel"], tr: "elma" };
 
-export const SETS: readonly SetText[] = [
+// One entry per SetId, so SETS[set] always has its text.
+export const SETS: readonly [SetText, SetText, SetText, SetText] = [
   {
     name: { de: "Omas Guetzlidose", tr: "Babaannenin kurabiye kutusu" }, // NEW
     at: { de: "in der Dose", tr: "kutuda" }, // NEW

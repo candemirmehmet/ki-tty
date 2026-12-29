@@ -124,7 +124,8 @@ const checks: { readonly rule: "long-line" | "steps" | "why-card"; readonly foun
         // Name the file that holds the longest list.
         const most = Math.max(...sources.map((s) => stepCount(s) ?? 0));
         const at = sources.findIndex((s) => stepCount(s) === most);
-        return at >= 0 ? { ...f, file: rel(paths[at]) } : f;
+        const file = paths[at];
+        return file !== undefined ? { ...f, file: rel(file) } : f;
       });
     }),
   },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { afterMisses, celebrate, pick, useCounting, useKitty, useMisses } from "../../kit/index.ts";
+import { afterMisses, at, celebrate, pick, useCounting, useKitty, useMisses } from "../../kit/index.ts";
 import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { CatCoinSvg } from "./art.tsx";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
@@ -49,7 +49,7 @@ function NormalRound({ a, onDone, actions }: { a: number; onDone: () => void; ac
 function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDone: () => void; actions: ReactNode }) {
   const k = useKitty();
   const c = useCounting();
-  const land = LANDS[set];
+  const land = at(LANDS, set, "LANDS");
   const list = greedy(a, land.values);
   const lose = list.length > fewest(a, land.values);
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
@@ -88,7 +88,7 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
     setDone(true);
     onDone();
     // Her lighter purse shows KI-tty's biggest first was not the lightest: KI-tty tumbles (B18).
-    if (lose) k.react("tumble", { item: <CatCoinSvg value={land.values[2]} ears={land.kind === "mouse" ? "mouse" : "cat"} size={30} /> });
+    if (lose) k.react("tumble", { item: <CatCoinSvg value={at(land.values, 2, "biggest coin")} ears={land.kind === "mouse" ? "mouse" : "cat"} size={30} /> });
     if (lose) k.say(T.pSteepFound, { mood: "happy", then: () => k.say(echo()) });
     else
       k.say(rel === "heavier" ? T.kittyLighter : T.sameLight, {

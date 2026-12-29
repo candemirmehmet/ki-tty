@@ -12,6 +12,7 @@ import {
   Person,
   PracticeBar,
   Scene,
+  at as atIdx,
   celebrate,
   money,
   moneyWords,
@@ -97,7 +98,7 @@ function PracticeRound({
   const answer = note - price;
   const op = openers(price, lang);
   const [phase, setPhase] = useState<Phase>(claim ? "judge" : "count");
-  const [view, setView] = useState<NlView>(() => viewFor(price, stops(price, note, band, lang)[0], band, lang));
+  const [view, setView] = useState<NlView>(() => viewFor(price, atIdx(stops(price, note, band, lang), 0, "first stop"), band, lang));
   const [zoom, setZoom] = useState<{ key: number; from: NlView; onDone: () => void } | null>(null);
   const [draw, setDraw] = useState<Show>(null);
   const [focus, setFocus] = useState<{ key: number; v: number } | null>(null);
@@ -204,7 +205,7 @@ function PracticeRound({
     const after = () => {
       if (v === note) return atNote();
       if (band === "steep") {
-        const nv = viewFor(v, stops(v, note, band, lang)[0], band, lang);
+        const nv = viewFor(v, atIdx(stops(v, note, band, lang), 0, "next stop"), band, lang);
         setView(nv);
         setZoom({ key: ++keys.current, from, onDone: () => setFocus({ key: ++keys.current, v: nv.from }) });
       }
@@ -227,7 +228,7 @@ function PracticeRound({
 
   // Every jump so far; the ones of earlier views (steep) sit in the trail above the line.
   const jumps: NlArc[] = s.reached.map((to, i) => {
-    const from = i === 0 ? price : s.reached[i - 1];
+    const from = i === 0 ? price : atIdx(s.reached, i - 1, "reached");
     return { id: `j${i + 1}`, from, to, text: jumpText(lang, to - from), name: jumpName(to - from) };
   });
   const shown = jumps.filter((a) => a.from >= view.from && a.to <= view.to);
@@ -236,7 +237,7 @@ function PracticeRound({
     { id: "price", at: price, kind: "pin", label: T.label.pin(price), pic: <Tagged pic={<BagSvg size={30} />} tag={money(lang, price, { trWhole: true })} /> },
     { id: "note", at: note, kind: "flag", label: T.label.flag(note), pic: <NotePic lang={lang} value={note} size={34} /> },
   ];
-  const who = CUSTOMERS[Math.floor(price / 5) % CUSTOMERS.length];
+  const who = atIdx(CUSTOMERS, Math.floor(price / 5) % CUSTOMERS.length, "customer");
   const slip = claim === null ? null : s.right ? answer : slipOf(round, claim);
   const sum = stacksTotal(s.tray);
   return (

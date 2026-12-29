@@ -18,6 +18,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  at,
   joined,
   pick,
   sfx,
@@ -62,6 +63,8 @@ const WRITTEN: readonly Main[] = ["dede", "babaanne", "mama"];
 /** Her bowl after the scene: the pair that makes 10 first. */
 const TEN_FIRST: readonly Main[] = ["dede", "mama", "babaanne"];
 const MAIN_N: Readonly<Record<Main, number>> = { dede: 6, babaanne: 3, mama: 4 };
+/** The first two heaps of a bowl added; 0 while fewer than two are in. */
+const pairOf = ([a, b]: readonly Main[]): number => (a === undefined || b === undefined ? 0 : MAIN_N[a] + MAIN_N[b]);
 const HINT_KITTY: Readonly<Record<Main, Bi>> = { dede: T.hintKittyDede, babaanne: T.hintKittyBabaanne, mama: T.hintKittyMama };
 
 export function MakeTenStory() {
@@ -179,7 +182,7 @@ export function MakeTenStory() {
     if (who !== expected || left.length > 0) k.cut();
     if (who !== expected) {
       k.react("hop");
-      k.say(pick(T.kittyOrder, WRITTEN.indexOf(expected) + 1), { mood: "proud" });
+      k.say(pick(T.kittyOrder, left.length + 1), { mood: "proud" });
       return false;
     }
     const next = [...left, who];
@@ -199,7 +202,7 @@ export function MakeTenStory() {
     k.cut();
     const next = [...right, who];
     setRight(next);
-    const sum = next.length >= 2 ? MAIN_N[next[0]] + MAIN_N[next[1]] : 0;
+    const sum = pairOf(next);
     if (next.length === 2) {
       k.react("hop");
       if (sum === 10) {
@@ -208,7 +211,7 @@ export function MakeTenStory() {
       } else k.say(pick(T.ownPair, sum), { mood: "curious" });
     }
     if (next.length === 3) {
-      const z = MAIN_N[next[2]];
+      const z = MAIN_N[at(next, 2, "third heap")];
       if (sum === 10) {
         k.react("cheer");
         sfx.page();
@@ -342,7 +345,7 @@ export function MakeTenStory() {
     return (
       <ExampleScene
         key={`${s.visit}:${exIdx}`}
-        ex={EXAMPLES[exIdx]}
+        ex={at(EXAMPLES, exIdx, "make-ten example")}
         backLine={exIdx === 0 ? T.toIdea : T.exPrev}
         onBack={() => (exIdx === 0 ? s.go("idea") : openExample(exIdx - 1))}
         onMore={last ? undefined : () => openExample(exIdx + 1)}
@@ -375,7 +378,7 @@ export function MakeTenStory() {
     const list = side === "left" ? left : right;
     const active = side === "left" ? step === "kitty" : step === "own" && !retry;
     const parts = list.map((w) => ({ who: w as Who, n: MAIN_N[w] }));
-    const pairTen = list.length >= 2 && MAIN_N[list[0]] + MAIN_N[list[1]] === 10;
+    const pairTen = pairOf(list) === 10;
     const on = side === "left" ? count.shown("leftOn") : 0;
     const total = parts.reduce((a, p) => a + p.n, 0);
     // KI-tty's bowl takes the piles one by one as written: only the next one can be taken.

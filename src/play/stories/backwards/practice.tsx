@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, NumberChoices, PickPlace, Scene, Txt, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, NumberChoices, PickPlace, Scene, Txt, at, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi } from "../../kit/index.ts";
 import { TableSvg } from "./art.tsx";
 import { calcOptions, calcReply, moved, predictOptions, rightDir, wrongOf } from "./chain.ts";
@@ -118,8 +118,8 @@ export function Round({
     if ((piece === "in" || piece === "out") && open !== null) {
       k.cut();
       const dir = piece as Dir;
-      const ev = events[open];
-      const afterV = values[open + 1];
+      const ev = at(events, open, "event");
+      const afterV = at(values, open + 1, "value");
       if (dir !== rightDir(ev.op)) {
         const w = wrongOf(ev, afterV);
         k.react("wrongPick");
@@ -205,7 +205,7 @@ export function Round({
             chain={chain}
             pos={pos}
             token={done ? "still" : phase === "walk" ? "piece" : "locked"}
-            tokenLabel={T.tokenLabel(values[pos], set)}
+            tokenLabel={T.tokenLabel(at(values, pos, "value"), set)}
             open={open}
             forward={done}
           />
@@ -221,8 +221,8 @@ export function Round({
                   </span>
                 }
                 objLabel={T.tableLabel}
-                box={<Holder set={set} size={boxSize} badge={values[open + 1]} />}
-                boxLabel={T.tokenLabel(values[open + 1], set)}
+                box={<Holder set={set} size={boxSize} badge={at(values, open + 1, "value")} />}
+                boxLabel={T.tokenLabel(at(values, open + 1, "value"), set)}
                 inPic={<BundlePic set={set} n={openEv.n} double={openEv.op === "double" ? "in" : undefined} />}
                 inLabel={openEv.op === "double" ? T.doubleIn : T.pieceIn(openEv.n, noun)}
                 outPic={<BundlePic set={set} n={openEv.n} double={openEv.op === "double" ? "out" : undefined} />}

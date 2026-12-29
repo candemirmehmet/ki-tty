@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { PRACTICE, layout, tenPairs } from "../../src/play/stories/make-ten/draws.ts";
 import { sample } from "./sample.ts";
@@ -16,16 +17,16 @@ describe("make-ten", () => {
       expect([...v].sort((a, b) => a - b)).toEqual([d.x, d.y, 10 - d.x].sort((a, b) => a - b));
       const pairs = tenPairs(v);
       expect(pairs).toHaveLength(1);
-      const [i, j] = pairs[0];
-      expect(v[i] + v[j]).toBe(10);
+      const [i, j] = at(pairs, 0);
+      expect(at(v, i) + at(v, j)).toBe(10);
     }
   });
 
   it("normal: the ten pair is not always the last heap; each heap is left out in at least 100 of 600 rounds", () => {
     const out = [0, 0, 0];
     for (const d of sample(PRACTICE, "normal", 600)) {
-      const [[i, j]] = tenPairs(layout(d, "normal").piles.map((p) => p.n));
-      out[3 - i - j]++;
+      const [i, j] = at(tenPairs(layout(d, "normal").piles.map((p) => p.n)), 0);
+      out[3 - i - j] = at(out, 3 - i - j) + 1;
     }
     for (const c of out) expect(c).toBeGreaterThanOrEqual(100);
   });
@@ -41,7 +42,7 @@ describe("make-ten", () => {
       expect(pairs).toHaveLength(2);
       // The two pairs cover all four heaps.
       expect(new Set(pairs.flat()).size).toBe(4);
-      const sums = pairs.map(([i, j]) => (v[i] + v[j]) * unit).sort((a, b) => a - b);
+      const sums = pairs.map(([i, j]) => (at(v, i) + at(v, j)) * unit).sort((a, b) => a - b);
       if (unit === 10) expect(sums).toEqual([100, 100]);
       else expect(sums).toEqual([10, 20]);
       seen.add(String(unit));

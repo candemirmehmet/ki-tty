@@ -139,7 +139,7 @@ function metalOf(lang: Lang, p: MoneyPiece): Metal {
 }
 
 /** What the real coin says: 5 to 20 Rappen the number only, 50 Rappen "½ Fr.", Franken "1 Fr."; Turkish number and unit. */
-function coinWords(lang: Lang, value: number): readonly string[] {
+function coinWords(lang: Lang, value: number): readonly [string] | readonly [string, string] {
   if (lang === "de") {
     if (value < 50) return [String(value)];
     return value === 50 ? ["½", "Fr."] : [String(value / 100), "Fr."];

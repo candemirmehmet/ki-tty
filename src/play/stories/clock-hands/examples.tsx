@@ -1,6 +1,6 @@
 // The idea screen (4:00 and 4:30 side by side) and its three examples with Papa, Mama and Oma.
 import { useState } from "react";
-import { Actions, BackArrow, Card, ClockFace, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, ClockFace, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, at, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Who } from "../../kit/index.ts";
 import { HALF_SPOKES, HOUR_BAND, NameCard, turnColor } from "./parts.tsx";
 import { T, dial, hour12, isHalf, timeWords } from "./text.ts";
@@ -43,12 +43,12 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
     setEx(i);
     setPicked(null);
     setDone(false);
-    if (i !== null) k.say(EXAMPLES[i].line, { mood: "curious" });
+    if (i !== null) k.say(at(EXAMPLES, i, "clock-hands example").line, { mood: "curious" });
   };
   const pick = (x: number) => {
     k.cut();
     if (ex === null) return;
-    const { t } = EXAMPLES[ex];
+    const { t } = at(EXAMPLES, ex, "clock-hands example");
     setPicked(x);
     if (x === t) {
       sfx.group();
@@ -105,7 +105,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
     );
   }
 
-  const e = EXAMPLES[ex];
+  const e = at(EXAMPLES, ex, "clock-hands example");
   return (
     <>
       <Scene>

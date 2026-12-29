@@ -9,18 +9,19 @@ import {
   Actions,
   BigButton,
   CoinSvg,
+  FLY,
   Hint,
   JudgeButtons,
   MathCard,
   NoteSvg,
-  Piece,
+  POP,
   PickPlace,
+  Piece,
+  SHOW_BEAT,
   Scene,
   Spot,
   Txt,
-  FLY,
-  POP,
-  SHOW_BEAT,
+  at,
   calmMotion,
   joined,
   sfx,
@@ -321,7 +322,7 @@ export function HomePay(p: HomePayProps) {
   useLangChange((to) => {
     const set2 = SETS[to];
     const conv = (list: readonly Item[]) => list.flatMap((it) => {
-      const parts = inSet([it.v], set2)[0];
+      const parts = at(inSet([it.v], set2), 0, "converted piece");
       return parts.length === 1 ? [it] : parts.map(mk);
     });
     if (done) setPurse(greedy(sum, set2).map(mk));

@@ -1,7 +1,7 @@
 // Story: make ten first. From the owner's "2 + 4 and 4 + 2 are the same": adding works in any order,
 // so pick the order that is easy. No line here comes from reviewed module text; every line is a NEW
 // draft for the owner (ADR-0015). Turkish "bilye" or "misket" for marble: [CHECK] with the family.
-import { WHO_NAME } from "../../kit/index.ts";
+import { WHO_NAME, at } from "../../kit/index.ts";
 import type { Bi, Variants, Who } from "../../kit/index.ts";
 import { variants } from "../../kit/pieces.ts";
 
@@ -66,8 +66,8 @@ export const T = {
     tr: "Her şeyi tahtada yazılı sırayla istiyorum: önce dede, sonra babaanne, sonra anne. Sıradaki yığını benim kâseme sürükle. İstersen sadece üstüne tıkla.",
   }, // NEW
   kittyOrder: variants([1, 2, 3], (i) => ({
-    de: `So wie es dasteht, bitte: jetzt ${ORDER[i - 1].de}.`,
-    tr: `Yazıldığı gibi lütfen: şimdi ${ORDER[i - 1].tr}.`,
+    de: `So wie es dasteht, bitte: jetzt ${at(ORDER, i - 1).de}.`,
+    tr: `Yazıldığı gibi lütfen: şimdi ${at(ORDER, i - 1).tr}.`,
   })), // NEW
   kitty9: { de: "6 plus 3 gibt 9.", tr: "6 artı 3, 9 eder." }, // NEW
   kittyHard: {

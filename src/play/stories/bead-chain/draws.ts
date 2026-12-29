@@ -1,4 +1,5 @@
 // Beads, cores and practice rounds of "bead-chain", pure: no React and no text.ts, so the unit test loads it in Node.
+import { at, pickFrom } from "../../kit/at.ts";
 import { answerOptions, claimRound, kittyRight, shuffle } from "../../kit/practice.ts";
 import type { Band } from "../../kit/practice.ts";
 import { ruleAt } from "../../kit/pattern-rule.ts";
@@ -13,7 +14,7 @@ export const KITTY: readonly Bead[] = ["gelb", "blau"];
 /** Bead n (from 1) of a thread that repeats `core`. */
 export const beadAt = (core: readonly Bead[], n: number): Bead => ruleAt({ kind: "repeat", core }, n);
 
-const pickOne = <T,>(xs: readonly T[], rand: () => number): T => xs[Math.floor(rand() * xs.length)];
+const pickOne = <T,>(xs: readonly T[], rand: () => number): T => pickFrom(xs, rand);
 
 const periodic = (core: readonly Bead[]): boolean => {
   for (let p = 1; p < core.length; p++) if (core.length % p === 0 && core.every((b, i) => b === core[i % p])) return true;
@@ -22,11 +23,14 @@ const periodic = (core: readonly Bead[]): boolean => {
 
 /** A core of `len` beads: 2 different; 3 different or two colours (A A B, A B B); 4 and 5 with at least three colours. Never periodic. */
 export function drawCore(len: 2 | 3 | 4 | 5, rand: () => number = Math.random): Bead[] {
+  // PALETTE has at least 5 colours, so p[0] to p[4] exist.
   const p = shuffle(PALETTE, rand);
-  if (len === 2) return [p[0], p[1]];
+  const p0 = at(p, 0);
+  const p1 = at(p, 1);
+  if (len === 2) return [p0, p1];
   if (len === 3) {
-    if (rand() < 0.5) return [p[0], p[1], p[2]];
-    return rand() < 0.5 ? [p[0], p[0], p[1]] : [p[0], p[1], p[1]];
+    if (rand() < 0.5) return [p0, p1, at(p, 2)];
+    return rand() < 0.5 ? [p0, p0, p1] : [p0, p1, p1];
   }
   for (;;) {
     const c = Array.from({ length: len }, () => pickOne(PALETTE, rand));
@@ -60,7 +64,7 @@ export function pickOptions(core: readonly Bead[], far: number, rand: () => numb
   const slips = unique([beadAt(core, far - 1), beadAt(core, far + 1), beadAt(core, far % 10 || 10), ...pool]).filter((b) => b !== right);
   const rank = (b: Bead) => pool.indexOf(b);
   const count = Math.min(3, pool.length) as 2 | 3;
-  return answerOptions(rank(right), slips.map(rank), { count, key: "p02-pick", min: 0, max: pool.length - 1, rand }).map((i) => pool[i]);
+  return answerOptions(rank(right), slips.map(rank), { count, key: "p02-pick", min: 0, max: pool.length - 1, rand }).map((i) => at(pool, i, "bead pool"));
 }
 
 /** KI-tty's guess: the truth when it is right, else the bead one place further, or the other colour where that is the truth. */
@@ -81,7 +85,7 @@ export function drawBothCores(l1: number, l2: number, rand: () => number = Math.
   const rest = PALETTE.filter((b) => b !== "blau");
   const one = (len: number): Bead[] => {
     const p = shuffle(rest, rand);
-    return ["blau", ...Array.from({ length: len - 1 }, (_, i) => p[i % p.length])];
+    return ["blau", ...Array.from({ length: len - 1 }, (_, i) => at(p, i % p.length))];
   };
   return [one(l1), one(l2)];
 }

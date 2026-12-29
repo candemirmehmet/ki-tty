@@ -2,9 +2,9 @@
 // the 60 and the 100 side by side, and the reason.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, GOLD, JudgeButtons, Scene, Txt, WhyChooser, celebrate, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, GOLD, JudgeButtons, Scene, Txt, WhyChooser, at, celebrate, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockLabels, ClockSlice, ClockSpoke } from "../../kit/index.ts";
-import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, SixtyLook, nextNum, useLive } from "./parts.tsx";
+import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, SixtyLook, colorAt, gaps, nextNum, useLive } from "./parts.tsx";
 import { T } from "./text.ts";
 import type { Pid } from "./text.ts";
 
@@ -20,7 +20,7 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
   const L = useLive(0);
   // A double tap on «Mit 100 klappt es» says its line once: a repeat waits until the line is over.
   const worksRun = useRef(false);
-  const last = cuts[cuts.length - 1];
+  const last = at(cuts, cuts.length - 1, "cuts");
   const active = cuts.length - 1;
 
   const reset = () => {
@@ -62,8 +62,11 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
     L.setLive(to);
   };
 
-  const slices: ClockSlice[] = cuts.slice(1).map((x, i) => ({ id: `p${i}`, from: cuts[i], to: x, color: PCOLOR[PEOPLE[i]], badge: badge(x - cuts[i]) }));
-  if (phase === "turn") slices.push({ id: "live", from: last, to: "hand", color: PCOLOR[PEOPLE[active]], badge: L.live > last ? badge(L.live - last) : undefined });
+  const slices: ClockSlice[] = cuts.slice(1).map((x, i) => {
+    const from = at(cuts, i, "cut");
+    return { id: `p${i}`, from, to: x, color: colorAt(PEOPLE, i), badge: badge(x - from) };
+  });
+  if (phase === "turn") slices.push({ id: "live", from: last, to: "hand", color: colorAt(PEOPLE, active), badge: L.live > last ? badge(L.live - last) : undefined });
   const spokes: ClockSpoke[] = cuts.map((x, i) => ({ id: `c${i}`, at: x, look: "solid", r: [0, 0.93] }));
 
   useHelp(phase === "judge" ? T.helpJudge : null);
@@ -132,7 +135,7 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
                   <span>{k.t(T.miniFor4)}</span>
                 </div>
               </div>
-              <FamilyPanel people={PEOPLE} active={phase === "turn" ? active : null} cols={3} size={52} minutes={cuts.slice(1).map((x, i) => x - cuts[i])} />
+              <FamilyPanel people={PEOPLE} active={phase === "turn" ? active : null} cols={3} size={52} minutes={gaps(cuts)} />
               <HintBox line={phase === "judge" ? T.hintJudge : T.hintClaim} guide={phase === "judge"} />
             </>
           }
@@ -190,7 +193,7 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
     return sizes.map((s, i) => {
       const from = at;
       at += s;
-      return { id: `w${i}`, from, to: at, color: PCOLOR[PEOPLE[i]], badge: badge(s), outline: i < lit ? "gold" : null };
+      return { id: `w${i}`, from, to: at, color: colorAt(PEOPLE, i), badge: badge(s), outline: i < lit ? "gold" : null };
     });
   };
   const leftLit = Math.min(3, shown);

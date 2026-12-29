@@ -2,6 +2,7 @@
 // total stays the same, and a ribbon on a ladder finds the level fast: what lies above it fills the gaps below.
 // Every line is a NEW draft that no native speaker has reviewed yet (ADR-0015).
 // Turkish words to check with the family: kurdele (alternative şerit), kestane kebapçısı, kutucuk.
+import { at } from "../../kit/at.ts";
 import { count } from "../../kit/numbers.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 
@@ -299,7 +300,7 @@ export const T = {
     tr: `${place.tr}: ${n} ${item.tr}`,
   }), // NEW
   pieceLabel: (place: Bi, item: Noun): Bi => ({ de: `${place.de}: ${item.deOne} nehmen`, tr: `${place.tr}: bir ${item.tr} al` }), // NEW
-  dayTag: (d: number): Bi => DAY_TAG[d],
+  dayTag: (d: number): Bi => at(DAY_TAG, d, "day tag"),
   minutes: (m: number): Bi => ({ de: `${m} Min`, tr: `${m} dk` }), // NEW
 
   // Practice
@@ -353,4 +354,4 @@ const LABEL: Readonly<Record<Who, Bi>> = {
   dede: { de: "Opa", tr: "Dede" },
   babaanne: { de: "Oma", tr: "Babaanne" },
 };
-export const placeName = (c: Carrier): Bi => ("who" in c ? LABEL[c.who] : DAYS[c.day]);
+export const placeName = (c: Carrier): Bi => ("who" in c ? LABEL[c.who] : at(DAYS, c.day, "day"));

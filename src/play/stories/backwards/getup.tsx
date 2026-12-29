@@ -10,6 +10,7 @@ import {
   Scene,
   Txt,
   celebrate,
+  must,
   pick as pickLine,
   sfx,
   useHelp,
@@ -65,7 +66,7 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
     k.cut();
     setChecked(true);
     celebrate(k, "task");
-    const fb = FEEDBACK[pick ?? 440];
+    const fb = must(FEEDBACK[pick ?? 440], "getup feedback");
     k.say(T.getupCheck, { mood: "proud", then: () => k.say(fb, { then: () => k.say(T.useful, { then: () => k.say(T.hintUseful) }) }) });
   };
 

@@ -15,6 +15,7 @@ import { sameProps } from "./same.ts";
 import type { Bi } from "./types.ts";
 import { FADE } from "../../ui/calm.tsx";
 import { FLY, FLY_MS } from "./tuning.ts";
+import { at } from "./at.ts";
 
 /** Below this pitch a story switches to bars. */
 export const BAR_PX = 14;
@@ -353,7 +354,7 @@ function barsOf(cells: readonly GridCell[], order: ReadonlyMap<string, number>):
     }
     return {
       key,
-      r: list[0].r,
+      r: at(list, 0, "grid outline group").r,
       c0,
       c1,
       n: list.length,

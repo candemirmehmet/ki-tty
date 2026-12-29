@@ -1,4 +1,5 @@
 // Pure parts of the make-ten practice, loaded by the node tests: no React, no text.ts values, type-only kit imports.
+import { at } from "../../kit/at.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 import type { Named } from "./text.ts";
 
@@ -29,18 +30,28 @@ export function layout(n: Draw<K>, band: Band): { piles: Named[]; unit: 1 | 10 }
     const a = 10 - n.x;
     // pos 0: heaps 1 and 3 make 10; pos 1: heaps 2 and 3; pos 2: heaps 1 and 2.
     const v = n.pos === 0 ? [n.x, n.y, a] : n.pos === 1 ? [n.y, n.x, a] : [n.x, a, n.y];
-    return { piles: WRITTEN.map((who, i) => ({ who, n: v[i] })), unit: 1 };
+    return { piles: WRITTEN.map((who, i) => ({ who, n: at(v, i) })), unit: 1 };
   }
   const a = 10 - n.x;
   const b = n.t === 1 ? 10 - n.y : 20 - n.y;
   // pos 0: 1 with 3, 2 with 4; pos 1: 1 with 2, 3 with 4; pos 2: 1 with 4, 2 with 3.
   const v = n.pos === 0 ? [n.x, n.y, a, b] : n.pos === 1 ? [n.x, a, n.y, b] : [n.x, n.y, b, a];
-  return { piles: FOUR.map((who, i) => ({ who, n: v[i] })), unit: n.t === 1 ? 10 : 1 };
+  return { piles: FOUR.map((who, i) => ({ who, n: at(v, i) })), unit: n.t === 1 ? 10 : 1 };
 }
 
 /** Every pair of heaps (by index, smaller first) whose sum is whole tens. */
 export function tenPairs(v: readonly number[]): (readonly [number, number])[] {
   const out: (readonly [number, number])[] = [];
-  for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if ((v[i] + v[j]) % 10 === 0) out.push([i, j]);
+  v.forEach((a, i) =>
+    v.forEach((b, j) => {
+      if (j > i && (a + b) % 10 === 0) out.push([i, j]);
+    }),
+  );
   return out;
+}
+
+/** The first two heaps of `list` (indices into `v`) added; 0 while fewer than two are in. */
+export function pairSum(v: readonly number[], list: readonly number[]): number {
+  const [a, b] = list;
+  return a === undefined || b === undefined ? 0 : at(v, a, "heap") + at(v, b, "heap");
 }

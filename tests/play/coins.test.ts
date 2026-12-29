@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { HUNT_POOL, HUNT_RIGHT, SPEC, huntLoses, huntOptions } from "../../src/play/stories/coins/draws.ts";
 import { DISH, LANDS, SETS, dishAfter, fewest, greedy, inSet, total } from "../../src/play/stories/coins/money.ts";
@@ -20,7 +21,7 @@ describe("coins practice draws", () => {
     const d = sample(SPEC, "steep", 500);
     const wins = new Set<number>();
     for (const n of d) {
-      const values = LANDS[n.set].values;
+      const values = at(LANDS, n.set).values;
       const greedyIsFewest = greedy(n.a, values).length === fewest(n.a, values);
       expect(greedyIsFewest).toBe(n.win === 1);
       wins.add(n.win);
@@ -57,7 +58,7 @@ describe("coins language switch (B2: her pieces stay, in the other money)", () =
   it("every piece keeps its value; pieces the other money has stay as they are", () => {
     for (const [from, to] of [["de", "tr"], ["tr", "de"]] as const) {
       for (const v of SETS[from].filter((x) => x < 100)) {
-        const [parts] = inSet([v], SETS[to]);
+        const parts = at(inSet([v], SETS[to]), 0);
         expect(total(parts)).toBe(v);
         for (const x of parts) expect(SETS[to]).toContain(x);
         if (SETS[to].includes(v)) expect(parts).toEqual([v]);

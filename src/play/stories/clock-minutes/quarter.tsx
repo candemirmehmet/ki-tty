@@ -13,6 +13,7 @@ import {
   Scene,
   TurnButton,
   Txt,
+  at,
   celebrate,
   pick,
   sfx,
@@ -49,7 +50,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
       // One sound per moment: the fourth quarter's cheer replaces the group notes.
       if (q === 3) celebrate(k, "task");
       else sfx.group();
-      k.say(DONE_LINES[q], { mood: q === 3 ? "proud" : "happy" });
+      k.say(at(DONE_LINES, q, "quarter line"), { mood: q === 3 ? "proud" : "happy" });
       return;
     }
     if (x > base) {
@@ -105,7 +106,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
           panel={
             <>
               <CakePlate blue={q} goldLast={q === 3} />
-              <WordCard text={q > 0 ? k.t(PHRASES[q - 1]) : ""} />
+              <WordCard text={q > 0 ? k.t(at(PHRASES, q - 1, "quarter phrase")) : ""} />
               <DigitalClock value={v} height={44} label={T.displayLabel(v)} />
             </>
           }

@@ -1,4 +1,5 @@
 // Trains and practice rounds of "number-train", pure: no React and no text.ts, so the unit test loads it in Node.
+import { at, pickFrom } from "../../kit/at.ts";
 import { answerOptions, claimRound, kittyRight } from "../../kit/practice.ts";
 import type { Band } from "../../kit/practice.ts";
 import { ruleAt } from "../../kit/pattern-rule.ts";
@@ -12,7 +13,7 @@ export const MAIN = { a: 2, d: 5 } as const;
 /** Steep `check`: wagons 1 and 2 show 2 and 5 in both forms; wagon 6 is under snow. */
 export const CHECK_TRAINS = { right: [2, 5, 8, 11, 14, 17], wrong: [2, 5, 11, 23, 47, 95] } as const;
 
-const pickOne = <T,>(xs: readonly T[], rand: () => number): T => xs[Math.floor(rand() * xs.length)];
+const pickOne = <T,>(xs: readonly T[], rand: () => number): T => pickFrom(xs, rand);
 const range = (lo: number, hi: number): number[] => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 
 export interface Far {
@@ -59,7 +60,7 @@ export function farOptions(a: number, d: number, f: number, count: 3 | 4, rand: 
   const swap = (out: number) => [...options.filter((n) => n !== out), keep].sort((x, y) => x - y);
   const threeInRow = (o: readonly number[]) => o.includes(right - 1) && o.includes(right + 1);
   const ok = order.map(swap).find((o) => !threeInRow(o));
-  return ok ?? swap(order[0]);
+  return ok ?? swap(at(order, 0, "far options"));
 }
 
 export interface Snow {

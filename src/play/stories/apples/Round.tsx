@@ -67,8 +67,10 @@ export function ApplesRound({ a, b, steep, onDone }: { a: number; b: number; ste
   // The next sack. A language switch restarts the pending gap from the new table.
   useEffect(() => {
     if (filled >= FILL.length) return;
-    const at = FILL_AT[k.lang];
-    const id = window.setTimeout(() => setFilled((f) => f + 1), at[filled] - (filled > 0 ? at[filled - 1] : 0));
+    const times = FILL_AT[k.lang];
+    const due = times[filled];
+    if (due === undefined) return;
+    const id = window.setTimeout(() => setFilled((f) => f + 1), due - (times[filled - 1] ?? 0));
     return () => window.clearTimeout(id);
   }, [filled, k.lang]);
 

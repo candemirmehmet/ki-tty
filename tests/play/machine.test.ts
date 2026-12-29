@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import type { Band, Draw } from "../../src/play/kit/practice.ts";
 import {
@@ -33,8 +34,9 @@ function every(band: Band): Draw<K>[] {
       if (SPEC.where?.(d as Draw<K>, band) ?? true) out.push(d as Draw<K>);
       return;
     }
-    const [lo, hi] = s[keys[i]];
-    for (let v = lo; v <= hi; v++) walk(i + 1, { ...d, [keys[i]]: v });
+    const key = at(keys, i);
+    const [lo, hi] = s[key];
+    for (let v = lo; v <= hi; v++) walk(i + 1, { ...d, [key]: v });
   };
   walk(0, {});
   return out;
@@ -113,8 +115,8 @@ describe("machine", () => {
       for (let i = 0; i < 12; i++) {
         const { forward, backward } = optionsFor(s, s, rand);
         for (const [o, side] of [
-          [forward, sides[0]],
-          [backward, sides[1]],
+          [forward, at(sides, 0)],
+          [backward, at(sides, 1)],
         ] as const) {
           const { right, slips, ok } = side;
           // A filler next to the answer gives its place away: the next one up never, the next one down only
@@ -195,7 +197,7 @@ describe("machine", () => {
           }
           // Read the table the story reads (Story.tsx picks forwardPlus2 or forwardMiss), not the union with forwardRight.
           const line = (key === "forwardPlus2" ? T.forwardPlus2 : T.forwardMiss)[`n${ball}`];
-          expect(line).toBeDefined();
+          if (line === undefined) throw new Error(`no line for ball ${ball}`);
           if (key === "forwardPlus2") {
             expect(n).toBe(ball + 2);
             expect(numbersIn(line.de)).toContain(n);

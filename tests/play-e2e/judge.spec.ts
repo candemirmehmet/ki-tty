@@ -48,8 +48,9 @@ async function reachWhyCards(page: Page, walk: Walk, id: string, step: number, w
     }
     const names = await verdictIn(page).locator(OPTION).evaluateAll(choiceNames);
     const c = names.findIndex((n) => !pressed.has(n));
-    if (c < 0) return false;
-    pressed.add(names[c]);
+    const name = names[c];
+    if (name === undefined) return false;
+    pressed.add(name);
     const choice = verdictIn(page).locator(OPTION).nth(c);
     await expect(choice).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
     await walk.press(choice);

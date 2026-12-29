@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import {
   ASK_PIECES,
@@ -40,9 +41,8 @@ describe("twice-as-big", () => {
 
   it("pieces: every asked round of both bands holds the total and its place moves", () => {
     for (const band of ["normal", "steep"] as const) {
-      const pairs = band === "steep" ? STEEP_PAIRS : NORMAL_PAIRS;
       for (const n of sample(SPEC, band, 300)) {
-        const [a, d] = pairs[n.pair];
+        const [a, d] = band === "steep" ? at(STEEP_PAIRS, n.pair) : at(NORMAL_PAIRS, n.pair);
         const rc = n.r * n.c;
         const total = rc * a * d;
         if (total > ASK_PIECES) continue;

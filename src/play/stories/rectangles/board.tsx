@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Scene, pick, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Hint, PickPlace, Scene, at, pick, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { pairKey, stopOf } from "./logic.ts";
 import { PlanBook, RectLook, Ruler, StoneField, TopStrip } from "./parts.tsx";
@@ -186,7 +186,7 @@ export function TerraceBoard(p: TerraceProps) {
       return false;
     }
     const f = fileShape(s, n, t);
-    const c = f.s.cards[f.j];
+    const c = at(f.s.cards, f.j, "filed card");
     const first = !f.isNew && p.firstTwin === true && !s.cards.some((x) => x.twinSeq !== undefined);
     if (f.isNew) sfx.group();
     else sfx.place();
@@ -197,7 +197,7 @@ export function TerraceBoard(p: TerraceProps) {
 
   const startShow = (s0: St, ticks: readonly number[], auto: boolean, end: () => void) => {
     endRef.current = end;
-    set(testTick({ ...s0, show: { ticks, i: 0, auto } }, n, ticks[0], auto, showStagger));
+    set(testTick({ ...s0, show: { ticks, i: 0, auto } }, n, at(ticks, 0, "show ticks"), auto, showStagger));
   };
 
   // Papa's show moves on from the end of each flight, never from a line's `then`.
@@ -206,8 +206,9 @@ export function TerraceBoard(p: TerraceProps) {
     if (s.fly !== key) return;
     if (s.show) {
       const i = s.show.i + 1;
-      if (i < s.show.ticks.length) {
-        set(testTick({ ...s, show: { ...s.show, i } }, n, s.show.ticks[i], s.show.auto, showStagger));
+      const tick = s.show.ticks[i];
+      if (tick !== undefined) {
+        set(testTick({ ...s, show: { ...s.show, i } }, n, tick, s.show.auto, showStagger));
         return;
       }
       set({ ...s, show: null });

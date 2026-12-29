@@ -133,7 +133,8 @@ export function DaysBoard({ onNext }: { onNext: () => void }) {
     const rest = HILL_MONTHS.filter((m) => pearlAt[m] === undefined);
     const next: Record<number, number> = { ...pearlAt };
     rest.forEach((m, i) => {
-      next[m] = freePearls[i];
+      const pearl = freePearls[i];
+      if (pearl !== undefined) next[m] = pearl;
     });
     setPearlAt(next);
     setFlying(rest);

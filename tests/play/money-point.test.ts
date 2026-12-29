@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { fewestPieces, pieceKey, stacksOf, stacksTotal } from "../../src/play/kit/money-math.ts";
 import type { MoneyPiece } from "../../src/play/kit/money-math.ts";
@@ -235,7 +236,8 @@ describe("money-point practice draws", () => {
         const rest = o.filter((v) => v !== amount);
         const f = rest.some((v) => franken(v) === franken(amount));
         const r = rest.some((v) => rappen(v) === rappen(amount));
-        placeCount[f && r ? 0 : f ? 1 : 2]++;
+        const place = f && r ? 0 : f ? 1 : 2;
+        placeCount[place] = at(placeCount, place) + 1;
       }
       // No place in the shape gives the right tag away: each holds it about a third of the time.
       for (const n of placeCount) expect(n).toBeGreaterThan(150);
@@ -257,7 +259,7 @@ describe("money-point practice draws", () => {
   it("pair signs are payable from the pair Kasse", () => {
     for (const lang of ["de", "tr"] as const) {
       for (const n of sample(PAIR[lang], "steep", 200)) {
-        for (const f of PAIRS[n.p].forms) {
+        for (const f of at(PAIRS, n.p).forms) {
           const v = n.a * 100 + (f === "a.05" ? 5 : 50);
           expect(sum(fewestPieces(v, KASSE.pair[lang]))).toBe(v);
         }

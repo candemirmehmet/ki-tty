@@ -1,5 +1,6 @@
 // The money of the coins story: the coin and note sets per language, the pretend lands, the recipe
 // "biggest first" (greedy) and the true fewest count (a small table), checked against each other.
+import { at } from "../../kit/at.ts";
 import type { Lang } from "../../kit/index.ts";
 
 /** Franken (German) or lira (Turkish) at home; Miau and Piep in the pretend lands. */
@@ -48,10 +49,10 @@ export function fewest(n: number, set: readonly number[]): number {
   const best: number[] = [0];
   for (let a = 1; a <= n; a++) {
     let b = Infinity;
-    for (const v of set) if (v <= a && best[a - v] + 1 < b) b = best[a - v] + 1;
+    for (const v of set) if (v <= a && at(best, a - v) + 1 < b) b = at(best, a - v) + 1;
     best.push(b);
   }
-  return best[n];
+  return at(best, n, "fewest");
 }
 
 export const total = (list: readonly number[]): number => list.reduce((s, v) => s + v, 0);

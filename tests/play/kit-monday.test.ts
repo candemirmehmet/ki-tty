@@ -22,7 +22,7 @@ describe("kit: Monday batch", () => {
     // The peaks are CSS variables the stage fills from EMPH in tuning.ts.
     const frames = css.match(new RegExp(`@keyframes ${name} \\{[^@]*?scale: var\\((--[\\w-]+)\\); \\} \\}`));
     expect(frames).not.toBeNull();
-    const peak = { "--pl-emph": EMPH.peak, "--pl-emph-soft": EMPH.soft }[frames![1]];
+    const peak = new Map([["--pl-emph", EMPH.peak], ["--pl-emph-soft", EMPH.soft]]).get(frames?.[1] ?? "");
     expect(peak).toBeDefined();
     expect(peak!).toBeLessThanOrEqual(1.08);
     expect(peak!).toBeLessThan(EMPH.peak);

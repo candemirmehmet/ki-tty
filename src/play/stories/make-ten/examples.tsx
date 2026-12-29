@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, Decision, Hint, MoreExamples, PickPlace, PracticeBar, SHOW_BEAT, Scene, Spot, TapButton, Txt, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Card, Decision, Hint, MoreExamples, PickPlace, PracticeBar, SHOW_BEAT, Scene, Spot, TapButton, Txt, at, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { EggSvg, FrankenSvg, MARBLE } from "./art.tsx";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
 import type { Item, Look } from "./parts.tsx";
+import { pairSum } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { T } from "./text.ts";
 import type { ExampleText, Named } from "./text.ts";
@@ -63,7 +64,8 @@ export function ExampleScene({
   const [help, setHelp] = useState<{ have: Named; need: number } | null>(null);
   const [done, setDone] = useState(false);
   const v = piles.map((p) => p.n);
-  const offPair = !done && inBox.length === 2 && v[inBox[0]] + v[inBox[1]] !== 10;
+  const val = (i: number) => at(v, i, "heap");
+  const offPair = !done && inBox.length === 2 && pairSum(v, inBox) !== 10;
 
   useHelp(done ? (onMore ? T.helpExDone : T.helpExDoneLast) : offPair ? t.retryHelp : inBox.length >= 2 ? t.helpLast : t.help);
 
@@ -79,27 +81,29 @@ export function ExampleScene({
     const list = [...inBox, i];
     setInBox(list);
     setHelp(null);
-    const s = list.length >= 2 ? v[list[0]] + v[list[1]] : 0;
+    const s = pairSum(v, list);
     if (list.length === 2) {
       if (s === 10) {
         sfx.group();
         k.react("hop");
-        k.say(pick(t.ten, v[list[0]]), { mood: "happy", then: () => k.say(t.doLast) });
+        k.say(pick(t.ten, val(at(list, 0))), { mood: "happy", then: () => k.say(t.doLast) });
       } else {
         k.react("wrongPick");
-        const c = list.find((a) => v.some((x, j) => !list.includes(j) && v[a] + x === 10));
-        const p = c === undefined ? -1 : v.findIndex((x, j) => !list.includes(j) && v[c] + x === 10);
+        const c = list.find((a) => v.some((x, j) => !list.includes(j) && val(a) + x === 10));
+        const p = c === undefined ? -1 : v.findIndex((x, j) => !list.includes(j) && val(c) + x === 10);
         if (c !== undefined && p >= 0) {
-          setHelp({ have: piles[c], need: v[p] });
-          k.say(T.pMissing, { then: () => count.run("help", v[p], { speak: true }) });
+          const need = val(p);
+          setHelp({ have: at(piles, c, "heap"), need });
+          k.say(T.pMissing, { then: () => count.run("help", need, { speak: true }) });
         } else k.say(T.pNoPartner);
       }
     }
     if (list.length === 3) {
       setDone(true);
       setHelp(null);
-      const total = s + v[list[2]];
-      k.say(joined(s, T.plus, v[list[2]], T.gives, total), { queue: true });
+      const third = val(at(list, 2, "third heap"));
+      const total = s + third;
+      k.say(joined(s, T.plus, third, T.gives, total), { queue: true });
       if (s === 10) {
         k.later(SHOW_BEAT.long, () => celebrate(k, "task"));
         k.say(t.done, { mood: "proud", queue: true });
@@ -120,13 +124,13 @@ export function ExampleScene({
   };
 
   const countBox = () => {
-    const n = inBox.reduce((a, i) => a + v[i], 0);
+    const n = inBox.reduce((a, i) => a + val(i), 0);
     if (n === 0) return;
     count.clear();
     count.run("box", n, { speak: true });
   };
 
-  const parts = inBox.map((i) => piles[i]);
+  const parts = inBox.map((i) => at(piles, i, "heap"));
   const n = parts.reduce((a, p) => a + p.n, 0);
   const open = !done && inBox.length < 3;
   return (
@@ -160,7 +164,7 @@ export function ExampleScene({
                 <Txt line={t.box} />
               </h3>
               <Spot id="box" label={n ? t.full(n) : t.empty} accepts={open} onClick={countBox} className="mt-bowl">
-                <Frames parts={parts} unit={1} cell={20} glow={inBox.length >= 2 && v[inBox[0]] + v[inBox[1]] === 10} shown={count.shown("box")} item={item} look={look} />
+                <Frames parts={parts} unit={1} cell={20} glow={inBox.length >= 2 && pairSum(v, inBox) === 10} shown={count.shown("box")} item={item} look={look} />
               </Spot>
               <div className="mt-under">
                 <Steps values={parts.map((p) => p.n)} />

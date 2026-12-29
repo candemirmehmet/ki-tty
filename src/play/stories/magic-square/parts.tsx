@@ -1,10 +1,10 @@
 // The bed board and its pieces: the 3 x 3 bed on the shared grid with a line chip at the end of every line,
 // the bag row under it, the Mitte-Liste, and the basket and heap of the practice rounds.
 import type { ReactNode } from "react";
-import { BAR_PX, CountBadge, Decision, Grid, GridAt, GridPiece, GridSpot, Piece, PickPlace, Spot, fitPitch, showMe, useGrid, useKitty, useTapGate } from "../../kit/index.ts";
+import { BAR_PX, CountBadge, Decision, Grid, GridAt, GridPiece, GridSpot, PickPlace, Piece, Spot, at, fitPitch, must, showMe, useGrid, useKitty, useTapGate } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, OnPlace } from "../../kit/index.ts";
 import { BagBasketSvg, BulbSvg, CentreCardSvg, CentreMarkSvg, HeapSvg, PatchSvg, TulipBagSvg } from "./art.tsx";
-import { CENTRE, CENTRE_LINES, LINES, lineGlows, lineSum } from "./logic.ts";
+import { CENTRE, CENTRE_LINES, LINES, cell, lineGlows, lineSum } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { T } from "./text.ts";
 
@@ -77,7 +77,10 @@ export function centreBands(bed: Bed, target: number | null) {
       [2, 0],
     ],
   };
-  return CENTRE_LINES.map((li) => ({ id: `band${li}`, from: ends[li][0], to: ends[li][1], lit: lineGlows(bed, li, target) }));
+  return CENTRE_LINES.map((li) => {
+    const [from, to] = must(ends[li], `centre band ${li}`);
+    return { id: `band${li}`, from, to, lit: lineGlows(bed, li, target) };
+  });
 }
 
 /**
@@ -201,7 +204,7 @@ export function BedBoard(p: BedBoardProps) {
     >
       {p.bed.map((_, i) => {
         const rule = p.patch(i);
-        const n = p.bed[i];
+        const n = cell(p.bed, i);
         return (
           <GridSpot
             key={`s${i}`}
@@ -235,7 +238,7 @@ export function BedBoard(p: BedBoardProps) {
           <div className="magic-square-fill" data-guide="tap" />
         </GridAt>
       )}
-      <LineChips n={3} sums={sums} glow={glow} shown={p.chips === "centre" ? CENTRE_LINES : undefined} labels={(li) => T.lineAria(li, sums[li])} />
+      <LineChips n={3} sums={sums} glow={glow} shown={p.chips === "centre" ? CENTRE_LINES : undefined} labels={(li) => T.lineAria(li, at(sums, li, "line sum"))} />
     </Grid>
   );
   return (

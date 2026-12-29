@@ -13,6 +13,7 @@ import {
   Piece,
   Scene,
   Txt,
+  at,
   celebrate,
   mod,
   pick,
@@ -96,7 +97,7 @@ function FistsRound({ n, onDone, bar }: RoundProps) {
   const k = useKitty();
   const c = useCounting();
   const m = n.a;
-  const who = FAMILY[n.d - 1];
+  const who = at(FAMILY, n.d - 1, "asker");
   const [solved, setSolved] = useState(false);
   const [counted, setCounted] = useState(false);
   useAsk([pick(T.pFistsAsk, n.d)]);
@@ -287,7 +288,7 @@ function LeapRound({ n, onDone, bar }: RoundProps) {
   const L = leapYear(y);
   const years = Array.from({ length: (L + 4 - 2024) / 4 + 1 }, (_, i) => 2024 + 4 * i);
   const [paw, setPaw] = useState(0);
-  const passed = years[paw] > y;
+  const passed = at(years, paw, "years") > y;
   const [options] = useState(() => poolOptions(L, leapPool(y), { key: KEY.leap }));
   const p = usePickRound(L, (x) => (x === L - 4 ? T.pMissBefore : x === L + 4 ? T.pMissSkipped : T.pMissHop), T.pLeapRight, onDone);
   useAsk([T.pLeapAsk]);
@@ -298,7 +299,7 @@ function LeapRound({ n, onDone, bar }: RoundProps) {
     k.cut();
     const np = paw + 1;
     setPaw(np);
-    const year = years[np];
+    const year = at(years, np, "years");
     // The year is said only up to the flag: the hop past it plays its sound only, so the answer stays hers to find.
     if (year > y) c.run("hop", 1, { then: () => k.say(T.pLeapPick) });
     else c.run("hop", 1, { say: () => String(year) });
@@ -317,7 +318,7 @@ function LeapRound({ n, onDone, bar }: RoundProps) {
         <StoneStrip
           years={years}
           // Passed stones lose their label (the answer would sit under the paw); after a miss they come back to help her count.
-          labelled={(yr) => (p.missed ? yr <= years[paw] : yr === 2024 || yr === y)}
+          labelled={(yr) => (p.missed ? yr <= at(years, paw, "years") : yr === 2024 || yr === y)}
           paw={paw}
           flagYear={y}
           flag={<FlagSvg size={22} />}

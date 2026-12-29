@@ -1,5 +1,6 @@
 // Dates and the month and weekday names. Pure: no React, so a story's text.ts imports it directly
 // ("../../kit/calendar-math.ts"). Weeks start on Monday (index 0) in both languages.
+import { at } from "./at.ts";
 import type { Bi } from "./types.ts";
 
 interface YMD {
@@ -8,6 +9,9 @@ interface YMD {
   readonly m: number;
   readonly d: number;
 }
+
+/** Month m (1 to 12) of MONTHS, checked. */
+export const monthAt = (m: number): { readonly long: Bi; readonly short: Bi } => at(MONTHS, m - 1, "month");
 
 // The dated form, capitalised ('14 Mart'). Inside a Turkish sentence a story lowers it with
 // toLocaleLowerCase("tr-TR") and builds every case ending in its own text.ts. NEW (drafts for the native check).

@@ -5,7 +5,7 @@
 import type { Bi } from "../../kit/index.ts";
 import { count } from "../../kit/numbers.ts";
 import { variants } from "../../kit/pieces.ts";
-import { FIB } from "./routes.ts";
+import { FIB, fib } from "./routes.ts";
 
 const STUFE = { de: ["Stufe", "Stufen"], tr: "basamak" } as const;
 
@@ -67,8 +67,8 @@ export const T = {
   s2: { de: "Jetzt eine Treppe mit 2 Stufen. Bau alle Wege, die es gibt.", tr: "Şimdi 2 basamaklı bir merdiven. Var olan bütün yolları kur." }, // NEW num-ok: fixed 2
   // Keyed by the steps: the stair of 2 and the stair of 3 (each has as many ways as steps).
   doneWall: variants([2, 3], (n) => ({
-    de: `Alle Wege für ${count(n, STUFE).de} hängen an der Wand: ${FIB[n]}.`,
-    tr: `${n} basamağın bütün yolları duvarda: ${FIB[n]}.`,
+    de: `Alle Wege für ${count(n, STUFE).de} hängen an der Wand: ${fib(n)}.`,
+    tr: `${n} basamağın bütün yolları duvarda: ${fib(n)}.`,
   })), // NEW
   s3: { de: "Jetzt 3 Stufen. Bau wieder alle Wege.", tr: "Şimdi 3 basamak. Yine bütün yolları kur." }, // NEW num-ok: fixed 3
 
@@ -213,14 +213,14 @@ export const T = {
   nowYou: { de: "Jetzt du! Nimm einen anderen Weg von dieser Wand und häng einen Sprung an.", tr: "Şimdi sen! Bu duvardan başka bir yol al ve sonuna bir atlama ekle." }, // NEW
   // Keyed by the steps n (3 to 6): a = FIB[n - 1] ways end with a hop, b = FIB[n - 2] with a jump.
   doneRight: variants([3, 4, 5, 6], (n) => {
-    const [a, b] = [FIB[n - 1], FIB[n - 2]];
+    const [a, b] = [fib(n - 1), fib(n - 2)];
     return {
       de: `${a + b} Wege, genau wie du gesagt hast! ${a} plus ${b} gibt ${a + b}.`, // num-ok: the sum is at least 3
       tr: `${a + b} yol, tam dediğin gibi! ${a} artı ${b}, ${a + b} eder.`,
     };
   }), // NEW
   doneOther: variants([3, 4, 5, 6], (n) => {
-    const [a, b] = [FIB[n - 1], FIB[n - 2]];
+    const [a, b] = [fib(n - 1), fib(n - 2)];
     return {
       de: `Es sind ${a + b} Wege: ${a} mit Hüpfer am Ende, so viele wie auf der Wand für eine Stufe weniger, und ${b} mit Sprung am Ende, so viele wie auf der Wand für zwei Stufen weniger. ${a} plus ${b} gibt ${a + b}.`, // num-ok: the sum is at least 3; a and b stand alone as counts
       tr: `${a + b} yol var: sonu sekmeyle biten ${a} yol, bir basamak eksik merdivenin duvarı kadar, ve sonu atlamayla biten ${b} yol, iki basamak eksik merdivenin duvarı kadar. ${a} artı ${b}, ${a + b} eder.`,
@@ -287,7 +287,7 @@ export const T = {
   // Keyed by the answer of each example (13, 21, 34): the larger known count first.
   exRight: variants([13, 21, 34], (s) => {
     const i = (FIB as readonly number[]).indexOf(s);
-    const [b, a] = [FIB[i - 1], FIB[i - 2]];
+    const [b, a] = [fib(i - 1), fib(i - 2)];
     return {
       de: `Genau! ${b} plus ${a} gibt ${s}. Derselbe Trick wie auf der Treppe.`,
       tr: `Evet! ${b} artı ${a}, ${s} eder. Merdivendeki numaranın aynısı.`,
@@ -323,7 +323,7 @@ export const T = {
   pRowNext: { de: "Und für eine Stufe mehr?", tr: "Peki bir basamak daha olursa?" }, // NEW
   // Keyed by the card she fills, 7 to 12: FIB[next - 1] plus FIB[next - 2].
   pRowRight: variants([7, 8, 9, 10, 11, 12], (next) => {
-    const [a, b] = [FIB[next - 1], FIB[next - 2]];
+    const [a, b] = [fib(next - 1), fib(next - 2)];
     return { de: `${a} plus ${b} gibt ${a + b}. Weiter!`, tr: `${a} artı ${b}, ${a + b} eder. Devam!` };
   }), // NEW
   pRowDone: { de: "Das ist die Zahl für Papas Kellertreppe. Gefunden nur mit Zusammenzählen!", tr: "Babanın bodrum merdiveninin sayısı bu. Sadece toplayarak bulduk!" }, // NEW

@@ -1,4 +1,5 @@
 // Practice draws and the options of the 36 question. No React and no text.ts: the play test loads this in node.
+import { pickFrom } from "../../kit/at.ts";
 import { answerOptions } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 
@@ -51,9 +52,10 @@ const SETS: Readonly<Record<SteepKind, number>> = { 4: 2, 5: HUNT.length, 6: MOS
 /** The next steep round: one of the two other kinds, then any set of that kind but the one it showed last. */
 export function steepPick(last: SteepLast, rand: () => number = Math.random): { readonly t: SteepKind; readonly i: number } {
   const kinds = ([4, 5, 6] as const).filter((t) => t !== last.t);
-  const t = kinds[Math.floor(rand() * kinds.length)];
+  const t = pickFrom(kinds, rand, "steep kind");
+  // Every kind has at least two sets, so one is left after dropping the last.
   const sets = Array.from({ length: SETS[t] }, (_, i) => i).filter((i) => i !== last.i[t]);
-  return { t, i: sets[Math.floor(rand() * sets.length)] };
+  return { t, i: pickFrom(sets, rand, "steep set") };
 }
 
 // Set ONLY in click handlers (prepare), never in an effect: StrictMode would run it twice.
@@ -63,7 +65,7 @@ let steepLast: SteepLast = STEEP_FIRST;
 export const SPEC: PracticeSpec<K> = {
   normal: { t: [0, 3], i: [0, 7] },
   steep: { t: [4, 6], i: [0, 5] },
-  where: (d, band) => (band === "normal" ? d.i < LISTS[d.t].length && d.t !== want.avoid : d.t === want.steep && d.i === want.idx),
+  where: (d, band) => (band === "normal" ? d.i < (LISTS[d.t]?.length ?? 0) && d.t !== want.avoid : d.t === want.steep && d.i === want.idx),
 };
 
 /** Call right before practice.next: picks what the next draw must be. */
@@ -78,7 +80,7 @@ export function prepare(band: Band, current: Draw<K> | null, rand?: () => number
 
 /** The 36 question: 9 row lengths. Each slip has its own line (lonely10: every card counted twice; lonely5: the cards). */
 export const LONELY_RIGHT = 9;
-export const LONELY_SLIPS: readonly number[] = [10, 5];
+export const LONELY_SLIPS: readonly [number, number] = [10, 5];
 
 /** Two options, 9 and one slip; the slips lie on both sides, so 9 is sometimes first, sometimes last. */
 export function lonelyOptions(rand?: () => number): number[] {

@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import {
   BOTH_PAIRS,
@@ -93,7 +94,7 @@ describe("bead-chain options", () => {
   it("pick options hold the right bead, at most 3, all from the core", () => {
     const rand = mulberry32(3);
     for (let i = 0; i < 200; i++) {
-      const len = ([2, 3, 4, 5] as const)[i % 4];
+      const len = at([2, 3, 4, 5] as const, i % 4);
       const core = drawCore(len, rand);
       const far = drawFar(len, {}, len > 3 ? "steep" : "normal", rand);
       const o = pickOptions(core, far, rand);

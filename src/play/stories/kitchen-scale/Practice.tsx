@@ -9,13 +9,14 @@ import {
   JudgeButtons,
   KIT,
   NumberChoices,
-  PracticeBar,
   Piece,
+  PracticeBar,
   Scene,
   celebrate,
   claimRound,
   joined,
   kittyRight,
+  pickFrom,
   randInt,
   tiltOf,
   useHelp,
@@ -33,7 +34,7 @@ import { Weigh } from "./Weigh.tsx";
 const FULL: readonly WeightId[] = ["w1000", "w500", "w200a", "w200b", "w100", "w50", "w20a", "w20b", "w10"];
 
 function makeRound(n: Draw<PKey>, band: Band): KsRound {
-  const base = { g: n.g * 50, t: n.t * 10, x: n.x * 50, slip: randInt(0, 1), sack: SACKS[randInt(0, SACKS.length - 1)], pan: [], placed: {} };
+  const base = { g: n.g * 50, t: n.t * 10, x: n.x * 50, slip: randInt(0, 1), sack: pickFrom(SACKS), pan: [], placed: {} };
   if (band === "normal") {
     const big = n.kind === 2;
     const truth = kittyRight();

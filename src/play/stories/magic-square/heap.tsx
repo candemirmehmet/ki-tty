@@ -1,7 +1,7 @@
 // The tool: every bag onto one heap (the bulbs lie in rows of five), then the rows dealt fairly onto three
 // trays, one per row of the bed. 45 bulbs, 15 a tray: every line needs 15.
 import { useState } from "react";
-import { Actions, CountBadge, Grid, GridPiece, Hint, NextButton, PickPlace, Scene, Spot, celebrate, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, CountBadge, Grid, GridPiece, Hint, NextButton, PickPlace, Scene, Spot, at, celebrate, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
 import type { GridCell, GridFly } from "../../kit/index.ts";
 import { BulbSvg, HeapSvg, TrayBedSvg } from "./art.tsx";
 import { BagRow } from "./parts.tsx";
@@ -62,7 +62,7 @@ export function HeapBoard({ onNext }: { onNext: () => void }) {
       k.cut();
       const j = Number(piece.slice(3));
       const t = Number(spot.slice(4));
-      if (counts[t] > Math.min(...counts)) {
+      if (at(counts, t, "tray") > Math.min(...counts)) {
         k.say(T.shareFair, { mood: "thinking" });
         return false;
       }

@@ -14,11 +14,12 @@ import {
   PlateSvg,
   PracticeBar,
   PractiseButton,
+  SHOW_BEAT,
   SameOrDifferent,
   Scene,
-  SHOW_BEAT,
   Txt,
   WhyChooser,
+  at,
   calmMotion,
   sfx,
   useCounting,
@@ -67,7 +68,7 @@ export function FishStory() {
   const exampleCount = useRef(0);
   const nextExample = () => {
     const n = exampleCount.current++;
-    const e = { kind: EXAMPLES[n % EXAMPLES.length], n };
+    const e = { kind: at(EXAMPLES, n % EXAMPLES.length, "fish example"), n };
     exampleRef.current = e;
     setExample(e);
   };

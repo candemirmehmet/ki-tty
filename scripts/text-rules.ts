@@ -100,7 +100,9 @@ export function textEntries(source: string): Entries {
   lines.forEach((code, i) => {
     const m = /^ {2}(\w+):\s*\{(.*)$/.exec(code);
     if (!m) return;
-    const own = m[2].trim() === "" ? [] : [code];
+    // Both groups take part in every match; the defaults only satisfy the type.
+    const [, key = "", rest = ""] = m;
+    const own = rest.trim() === "" ? [] : [code];
     if (own.length === 0) {
       for (const next of lines.slice(i + 1)) {
         if (/^ {2}\}/.test(next)) break;
@@ -109,7 +111,7 @@ export function textEntries(source: string): Entries {
     }
     const entry: { de?: string; tr?: string } = {};
     for (const l of literals(own.join("\n"))) entry[l.lang] ??= l.text;
-    out.set(m[1], entry);
+    out.set(key, entry);
   });
   return out;
 }
@@ -126,7 +128,7 @@ export interface WhySite {
 function closeOf(source: string, open: number): number {
   let depth = 0;
   for (let i = open; i < source.length; i += 1) {
-    const ch = source[i];
+    const ch = source.charAt(i);
     if (ch === '"' || ch === "'" || ch === "`") {
       i += 1;
       while (i < source.length && source[i] !== ch) i += source[i] === "\\" ? 2 : 1;
@@ -142,7 +144,7 @@ function closeOf(source: string, open: number): number {
 /** Just past the `>` that ends the JSX opening tag starting at `at`, outside braces and attribute strings. */
 function tagEnd(source: string, at: number): number {
   for (let i = at + 1; i < source.length; i += 1) {
-    const ch = source[i];
+    const ch = source.charAt(i);
     if (ch === "{") i = closeOf(source, i) - 1;
     else if (ch === '"' || ch === "'") {
       i = source.indexOf(ch, i + 1);
@@ -156,8 +158,8 @@ const CARD = /\{\s*id:\s*([^,{}]+?)\s*,\s*text:\s*([^{}]+?)\s*,?\s*\}/g;
 
 function cardsIn(body: string): { id: string; key: string }[] {
   return [...body.matchAll(CARD)].map((m) => ({
-    id: /^(["'])([^"']*)\1$/.exec(m[1])?.[2] ?? "",
-    key: /^T\.(\w+)$/.exec(m[2])?.[1] ?? "",
+    id: /^(["'])([^"']*)\1$/.exec(m[1] ?? "")?.[2] ?? "",
+    key: /^T\.(\w+)$/.exec(m[2] ?? "")?.[1] ?? "",
   }));
 }
 
@@ -181,7 +183,7 @@ export function whySites(source: string): WhySite[] {
         }
       }
     }
-    out.push({ line: source.slice(0, m.index).split("\n").length, right: right ? (right[1] ?? right[2]) : null, cards });
+    out.push({ line: source.slice(0, m.index).split("\n").length, right: right ? (right[1] ?? right[2] ?? null) : null, cards });
   }
   return out;
 }

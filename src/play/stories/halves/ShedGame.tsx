@@ -153,8 +153,8 @@ export function ShedGame({
     const move = (e: PointerEvent) => {
       const els = trackRef.current?.querySelectorAll<HTMLElement>(".hv-gap") ?? [];
       let hit: number | null = null;
-      for (let i = 0; i < els.length; i++) {
-        const r = els[i].getBoundingClientRect();
+      for (const [i, el] of [...els].entries()) {
+        const r = el.getBoundingClientRect();
         if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) hit = gapsRef.current[i] ?? null;
       }
       setOver(hit);

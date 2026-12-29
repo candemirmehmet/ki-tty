@@ -1,4 +1,5 @@
 // Named checks of the story kitchen-scale, each with the story's tags so a story or package walk runs it.
+import { at } from "../../../src/play/kit/at.ts";
 import type { Page } from "@playwright/test";
 import { T } from "../../../src/play/stories/kitchen-scale/text.ts";
 import { expect, lineOf, test } from "../fixtures.ts";
@@ -10,8 +11,9 @@ import { fits, only, pressOpen, row, shot, toPractice } from "./helpers.ts";
 
 const ID = "kitchen-scale";
 const TAGS = { tag: storyTags(row(ID)) };
-const STEP_NAMES = ["intro", "heavy", "gram", "kilo", "claim", "why", "idea", "examples", "practice"];
-const STEP = Object.fromEntries(STEP_NAMES.map((n, i) => [n, i])) as Record<string, number>;
+const STEP_NAMES = ["intro", "heavy", "gram", "kilo", "claim", "why", "idea", "examples", "practice"] as const;
+/** The step index of a step name; the names are typed, so it is never -1. */
+const stepOf = (name: (typeof STEP_NAMES)[number]): number => STEP_NAMES.indexOf(name);
 const SET = [1000, 500, 200, 200, 100, 50, 20, 20, 10];
 
 const table = (page: Page) => page.locator(".pl-story .ks-table").first();
@@ -101,7 +103,7 @@ async function verdictRow(page: Page, what: string, three: boolean): Promise<voi
     expect(Math.max(...ws) - Math.min(...ws), `${what}: equal widths ${JSON.stringify(ws)}`).toBeLessThanOrEqual(2);
     expect(Math.min(...boxes.map((b) => b.h)), `${what}: at least 48 px high`).toBeGreaterThanOrEqual(48);
   }
-  const gaps = boxes.slice(1).map((b, i) => Math.round(b.left - boxes[i].right));
+  const gaps = boxes.slice(1).map((b, i) => Math.round(b.left - at(boxes, i).right));
   expect(Math.min(...gaps), `${what}: 8 px between verdicts ${JSON.stringify(gaps)}`).toBeGreaterThanOrEqual(8);
 }
 
@@ -110,8 +112,8 @@ test("walk:kitchen-scale-gram-level: the butter levels at 250 g, laid two ways",
   test.setTimeout(180_000);
   await walk.open(ID);
   for (const way of [[200, 50], [200, 20, 20, 10]]) {
-    await walk.goStep(STEP.heavy);
-    await walk.goStep(STEP.gram);
+    await walk.goStep(stepOf("heavy"));
+    await walk.goStep(stepOf("gram"));
     await page.waitForTimeout(600);
     await layAll(page, walk, way);
     await expect(page.locator(".pl-story .ks-zettel"), `${way.join("+")}: the Zettel`).toHaveText(/^250 g/);
@@ -128,8 +130,8 @@ test("walk:kitchen-scale-kilo-options-move: the 1 kg option changes place across
   await walk.open(ID);
   const places = new Set<number>();
   for (let v = 0; v < 8 && places.size < 2; v++) {
-    await walk.goStep(STEP.gram);
-    await walk.goStep(STEP.kilo);
+    await walk.goStep(stepOf("gram"));
+    await walk.goStep(stepOf("kilo"));
     await page.waitForTimeout(600);
     await layAll(page, walk, [500, 200, 200, 100]);
     const opts = page.locator(".pl-story .pl-actions button").filter({ hasText: /^\d/ });
@@ -149,12 +151,12 @@ test("walk:kitchen-scale-verdicts-fit: heavy and claim verdicts in one row; clai
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(180_000);
   await walk.open(ID);
-  await walk.goStep(STEP.heavy);
+  await walk.goStep(stepOf("heavy"));
   await page.waitForTimeout(800);
   await verdictRow(page, "heavy", false);
   await fits(walk, "heavy verdicts");
   await shot(page, info, ID, "heavy-verdicts");
-  await walk.goStep(STEP.claim);
+  await walk.goStep(stepOf("claim"));
   await page.waitForTimeout(800);
   await verdictRow(page, "claim", true);
   await fits(walk, "claim verdicts");
@@ -178,7 +180,7 @@ test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round and h
   const t = table(page);
   const numbers = `${await t.getAttribute("data-g")}|${await t.getAttribute("data-target")}`;
   const g = Number(kind === "weigh" ? await t.getAttribute("data-g") : await t.getAttribute("data-target"));
-  await lay(page, walk, greedy(g)[0]);
+  await lay(page, walk, at(greedy(g), 0, "first weight"));
   await expect(t).toHaveAttribute("data-weights", "1");
   const step = await walk.currentStep();
   const before = (await walk.heard()).length;
@@ -247,7 +249,7 @@ test("walk:kitchen-scale-largest-fits: all nine weights in the right pan, the sc
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(180_000);
   await walk.open(ID);
-  await walk.goStep(STEP.examples);
+  await walk.goStep(stepOf("examples"));
   await page.waitForTimeout(800);
   // The kilo first: past 500 g the cheese never levels, so all nine go in.
   await layAll(page, walk, SET);
@@ -338,7 +340,7 @@ test("walk:kitchen-scale-why-dip: a wrong why card dips the pans once, then they
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(180_000);
   await walk.open(ID);
-  await walk.goStep(STEP.why);
+  await walk.goStep(stepOf("why"));
   await page.waitForTimeout(800);
   const dipped = seesTilt(page, 25_000);
   await pickWrongWhy(page, walk);
@@ -351,8 +353,8 @@ test("walk:kitchen-scale-calm-wrong: calm mode, a wrong kilo pick tips the scale
   test.setTimeout(240_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await walk.open(ID);
-  await walk.goStep(STEP.gram);
-  await walk.goStep(STEP.kilo);
+  await walk.goStep(stepOf("gram"));
+  await walk.goStep(stepOf("kilo"));
   await page.waitForTimeout(600);
   await layAll(page, walk, [500, 200, 200, 100]);
   const wrong = page.locator(".pl-story .pl-actions button").filter({ hasText: /^\d/ }).filter({ hasNotText: /^1 kg/ }).first();
@@ -360,7 +362,7 @@ test("walk:kitchen-scale-calm-wrong: calm mode, a wrong kilo pick tips the scale
   const tipped = seesTilt(page, 3000);
   await walk.press(wrong);
   expect(await tipped, "kilo: the line says it tips, the scale tips").toBe(true);
-  await walk.goStep(STEP.why);
+  await walk.goStep(stepOf("why"));
   await page.waitForTimeout(800);
   await pickWrongWhy(page, walk);
   await expect(page.locator(".pl-story .ks-sign"), "the 1 kg = 1 kg sign lights").toHaveAttribute("data-pulse", "true", { timeout: 2000 });
@@ -372,8 +374,8 @@ test("walk:kitchen-scale-table-holds: the scale table keeps its place on every s
   test.setTimeout(300_000);
   await walk.open(ID);
   const tops: Record<string, number> = {};
-  for (const name of ["heavy", "gram", "kilo", "claim", "why", "examples", "practice"]) {
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), ["ki-tty.resume", `${ID}:${STEP[name]}`] as const);
+  for (const name of ["heavy", "gram", "kilo", "claim", "why", "examples", "practice"] as const) {
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), ["ki-tty.resume", `${ID}:${stepOf(name)}`] as const);
     await page.goto("about:blank");
     await walk.open(ID);
     await table(page).waitFor({ timeout: 10_000 });

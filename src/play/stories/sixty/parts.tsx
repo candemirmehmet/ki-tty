@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { FLY, FLY_MS, GOLD, Hint, Person, TapButton, TurnButton, calmMotion, clockDigits, mod, polar, useClock, useKitty, wedgePath } from "../../kit/index.ts";
+import { FLY, FLY_MS, GOLD, Hint, Person, TapButton, TurnButton, at, calmMotion, clockDigits, mod, polar, useClock, useKitty, wedgePath } from "../../kit/index.ts";
 import type { Bi, ClockInput, ClockLabels } from "../../kit/index.ts";
 import { KidSvg, KittyHeadSvg } from "./art.tsx";
 import { T } from "./text.ts";
@@ -19,6 +19,11 @@ export const PCOLOR: Readonly<Record<Pid, string>> = {
   kitty: "#F4B942",
 };
 export const PLAYERS: readonly Pid[] = ["papa", "mama", "dede", "babaanne", "du", "kitty"];
+
+/** The minutes between consecutive cuts: cuts 0, 15, 40 give 15, 25. */
+export const gaps = (cuts: readonly number[]): number[] => cuts.slice(1).map((x, i) => x - at(cuts, i, "cut"));
+/** The colour of person i of a turn order. */
+export const colorAt = (people: readonly Pid[], i: number): string => PCOLOR[at(people, i, "person")];
 /** Seconds that pass, and the minute tokens they make. */
 export const SEC_COLOR = "#F7A8C4";
 export const UP_COLOR = "#9AD66B";

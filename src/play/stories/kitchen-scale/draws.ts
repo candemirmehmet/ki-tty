@@ -1,5 +1,6 @@
 // Pure parts of the kitchen-scale story: Oma's weights, the fewest weights, the practice draws and options.
 // No React and no text values: the node tests and voice:cues load it.
+import { at, pickFrom } from "../../kit/at.ts";
 import { answerOptions } from "../../kit/practice.ts";
 import type { PracticeSpec } from "../../kit/practice.ts";
 
@@ -31,7 +32,7 @@ export function fewest(t: number): number {
   const tens = Math.floor(t / 10) % 10;
   const hundreds = Math.floor(t / 100) % 10;
   const thousands = Math.floor(t / 1000);
-  return PER_DIGIT[tens] + PER_DIGIT[hundreds] + thousands;
+  return at(PER_DIGIT, tens) + at(PER_DIGIT, hundreds) + thousands;
 }
 
 /** Biggest first, each weight of `from` once: the weights for `t`, which are also the fewest (test). */
@@ -108,7 +109,7 @@ export function kiloOptions(rand: () => number = Math.random): number[] {
   if (n >= 2 && kiloPlaces[n - 1] === place && kiloPlaces[n - 2] === place) place = 1 - place;
   kiloPlaces.push(place);
   if (kiloPlaces.length > 4) kiloPlaces.shift();
-  const small = [100, 200, 500][Math.floor(rand() * 3)];
+  const small = pickFrom([100, 200, 500], rand);
   return place === 0 ? [1000, 2000, 5000] : [small, 1000, 2000];
 }
 
@@ -149,7 +150,7 @@ export interface BigPair {
 /** `truth`: KI-tty's "the bigger one is heavier" holds. Which pair, and which shelf side, are drawn. */
 export function bigPair(truth: boolean, rand: () => number = Math.random): BigPair {
   const group = truth ? BIGGER_HEAVIER : BIGGER_LIGHTER;
-  const [a, b] = group[Math.floor(rand() * group.length)];
+  const [a, b] = pickFrom(group, rand);
   const [left, right] = rand() < 0.5 ? [a, b] : [b, a];
   return { left, right, heavier: THINGS[left].g > THINGS[right].g ? "left" : "right" };
 }

@@ -1,6 +1,6 @@
 // Story "fractions": one whole, cut fairly. Every line here is NEW: a draft without a native-speaker
 // review (ADR-0015). KIT lines (start, back, again, steeper) come from the kit.
-import { variants } from "../../kit/index.ts";
+import { at, variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { one } from "../../kit/numbers.ts";
 
@@ -282,8 +282,8 @@ export const T = {
   pBottom: { de: "Unten mehr", tr: "Altta daha çok" }, // NEW
   pSame: { de: "Gleich viel", tr: "İkisi aynı" }, // NEW
   pRight: variants([0, 1, 2], (v) => ({
-    de: ["Genau! Oben ist mehr.", "Genau! Unten ist mehr.", "Genau! Es ist gleich viel."][v],
-    tr: ["Bildin! Üstte daha çok.", "Bildin! Altta daha çok.", "Bildin! İkisi aynı miktar."][v],
+    de: at(["Genau! Oben ist mehr.", "Genau! Unten ist mehr.", "Genau! Es ist gleich viel."], v),
+    tr: at(["Bildin! Üstte daha çok.", "Bildin! Altta daha çok.", "Bildin! İkisi aynı miktar."], v),
   })), // NEW
   pGentle: {
     de: "Hmm, schau, wo die Farbe aufhört. Ich zeichne eine Linie. Beide Streifen sind gleich lang.",

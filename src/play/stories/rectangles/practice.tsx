@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { celebrate, useKitty } from "../../kit/index.ts";
+import { at, celebrate, useKitty } from "../../kit/index.ts";
 import type { Draw } from "../../kit/index.ts";
 import { HUNT, LISTS, MOST } from "./draws.ts";
 import type { K } from "./draws.ts";
@@ -16,9 +16,12 @@ export const seen = { practice: false };
 
 export function Round({ draw, onDone, actions }: { draw: Draw<K>; onDone: () => void; actions: ReactNode }) {
   if (draw.t === 4) return <SieveRound part={draw.i} onDone={onDone} actions={actions} />;
-  if (draw.t === 5) return <HuntRound cards={HUNT[draw.i]} onDone={onDone} actions={actions} />;
-  if (draw.t === 6) return <MostRound sacks={MOST[draw.i].sacks} ready={MOST[draw.i].ready} onDone={onDone} actions={actions} />;
-  return <NormalRound n={LISTS[draw.t][draw.i]} onDone={onDone} actions={actions} />;
+  if (draw.t === 5) return <HuntRound cards={at(HUNT, draw.i, "HUNT")} onDone={onDone} actions={actions} />;
+  if (draw.t === 6) {
+    const most = at(MOST, draw.i, "MOST");
+    return <MostRound sacks={most.sacks} ready={most.ready} onDone={onDone} actions={actions} />;
+  }
+  return <NormalRound n={at(at(LISTS, draw.t, "LISTS"), draw.i, "LISTS row")} onDone={onDone} actions={actions} />;
 }
 
 /** Normal: test the ticks, file every terrace, plant the flag at S or later. */

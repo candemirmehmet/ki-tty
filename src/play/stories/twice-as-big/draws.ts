@@ -1,5 +1,6 @@
 // The practice draw and every option list, free of React and text.ts so tests/play/twice-as-big.test.ts loads it
 // in node. `rand` exists only to make a test repeatable.
+import { pickFrom } from "../../kit/at.ts";
 import { shuffle } from "../../kit/practice.ts";
 import type { PracticeSpec } from "../../kit/practice.ts";
 
@@ -35,7 +36,7 @@ export const lastSlot: { claim: Slot | -1; three: Slot | -1; copies: Slot | -1; 
 
 function drawSlot(feasible: readonly Slot[], last: Slot | -1, rand: () => number): Slot {
   const others = feasible.filter((s) => s !== last);
-  return shuffle(others.length > 0 ? others : feasible, rand)[0];
+  return pickFrom(others.length > 0 ? others : feasible, rand, "slot");
 }
 
 /** Claim: 4 and two numbers from {2, 3, 4, 6, 8}, the slot drawn per visit. */
@@ -44,7 +45,7 @@ export function claimOptions(rand: () => number = Math.random): number[] {
   lastSlot.claim = slot;
   if (slot === 0) return [4, 6, 8];
   if (slot === 2) return [2, 3, 4];
-  return shuffle([[2, 4, 6], [2, 4, 8], [3, 4, 6]], rand)[0];
+  return pickFrom([[2, 4, 6], [2, 4, 8], [3, 4, 6]], rand);
 }
 
 /** Three times: 9 with numbers from {3, 6, 12, 18}; 18 (three times Mama's 6 pieces) makes 9 the smallest. */
@@ -53,7 +54,7 @@ export function threeOptions(rand: () => number = Math.random): number[] {
   lastSlot.three = slot;
   if (slot === 0) return [9, 12, 18];
   if (slot === 2) return [3, 6, 9];
-  return shuffle([[6, 9, 12], [3, 9, 12]], rand)[0];
+  return pickFrom([[6, 9, 12], [3, 9, 12]], rand);
 }
 
 /**

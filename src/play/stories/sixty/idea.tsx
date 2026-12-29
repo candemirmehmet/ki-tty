@@ -3,10 +3,10 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, Card, ClockFace, MoreExamples, NumberChoices, PASSED_COLOR, Person, PractiseButton, Scene, calmMotion, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, ClockFace, MoreExamples, NumberChoices, PASSED_COLOR, Person, PractiseButton, Scene, at, calmMotion, must, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Who } from "../../kit/index.ts";
 import { CakeSvg, EggTimerSvg, TabletSvg, TrainSvg } from "./art.tsx";
-import { HintBox, LABELS60, PCOLOR, PLAYERS, Pie, SEC_COLOR, Shelf, SixtyLook } from "./parts.tsx";
+import { HintBox, LABELS60, PCOLOR, PLAYERS, Pie, SEC_COLOR, Shelf, SixtyLook, colorAt } from "./parts.tsx";
 import type { Tok } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -33,7 +33,7 @@ export function IdeaBoard({ onMore, onPractise }: { onMore: () => void; onPracti
                 animate={{ opacity: 1 }}
                 transition={calmMotion(k.calm, { delay: i * 0.12, duration: 0.3 })}
               >
-                <Pie size={72} ticks={false} parts={Array.from({ length: n }, (_, j) => ({ v: 60 / n, color: PCOLOR[PLAYERS[j % PLAYERS.length]] }))} />
+                <Pie size={72} ticks={false} parts={Array.from({ length: n }, (_, j) => ({ v: 60 / n, color: colorAt(PLAYERS, j % PLAYERS.length) }))} />
                 <b style={{ fontSize: 20 }}>{60 / n}</b>
               </motion.div>
             ))}
@@ -145,7 +145,7 @@ const CAKE2 = "#FFB38A";
 export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number; onBack: () => void; onMore?: () => void; onPractise: () => void }) {
   const k = useKitty();
   const c = useCounting();
-  const ex = EXAMPLES[idx];
+  const ex = at(EXAMPLES, idx, "sixty example");
   const [pick, setPick] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const n = done ? (k.calm && c.shown("r") > 0 ? ex.counts(k.lang).length : c.shown("r")) : 0;
@@ -160,7 +160,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
     setPick(x);
     if (x !== ex.right) {
       k.react("wrongPick");
-      k.say(ex.miss[x]);
+      k.say(must(ex.miss[x], "sixty miss line"));
       return;
     }
     sfx.group();
@@ -169,7 +169,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
     const words = ex.counts(k.lang);
     k.say(ex.rightLine, {
       mood: "happy",
-      then: () => c.run("r", words.length, { say: (i) => words[i - 1], step: 1100, then: () => k.say(onMore ? T.helpExDone : T.helpExDoneLast, { queue: true }) }),
+      then: () => c.run("r", words.length, { say: (i) => at(words, i - 1, "count word"), step: 1100, then: () => k.say(onMore ? T.helpExDone : T.helpExDoneLast, { queue: true }) }),
     });
   };
 
