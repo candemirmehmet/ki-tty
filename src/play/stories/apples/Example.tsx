@@ -123,7 +123,7 @@ export function ApplesExample({ id, last, back, menu }: { id: ExampleId; last: b
     k.setHat(null);
     k.say(spec.scene1, { mood: "curious", then: () => k.say(spec.how[0]) });
     // Mount only: the example's opening lines, once (a new example is a new mount, keyed on its id).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening lines
 
   const units = (panel: PanelId): readonly string[] => (spec.grouped ? spec.orders[panel] : itemSeq(spec, panel));
   const total = (list: readonly string[]) =>

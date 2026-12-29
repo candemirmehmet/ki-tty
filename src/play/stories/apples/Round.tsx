@@ -62,7 +62,7 @@ export function ApplesRound({ a, b, steep, onDone }: { a: number; b: number; ste
     // The flag only: a help press replays the line as an aside, and this `then` waits for the replay to end.
     k.say(T.pScene, { mood: "curious", then: () => setSceneOver(true) });
     // Mount only: the round's opening line, once per round (a new round is a new mount).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line
 
   // The next sack. A language switch restarts the pending gap from the new table.
   useEffect(() => {
@@ -90,7 +90,7 @@ export function ApplesRound({ a, b, steep, onDone }: { a: number; b: number; ste
     // queue: never cut the scene line or a help reply still sounding.
     k.say(steep ? T.pDoubt : T.pQuestion, { mood: steep ? "proud" : "thinking", queue: true });
     // Only `ready` decides: steep is fixed for the round (a new round is a new mount) and k's actions are stable.
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps -- only ready decides: steep is fixed for the round, k's actions are stable
 
   const decide = (choice: "same" | "different") => {
     k.cut();
