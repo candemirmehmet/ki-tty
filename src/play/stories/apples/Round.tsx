@@ -4,6 +4,7 @@ import {
   AppleSvg,
   BasketSvg,
   Card,
+  FLY,
   Hint,
   MathCard,
   Person,
@@ -13,6 +14,8 @@ import {
   Scene,
   Spot,
   Txt,
+  calmMotion,
+  celebrate,
   sfx,
   useHelp,
   useKitty,
@@ -24,7 +27,6 @@ import { T } from "./text.ts";
 export type Giver = "papa" | "mama";
 export type PanelId = "left" | "right";
 export const GIVERS: Readonly<Record<PanelId, readonly Giver[]>> = { left: ["papa", "mama"], right: ["mama", "papa"] };
-export const SPRING = { type: "spring", stiffness: 320, damping: 13 } as const;
 
 // Which sack lands where, in order: the left basket first (Papa, then Mama), then the right (Mama, then Papa).
 const FILL: readonly (readonly [PanelId, Giver])[] = (["left", "right"] as const).flatMap((p) => GIVERS[p].map((g) => [p, g] as const));
@@ -34,22 +36,18 @@ const FILL: readonly (readonly [PanelId, Giver])[] = (["left", "right"] as const
 const FILL_AT: Readonly<Record<Lang, readonly number[]>> = { de: [3900, 4700, 5800, 6600], tr: [3150, 3900, 4600, 5400] };
 const GROUP_MS = 300;
 const DECIDE_MS = 1200;
-// After DECIDE_MS the decision opens anyway, so a lost `then` of T.pScene never leaves her with nothing to tap.
-// Longer than one German replay of T.pScene from the help button.
-const HOLD_MAX_MS = 8000;
 
 /**
  * A practice round: Papa and Mama fill both baskets by themselves while KI-tty tells the scene, then she decides.
  * The sacks are pictures, not pieces: nothing to take, so no badge, no lock and no hand during the fill.
  * The fill runs on timers owned by this component (not a `then`, which ends at once with the sound off), so a
- * new round or leaving the step unmounts them.
+ * new round or leaving the step unmounts them. `onDone`: her right answer ended the round.
  */
-export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: boolean }) {
+export function ApplesRound({ a, b, steep, onDone }: { a: number; b: number; steep: boolean; onDone: () => void }) {
   const k = useKitty();
   const [filled, setFilled] = useState(0);
   const [fillOver, setFillOver] = useState(false);
   const [sceneOver, setSceneOver] = useState(false);
-  const [holdOver, setHoldOver] = useState(false);
   const [phase, setPhase] = useState<"fill" | "decide" | "done">("fill");
   const [groups, setGroups] = useState(false);
   const amount = (g: Giver) => (g === "papa" ? a : b);
@@ -63,6 +61,7 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
     k.setHat(null);
     // The flag only: a help press replays the line as an aside, and this `then` waits for the replay to end.
     k.say(T.pScene, { mood: "curious", then: () => setSceneOver(true) });
+    // Mount only: the round's opening line, once per round (a new round is a new mount).
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The next sack. A language switch restarts the pending gap from the new table.
@@ -77,21 +76,20 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
   useEffect(() => {
     const ids: number[] = [];
     if (filled === 2 || filled === 4) ids.push(window.setTimeout(() => sfx.group(), GROUP_MS));
-    if (filled === FILL.length) {
-      ids.push(window.setTimeout(() => setFillOver(true), DECIDE_MS));
-      ids.push(window.setTimeout(() => setHoldOver(true), DECIDE_MS + HOLD_MAX_MS));
-    }
+    if (filled === FILL.length) ids.push(window.setTimeout(() => setFillOver(true), DECIDE_MS));
     return () => ids.forEach((id) => window.clearTimeout(id));
   }, [filled]);
 
-  // The decision opens at the later of the fill timer and the end of T.pScene, capped by HOLD_MAX_MS.
-  const ready = fillOver && (sceneOver || holdOver);
+  // The decision opens at the later of the fill timer and the end of T.pScene. The kit always ends a `then`
+  // (a help replay parks it, a lost end event is guarded), so no fallback timer.
+  const ready = fillOver && sceneOver;
   useEffect(() => {
     if (!ready) return;
     setPhase("decide");
     sfx.page();
     // queue: never cut the scene line or a help reply still sounding.
     k.say(steep ? T.pDoubt : T.pQuestion, { mood: steep ? "proud" : "thinking", queue: true });
+    // Only `ready` decides: steep is fixed for the round (a new round is a new mount) and k's actions are stable.
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const decide = (choice: "same" | "different") => {
@@ -99,12 +97,12 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
     if (choice === "same") {
       setPhase("done");
       setGroups(true);
-      k.react("cheer");
+      onDone();
+      celebrate(k, "task");
       const next = () => k.say(T.pNext);
       if (steep) k.say(T.pDoubtFixed, { mood: "happy", then: () => k.say(T.pRight, { then: next }) });
       else k.say(T.pRight, { mood: "happy", then: next });
     } else {
-      sfx.lookAgain();
       setGroups(true);
       k.react("wrongPick");
       k.say(T.pGentle, { mood: "thinking", then: () => k.say(T.askAgain) });
@@ -120,7 +118,7 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
           const here = panel === cur;
           return (
             <PickPlace key={panel} onPlace={() => false}>
-              <motion.div animate={{ opacity: cur !== null && !here ? 0.45 : 1 }} transition={k.calm ? { duration: 0 } : undefined}>
+              <motion.div animate={{ opacity: cur !== null && !here ? 0.45 : 1 }} transition={calmMotion(k.calm, undefined)}>
                 <Card active={here}>
                   <h3>
                     <Txt line={panel === "left" ? T.papaFirst : T.mamaFirst} />
@@ -136,6 +134,7 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
                           aria-label={(g === "papa" ? T.papaBag(a) : T.mamaBag(b))[k.lang]}
                           layoutId={`r-${panel}-${g}`}
                           className="ap-bag"
+                          transition={calmMotion(k.calm, FLY)}
                         >
                           <Person who={g} size={40} />
                           <Pile n={amount(g)} item={<AppleSvg size={small} />} />
@@ -146,7 +145,7 @@ export function ApplesRound({ a, b, steep }: { a: number; b: number; steep: bool
                   <Spot id={panel} label={T.basket(list.reduce((s, g) => s + amount(g), 0))} accepts={false} className="ap-basket">
                     <div className="ap-pile ap-pile-groups">
                       {list.map((g) => (
-                        <motion.div key={g} layoutId={`r-${panel}-${g}`} className="ap-group" data-giver={g} transition={k.calm ? { duration: 0 } : SPRING}>
+                        <motion.div key={g} layoutId={`r-${panel}-${g}`} className="ap-group" data-giver={g} transition={calmMotion(k.calm, FLY)}>
                           <Pile n={amount(g)} item={<AppleSvg size={small} />} />
                           {groups && <span className="ap-group-n">{amount(g)}</span>}
                         </motion.div>

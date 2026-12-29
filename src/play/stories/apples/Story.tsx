@@ -7,6 +7,7 @@ import {
   BigButton,
   Card,
   CountBadge,
+  FLY,
   Hint,
   KIT,
   MathCard,
@@ -16,6 +17,7 @@ import {
   Piece,
   PracticeBar,
   PractiseButton,
+  SHOW_BEAT,
   SameOrDifferent,
   Scene,
   Spot,
@@ -23,6 +25,8 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  calmMotion,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -35,7 +39,7 @@ import { PRACTICE } from "./draws.ts";
 import { ApplesExample, EXAMPLE_LOOK } from "./Example.tsx";
 import type { ExampleId } from "./Example.tsx";
 import { LOOK } from "./look.ts";
-import { ApplesRound, GIVERS, SPRING } from "./Round.tsx";
+import { ApplesRound, GIVERS } from "./Round.tsx";
 import type { Giver, PanelId } from "./Round.tsx";
 import { T } from "./text.ts";
 
@@ -80,6 +84,8 @@ export function ApplesStory() {
   const practice = usePractice(PRACTICE);
   const [placed, setPlaced] = useState<Baskets>(EMPTY);
   const [exIndex, setExIndex] = useState(0);
+  // The practice round is over (her right answer): the show-me hand points at "Nochmal" (B13).
+  const [roundDone, setRoundDone] = useState(false);
   // Back from practice lands on the example she came from; any other way in starts with the first one.
   const keepExample = useRef(false);
 
@@ -97,7 +103,10 @@ export function ApplesStory() {
       if (id === "idea") sayIdea();
       if (id === "examples" && !keepExample.current) setExIndex(0);
       keepExample.current = false;
-      if (id === "practice") practice.next();
+      if (id === "practice") {
+        setRoundDone(false);
+        practice.next();
+      }
     },
   });
   const step = s.step;
@@ -117,7 +126,7 @@ export function ApplesStory() {
     k.cut();
     const expected = SEQ[panel][list.length];
     if (apple.giver !== expected) {
-      k.react("hop");
+      k.react("wrongPick");
       k.say(expected === "papa" ? T.waitPapa : T.waitMama);
       return false;
     }
@@ -126,8 +135,8 @@ export function ApplesStory() {
     const after = SEQ[panel][next.length];
     if (after && after !== apple.giver) k.say(T.turnDo[after]);
     if (next.length === 5) {
-      k.later(300, () => sfx.group());
-      k.later(900, () => {
+      k.later(SHOW_BEAT.short, () => sfx.group());
+      k.later(SHOW_BEAT.long, () => {
         sfx.page();
         if (panel === "left") {
           s.to("b");
@@ -152,7 +161,7 @@ export function ApplesStory() {
       sfx.page();
       s.to("why");
     } else {
-      sfx.lookAgain();
+      k.react("wrongPick");
       // Her line counts the first basket aloud while the badges come up; then the other basket, number by number.
       count.run("left", 5, { step: 700 });
       k.say(T.gentleSame, {
@@ -165,12 +174,11 @@ export function ApplesStory() {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("idea");
       k.say(T.right, { mood: "happy", then: sayIdea });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const again = () => k.say(T.whyAgain, { mood: "curious" });
     if (id === "b") {
@@ -193,6 +201,7 @@ export function ApplesStory() {
     ...practice,
     next: (band) => {
       k.cut();
+      setRoundDone(false);
       practice.next(band);
     },
   };
@@ -206,21 +215,28 @@ export function ApplesStory() {
   if (step === "practice" && practice.nums) {
     return (
       <>
-        <ApplesRound key={`${s.visit}-${practice.round}`} a={practice.nums.a} b={practice.nums.b} steep={practice.band === "steep"} />
+        <ApplesRound
+          key={`${s.visit}-${practice.round}`}
+          a={practice.nums.a}
+          b={practice.nums.b}
+          steep={practice.band === "steep"}
+          onDone={() => setRoundDone(true)}
+        />
         <Actions>
-          {/* Not a BigButton: the show-me hand must not take the way back for the one thing to do. */}
+          {/* Not a BigButton: the show-me hand must not take the way back for the one thing to do. Navigation: never
+              locked by a show and it turns the page, like the kit's BackPill (its own words, so not a BackPill). */}
           <button
             type="button"
             className="ap-back"
             onClick={() => {
-              sfx.tap();
+              sfx.page();
               keepExample.current = true;
               s.go("examples");
             }}
           >
             ◀ <Txt line={T.toExamples} />
           </button>
-          <PracticeBar practice={newRound} />
+          <PracticeBar practice={newRound} guide={roundDone} />
         </Actions>
         {look}
       </>
@@ -275,7 +291,7 @@ export function ApplesStory() {
                 const list = placed[panel];
                 const expected = SEQ[panel][list.length];
                 return (
-                  <motion.div key={panel} animate={{ opacity: dim ? 0.4 : 1 }} transition={k.calm ? { duration: 0 } : undefined}>
+                  <motion.div key={panel} animate={{ opacity: dim ? 0.4 : 1 }} transition={calmMotion(k.calm, undefined)}>
                     <Card active={active}>
                       <h3>
                         <Txt line={panel === "left" ? T.papaFirst : T.mamaFirst} />
@@ -316,7 +332,7 @@ export function ApplesStory() {
                       >
                         <div className="ap-pile">
                           {list.map((id, i) => (
-                            <motion.div key={id} layoutId={`${panel}-${id}`} className="ap-in" transition={k.calm ? { duration: 0 } : SPRING}>
+                            <motion.div key={id} layoutId={`${panel}-${id}`} className="ap-in" transition={calmMotion(k.calm, FLY)}>
                               <AppleSvg size={42} />
                               {count.shown(panel) > i && <CountBadge n={i + 1} />}
                             </motion.div>
