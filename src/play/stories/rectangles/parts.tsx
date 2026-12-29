@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { BAR_PX, Decision, Grid, GridPiece, Person, Piece, Spot, Txt, fitPitch, useKitty } from "../../kit/index.ts";
+import { BAR_PX, Decision, FLY, Grid, GridPiece, Person, Piece, Spot, Txt, calmMotion, fitPitch, useKitty } from "../../kit/index.ts";
 import type { GridCell, GridFly } from "../../kit/index.ts";
 import { CardMarkSvg, FlagSvg, LeftMarkSvg, MarkerSvg, MiniRect, StoneSvg, TwinSvg } from "./art.tsx";
 import { TICKS, layoutOf } from "./logic.ts";
@@ -153,15 +153,15 @@ export function PlanCard({ card, glow = false, ring = false, flown = null, small
   const { lang, calm } = useKitty();
   const fly = (seq: number | undefined) => (!calm && flown !== null && seq !== undefined && seq >= 0 ? `${flown}-${seq}` : undefined);
   return (
-    <div className={`rect-plan${glow ? " rect-glow" : ""}${ring ? " rect-ring" : ""}`} data-small={small || undefined} role="img" aria-label={T.cardAria(card.a, card.b)[lang]}>
-      <motion.div layoutId={fly(card.seq)} className="rect-plan-pic">
+    <div className={`rect-plan${glow ? " pl-glow" : ""}${ring ? " rect-ring" : ""}`} data-small={small || undefined} role="img" aria-label={T.cardAria(card.a, card.b)[lang]}>
+      <motion.div layoutId={fly(card.seq)} transition={calmMotion(calm, FLY)} className="rect-plan-pic">
         <MiniRect rows={card.rows} cols={card.cols} w={small ? 48 : 84} h={small ? 22 : 44} />
       </motion.div>
       <span className="rect-plan-name">
         {card.a} × {card.b}
       </span>
       {card.twinSeq !== undefined && (
-        <motion.span layoutId={fly(card.twinSeq)} className="rect-plan-twin">
+        <motion.span layoutId={fly(card.twinSeq)} transition={calmMotion(calm, FLY)} className="rect-plan-twin">
           <TwinSvg size={small ? 12 : 18} />
         </motion.span>
       )}
@@ -359,9 +359,6 @@ const LOOK = `
 .rect-plan[data-small] { width: 64px; height: 48px; gap: 1px; font-size: 12px; border-radius: 8px; }
 .rect-plan-pic { display: grid; place-items: center; }
 .rect-plan-twin { position: absolute; top: 3px; right: 3px; display: grid; }
-.rect-glow { outline: 4px solid #6c7bd9; outline-offset: 1px; animation: rect-pulse 1.1s ease-in-out infinite; }
-.pl-frame[data-calm="true"] .rect-glow { animation: none; outline-color: #ff9f1c; }
-@keyframes rect-pulse { 50% { outline-color: #ffd23f; } }
 .rect-ring { outline: 3px solid var(--violet); outline-offset: 2px; }
 .rect-hint { display: grid; place-items: center; min-height: 48px; }
 .rect-hint .pl-hint { font-size: 20px; padding: 8px 18px; }

@@ -1,16 +1,16 @@
 import { useState } from "react";
 import {
   Actions,
-  BigButton,
   Grid,
   KIT,
+  NextButton,
   NumberChoices,
   Person,
   PracticeBar,
   Scene,
   StartButton,
   TitleCard,
-  Txt,
+  celebrate,
   sfx,
   useKitty,
   usePractice,
@@ -94,11 +94,7 @@ export function RectanglesStory() {
   });
   const step = s.step;
 
-  const next = (to: Step) => (
-    <BigButton pop guide onClick={() => s.go(to)}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
+  const next = (to: Step) => <NextButton onClick={() => s.go(to)} />;
 
   // Inside practice: every new round draws what `prepare` asks for.
   const newRound: Practice<K> = {
@@ -170,14 +166,12 @@ export function RectanglesStory() {
       k.cut();
       setPick(x);
       if (x === LONELY_RIGHT) {
-        sfx.done();
-        k.react("cheer");
+        celebrate(k, "task");
         setPhase("done");
         setGlow36(null);
         k.say(T.lonely9, { mood: "happy" });
         return;
       }
-      sfx.lookAgain();
       k.react("wrongPick");
       setGlow36(x === 10 ? cards36.findIndex((c) => c.a === c.b) : null);
       k.say(x === 10 ? T.lonely10 : T.lonely5);
@@ -216,6 +210,8 @@ export function RectanglesStory() {
     if (n === 9) {
       setShelf([{ n: 9, card }]);
       setClaimN(15);
+      // She caught KI-tty's rule wrong (B18): KI-tty tumbles and drops a stone.
+      k.react("tumble", { item: <StoneSvg size={30} /> });
       k.say(T.nineFound, { mood: "happy" });
       k.say(T.claimFifteen, { queue: true });
       return true;
@@ -230,7 +226,7 @@ export function RectanglesStory() {
       ? undefined
       : () => {
           setDone(true);
-          sfx.done();
+          celebrate(k, "step");
           if (step === "twelve") {
             k.react("hop");
             k.say(T.twelveDone, { mood: "happy", queue: true });

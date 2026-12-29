@@ -162,8 +162,8 @@ export function TerraceBoard(p: TerraceProps) {
       return;
     }
     const line = again ? T.tested : fits ? T.fits : T.left;
-    if (!again && !fits) sfx.lookAgain();
-    else sfx.place();
+    // A row length that leaves a rest is a test result, not her mistake: the marker just lands.
+    sfx.place();
     k.say(line, { mood: !again && !fits ? "thinking" : "curious" });
     settle(testTick(s, n, t, false));
   };
