@@ -4,7 +4,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockFace, NumberChoices, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { ClockFace, FLY, NumberChoices, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, ClockSweep, HandKind } from "../../kit/index.ts";
 import { BikeScene, CORAL, HikeScene, SwimScene, TEAL, TEAL_DARK, TrainTicket, VIOLET } from "./art.tsx";
 import type { Kind, Piece, RoundData, Setting } from "./draws.ts";
@@ -43,7 +43,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
   useEffect(() => {
     k.say(set, { mood: "curious" });
     k.say(r.ask === 0 ? T.pAsk : T.pAskEnd, { mood: "curious", queue: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's lines, once per round
 
   useHelp(r.ask === 0 ? T.helpPractice : T.helpPracticeEnd);
 
@@ -56,7 +56,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
     const before = reachedRef.current;
     if (r.ask === 1 && x > r.e) {
       k.cut();
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.pPast, { mood: "thinking" });
     }
     const limit = r.ask === 1 && x !== r.e ? Math.min(x, r.lastHour) : x;
@@ -196,7 +196,7 @@ export function PracticeRound({ r, roundKey, setting, band, onDone, actions }: {
       sweep={sw}
       slices={
         slice
-          ? [{ id: slice.id, from: slice.from, to: "hand", color: colorOf(slice), opacity: 0.6, badge: <motion.span layoutId={flyId(slice)} className="cd-dotchip" style={{ background: colorOf(slice) }} /> }]
+          ? [{ id: slice.id, from: slice.from, to: "hand", color: colorOf(slice), opacity: 0.6, badge: <motion.span layoutId={flyId(slice)} transition={FLY} className="cd-dotchip" style={{ background: colorOf(slice) }} /> }]
           : []
       }
       litNumbers={[...litFirst, ...litRest]}

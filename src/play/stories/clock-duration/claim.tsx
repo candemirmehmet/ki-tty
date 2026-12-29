@@ -1,7 +1,7 @@
 // Claim: KI-tty says "16 minus 14 is 2 hours"; she tests it with two whole rounds and judges it.
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, JudgeButtons, KIT, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, FLY, JudgeButtons, NextButton, Scene, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSweep, HandKind } from "../../kit/index.ts";
 import { StationIcon, TEAL, TEAL_DARK, TrainSvg, TrainTicket } from "./art.tsx";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, HourButton, Readout, TimeChip, TimeLine, useLive, useLiveStore } from "./parts.tsx";
@@ -70,11 +70,11 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
     setJudge(j);
     if (j === "long") {
       setRight(true);
-      sfx.done();
+      // She caught KI-tty's 2 hours (B18): the one reaction for it, with its own sound.
+      k.react("tumble");
       k.say(T.judgeRight, { mood: "happy" });
       k.say(T.judgeNext, { queue: true });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(j === "exact" ? T.judgeExact : T.judgeShort);
     }
@@ -86,7 +86,7 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
   };
 
   const glow = judge === "exact" || judge === "short";
-  const dot = (id: string, color: string) => <motion.span layoutId={k.calm ? undefined : id} className="cd-dotchip" style={{ background: color }} />;
+  const dot = (id: string, color: string) => <motion.span layoutId={k.calm ? undefined : id} transition={FLY} className="cd-dotchip" style={{ background: color }} />;
   const slices =
     rounds === 0
       ? [{ id: "r1", from: DEPART, to: "hand" as const, color: TEAL, opacity: 0.6, badge: dot("cd-fly-r1", TEAL) }]
@@ -181,15 +181,12 @@ export function ClaimStep({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         {right ? (
-          <BigButton
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         ) : (
           <HintTap line={judging ? T.hintJudge : T.hintRounds} guide={judging} />
         )}

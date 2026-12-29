@@ -2,16 +2,16 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   KIT,
+  MoreExamples,
+  NextButton,
   Person,
   PracticeBar,
   PractiseButton,
   Scene,
   StartButton,
   TitleCard,
-  Txt,
   WhyChooser,
   sfx,
   useKitty,
@@ -169,13 +169,15 @@ export function ClockDurationStory() {
         </Scene>
         <Actions compact>
           <div className="cd-row">
-            <BigButton tone="sun" quiet guide onClick={() => {
+            <MoreExamples
+              line={T.btnExamples}
+              quiet
+              guide
+              onClick={() => {
                 sfx.page();
                 openExample(0);
               }}
-            >
-              <Txt line={T.btnExamples} /> ▶
-            </BigButton>
+            />
             <PractiseButton onClick={toPractice} />
           </div>
         </Actions>
@@ -278,15 +280,12 @@ function WhyStep({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         {right ? (
-          <BigButton
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         ) : (
           <HintTap line={T.hintWhy} guide />
         )}
