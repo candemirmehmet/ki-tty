@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, Card, FLY_MS, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, celebrate, nudgeWatch, pick as pickLine, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
+import { Actions, BigButton, Card, FLY_MS, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, celebrate, pick as pickLine, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { CubeDemoSvg } from "./art.tsx";
 import { TwiceLook } from "./parts.tsx";
@@ -30,7 +30,6 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
   const [done, setDone] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   useWatch(cubes < CUBES);
-  const watching = useWatching();
   const asking = ex !== null && !done;
   useHelp(ex === null ? null : done ? T.helpExDone : T.exHelp);
 
@@ -89,18 +88,9 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
       <Actions compact>
         {!asking && (
           <>
-            <MoreExamples
-              line={T.exMore}
-              guide
-              onClick={() => {
-                // Locked while the box fills, like the pop button it was (README: a control of your own).
-                if (watching) {
-                  nudgeWatch();
-                  return;
-                }
-                more();
-              }}
-            />
+            <BigButton tone="go" pop guide onClick={more}>
+              <Txt line={T.exMore} />
+            </BigButton>
             <PractiseButton onClick={onPractise} />
           </>
         )}

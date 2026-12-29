@@ -27,8 +27,9 @@ export function DigitStreet({ value, prefix, label }: { value: number; prefix: s
             <span className="tt-box">
               {d !== null && (
                 <motion.span
-                  key={`d${i}`}
-                  layoutId={`${prefix}-d${i}`}
+                  // Calm: a digit that changes value is a new element and fades in again (no flight).
+                  key={k.calm ? `${value}-${h}` : `d${i}`}
+                  layoutId={k.calm ? undefined : `${prefix}-d${i}`}
                   className="tt-digit"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}

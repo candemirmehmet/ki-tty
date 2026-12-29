@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import {
   Actions,
   BackPill,
+  BigButton,
   CountBadge,
   Hint,
   JudgeButtons,
   KIT,
   Person,
-  MoreExamples,
   PracticeBar,
   SHOW_BEAT,
   Scene,
@@ -136,7 +136,9 @@ export function SortingStory() {
   // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <MoreExamples line={T.moreBtn} onClick={onClick} />
+      <BigButton tone="plain" onClick={onClick}>
+        <Txt line={T.moreBtn} />
+      </BigButton>
     </span>
   );
   const flowTo = (id: Step, line?: Parameters<typeof k.say>[0]) => {

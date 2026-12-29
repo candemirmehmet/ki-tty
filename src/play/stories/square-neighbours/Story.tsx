@@ -262,6 +262,7 @@ function StripStep({ onNext }: { onNext: () => void }) {
     k.cut();
     if (spot === "row") return strips.place(Number(piece.slice(6)));
     if (spot === "plate") {
+      k.react("wrongPick");
       k.say(T.stripToPlate);
       return false;
     }
@@ -405,6 +406,7 @@ function PredictRound({ n, last, onNextRound, onNext }: { n: number; last: boole
     k.cut();
     if (spot === "row") return strips.place(Number(piece.slice(6)));
     if (spot === "plate") {
+      k.react("wrongPick");
       k.say(T.stripToPlate);
       return false;
     }
