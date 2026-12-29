@@ -13,6 +13,7 @@ import type { MoneyPiece, Stacks } from "./money-math.ts";
 import { sfx } from "./sound.ts";
 import { useWatch } from "./turn.tsx";
 import type { Bi, Lang } from "./types.ts";
+import { EMPH, FLY_MS } from "./tuning.ts";
 
 const CSS = `
 .pl-money { position: relative; display: inline-flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px;
@@ -180,8 +181,7 @@ interface MoneyTrayProps {
   readonly className?: string;
 }
 
-const FLY_MS = 450;
-const POP = { scale: [1, 1.25, 1], opacity: 1 };
+const BUMP = { scale: [1, EMPH.peak, 1], opacity: 1 };
 const REST = { scale: 1, opacity: 1 };
 const BORN = { scale: 0.3, opacity: 0 };
 const GONE = { scale: 0.3, opacity: 0 };
@@ -343,7 +343,7 @@ export function MoneyTray(props: MoneyTrayProps) {
             className="pl-money-slot"
             data-stack={key}
             initial={pops && flight.born.has(key) ? BORN : false}
-            animate={pops && !flight.born.has(key) ? POP : REST}
+            animate={pops && !flight.born.has(key) ? BUMP : REST}
             transition={{ duration: FLY_MS / 1000 }}
           >
             {still ? (

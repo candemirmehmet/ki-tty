@@ -1,6 +1,8 @@
 // These read the kit stylesheet and README as text; the components themselves are render-tested in tests/kit.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { MOTION_VARS } from "../../src/play/kit/motion.ts";
+import { EMPH, GLOW } from "../../src/play/kit/tuning.ts";
 
 const src = (path: string) => readFileSync(new URL(`../../src/play/kit/${path}`, import.meta.url), "utf8");
 
@@ -17,9 +19,18 @@ describe("kit: Monday batch", () => {
     expect(rule).not.toBeNull();
     const name = rule![1];
     expect(name).not.toBe("pl-your-turn");
-    const frames = css.match(new RegExp(`@keyframes ${name} \\{[^@]*?scale: (\\d\\.\\d+); \\} \\}`));
+    // The peaks are CSS variables the stage fills from EMPH in tuning.ts.
+    const frames = css.match(new RegExp(`@keyframes ${name} \\{[^@]*?scale: var\\((--[\\w-]+)\\); \\} \\}`));
     expect(frames).not.toBeNull();
-    expect(Number(frames![1])).toBeLessThanOrEqual(1.08);
+    const peak = { "--pl-emph": EMPH.peak, "--pl-emph-soft": EMPH.soft }[frames![1]];
+    expect(peak).toBeDefined();
+    expect(peak!).toBeLessThanOrEqual(1.08);
+    expect(peak!).toBeLessThan(EMPH.peak);
+  });
+
+  it("the stage gives play.css the motion values of tuning.ts", () => {
+    expect(MOTION_VARS).toMatchObject({ "--pl-emph": String(EMPH.peak), "--pl-emph-soft": String(EMPH.soft), "--pl-glow-period": `${GLOW.periodS}s` });
+    for (const v of ["--pl-emph", "--pl-emph-soft", "--pl-emph-s", "--pl-glow-period", "--pl-glow-gold", "--pl-glow-calm"]) expect(css).toContain(`var(${v})`);
   });
 
   it("a door clips its icon's blank margin; the icon box itself is not clipped (MB-3)", () => {

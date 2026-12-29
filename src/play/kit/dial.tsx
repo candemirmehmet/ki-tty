@@ -13,6 +13,7 @@ import { useKitty } from "./kitty.tsx";
 import { sfx } from "./sound.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi, Lang } from "./types.ts";
+import { EMPH } from "./tuning.ts";
 
 const KNOB_HIT = 56;
 
@@ -163,8 +164,8 @@ function ItemView({ it, p, calm }: { it: DialItem; p: { x: number; y: number }; 
       className="pl-dial-item"
       aria-hidden="true"
       style={{ left: p.x - px / 2, top: p.y - px / 2, width: px, height: px }}
-      animate={it.pulse === "once" && !calm ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-      transition={{ duration: 0.4 }}
+      animate={it.pulse === "once" && !calm ? { scale: [1, EMPH.peak, 1] } : { scale: 1 }}
+      transition={{ duration: EMPH.durationS }}
     >
       <motion.div
         key={look}
@@ -298,7 +299,7 @@ export function Dial({ n, size, margin = 0, label, labels, labelR = 0.78, labelS
           )}
           {hand && drag && (
             <g>
-              {drag.pulse && !t.touched && <circle cx={knob.x} cy={knob.y} r={knobR + 7} fill="none" stroke={GOLD} strokeWidth={4} className={calm ? undefined : "pl-clock-pulse"} />}
+              {drag.pulse && !t.touched && <circle cx={knob.x} cy={knob.y} r={knobR + 7} fill="none" stroke={GOLD} strokeWidth={4} className="pl-glow" />}
               <circle cx={knob.x} cy={knob.y + 2} r={knobR} fill="#00000026" />
               <circle cx={knob.x} cy={knob.y} r={knobR} fill={HAND_INK[hand.look]} stroke={HAND_INK.halo} strokeWidth={3} />
               <circle cx={knob.x} cy={knob.y} r={knobR * 0.45} fill="#fff" fillOpacity={0.35} />

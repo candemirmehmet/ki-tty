@@ -12,9 +12,11 @@ import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
 import type { Bi } from "./types.ts";
-import { BigButton, POP, Txt, notYetTap } from "./ui.tsx";
+import { BigButton, Txt, notYetTap } from "./ui.tsx";
 import type { Tone } from "./ui.tsx";
 import { whyGiveaway } from "./why-check.ts";
+import { calmMotion } from "./motion.ts";
+import { POP } from "./tuning.ts";
 
 /**
  * One choice of a verdict: `line` is its label, `sign` a picture or sign before it, `tone` only where an existing line
@@ -249,7 +251,7 @@ export function NumberChoices({ options, onPick, picked = null, tried, text, say
             animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
             whileHover={calm || off ? undefined : { y: -3 }}
             whileTap={calm || off ? undefined : { scale: 0.94 }}
-            transition={calm ? undefined : POP}
+            transition={calmMotion(calm, POP)}
             onClick={() => {
               if (watching) {
                 nudgeWatch();

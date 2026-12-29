@@ -260,14 +260,8 @@
 .pl-grid-cell { position: absolute; display: grid; place-items: center; }
 .pl-grid-cell-body { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 6px; transition-property: opacity; }
 .pl-grid-cell-body[data-ghost], .pl-grid-bar-body[data-ghost] { opacity: 0.25; outline: 2px dashed #9a9a9a; outline-offset: -1px; }
-.pl-grid-cell-body[data-glow], .pl-grid-bar-body[data-glow] { animation: pl-grid-glow 1.6s ease-in-out infinite; }
-.pl-grid[data-calm] .pl-grid-cell-body[data-glow], .pl-grid[data-calm] .pl-grid-bar-body[data-glow] { animation: none; outline: 3px solid #ff9f1c; outline-offset: 1px; }
 .pl-grid-cell-body[data-ring="on"] { outline: 3px solid var(--violet); outline-offset: 1px; }
 .pl-grid-cell-body[data-ring="strong"] { outline: 6px solid var(--violet); outline-offset: 1px; }
-@keyframes pl-grid-glow { 0%, 100% { box-shadow: 0 0 0 0 #ffd23f00; } 50% { box-shadow: 0 0 12px 5px #ffd23fcc; } }
-.pl-grid-outline-glow { animation: pl-grid-outline-glow 1.6s ease-in-out infinite; }
-.pl-grid[data-calm] .pl-grid-outline-glow { animation: none; filter: drop-shadow(0 0 3px #ff9f1c); }
-@keyframes pl-grid-outline-glow { 0%, 100% { filter: drop-shadow(0 0 0 #ffd23f00); } 50% { filter: drop-shadow(0 0 6px var(--sun)); } }
 .pl-grid-bar { position: absolute; }
 .pl-grid-bar-body { width: 100%; height: 100%; border-radius: 999px; transition-property: opacity; }
 .pl-grid-bar-n { position: absolute; left: 100%; top: 50%; translate: 4px -50%; font-size: 13px; line-height: 1; white-space: nowrap; }
@@ -354,10 +348,11 @@
 [data-pl-turn="watch"] .pl-story .pl-piece { opacity: 0.55; filter: none; cursor: default; }
 [data-pl-turn="watch"] .pl-spot[data-open="true"] { outline: none; }
 [data-pl-turn="you"] .pl-story .pl-piece:not([aria-disabled="true"]),
-[data-pl-turn="you"] .pl-story [data-pop] { animation: pl-your-turn 0.6s ease-out 2; }
-@keyframes pl-your-turn { 0%, 100% { scale: 1; } 45% { scale: 1.22; } }
-[data-pl-turn="you"] .pl-actions[data-compact] [data-pop] { animation: pl-your-turn-compact 0.6s ease-out 2; }
-@keyframes pl-your-turn-compact { 0%, 100% { scale: 1; } 45% { scale: 1.08; } }
+/* EMPH in tuning.ts (the stage sets the variables); a compact row bumps softer. */
+[data-pl-turn="you"] .pl-story [data-pop] { animation: pl-your-turn var(--pl-emph-s) ease-out 2; }
+@keyframes pl-your-turn { 0%, 100% { scale: 1; } 45% { scale: var(--pl-emph); } }
+[data-pl-turn="you"] .pl-actions[data-compact] [data-pop] { animation: pl-your-turn-compact var(--pl-emph-s) ease-out 2; }
+@keyframes pl-your-turn-compact { 0%, 100% { scale: 1; } 45% { scale: var(--pl-emph-soft); } }
 
 /* Clock (clock.tsx) and Dial (dial.tsx): the SVG draws, HTML buttons on top take the taps. A locked knob is
    styled by aria-disabled; it is never a .pl-piece, so the watch dims nothing of the clock. */
@@ -403,11 +398,6 @@
 }
 .pl-clock-around { position: absolute; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: none; }
 .pl-clock-around-tap { z-index: 2; pointer-events: auto; background: #fff; box-shadow: 0 3px 0 #0000001f; }
-.pl-clock-around[data-pulse] { outline: 4px solid #f5c542; outline-offset: 2px; }
-.pl-clock-pulse { transform-box: fill-box; transform-origin: center; animation: pl-clock-pulse 1.4s ease-in-out infinite; }
-@keyframes pl-clock-pulse { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.18; opacity: 0.45; } }
-.pl-clock-glow { animation: pl-clock-glow 1.6s ease-in-out infinite; }
-@keyframes pl-clock-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.35; } }
 
 /* TurnButton: a round button with its caption under it. */
 .pl-clock-turn {
@@ -439,7 +429,6 @@
 .pl-dial-tap[data-mark="tried"] { opacity: 0.6; }
 .pl-dial-hub { z-index: 2; width: 56px; height: 56px; background: #5b3a29; box-shadow: inset 0 0 0 4px #f5c542, 0 3px 0 #0002; }
 .pl-spot.pl-dial-spot { display: grid; place-items: center; border-radius: 50%; }
-.pl-dial[data-calm] .pl-clock-pulse, .pl-clock[data-calm] .pl-clock-pulse { animation: none; }
 
 /* MonthSheet (calendar.tsx) on the kit Grid */
 .pl-sheet-day { position: relative; display: grid; place-items: center; width: calc(100% - 2px); height: calc(100% - 2px); box-shadow: inset 0 0 0 1px #e4d6c2; }
@@ -480,4 +469,13 @@
   .pl-bubble { margin: 0 24px 0 0; }
   .pl-bubble p { max-height: 150px; }
   .pl-bubble-tail { top: 40%; left: auto; right: -20px; rotate: -90deg; }
+}
+
+/* The one "look here" glow (GLOW in tuning.ts; the stage sets the variables). HTML and SVG alike, so a
+   drop-shadow, not a box-shadow. Calm: the same glow, still, in the calm colour. Stories use this class. */
+.pl-glow { animation: pl-glow var(--pl-glow-period) ease-in-out infinite; }
+.pl-frame[data-calm="true"] .pl-glow { animation: none; filter: drop-shadow(0 0 3px var(--pl-glow-calm)) drop-shadow(0 0 3px var(--pl-glow-calm)); }
+@keyframes pl-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 6px var(--pl-glow-gold)) drop-shadow(0 0 6px var(--pl-glow-gold)); }
 }

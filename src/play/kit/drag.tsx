@@ -11,6 +11,8 @@ import { sfx } from "./sound.ts";
 import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
+import { calmMotion } from "./motion.ts";
+import { FLY } from "./tuning.ts";
 
 interface SpotEntry {
   readonly el: HTMLElement;
@@ -184,7 +186,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       whileHover={off || calm ? undefined : subtle ? { scale: 1.03 } : { scale: 1.12, rotate: 6 }}
       animate={moving ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }}
       // Three wiggles say "me next"; after that the show-me hand takes over.
-      transition={moving ? { repeat: 2, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
+      transition={moving ? { repeat: 2, duration: 1.4, repeatDelay: 0.4 } : calmMotion(calm, FLY)}
       onPointerDownCapture={() => {
         dragEnd.current = null;
       }}

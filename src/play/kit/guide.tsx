@@ -15,9 +15,10 @@ import type { ReactNode } from "react";
 import { arcPoints, handAct, handMiss, handStart, handTick, sweepTo } from "./hand.ts";
 import type { GuideDir, HandClock, Pt } from "./hand.ts";
 import { isActivated, isSpeaking } from "./speech.ts";
-import { FROM_ONLY_SWEEP_DEG, HAND_TIMING } from "./tuning.ts";
+import { FROM_ONLY_SWEEP_DEG, HAND_MOVE, HAND_TIMING } from "./tuning.ts";
 import { isWatching, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
+import { calmMotion } from "./motion.ts";
 
 interface Store {
   stepHelp: Bi | null;
@@ -216,7 +217,7 @@ function Ring({ b, n, calm }: { b: Box; n?: number; calm: boolean }) {
       style={{ left: b.x - pad, top: b.y - pad, width: b.w + pad * 2, height: b.h + pad * 2 }}
       initial={{ opacity: 0 }}
       animate={calm ? { opacity: 1 } : { opacity: 1, scale: [1, 1.06, 1] }}
-      transition={calm ? undefined : { scale: { repeat: Infinity, duration: 1.1 } }}
+      transition={calmMotion(calm, { scale: { repeat: Infinity, duration: HAND_MOVE.ringS } })}
     >
       {n !== undefined && <span className="pl-guide-num">{n}</span>}
     </motion.div>
@@ -330,7 +331,7 @@ export function GuideLayer({ calm }: { calm: boolean }) {
   const at = (p: Pt) => ({ x: p.x - 22, y: p.y - 6 });
   const f = at(mid(from));
   // A move is a straight line from `from` to `to`, an arc a path along the rim; both glide in the move part of
-  // the 2.4 s timeline (appear, press, move, release, fade), the path points evenly spaced in it.
+  // the HAND_MOVE timeline (appear, press, move, release, fade), the path points evenly spaced in it.
   const path = kind === "arc" && demo.path ? demo.path.map(at) : kind === "move" && to ? [f, at(mid(to))] : null;
   const glide = (pts: readonly Pt[]) => {
     const inner = pts.slice(1, -1);
@@ -358,7 +359,7 @@ export function GuideLayer({ calm }: { calm: boolean }) {
           className="pl-guide-hand"
           initial={{ left: f.x, top: f.y, opacity: 0, scale: 1 }}
           animate={{ left: g.left, top: g.top, opacity: g.opacity, scale: g.scale }}
-          transition={{ duration: 2.4, times: g.times, repeat: 1, repeatDelay: 0.3 }}
+          transition={{ duration: HAND_MOVE.durationS, times: g.times, repeat: HAND_MOVE.plays - 1, repeatDelay: HAND_MOVE.restS }}
         >
           <Hand />
         </motion.div>
@@ -367,7 +368,7 @@ export function GuideLayer({ calm }: { calm: boolean }) {
           className="pl-guide-hand"
           initial={{ left: f.x, top: f.y, opacity: 0 }}
           animate={{ opacity: 1, scale: [1, 0.8, 1] }}
-          transition={{ scale: { repeat: Infinity, duration: 0.9 } }}
+          transition={{ scale: { repeat: Infinity, duration: HAND_MOVE.tapS } }}
         >
           <Hand />
         </motion.div>

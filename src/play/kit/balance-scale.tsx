@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useKitty } from "./kitty.tsx";
 import type { Bi } from "./types.ts";
+import { calmMotion } from "./motion.ts";
 
 /** Which pan is down: 1 the left, -1 the right, 0 level. */
 export type Tilt = -1 | 0 | 1;
@@ -58,7 +59,7 @@ const CSS = `
  */
 export function BalanceScale({ left, right, tilt, label, width = 540, under, className }: BalanceScaleProps) {
   const k = useKitty();
-  const tr = k.calm ? { duration: 0 } : ({ type: "spring", stiffness: 140, damping: 9 } as const);
+  const tr = calmMotion(k.calm, { type: "spring", stiffness: 140, damping: 9 } as const);
   const size = { "--pl-scale-w": `${width}px`, "--pl-scale-pan": `${panWidth(width)}px` } as CSSProperties;
   return (
     <div className={`pl-scale${className ? ` ${className}` : ""}`} style={size} role="group" aria-label={k.t(label)}>

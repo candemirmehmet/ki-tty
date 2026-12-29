@@ -19,6 +19,8 @@ import { dropQueued, isSpeaking, setSpeechEnabled, speak, stopSpeech, speakLine 
 import { KIT } from "./text.ts";
 import { WRONG_PICK } from "./tuning.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
+import { calmMotion } from "./motion.ts";
+import { POP } from "./tuning.ts";
 
 type Reaction = "hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick";
 
@@ -327,7 +329,6 @@ export function isOnKitty(x: number, y: number): boolean {
   return !!r && x >= r.left - 20 && x <= r.right + 20 && y >= r.top - 20 && y <= r.bottom + 20;
 }
 
-const SPRING = { type: "spring", stiffness: 320, damping: 13 } as const;
 
 export function KittyPanel() {
   const k = useInner();
@@ -430,7 +431,7 @@ export function KittyPanel() {
           lang={HTML_LANG[lang]}
           initial={calm ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.92 }}
           animate={calm ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-          transition={calm ? undefined : SPRING}
+          transition={calmMotion(calm, POP)}
         >
           <p>{text}</p>
           {!k.override && (
@@ -484,7 +485,7 @@ export function KittyPanel() {
               className="pl-hat"
               initial={calm ? { opacity: 0 } : { y: -320, rotate: -40 }}
               animate={calm ? { opacity: 1 } : { y: 0, rotate: -12 }}
-              transition={calm ? undefined : { type: "spring", stiffness: 200, damping: 9 }}
+              transition={calmMotion(calm, { type: "spring", stiffness: 200, damping: 9 })}
             >
               {k.hat}
             </motion.div>

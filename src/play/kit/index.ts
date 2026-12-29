@@ -127,6 +127,9 @@ export {
   useCounting,
 } from "./ui.tsx";
 export type { Counting } from "./ui.tsx";
+// Motion: one value per kind of moment (README "Motion").
+export { EMPH, FLY, FLY_MS, GLOW, POP, SHOW_BEAT } from "./tuning.ts";
+export { calmMotion, useCalmMotion } from "./motion.ts";
 export { JudgeButtons, NumberChoices, SameOrDifferent, WHY_SETTLE_MS, WhyChooser } from "./decide.tsx";
 export type { JudgeChoice, Reason } from "./decide.tsx";
 export { BalanceScale, panWidth, tiltOf } from "./balance-scale.tsx";

@@ -14,6 +14,8 @@ import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi, Lang } from "./types.ts";
 import { notYetHelp, useTurning } from "./turning.tsx";
 import type { TurnHow, TurnSweep } from "./turning.tsx";
+import { calmMotion } from "./motion.ts";
+import { POP } from "./tuning.ts";
 
 const FACE = "#FFF8EC";
 const RIM = "#5B3A29";
@@ -42,7 +44,6 @@ interface ClockHandProps {
 
 /** The wave's hand drawing (an SVG <g>): the short hand with its curled hook, the long hand with its vane flag. */
 export function ClockHand({ kind, R, cx, cy, deg, length, ghost = false, glow = false, tip }: ClockHandProps) {
-  const { calm } = useKitty();
   const L = (length ?? (kind === "short" ? 0.55 : 0.9)) * R;
   const big = R >= 80;
   const ink = HAND_INK[kind];
@@ -93,7 +94,7 @@ export function ClockHand({ kind, R, cx, cy, deg, length, ghost = false, glow = 
   return (
     <g aria-hidden="true">
       {glow && (
-        <g transform={rot} className={calm ? undefined : "pl-clock-glow"} opacity={0.75}>
+        <g transform={rot} className="pl-glow" opacity={0.75}>
           {draw(GOLD, 12)}
         </g>
       )}
@@ -632,7 +633,7 @@ export function ClockFace(props: ClockFaceProps) {
                         style={{ transformBox: "fill-box", transformOrigin: "center" }}
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 320, damping: 14 }}
+                        transition={calmMotion(calm, POP)}
                       />
                     ))}
                   {glowNumbers?.includes(n) && <circle cx={p.x} cy={p.y} r={0.135 * R} fill="none" stroke={GOLD} strokeWidth={Math.max(3, 0.03 * R)} />}
@@ -700,7 +701,7 @@ export function ClockFace(props: ClockFaceProps) {
           {knobOn && (
             <g>
               {pulse && !t.touched && (
-                <circle cx={knob.x} cy={knob.y} r={knobR + 7} fill="none" stroke={GOLD} strokeWidth={4} className={calm ? undefined : "pl-clock-pulse"} />
+                <circle cx={knob.x} cy={knob.y} r={knobR + 7} fill="none" stroke={GOLD} strokeWidth={4} className="pl-glow" />
               )}
               <circle cx={knob.x} cy={knob.y + 2} r={knobR} fill="#00000026" />
               <circle cx={knob.x} cy={knob.y} r={knobR} fill={HAND_INK.long} stroke={HAND_INK.halo} strokeWidth={3} />
@@ -800,7 +801,7 @@ export function ClockFace(props: ClockFaceProps) {
             })}
 
           {around?.map((a) => (
-            <AroundView key={a.id} a={a} p={point(a.at, a.scale ?? "long", a.r ?? aroundR)} calm={calm} lang={lang} locked={locked} guide={guide?.around === a.id} />
+            <AroundView key={a.id} a={a} p={point(a.at, a.scale ?? "long", a.r ?? aroundR)} lang={lang} locked={locked} guide={guide?.around === a.id} />
           ))}
 
           {knobOn && (
@@ -923,30 +924,25 @@ function RimArrow({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   );
 }
 
-function AroundView({ a, p, calm, lang, locked, guide }: { a: ClockAround; p: { x: number; y: number }; calm: boolean; lang: Lang; locked: boolean; guide: boolean }) {
+function AroundView({ a, p, lang, locked, guide }: { a: ClockAround; p: { x: number; y: number }; lang: Lang; locked: boolean; guide: boolean }) {
   const px = a.tap ? Math.max(56, a.size ?? 40) : (a.size ?? 40);
   const style: CSSProperties = { left: p.x - px / 2, top: p.y - px / 2, width: px, height: px };
-  const breathe = a.pulse && !calm ? { scale: [1, 1.1, 1] } : { scale: 1 };
-  const loop = a.pulse && !calm ? { repeat: Infinity, duration: 1.6 } : undefined;
   if (!a.tap) {
     return (
-      <motion.div className="pl-clock-around" data-pulse={(a.pulse && calm) || undefined} aria-hidden="true" style={style} animate={breathe} transition={loop}>
+      <div className={`pl-clock-around${a.pulse ? " pl-glow" : ""}`} aria-hidden="true" style={style}>
         {a.pic}
-      </motion.div>
+      </div>
     );
   }
   const tap = a.tap;
   return (
     <motion.button
       type="button"
-      className="pl-clock-around pl-clock-around-tap"
-      data-pulse={(a.pulse && calm) || undefined}
+      className={`pl-clock-around pl-clock-around-tap${a.pulse ? " pl-glow" : ""}`}
       aria-label={tap.label[lang]}
       aria-disabled={locked || tap.disabled}
       data-guide={guide && !tap.disabled ? "tap" : undefined}
       style={style}
-      animate={breathe}
-      transition={loop}
       onClick={() => {
         if (locked) {
           nudgeWatch();

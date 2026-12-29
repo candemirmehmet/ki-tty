@@ -12,6 +12,8 @@ import { useTapGate } from "./targets.tsx";
 import { useWatch, useWatching } from "./turn.tsx";
 import { CountBadge } from "./ui.tsx";
 import type { Bi } from "./types.ts";
+import { FADE } from "../../ui/calm.tsx";
+import { FLY, FLY_MS } from "./tuning.ts";
 
 /** Below this pitch a story switches to bars. */
 export const BAR_PX = 14;
@@ -157,7 +159,7 @@ export interface GridCell {
   readonly pic?: ReactNode;
   /** Pale (opacity 0.25) with a grey dashed outline; it stays in place. */
   readonly ghost?: boolean;
-  /** A soft gold pulse; calm: a still orange outline. */
+  /** The kit glow (`pl-glow`, GLOW in tuning.ts). */
   readonly glow?: boolean;
   /** A violet ring, 3 px or 6 px. */
   readonly ring?: "on" | "strong";
@@ -254,9 +256,6 @@ interface GridProps {
   readonly children?: ReactNode;
 }
 
-const FLY_MS = 450;
-const FADE_S = 0.3;
-const FLY_SPRING = { type: "spring", visualDuration: FLY_MS / 1000, bounce: 0.2 } as const;
 const INK = "var(--ink, #2b2b3a)";
 
 // Which layoutIds are on screen now (and which left a moment ago), so a newly mounted cell knows whether it
@@ -304,10 +303,10 @@ function CellView({ cell, g, pic, layoutId, delay, look }: { cell: GridCell; g: 
       style={{ left: b.left, top: b.top, width: b.width, height: b.height }}
       initial={fade ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      transition={{ layout: { ...FLY_SPRING, delay }, opacity: { duration: FADE_S, delay: look.calm ? 0 : delay } }}
+      transition={{ layout: { ...FLY, delay }, opacity: { duration: FADE.duration, delay: look.calm ? 0 : delay } }}
     >
       <div
-        className="pl-grid-cell-body"
+        className={`pl-grid-cell-body${cell.glow ? " pl-glow" : ""}`}
         data-ghost={cell.ghost || undefined}
         data-glow={cell.glow || undefined}
         data-ring={cell.ring}
@@ -380,10 +379,10 @@ function BarView({ bar, g, opts, layoutId, delay, look }: { bar: Bar; g: GridGeo
       style={{ left, top, width, height: thick, originX: 0 }}
       initial={from}
       animate={look.calm ? { opacity: 1 } : { opacity: 1, scaleX: 1 }}
-      transition={{ layout: { ...FLY_SPRING, delay }, default: { duration: FADE_S, delay: look.calm ? 0 : delay } }}
+      transition={{ layout: { ...FLY, delay }, default: { duration: FADE.duration, delay: look.calm ? 0 : delay } }}
     >
       <div
-        className="pl-grid-bar-body"
+        className={`pl-grid-bar-body${bar.glow ? " pl-glow" : ""}`}
         data-ghost={bar.ghost || undefined}
         data-glow={bar.glow || undefined}
         style={{ background: opts.color ?? "#c9a56b", backgroundImage: marks, transitionDuration: look.calm ? "0ms" : `${look.ghostMs}ms` }}
@@ -460,7 +459,7 @@ export function Grid({
       pending.current = null;
       prev.done?.();
     }
-    const ms = calm ? FADE_S * 1000 : Math.max(0, fly.order.length - 1) * fly.stagger + FLY_MS;
+    const ms = calm ? FADE.duration * 1000 : Math.max(0, fly.order.length - 1) * fly.stagger + FLY_MS;
     const entry: { timer: number; done?: () => void } = { timer: 0, done: fly.onDone };
     entry.timer = window.setTimeout(() => {
       if (pending.current === entry) pending.current = null;
@@ -581,7 +580,7 @@ export function Grid({
               return (
                 <rect
                   key={o.id}
-                  className={o.glow ? "pl-grid-outline-glow" : undefined}
+                  className={o.glow ? "pl-glow" : undefined}
                   x={b.left - pad}
                   y={b.top - pad}
                   width={b.width + 2 * pad}

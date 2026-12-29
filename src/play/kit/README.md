@@ -254,6 +254,23 @@ give loops and transforms a calm variant (`initial={{ opacity: 0 }}`). Mount eff
 `setHat`; start `later` chains from clicks (React StrictMode runs mount effects twice). Story CSS goes in a
 `<style href="ki-tty-<id>" precedence="default">` with class names prefixed by your id.
 
+## Motion (`tuning.ts`, `motion.ts`)
+
+Every story moves with the same values, all in `tuning.ts`; no story writes its own spring, flight or glow.
+
+- `POP`: anything that pops in (`transition={calmMotion(k.calm, POP)}`, with `{ ...POP, delay }` for a stagger).
+- `FLY`: anything flying to its place, above all a `layoutId` element; `FLY_MS` for a timer that waits for it.
+- `EMPH`: one bump, `scale: [1, EMPH.peak, 1]` over `EMPH.durationS` (`EMPH.soft` in a compact row or on a big
+  picture).
+- `GLOW`: "look here". Put the class `pl-glow` on the element (HTML or SVG); it pulses gold every `GLOW.periodS`
+  and is a still glow in calm mode by itself. No story keyframes for a glow.
+- `SHOW_BEAT`: the pauses of a show, `k.later(SHOW_BEAT.beat, ...)` (`short`, `beat`, `long`).
+- `HAND_MOVE`: the show-me hand's timing, derived from `HAND_TIMING.showMs`.
+
+**The calm rule.** In calm mode a transform jumps and opacity fades with the one short fade (`FADE`). Write it with
+`calmMotion(k.calm, transition)`, or `useCalmMotion()` where `k` is not at hand: never `calm ? undefined : ...`,
+`{ duration: 0 }` or a story's own fade. A loop (bob, wiggle, pulse) does not run in calm mode at all.
+
 ## Whose turn it is (`turn.tsx`)
 
 Every story shows it the same way. Three states:

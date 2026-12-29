@@ -13,8 +13,8 @@ import { currentStepKind } from "./steps.tsx";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import { KIT } from "./text.ts";
 import type { Bi, Lang } from "./types.ts";
-
-export const POP = { type: "spring", stiffness: 320, damping: 14 } as const;
+import { calmMotion } from "./motion.ts";
+import { POP } from "./tuning.ts";
 
 /** A line in the shown language. */
 export function Txt({ line }: { line: Bi }) {
@@ -85,7 +85,7 @@ export function MathCard({ delay = 0, children }: { delay?: number; children: Re
       className="pl-math"
       initial={calm ? { opacity: 0 } : { scale: 0, rotate: -8, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1, rotate: 0, opacity: 1 }}
-      transition={calm ? undefined : { ...POP, delay }}
+      transition={calmMotion(calm, { ...POP, delay })}
     >
       {children}
     </motion.div>
@@ -101,14 +101,14 @@ export function TitleCard({ title, children }: { title: Bi; children?: ReactNode
       className="pl-title-card"
       initial={calm ? { opacity: 0 } : { scale: 0.8, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      transition={calm ? undefined : POP}
+      transition={calmMotion(calm, POP)}
     >
       <div className="pl-title-pics">
         {pics.map((p, i) => (
           <motion.div
             key={i}
             animate={calm ? { y: 0 } : { y: [0, -22, 0] }}
-            transition={calm ? { duration: 0 } : { repeat: Infinity, duration: 1.1, delay: i * 0.18 }}
+            transition={calmMotion(calm, { repeat: Infinity, duration: 1.1, delay: i * 0.18 })}
           >
             {p}
           </motion.div>
@@ -149,6 +149,7 @@ export function BigButton({
   quiet = false,
   pop = false,
   guide = false,
+  enter = "pop",
   notYet = false,
   focusLine,
   children,
@@ -164,6 +165,8 @@ export function BigButton({
   pop?: boolean;
   /** The show-me hand points here. Never on the one right answer of a decision. */
   guide?: boolean;
+  /** "fade": appears in place with no pop, for navigation that can appear during a show (its box is final at once). */
+  enter?: "pop" | "fade";
   /** Not yet: it stays tappable, and a tap reads the help and shows the hand, like a locked piece. Use it, not `disabled`, for a choice she may not make yet. */
   notYet?: boolean;
   /** Said as an aside when the button gets keyboard focus (`:focus-visible`), never on a tap. For a button that shows only a picture. */
@@ -203,11 +206,11 @@ export function BigButton({
         if (!quiet) sfx.tap();
         onClick();
       }}
-      initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-      animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+      initial={calm || enter === "fade" ? { opacity: 0 } : { scale: 0, opacity: 0 }}
+      animate={calm || enter === "fade" ? { opacity: 1 } : { scale: 1, opacity: 1 }}
       whileHover={calm || still ? undefined : { y: -3 }}
       whileTap={calm || still ? undefined : { scale: 0.92 }}
-      transition={calm ? undefined : POP}
+      transition={calmMotion(calm, POP)}
     >
       {children}
     </motion.button>
@@ -223,7 +226,7 @@ export function CountBadge({ n }: { n: number }) {
       aria-hidden="true"
       initial={calm ? { opacity: 0 } : { scale: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1 }}
-      transition={calm ? undefined : POP}
+      transition={calmMotion(calm, POP)}
     >
       {n}
     </motion.span>
@@ -491,6 +494,7 @@ export function PracticeBar<K extends string>({
       <BigButton
         tone="go"
         quiet
+        enter="fade"
         guide={guide}
         onClick={() => {
           sfx.page();
