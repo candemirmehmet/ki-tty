@@ -12,12 +12,14 @@ import {
   Person,
   PracticeBar,
   Scene,
+  celebrate,
   money,
   moneyWords,
   sfx,
   stacksTotal,
   useHelp,
   useKitty,
+  useLangChange,
 } from "../../kit/index.ts";
 import type { RefObject } from "react";
 import type { Band, Bi, NlArc, NlMark, NlView, Practice } from "../../kit/index.ts";
@@ -32,19 +34,16 @@ import type { Customer } from "./text.ts";
 
 const CUSTOMERS: readonly Customer[] = ["papa", "mama", "babaanne"];
 
-/** The practice step: owns the round, so a language switch can carry it over (`relang`) and a band switch starts solo. */
+/** The practice step: owns the round's start, so a band switch starts solo; a language switch is the round's own (`relang`). */
 export function ChangePractice({ band: kept, onBack }: { band: RefObject<Band>; onBack: () => void }) {
   const k = useKitty();
   const [st, setSt] = useState(() => ({ rs: drawRound(kept.current, k.lang, null, true), round: 0 }));
-  const lastLang = useRef(k.lang);
   const bar = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (lastLang.current === k.lang) return;
-    lastLang.current = k.lang;
-    // The remounted round says its opener, which cuts the provider's re-said aside.
+  /** A round with no image in the other money starts again there (see `relang`): it remounts and says its opener. */
+  const restart = (rs: RoundState) => {
     k.cut();
-    setSt((p) => ({ rs: relang(p.rs, k.lang), round: p.round + 1 }));
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
+    setSt((p) => ({ rs, round: p.round + 1 }));
+  };
 
   const { round } = st.rs;
   const practice: Practice<"price" | "note"> = {
@@ -62,7 +61,7 @@ export function ChangePractice({ band: kept, onBack }: { band: RefObject<Band>; 
   };
   return (
     <>
-      <PracticeRound key={st.round} start={st.rs} bar={bar} />
+      <PracticeRound key={st.round} start={st.rs} bar={bar} onRestart={restart} />
       <Actions compact>
         <div ref={bar} style={{ display: "contents" }}>
           <PracticeBar practice={practice} back={{ label: KIT.back, onClick: onBack }} />
@@ -75,13 +74,16 @@ export function ChangePractice({ band: kept, onBack }: { band: RefObject<Band>; 
 type Phase = "judge" | "count" | "total" | "done";
 type Show = { key: number; ids: string[]; onDone: () => void } | null;
 
-function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLDivElement | null> }) {
+function PracticeRound({ start, bar, onRestart }: { start: RoundState; bar: RefObject<HTMLDivElement | null>; onRestart: (rs: RoundState) => void }) {
   const k = useKitty();
-  const { round } = start;
+  const [s, setS] = useState(start);
+  // The round in play, read by a landing's end when a language switch came during its arc.
+  const now = useRef(s);
+  now.current = s;
+  const { round } = s;
   const { price, note, band, lang, claim } = round;
   const answer = note - price;
   const op = openers(price, lang);
-  const [s, setS] = useState(start);
   const [phase, setPhase] = useState<Phase>(claim ? "judge" : "count");
   const [view, setView] = useState<NlView>(() => viewFor(price, stops(price, note, band, lang)[0], band, lang));
   const [zoom, setZoom] = useState<{ key: number; from: NlView; onDone: () => void } | null>(null);
@@ -103,7 +105,7 @@ function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLD
       k.say(T.practice[op.scene], { mood: "curious" });
       setFocus({ key: ++keys.current, v: view.from });
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opener and first focus
 
   const help: Bi = phase === "judge" ? T.practice.helpJudge : phase === "count" ? T.practice[op.help] : phase === "total" ? T.practice.helpTotal : T.practice.done;
   useHelp(help);
@@ -111,7 +113,7 @@ function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLD
   // A finished round: the options (plain) or the line (claim) are no longer live, so focus goes to Nochmal.
   useLayoutEffect(() => {
     if (phase === "done") bar.current?.querySelector<HTMLElement>(".pl-practice .pl-big")?.focus();
-  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps -- `bar` is a ref: only the phase decides
   const hint: Bi =
     phase === "judge"
       ? T.practice.hintJudge
@@ -129,21 +131,37 @@ function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLD
     setFocus({ key: ++keys.current, v: view.from });
   };
 
+  // A language switch keeps her round (B2): the same jumps in the other money, her phase, verdict and options.
+  useLangChange((to) => {
+    const ns = relang(s, to);
+    if (ns.reached.length !== s.reached.length) {
+      onRestart(ns);
+      return;
+    }
+    const f = (v: number) => (to === "tr" ? v * 10 : v / 10);
+    const r = ns.round;
+    const stand = [...ns.reached].reverse().find((v) => v < r.note) ?? r.price;
+    setS(ns);
+    setOptions((o) => o.map(f));
+    setView(viewFor(r.band === "normal" ? r.price : stand, stops(stand, r.note, r.band, to)[0] ?? r.note, r.band, to));
+  });
+
   const atNote = () => {
-    if (claim === null) {
+    const rs = now.current;
+    if (rs.round.claim === null) {
       sfx.group();
-      setOptions(totalOptions(round));
+      setOptions(totalOptions(rs.round));
       setPhase("total");
       k.say(T.practice.total, { mood: "curious" });
       return;
     }
     setPhase("done");
-    const matched = (verdict.current === "yes") === s.right;
-    const result = s.right ? T.practice.claimRight : T.practice.claimWrong;
+    const matched = (verdict.current === "yes") === rs.right;
+    const result = rs.right ? T.practice.claimRight : T.practice.claimWrong;
     const done = () => k.say(T.practice.done);
-    const tell = () => k.say(result, { mood: s.right ? "proud" : "confused", then: done });
+    const tell = () => k.say(result, { mood: rs.right ? "proud" : "confused", then: done });
     if (matched) {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.shared.looked, { mood: "happy", then: tell });
     } else tell();
   };
@@ -152,13 +170,13 @@ function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLD
     k.cut();
     if (phase !== "count") return;
     if (v <= at) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.practice.back, { mood: "thinking" });
       return;
     }
     if (skipsToNote(s.reached.length, v, note)) {
       // One jump to the note would carry the whole change on its arc: a stop short of it comes first.
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.practice[op.big], { mood: "thinking" });
       return;
     }
@@ -182,11 +200,10 @@ function PracticeRound({ start, bar }: { start: RoundState; bar: RefObject<HTMLD
   const pick = (n: number) => {
     k.cut();
     if (n === answer) {
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("done");
       k.say(T.practice.right, { mood: "proud", then: () => k.say(T.practice.done) });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.practice.gentle, { mood: "thinking" });
     }
