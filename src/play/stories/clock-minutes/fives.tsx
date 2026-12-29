@@ -43,7 +43,6 @@ export function Fives({ onNext }: { onNext: () => void }) {
       k.say(pick(T.fivesAt, 5 * n));
       return;
     }
-    sfx.group();
     celebrate(k, "task");
     setWave((w) => w + 1);
     k.say(T.fivesFull, { mood: "proud" });

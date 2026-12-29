@@ -548,7 +548,6 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
     cnt.clear();
     setCounting(false);
     if (id === "a") {
-      sfx.group();
       celebrate(k, "task");
       setDone(true);
       k.say(T.whyRight, { mood: "happy" });

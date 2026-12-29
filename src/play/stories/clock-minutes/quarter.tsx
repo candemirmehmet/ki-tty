@@ -45,9 +45,10 @@ export function Quarter({ onNext }: { onNext: () => void }) {
     if (full) return;
     if (x === target) {
       k.cut();
-      sfx.group();
       setQ(q + 1);
+      // One sound per moment: the fourth quarter's cheer replaces the group notes.
       if (q === 3) celebrate(k, "task");
+      else sfx.group();
       k.say(DONE_LINES[q], { mood: q === 3 ? "proud" : "happy" });
       return;
     }
