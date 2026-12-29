@@ -120,7 +120,6 @@ export const T = {
     de: "Merk dir: In jedem Haus wohnen höchstens 9. Jedes Haus ist zehnmal so viel wert wie sein Nachbar rechts: 1, 10, 100, 1000. Das sind die Zehnerpotenzen.",
     tr: "Unutma: Her evde en çok 9 tane oturur. Her ev, sağdaki komşusunun 10 katı değerindedir: 1, 10, 100, 1000. Bunlar 10'un kuvvetleri.",
   }, // NEW
-  next: { de: "Weiter", tr: "Devam" }, // NEW
 
   // Between the worked sums
   addDone: {

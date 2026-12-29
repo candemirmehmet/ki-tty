@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Hint, MoreExamples, PickPlace, PractiseButton, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, KIT, MoreExamples, PickPlace, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { BallRack, Board, IoTable, Machine, MachineLook, MaybeSlots, OutBall } from "./parts.tsx";
 import type { Col } from "./parts.tsx";
@@ -160,7 +160,10 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
           <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}
         {done && (
-          <PractiseButton guide={!onMore} onClick={onPractice} />
+          // Hand-made, not PractiseButton: that adds a visible arrow to "Jetzt üben" (text freeze).
+          <BigButton tone="go" guide={!onMore} onClick={onPractice}>
+            <Txt line={KIT.practise} />
+          </BigButton>
         )}
       </Actions>
       <MachineLook />

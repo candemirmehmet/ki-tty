@@ -174,7 +174,7 @@ export function Worker({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: focus the new round's live part once
 
   // The other street keeps the state; only the Franken digit's rule differs (restreet). The old street's line stops
-  // and the step's line comes again in the new street's words; a done sum keeps its done line and its fallback.
+  // and the step's line comes again in the new street's words; a done sum keeps its done line and its `then`.
   const seenStreet = useRef(street);
   useEffect(() => {
     if (seenStreet.current === street) return;

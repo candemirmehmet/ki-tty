@@ -180,6 +180,8 @@ test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, her a
   const step = await walk.currentStep();
   const before = (await walk.heard()).length;
   await walk.setLang("tr");
+  // The kit says the bubble line again in Turkish: something is heard after the switch, and none of it German.
+  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "a line heard in Turkish" }).toBeGreaterThan(before);
   await page.waitForTimeout(1500);
   expect(await walk.currentStep(), "the same step").toBe(step);
   await expect(round(page), "her arcs kept").toHaveAttribute("data-checked", "1");
@@ -212,6 +214,7 @@ test("walk:number-train-lang-mid-round: Turkish mid-round keeps the train, her a
   expect(mid, "snow: the found wagon shows its number").not.toEqual(start);
   const at = (await walk.heard()).length;
   await walk.setLang("tr");
+  await expect.poll(async () => (await walk.heard()).length, { timeout: 10_000, message: "snow: a line heard in Turkish" }).toBeGreaterThan(at);
   await page.waitForTimeout(1500);
   expect(await walk.currentStep(), "snow: the same step").toBe(snowStep);
   await expect(twoSnow, "snow: the same kind").toHaveCount(1);

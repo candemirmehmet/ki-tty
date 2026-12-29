@@ -332,7 +332,9 @@ export function ClaimStep({ order: judgeOrder, onNext }: { order: readonly numbe
       return;
     }
     setFound(true);
-    celebrate(k, "step");
+    // Her "no" caught KI-tty's claim: the tumble (B18) is this moment's one sound; otherwise her find celebrates.
+    if (verdict === "no") k.react("tumble", { item: <MoneyPic lang={lang} piece={TEN_COIN} size={36} /> });
+    else celebrate(k, "step");
     k.say(T.claim.oops, {
       mood: "confused",
       then: () => k.say(T.claim.thanks, { then: () => k.say(verdict === "no" ? T.shared.praise : T.claim.together, { then: () => k.say(T.claim.fix) }) }),

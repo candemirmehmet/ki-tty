@@ -7,6 +7,7 @@ import {
   Actions,
   Hint,
   JudgeButtons,
+  MoneyPic,
   SameOrDifferent,
   Scene,
   fewestPieces,
@@ -23,7 +24,7 @@ import type { Band, Bi, PracticeSpec } from "../../kit/index.ts";
 import { CounterView, PriceTag, useCounter } from "./Counter.tsx";
 import { BIG, EMPTY_BOWLS, SMALL, bowlNumbers, bowlsFor, bowlsTotal, pieceCount } from "./counter.ts";
 import type { Bowls } from "./counter.ts";
-import { KASSE, claimTrue, newRound, relang, signAmount, signDecimals } from "./draws.ts";
+import { KASSE, TEN_COIN, claimTrue, newRound, relang, signAmount, signDecimals } from "./draws.ts";
 import type { Draws, Round } from "./draws.ts";
 import { usePiggyCheck, usePourCheck } from "./Examples.tsx";
 import { DigitRow, FOCUS, STORY, SignAndCard, otherReading, useOnce } from "./parts.tsx";
@@ -42,7 +43,8 @@ interface RoundProps {
  * What she did in this round that holds in either money (B2): her verdict, her right layings (the pair's slips) and a
  * finished round. They come back laid as the fewest pieces of the new money. Coins she is still laying do not: each
  * language has its own drawn amount and its own coins, so a half-laid 3.50 Franken has no meaning as lira; that laying
- * starts again, empty. Basket and piggy rounds start their pick again (their state lives in the shared check hooks).
+ * starts again, empty. A finished basket or piggy round comes back finished (its check hook starts done); one still
+ * being picked starts its pick again.
  */
 interface Kept {
   verdict?: string;
@@ -73,9 +75,9 @@ function RoundBody({ round, kept, bar, onDone }: { round: Round; kept: Kept; bar
     ) : d.kind === "pair" ? (
       <PairRound d={d} kept={kept} onDone={onDone} />
     ) : d.kind === "basket" ? (
-      <BasketRound d={d} options={round.options ?? []} onDone={onDone} />
+      <BasketRound d={d} kept={kept} options={round.options ?? []} onDone={onDone} />
     ) : (
-      <PiggyRound d={d} options={round.options ?? []} onDone={onDone} />
+      <PiggyRound d={d} kept={kept} options={round.options ?? []} onDone={onDone} />
     );
   return <Frame kind={d.kind} bar={bar} data={d.kind === "pair" ? pairData(d, round.lang) : undefined}>{body}</Frame>;
 }
@@ -206,7 +208,9 @@ function ClaimRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "claim" }>;
       if (total === target) {
         setDone(true);
         kept.done = true;
-        celebrate(k, "step");
+        // Her "no" caught KI-tty's wrong claim: the tumble (B18) is this moment's one sound.
+        if (!truth && verdict === "no") k.react("tumble", { item: <MoneyPic lang={lang} piece={TEN_COIN} size={36} /> });
+        else celebrate(k, "step");
         const praise = (verdict === "yes") === truth ? () => k.say(T.shared.praise) : undefined;
         k.say(truth ? T.practice.cardRight : T.practice.cardOops, { mood: truth ? "happy" : "confused", queue: swapped, then: praise });
         onDone();
@@ -370,12 +374,14 @@ function PairRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "pair" }>; k
 
 const ALL = { de: [...BIG.de, ...SMALL.de], tr: [...BIG.tr, ...SMALL.tr] } as const;
 
-function BasketRound({ d, options, onDone }: { d: Extract<Draws, { kind: "basket" }>; options: readonly number[]; onDone: () => void }) {
+function BasketRound({ d, kept, options, onDone }: { d: Extract<Draws, { kind: "basket" }>; kept: Kept; options: readonly number[]; onDone: () => void }) {
   const k = useKitty();
   const lang = k.lang;
   const x = d.x[lang];
   const y = d.y[lang];
-  useOnce(() => k.say(T.practice.basket));
+  useOnce(() => {
+    if (!kept.done) k.say(T.practice.basket);
+  });
   const check = usePourCheck({
     plates: [
       { id: "x", pieces: fewestPieces(x, ALL[lang]) },
@@ -385,7 +391,11 @@ function BasketRound({ d, options, onDone }: { d: Extract<Draws, { kind: "basket
     options,
     help: T.examples.ex1Help,
     right: T.examples.ex1Right,
-    onDone,
+    done: kept.done === true,
+    onDone: () => {
+      kept.done = true;
+      onDone();
+    },
   });
   // A right pick takes the tag row away with the pressed tag: focus goes to Nochmal.
   useFocusRecovery(STORY, FOCUS.again, check.done);
@@ -397,10 +407,22 @@ function BasketRound({ d, options, onDone }: { d: Extract<Draws, { kind: "basket
   );
 }
 
-function PiggyRound({ d, options, onDone }: { d: Extract<Draws, { kind: "piggy" }>; options: readonly number[]; onDone: () => void }) {
+function PiggyRound({ d, kept, options, onDone }: { d: Extract<Draws, { kind: "piggy" }>; kept: Kept; options: readonly number[]; onDone: () => void }) {
   const k = useKitty();
-  useOnce(() => k.say(T.examples.ex2Scene));
-  const check = usePiggyCheck({ amount: d.amount[k.lang], options, help: T.examples.ex2Help, right: T.practice.piggyRight, onDone });
+  useOnce(() => {
+    if (!kept.done) k.say(T.examples.ex2Scene);
+  });
+  const check = usePiggyCheck({
+    amount: d.amount[k.lang],
+    options,
+    help: T.examples.ex2Help,
+    right: T.practice.piggyRight,
+    done: kept.done === true,
+    onDone: () => {
+      kept.done = true;
+      onDone();
+    },
+  });
   useFocusRecovery(STORY, FOCUS.again, check.done);
   return (
     <>

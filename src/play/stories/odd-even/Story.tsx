@@ -197,7 +197,7 @@ export function OddEvenStory() {
     k.cut();
     setJoined(true);
     sfx.group();
-    k.react("tumble");
+    k.react("tumble", { item: <SockSvg size={36} /> });
     k.say(T.joined, { mood: "happy", then: () =>
       count.run("pairs", 4, {
         speak: true,

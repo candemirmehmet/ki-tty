@@ -2,8 +2,8 @@
 // patch, so the lines through the centre stay lit; once the bed is full she swaps pairs until every line
 // glows. Used by the finish step and the normal practice round.
 // The hand helps only while the bed fills; on a full bed the swaps are hers.
-import { useRef } from "react";
-import { MISS_HELP_AT, useKitty } from "../../kit/index.ts";
+import { useState } from "react";
+import { MISS_HELP_AT, useKitty, useMisses } from "../../kit/index.ts";
 import { CORNERS, fillGuide, isFull, litCount, pairMove } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { T } from "./text.ts";
@@ -24,7 +24,9 @@ export interface PairsOpts {
 
 export function usePairs(o: PairsOpts) {
   const k = useKitty();
-  const fails = useRef(0);
+  // Her misses on this bed (B12); `reset` starts a new count.
+  const [tries, setTries] = useState(0);
+  const misses = useMisses(tries);
   const solved = isFull(o.bed) && litCount(o.bed, o.target) === 8;
 
   const drop = (a: number, to: number | "row"): boolean | void => {
@@ -39,11 +41,11 @@ export function usePairs(o: PairsOpts) {
       o.onSolved();
       return undefined;
     }
-    fails.current += 1;
+    const fails = misses.miss();
     k.react("wrongPick");
     k.say(T.finishFull, { mood: "thinking" });
-    if (fails.current === MISS_HELP_AT) k.say(T.cornerTip, { queue: true });
-    if (fails.current === 4) {
+    if (fails === MISS_HELP_AT) k.say(T.cornerTip, { queue: true });
+    if (fails === 4) {
       const oddInCorner = [1, 3, 7, 9].some((x) => CORNERS.some((i) => next[i] === x + o.offset));
       if (oddInCorner) k.say(T.edgeTip, { queue: true });
     }
@@ -58,8 +60,6 @@ export function usePairs(o: PairsOpts) {
     drop,
     guide,
     solved,
-    reset: () => {
-      fails.current = 0;
-    },
+    reset: () => setTries((n) => n + 1),
   };
 }

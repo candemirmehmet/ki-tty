@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Actions, BackArrow, Hint, JudgeButtons, KIT, NumberChoices, PracticeBar, Scene, sfx, useFocusRecovery, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
+import { WagonSvg } from "./art.tsx";
 import { CHECK_TRAINS, firstRound, nextRound, wagonAt } from "./draws.ts";
 import type { CheckRound, FallRound, FarRound, Round, SnowRound } from "./draws.ts";
 import { Choices, Train, arcLabel } from "./Train.tsx";
@@ -109,7 +110,11 @@ function FarView({ round, practice, back, first, fallFirst }: RoundProps & { rou
       const verdict = () => {
         if (!claim) return after();
         if (claim.right) k.say(T.practice.kittyGoodWhy, { mood: "happy", then: () => k.say(T.practice.kittyGood, { mood: "proud", then: after }) });
-        else k.say(T.practice.kittyOopsWhy, { mood: "confused", then: () => k.say(T.practice.kittyOops, { mood: "happy", then: after }) });
+        else {
+          // Her check shows KI-tty's rule was wrong: the tumble (B18).
+          k.react("tumble", { item: <WagonSvg w={44} n={null} small /> });
+          k.say(T.practice.kittyOopsWhy, { mood: "confused", then: () => k.say(T.practice.kittyOops, { mood: "happy", then: after }) });
+        }
       };
       k.say(ok ? T.practice.right : T.practice.look, { mood: ok ? "happy" : "thinking", then: verdict });
     });
@@ -260,7 +265,7 @@ function CheckView({ round, practice, back }: RoundProps & { round: CheckRound }
       k.say(T.steep.claimTrueSee, { mood: "happy", then: () => k.say(T.practice.kittyGood, { mood: "proud", then: after }) });
       return;
     }
-    k.react("tumble");
+    k.react("tumble", { item: <WagonSvg w={44} n={null} small /> });
     k.say(T.steep.claimOops, {
       mood: "confused",
       then: () => k.say(said.current === "no" ? T.claim.youRight : T.claim.weBoth, { mood: "happy", then: () => k.say(T.steep.claimFix, { then: after }) }),

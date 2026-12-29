@@ -1,5 +1,6 @@
 // Named checks of the story neighbours (R-S6), each with the story's tags so a story or package walk runs it.
 import type { Page } from "@playwright/test";
+import { KIT } from "../../../src/play/kit/text.ts";
 import { T as NB } from "../../../src/play/stories/neighbours/text.ts";
 import { FREE, OPEN, expect, lineOf, test } from "../fixtures.ts";
 import type { Walk } from "../fixtures.ts";
@@ -43,7 +44,7 @@ test("walk:neighbours-nine-dots: 9 dots with kinds; «Weiter» after 123 + 89 sh
   await walk.goStep(1);
   await walk.goStep(NB_WORKED);
   await expect.poll(() => nbSum(page)).toBe(NB.sumLabel(123, 89, "+").de);
-  const next = page.locator(".nb-row").getByRole("button", { name: NB.next.de });
+  const next = page.locator(".nb-row").getByRole("button", { name: KIT.next.de });
   expect(await nbSolve(page, walk, async () => (await next.count()) > 0), "123 + 89 done").toBe(true);
   await walk.press(next.first());
   await expect.poll(() => nbSum(page)).toBe(NB.sumLabel(1234, 534, "−").de);

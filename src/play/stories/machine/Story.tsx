@@ -4,11 +4,11 @@ import {
   BigButton,
   Card,
   Hint,
+  KIT,
   MoreExamples,
   NumberChoices,
   Person,
   PickPlace,
-  PractiseButton,
   PracticeBar,
   Scene,
   StartButton,
@@ -366,7 +366,7 @@ export function MachineStory() {
     setGone(i);
     setFlash(null);
     sfx.group();
-    k.react("hop");
+    k.react("tumble", { item: <NumberBall n={testX} size={36} /> });
     s.to("why");
     k.say(T.verdictRight, { mood: "happy", then: () => k.say(T.whyPrompt, { mood: "curious" }) });
     return true;
@@ -572,7 +572,10 @@ export function MachineStory() {
           ) : (
             <>
               <MoreExamples line={T.exMore} quiet guide onClick={() => openExample(0)} />
-              <PractiseButton onClick={startPractice} />
+              {/* Hand-made, not PractiseButton: that adds a visible arrow to "Jetzt üben" (text freeze). */}
+              <BigButton tone="go" onClick={startPractice}>
+                <Txt line={KIT.practise} />
+              </BigButton>
               <Hint key={s.visit} line={T.hintIdea} />
             </>
           )}

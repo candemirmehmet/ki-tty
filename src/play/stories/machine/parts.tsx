@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { Decision, FLY, POP, Person, Piece, Spot, TapButton, Txt, calmMotion, useKitty, useWatching } from "../../kit/index.ts";
+import { Decision, POP, Person, Piece, Spot, TapButton, Txt, calmMotion, useKitty, useWatching } from "../../kit/index.ts";
 import type { Who } from "../../kit/index.ts";
 import { CrankSvg, MachineSvg, NumberBall } from "./art.tsx";
 import { apply, fitsRow, ruleKey } from "./rules.ts";
@@ -208,6 +208,9 @@ export function BallRack({ from, to, two = false, disabled = false, guide = null
   );
 }
 
+/** The roll out of the chute: its own slower spring, not a kit FLY (no layoutId flight; the look stays as it was). */
+const ROLL = { type: "spring", stiffness: 140, damping: 16 } as const;
+
 /** The output ball rolls out of the chute (calm: it fades in). Give it a new key for every turn. */
 export function OutBall({ n, glow = false }: { n: number; glow?: boolean }) {
   const { calm } = useKitty();
@@ -217,7 +220,7 @@ export function OutBall({ n, glow = false }: { n: number; glow?: boolean }) {
       data-glow={glow}
       initial={calm ? { opacity: 0 } : { x: -80, rotate: -300, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { x: 0, rotate: 0, opacity: 1 }}
-      transition={calmMotion(calm, FLY)}
+      transition={calmMotion(calm, ROLL)}
     >
       <NumberBall n={n} size={44} />
     </motion.span>

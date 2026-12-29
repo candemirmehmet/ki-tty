@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fewestPieces, pieceKey, stacksTotal } from "../../src/play/kit/money-math.ts";
+import { fewestPieces, pieceKey, stacksOf, stacksTotal } from "../../src/play/kit/money-math.ts";
 import type { MoneyPiece } from "../../src/play/kit/money-math.ts";
-import { EMPTY_BOWLS, swapAll, swapOnce, tidyFranken } from "../../src/play/stories/money-point/counter.ts";
+import { EMPTY_BOWLS, SMALL, bowlNumbers, bowlsFor, swapAll, swapOnce, tidyFranken } from "../../src/play/stories/money-point/counter.ts";
 import type { Bowls } from "../../src/play/stories/money-point/counter.ts";
 import {
   BASKET,
@@ -77,6 +77,29 @@ describe("money-point counter: the swap", () => {
     expect(stacksTotal(all.franken)).toBe(700);
     expect(all.rappen).toEqual({ c5: 1 });
     expect(tidyFranken(all, "de").franken).toEqual({ c500: 1, c200: 1 });
+  });
+});
+
+describe("money-point counter: a kept round laid again (bowlsFor, B2)", () => {
+  it("3.50 Franken: the whole Franken left, the Rappen right", () => {
+    const b = bowlsFor(350, "de");
+    expect(stacksTotal(b.franken)).toBe(300);
+    expect(stacksTotal(b.rappen)).toBe(50);
+    expect(bowlNumbers(b)).toEqual({ major: 3, minor: 50 });
+  });
+  it("every amount lies as the seller would leave it after her laying: swapped and tidied", () => {
+    for (const [lang, step, max] of [["de", 5, 995], ["tr", 25, 4975]] as const) {
+      for (let a = step; a <= max; a += step) {
+        const b = bowlsFor(a, lang);
+        expect(stacksTotal(b.franken) + stacksTotal(b.rappen), `${lang} ${a}`).toBe(a);
+        expect(stacksTotal(b.rappen), `${lang} ${a} Rappen under one Franken`).toBeLessThan(100);
+        const seller = tidyFranken(swapAll({ franken: {}, rappen: stacksOf(fewestPieces(a, SMALL[lang])) }, lang), lang);
+        expect(b, `${lang} ${a}`).toEqual(seller);
+      }
+    }
+  });
+  it("nothing lies for 0", () => {
+    expect(bowlsFor(0, "de")).toEqual(EMPTY_BOWLS);
   });
 });
 

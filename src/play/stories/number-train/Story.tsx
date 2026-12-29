@@ -25,6 +25,7 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Bi, StepDef } from "../../kit/index.ts";
+import { WagonSvg } from "./art.tsx";
 import { MAIN, wagonAt } from "./draws.ts";
 import { JumpStrip } from "./Strip.tsx";
 import { LOOK, Train, arcLabel } from "./Train.tsx";
@@ -346,7 +347,7 @@ function ClaimPart({ onNext }: { onNext: () => void }) {
     k.cut();
     if (n !== 2) return;
     setPhase("done");
-    k.react("tumble");
+    k.react("tumble", { item: <WagonSvg w={44} n={null} small /> });
     k.say(T.claim.oops, {
       mood: "confused",
       then: () => k.say(said.current === "no" ? T.claim.youRight : T.claim.weBoth, { mood: "happy", then: () => k.say(T.claim.fix) }),

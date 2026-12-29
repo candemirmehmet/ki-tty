@@ -57,6 +57,7 @@ for (const id of ROUND1) {
       await page.waitForTimeout(1500);
       expect(await stepNow(page), "the same step").toBe(step);
       await expect(page.locator(".pl-story .pl-money-tray .pl-piece"), "bowls and trays empty").toHaveCount(0);
+      if (lang.kept) await lang.kept(page, walk);
       expect((await walk.heard()).slice(before).filter(german), "German heard after the switch").toEqual([]);
       await checkScreen(walk, `${lang.name} in Turkish`, TABLETS.includes(info.project.name));
     });
