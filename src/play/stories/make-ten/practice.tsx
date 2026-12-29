@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Card, Decision, Hint, PickPlace, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Card, Decision, Hint, PickPlace, SHOW_BEAT, Scene, Spot, TapButton, Txt, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw } from "../../kit/index.ts";
 import { BowlSvg } from "./art.tsx";
 import { layout } from "./draws.ts";
@@ -52,7 +52,7 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
   useEffect(() => {
     k.setHat(null);
     k.say(steep ? T.pSceneSteep : T.pScene, { mood: "curious", then: () => k.say(steep ? T.pHowSteep : T.pHow) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the round's opening lines, once per round
 
   /** Count n cells aloud: 1, 2, 3 for marbles, 10, 20, 30 for bags of ten. */
   const countN = (key: string, n: number) => {
@@ -74,8 +74,7 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
         k.react("hop");
         k.say(pick(T.pRound, s * unit), { mood: "happy" });
       } else {
-        k.setMood("thinking");
-        sfx.lookAgain();
+        k.react("wrongPick");
         const free = v.map((_, j) => j).filter((j) => !bowls.some((b) => next[b].includes(j)));
         let hint: { c: number; p: number } | null = null;
         for (const c of list) {
@@ -103,10 +102,10 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
       const s1 = v[next.b0[0]] + v[next.b0[1]];
       const s2 = v[next.b1[0]] + v[next.b1[1]];
       if (round(s1) && round(s2)) {
-        k.later(900, () => k.react("cheer"));
+        k.later(SHOW_BEAT.long, () => celebrate(k, "task"));
         k.say(hundred ? T.pBoth100 : pick(T.pBoth, s1), { mood: "proud", queue: true });
       } else {
-        sfx.done();
+        celebrate(k, "step");
         k.say(hundred ? T.pDoneOther100 : T.pDoneOther, { mood: "curious", queue: true });
       }
     } else {
@@ -114,10 +113,10 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
       const t = s + v[list[2]];
       k.say(joined(s * unit, T.plus, v[list[2]] * unit, T.gives, t * unit), { queue: true });
       if (round(s)) {
-        k.later(900, () => k.react("cheer"));
+        k.later(SHOW_BEAT.long, () => celebrate(k, "task"));
         k.say(T.pDone, { mood: "proud", queue: true });
       } else {
-        sfx.done();
+        celebrate(k, "step");
         k.say(T.pDoneOther, { mood: "curious", queue: true });
       }
     }
@@ -171,9 +170,9 @@ export function Round({ draw, band, onDone }: { draw: Draw<K>; band: Band; onDon
                   <Steps values={parts.map((p) => p.n * unit)} ten={10 * unit} />
                   {!done && list.length > 0 && (
                     <Tap on={offPair && pair(b)}>
-                      <button type="button" className="mt-empty" onClick={() => empty(b)}>
+                      <TapButton className="mt-empty" quiet onClick={() => empty(b)}>
                         <Txt line={T.empty} />
-                      </button>
+                      </TapButton>
                     </Tap>
                   )}
                 </div>

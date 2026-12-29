@@ -1,7 +1,7 @@
 // The two hands-on parts: pairing socks from the line, and two baskets whose lonely socks meet.
 import { motion } from "motion/react";
 import { useState } from "react";
-import { CountBadge, PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { CountBadge, FLY, PickPlace, Piece, SHOW_BEAT, Spot, Txt, calmMotion, celebrate, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LonelySock, SockPair, SockPile, SockSvg } from "./art.tsx";
 import { T } from "./text.ts";
@@ -35,9 +35,9 @@ export function PairUp({ n, shown, onDone, first = false, onPlace }: { n: number
     const next = { ...placed, [id]: piece };
     if (full(p, next)) sfx.group();
     if (Object.keys(next).length === n) {
-      sfx.done();
+      celebrate(k, "step");
       k.react("dance");
-      k.later(700, onDone);
+      k.later(SHOW_BEAT.beat, onDone);
     } else if (full(p, next)) k.react("hop");
     return true;
   };
@@ -68,7 +68,7 @@ export function PairUp({ n, shown, onDone, first = false, onPlace }: { n: number
                   return (
                     <Spot key={id} id={id} label={sock ? T.sockIn(p + 1) : T.slot(p + 1)} accepts={!sock} className="oe-slot">
                       {sock ? (
-                        <motion.span layoutId={k.calm ? undefined : sock} transition={{ type: "spring", stiffness: 320, damping: 14 }}>
+                        <motion.span layoutId={k.calm ? undefined : sock} transition={calmMotion(k.calm, FLY)}>
                           <SockSvg size={34} flip={side === 1} />
                         </motion.span>
                       ) : (

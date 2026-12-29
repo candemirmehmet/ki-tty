@@ -11,6 +11,7 @@ import {
   MoreExamples,
   PickPlace,
   PracticeBar,
+  SHOW_BEAT,
   Scene,
   Spot,
   StartButton,
@@ -217,7 +218,7 @@ export function MakeTenStory() {
         setRetry(true);
         k.say(joined(sum, T.plus, z, T.gives, sum + z), {
           then: () => {
-            sfx.lookAgain();
+            k.react("wrongPick");
             k.say(T.ownNotTen, { mood: "thinking", then: () => count.run("help", 4, { speak: true }) });
           },
         });
@@ -253,20 +254,21 @@ export function MakeTenStory() {
     k.say(T.watch, {
       mood: "proud",
       then: () =>
-        k.later(300, () => {
+        k.later(SHOW_BEAT.short, () => {
           sfx.place();
           setRight(["dede"]);
           k.say(T.demoOpa, {
             then: () =>
-              k.later(300, () => {
+              k.later(SHOW_BEAT.short, () => {
                 sfx.group();
                 setRight(["dede", "mama"]);
                 k.say(T.demoTen, {
                   mood: "happy",
                   then: () =>
-                    k.later(400, () => {
+                    k.later(SHOW_BEAT.short, () => {
                       sfx.place();
                       setRight(["dede", "mama", "babaanne"]);
+                      // The full bowl stays a moment so she sees the ten and the three, then it empties.
                       k.later(1600, () => {
                         sfx.whoosh();
                         setRight([]);
@@ -298,7 +300,6 @@ export function MakeTenStory() {
       k.say(T.claimAgain, { mood: "proud" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.easierGentle, {
       then: () => count.run("leftOn", 4, { say: (i) => String(9 + i), then: () => k.say(T.hintEasier) }),
@@ -312,7 +313,6 @@ export function MakeTenStory() {
       s.to("why");
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.cheatGentle, {
       then: () =>
@@ -328,7 +328,6 @@ export function MakeTenStory() {
       k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (id === "b")
       k.say(T.whyGentleB, {

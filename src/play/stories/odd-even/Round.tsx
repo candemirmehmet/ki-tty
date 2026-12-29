@@ -4,7 +4,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, Scene, Txt, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { LOOK, LastDigit, LonelySock, OddEvenButtons, SockPile, SockSvg } from "./art.tsx";
 import { bagsOf } from "./draws.ts";
 import { Baskets } from "./hands.tsx";
@@ -29,7 +29,7 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
   useEffect(() => {
     k.setHat(null);
     k.say(times ? T.pAskTimes : steep ? T.pAskBig : T.pAsk, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the round's question, once per round (keyed)
 
   const predict = (c: "even" | "odd") => {
     k.cut();
@@ -46,11 +46,9 @@ export function OddEvenRound({ a, b, k: kind, children }: { a: number; b: number
     const res = even ? T.resEven : T.resOdd;
     const end = () => k.say(T.pResult, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     if ((pick === "even") === even) {
-      k.react("cheer");
-      sfx.done();
+      celebrate(k, "task");
       k.say(T.pSame, { mood: "happy", then: () => k.say(res, { mood: "proud", then: end }) });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.pOther, { then: () => count.run("pairs", pairs, { speak: true, then: () => k.say(res, { mood: "curious", then: end }) }) });
     }

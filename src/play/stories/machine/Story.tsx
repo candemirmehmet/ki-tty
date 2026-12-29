@@ -366,7 +366,7 @@ export function MachineStory() {
     setGone(i);
     setFlash(null);
     sfx.group();
-    k.react("hop");
+    k.react("tumble", { item: <NumberBall n={testX} size={36} /> });
     s.to("why");
     k.say(T.verdictRight, { mood: "happy", then: () => k.say(T.whyPrompt, { mood: "curious" }) });
     return true;
@@ -387,7 +387,6 @@ export function MachineStory() {
       k.say(T.whyRight, { mood: "happy", then: () => k.say(askForward(first), { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const odd = testX % 2 === 1;
     setChips(id === "b" ? 1 : odd ? 4 : 3);
@@ -449,7 +448,6 @@ export function MachineStory() {
       k.say(T.backRight, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.backWrong);
   };
@@ -574,6 +572,7 @@ export function MachineStory() {
           ) : (
             <>
               <MoreExamples line={T.exMore} quiet guide onClick={() => openExample(0)} />
+              {/* Hand-made, not PractiseButton: that adds a visible arrow to "Jetzt üben" (text freeze). */}
               <BigButton tone="go" onClick={startPractice}>
                 <Txt line={KIT.practise} />
               </BigButton>

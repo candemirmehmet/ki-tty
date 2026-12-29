@@ -7,25 +7,26 @@ import {
   BigButton,
   Hint,
   JudgeButtons,
+  NextButton,
   PawSvg,
   PickPlace,
   PracticeBar,
   Scene,
+  TapButton,
   Txt,
   claimRound,
   drawNumbers,
+  focusLost,
   kittyRight,
-  nudgeWatch,
   price,
   sfx,
   useCounting,
   useHelp,
   useKitty,
-  useWatching,
 } from "../../kit/index.ts";
-import type { Band, Bi, Lang, Practice } from "../../kit/index.ts";
+import type { Band, Bi, Practice } from "../../kit/index.ts";
 import { pick, soundsOf } from "../../kit/index.ts";
-import { LOOK, ModeIcon } from "./art.tsx";
+import { LOOK, ModeIcon, MoneyAt } from "./art.tsx";
 import type { StreetKind } from "./lines.ts";
 import { MINUS, PLUS, digits, drawMoney, makeSum } from "./logic.ts";
 import type { Op } from "./logic.ts";
@@ -43,8 +44,6 @@ export interface RoundCfg {
   readonly op: Op;
   readonly band: Band;
   readonly round: number;
-  /** The language it started in: a round shown in another one was restarted by a language switch. */
-  readonly lang: Lang;
   /** The first Geld minus round of a visit in each band: KI-tty's fixed claim. */
   readonly fixed: Fixed | null;
   /** The money street's first look (M2) comes before the claim. */
@@ -97,7 +96,7 @@ export function useNbPractice(): NbPractice {
   const start = (band: Band, over: Partial<PState> = {}) => {
     const cur = { ...ref.current, ...over, band };
     const prev = cur.cfg ? { a: cur.cfg.a, b: cur.cfg.b } : null;
-    const base = { op: cur.op, band, round: (cur.cfg?.round ?? 0) + 1, lang: k.lang };
+    const base = { op: cur.op, band, round: (cur.cfg?.round ?? 0) + 1 };
     const money = cur.street === "money" && !cur.head;
     if (money && cur.op === "−" && !seen.current[band]) {
       const f = FIXED[band];
@@ -191,12 +190,12 @@ export function PracticeControls({ pr, done = false, onBack }: { pr: NbPractice;
         ◀ <Txt line={T.back} />
       </BigButton>
       <span className="nb-ops" role="group">
-        <button type="button" className="nb-op" aria-pressed={pr.op === "+"} aria-label={k.t(T.opPlus)} onClick={() => pr.choose("+")}>
+        <TapButton quiet className="nb-op" aria-pressed={pr.op === "+"} aria-label={k.t(T.opPlus)} onClick={() => pr.choose("+")}>
           +
-        </button>
-        <button type="button" className="nb-op" aria-pressed={pr.op === "−"} aria-label={k.t(T.opMinus)} onClick={() => pr.choose("−")}>
+        </TapButton>
+        <TapButton quiet className="nb-op" aria-pressed={pr.op === "−"} aria-label={k.t(T.opMinus)} onClick={() => pr.choose("−")}>
           −
-        </button>
+        </TapButton>
       </span>
       <PracticeBar practice={fresh} guide={done} />
     </div>
@@ -205,20 +204,11 @@ export function PracticeControls({ pr, done = false, onBack }: { pr: NbPractice;
 
 /** Würfel and Geld (a pair) and Nur im Kopf (a toggle), above the written sum. */
 function Modes({ pr }: { pr: NbPractice }) {
-  const watching = useWatching();
-  const press = (fn: () => void) => () => {
-    if (watching) {
-      nudgeWatch();
-      return;
-    }
-    sfx.tap();
-    fn();
-  };
   const btn = (mode: "blocks" | "money" | "head", line: Bi, on: boolean, fn: () => void) => (
-    <button type="button" className="nb-mode" aria-pressed={on} aria-disabled={watching || undefined} onClick={press(fn)}>
+    <TapButton className="nb-mode" aria-pressed={on} onClick={fn}>
       <ModeIcon mode={mode} />
       <Txt line={line} />
-    </button>
+    </TapButton>
   );
   return (
     <div className="nb-modes">
@@ -249,24 +239,24 @@ function outcome(cfg: RoundCfg, verdict: Verdict): Bi {
   return verdict === "no" ? A.caught : A.found;
 }
 
+/** She said no to KI-tty's card and the houses prove her right: she caught KI-tty's mistake. */
+function caught(cfg: RoundCfg, verdict: Verdict): boolean {
+  if (verdict !== "no") return false;
+  return cfg.fixed !== null || cfg.card !== (cfg.op === "+" ? cfg.a + cfg.b : cfg.a - cfg.b);
+}
+
 /** The look's opening. The fixed normal street holds KI-tty's 30.50; before the steep round (Papa's 100.10) only the
  *  houses and the point are named, so no spoken amount contradicts the street. */
 const lookLine = (cfg: RoundCfg): Bi => (cfg.fixed === "normal" ? join(T.money.look.intro, T.money.look.houses) : T.money.look.houses);
 
-/** The practice step: one round, keyed by the round and the language (a switch restarts its first part). */
+/** The practice step: one round, keyed by the round. A language switch keeps her round (B2): its numbers are the same in
+ *  both languages; the houses, the card and the tag draw the new money, and KI-tty says her line again by herself. */
 export function NbPracticeRound({ pr, onBack }: { pr: NbPractice; onBack: () => void }) {
-  const k = useKitty();
-  // Every remount by a language switch cuts the old language's lines and laters, there and back again included.
-  const lang = useRef(k.lang);
-  const restart = lang.current !== k.lang;
-  useEffect(() => {
-    lang.current = k.lang;
-  }, [k.lang]);
   if (!pr.cfg) return null;
-  return <NbRound key={`${pr.cfg.round}-${k.lang}`} cfg={pr.cfg} pr={pr} onBack={onBack} restart={restart} />;
+  return <NbRound key={pr.cfg.round} cfg={pr.cfg} pr={pr} onBack={onBack} />;
 }
 
-function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; onBack: () => void; restart: boolean }) {
+function NbRound({ cfg, pr, onBack }: { cfg: RoundCfg; pr: NbPractice; onBack: () => void }) {
   const k = useKitty();
   const count = useCounting();
   // A card speaks Franken: once the round was seen as blocks it has none, and a restart opens at the work.
@@ -282,8 +272,9 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
   const wrap = useRef<HTMLDivElement>(null);
 
   // Nochmal or Weiter leaves the screen with the pressed button: focus goes to the live part, never to the page.
+  // Focus she placed somewhere that is still there stays (B14).
   useEffect(() => {
-    if (part === "work") return;
+    if (part === "work" || !focusLost()) return;
     const story = wrap.current?.closest(".pl-story");
     story?.querySelector<HTMLElement>(part === "claim" ? ".pl-decision button" : ".nb-next button")?.focus();
   }, [part]);
@@ -296,7 +287,7 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
       setDropped(true);
       pr.dropCard(cfg.round);
     }
-  }, [pr.street, cfg.card, part]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pr.street, cfg.card, part]); // eslint-disable-line react-hooks/exhaustive-deps -- pr is a fresh object each render; its street is listed, cfg.round is fixed for this round
 
   // The marks column stays lit while the outcome line points at it, in calm mode too (only without a fade). The
   // line's end clears it; this timer is the fallback when another line cuts it.
@@ -310,7 +301,6 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
 
   useEffect(() => {
     if (part === "work") return;
-    if (restart) k.cut();
     if (part === "look") {
       k.say(lookLine(cfg), {
         mood: "curious",
@@ -320,7 +310,7 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
         },
       });
     } else sayClaim();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening, said once
 
   useHelp(part === "look" ? T.money.look.help : part === "claim" ? claim.help : null);
 
@@ -342,6 +332,7 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
     setDone(true);
     if (verdict && hasCard && pr.street === "money") {
       const line = outcome(cfg, verdict);
+      if (caught(cfg, verdict)) k.react("tumble", { item: <MoneyAt lang={k.lang} place={1} /> });
       const light = cfg.fixed === "steep" && verdict === "yes";
       if (light) {
         litMs.current = 3000 + 80 * line[k.lang].length;
@@ -395,10 +386,8 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
                         </span>
                         {tag.slice(sep + 1)}
                       </span>
-                      <span className="nb-next" data-guide="tap">
-                        <BigButton onClick={toClaim}>
-                          <Txt line={T.next} /> ▶
-                        </BigButton>
+                      <span className="nb-next">
+                        <NextButton onClick={toClaim} />
                       </span>
                     </>
                   ) : (
@@ -450,7 +439,6 @@ function NbRound({ cfg, pr, onBack, restart }: { cfg: RoundCfg; pr: NbPractice; 
       side={hasCard && money && cfg.card !== null ? cardBox(cfg.card) : undefined}
       chain={cfg.fixed === "steep" && money && !pr.head}
       grab
-      cutFirst={restart}
       modesHelp={T.money.choose.help}
       lit={lit}
       marker={`neighbours-round-${pr.head ? "head" : pr.street}`}

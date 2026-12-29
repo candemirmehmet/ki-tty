@@ -1,13 +1,11 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { Decision, Person, Piece, Spot, Txt, nudgeWatch, sfx, useKitty, useWatching } from "../../kit/index.ts";
+import { Decision, POP, Person, Piece, Spot, TapButton, Txt, calmMotion, useKitty, useWatching } from "../../kit/index.ts";
 import type { Who } from "../../kit/index.ts";
 import { CrankSvg, MachineSvg, NumberBall } from "./art.tsx";
 import { apply, fitsRow, ruleKey } from "./rules.ts";
 import type { Row, Rule } from "./rules.ts";
 import { T } from "./text.ts";
-
-const POP = { type: "spring", stiffness: 320, damping: 14 } as const;
 
 /** A card checked in the table; `who` puts a small face on it (the person who suggested it). */
 export interface Col {
@@ -37,8 +35,8 @@ function PreviewChip({ value }: { value: number }) {
       aria-hidden="true"
       initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: calm ? 0 : 0.3 } }}
-      transition={calm ? { duration: 0 } : POP}
+      exit={{ opacity: 0, transition: calmMotion(calm, { duration: 0.3 }) }}
+      transition={calmMotion(calm, POP)}
     >
       {value}
     </motion.span>
@@ -179,7 +177,7 @@ export function IoTable({ rows, cols, flash = null }: { rows: readonly Row[]; co
           style={grid}
           initial={calm ? { opacity: 0 } : { opacity: 0, x: 24 }}
           animate={calm ? { opacity: 1 } : { opacity: 1, x: 0 }}
-          transition={calm ? undefined : POP}
+          transition={calmMotion(calm, POP)}
         >
           <span className="machine-in">{row.x}</span>
           <span className="machine-out">{row.y}</span>
@@ -210,6 +208,9 @@ export function BallRack({ from, to, two = false, disabled = false, guide = null
   );
 }
 
+/** The roll out of the chute: its own slower spring, not a kit FLY (no layoutId flight; the look stays as it was). */
+const ROLL = { type: "spring", stiffness: 140, damping: 16 } as const;
+
 /** The output ball rolls out of the chute (calm: it fades in). Give it a new key for every turn. */
 export function OutBall({ n, glow = false }: { n: number; glow?: boolean }) {
   const { calm } = useKitty();
@@ -219,7 +220,7 @@ export function OutBall({ n, glow = false }: { n: number; glow?: boolean }) {
       data-glow={glow}
       initial={calm ? { opacity: 0 } : { x: -80, rotate: -300, opacity: 0 }}
       animate={calm ? { opacity: 1 } : { x: 0, rotate: 0, opacity: 1 }}
-      transition={calm ? undefined : { type: "spring", stiffness: 140, damping: 16 }}
+      transition={calmMotion(calm, ROLL)}
     >
       <NumberBall n={n} size={44} />
     </motion.span>
@@ -249,7 +250,7 @@ function Crank({ state, guide, spin, onTurn }: { state: CrankState; guide: boole
   const { calm } = useKitty();
   const watching = useWatching();
   const art = (
-    <motion.span className="machine-crank-art" animate={{ rotate: calm ? 0 : spin * 360 }} transition={calm ? { duration: 0 } : { duration: 0.7, ease: "easeInOut" }}>
+    <motion.span className="machine-crank-art" animate={{ rotate: calm ? 0 : spin * 360 }} transition={calmMotion(calm, { duration: 0.7, ease: "easeInOut" })}>
       <CrankSvg size={56} />
     </motion.span>
   );
@@ -280,24 +281,9 @@ function Crank({ state, guide, spin, onTurn }: { state: CrankState; guide: boole
 function CrankButton({ watching, guide, onTurn, children }: { watching: boolean; guide: boolean; onTurn: () => void; children: ReactNode }) {
   const { lang } = useKitty();
   return (
-    <button
-      type="button"
-      className="machine-crank"
-      data-pop=""
-      data-guide={guide && !watching ? "tap" : undefined}
-      aria-disabled={watching}
-      aria-label={T.crank[lang]}
-      onClick={() => {
-        if (watching) {
-          nudgeWatch();
-          return;
-        }
-        sfx.tap();
-        onTurn();
-      }}
-    >
+    <TapButton className="machine-crank" data-pop="" data-guide={guide && !watching ? "tap" : undefined} aria-label={T.crank[lang]} onClick={onTurn}>
       {children}
-    </button>
+    </TapButton>
   );
 }
 
@@ -356,7 +342,7 @@ export function Machine({
           className="machine-funnel-ball"
           initial={calm ? { opacity: 0 } : { y: -24, opacity: 0 }}
           animate={calm ? { opacity: 1 } : { y: 0, opacity: 1 }}
-          exit={calm ? { opacity: 0, transition: { duration: 0 } } : { y: 30, scale: 0.4, opacity: 0 }}
+          exit={calm ? { opacity: 0 } : { y: 30, scale: 0.4, opacity: 0 }}
         >
           <NumberBall n={funnel} size={40} />
         </motion.span>
@@ -407,7 +393,7 @@ function TestTray({ left, still }: { left: number; still: boolean }) {
       <span className="machine-tests-row">
         <AnimatePresence>
           {Array.from({ length: left }, (_, i) => (
-            <motion.span key={i} exit={calm ? { opacity: 0, transition: { duration: 0.2 } } : { scale: 0, opacity: 0 }}>
+            <motion.span key={i} exit={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}>
               <NumberBall blank size={36} />
             </motion.span>
           ))}
@@ -502,7 +488,7 @@ const LOOK = `
 .pl-spot.machine-funnel, .machine-funnel { position: absolute; left: 79px; top: 0; width: 72px; height: 58px; display: grid; place-items: center; border-radius: 18px; }
 .machine-funnel-ball { display: grid; place-items: center; }
 .pl-spot.machine-plate, .machine-plate { position: absolute; left: 10px; top: 78px; width: 150px; height: 52px; display: grid; place-items: center; background: #fffdf6; border: 4px solid #9c6a35; border-radius: 12px; box-sizing: border-box; }
-.machine-q { font-size: 34px; font-weight: 800; color: #6c7bd9; }
+.machine-q { font-size: 34px; font-weight: 800; color: var(--violet); }
 .machine-box .machine-crank { position: absolute; left: 164px; top: 70px; width: 64px; height: 64px; min-width: 64px; min-height: 64px; display: grid; place-items: center; padding: 0; background: #fff7e6; border: 3px solid #9c6a35; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 0 #0002; }
 .machine-crank[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .machine-crank-still { cursor: default; }
@@ -514,14 +500,14 @@ const LOOK = `
 .machine-tests-row { display: flex; gap: 6px; min-height: 36px; }
 .machine-chute { position: absolute; left: 6px; right: 4px; top: 218px; height: 50px; display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; padding-right: 6px; }
 .machine-out-ball { display: inline-grid; border-radius: 50%; }
-.machine-out-ball[data-glow="true"] { box-shadow: 0 0 0 4px #ffe58a, 0 0 16px 4px #ffd23f; }
+.machine-out-ball[data-glow="true"] { box-shadow: 0 0 0 4px #ffe58a, 0 0 16px 4px var(--sun); }
 .machine-target { display: flex; align-items: center; gap: 4px; }
-.machine-card { position: relative; display: inline-grid; place-items: center; box-sizing: border-box; width: 112px; height: 52px; padding: 0 6px; font-size: 20px; font-weight: 700; line-height: 1.1; text-align: center; color: #3d4aa8; background: #fff; border: 3px solid #6c7bd9; border-radius: 12px; overflow-wrap: anywhere; hyphens: auto; }
+.machine-card { position: relative; display: inline-grid; place-items: center; box-sizing: border-box; width: 112px; height: 52px; padding: 0 6px; font-size: 20px; font-weight: 700; line-height: 1.1; text-align: center; color: #3d4aa8; background: #fff; border: 3px solid var(--violet); border-radius: 12px; overflow-wrap: anywhere; hyphens: auto; }
 .machine-card[data-size="narrow"] { width: 88px; font-size: 14px; }
 .machine-card[data-size="plate"] { width: 138px; height: 40px; border: 0; font-size: 20px; }
 .machine-card[data-size="mini"] { width: 100%; height: auto; min-height: 34px; padding: 1px 2px; font-size: 12px; border-width: 2px; border-radius: 8px; word-break: break-word; }
 .machine-face { position: absolute; left: -10px; top: -14px; }
-.machine-chip { position: absolute; right: -12px; top: -14px; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 4px; font-size: 16px; color: #fff; background: #6c7bd9; border-radius: 14px; z-index: 2; }
+.machine-chip { position: absolute; right: -12px; top: -14px; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 4px; font-size: 16px; color: #fff; background: var(--violet); border-radius: 14px; z-index: 2; }
 .machine-tray { display: grid; grid-template-columns: repeat(2, 112px); gap: 6px; justify-content: center; }
 .machine-gap { width: 112px; height: 52px; border: 3px dashed #0000001a; border-radius: 12px; box-sizing: border-box; }
 .machine-slots { display: flex; justify-content: center; gap: 8px; }

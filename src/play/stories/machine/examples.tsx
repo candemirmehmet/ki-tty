@@ -67,7 +67,7 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
   useEffect(() => {
     k.setHat(null);
     k.say(ex.scene, { mood: "curious", then: () => k.say(ex.named, { then: () => k.say(T.exDo) }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the example's opening lines, once (the scene is keyed per example)
 
   const place = (piece: string, spot: string): boolean => {
     k.cut();
@@ -160,6 +160,7 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
           <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}
         {done && (
+          // Hand-made, not PractiseButton: that adds a visible arrow to "Jetzt üben" (text freeze).
           <BigButton tone="go" guide={!onMore} onClick={onPractice}>
             <Txt line={KIT.practise} />
           </BigButton>

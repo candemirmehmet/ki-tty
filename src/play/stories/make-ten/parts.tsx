@@ -1,12 +1,10 @@
 import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
-import { Person, Piece, useKitty } from "../../kit/index.ts";
+import { POP, Person, Piece, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { MARBLE, MarbleSvg, TenStickSvg, TenTokenSvg } from "./art.tsx";
 import { T } from "./text.ts";
 import type { Named } from "./text.ts";
-
-const SPRING = { type: "spring", stiffness: 320, damping: 14 } as const;
 
 /** How one thing is drawn: a marble by default, a coin or an egg in the extra examples. */
 export type Item = (who: Who, size: number) => ReactNode;
@@ -134,7 +132,7 @@ export function Frames({
                           className="mt-in"
                           initial={calm ? { opacity: 0 } : { scale: 0 }}
                           animate={calm ? { opacity: 1 } : { scale: 1 }}
-                          transition={calm ? undefined : { ...SPRING, delay: j * 0.03 }}
+                          transition={calmMotion(calm, { ...POP, delay: j * 0.03 })}
                         >
                           {unit !== 1 ? (
                             <TenTokenSvg size={cell - 2} color={MARBLE[c]} />
@@ -214,13 +212,13 @@ const LOOK = `
 .mt-bowl-svg { display: block; width: 100%; height: 24px; margin-top: -4px; }
 .mt-frames { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .mt-frame { display: grid; grid-template-columns: repeat(5, var(--mt-cell)); grid-auto-rows: var(--mt-cell); gap: 2px; padding: 3px; background: #fff; border: 3px solid #c9cde8; border-radius: 8px; }
-.mt-frame[data-glow="true"] { background: #fff6cf; border-color: #ffc93c; box-shadow: 0 0 0 4px #ffe58a, 0 0 18px 4px #ffd23f; }
+.mt-frame[data-glow="true"] { background: #fff6cf; border-color: #ffc93c; box-shadow: 0 0 0 4px #ffe58a, 0 0 18px 4px var(--sun); }
 .mt-frame[data-look="coin"] { background: #f4efe4; border-color: #9aa3b5; }
 .mt-frame[data-look="egg"] { background: #e9cfa3; border-color: #b98a52; border-radius: 12px; }
 .mt-frame[data-look="egg"] .mt-cell { background: #d9b47c; }
 .mt-cell { position: relative; display: grid; place-items: center; background: #f1f2fa; border-radius: 50%; }
 .mt-in { display: grid; place-items: center; }
-.mt-ghost { display: grid; place-items: center; width: 100%; height: 100%; box-sizing: border-box; font-size: 11px; color: #6c7bd9; border: 2px dashed #6c7bd9; border-radius: 50%; }
+.mt-ghost { display: grid; place-items: center; width: 100%; height: 100%; box-sizing: border-box; font-size: 11px; color: var(--violet); border: 2px dashed var(--violet); border-radius: 50%; }
 .mt-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; background: #6c7bd9dd; border-radius: 50%; }
 .mt-steps { display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 30px; font-size: 20px; font-weight: 700; }
 .mt-ten { padding: 0 6px; color: #a86f00; background: #fff1b8; border-radius: 8px; }
@@ -229,7 +227,7 @@ const LOOK = `
 .mt-pbowls { display: grid; grid-template-columns: minmax(0, 560px); justify-content: center; gap: 16px; }
 .mt-pbowls[data-n="2"] { grid-template-columns: 1fr 1fr; }
 .mt-under { display: flex; justify-content: center; align-items: center; gap: 12px; }
-.mt-empty { min-height: 48px; padding: 6px 16px; font-size: 17px; font-weight: 700; color: #3d4aa8; background: #fff; border: 3px solid #6c7bd9; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 0 #0002; }
+.mt-empty { min-height: 48px; padding: 6px 16px; font-size: 17px; font-weight: 700; color: #3d4aa8; background: #fff; border: 3px solid var(--violet); border-radius: 999px; cursor: pointer; box-shadow: 0 3px 0 #0002; }
 @media (hover: hover) { .mt-empty:hover { background: #eef0ff; } }
 .mt-judge { flex-basis: 100%; display: flex; justify-content: center; gap: 24px; }
 .mt-tap { display: inline-flex; }

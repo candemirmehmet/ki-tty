@@ -1,6 +1,7 @@
-// Small shared parts: digit boxes, KI-tty's sign and card, the Weiter button, a line said once on mount.
+// Small shared parts: digit boxes, KI-tty's sign and card, a line said once on mount.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BigButton, KIT, Txt, money } from "../../kit/index.ts";
+import type { RefObject } from "react";
+import { money } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
 import { formValue, signAmount, signDecimals } from "./draws.ts";
 import type { Form } from "./draws.ts";
@@ -13,7 +14,7 @@ export function useOnce(fn: () => void): void {
     if (done.current) return;
     done.current = true;
     fn();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only by design: `fn` is the line of this mount
 }
 
 /** Focuses the first `selector` in the story (the part that held focus may just have left the screen). */
@@ -21,21 +22,19 @@ export function focusStory(selector: string): void {
   document.querySelector(".pl-story")?.querySelector<HTMLElement>(selector)?.focus();
 }
 
-/** When `on` turns true, focus goes to the first `selector` in the story, before the browser paints (never the page). */
-export function useFocusWhen(on: boolean, selector: string): void {
-  const was = useRef(on);
-  useLayoutEffect(() => {
-    if (on && !was.current) focusStory(selector);
-    was.current = on;
-  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
-}
+/** The story area, read when asked: the `ref` for the kit's `useFocusRecovery` (B14). */
+export const STORY: RefObject<HTMLElement | null> = {
+  get current() {
+    return document.querySelector<HTMLElement>(".pl-story");
+  },
+};
 
 /** `focusTo(selector)` moves focus to the first `selector` in the story once the change asked for with it is on screen. */
 export function useFocusTo(): (selector: string) => void {
   const [ask, setAsk] = useState<{ readonly n: number; readonly sel: string } | null>(null);
   useLayoutEffect(() => {
     if (ask) focusStory(ask.sel);
-  }, [ask?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ask?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- runs once per request (`n`); `ask.sel` belongs to that request
   return (sel) => setAsk((a) => ({ n: (a?.n ?? 0) + 1, sel }));
 }
 
@@ -47,14 +46,6 @@ export const FOCUS = {
   plate: ".mp-plate-piece",
   bowl: (i: 0 | 1) => `.mp-bowl:nth-child(${i + 1}) .pl-spot`,
 } as const;
-
-export function NextButton({ onClick }: { onClick: () => void }) {
-  return (
-    <BigButton tone="go" quiet guide onClick={onClick}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
-}
 
 /** An amount in equal digit boxes: the Franken in one box, the separator, then two boxes (the second empty for "3.5"),
  *  so the 5 of KI-tty's sign stands in the column of the 5 in 3.50 (script step 5). */

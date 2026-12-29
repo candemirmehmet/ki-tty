@@ -122,7 +122,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
 
   useEffect(() => {
     k.say(ex.line, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the example's line, once (the screen is keyed per example)
 
   const pick = (x: number) => {
     k.cut();
@@ -132,7 +132,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
       k.say(ex.rightLine, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(ex.miss(x), { mood: "thinking" });
   };
 
@@ -149,7 +149,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
               {ex.badge !== null && <CountBadge n={ex.badge} />}
             </div>
             {done && (
-              <div className="magic-square-chip" data-glow data-calm={k.calm || undefined} style={{ position: "relative", width: 64, height: 64, fontSize: 26 }} aria-hidden="true">
+              <div className="magic-square-chip pl-glow" data-glow style={{ position: "relative", width: 64, height: 64, fontSize: 26 }} aria-hidden="true">
                 {ex.right}
               </div>
             )}

@@ -1,7 +1,7 @@
 // The tool: every bag onto one heap (the bulbs lie in rows of five), then the rows dealt fairly onto three
 // trays, one per row of the bed. 45 bulbs, 15 a tray: every line needs 15.
 import { useState } from "react";
-import { Actions, BigButton, CountBadge, Grid, GridPiece, Hint, KIT, PickPlace, Scene, Spot, Txt, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, CountBadge, Grid, GridPiece, Hint, NextButton, PickPlace, Scene, Spot, celebrate, sfx, showMe, useHelp, useKitty } from "../../kit/index.ts";
 import type { GridCell, GridFly } from "../../kit/index.ts";
 import { BulbSvg, HeapSvg, TrayBedSvg } from "./art.tsx";
 import { BagRow } from "./parts.tsx";
@@ -77,7 +77,7 @@ export function HeapBoard({ onNext }: { onNext: () => void }) {
                 stagger: 60,
                 onDone: last
                   ? () => {
-                      sfx.done();
+                      celebrate(k, "step");
                       setPhase("end");
                       k.say(T.shareDone, { mood: "happy" });
                       k.say(T.shareAll, { queue: true });
@@ -161,16 +161,12 @@ export function HeapBoard({ onNext }: { onNext: () => void }) {
       <Actions>
         <Hint line={phase === "pour" ? T.hintHeap : phase === "share" ? T.hintShare : T.hintNext} />
         {phase === "end" && (
-          <BigButton
-            tone="go"
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         )}
       </Actions>
     </>

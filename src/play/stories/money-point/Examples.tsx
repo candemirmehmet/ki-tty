@@ -3,12 +3,12 @@
 // only when it matches, and on a mismatch she compares the bowls with the tags and picks again (UX B01-8).
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Hint, MoneyPic, NumberChoices, Piece, Spot, fewestPieces, money, sfx, stacksOf, useHelp, useKitty } from "../../kit/index.ts";
+import { Hint, MoneyPic, NumberChoices, Piece, Spot, celebrate, fewestPieces, money, stacksOf, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, MoneyPiece } from "../../kit/index.ts";
 import { GoodSvg, PiggySvg, PlateMoney } from "./art.tsx";
 import type { Good } from "./art.tsx";
 import { CounterView, PriceTag, addToBowls, useCounter } from "./Counter.tsx";
-import { EMPTY_BOWLS, SMALL, swapAll, tidyFranken } from "./counter.ts";
+import { EMPTY_BOWLS, SMALL, bowlsFor, swapAll, tidyFranken } from "./counter.ts";
 import { FOCUS, useFocusTo } from "./parts.tsx";
 import { T } from "./text.ts";
 
@@ -32,22 +32,24 @@ export interface PourProps {
   /** Said after `right`, queued (example 1's "Fertig!"). */
   readonly after?: Bi;
   readonly onDone?: () => void;
+  /** Start finished (a practice round kept over a language switch, B2): the total lies as the fewest pieces. */
+  readonly done?: boolean;
 }
 
-export function usePourCheck({ plates, total, options, help, right, after, onDone }: PourProps): CheckView {
+export function usePourCheck({ plates, total, options, help, right, after, onDone, done = false }: PourProps): CheckView {
   const k = useKitty();
   const lang = k.lang;
-  const [phase, setPhase] = useState<Phase>("pick");
-  const [picked, setPicked] = useState<number | null>(null);
-  const [poured, setPoured] = useState<readonly string[]>([]);
-  const c = useCounter({ lang, source: "plates", swap: true });
+  const [phase, setPhase] = useState<Phase>(done ? "done" : "pick");
+  const [picked, setPicked] = useState<number | null>(done ? total : null);
+  const [poured, setPoured] = useState<readonly string[]>(() => (done ? plates.map((p) => p.id) : []));
+  const c = useCounter({ lang, source: "plates", swap: true, start: done ? bowlsFor(total, lang) : undefined });
   useHelp(phase === "done" ? (after ?? T.practice.doneHelp) : help);
   // Every part change takes away what had focus (the picked tag, a poured plate): focus goes to the next live part.
   const focusTo = useFocusTo();
 
   const finish = () => {
     setPhase("done");
-    sfx.done();
+    celebrate(k, "step");
     k.say(right, { mood: "happy", queue: true, then: after ? () => k.say(after) : undefined });
     onDone?.();
   };
@@ -153,23 +155,25 @@ export interface PiggyProps {
   readonly right: Bi;
   readonly after?: Bi;
   readonly onDone?: () => void;
+  /** Start finished (a practice round kept over a language switch, B2): the amount lies as the fewest pieces. */
+  readonly done?: boolean;
 }
 
 /** At most 12 coin pictures beside the Kässeli: scenery, the label carries the amount. */
 const HEAP = ["c50", "c20", "c10", "c50", "c5", "c20", "c50", "c10"];
 
-export function usePiggyCheck({ amount, options, help, right, after, onDone }: PiggyProps): CheckView {
+export function usePiggyCheck({ amount, options, help, right, after, onDone, done = false }: PiggyProps): CheckView {
   const k = useKitty();
   const lang = k.lang;
-  const [phase, setPhase] = useState<Phase>("pick");
-  const [picked, setPicked] = useState<number | null>(null);
-  const c = useCounter({ lang, source: "piggy", swap: false });
+  const [phase, setPhase] = useState<Phase>(done ? "done" : "pick");
+  const [picked, setPicked] = useState<number | null>(done ? amount : null);
+  const c = useCounter({ lang, source: "piggy", swap: false, start: done ? bowlsFor(amount, lang) : undefined });
   useHelp(phase === "done" ? (after ?? T.practice.doneHelp) : help);
   const focusTo = useFocusTo();
 
   const finish = () => {
     setPhase("done");
-    sfx.done();
+    celebrate(k, "step");
     k.say(right, { mood: "happy", queue: true, then: after ? () => k.say(after) : undefined });
     onDone?.();
   };

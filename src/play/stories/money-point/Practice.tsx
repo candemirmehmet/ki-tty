@@ -1,30 +1,33 @@
 // Practice: normal pay and claim rounds, steep basket, pair, piggy and fewest. A round is drawn once when it starts
-// (draws.ts newRound) and kept in state; a language switch keeps its kind and draws, empties the bowls and starts its
-// first part again in the new language (relang, Review Focus 1). Each kind's root carries `money-point-round-<kind>`.
+// (draws.ts newRound) and kept in state; a language switch keeps its kind and draws (relang) and what she did that
+// holds in either money (B2, `Kept`). Each kind's root carries `money-point-round-<kind>`.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
   Hint,
   JudgeButtons,
+  MoneyPic,
   SameOrDifferent,
   Scene,
   fewestPieces,
   money,
-  sfx,
   splitAmount,
   stacksTotal,
   useHelp,
   useKitty,
+  useLangChange,
+  useFocusRecovery,
+  celebrate,
 } from "../../kit/index.ts";
 import type { Band, Bi, PracticeSpec } from "../../kit/index.ts";
 import { CounterView, PriceTag, useCounter } from "./Counter.tsx";
-import { BIG, EMPTY_BOWLS, SMALL, bowlNumbers, bowlsTotal, pieceCount } from "./counter.ts";
+import { BIG, EMPTY_BOWLS, SMALL, bowlNumbers, bowlsFor, bowlsTotal, pieceCount } from "./counter.ts";
 import type { Bowls } from "./counter.ts";
-import { KASSE, claimTrue, newRound, relang, signAmount, signDecimals } from "./draws.ts";
+import { KASSE, TEN_COIN, claimTrue, newRound, relang, signAmount, signDecimals } from "./draws.ts";
 import type { Draws, Round } from "./draws.ts";
 import { usePiggyCheck, usePourCheck } from "./Examples.tsx";
-import { DigitRow, FOCUS, SignAndCard, otherReading, useFocusWhen, useOnce } from "./parts.tsx";
+import { DigitRow, FOCUS, STORY, SignAndCard, otherReading, useOnce } from "./parts.tsx";
 import { T } from "./text.ts";
 
 /** The PracticeBar's round counter: the story draws its own rounds, so this spec draws nothing it uses. */
@@ -36,33 +39,45 @@ interface RoundProps {
   readonly onDone: () => void;
 }
 
+/**
+ * What she did in this round that holds in either money (B2): her verdict, her right layings (the pair's slips) and a
+ * finished round. They come back laid as the fewest pieces of the new money. Coins she is still laying do not: each
+ * language has its own drawn amount and its own coins, so a half-laid 3.50 Franken has no meaning as lira; that laying
+ * starts again, empty. A finished basket or piggy round comes back finished (its check hook starts done); one still
+ * being picked starts its pick again.
+ */
+interface Kept {
+  verdict?: string;
+  slips?: number;
+  done?: boolean;
+}
+
 export function PracticeRound({ band, bar, onDone }: RoundProps) {
   const k = useKitty();
   const [round, setRound] = useState<Round>(() => newRound(band, k.lang));
-  const seen = useRef(k.lang);
-  useEffect(() => {
-    if (seen.current === k.lang) return;
-    seen.current = k.lang;
-    k.cut();
-    setRound((r) => relang(r, k.lang));
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Keyed by the language: the old part unmounts (its show ends without its end), the new one says its first line.
-  return <RoundBody key={round.lang} round={round} bar={bar} onDone={onDone} />;
+  const kept = useRef<Kept>({});
+  useLangChange((to) => {
+    // A finished round keeps KI-tty's re-said line; otherwise the old part's pending lines go.
+    if (!kept.current.done) k.cut();
+    setRound((r) => relang(r, to));
+  });
+  // Keyed by the language: the coins on the counter are the old money. The new part rebuilds from `kept`.
+  return <RoundBody key={round.lang} round={round} kept={kept.current} bar={bar} onDone={onDone} />;
 }
 
-function RoundBody({ round, bar, onDone }: { round: Round; bar: ReactNode; onDone: () => void }) {
+function RoundBody({ round, kept, bar, onDone }: { round: Round; kept: Kept; bar: ReactNode; onDone: () => void }) {
   const d = round.draws;
   const body =
     d.kind === "pay" || d.kind === "fewest" ? (
-      <LayRound d={d} onDone={onDone} />
+      <LayRound d={d} kept={kept} onDone={onDone} />
     ) : d.kind === "claim" ? (
-      <ClaimRound d={d} onDone={onDone} />
+      <ClaimRound d={d} kept={kept} onDone={onDone} />
     ) : d.kind === "pair" ? (
-      <PairRound d={d} onDone={onDone} />
+      <PairRound d={d} kept={kept} onDone={onDone} />
     ) : d.kind === "basket" ? (
-      <BasketRound d={d} options={round.options ?? []} onDone={onDone} />
+      <BasketRound d={d} kept={kept} options={round.options ?? []} onDone={onDone} />
     ) : (
-      <PiggyRound d={d} options={round.options ?? []} onDone={onDone} />
+      <PiggyRound d={d} kept={kept} options={round.options ?? []} onDone={onDone} />
     );
   return <Frame kind={d.kind} bar={bar} data={d.kind === "pair" ? pairData(d, round.lang) : undefined}>{body}</Frame>;
 }
@@ -110,21 +125,24 @@ function useFocusKasse(open: boolean) {
 
 // ---------- pay and fewest ----------
 
-function LayRound({ d, onDone }: { d: Extract<Draws, { kind: "pay" | "fewest" }>; onDone: () => void }) {
+function LayRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "pay" | "fewest" }>; kept: Kept; onDone: () => void }) {
   const k = useKitty();
   const lang = k.lang;
   const amount = d.amount[lang];
   const kasse = KASSE[d.kind][lang];
   const goal = splitAmount(amount);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(kept.done === true);
   const more = useRef(false);
   const over = useOver();
-  useOnce(() => k.say(d.kind === "pay" ? T.practice.pay : T.practice.fewest));
+  useOnce(() => {
+    if (!kept.done) k.say(d.kind === "pay" ? T.practice.pay : T.practice.fewest);
+  });
   useHelp(done ? T.practice.doneHelp : d.kind === "pay" ? T.practice.payHelp : T.practice.fewestHelp);
   const c = useCounter({
     lang,
     source: "kasse",
     swap: true,
+    start: kept.done ? bowlsFor(amount, lang) : undefined,
     onSettle: (b, swapped) => {
       const total = bowlsTotal(b);
       if (total === amount) {
@@ -134,7 +152,8 @@ function LayRound({ d, onDone }: { d: Extract<Draws, { kind: "pay" | "fewest" }>
           return;
         }
         setDone(true);
-        sfx.done();
+        kept.done = true;
+        celebrate(k, "step");
         k.say(d.kind === "pay" ? T.practice.paid : T.practice.fewestDone, { mood: "happy", queue: swapped });
         onDone();
         return;
@@ -161,30 +180,37 @@ function LayRound({ d, onDone }: { d: Extract<Draws, { kind: "pay" | "fewest" }>
 
 // ---------- claim ----------
 
-function ClaimRound({ d, onDone }: { d: Extract<Draws, { kind: "claim" }>; onDone: () => void }) {
+function ClaimRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "claim" }>; kept: Kept; onDone: () => void }) {
   const k = useKitty();
   const lang = k.lang;
   const a = d.a[lang];
   const target = signAmount(a, d.form);
   const other = otherReading(a, d.form);
   const truth = claimTrue(d.form, d.card);
-  const [verdict, setVerdict] = useState<"yes" | "no" | null>(null);
-  const [done, setDone] = useState(false);
+  const [verdict, setVerdict] = useState<"yes" | "no" | null>(kept.verdict === "yes" || kept.verdict === "no" ? kept.verdict : null);
+  const [done, setDone] = useState(kept.done === true);
   const lookSaid = useRef(false);
   const over = useOver();
   const box = useFocusKasse(verdict !== null);
-  useOnce(() => k.say(T.practice.claim, { mood: "proud" }));
+  useOnce(() => {
+    if (kept.verdict === undefined) k.say(T.practice.claim, { mood: "proud" });
+    else if (!kept.done) k.say(T.practice.checkIt);
+  });
   // After her verdict the Ja and Nein buttons are gone: the help names the laying for KI-tty's sign.
   useHelp(done ? T.practice.doneHelp : verdict === null ? T.practice.claimHelp : T.practice.checkIt);
   const c = useCounter({
     lang,
     source: "kasse",
     swap: true,
+    start: kept.done ? bowlsFor(target, lang) : undefined,
     onSettle: (b, swapped) => {
       const total = bowlsTotal(b);
       if (total === target) {
         setDone(true);
-        sfx.done();
+        kept.done = true;
+        // Her "no" caught KI-tty's wrong claim: the tumble (B18) is this moment's one sound.
+        if (!truth && verdict === "no") k.react("tumble", { item: <MoneyPic lang={lang} piece={TEN_COIN} size={36} /> });
+        else celebrate(k, "step");
         const praise = (verdict === "yes") === truth ? () => k.say(T.shared.praise) : undefined;
         k.say(truth ? T.practice.cardRight : T.practice.cardOops, { mood: truth ? "happy" : "confused", queue: swapped, then: praise });
         onDone();
@@ -201,6 +227,7 @@ function ClaimRound({ d, onDone }: { d: Extract<Draws, { kind: "claim" }>; onDon
   const judge = (id: "yes" | "no") => {
     k.cut();
     setVerdict(id);
+    kept.verdict = id;
     if (d.form === "a.5") k.say(T.practice.look5, { then: () => k.say(T.practice.checkIt) });
     else k.say(T.practice.checkIt);
   };
@@ -260,22 +287,26 @@ function Slip({ b }: { b: Bowls }) {
   );
 }
 
-function PairRound({ d, onDone }: { d: Extract<Draws, { kind: "pair" }>; onDone: () => void }) {
+function PairRound({ d, kept, onDone }: { d: Extract<Draws, { kind: "pair" }>; kept: Kept; onDone: () => void }) {
   const k = useKitty();
   const lang = k.lang;
   const a = d.a[lang];
   const values = [signAmount(a, d.left), signAmount(a, d.right)] as const;
   const forms = [d.left, d.right] as const;
-  const [verdict, setVerdict] = useState<"same" | "different" | null>(null);
-  const [slips, setSlips] = useState<readonly Bowls[]>([]);
-  const [done, setDone] = useState(false);
+  const [verdict, setVerdict] = useState<"same" | "different" | null>(kept.verdict === "same" || kept.verdict === "different" ? kept.verdict : null);
+  // Her right layings, laid again in this language's money.
+  const [slips, setSlips] = useState<readonly Bowls[]>(() => values.slice(0, kept.slips ?? 0).map((v) => bowlsFor(v, lang)));
+  const [done, setDone] = useState(kept.done === true);
   const over = useOver();
   const box = useFocusKasse(verdict !== null);
-  useOnce(() => k.say(T.practice.pair, { mood: "proud" }));
+  useOnce(() => {
+    if (kept.verdict === undefined) k.say(T.practice.pair, { mood: "proud" });
+    else if (!kept.done) k.say(kept.slips ? T.practice.pairSecond : T.practice.pairCheck);
+  });
   // After her verdict the gleich and anders buttons are gone: the help names the amount she lays now.
   useHelp(done ? T.practice.doneHelp : verdict === null ? T.practice.pairHelp : slips.length === 0 ? T.practice.pairCheck : T.practice.pairSecond);
   // At done the counter leaves with the focus in it: focus goes to Nochmal, never to the page.
-  useFocusWhen(done, FOCUS.again);
+  useFocusRecovery(STORY, FOCUS.again, done);
   const target = values[Math.min(slips.length, 1)];
   const c = useCounter({
     lang,
@@ -287,6 +318,7 @@ function PairRound({ d, onDone }: { d: Extract<Draws, { kind: "pair" }>; onDone:
         // One counter used twice (UX B01-11): the bowls freeze into a slip under the tag, the counter empties.
         if (slips.length === 0) {
           setSlips([b]);
+          kept.slips = 1;
           c.reset(EMPTY_BOWLS);
           k.say(T.practice.pairSecond, { queue: swapped });
           return;
@@ -294,7 +326,9 @@ function PairRound({ d, onDone }: { d: Extract<Draws, { kind: "pair" }>; onDone:
         setSlips([slips[0], b]);
         c.reset(EMPTY_BOWLS);
         setDone(true);
-        sfx.done();
+        kept.slips = 2;
+        kept.done = true;
+        celebrate(k, "step");
         const praise = (verdict === "same") === d.same ? () => k.say(T.shared.praise) : undefined;
         k.say(d.same ? T.practice.pairSame : T.practice.pairDiff, { mood: d.same ? "happy" : "confused", queue: swapped, then: praise });
         onDone();
@@ -306,6 +340,7 @@ function PairRound({ d, onDone }: { d: Extract<Draws, { kind: "pair" }>; onDone:
   const pick = (choice: "same" | "different") => {
     k.cut();
     setVerdict(choice);
+    kept.verdict = choice;
     k.say(T.practice.pairCheck);
   };
   return (
@@ -339,12 +374,14 @@ function PairRound({ d, onDone }: { d: Extract<Draws, { kind: "pair" }>; onDone:
 
 const ALL = { de: [...BIG.de, ...SMALL.de], tr: [...BIG.tr, ...SMALL.tr] } as const;
 
-function BasketRound({ d, options, onDone }: { d: Extract<Draws, { kind: "basket" }>; options: readonly number[]; onDone: () => void }) {
+function BasketRound({ d, kept, options, onDone }: { d: Extract<Draws, { kind: "basket" }>; kept: Kept; options: readonly number[]; onDone: () => void }) {
   const k = useKitty();
   const lang = k.lang;
   const x = d.x[lang];
   const y = d.y[lang];
-  useOnce(() => k.say(T.practice.basket));
+  useOnce(() => {
+    if (!kept.done) k.say(T.practice.basket);
+  });
   const check = usePourCheck({
     plates: [
       { id: "x", pieces: fewestPieces(x, ALL[lang]) },
@@ -354,10 +391,14 @@ function BasketRound({ d, options, onDone }: { d: Extract<Draws, { kind: "basket
     options,
     help: T.examples.ex1Help,
     right: T.examples.ex1Right,
-    onDone,
+    done: kept.done === true,
+    onDone: () => {
+      kept.done = true;
+      onDone();
+    },
   });
   // A right pick takes the tag row away with the pressed tag: focus goes to Nochmal.
-  useFocusWhen(check.done, FOCUS.again);
+  useFocusRecovery(STORY, FOCUS.again, check.done);
   return (
     <>
       {check.scene}
@@ -366,11 +407,23 @@ function BasketRound({ d, options, onDone }: { d: Extract<Draws, { kind: "basket
   );
 }
 
-function PiggyRound({ d, options, onDone }: { d: Extract<Draws, { kind: "piggy" }>; options: readonly number[]; onDone: () => void }) {
+function PiggyRound({ d, kept, options, onDone }: { d: Extract<Draws, { kind: "piggy" }>; kept: Kept; options: readonly number[]; onDone: () => void }) {
   const k = useKitty();
-  useOnce(() => k.say(T.examples.ex2Scene));
-  const check = usePiggyCheck({ amount: d.amount[k.lang], options, help: T.examples.ex2Help, right: T.practice.piggyRight, onDone });
-  useFocusWhen(check.done, FOCUS.again);
+  useOnce(() => {
+    if (!kept.done) k.say(T.examples.ex2Scene);
+  });
+  const check = usePiggyCheck({
+    amount: d.amount[k.lang],
+    options,
+    help: T.examples.ex2Help,
+    right: T.practice.piggyRight,
+    done: kept.done === true,
+    onDone: () => {
+      kept.done = true;
+      onDone();
+    },
+  });
+  useFocusRecovery(STORY, FOCUS.again, check.done);
   return (
     <>
       {check.scene}

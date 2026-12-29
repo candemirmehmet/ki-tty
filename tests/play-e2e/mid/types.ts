@@ -12,6 +12,9 @@ import { overflows, undersized } from "../measure.ts";
 export interface MidStep {
   readonly name: string;
   reach(page: Page, walk: Walk): Promise<void>;
+  /** The language-switch walk only: after the switch, asserts what the round kept (B2), where the story keeps more
+   *  than an empty start. */
+  kept?(page: Page, walk: Walk): Promise<void>;
 }
 
 /** Review Focus 2's driver: `reach` stops with a show running (the watch badge on), just before the press that leaves
