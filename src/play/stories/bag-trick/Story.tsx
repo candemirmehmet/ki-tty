@@ -89,7 +89,7 @@ export function BagTrickStory() {
   useEffect(() => {
     k.setHat(HAT);
     // Mount only: KI-tty wears the hat for the whole story.
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the hat for the whole story
 
   /** A fresh bag to fill; the plates keep `keep` until the first nut goes in. */
   const freshBag = (keep: Play | null) => {

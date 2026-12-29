@@ -88,7 +88,7 @@ function PurseExample({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     k.say(T.exBScene, { mood: "curious" });
     // Mount only: the example's opening line, once.
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line
 
   const choose = (n: number) => {
     k.cut();
@@ -139,7 +139,7 @@ function OmaExample({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     k.say(T.exCScene, { mood: "curious" });
     // Mount only: the example's opening line, once.
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line
 
   const choose = (n: number) => {
     k.cut();

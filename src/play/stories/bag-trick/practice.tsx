@@ -66,7 +66,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
   useEffect(() => {
     k.say(opening(spec), { mood: "curious" });
     // Mount only: the round's opening line, once per round (a new round is a new mount; spec is fixed for it).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line (spec is fixed for the round)
 
   const end = () => {
     setEnded(true);
