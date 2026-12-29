@@ -21,7 +21,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
   useEffect(() => {
     k.setHat(null);
     k.say(pick(T.gThink, total), { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: a round remounts (key)
 
   const ready = () => {
     k.cut();
@@ -45,7 +45,7 @@ export function KittyGuess({ total, back, bar }: { total: number; back: ReactNod
     setMarks([...marks, { v: g, dir: a }]);
     // Her answers contradict each other: nothing is left. Gently start over.
     if (next.lo > next.hi) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       setPhase("empty");
       k.say(T.gEmpty, { mood: "confused" });
       return;

@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, JudgeButtons, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Hint, JudgeButtons, Scene, Txt, WhyChooser, calmMotion, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
 import { BookSvg, ComputerSvg, DictSvg, GuessSvg, LOOK, ShedSvg, Strip, halving, size } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -68,7 +68,7 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
         then: () => k.say(T.claimAsk, { mood: "thinking" }),
       });
     if (stage === "idea") sayIdea();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: Think remounts (key) for each step
 
   // The 32 row halves step by step with a ding, and KI-tty says each number: 32, 16, 8, 4, 2, 1.
   const replay = (then?: () => void) => {
@@ -87,10 +87,9 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
   const decide = (agrees: boolean) => {
     if (stage !== "decide" || sub !== "claim") return;
     k.cut();
-    if (agrees) {
-      sfx.lookAgain();
-      k.react("wrongPick");
-    }
+    // Her wrong pick, or she caught KI-tty's own mistake: the tumble (B18).
+    if (agrees) k.react("wrongPick");
+    else k.react("tumble", { item: <ShedSvg w={44} /> });
     setSub("replay");
     // Her wrong pick: the gentle line has no mood of its own. "Nein": KI-tty is glad to be put right.
     k.say(agrees ? T.gentleYes : T.fixedMe, {
@@ -115,7 +114,6 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
       k.say(T.whyRight, { mood: "happy", then: sayIdea });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setShowing(true);
     k.say(id === "b" ? T.gentleB : T.gentleC, {
@@ -167,10 +165,7 @@ export function Think({ stage, onDecided, onRight, actions }: { stage: ThinkStag
                   className="hv-use"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: k.calm ? 0 : 0.4 + i * 0.3,
-                  }}
+                  transition={calmMotion(k.calm, { duration: 0.4, delay: 0.4 + i * 0.3 })}
                 >
                   {u.pic}
                   <Txt line={u.text} />

@@ -2,7 +2,7 @@
 // KI-tty says bigger or smaller.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, Scene, TapButton, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { nextKnob } from "./draws.ts";
 import type { Knob } from "./draws.ts";
 import { LOOK, NumberLine, Strip, Tap, last } from "./parts.tsx";
@@ -55,7 +55,7 @@ export function GuessExample({
   useEffect(() => {
     k.setHat(null);
     k.say(T.xIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: an example or round remounts (key)
 
   const guess = () => {
     if (found) return;
@@ -84,7 +84,6 @@ export function GuessExample({
   };
 
   const nudge = (d: number) => {
-    sfx.tap();
     setPick(Math.min(span.hi, Math.max(span.lo, pick + d)));
   };
 
@@ -96,10 +95,11 @@ export function GuessExample({
           <NumberLine total={TOTAL} span={span} marks={marks} label={T.numbers(span.lo, span.hi)} />
           <Strip total={TOTAL} steps={steps} />
           {!found && (
-            <div className="hv-pick">
-              <button type="button" className="hv-step" aria-label={k.t(T.xMinus)} onClick={() => nudge(-1)}>
+            // Her number pick: a Decision, so KI-tty stays awake and the hand rings it whole (B16).
+            <Decision className="hv-pick">
+              <TapButton className="hv-step" aria-label={k.t(T.xMinus)} onClick={() => nudge(-1)}>
                 −
-              </button>
+              </TapButton>
               <input
                 type="range"
                 className="hv-slider"
@@ -109,13 +109,13 @@ export function GuessExample({
                 aria-label={k.t(T.xYour)}
                 onChange={(e) => setPick(Number(e.target.value))}
               />
-              <button type="button" className="hv-step" aria-label={k.t(T.xPlus)} onClick={() => nudge(1)}>
+              <TapButton className="hv-step" aria-label={k.t(T.xPlus)} onClick={() => nudge(1)}>
                 +
-              </button>
+              </TapButton>
               <span className="hv-big" aria-live="polite">
                 {pick}
               </span>
-            </div>
+            </Decision>
           )}
         </div>
       </Scene>

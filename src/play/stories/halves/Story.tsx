@@ -1,6 +1,6 @@
 // Divide and conquer: find KI-tty in 16 sheds, first one by one, then by halving with a fence.
 import { useRef, useState } from "react";
-import { Actions, BigButton, Hint, KIT, MoreExamples, PracticeBar, PractiseButton, Scene, StartButton, TitleCard, Txt, sfx, useHelp, useKitty, useSteps } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MoreExamples, NextButton, PracticeBar, PractiseButton, SHOW_BEAT, Scene, StartButton, TitleCard, Txt, sfx, useHelp, useKitty, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { BookExample } from "./Book.tsx";
 import { drawHide } from "./draws.ts";
@@ -105,7 +105,7 @@ export function HalvesStory() {
     const next = [...opened, i];
     setOpened(next);
     if (next.length >= 3) k.react("hop");
-    if (next.length === SLOW_LINES.length) k.later(300, () => sfx.group());
+    if (next.length === SLOW_LINES.length) k.later(SHOW_BEAT.short, () => sfx.group());
     k.say(SLOW_LINES[next.length - 1] ?? T.slowLong, {
       mood: next.length >= 3 ? "happy" : "curious",
     });
@@ -172,9 +172,7 @@ export function HalvesStory() {
       <>
         {!last && <MoreExamples line={T.moreBtn} onClick={() => toExample(exIndex + 1)} />}
         {from === "game" ? (
-          <BigButton tone="go" onClick={() => s.go("decide")}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={() => s.go("decide")} />
         ) : (
           <PractiseButton onClick={() => goWith("practice", { practiceFrom: "examples" })} />
         )}
@@ -218,15 +216,13 @@ export function HalvesStory() {
             >
               <Txt line={T.moreBtn} />
             </BigButton>
-            <BigButton
+            <NextButton
               onClick={() => {
                 k.cut();
                 sfx.page();
                 s.to("decide");
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           </>
         }
       />
