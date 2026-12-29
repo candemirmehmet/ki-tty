@@ -3,17 +3,14 @@
 // The first time an opening is needed, KI-tty opens one herself ("Schau zu"), then says "Jetzt du".
 import { useEffect, useRef, useState } from "react";
 import type { MutableRefObject, ReactNode } from "react";
-import { Actions, BigButton, FishSvg, Hint, KIT, MathCard, PlateSvg, Scene, ToKitty, Txt, WhyChooser, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BackPill, BigButton, FishSvg, Hint, MathCard, NextButton, PlateSvg, SHOW_BEAT, Scene, TapButton, ToKitty, Txt, WhyChooser, celebrate, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { BundleSvg, CrateSvg } from "./art.tsx";
 import { canEat, eat as eatPiece, open as openPiece, opening, over, split } from "./draws.ts";
 import type { Col, Part, Pv } from "./draws.ts";
-import { BackButton, TapHere } from "./Examples.tsx";
+import { TapHere } from "./Examples.tsx";
 import { T } from "./text.ts";
 
-/** KI-tty's show: from "Schau zu" to the opening, and from the opening to "Jetzt du" (guessed line lengths). */
-const SHOW_MS = 4000;
-const OPENED_MS = 2500;
 type Outcome = "left" | "exact" | "short";
 /** `have` > `want`. Part a: eat `want` of `have`. Part b: the other order, guessed first; she feeds every piece and the plate runs empty. */
 export function BigRound({
@@ -51,7 +48,7 @@ export function BigRound({
   useEffect(() => {
     k.setHat(null);
     sayStart(pvRef.current);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's first lines, once
 
   const setPv = (p: Pv) => {
     pvRef.current = p;
@@ -62,8 +59,7 @@ export function BigRound({
     if (g !== gen.current) return;
     setPhase("result");
     if (which === "a") {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setADone(true);
       k.say(T.bigLeft, { mood: "happy", then: () => k.say(T.toNext) });
       return;
@@ -82,7 +78,6 @@ export function BigRound({
       k.react("cheer");
       k.say(T.pYes, { mood: "happy", then: end });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.bigLook, { then: end });
     }
@@ -92,6 +87,7 @@ export function BigRound({
   const after = (p: Pv, queue: boolean) => {
     const g = gen.current;
     if (over(p, part)) {
+      // After the last chomp and KI-tty's happy face (700 ms), the result.
       k.later(700, () => resolve(g, part));
       return;
     }
@@ -108,15 +104,14 @@ export function BigRound({
     taught.current = true;
     setShown(true);
     setDemo(true);
-    k.say(c === "t" ? T.showOpenTen : T.showOpenHundred, { mood: "proud" });
-    // `later`, not `then`: the help button speaks and drops a pending `then`, which left the fish locked.
-    k.later(SHOW_MS, () => g === gen.current && open(c, true));
+    // KI-tty opens it when her line is over (`then` always runs once, an aside included).
+    k.say(c === "t" ? T.showOpenTen : T.showOpenHundred, { mood: "proud", then: () => g === gen.current && open(c, true) });
   };
 
   const eat = (c: Col, id: string) => {
     sfx.chomp();
     k.setMood("happy");
-    k.later(500, () => k.setMood("curious"));
+    k.later(SHOW_BEAT.beat, () => k.setMood("curious"));
     const next = eatPiece(pvRef.current, c, id, part);
     setPv(next);
     // Only part a counts by column, so only there does a column reaching 0 mean a group is done.
@@ -137,12 +132,15 @@ export function BigRound({
       return;
     }
     const g = gen.current;
-    k.say(c === "t" ? T.opened10 : T.opened100, { mood: "happy", queue: true });
-    k.later(OPENED_MS, () => {
-      if (g !== gen.current) return;
-      setDemo(false);
-      k.say(T.nowYou, { mood: "curious", queue: true });
-      after(pvRef.current, true);
+    k.say(c === "t" ? T.opened10 : T.opened100, {
+      mood: "happy",
+      queue: true,
+      then: () => {
+        if (g !== gen.current) return;
+        setDemo(false);
+        k.say(T.nowYou, { mood: "curious", queue: true });
+        after(pvRef.current, true);
+      },
     });
   };
 
@@ -196,9 +194,9 @@ export function BigRound({
   // Before and while KI-tty shows it, the opener stays on screen but quiet, so she sees what KI-tty presses.
   const quiet = demo || ask;
   const opener = (c: "h" | "t", label: Bi, pic: ReactNode) => (
-    <button
-      type="button"
+    <TapButton
       className="fi-open"
+      quiet
       onClick={() => open(c)}
       disabled={quiet}
       aria-label={label[k.lang]}
@@ -207,7 +205,7 @@ export function BigRound({
     >
       ✂ {pic}
       <Txt line={label} />
-    </button>
+    </TapButton>
   );
   const showOpener = (c: "h" | "t") => (demo || feed) && opening(pv, part) === c;
 
@@ -275,7 +273,7 @@ export function BigRound({
         {!demo && <Hint key={`${part}-${hint.de}`} line={hint} silent />}
       </Scene>
       <Actions compact>
-        <BackButton onClick={part === "b" ? () => toPart("a") : onBack} />
+        <BackPill arrowInName onClick={part === "b" ? () => toPart("a") : onBack} />
         {ask && (
           <TapHere>
             <BigButton tone="sun" onClick={showMe}>
@@ -283,13 +281,7 @@ export function BigRound({
             </BigButton>
           </TapHere>
         )}
-        {part === "a" && aDone && (
-          <TapHere>
-            <BigButton quiet onClick={() => toPart("b")}>
-              {k.t(KIT.next)} ▶
-            </BigButton>
-          </TapHere>
-        )}
+        {part === "a" && aDone && <NextButton quiet onClick={() => toPart("b")} />}
         {/* One row: while «Zeig es mir» or «Weiter» waits, Nochmal and Steiler step aside. */}
         {!(ask || (part === "a" && aDone)) && bar}
       </Actions>
