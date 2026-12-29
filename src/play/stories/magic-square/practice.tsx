@@ -2,7 +2,7 @@
 // the pairs. Steiler: Opa's triangle (sides of 9, then 12) or Dürer's 4 x 4 square, where she lays the corners.
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, nudgeWatch, pick as pickLine, sfx, showMe, shuffle, useHelp, useKitty, useWatching } from "../../kit/index.ts";
+import { Actions, Grid, GridAt, GridSpot, Hint, NumberChoices, PickPlace, Scene, Spot, celebrate, pick as pickLine, sfx, showMe, shuffle, useHelp, useKitty, useTapGate } from "../../kit/index.ts";
 import type { Bi, GridFly, GridOutline, PracticeSpec } from "../../kit/index.ts";
 import { PatchSvg, TulipBagSvg } from "./art.tsx";
 import { CENTRE, DUERER, DUERER_CORNERS, EMPTY, LINES4, TRI_SIDES, isFull, pairsFor, range, triGuide, withCentre } from "./logic.ts";
@@ -56,8 +56,7 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
     target: L,
     offset: off,
     onSolved: () => {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("done");
       k.say(T.pDone, { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
@@ -108,7 +107,7 @@ export function NormalRound({ off, kit }: { off: number; kit: RoundKit }) {
       k.say(T.pLineRight, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(x === 15 ? T.exMiss15 : pickLine(T.missShare, 3), { mood: "thinking" });
   };
 
@@ -163,7 +162,7 @@ function useMountSay(line: Bi) {
   const k = useKitty();
   useEffect(() => {
     k.say(line, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the round's opening line, once per round
 }
 
 // Triangle: corners 0 apex, 1 bottom left, 2 bottom right; sides 3 left, 4 right, 5 bottom.
@@ -223,7 +222,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
           // The three bags go back at once; the line explains.
           setPlaced(placed.map((v, j) => (j < 3 ? null : v)));
           setCornersOff(cornersOff + 1);
-          sfx.lookAgain();
+          k.react("wrongPick");
           k.say(pickLine(T.triCornersOff, cTotal), { mood: "thinking" });
           return undefined;
         }
@@ -246,8 +245,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
     setPlaced(next);
     sfx.group();
     if (next.every((v) => v !== null)) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("done");
       k.say(pickLine(T.triDone, S), { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
@@ -264,7 +262,7 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
       k.say(pickLine(T.triCornersRight, three), { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(pickLine(T.triMiss, three), { mood: "thinking" });
   };
 
@@ -316,9 +314,8 @@ export function TriangleRound({ S, kit }: { S: 9 | 12; kit: RoundKit }) {
               return (
                 <div
                   key={j}
-                  className="magic-square-chip"
+                  className={full && sum === S ? "magic-square-chip pl-glow" : "magic-square-chip"}
                   data-glow={(full && sum === S) || undefined}
-                  data-calm={k.calm || undefined}
                   style={{ left: TRI_CHIP[j].x - 24, top: TRI_CHIP[j].y - 24 }}
                   aria-hidden="true"
                 >
@@ -372,7 +369,7 @@ const D_GLOW = "#f2a20c";
 /** Dürer's square: pour 136, the line 34, KI-tty lays the 12 inner and edge numbers, she lays the 4 corners. */
 export function DuererRound({ kit }: { kit: RoundKit }) {
   const k = useKitty();
-  const watching = useWatching();
+  const tap = useTapGate();
   const order = kit.once("row", () => shuffle([1, 4, 13, 16]));
   const options = kit.options("duerer", 34, [15, 16, 31], [37, 136]);
   const [phase, setPhase] = useState<"pour" | "pick" | "fill" | "corners" | "done">("pour");
@@ -426,8 +423,7 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
     const next = { ...corners, [i]: n };
     setCorners(next);
     if (Object.keys(next).length === 4) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("done");
       k.say(T.duererDone, { mood: "happy" });
       k.say(T.pNextDo, { queue: true });
@@ -454,23 +450,19 @@ export function DuererRound({ kit }: { kit: RoundKit }) {
       k.say(T.duererRight, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(pickLine(T.missShare, 4), { mood: "thinking" });
   };
 
   const firstEmpty = DUERER_CORNERS.find((i) => corners[i] === undefined);
   const placedBags = Object.values(corners);
   // An empty corner tapped with nothing held: KI-tty says what goes there and shows the hand.
-  const tapCorner = () => {
-    if (watching) {
-      nudgeWatch();
-      return;
-    }
-    sfx.tap();
-    k.cut();
-    k.say(T.duererCorners, { mood: "curious" });
-    showMe();
-  };
+  const tapCorner = () =>
+    tap(() => {
+      k.cut();
+      k.say(T.duererCorners, { mood: "curious" });
+      showMe();
+    });
   return (
     <>
       <Scene>

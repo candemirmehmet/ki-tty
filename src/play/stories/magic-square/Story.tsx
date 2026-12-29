@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, JudgeButtons, KIT, Person, PracticeBar, Scene, StartButton, TitleCard, Txt, WhyChooser, pick, sfx, useHelp, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, JudgeButtons, KIT, NextButton, Person, PracticeBar, Scene, StartButton, TitleCard, Txt, WhyChooser, celebrate, pick, sfx, useHelp, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Bi, GridFly, StepDef } from "../../kit/index.ts";
 import { TulipBedIcon } from "./art.tsx";
 import { ExampleScreen, EXAMPLES, IdeaScreen } from "./examples.tsx";
@@ -81,8 +81,7 @@ export function MagicSquareStory() {
     target: 15,
     offset: 0,
     onSolved: () => {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setFinished(true);
       k.say(T.finishDone, { mood: "happy" });
     },
@@ -423,7 +422,7 @@ export function MagicSquareStory() {
         if (lit < p) return undefined;
         record(c, p);
         if (p === 4) {
-          sfx.done();
+          celebrate(k, "step");
           k.react("hop");
           s.to("why");
           k.say(T.centreFour, { mood: "happy" });
@@ -456,11 +455,11 @@ export function MagicSquareStory() {
           right="a"
           onPick={(id) => {
             k.cut();
+            if (id !== "a") k.react("wrongPick");
             if (id === "b") k.say(T.whyGentleB, { mood: "thinking" });
             else if (id === "c") k.say(T.whyGentleC, { mood: "thinking" });
             else {
-              sfx.done();
-              k.react("cheer");
+              celebrate(k, "task");
               setBed(withCentre(5));
               setFinished(false);
               pairs.reset();
@@ -498,17 +497,13 @@ export function MagicSquareStory() {
       <>
         <Hint line={finished ? T.hintNext : T.hintFinish} />
         {finished && (
-          <BigButton
-            tone="go"
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               s.to("idea");
               sayIdea();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         )}
       </>
     );

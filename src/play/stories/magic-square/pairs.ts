@@ -3,7 +3,7 @@
 // glows. Used by the finish step and the normal practice round.
 // The hand helps only while the bed fills; on a full bed the swaps are hers.
 import { useRef } from "react";
-import { sfx, useKitty } from "../../kit/index.ts";
+import { MISS_HELP_AT, useKitty } from "../../kit/index.ts";
 import { CORNERS, fillGuide, isFull, litCount, pairMove } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { T } from "./text.ts";
@@ -40,9 +40,9 @@ export function usePairs(o: PairsOpts) {
       return undefined;
     }
     fails.current += 1;
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(T.finishFull, { mood: "thinking" });
-    if (fails.current === 2) k.say(T.cornerTip, { queue: true });
+    if (fails.current === MISS_HELP_AT) k.say(T.cornerTip, { queue: true });
     if (fails.current === 4) {
       const oddInCorner = [1, 3, 7, 9].some((x) => CORNERS.some((i) => next[i] === x + o.offset));
       if (oddInCorner) k.say(T.edgeTip, { queue: true });
