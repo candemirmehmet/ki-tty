@@ -1,18 +1,21 @@
 import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
+  BackPill,
   CountBadge,
   Hint,
   JudgeButtons,
   KIT,
   Person,
+  MoreExamples,
   PracticeBar,
+  SHOW_BEAT,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   pick as pickLine,
   sfx,
   useCounting,
@@ -26,7 +29,7 @@ import { BubbleBoard } from "./Bubble.tsx";
 import { IdeaPicture } from "./Idea.tsx";
 import { EXAMPLES, SortExample } from "./Example.tsx";
 import { MergeTree } from "./Merge.tsx";
-import { BackButton, LOOK, Shelf, ThingSvg } from "./parts.tsx";
+import { LOOK, Shelf, ThingSvg } from "./parts.tsx";
 import { AFTER1, MERGE, REPLAY, SORTED, START } from "./shelves.ts";
 import { KINDS, PRACTICE } from "./draws.ts";
 import type { Item } from "./draws.ts";
@@ -133,9 +136,7 @@ export function SortingStory() {
   // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <BigButton tone="plain" onClick={onClick}>
-        <Txt line={T.moreBtn} />
-      </BigButton>
+      <MoreExamples line={T.moreBtn} onClick={onClick} />
     </span>
   );
   const flowTo = (id: Step, line?: Parameters<typeof k.say>[0]) => {
@@ -148,13 +149,12 @@ export function SortingStory() {
     if (checkingNow.current) return;
     k.cut();
     if (choice === "notYet") {
-      k.react("hop");
+      k.react("tumble");
       setFixed(true);
       // The buttons are gone now, so nothing can drop this `then`.
       k.say(T.fixedMe, { mood: "happy", then: () => flowTo("why") });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     lockCheck(true);
     const ok = (i: number) => (AFTER1[i - 1]?.v ?? 0) < (AFTER1[i]?.v ?? 0);
@@ -178,12 +178,11 @@ export function SortingStory() {
     run.current += 1;
     setReplaying(false);
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("finish");
       k.say(T.right, { mood: "happy", then: () => k.say(T.finishGo, { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (id === "b") {
       lockCheck(true);
@@ -205,17 +204,17 @@ export function SortingStory() {
         const mine = run.current;
         setReplaying(true);
         REPLAY.forEach((f, i) =>
-          k.later(i * 900, () => {
+          k.later(i * SHOW_BEAT.long, () => {
             if (run.current !== mine) return;
             if (f.pair === REPLAY[i - 1]?.pair) sfx.whoosh();
             else sfx.clack();
             setReplay(f);
           }),
         );
-        k.later(REPLAY.length * 900, () => {
+        k.later(REPLAY.length * SHOW_BEAT.long, () => {
           if (run.current === mine) setReplaying(false);
         });
-        k.later(REPLAY.length * 900 + 300, () => {
+        k.later(REPLAY.length * SHOW_BEAT.long + SHOW_BEAT.short, () => {
           if (run.current === mine) k.say(T.replayed, { mood: "curious" });
         });
       },
@@ -257,8 +256,7 @@ export function SortingStory() {
             })
           }
           onSorted={() => {
-            sfx.done();
-            k.react("cheer");
+            celebrate(k, "task");
             k.say(T.sortedAll, { mood: "proud", then: () => flowTo("merge", T.mergeIntro) });
           }}
           side={opa}
@@ -270,7 +268,7 @@ export function SortingStory() {
 
   if (s.step === "merge") {
     const done = () => {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.mergeDone, {
         mood: "proud",
         then: () => {
@@ -299,7 +297,7 @@ export function SortingStory() {
     if (ex) {
       return (
         <>
-          <SortExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
+          <SortExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
             {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
             <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
           </SortExample>
@@ -319,9 +317,13 @@ export function SortingStory() {
     return (
       <>
         <SortRound key={`${s.visit}-${practice.round}`} n={practice.nums.n} kind={kind} steep={practice.band === "steep"}>
-          <BackButton onClick={back} />
-          <PracticeBar practice={practiceFrom(undefined)} />
-          {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+          {(done) => (
+            <>
+              <BackPill onClick={back} />
+              <PracticeBar practice={practiceFrom(undefined)} guide={done} />
+              {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+            </>
+          )}
         </SortRound>
         {style}
       </>

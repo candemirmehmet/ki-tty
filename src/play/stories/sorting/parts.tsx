@@ -1,7 +1,7 @@
 // Pictures, the shelf and the shared look for the sorting story.
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
-import { KIT, sfx, useKitty } from "../../kit/index.ts";
+import { FLY, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Kind } from "./text.ts";
 import { T } from "./text.ts";
 import type { Item } from "./draws.ts";
@@ -100,8 +100,8 @@ export function Shelf({
         return (
           <motion.div
             key={it.id}
-            layout={!k.calm}
-            transition={{ type: "spring", stiffness: 300, damping: 22 }}
+            layout
+            transition={calmMotion(k.calm, FLY)}
             className="so-cell"
             data-on={on?.(i) ?? false}
             data-done={done?.(i) ?? false}
@@ -128,24 +128,6 @@ export function Shelf({
   );
 }
 
-/** The way back inside an extra example or a practice round. */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <button
-      type="button"
-      className="so-back"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
-    </button>
-  );
-}
-
 export const LOOK = `
 .so-board { display: flex; align-items: flex-end; justify-content: center; gap: 24px; }
 .so-who { display: flex; flex-direction: column; align-items: center; font-size: 15px; }
@@ -155,17 +137,13 @@ export const LOOK = `
 .so-cell[data-done="true"] { background: #e3f4dc; }
 .so-pic { display: flex; align-items: flex-end; }
 .so-cellbtn { display: flex; align-items: flex-end; justify-content: center; min-width: 48px; min-height: 48px; padding: 0 2px; background: none; border: 0; border-radius: 12px; cursor: pointer; }
-.so-cellbtn:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .so-plank { height: 12px; background: linear-gradient(#b67c4a, #8a5730); border-radius: 4px; box-shadow: 0 3px 0 #6b4224; }
 .so-under { justify-self: center; display: grid; place-items: center; min-height: 48px; }
-.so-pair { display: grid; place-items: center; width: 100%; min-width: 48px; min-height: 48px; color: #6c7bd9; background: #fff; border: 3px solid #e2ddf3; border-radius: 16px; cursor: pointer; }
+.so-pair { display: grid; place-items: center; width: 100%; min-width: 48px; min-height: 48px; color: var(--violet); background: #fff; border: 3px solid #e2ddf3; border-radius: 16px; cursor: pointer; }
 .so-pair[data-next="false"] { color: #cfc9dd; background: #faf8f3; border-color: #efebe4; cursor: default; }
 .so-tapwrap { display: inline-flex; border-radius: 999px; }
 .so-cmp { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: inherit; }
 .so-pair[data-next="true"] { color: #fff; background: #f4b942; border-color: #e0a52e; }
-.so-pair[data-next="true"][data-calm="false"] { animation: so-glow 1.4s ease-in-out infinite; }
-.so-pair:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
-@keyframes so-glow { 50% { box-shadow: 0 0 0 6px #f4b94255; } }
 .so-mark { display: grid; place-items: center; min-width: 48px; min-height: 40px; padding: 0 6px; font-size: 15px; border-radius: 14px; background: #f3ede3; }
 .so-mark[data-on="true"] { background: #fff3c4; box-shadow: 0 0 0 3px #f4b942; }
 .so-groups, .pl-decision.so-groups { display: flex; justify-content: center; align-items: flex-end; gap: 14px; flex-wrap: nowrap; }
@@ -176,12 +154,10 @@ export const LOOK = `
 .so-slot { display: flex; align-items: flex-end; justify-content: center; min-width: 48px; min-height: 48px; padding: 0; background: #f3ede3; border: 3px dashed #d8ccb8; border-radius: 12px; }
 .so-strip { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 15px; }
 .so-glyph { display: inline-flex; align-items: flex-end; gap: 2px; height: 22px; padding: 2px 4px; background: #f3ede3; border-radius: 6px; }
-.so-glyph i { display: block; width: 6px; background: #6c7bd9; border-radius: 2px; }
-.so-glyph i + i { background: #2ec4b6; }
+.so-glyph i { display: block; width: 6px; background: var(--violet); border-radius: 2px; }
+.so-glyph i + i { background: var(--teal); }
 .so-idea { display: flex; justify-content: center; align-items: flex-end; gap: 40px; }
 .so-ideabox { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; }
 .so-ideabox h3 { margin: 0; font-size: 18px; text-align: center; }
-.so-arrow { font-size: 26px; color: #6c7bd9; }
-.so-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.so-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
+.so-arrow { font-size: 26px; color: var(--violet); }
 `;
