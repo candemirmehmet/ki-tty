@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, NumberChoices, PickPlace, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, NumberChoices, PickPlace, Scene, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, GridFly, Pitch } from "../../kit/index.ts";
 import type { Axis } from "./art.tsx";
 import { Handles, HdLook, TOOL_W, Top, TrayGrid } from "./parts.tsx";
@@ -94,7 +94,6 @@ export function HandleBoard({
     k.cut();
     const t: Tray = phase === "split" ? { ...tray, phase: WHOLE } : tray;
     if ((axis === "rows" ? t.r : t.L) % 2 === 1) {
-      sfx.lookAgain();
       setTray({ ...t, phase: { kind: "split", axis } });
       setTried(true);
       // Her pick between the handles: the one wrong-pick look, the line carries no mood of its own.
@@ -127,15 +126,13 @@ export function HandleBoard({
     k.cut();
     setPicked(n);
     if (n === ab) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setDone(true);
       // A half still waiting to slide goes back: a slide after the answer would start new lines.
       setTray({ ...tray, phase: WHOLE });
       cfg.onRight(tray);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const L = tray.L;
     // The count starts when the lines are over: a line said by the count's `then` would cut them.

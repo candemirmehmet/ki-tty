@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
+import { GuetzliGlyph } from "../../kit/index.ts";
 
 /** Which cut: "rows" halves the rows (a horizontal cut), "len" halves each row (a vertical cut). */
 export type Axis = "rows" | "len";
@@ -51,15 +52,11 @@ export function BrotliSvg({ size = 36, split, deep = false }: { size?: number; s
   );
 }
 
-/** A round biscuit with chocolate dots. */
+/** The kit's one Guetzli (D7), whole or cut in two. */
 export function GuetzliSvg({ size = 22, split }: { size?: number; split?: Axis }) {
   return (
     <Halves size={size} split={split}>
-      <circle cx="20" cy="20" r="17" fill="#e6b47c" stroke="#a5672f" strokeWidth="2.5" />
-      <circle cx="14" cy="14" r="2.6" fill="#6b3d1e" />
-      <circle cx="26" cy="16" r="2.6" fill="#6b3d1e" />
-      <circle cx="17" cy="26" r="2.6" fill="#6b3d1e" />
-      <circle cx="27" cy="27" r="2.2" fill="#6b3d1e" />
+      <GuetzliGlyph />
     </Halves>
   );
 }

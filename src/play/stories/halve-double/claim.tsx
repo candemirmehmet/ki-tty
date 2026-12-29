@@ -5,21 +5,22 @@ import {
   Card,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
+  NextButton,
   Person,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
-  sfx,
+  celebrate,
   useCounting,
   useHelp,
   useKitty,
   useWatch,
 } from "../../kit/index.ts";
 import type { Reason } from "../../kit/index.ts";
+import { BrotliSvg } from "./art.tsx";
 import { GHOST_MS, HdLook, TRAY_W, Top, TrayGrid } from "./parts.tsx";
 import type { Placed } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -60,6 +61,7 @@ export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
   // KI-tty's trick fades three quarters of the tray: her show, so the judge buttons wait for it.
   const [fading, setFading] = useState(false);
   useWatch(fading);
+  // Tied to the cells' fade (GHOST_MS), not to a line: an effect timer, so no k.cut can leave the judge buttons locked.
   useEffect(() => {
     if (!fading) return;
     const t = window.setTimeout(() => setFading(false), GHOST_MS);
@@ -80,8 +82,8 @@ export function ClaimBoard({ onFewer }: { onFewer: () => void }) {
     k.cut();
     wrongRun.current = false;
     if (j === "fewer") {
-      sfx.group();
-      k.setMood("happy");
+      // She caught KI-tty's own mistake: the one reaction for it (B18).
+      k.react("tumble", { item: <BrotliSvg size={44} /> });
       onFewer();
       return;
     }
@@ -163,7 +165,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
     k.cut();
     wrongRun.current = null;
     if (id === "halfDouble") {
-      k.react("cheer");
+      celebrate(k, "task");
       setSolved(true);
       k.say(T.whyYes, { mood: "happy" });
       k.say(T.goOn, { queue: true });
@@ -208,11 +210,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
         </div>
       </Scene>
       <Actions>
-        {solved && (
-          <BigButton pop guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
-        )}
+        {solved && <NextButton onClick={onNext} />}
       </Actions>
       <HdLook />
     </>
