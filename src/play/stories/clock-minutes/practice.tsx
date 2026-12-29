@@ -66,7 +66,7 @@ function ReadRound({ time, steep, onDone, bar }: { time: number; steep: boolean;
   useEffect(() => {
     k.setHat(null);
     k.say(T.pracRead, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per mount
 
   const pick = (x: number) => {
     k.cut();
@@ -128,7 +128,7 @@ function SetRound({
     k.setHat(null);
     k.say(T.pracSet, { mood: "curious" });
     if (vor) k.say(pickLine(T.pracVor, x), { queue: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per mount
 
   const [wantH, wm] = parts(want);
   const hour0 = want - wm;
@@ -166,6 +166,7 @@ function SetRound({
     }
     setTried(true);
     setHourMiss(!sameHour);
+    k.react("wrongPick");
     if (!sameHour) k.say(v > want ? T.setHourBack : T.setHourOn, { mood: "thinking" });
     else k.say(T.setOff, { mood: "thinking" });
   };

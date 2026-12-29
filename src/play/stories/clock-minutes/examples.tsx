@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import {
   Actions,
   BackArrow,
-  BigButton,
   Card,
   ClockFace,
   GOLD,
@@ -82,7 +81,7 @@ export function IdeaScreen({ onExamples, onPractise }: { onExamples: () => void;
   useEffect(() => {
     k.setHat(null);
     k.say(T.idea, { mood: "proud" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the screen's opening line, once per mount
 
   const minis: readonly [number, Bi][] = [
     [195, T.labelQ1],
@@ -114,9 +113,7 @@ export function IdeaScreen({ onExamples, onPractise }: { onExamples: () => void;
       </Scene>
       <Actions>
         <HintBox line={T.hintIdea} />
-        <BigButton tone="sun" guide onClick={onExamples}>
-          <Txt line={T.btnExamples} /> ▶
-        </BigButton>
+        <MoreExamples line={T.btnExamples} guide onClick={onExamples} />
         {/* A way into practice before the examples, as in clock-day and clock-duration (walk:K5). */}
         <PractiseButton onClick={onPractise} />
       </Actions>
@@ -188,7 +185,7 @@ export function ExampleScreen({
   useEffect(() => {
     k.setHat(null);
     k.say(ex.line, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the screen's opening line, once per mount
 
   const pick = (x: number) => {
     k.cut();
