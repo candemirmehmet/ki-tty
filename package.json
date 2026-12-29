@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run voice:cues && npm run typecheck && npm run text:check && node tools/content/build.ts",
-    "build:release": "npm run typecheck && node tools/content/build.ts --release",
+    "build": "npm run voice:cues && npm run typecheck && npm run lint && npm run text:check && node tools/content/build.ts",
+    "build:release": "npm run typecheck && npm run lint && node tools/content/build.ts --release",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p tsconfig.component.json && tsc -p tsconfig.walk.json",
     "test": "vitest run",
@@ -19,7 +19,7 @@
     "text:check": "node scripts/text-check.ts",
     "voice:cues": "tsx --tsconfig tsconfig.app.json scripts/voice/extract-cues.ts",
     "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue",
-    "lint": "eslint src tests tools scripts"
+    "lint": "eslint --max-warnings 0 src tests tools scripts"
   },
   "dependencies": {
     "motion": "14.14.0",

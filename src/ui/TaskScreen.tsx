@@ -1,7 +1,7 @@
 // The task screen (task 0028, D2): plays one task through the runner. Left KI-tty with her bubble,
 // right the task card, the step's widget and the action row. Everything KI-tty says comes from the
 // task's own lines and every button label from the ui module; the screen shows no count of anything.
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { fillPlaceholders } from "../engine/line/index.ts";
 import type { PlaceholderValues } from "../engine/line/index.ts";
@@ -77,9 +77,13 @@ export function TaskScreen({ task, seed, values, ui, cat = "peach", onDone }: Ta
   };
   const shown = view(run);
   const done = shown.phase === "done";
+  // Only the end of the task calls onDone, not a new callback from the parent; the ref holds the latest one.
+  const onDoneRef = useRef(onDone);
   useEffect(() => {
-    if (done) onDone?.();
-    // Only the end of the task calls it, not a new callback from the parent.
+    onDoneRef.current = onDone;
+  });
+  useEffect(() => {
+    if (done) onDoneRef.current?.();
   }, [done]);
 
   const text = (line: StoryLine) => fillPlaceholders(line[lang], lang, shown.values ?? {});

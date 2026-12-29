@@ -217,6 +217,9 @@ function useLeaving(stacks: Stacks, popping: boolean): Stacks {
   const timers = useRef(new Map<string, number>());
   // From the committed stacks, so a render React throws away leaves nothing behind.
   const now = popping ? leavingStacks(committed.current, stacks) : {};
+  // Runs after every render on purpose: `committed` must follow each commit, and `now` reads it, so a memo of `now`
+  // would keep a flight's leaving kinds past FLY_MS. setKept only runs while a flight takes kinds away.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     committed.current = stacks;
     const keys = Object.keys(now);
@@ -323,12 +326,13 @@ export function MoneyTray(props: MoneyTrayProps) {
       {stackOrder({ ...stacks, ...leaving }).map((key) => {
         const piece = pieceFromKey(key);
         if (!piece) return null;
-        if (key in leaving) {
+        const gone = leaving[key];
+        if (gone !== undefined) {
           // A kind leaving in a flight: a picture that shrinks and fades, no target, gone after FLY_MS.
           return (
             <motion.div key={key} className="pl-money-slot" data-stack={key} data-leaving="" aria-hidden="true" animate={GONE} transition={{ duration: FLY_MS / 1000 }}>
               <span className="pl-money-face">
-                <MoneyStack lang={lang} piece={piece} n={leaving[key]} size={size} />
+                <MoneyStack lang={lang} piece={piece} n={gone} size={size} />
               </span>
               {size >= 36 && <span className="pl-money-cap">{pieceCaption(lang, piece)}</span>}
             </motion.div>
