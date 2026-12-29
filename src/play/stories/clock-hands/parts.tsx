@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockHand, CountBadge, TURN_COLORS, sfx, useClock, useKitty } from "../../kit/index.ts";
+import { ClockHand, CountBadge, FLY, POP, TURN_COLORS, calmMotion, sfx, useClock, useKitty, useTapGate, useWatching } from "../../kit/index.ts";
 import type { ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { BirdSvg, HouseArt, OpenShutter, Scorpion, Snail, TickArc, Vane } from "./art.tsx";
 import { T, hour12 } from "./text.ts";
@@ -220,7 +220,7 @@ export function CuckooHouse({ geo, bird, count, children }: { geo: HouseGeo; bir
             style={{ left: cx - geo.door / 2, top: geo.doorY - geo.door / 2, width: geo.door, height: geo.door }}
             initial={calm ? { opacity: 0 } : { scale: 0.3, y: 10, opacity: 0 }}
             animate={calm ? { opacity: 1 } : { scale: 1, y: 0, opacity: 1 }}
-            transition={calm ? { duration: 0.15 } : { type: "spring", stiffness: 380, damping: 12 }}
+            transition={calmMotion(calm, POP)}
           >
             <BirdSvg size={geo.door - 4} />
           </motion.div>
@@ -268,7 +268,7 @@ export function BeadString({ id, turns, flying = null, offset = 0 }: { id: strin
               style={{ background: turnColor(i + offset) }}
               initial={calm ? { opacity: 0 } : false}
               animate={{ opacity: 1 }}
-              transition={calm ? { duration: 0.2 } : { duration: 0.6, ease: "easeInOut" }}
+              transition={calmMotion(calm, FLY)}
             />
           ),
         )}
@@ -302,6 +302,9 @@ export function NameCard({
   onTap?: () => void;
 }) {
   const k = useKitty();
+  // The kit's tap rule (B6): during KI-tty's show the card is locked and a tap nudges the badge.
+  const tap = useTapGate();
+  const watching = useWatching();
   if (!filled) return <div className="clock-hands-card" data-empty="" data-compact={compact || undefined} aria-hidden="true" />;
   const title = which === "short" ? T.cardShortTitle : T.cardLongTitle;
   const sub = which === "short" ? T.cardShortSub : T.cardLongSub;
@@ -328,11 +331,9 @@ export function NameCard({
       aria-label={`${title[k.lang]}, ${sub[k.lang]}`}
       initial={k.calm ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
       animate={k.calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      transition={k.calm ? { duration: 0.2 } : { type: "spring", stiffness: 320, damping: 16 }}
-      onClick={() => {
-        sfx.tap();
-        onTap?.();
-      }}
+      transition={calmMotion(k.calm, POP)}
+      aria-disabled={watching || undefined}
+      onClick={() => tap(() => onTap?.())}
     >
       {pic}
       <span className="clock-hands-card-title">{title[k.lang]}</span>

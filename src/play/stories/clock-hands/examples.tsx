@@ -1,6 +1,6 @@
 // The idea screen (4:00 and 4:30 side by side) and its three examples with Papa, Mama and Oma.
 import { useState } from "react";
-import { Actions, BackArrow, BigButton, Card, ClockFace, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, ClockFace, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Who } from "../../kit/index.ts";
 import { HALF_SPOKES, HOUR_BAND, NameCard, turnColor } from "./parts.tsx";
 import { T, dial, hour12, isHalf, timeWords } from "./text.ts";
@@ -56,7 +56,6 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       k.say(pickLine(T.exRight, dial(t)), { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.say(missLine(x, t));
     k.react("wrongPick");
   };
@@ -99,9 +98,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
         </Scene>
         <Actions>
           <Hint line={T.hintIdea} />
-          <BigButton tone="plain" guide onClick={() => open(0)}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          <MoreExamples line={T.exMore} guide onClick={() => open(0)} />
           <PractiseButton onClick={onPractise} />
         </Actions>
       </>
@@ -126,9 +123,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       <Actions compact>
         <BackArrow label={ex === 0 ? T.toIdea : T.exPrev} onClick={() => open(ex === 0 ? null : ex - 1)} />
         {!last && (
-          <BigButton tone="plain" guide={done} onClick={() => open(ex + 1)}>
-            <Txt line={T.exMore} /> ▶
-          </BigButton>
+          <MoreExamples line={T.exMore} guide={done} onClick={() => open(ex + 1)} />
         )}
         <PractiseButton guide={done && last} onClick={onPractise} />
       </Actions>

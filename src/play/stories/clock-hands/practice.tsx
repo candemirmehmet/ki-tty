@@ -1,7 +1,7 @@
 // Practice: set the cuckoo clock, read it, or say how many rounds lie between two full hours.
 // A time is minutes on the 12 hour dial; a counts half hours from 12:00.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, handsApart, mod, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, handsApart, mod, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Draw, Practice, Who } from "../../kit/index.ts";
 import type { ReactNode } from "react";
 import { BackRoundButton, LABELS, PersonWithWatch, RoundButton } from "./boards.tsx";
@@ -24,7 +24,7 @@ export function PracticeStep({ practice, onBack }: { practice: Practice<K>; onBa
     if (!p.nums) return;
     if (skip) p.next();
     else seen.current = { round: p.round, nums: p.nums };
-  }, [p.round]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [p.round]); // eslint-disable-line react-hooks/exhaustive-deps -- once per round: p and skip are read at that round's start
   const bar = <PracticeBar practice={p} back={{ label: T.toIdea, onClick: onBack }} guide={doneRound === p.round} />;
   if (!p.nums || skip) {
     return (
@@ -81,7 +81,7 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
   const [missed, setMissed] = useState(false);
   const toldForward = useRef(false);
   const toldWrap = useRef(false);
-  useEffect(() => k.say(T.pSetScene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => k.say(T.pSetScene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
   useHelp(done ? T.helpPDone : T.helpPSet);
   const tc = useTurnClock({
     start,
@@ -97,7 +97,7 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
       if (done) return;
       if (x === target) {
         k.cut();
-        sfx.done();
+        celebrate(k, "step");
         setDone(true);
         onDone();
         k.say(pickLine(T.exRight, dial(target)), { mood: "happy" });
@@ -105,7 +105,7 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
       } else if (x > target) {
         setMissed(true);
         k.cut();
-        sfx.lookAgain();
+        k.react("wrongPick");
         k.say(isHalf(target) ? T.stopBackHalf : T.stopBackFull, { mood: "thinking" });
       } else if (k.lang === "tr" && isHalf(target) && x === target - 60) {
         // From a half-hour start the rounds pass target - 60 on the way, so only a full-hour start makes it a slip.
@@ -190,7 +190,7 @@ function ReadRound({ draw, who, onDone, bar }: RoundProps) {
   const [options] = useState(() => readOptions(r, k.lang));
   const [picked, setPicked] = useState<number | null>(null);
   const [done, setDone] = useState(false);
-  useEffect(() => k.say(draw.mode === 4 ? T.pReadClose : T.pRead, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => k.say(draw.mode === 4 ? T.pReadClose : T.pRead, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
   useHelp(done ? T.helpPDone : T.helpPRead);
   const pick = (x: number) => {
     k.cut();
@@ -203,7 +203,6 @@ function ReadRound({ draw, who, onDone, bar }: RoundProps) {
       k.say(T.pNextDo, { queue: true });
       return;
     }
-    sfx.lookAgain();
     k.say(missLine(x, r));
     k.react("wrongPick");
   };
@@ -240,7 +239,7 @@ function TurnsRound({ draw, who, onDone, bar }: RoundProps) {
   const [done, setDone] = useState(false);
   const pickRef = useRef<number | null>(null);
   const toldForward = useRef(false);
-  useEffect(() => k.say(T.pTurnsAsk, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => k.say(T.pTurnsAsk, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
   useHelp(done ? T.helpPDone : T.helpPTurns);
   const tc = useTurnClock({
     start,
@@ -249,7 +248,7 @@ function TurnsRound({ draw, who, onDone, bar }: RoundProps) {
     onSettle: (x) => {
       if (x !== target || done) return;
       k.cut();
-      sfx.done();
+      celebrate(k, "step");
       setDone(true);
       onDone();
       const p = pickRef.current ?? 0;
