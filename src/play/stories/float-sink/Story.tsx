@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   BackArrow,
@@ -13,6 +13,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -51,18 +52,6 @@ type Guesses = Readonly<Partial<Record<ThingId, Guess>>>;
 const MAIN_IDS = MAIN.map((t) => t.id);
 const CLAY_PAIR = [THINGS.clay, THINGS.boat];
 const LUMPS = 5;
-/**
- * How long the flooded boat lies on the bottom; a timer, so no dropped `then` can leave the cards locked.
- * It must outlast T.gentleC plus T.floodSinks (recorded de 8.7 s, tr 7.9 s; device voice about 9.3 s), or the
- * boat floats up while KI-tty still says it sinks.
- */
-const FLOOD_MS = 11000;
-/**
- * After "Passt nicht" the locked table stays while KI-tty names the log and the stone (T.fixedMe, recorded de
- * 10.9 s, device voice about 10.3 s); then the clay board comes. A timer, not fixedMe's `then`, so a dropped
- * `then` cannot strand her on a table without buttons.
- */
-const FIXED_MS = 12000;
 
 export function FloatSinkStory() {
   const k = useKitty();
@@ -75,13 +64,8 @@ export function FloatSinkStory() {
   const [flood, setFlood] = useState(false);
   const [exSeq, setExSeq] = useState(0);
   const [labPhase, setLabPhase] = useState<LabPhase>("guess");
-  // The flooded boat in why "c" is her show: the reason cards are locked until it is over.
+  // The flooded boat in why "c" is her show: the reason cards are locked until KI-tty has said it sinks.
   useWatch(flood);
-  useEffect(() => {
-    if (!flood) return;
-    const t = window.setTimeout(() => setFlood(false), FLOOD_MS);
-    return () => window.clearTimeout(t);
-  }, [flood]);
   const pendEx = useRef(0);
   const pendBand = useRef<Band | null>(null);
 
@@ -110,23 +94,19 @@ export function FloatSinkStory() {
   // Before the press only: once the boat is in, the Lab is done and KI-tty's closing line moves on in its
   // `then`, which a help line (k.say) on the button would drop.
   useHelp(s.step === "clay" && !pressed ? T.helpPress : null);
-  // After "Passt nicht": the clay board comes once KI-tty has named the log and the stone.
-  useEffect(() => {
-    if (!fixed || s.step !== "decide") return;
-    const t = window.setTimeout(() => {
-      // s.to skips onEnter, so reset here what clay's onEnter would.
-      s.to("clay");
-      sfx.page();
-      count.clear();
-      k.setHat(null);
-      setPressed(false);
-      setFlood(false);
-      setLabPhase("guess");
-      // queue: a fixedMe that runs long (a language switch says it again) is not cut.
-      k.say(T.clayIntro, { queue: true });
-    }, FIXED_MS);
-    return () => window.clearTimeout(t);
-  }, [fixed, s.step]); // eslint-disable-line react-hooks/exhaustive-deps
+  // After "Passt nicht": the clay board comes once KI-tty has named the log and the stone (fixedMe's `then`,
+  // which always runs once; leaving the step drops it).
+  const toClay = () => {
+    // s.to skips onEnter, so reset here what clay's onEnter would.
+    s.to("clay");
+    sfx.page();
+    count.clear();
+    k.setHat(null);
+    setPressed(false);
+    setFlood(false);
+    setLabPhase("guess");
+    k.say(T.clayIntro);
+  };
 
   const goEx = (seq: number) => {
     pendEx.current = seq;
@@ -162,15 +142,13 @@ export function FloatSinkStory() {
     k.cut();
     setHi(null);
     if (!fits) {
-      // The verdict buttons go at once; the table she judged from stays while KI-tty names it, and the
-      // FIXED_MS timer brings the clay board.
+      // The verdict buttons go at once; the table she judged from stays while KI-tty names it, then the clay board.
       setFixed(true);
       k.react("hop");
-      k.say(T.fixedMe, { mood: "happy" });
+      k.say(T.fixedMe, { mood: "happy", then: toClay });
       return;
     }
     k.react("wrongPick");
-    sfx.lookAgain();
     k.say(T.gentleFits, {
       then: () => {
         setHi("log");
@@ -201,15 +179,13 @@ export function FloatSinkStory() {
     k.cut();
     setFlood(false);
     if (id === "a") {
-      k.react("cheer");
-      sfx.done();
+      celebrate(k, "task");
       sfx.page();
       s.to("idea");
       k.say(T.right, { mood: "happy", then: sayIdea });
       return;
     }
     k.react("wrongPick");
-    sfx.lookAgain();
     if (id === "b") {
       k.say(T.gentleB, {
         then: () =>
@@ -220,9 +196,10 @@ export function FloatSinkStory() {
       });
     } else {
       sfx.tumble();
-      setFlood(true); // FLOOD_MS ends it
-      // Chained, not queued: a queued line takes the bubble at once, and gentleC would never be read.
-      k.say(T.gentleC, { then: () => k.say(T.floodSinks, { mood: "curious" }) });
+      setFlood(true);
+      // Chained, not queued: a queued line takes the bubble at once, and gentleC would never be read. The boat
+      // comes up when KI-tty has said it sinks.
+      k.say(T.gentleC, { then: () => k.say(T.floodSinks, { mood: "curious", then: () => setFlood(false) }) });
     }
   };
 
@@ -240,8 +217,12 @@ export function FloatSinkStory() {
   if (s.step === "practice" && practice.nums) {
     return (
       <FsRound key={`${s.visit}-${practice.round}`} nums={practice.nums} band={practice.band}>
-        <PracticeBar practice={newRound} back={{ label: KIT.back, onClick: () => s.go("idea") }} />
-        {moreBtn(0)}
+        {(done) => (
+          <>
+            <PracticeBar practice={newRound} guide={done} back={{ label: KIT.back, onClick: () => s.go("idea") }} />
+            {moreBtn(0)}
+          </>
+        )}
       </FsRound>
     );
   }
