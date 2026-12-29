@@ -143,7 +143,11 @@ function InOutRound({ round, guess, bar, back }: { round: Round; guess: "in" | "
         const right = picked === round.verdict;
         const line = round.verdict === "in" ? (right ? T.practice.rightIn : T.practice.lookIn) : right ? T.practice.rightOut : T.practice.lookOut;
         const after = () => k.say(T.practice.next);
-        k.say(line, { then: guess ? () => k.say(guess === round.verdict ? T.practice.kittyGood : T.practice.kittyOops, { then: after }) : after });
+        const kitty = () => {
+          if (guess !== round.verdict && right) k.react("tumble", { item: <PencilSvg size={40} /> });
+          k.say(guess === round.verdict ? T.practice.kittyGood : T.practice.kittyOops, { then: after });
+        };
+        k.say(line, { then: guess ? kitty : after });
       },
     });
     setPhase("paint");
@@ -220,7 +224,6 @@ function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNo
       }
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (n % b === 0) {
       k.say(T.steep.bothGentle);
@@ -235,7 +238,6 @@ function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNo
       k.say(T.steep.nextRight);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setRings({ key: key(), cells: P.both });
     k.say(T.steep.nextGentle);

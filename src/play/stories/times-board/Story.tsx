@@ -13,6 +13,7 @@ import {
   StartButton,
   Txt,
   WhyChooser,
+  celebrate,
   multiplesOf,
   sfx,
   useCounting,
@@ -188,7 +189,6 @@ function RowPart({ r, onNext }: { r: 2 | 5; onNext: () => void }) {
       k.say(T.any.predictRight);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(L.predictGentle);
   };
@@ -346,7 +346,6 @@ function NinePart({ onNext }: { onNext: () => void }) {
       k.say(T.nine.wayRightAns);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     // Normal: the paw's dotted way and the two rings; calm: only the two cells ring (script step 4 flow 3).
     if (!k.calm) {
@@ -384,7 +383,6 @@ function NinePart({ onNext }: { onNext: () => void }) {
       k.say(T.nine.onesRight, { then: () => k.say(T.nine.ninety, { then: () => k.say(T.any.next) }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setRingOnes((x) => x + 1);
     k.say(T.nine.onesGentle);
@@ -615,13 +613,11 @@ function BothPart({ onNext }: { onNext: () => void }) {
     if (phase !== "ask") return;
     k.cut();
     if (n % 2 !== 0) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.both.gentleWhite);
       return;
     }
     if (n % 4 === 0) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.both.gentle);
       return;
@@ -689,11 +685,10 @@ function WhyPart({ onRight }: { onRight: () => void }) {
   const pick = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       onRight();
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC, { then: () => k.say(T.why.once) });
   };
