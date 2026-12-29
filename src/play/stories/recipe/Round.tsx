@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, Scene, Txt, joined, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, Scene, Txt, celebrate, joined, shuffle, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { Board, LOOK, simulate, useRunner } from "./Board.tsx";
 import { boardLines, handTarget } from "./coach.ts";
@@ -84,7 +84,7 @@ function Bench({
   useEffect(() => {
     k.setHat(null);
     k.say(game.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each round and example is keyed
 
   const place = (cardId: string, slot: number): boolean => {
     if (phase !== "build" || slot >= slots.length || slots.includes(cardId)) return false;
@@ -117,13 +117,12 @@ function Bench({
     runner.run(sim, () => {
       if (sim.success) {
         setPhase("done");
-        sfx.done();
-        k.react("cheer");
+        celebrate(k, "task");
         k.say(routine.done, { mood: "happy" });
       } else {
         setPhase("build");
         setFailed(true);
-        sfx.lookAgain();
+        k.react("wrongPick");
         k.say(failLine(sim), { mood: "curious" });
       }
     });
