@@ -2,10 +2,10 @@ import { useRef, useState } from "react";
 import {
   BalanceScale,
   Actions,
+  BigButton,
   Hint,
   KIT,
   MathCard,
-  MoreExamples,
   NumberChoices,
   Person,
   PracticeBar,
@@ -13,6 +13,7 @@ import {
   Scene,
   StartButton,
   TitleCard,
+  Txt,
   WhyChooser,
   celebrate,
   sfx,
@@ -131,9 +132,12 @@ export function BalanceStory() {
     },
   };
   // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
+  // Hand-made without the ▶ that MoreExamples adds: its label stays (FT47).
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <MoreExamples line={T.moreBtn} onClick={onClick} />
+      <BigButton tone="plain" onClick={onClick}>
+        <Txt line={T.moreBtn} />
+      </BigButton>
     </span>
   );
 
