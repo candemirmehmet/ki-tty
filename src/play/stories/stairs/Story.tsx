@@ -13,6 +13,7 @@ import {
   StartButton,
   TitleCard,
   Txt,
+  celebrate,
   pick as pickLine,
   sfx,
   useHelp,
@@ -121,7 +122,7 @@ export function StairsStory() {
     onTap: () => setJudge(false),
     onOvershoot: () => {
       k.cut();
-      sfx.lookAgain();
+      k.react("wrongPick");
       // One step left: only a hop fits. If that route already hangs on the wall, lead her to undo.
       const done = (walls[stair] ?? []).some((p) => keyOf(p.r) === keyOf([...b.row, 1]));
       k.say(done ? T.overshootUndo : T.overshoot, { mood: "thinking" });
@@ -131,7 +132,7 @@ export function StairsStory() {
       const pinned = walls[stair] ?? [];
       if (pinned.some((p) => keyOf(p.r) === key)) {
         k.cut();
-        sfx.lookAgain();
+        k.react("wrongPick");
         k.say(T.duplicate, { mood: "thinking" });
         if (step === "claim") {
           const d = dupes + 1;
@@ -169,6 +170,7 @@ export function StairsStory() {
         k.say(T.claimFour, { mood: "proud" });
       } else if (stair === 4 && full) {
         setJudge(false);
+        k.react("tumble");
         k.say(T.fifth, { mood: "happy" });
         s.to("sort");
         k.say(T.sortOffer, { queue: true });
@@ -218,8 +220,7 @@ export function StairsStory() {
 
   // The full 5-step wall and its 8 stay on screen with the end lines; her "Weiter" opens the idea.
   const endFive = (pick: number) => {
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(pickLine(pick === FIB[5] ? T.doneRight : T.doneOther, 5), { mood: "happy" });
     k.say(T.saved, { queue: true });
   };

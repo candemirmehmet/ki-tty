@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, CountBadge, Person, Txt, useKitty } from "../../kit/index.ts";
+import { BigButton, CountBadge, FLY, Person, Txt, calmMotion, useKitty } from "../../kit/index.ts";
 import { CardSvg, HopCardSvg, JumpCardSvg } from "./art.tsx";
 import { keyOf, last, sum } from "./routes.ts";
 import type { Card, Route, Rule } from "./routes.ts";
@@ -41,15 +41,15 @@ export function RouteStrip({
   const { lang, calm } = useKitty();
   return (
     <motion.div
-      layoutId={calm ? undefined : layoutId}
-      layout={calm ? false : "position"}
-      className={`stairs-strip${glow ? " stairs-glow" : ""}`}
+      layoutId={layoutId}
+      layout="position"
+      className={`stairs-strip${glow ? " pl-glow" : ""}`}
       data-size={size}
       role="img"
       aria-label={T.routeAria(route)[lang]}
-      initial={delay === undefined ? false : calm ? { opacity: 0 } : { opacity: 0, x: -30 }}
+      initial={delay === undefined ? false : { opacity: 0, x: -30 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={delay === undefined ? undefined : { delay: calm ? 0 : delay, duration: 0.3 }}
+      transition={calmMotion(calm, delay === undefined ? FLY : { layout: FLY, delay, duration: 0.3 })}
     >
       {route.map((c, i) => (
         <span key={i} className="stairs-card" data-bold={bold && i === route.length - 1}>
@@ -135,14 +135,14 @@ export function NumberRow({
   const h = pad + size + (len - 1) * lift;
   const top = (i: number) => pad + (len - 1 - i) * lift;
   const cx = (i: number) => i * (size + gap) + size / 2;
-  const delay = (i: number) => (from === undefined || calm || i < from ? 0 : (i - from + 1) * 0.45);
+  const delay = (i: number) => (from === undefined || i < from ? 0 : (i - from + 1) * 0.45);
   return (
     <div className="stairs-nums" style={{ width: w, height: h }}>
       {arcs && (
         <svg className="stairs-arcs" width={w} height={h} aria-hidden="true">
           {values.map((_, i) =>
             i < 2 ? null : (
-              <motion.g key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay(i) }}>
+              <motion.g key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={calmMotion(calm, { delay: delay(i) })}>
                 <path
                   d={`M${cx(i - 2)} ${top(i - 2)} Q${cx(i - 1)} ${top(i) - 34} ${cx(i)} ${top(i)}`}
                   stroke="#b9bff0"
@@ -160,13 +160,13 @@ export function NumberRow({
       {values.map((v, i) => (
         <motion.div
           key={i}
-          className={`stairs-num${glow.includes(i) ? " stairs-glow" : ""}`}
+          className={`stairs-num${glow.includes(i) ? " pl-glow" : ""}`}
           data-open={v === null && !blank.includes(i)}
           data-next={next === i}
           style={{ left: i * (size + gap), top: top(i), width: size, height: size, fontSize: size * 0.45 }}
           initial={from !== undefined && i >= from ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
-          transition={{ delay: delay(i), duration: 0.4 }}
+          transition={calmMotion(calm, { delay: delay(i), duration: 0.4 })}
         >
           {blank.includes(i) ? "" : (v ?? "?")}
         </motion.div>
@@ -305,10 +305,7 @@ const LOOK = `
 .stairs-strip[data-size="mini"] { gap: 2px; padding: 0 4px; }
 .stairs-strip[data-size="chip"] { box-sizing: border-box; height: 48px; padding: 8px; background: #fff; border-radius: 12px; box-shadow: 0 2px 0 #0001; }
 .stairs-card { display: inline-flex; border-radius: 9px; }
-.stairs-card[data-bold="true"] { outline: 4px solid #6c7bd9; outline-offset: 2px; }
-.stairs-glow { outline: 4px solid #6c7bd9; outline-offset: 1px; animation: stairs-pulse 1.1s ease-in-out infinite; }
-.pl-frame[data-calm="true"] .stairs-glow { animation: none; }
-@keyframes stairs-pulse { 50% { outline-color: #ffd23f; } }
+.stairs-card[data-bold="true"] { outline: 4px solid var(--violet); outline-offset: 2px; }
 .stairs-walls { display: flex; gap: 4px; align-items: flex-start; justify-content: center; }
 .stairs-wall { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .stairs-wall-title { position: relative; box-sizing: border-box; width: 100%; height: 36px; display: grid; place-items: center; padding: 0 4px; font-size: 13px; line-height: 1.1; text-align: center; font-weight: 700; background: #eef0ff; border-radius: 8px; }
@@ -318,7 +315,7 @@ const LOOK = `
 .stairs-arcs { position: absolute; left: 0; top: 0; overflow: visible; }
 .stairs-num { position: absolute; box-sizing: border-box; display: grid; place-items: center; font-weight: 700; background: #fff; border: 3px solid #c9cde8; border-radius: 12px; }
 .stairs-num[data-open="true"] { color: #8a8fb3; border-style: dashed; }
-.stairs-num[data-next="true"] { border: 4px solid #6c7bd9; background: #eef0ff; }
+.stairs-num[data-next="true"] { border: 4px solid var(--violet); background: #eef0ff; }
 .stairs-builder { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
 .stairs-builder .pl-big { min-height: 64px; min-width: 112px; padding: 8px 20px; font-size: 24px; }
 .stairs-builder .pl-big[data-tone="plain"] { min-height: 48px; padding: 6px 16px; font-size: 18px; }
@@ -351,7 +348,7 @@ const LOOK = `
 .stairs-col-row { display: flex; align-items: center; gap: 4px; height: 48px; }
 .stairs-col[data-side="hop"] .stairs-col-row { justify-content: flex-start; }
 .stairs-col[data-side="jump"] .stairs-col-row { justify-content: flex-end; }
-.stairs-eq { font-size: 26px; font-weight: 700; color: #6c7bd9; width: 16px; text-align: center; }
+.stairs-eq { font-size: 26px; font-weight: 700; color: var(--violet); width: 16px; text-align: center; }
 .stairs-cutpiece.pl-piece { min-width: 48px; min-height: 48px; padding: 0; }
 .stairs-box.pl-spot { width: 96px; height: 64px; display: grid; place-items: center; font-size: 14px; font-weight: 700; background: #d9a77a; border: 3px solid #3b2f2f; border-radius: 10px; }
 .stairs-idea { display: flex; flex-direction: column; align-items: center; gap: 14px; }

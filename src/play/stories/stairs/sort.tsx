@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions, Card, Decision, Hint, KIT, PickPlace, Piece, SameOrDifferent, Scene, Spot, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Card, Decision, Hint, KIT, PickPlace, Piece, SameOrDifferent, Scene, Spot, Txt, WhyChooser, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { CardSvg, HopCardSvg, JumpCardSvg } from "./art.tsx";
 import { RouteStrip, StairsLook, Wall, pinsOf } from "./parts.tsx";
 import { keyOf, last, routes } from "./routes.ts";
@@ -106,11 +106,10 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
     k.cut();
     c.clear();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       onWhyRight();
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (id === "b") k.say(T.whyGentleB, { then: () => c.run("wall4", 5, { speak: true, then: () => k.say(T.whyOnce) }) });
     else
