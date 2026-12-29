@@ -3,7 +3,7 @@
 // not enough for every plate are opened, then the single ones go round by round (long division by hand).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Hint, MathCard, NumberChoices, Scene, Txt, answerOptions, joined, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Hint, MathCard, NumberChoices, Scene, Txt, answerOptions, celebrate, joined, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { GuetzliSvg, Look, TenPackSvg } from "./art.tsx";
 import { ONES_COL, afterGuess, guessMistakes, onesCols, plateWidth, resultLead } from "./draws.ts";
@@ -35,13 +35,12 @@ export function SharingRound({ g, q, r, steep, back, children }: { g: number; q:
     k.setHat(null);
     const scene = steep ? joined(T.pSceneLead, total, T.pSceneUnit, T.pSceneTens) : joined(T.pSceneLead, total, T.pSceneUnit);
     k.say(scene, { mood: "curious", then: () => k.say(T.pAsk, { mood: "thinking", then: () => k.say(T.pPick) }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each round is keyed by its number
 
   // `first`: the line of the last move, said before the result. The round is over at once, not after it.
   const finish = (first: Bi) => {
     setPhase("done");
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     // Each joined line ends on its number; the next piece follows as its own line.
     const each = joined(...resultLead(guess, q).map((key) => T[key]), q);
     const more = () => k.say(T.pMore, { mood: "curious" });
