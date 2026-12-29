@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
   Card,
   GridAt,
   GridTap,
   JudgeButtons,
-  KIT,
   MathCard,
+  NextButton as KitNext,
   NumberChoices,
   PickPlace,
   PractiseButton,
@@ -15,7 +14,7 @@ import {
   StartButton,
   Txt,
   WhyChooser,
-  randInt,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -48,7 +47,7 @@ import {
   useStrips,
   useTips,
 } from "./parts.tsx";
-import { SPEC, productOptions, squareOptions } from "./draws.ts";
+import { SPEC, answerSlot, productOptions, squareOptions } from "./draws.ts";
 import { PracticeStep, missLine } from "./practice.tsx";
 import type { Warm } from "./practice.tsx";
 import { T } from "./text.ts";
@@ -129,13 +128,9 @@ export function SquareNeighboursStory() {
   }
 }
 
-/** The Weiter button of a finished step. */
+/** The Weiter button of a finished step: the kit's (B3). */
 function NextButton({ onNext }: { onNext: () => void }) {
-  return (
-    <BigButton tone="go" pop guide onClick={onNext}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
+  return <KitNext onClick={onNext} />;
 }
 
 /** Intro and claim: the 8 x 8 cake in the dashed 7 x 9 tray, nothing to take. */
@@ -318,8 +313,7 @@ function WhyStep({ onNext }: { onNext: () => void }) {
   const pick = (id: string) => {
     k.cut();
     if (id === "strip") {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setDone(true);
       k.say(T.whyRight, { mood: "proud" });
       k.say(T.whyClaimWrong, { queue: true });
@@ -490,8 +484,8 @@ function BigStep({ onNext }: { onNext: () => void }) {
   const [phase, setPhase] = useState<BigPhase>("ready");
   const [pick, setPick] = useState<number | null>(null);
   // The right answer's slot is drawn once per visit (useState: a memo may be recomputed).
-  const [prodOpts] = useState(() => productOptions(400, 1, randInt(0, 2)));
-  const [sqOpts] = useState(() => squareOptions(30, 10, randInt(0, 2)));
+  const [prodOpts] = useState(() => productOptions(400, 1, answerSlot("square-neighbours-prod")));
+  const [sqOpts] = useState(() => squareOptions(30, 10, answerSlot("square-neighbours-sq")));
   const tips = useTips(4);
   const g = tips.set ?? 0;
   const p20 = cakePitch(20, 1);

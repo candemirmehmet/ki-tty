@@ -1,6 +1,6 @@
 // Pure parts of the square-neighbours practice, loaded by the node tests: no React, no text.ts values,
 // type-only kit imports plus `shuffle` from the kit's practice module.
-import { shuffle } from "../../kit/practice.ts";
+import { answerOptions, shuffle } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 
 /** The square's sides of normal practice: centres that are not tens come first (11 × 13, 14 × 16). */
@@ -25,6 +25,16 @@ export const SPEC: PracticeSpec<K> = {
 /** The square's side of a draw: normal reads NORMAL_SIDES at k, steep is 10·k. */
 export function sideOf(draw: Draw<K>, band: Band): number {
   return band === "normal" ? NORMAL_SIDES[draw.k] : 10 * draw.k;
+}
+
+/**
+ * The answer's place, 0 (smallest) to 2 (largest), under the kit's place rule for `key` (B15): never the same
+ * place three times running, never alternating past four. The kit draws a place only inside `answerOptions`, so
+ * this asks it for three options around a stand-in answer and reads where the answer landed.
+ */
+export function answerSlot(key: string, rand?: () => number): number {
+  const at = answerOptions(10, [0, 1, 19, 20], { key, min: 0, max: 20, rand });
+  return Math.max(0, at.indexOf(10));
 }
 
 /**
