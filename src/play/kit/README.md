@@ -84,10 +84,11 @@ round 52 px icon) stays where a story has it; no story draws its own back button
 accessible name is "◀ Zurück" today (no aria-hidden arrow, word in `Txt`) exactly as it reads.
 `<TapButton onClick notYet? disabled? quiet? ...button props>` is a story's own `<button>` under the kit's tap rule (B6):
 `aria-disabled` and a nudge during a show, `notYet` answers with the help and the hand, else the tap sound and
-`onClick`. Every raw `<button>` she presses in a story is a TapButton (or uses `useTapGate`).
-`<MoreExamples line={T.more} onClick guide? quiet? />` is the story's own line and "▶" in the yellow `sun` tone, for one
+`onClick`. Every raw `<button>` she presses in a story is a TapButton (or uses `useTapGate`); `<MotionTapButton>` is the same
+as a `motion.button`, for a button that animates itself.
+`<MoreExamples line={T.more} onClick guide? quiet? arrow? pop? lock? />` is the story's own line and "▶" in the yellow `sun` tone, for one
 more example; it is the one look for "one more example" in every story (B8). `quiet` and `pop` work as on `BigButton`
-and default to false. Swap a hand-made button for either only where its visible and aria labels stay the same.
+and default to false; `arrow={false}` drops the "▶" for a label that never had one. Swap a hand-made button for either only where its visible and aria labels stay the same.
 `PractiseButton` ("Jetzt üben ▶", `guide?` only) turns the page; the step change after it adds no second page sound:
 the kit plays one `page` per moment (B17). Every way into practice is a PractiseButton, so the structure check runs (B10).
 **Nochmal.** `PracticeBar`'s "Nochmal" is where the show-me hand points once the round is over: by itself when every

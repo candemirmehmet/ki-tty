@@ -1,5 +1,7 @@
 // What every kit target shares: one tab stop over many buttons, and the rule for a tap.
 
+import { motion } from "motion/react";
+import type { HTMLMotionProps } from "motion/react";
 import { useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent } from "react";
 import { helpNow, showMe } from "./guide.tsx";
@@ -107,5 +109,29 @@ export function TapButton({ onClick, notYet = false, disabled = false, quiet = f
     >
       {children}
     </button>
+  );
+}
+
+type MotionTapButtonProps = Omit<HTMLMotionProps<"button">, "onClick" | "disabled" | "type"> & {
+  onClick: () => void;
+  notYet?: boolean;
+  disabled?: boolean;
+  quiet?: boolean;
+};
+
+/** TapButton as a `motion.button`, for a story button that animates itself (pops in, flies). Same tap rule. */
+export function MotionTapButton({ onClick, notYet = false, disabled = false, quiet = false, children, ...rest }: MotionTapButtonProps) {
+  const tap = useTapGate();
+  const watching = useWatching();
+  return (
+    <motion.button
+      type="button"
+      {...rest}
+      disabled={disabled}
+      aria-disabled={watching || notYet || rest["aria-disabled"] || undefined}
+      onClick={() => tap(onClick, { disabled: notYet, quiet })}
+    >
+      {children}
+    </motion.button>
   );
 }

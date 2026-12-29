@@ -84,7 +84,7 @@ export { Decision, showMe, useHelp } from "./guide.tsx";
 export { celebrate, useKitty } from "./kitty.tsx";
 export { rovingNext } from "./roving.ts";
 export type { RovingKey } from "./roving.ts";
-export { TapButton, useRoving, useTapGate } from "./targets.tsx";
+export { MotionTapButton, TapButton, useRoving, useTapGate } from "./targets.tsx";
 export { focusLost, useFocusRecovery } from "./focus.ts";
 export { useLangChange } from "./lang-change.ts";
 export { nudgeWatch, useWatch, useWatching } from "./turn.tsx";

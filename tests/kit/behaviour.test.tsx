@@ -10,7 +10,7 @@ import { celebrate, useKitty } from "../../src/play/kit/kitty.tsx";
 import type { Kitty } from "../../src/play/kit/kitty.tsx";
 import { afterMisses, poolOptions, useMisses } from "../../src/play/kit/practice.ts";
 import { setSoundEnabled, sfx } from "../../src/play/kit/sound.ts";
-import { TapButton } from "../../src/play/kit/targets.tsx";
+import { MotionTapButton, TapButton } from "../../src/play/kit/targets.tsx";
 import { useWatch } from "../../src/play/kit/turn.tsx";
 import { MISS_HELP_AT, WRONG_PICK } from "../../src/play/kit/tuning.ts";
 import { BackPill, NextButton, StartButton } from "../../src/play/kit/ui.tsx";
@@ -132,6 +132,34 @@ describe("kit TapButton (B6)", () => {
     fireEvent.click(screen.getByRole("button", { name: "later" }));
     expect(go).toHaveBeenCalledTimes(1);
     expect(sfx.lookAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("MotionTapButton keeps the same rule: locked during a show, onClick after it", () => {
+    const go = vi.fn();
+    const { rerender } = render(
+      <Stage>
+        <Watching on>
+          <MotionTapButton onClick={go} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            card
+          </MotionTapButton>
+        </Watching>
+      </Stage>,
+    );
+    const b = screen.getByRole("button", { name: "card" });
+    expect(b).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(b);
+    expect(go).not.toHaveBeenCalled();
+    rerender(
+      <Stage>
+        <Watching on={false}>
+          <MotionTapButton onClick={go} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            card
+          </MotionTapButton>
+        </Watching>
+      </Stage>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "card" }));
+    expect(go).toHaveBeenCalledTimes(1);
   });
 });
 

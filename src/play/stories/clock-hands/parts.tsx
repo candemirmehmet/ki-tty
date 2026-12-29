@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockHand, CountBadge, FLY, POP, TURN_COLORS, calmMotion, sfx, useClock, useKitty, useTapGate, useWatching } from "../../kit/index.ts";
+import { ClockHand, CountBadge, FLY, MotionTapButton, POP, TURN_COLORS, calmMotion, sfx, useClock, useKitty } from "../../kit/index.ts";
 import type { ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { BirdSvg, HouseArt, OpenShutter, Scorpion, Snail, TickArc, Vane } from "./art.tsx";
 import { T, hour12 } from "./text.ts";
@@ -302,9 +302,6 @@ export function NameCard({
   onTap?: () => void;
 }) {
   const k = useKitty();
-  // The kit's tap rule (B6): during KI-tty's show the card is locked and a tap nudges the badge.
-  const tap = useTapGate();
-  const watching = useWatching();
   if (!filled) return <div className="clock-hands-card" data-empty="" data-compact={compact || undefined} aria-hidden="true" />;
   const title = which === "short" ? T.cardShortTitle : T.cardLongTitle;
   const sub = which === "short" ? T.cardShortSub : T.cardLongSub;
@@ -323,8 +320,7 @@ export function NameCard({
       </svg>
     );
   return (
-    <motion.button
-      type="button"
+    <MotionTapButton
       className="clock-hands-card"
       data-compact={compact || undefined}
       data-guide={guide ? "tap" : undefined}
@@ -332,13 +328,12 @@ export function NameCard({
       initial={k.calm ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
       animate={k.calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
       transition={calmMotion(k.calm, POP)}
-      aria-disabled={watching || undefined}
-      onClick={() => tap(() => onTap?.())}
+      onClick={() => onTap?.()}
     >
       {pic}
       <span className="clock-hands-card-title">{title[k.lang]}</span>
       <span className="clock-hands-card-sub">{sub[k.lang]}</span>
-    </motion.button>
+    </MotionTapButton>
   );
 }
 

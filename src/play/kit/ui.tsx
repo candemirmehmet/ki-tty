@@ -502,15 +502,23 @@ export function MoreExamples({
   onClick,
   guide = false,
   quiet = false,
+  arrow = true,
+  pop = false,
+  lock = false,
 }: {
   line: Bi;
   onClick: () => void;
   guide?: boolean;
   quiet?: boolean;
+  /** false: no "▶", for a story whose label never had one (the text freeze keeps what she reads and hears). */
+  arrow?: boolean;
+  pop?: boolean;
+  lock?: boolean;
 }) {
   return (
-    <BigButton tone="sun" guide={guide} quiet={quiet} onClick={onClick}>
-      <Txt line={line} /> ▶
+    <BigButton tone="sun" guide={guide} quiet={quiet} pop={pop} lock={lock} onClick={onClick}>
+      <Txt line={line} />
+      {arrow && " ▶"}
     </BigButton>
   );
 }

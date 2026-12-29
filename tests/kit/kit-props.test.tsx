@@ -84,6 +84,27 @@ describe("kit StartButton and MoreExamples", () => {
     expect(go).toHaveBeenCalledTimes(1);
     expect(sfx.tap).not.toHaveBeenCalled();
   });
+
+  it("MoreExamples shows the arrow by default and leaves it out with arrow={false}; lock follows her turn", () => {
+    const go = vi.fn();
+    const { rerender } = render(
+      <Stage>
+        <MoreExamples line={{ de: "Noch eins", tr: "Bir daha" }} onClick={go} />
+      </Stage>,
+    );
+    expect(screen.getByRole("button", { name: "Noch eins ▶" })).toBeInTheDocument();
+    rerender(
+      <Stage>
+        <Watching>
+          <MoreExamples arrow={false} lock line={{ de: "Noch eins", tr: "Bir daha" }} onClick={go} />
+        </Watching>
+      </Stage>,
+    );
+    const b = screen.getByRole("button", { name: "Noch eins" });
+    expect(b).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(b);
+    expect(go).not.toHaveBeenCalled();
+  });
 });
 
 describe("kit StepNav", () => {
