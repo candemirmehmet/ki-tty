@@ -87,7 +87,7 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
 
   useEffect(() => {
     k.say(pickLine(T.pShare, n));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; the board or round is keyed
   useHelp(done ? T.helpPDone : T.helpPTurn);
 
   const touched = () => {
@@ -107,7 +107,7 @@ function ShareRound({ n, onDone, bar }: RoundProps & { n: number }) {
     k.cut();
     const m = v;
     if (m === 0) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.zeroSlice, { mood: "thinking" });
       return;
     }
@@ -199,7 +199,7 @@ function WordRound({ a, onDone, bar }: RoundProps & { a: number }) {
 
   useEffect(() => {
     k.say(pickLine(T.pWord, a));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; the board or round is keyed
   useHelp(done ? T.helpPDone : T.helpPTurn);
 
   const set = (x: number) => {
@@ -282,7 +282,7 @@ function HoursRound({ a, onDone, bar }: RoundProps & { a: number }) {
 
   useEffect(() => {
     k.say(pickLine(T.pHours, a));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; the board or round is keyed
   useHelp(phase === "turn" ? T.helpPTurn : phase === "pick" ? T.helpPPick : T.helpPDone);
 
   const hour = (dir: 1 | -1) => {
@@ -315,7 +315,6 @@ function HoursRound({ a, onDone, bar }: RoundProps & { a: number }) {
       k.say(T.pNextDo, { queue: true });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(missHours(x, a));
   };
@@ -393,7 +392,7 @@ function SecondsRound({ m, onDone, bar }: RoundProps & { m: number }) {
 
   useEffect(() => {
     k.say(pickLine(T.pSec, m));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; the board or round is keyed
   useHelp(done ? T.helpPDone : T.helpPPick);
 
   const choose = (x: number) => {
@@ -407,7 +406,6 @@ function SecondsRound({ m, onDone, bar }: RoundProps & { m: number }) {
       k.say(T.pNextDo, { queue: true });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const w = wrong + 1;
     setWrong(w);

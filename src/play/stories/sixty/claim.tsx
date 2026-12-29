@@ -2,7 +2,7 @@
 // the 60 and the 100 side by side, and the reason.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, GOLD, JudgeButtons, Scene, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, GOLD, JudgeButtons, Scene, Txt, WhyChooser, celebrate, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockLabels, ClockSlice, ClockSpoke } from "../../kit/index.ts";
 import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, SixtyLook, nextNum, useLive } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -34,7 +34,6 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
   const finish = (all: readonly number[]) => {
     setCuts(all);
     setPhase("judge");
-    sfx.lookAgain();
     k.say(T.claimUneven, { mood: "thinking" });
     k.say(T.claimJudge, { queue: true });
   };
@@ -42,7 +41,7 @@ export function ClaimBoard({ onProof }: { onProof: () => void }) {
   const switchTurn = () => {
     k.cut();
     if (v <= last) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.zeroSlice, { mood: "thinking" });
       return;
     }
@@ -201,8 +200,7 @@ export function WhyBoard({ onRight }: { onRight: () => void }) {
     if (id === whyRun.current) return;
     k.cut();
     if (id === "a") {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       onRight();
       return;
     }

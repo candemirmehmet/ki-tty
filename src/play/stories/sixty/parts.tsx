@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { GOLD, Hint, Person, TurnButton, clockDigits, mod, polar, useClock, useKitty, wedgePath } from "../../kit/index.ts";
+import { FLY, FLY_MS, GOLD, Hint, Person, TapButton, TurnButton, calmMotion, clockDigits, mod, polar, useClock, useKitty, wedgePath } from "../../kit/index.ts";
 import type { Bi, ClockInput, ClockLabels } from "../../kit/index.ts";
 import { KidSvg, KittyHeadSvg } from "./art.tsx";
 import { T } from "./text.ts";
@@ -58,8 +58,8 @@ export function FamilyPanel({
           key={p}
           role="listitem"
           aria-label={minutes[i] !== undefined ? k.t(T.sliceAria(p, minutes[i])) : undefined}
-          className="sixty-person" data-active={active === i || undefined} data-calm={k.calm || undefined} style={{ ["--ring" as string]: PCOLOR[p] }}>
-          <span className="sixty-ring">
+          className="sixty-person" data-active={active === i || undefined} style={{ ["--ring" as string]: PCOLOR[p] }}>
+          <span className={`sixty-ring${active === i ? " pl-glow" : ""}`}>
             <Avatar who={p} size={size} />
           </span>
           <span className="sixty-name">{k.t(T.person(p))}</span>
@@ -160,11 +160,12 @@ export function useTokens(calm: boolean, initial: readonly Tok[] = []) {
   };
   useEffect(() => {
     if (!flying) return;
+    // The disc is shown on the face first, then joins the shelf, from where it flies (FLY) to its place.
     const t = window.setTimeout(() => {
       if (fly.current !== flying) return;
       setList((l) => [...l, flying]);
       setFlying(null);
-    }, 420);
+    }, FLY_MS);
     return () => window.clearTimeout(t);
   }, [flying]);
   return {
@@ -206,8 +207,8 @@ export function FaceTap({ label, onTap }: { label: Bi; onTap: () => void }) {
   const k = useKitty();
   const g = useClock();
   return (
-    <button
-      type="button"
+    <TapButton
+      quiet
       className="sixty-face-tap"
       data-guide="tap"
       aria-label={k.t(label)}
@@ -229,7 +230,7 @@ export function Shelf({ tokens, label, lit = 0 }: { tokens: readonly Tok[]; labe
             className="sixty-token"
             initial={k.calm ? { opacity: 0 } : false}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.45 }}
+            transition={calmMotion(k.calm, { duration: 0.45, layout: FLY })}
           >
             <TokenSvg parts={t.parts} size={52} />
           </motion.div>
@@ -343,9 +344,7 @@ export function SixtyLook() {
 .sixty-family { display: grid; gap: 6px 8px; justify-items: center; }
 .sixty-person { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .sixty-ring { display: grid; place-items: center; border-radius: 50%; border: 5px solid var(--ring); background: #fff; overflow: hidden; padding: 2px 4px 0; }
-.sixty-person[data-active] .sixty-ring { box-shadow: 0 0 0 4px #F5C542; animation: sixty-breathe 1.4s ease-in-out infinite; }
-.sixty-person[data-active][data-calm] .sixty-ring { animation: none; box-shadow: 0 0 0 7px #F5C542; }
-@keyframes sixty-breathe { 0%, 100% { box-shadow: 0 0 0 3px #F5C54299; } 50% { box-shadow: 0 0 0 9px #F5C542; } }
+.sixty-person[data-active] .sixty-ring { box-shadow: 0 0 0 4px #F5C542; }
 .sixty-name { font-size: 15px; font-weight: 700; }
 .sixty-shelf { display: grid; grid-template-columns: repeat(3, 76px); gap: 6px; justify-content: center; min-height: 82px; padding: 6px; background: #ffffffb3; border-radius: 16px; border-bottom: 6px solid #C9A27A; }
 .sixty-shelf-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; }

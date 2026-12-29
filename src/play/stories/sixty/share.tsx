@@ -2,7 +2,7 @@
 // quarter words light up), then predicts and shares for three (20 each, 4 numbers each).
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, GOLD, KIT, NumberChoices, Scene, Txt, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, NextButton, BigButton, ClockFace, GOLD, NumberChoices, Scene, Txt, pick as pickLine, randInt, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSlice, ClockSpoke } from "../../kit/index.ts";
 import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, nextNum, useLive } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -61,7 +61,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
       k.say(T.shareEqual4, { mood: "happy", queue: true, then: () => c.run("q", 3, { say: (i) => QUARTER_WORDS[i - 1][k.lang], step: 1300 }) });
       return;
     }
-    sfx.done();
+    celebrate(k, "step");
     k.react("hop");
     if (pick === 20) k.say(T.predRight, { mood: "happy", queue: true });
     k.say(T.shareEqual3, { mood: "happy", queue: true });
@@ -71,7 +71,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
   const switchTurn = () => {
     k.cut();
     if (v <= last) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.zeroSlice, { mood: "thinking" });
       return;
     }
@@ -200,9 +200,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
           </BigButton>
         )}
         {phase === "result" && even && (
-          <BigButton
-            tone="go"
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               if (round === "b") {
@@ -215,9 +213,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
               }
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         )}
       </Actions>
     </>

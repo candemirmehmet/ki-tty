@@ -1,7 +1,7 @@
 // Step "hike": with Opa up the hill (45 minutes) and down again (45 more), across 15:00 where the full round
 // becomes an hour token. Then Opa says "eineinhalb Stunden", KI-tty says "90 Minuten": who is right?
 import { useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, DigitalClock, JudgeButtons, KIT, Person, Scene, Txt, clockDigits, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, NextButton, BigButton, ClockFace, DigitalClock, JudgeButtons, Person, Scene, Txt, clockDigits, celebrate, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSlice } from "../../kit/index.ts";
 import { HillSvg, KittyHeadSvg } from "./art.tsx";
 import { Board, DOWN_COLOR, FACE, FaceDisc, HintBox, LABELS60, MARGIN, MinuteCard, Nudges, PicCard, Shelf, SixtyLook, UP_COLOR, nextNum, useLive, useTokens } from "./parts.tsx";
@@ -89,8 +89,7 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
     } else {
       whoRun.current = null;
       bothAt.current = performance.now();
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("end");
       k.say(T.whoBoth, { mood: "happy" });
     }
@@ -192,17 +191,13 @@ export function HikeBoard({ onNext }: { onNext: () => void }) {
           </div>
         )}
         {phase === "end" && (
-          <BigButton
-            tone="go"
-            guide
+          <NextButton
             onClick={() => {
               if (performance.now() - bothAt.current < NEXT_SETTLE_MS) return;
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         )}
       </Actions>
       <SixtyLook />

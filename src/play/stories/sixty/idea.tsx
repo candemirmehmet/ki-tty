@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, Card, ClockFace, MoreExamples, NumberChoices, PASSED_COLOR, Person, PractiseButton, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, ClockFace, MoreExamples, NumberChoices, PASSED_COLOR, Person, PractiseButton, Scene, calmMotion, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSlice, Who } from "../../kit/index.ts";
 import { CakeSvg, EggTimerSvg, TabletSvg, TrainSvg } from "./art.tsx";
 import { HintBox, LABELS60, PCOLOR, PLAYERS, Pie, SEC_COLOR, Shelf, SixtyLook } from "./parts.tsx";
@@ -31,7 +31,7 @@ export function IdeaBoard({ onMore, onPractise }: { onMore: () => void; onPracti
                 className="sixty-mini"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={k.calm ? { duration: 0 } : { delay: i * 0.12, duration: 0.3 }}
+                transition={calmMotion(k.calm, { delay: i * 0.12, duration: 0.3 })}
               >
                 <Pie size={72} ticks={false} parts={Array.from({ length: n }, (_, j) => ({ v: 60 / n, color: PCOLOR[PLAYERS[j % PLAYERS.length]] }))} />
                 <b style={{ fontSize: 20 }}>{60 / n}</b>
@@ -153,13 +153,12 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
   useHelp(done ? (onMore ? T.helpExDone : T.helpExDoneLast) : T.exHelp);
   useEffect(() => {
     k.say(ex.line, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; the board or round is keyed
 
   const choose = (x: number) => {
     k.cut();
     setPick(x);
     if (x !== ex.right) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(ex.miss[x]);
       return;
