@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Actions, BackArrow, Hint, MoreExamples, PractiseButton, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, MoreExamples, PractiseButton, Scene, celebrate, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { AverageLook, LevelBoard, useLevel } from "./parts.tsx";
 import { NOUN, PEOPLE, T } from "./text.ts";
@@ -41,7 +41,7 @@ export function ExampleScene({
   const next = onMore ? T.hintIdea : T.exLastDo;
 
   function finish() {
-    sfx.done();
+    celebrate(k, "step");
     k.react("hop");
     k.say(ex.t.done, { mood: "proud", then: () => k.say(next, { mood: "curious" }) });
   }
@@ -51,6 +51,7 @@ export function ExampleScene({
   useEffect(() => {
     k.setHat(null);
     k.say(ex.t.scene, { mood: "curious" });
+    // Mount only: the example's opening line, once (a new example is a new mount).
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

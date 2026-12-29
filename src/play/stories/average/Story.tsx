@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   BigButton,
@@ -8,11 +8,14 @@ import {
   MoreExamples,
   PracticeBar,
   PractiseButton,
+  SHOW_BEAT,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  afterMisses,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -54,8 +57,6 @@ const BIG: readonly number[] = [38, 42, 41, 39];
 /** Set 1 counted by columns, a running total per pile (7, 3, 6, 4): four numbers to hear, not twenty. */
 const RUN1: readonly number[] = [7, 10, 16, 20];
 const FIVES_RUN: readonly number[] = [5, 10, 15, 20];
-/** A story timer, never shown: if a line drops the demo's `then`, set 2 still comes back unlocked. */
-const DEMO_MAX_MS = 30000;
 /** Set 1 has 8 rows: a pile of 7 leaves the top row free for the Piece. */
 const ROWS1 = 8;
 /** Judge and why show 5, 5, 5, 5 only: 5 rows, filled to the top, keep the answers, the recount and the hint above the fold at 1024 x 768. */
@@ -231,7 +232,6 @@ export function AverageStory() {
       s.to("why");
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.fetchGentle, { then: () => count.run("cols", 4, { say: fives, then: () => k.say(T.hintJudge) }) });
   };
@@ -239,19 +239,23 @@ export function AverageStory() {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("ribbon");
       k.say(T.right, { mood: "happy", then: () => k.say(T.set2, { mood: "curious", then: () => k.say(T.ribbonOffer) }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
-    k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { then: () => count.run("cols", 4, { say: fives, then: () => k.say(T.whyOnce) }) });
-    k.later(4000, () => k.setMood("curious"));
+    // Thoughtful while the gentle line plays, curious again when the count starts (no fixed timer for the mood).
+    k.say(id === "b" ? T.whyGentleB : T.whyGentleC, {
+      then: () => {
+        k.setMood("curious");
+        count.run("cols", 4, { say: fives, then: () => k.say(T.whyOnce) });
+      },
+    });
   };
 
   const bigDone = () => {
-    k.react("cheer");
+    celebrate(k, "task");
     sfx.page();
     setSumShown(false);
     s.to("idea");
@@ -407,7 +411,7 @@ function Set2({ onNext }: { onNext: () => void }) {
   useWatch(demo);
 
   function finish() {
-    sfx.done();
+    celebrate(k, "step");
     k.react("hop");
     k.say(T.set2Done, { mood: "proud", then: () => k.say(T.hintToBig, { mood: "curious" }) });
   }
@@ -416,11 +420,11 @@ function Set2({ onNext }: { onNext: () => void }) {
     lv.setPiles(SET2);
     lv.setRibbon(null);
     lv.setPhase("place");
-    lv.setMisses(0);
+    lv.resetMisses();
     setDemo(false);
   };
 
-  /** The show is over: set 2 comes back unlocked. Runs once, from the chain's end or from the timer. */
+  /** The show is over: set 2 comes back unlocked. Runs once, at the chain's end (the kit always ends a `then`). */
   const end = () => {
     if (!live.current) return;
     live.current = false;
@@ -429,13 +433,6 @@ function Set2({ onNext }: { onNext: () => void }) {
     restore();
     k.say(T.nowYou, { mood: "curious" });
   };
-  const endRef = useRef(end);
-  endRef.current = end;
-  useEffect(() => {
-    if (!demo) return;
-    const t = window.setTimeout(() => endRef.current(), DEMO_MAX_MS);
-    return () => window.clearTimeout(t);
-  }, [demo]);
 
   /** KI-tty lays the ribbon on set 1 at 6, then at 5, and hands set 2 back. Everything is locked meanwhile. */
   const showHow = () => {
@@ -448,16 +445,17 @@ function Set2({ onNext }: { onNext: () => void }) {
     k.say(T.watch, {
       mood: "proud",
       then: () =>
-        k.later(300, () => {
+        k.later(SHOW_BEAT.short, () => {
           if (!live.current) return;
           lv.setRibbon(6);
           k.say(T.demo6, {
             mood: "thinking",
             then: () =>
-              k.later(400, () => {
+              k.later(SHOW_BEAT.short, () => {
                 if (!live.current) return;
                 lv.setRibbon(5);
                 sfx.group();
+                // 1600 ms: the ribbon at 5 stays in view before set 2 comes back.
                 k.say(T.demo5, { mood: "happy", then: () => k.later(1600, end) });
               }),
           });
@@ -465,8 +463,8 @@ function Set2({ onNext }: { onNext: () => void }) {
     });
   };
 
-  const showOffer = lv.phase === "place" && lv.misses >= 2 && !demo;
-  useHelp(lv.phase === "done" ? T.helpToBig : lv.phase === "fill" ? T.helpFill : lv.misses >= 2 ? T.helpShow : T.helpRibbon);
+  const showOffer = lv.phase === "place" && afterMisses(lv.misses, false, true) && !demo;
+  useHelp(lv.phase === "done" ? T.helpToBig : lv.phase === "fill" ? T.helpFill : afterMisses(lv.misses, T.helpRibbon, T.helpShow));
 
   return (
     <>
