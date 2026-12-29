@@ -47,7 +47,7 @@ export function Round({ draw, band, onDone, bar }: { draw: Draw<K>; band: Band; 
     k.setHat(null);
     k.say(sceneLine(g), { mood: "curious", then: () => k.say(T.pHow) });
     // Mount only: the round's opening lines, once per round (a new round is a new mount; g is fixed for it).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines (g is fixed for the round)
 
   // The check sits under the board, so a wide tens board never has to share its row and nothing jumps sideways.
   return (

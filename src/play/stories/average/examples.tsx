@@ -52,7 +52,7 @@ export function ExampleScene({
     k.setHat(null);
     k.say(ex.t.scene, { mood: "curious" });
     // Mount only: the example's opening line, once (a new example is a new mount).
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line
 
   return (
     <>
