@@ -141,9 +141,8 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
       return;
     }
     k.setHat(null);
-    // She caught KI-tty's night claim (B18): the one reaction for it.
+    // She caught KI-tty's night claim (B18): the one reaction for it, with its own sound.
     k.react("tumble");
-    sfx.group();
     to("round2");
     k.say(T.sunRight, { mood: "happy" });
     k.say(T.round2, { queue: true });
