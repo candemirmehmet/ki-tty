@@ -1,7 +1,7 @@
 // Practice rounds: a Turkish word onto -ler or -lar, or a German compound built in order and read from the back.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, celebrate, pick as pickLine, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
 import { Compose, CompoundWord, DE_ART, LOOK } from "./art.tsx";
 import { DeCard } from "./Compound.tsx";
 import { PLURAL, SortBoard, lastVowel, sideOf } from "./Plural.tsx";
@@ -15,7 +15,8 @@ const STYLE = (
   </style>
 );
 
-export function TrRound({ word, children }: { word: TrWord; children: ReactNode }) {
+/** `children(done)`: the round's ways on; `done` once the word is placed (the hand then points at Nochmal, B13). */
+export function TrRound({ word, children }: { word: TrWord; children: (done: boolean) => ReactNode }) {
   const k = useKitty();
   const [placed, setPlaced] = useState<Readonly<Record<string, Side>>>({});
   const [mark, setMark] = useState<Mark>(null);
@@ -26,7 +27,7 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
   useEffect(() => {
     k.setHat(null);
     k.say(T.pTrScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
 
   const place = (_piece: string, spot: string): boolean => {
     if (done || (spot !== "front" && spot !== "back")) return false;
@@ -40,8 +41,7 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
     }
     setPlaced({ [word.w]: side });
     setMark("last");
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(pickLine(T.pTrRight, vi), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     return true;
   };
@@ -70,7 +70,7 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
       </Scene>
       <Actions>
         <Hint line={done ? T.doPick : T.doTr} />
-        {children}
+        {children(done)}
       </Actions>
       {STYLE}
     </>
@@ -79,7 +79,8 @@ export function TrRound({ word, children }: { word: TrWord; children: ReactNode 
 
 type Phase = "build" | "ask" | "done";
 
-export function DeRound({ parts, children }: { parts: readonly string[]; children: ReactNode }) {
+/** `children(done)`: the round's ways on; `done` once she named the last part (the hand then points at Nochmal, B13). */
+export function DeRound({ parts, children }: { parts: readonly string[]; children: (done: boolean) => ReactNode }) {
   const k = useKitty();
   const last = parts[parts.length - 1] ?? "";
   const [filled, setFilled] = useState<readonly string[]>([]);
@@ -92,13 +93,14 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
   useEffect(() => {
     k.setHat(null);
     k.say(T.pDeScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
 
   const place = (piece: string, spot: string): boolean => {
     const j = filled.length;
     if (phase !== "build" || spot !== `slot${j}`) return false;
     k.cut();
     if (parts[j] !== piece) {
+      k.react("wrongPick");
       k.say(T.pDeOrder, { mood: "thinking" });
       return false;
     }
@@ -117,11 +119,9 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
     if (p === last) {
       setPhase("done");
       setHl(true);
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.pDeRight, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       setHl(true);
       k.say(T.pDeTry);
@@ -153,7 +153,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
                 {tray
                   .filter((p) => !filled.includes(p))
                   .map((p) => (
-                    <Piece key={p} id={p} label={T.part(p)} layoutId={k.calm ? undefined : `wp-pr-${p}`} className="wp-card">
+                    <Piece key={p} id={p} label={T.part(p)} layoutId={`wp-pr-${p}`} className="wp-card">
                       <DeCard w={p} size={0} />
                     </Piece>
                   ))}
@@ -191,7 +191,7 @@ export function DeRound({ parts, children }: { parts: readonly string[]; childre
       </Scene>
       <Actions>
         <Hint line={phase === "build" ? T.doDeBuild : phase === "ask" ? T.doDeAsk : T.doPick} />
-        {children}
+        {children(phase === "done")}
       </Actions>
       {STYLE}
     </>
