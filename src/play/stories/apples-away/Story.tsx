@@ -3,14 +3,18 @@ import { useRef, useState } from "react";
 import {
   Actions,
   AppleSvg,
+  BackPill,
   BasketSvg,
-  BigButton,
   Card,
   CountBadge,
+  FLY,
+  GuetzliSvg,
   Hint,
   KIT,
   MathCard,
   MoreExamples,
+  NextButton,
+  POP,
   Person,
   PickPlace,
   Piece,
@@ -18,13 +22,17 @@ import {
   PlateSvg,
   PracticeBar,
   PractiseButton,
+  SHOW_BEAT,
   SameOrDifferent,
   Scene,
   Spot,
   StartButton,
+  TapButton,
   TitleCard,
   Txt,
   WhyChooser,
+  calmMotion,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -34,14 +42,14 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Counting, Practice, StepDef } from "../../kit/index.ts";
-import { ArrowSvg, GhostApple, GhostGuetzli, GuetzliHole, GuetzliSvg, HoleSvg, Thermo } from "./art.tsx";
+import { ArrowSvg, GhostApple, GhostGuetzli, GuetzliHole, HoleSvg, Thermo } from "./art.tsx";
 import { BigAway } from "./Big.tsx";
 import type { BigNums } from "./Big.tsx";
 import { PRACTICE } from "./draws.ts";
 import type { PKey } from "./draws.ts";
 import { Example } from "./Example.tsx";
 import type { ExDef } from "./Example.tsx";
-import { BIG_LOOK, LOOK, SPRING } from "./look.ts";
+import { BIG_LOOK, LOOK } from "./look.ts";
 import { AwayRound } from "./Round.tsx";
 import { T } from "./text.ts";
 
@@ -107,7 +115,8 @@ export function ApplesAwayStory() {
   const [exIndex, setExIndex] = useState(0);
   // Back from practice lands on the big example; any other way into the examples starts with the first one.
   const backToBig = useRef(false);
-  const lid = (s: string) => (k.calm ? undefined : s);
+  // The practice round is over (her right answer): the show-me hand points at "Nochmal" (B13).
+  const [roundDone, setRoundDone] = useState(false);
 
   const s = useSteps(STEPS, {
     onEnter: (id) => {
@@ -128,7 +137,7 @@ export function ApplesAwayStory() {
           k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.helpChoose, { mood: "curious" }) }) });
         if (fromWhy.current) {
           fromWhy.current = false;
-          k.react("cheer");
+          celebrate(k, "task");
           k.say(T.right, { mood: "happy", then: rest });
         } else rest();
       }
@@ -138,7 +147,10 @@ export function ApplesAwayStory() {
         k.say(EX_INTROS[i]!, { mood: "curious" });
       }
       backToBig.current = false;
-      if (id === "practice") practice.next();
+      if (id === "practice") {
+        setRoundDone(false);
+        practice.next();
+      }
     },
   });
   const step = s.step;
@@ -152,8 +164,9 @@ export function ApplesAwayStory() {
   );
   useWatch(ghostDemo);
 
-  /** After her last apple: KI-tty shows the first empty place herself, then it is her turn. Timed with
-   *  `later`, not `then`, so the help button (which speaks) cannot stop the show halfway. */
+  /** After her last apple: KI-tty shows the first empty place herself, then it is her turn. A show under the
+   *  badge, timed with `later` (a board change never waits inside a `then`): 6500 ms covers T.emptyB, 2800 ms
+   *  lets the first hole and T.holeOne be seen before her turn. */
   const showEmpty = () => {
     setGhostDemo(true);
     k.react("search");
@@ -184,7 +197,7 @@ export function ApplesAwayStory() {
       if (next.length === 2) {
         sfx.group();
         k.react("hop");
-        k.later(700, () => k.say(T.leftA, { mood: "happy" }));
+        k.later(SHOW_BEAT.beat, () => k.say(T.leftA, { mood: "happy" }));
       }
       return true;
     }
@@ -208,7 +221,7 @@ export function ApplesAwayStory() {
     k.cut();
     const next = [...bGiven, piece];
     setBGiven(next);
-    if (next.length === B_IDS.length) k.later(600, showEmpty);
+    if (next.length === B_IDS.length) k.later(SHOW_BEAT.beat, showEmpty);
     return true;
   };
 
@@ -220,7 +233,6 @@ export function ApplesAwayStory() {
       s.go("why");
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.gentleSame, { mood: "thinking", then: both() });
   };
@@ -232,8 +244,6 @@ export function ApplesAwayStory() {
       s.go("idea");
       return;
     }
-    sfx.lookAgain();
-    k.setMood("confused");
     k.react("wrongPick");
     const help = id === "b" ? both() : () => count.run("holes", 3, { speak: true });
     k.say(id === "b" ? T.gentleB : T.gentleC, {
@@ -249,20 +259,9 @@ export function ApplesAwayStory() {
       {LOOK + BIG_LOOK}
     </style>
   );
-  // Not a kit BigButton: the show-me hand points at a lone BigButton, and Zurück is never the next move.
-  // Not the kit BackArrow either: its visible text is only "◀", so "◀ Zurück" stays a text button (FT47).
-  const backBtn = (onBack: () => void) => (
-    <button
-      type="button"
-      className="aa-back"
-      onClick={() => {
-        sfx.tap();
-        onBack();
-      }}
-    >
-      ◀ <Txt line={KIT.back} />
-    </button>
-  );
+  // The kit's labelled pill, not a BigButton: the show-me hand points at a lone BigButton, and Zurück is never the
+  // next move. Not the kit BackArrow either: its visible text is only "◀", so "◀ Zurück" stays a text button (FT47).
+  const backBtn = (onBack: () => void) => <BackPill arrowInName onClick={onBack} />;
   /** Another example inside the examples step: its own intro, nothing from the last one left running. */
   const toExample = (i: number) => {
     k.cut();
@@ -274,6 +273,7 @@ export function ApplesAwayStory() {
     ...practice,
     next: (band) => {
       k.cut();
+      setRoundDone(false);
       practice.next(band);
     },
   };
@@ -316,20 +316,30 @@ export function ApplesAwayStory() {
           backToBig.current = true;
           s.go("examples");
         })}
-        <PracticeBar practice={newRound} />
+        <PracticeBar practice={newRound} guide={roundDone} />
       </>
     );
     if (n && n.kind === 1) {
       return (
         <>
-          <BigAway key={practice.round} mode="practice" h={n.h} at={n.at} ao={n.ao} bt={n.bt} bo={n.bo} extra={bar} />
+          <BigAway
+            key={practice.round}
+            mode="practice"
+            h={n.h}
+            at={n.at}
+            ao={n.ao}
+            bt={n.bt}
+            bo={n.bo}
+            extra={bar}
+            onDone={() => setRoundDone(true)}
+          />
           {style}
         </>
       );
     }
     return (
       <>
-        {n && <AwayRound key={practice.round} a={n.a} b={n.b} steep={practice.band === "steep"} />}
+        {n && <AwayRound key={practice.round} a={n.a} b={n.b} steep={practice.band === "steep"} onDone={() => setRoundDone(true)} />}
         <Actions>{bar}</Actions>
         {style}
       </>
@@ -364,7 +374,7 @@ export function ApplesAwayStory() {
                 <div className="aa-basket">
                   <div className="aa-in">
                     {have.map((id) => (
-                      <Piece key={`${step}-${id}`} id={id} label={T.apple} layoutId={lid(`${step}-${id}`)} wiggle={!aReady} disabled={aReady}>
+                      <Piece key={`${step}-${id}`} id={id} label={T.apple} layoutId={`${step}-${id}`} wiggle={!aReady} disabled={aReady}>
                         <AppleSvg size={44} />
                       </Piece>
                     ))}
@@ -389,7 +399,7 @@ export function ApplesAwayStory() {
                   <div className="aa-slots">
                     {Array.from({ length: want }, (_, i) =>
                       i < given.length ? (
-                        <motion.div key={given[i]} layoutId={lid(`${step}-${given[i]}`)} transition={SPRING}>
+                        <motion.div key={given[i]} layoutId={`${step}-${given[i]}`} transition={calmMotion(k.calm, FLY)}>
                           <AppleSvg size={38} />
                         </motion.div>
                       ) : (
@@ -413,9 +423,9 @@ export function ApplesAwayStory() {
                     <motion.span
                       key={i}
                       className="aa-hole"
-                      initial={k.calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                      animate={k.calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-                      transition={k.calm ? undefined : SPRING}
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={calmMotion(k.calm, POP)}
                     >
                       <HoleSvg size={48} />
                       <CountBadge n={i + 1} />
@@ -444,9 +454,7 @@ export function ApplesAwayStory() {
           <>
             <Hint line={T.pressNext} />
             <span data-guide="tap" className="aa-tap">
-              <BigButton onClick={() => s.go(aReady ? "b" : "claim")}>
-                <Txt line={KIT.next} /> ▶
-              </BigButton>
+              <NextButton onClick={() => s.go(aReady ? "b" : "claim")} />
             </span>
           </>
         )}
@@ -491,10 +499,10 @@ function Compare({ count, done }: { count: Counting; done: boolean }) {
         <Card className="aa-cmp">
           <h3>5 − 2</h3>
           <div className="aa-cmp-row">
-            <button type="button" className="aa-count" aria-label={k.t(T.countApples)} onClick={() => count.run("left", 3, { speak: true })}>
+            <TapButton quiet className="aa-count" aria-label={k.t(T.countApples)} onClick={() => count.run("left", 3, { speak: true })}>
               <Pile n={3} item={<AppleSvg size={40} />} shown={count.shown("left")} />
               <BasketSvg />
-            </button>
+            </TapButton>
             <Thermo top={5} bottom={5} value={3} height={170} />
           </div>
         </Card>
@@ -505,9 +513,9 @@ function Compare({ count, done }: { count: Counting; done: boolean }) {
               <div className="aa-empty">
                 <BasketSvg />
               </div>
-              <button type="button" className="aa-count aa-holes" aria-label={k.t(T.countHoles)} onClick={() => count.run("holes", 3, { speak: true })}>
+              <TapButton quiet className="aa-count aa-holes" aria-label={k.t(T.countHoles)} onClick={() => count.run("holes", 3, { speak: true })}>
                 <Pile n={3} item={<HoleSvg size={44} />} shown={count.shown("holes")} />
-              </button>
+              </TapButton>
             </div>
             <Thermo top={5} bottom={5} value={-3} height={170} />
           </div>

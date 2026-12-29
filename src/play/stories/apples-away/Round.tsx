@@ -1,21 +1,41 @@
 // A practice round: left she has a and Opa needs b, right she has b and Opa needs a. Left first, then right.
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { AppleSvg, BasketSvg, Card, Hint, MathCard, Person, PickPlace, Piece, Pile, Scene, Spot, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import {
+  AppleSvg,
+  BasketSvg,
+  Card,
+  FLY,
+  Hint,
+  MathCard,
+  Person,
+  PickPlace,
+  Piece,
+  Pile,
+  Scene,
+  Spot,
+  Txt,
+  WhyChooser,
+  calmMotion,
+  celebrate,
+  sfx,
+  useCounting,
+  useHelp,
+  useKitty,
+} from "../../kit/index.ts";
 import { GhostApple, HoleSvg, Thermo } from "./art.tsx";
-import { SPRING } from "./look.ts";
 import { T } from "./text.ts";
 
 type Panel = "left" | "right";
 
-export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolean }) {
+/** `onDone`: her right answer ended the round. */
+export function AwayRound({ a, b, steep, onDone }: { a: number; b: number; steep: boolean; onDone: () => void }) {
   const k = useKitty();
   const count = useCounting();
   const d = a - b;
   const [given, setGiven] = useState<Readonly<Record<Panel, boolean>>>({ left: false, right: false });
   const [phase, setPhase] = useState<"fill" | "ask" | "done">("fill");
   const [holesShown, setHolesShown] = useState(false);
-  const lid = (s: string) => (k.calm ? undefined : s);
   /** The one panel she works on now: left first, then right. */
   const now: Panel | null = phase !== "fill" ? null : !given.left ? "left" : !given.right ? "right" : null;
 
@@ -24,6 +44,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
   useEffect(() => {
     k.setHat(null);
     k.say(T.pScene, { mood: "curious" });
+    // Mount only: the round's opening line, once per round (a new round is a new mount).
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const place = (piece: string, spot: string): boolean | void => {
@@ -55,8 +76,9 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
     setHolesShown(true);
     if (id === "d") {
       setPhase("done");
+      onDone();
       k.setHat(null);
-      k.react("cheer");
+      celebrate(k, "task");
       const right = () => {
         k.say(T.pRight, { queue: true, mood: "happy" });
         k.say(T.pDoMore, { queue: true, mood: "curious" });
@@ -64,8 +86,6 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
       count.run("holes", d, { speak: true, then: steep ? () => k.say(T.pDoubtFixed, { queue: true, mood: "happy", then: right }) : right });
       return;
     }
-    sfx.lookAgain();
-    k.setMood("confused");
     k.react("wrongPick");
     k.say(id === "zero" ? T.pGentleZero : id === "a" ? T.pGentleA : T.pGentleSame, {
       then: () => {
@@ -113,7 +133,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
                         <Piece
                           id={panel}
                           label={panel === "left" ? T.pGive(b) : T.pGiveAll(b)}
-                          layoutId={lid(`r-${panel}`)}
+                          layoutId={`r-${panel}`}
                           wiggle={mine}
                           disabled={!mine}
                           guide={mine}
@@ -129,7 +149,7 @@ export function AwayRound({ a, b, steep }: { a: number; b: number; steep: boolea
                     <Person who="dede" size={44} />
                     <div className="aa-round-slots">
                       {gave && (
-                        <motion.div layoutId={lid(`r-${panel}`)} transition={SPRING} className="aa-bundle-in">
+                        <motion.div layoutId={`r-${panel}`} transition={calmMotion(k.calm, FLY)} className="aa-bundle-in">
                           <Pile n={got} item={<AppleSvg size={appleSize} />} />
                         </motion.div>
                       )}

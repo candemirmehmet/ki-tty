@@ -1,7 +1,7 @@
 // This story's own pictures: an apple that is not there, a hole under the table, and a thermometer
 // that goes below zero.
 import { motion } from "motion/react";
-import { Txt, useKitty } from "../../kit/index.ts";
+import { FLY, Txt, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
@@ -53,7 +53,8 @@ export function Thermo({ top, bottom, value, height = 190, label = T.thermo }: {
   const fill = cold ? "#5b8de0" : "#ff6b5b";
   const ticks = Array.from({ length: steps + 1 }, (_, i) => top - i);
   const every = steps > 16 ? 5 : 1;
-  const move = k.calm ? { duration: 0 } : { type: "spring", stiffness: 160, damping: 18 } as const;
+  // The level moves to its value like any flight (FLY), with the calm rule.
+  const move = calmMotion(k.calm, FLY);
   return (
     <div className="aa-thermo" role="img" aria-label={`${label[k.lang]}: ${T.value(value)[k.lang]}`}>
       <svg width="74" height={height} viewBox={`0 0 74 ${height}`} aria-hidden="true">
@@ -82,37 +83,22 @@ export function Thermo({ top, bottom, value, height = 190, label = T.thermo }: {
   );
 }
 
-/** A round Guetzli with chocolate dots. */
-export function GuetzliSvg({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="17" fill="#e8b46a" stroke="#b57a35" strokeWidth="2.5" />
-      <circle cx="20" cy="20" r="12" fill="#f2c983" />
-      <circle cx="14" cy="15" r="2.6" fill="#5a3a22" />
-      <circle cx="25" cy="13" r="2.2" fill="#5a3a22" />
-      <circle cx="26" cy="24" r="2.6" fill="#5a3a22" />
-      <circle cx="15" cy="26" r="2.2" fill="#5a3a22" />
-      <circle cx="20" cy="20" r="1.8" fill="#5a3a22" />
-    </svg>
-  );
-}
-
-/** A dashed Guetzli: wanted, but not there. */
+/** A dashed Guetzli: wanted, but not there. Its rim is the kit Guetzli's (GuetzliSvg, D7). */
 export function GhostGuetzli({ size = 44 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="16" fill="#fff8" stroke="#b07a52" strokeWidth="2.5" strokeDasharray="4 3" />
+      <circle cx="20" cy="20" r="17" fill="#fff8" stroke="#b9823a" strokeWidth="2.5" strokeDasharray="4 3" />
     </svg>
   );
 }
 
-/** A hole in the floor where a missing Guetzli would be. */
+/** A hole in the floor where a missing Guetzli would be; the dashed rim matches the kit Guetzli's. */
 export function GuetzliHole({ size = 44 }: { size?: number }) {
   return (
     <svg width={size} height={size * 0.9} viewBox="0 0 44 40" aria-hidden="true">
       <ellipse cx="22" cy="31" rx="20" ry="8" fill="#4a3324" />
       <ellipse cx="22" cy="29" rx="16" ry="5" fill="#2b1c12" />
-      <circle cx="22" cy="14" r="10" fill="none" stroke="#b07a52" strokeWidth="2" strokeDasharray="4 3" />
+      <circle cx="22" cy="14" r="10" fill="none" stroke="#b9823a" strokeWidth="2" strokeDasharray="4 3" />
     </svg>
   );
 }
