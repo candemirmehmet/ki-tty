@@ -3,9 +3,9 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, ClockFace, GOLD, Txt, sfx, useKitty, wedgePath } from "../../kit/index.ts";
+import { BigButton, ClockFace, EMPH, GOLD, POP, PawSvg, Txt, calmMotion, sfx, useKitty, wedgePath } from "../../kit/index.ts";
 import type { Bi, ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
-import { MOMENTS, MoonIcon, Paw, SunIcon, skyColor } from "./art.tsx";
+import { MOMENTS, MoonIcon, SunIcon, skyColor } from "./art.tsx";
 import { T, disp } from "./text.ts";
 
 export const OUTER: readonly [number, number] = [0.7, 0.96];
@@ -233,8 +233,8 @@ export function DayBand({
         <line key={`b${b}`} x1={x(b)} y1={top} x2={x(b)} y2={cellsEnd} stroke="#fff" strokeWidth={2} />
       ))}
       {paw !== null && (
-        <motion.g initial={false} animate={{ x: x(paw / 60) - 8 }} transition={calm ? { duration: 0 } : { duration: 0.3 }} style={{ y: cellsEnd + 1 }}>
-          <Paw size={16} />
+        <motion.g initial={false} animate={{ x: x(paw / 60) - 8 }} transition={calmMotion(calm, { duration: 0.3 })} style={{ y: cellsEnd + 1 }}>
+          <PawSvg size={16} />
         </motion.g>
       )}
       {/* Stems and glows first, every picture after them: a glow never covers a neighbour's picture (7 and 8). */}
@@ -278,8 +278,8 @@ export function Tagesplan({ reached, outline, pulse }: { reached: readonly numbe
               {on && (
                 <motion.span
                   initial={calm ? { opacity: 0 } : { opacity: 0, scale: 0.3, y: -20 }}
-                  animate={ring && pulse && !calm ? { opacity: 1, scale: [1, 1.15, 1], y: 0 } : { opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: calm ? 0.2 : 0.5 }}
+                  animate={ring && pulse && !calm ? { opacity: 1, scale: [1, EMPH.peak, 1], y: 0 } : { opacity: 1, scale: 1, y: 0 }}
+                  transition={calmMotion(calm, ring && pulse ? { duration: EMPH.durationS } : POP)}
                 >
                   <MiniClock size={44} value={m.h * 60} label={timeLabel(m.h * 60)} />
                 </motion.span>
@@ -328,7 +328,6 @@ const LOOK = `
 .clockday-act-badge { position: absolute; right: -10px; top: -10px; }
 .clockday-chip { min-width: 140px; min-height: 56px; font: inherit; font-size: 19px; font-weight: 700; background: #fff; border: 3px solid #C9B9A6; border-radius: 18px; }
 .clockday-chip[aria-pressed="true"] { border-color: #4b58b8; background: #EEF0FF; }
-.pl-frame .clockday-chip:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
 .clockday-judge .pl-decision { gap: 12px; flex-wrap: nowrap; }
 .clockday-judge[data-night] .pl-big:has(.clockday-moon) { outline: 4px solid #4b58b8; outline-offset: 3px; }
 .clockday-panel .clockday-keysdone .pl-big { min-width: 140px; }

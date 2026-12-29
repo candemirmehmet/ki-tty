@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   DigitalClock,
+  FLY,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
+  NextButton,
   NumberChoices,
   Person,
   PickPlace,
@@ -21,6 +21,7 @@ import {
   TurnButton,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   showMe,
   useCounting,
@@ -99,8 +100,7 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
     } else if (step === "round2") {
       if (x >= 1440) {
         k.cut();
-        sfx.done();
-        k.react("cheer");
+        celebrate(k, "task");
         setDayDone(true);
         k.say(T.roundsDone, { mood: "happy" });
         return;
@@ -141,7 +141,8 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
       return;
     }
     k.setHat(null);
-    k.react("hop");
+    // She caught KI-tty's night claim (B18): the one reaction for it.
+    k.react("tumble");
     sfx.group();
     to("round2");
     k.say(T.sunRight, { mood: "happy" });
@@ -225,16 +226,12 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
             </div>
           )}
           {step === "round2" && dayDone && (
-            <BigButton
-              tone="go"
-              guide
+            <NextButton
               onClick={() => {
                 k.cut();
                 onNext();
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           )}
         </div>
       </Actions>
@@ -344,16 +341,12 @@ export function MomentsBoard({ onNext }: { onNext: () => void }) {
             />
           )}
           {done && (
-            <BigButton
-              tone="go"
-              guide
+            <NextButton
               onClick={() => {
                 k.cut();
                 onNext();
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           )}
         </div>
       </Actions>
@@ -476,7 +469,7 @@ export function FoldBoard({ onNext }: { onNext: () => void }) {
                     {lower}
                   </motion.div>
                 ) : (
-                  <motion.div layoutId="clockday-half" transition={{ duration: 0.6 }}>
+                  <motion.div layoutId="clockday-half" transition={FLY}>
                     {lower}
                   </motion.div>
                 )
@@ -524,16 +517,12 @@ export function FoldBoard({ onNext }: { onNext: () => void }) {
         <div className="clockday-acts">
           {folded && !done && <NumberChoices options={gap} picked={picked} onPick={pick} />}
           {done && (
-            <BigButton
-              tone="go"
-              guide
+            <NextButton
               onClick={() => {
                 k.cut();
                 onNext();
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           )}
         </div>
       </Actions>
@@ -561,7 +550,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
     setCounting(false);
     if (id === "a") {
       sfx.group();
-      k.react("cheer");
+      celebrate(k, "task");
       setDone(true);
       k.say(T.whyRight, { mood: "happy" });
       return;
@@ -615,16 +604,12 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
         <div className="clockday-acts">
           <AnimatePresence>
             {done && (
-              <BigButton
-                tone="go"
-                guide
+              <NextButton
                 onClick={() => {
                   k.cut();
                   onNext();
                 }}
-              >
-                <Txt line={KIT.next} /> ▶
-              </BigButton>
+              />
             )}
           </AnimatePresence>
         </div>

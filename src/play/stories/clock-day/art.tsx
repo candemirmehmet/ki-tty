@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useId } from "react";
 import type { ReactNode } from "react";
-import { AppleSvg, HAND_INK, Person, useKitty } from "../../kit/index.ts";
+import { AppleSvg, HAND_INK, Person, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Lang } from "../../kit/index.ts";
 
 /** The sky colour of the hour that starts at h (0..23): the band cells and the clock slices use it too. */
@@ -65,7 +65,7 @@ export function SkyStrip({ hour, w = 640, h = 84, panorama = false, label }: { h
   const sun = arcAt(t, 6, w, horizon, top);
   const moon = arcAt(t, 18, w, horizon, top);
   const sunR = Math.round(t) === 12 ? 26 : 22;
-  const ease = calm ? { duration: 0 } : { duration: 0.4, ease: "easeInOut" as const };
+  const ease = calmMotion(calm, { duration: 0.4, ease: "easeInOut" as const });
   const lit = !panorama && t >= 18 && t <= 22;
   const house = (
     <g transform={`translate(${w * 0.8} ${h - 34})`}>
@@ -163,18 +163,6 @@ export function DayClockIcon({ size = 110 }: { size?: number }) {
       <text x={95} y={59} textAnchor="middle" fontSize={11} fontWeight={800} fill="#3B2A6B">
         15
       </text>
-    </svg>
-  );
-}
-
-export function Paw({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
-      <ellipse cx={8} cy={10.5} rx={4} ry={3.5} fill="#E0781A" />
-      <circle cx={3.2} cy={6.5} r={1.7} fill="#E0781A" />
-      <circle cx={6.4} cy={3.8} r={1.7} fill="#E0781A" />
-      <circle cx={9.8} cy={3.8} r={1.7} fill="#E0781A" />
-      <circle cx={12.8} cy={6.5} r={1.7} fill="#E0781A" />
     </svg>
   );
 }
