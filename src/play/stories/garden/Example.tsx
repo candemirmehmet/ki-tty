@@ -2,7 +2,7 @@
 // Shorter than the bed: one string, two pieces, then the sum.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, Scene, Txt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, Scene, Txt, celebrate, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import {
   Choices,
   CutBed,
@@ -58,7 +58,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
   useEffect(() => {
     k.setHat(null);
     k.say(text.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: an example remounts (key) for each new one
 
   const asking = ask !== null && ask.key !== "total";
   useHelp(phase === "cut" ? text.help : phase === "done" ? T.helpNext : asking ? T.helpPick : T.helpTotal);
@@ -76,8 +76,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
     if (phase !== "cut" || a !== axis) return;
     k.cut();
     if (!goodCut(axis === "row" ? rows : cols, gap)) {
-      sfx.lookAgain();
-      k.setMood("thinking");
+      k.react("wrongPick");
       k.say(text.cutHint);
       talk.run(axis === "row" ? "rails" : "railc", upTo(10), 650, { delay: 1400 });
       return;
@@ -108,8 +107,7 @@ export function GardenExample({ ex, nav, children }: { ex: Example; nav: ReactNo
       setTotal(s);
       setAsk(null);
       setPhase("done");
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(text.done, { mood: "proud" });
       return;
     }

@@ -13,6 +13,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useHelp,
   useKitty,
@@ -233,9 +234,8 @@ export function GardenStory() {
   };
 
   const refuse = (line: Bi, key: string, n: number) => {
-    sfx.lookAgain();
+    k.react("wrongPick");
     count.clear();
-    k.setMood("thinking");
     k.say(line);
     count.run(key, upTo(n), 650, { delay: 1400 });
   };
@@ -253,6 +253,7 @@ export function GardenStory() {
     k.say(T.showWatch, {
       mood: "curious",
       then: () => {
+        // The string moves one row per counted number (the count below ticks every 600 ms).
         if (k.calm) setDemoGap(CUT);
         else upTo(CUT).forEach((i) => k.later(i * 600, () => setDemoGap(i)));
         count.run("rails", upTo(CUT), 600, {
@@ -415,8 +416,7 @@ export function GardenStory() {
     k.cut();
     setGlowKey(null);
     if (id === "a") {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setWhole(WHOLE);
       flowTo("idea", "idea");
       k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) }) });
@@ -434,6 +434,7 @@ export function GardenStory() {
         count.run("g", runSums(small.c1 - small.c0, pRows(small)), 900, { delay: 1600 });
       }
     }
+    // Her face only: thinking while the explanation's counting runs (about 6 s), then curious again.
     k.later(6000, () => k.setMood("curious"));
   };
 
