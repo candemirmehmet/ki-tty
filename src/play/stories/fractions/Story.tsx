@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   JudgeButtons,
@@ -11,6 +12,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useKitty,
@@ -22,7 +24,7 @@ import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { CutBoard, LayBoard, QUARTERS, qid } from "./Boards.tsx";
 import type { CutSpot } from "./Boards.tsx";
 import { EXAMPLES, FractionsExample } from "./Example.tsx";
-import { BackButton, Frac, HalfSvg, LOOK, MoreButton, PizzaSvg } from "./parts.tsx";
+import { Frac, HalfSvg, LOOK, MoreButton, PizzaSvg } from "./parts.tsx";
 import type { Cut } from "./parts.tsx";
 import { FractionsRound, useFracPractice } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -121,6 +123,7 @@ export function FractionsStory() {
     k.cut();
     if (s.step === "halves") {
       setGhost(["mid"]);
+      // 1300 ms: the see-through knife lands (fr-ghost-in, 1.1 s), then the snip.
       k.later(1300, () => sfx.snip());
       k.say(T.showHalves, { mood: "proud", then: () => { setGhost([]); k.say(T.yourTurnCut, { mood: "happy" }); } });
       return;
@@ -178,7 +181,7 @@ export function FractionsStory() {
       sfx.snip();
       if (next.length === 2) {
         sfx.group();
-        sfx.done();
+        celebrate(k, "step");
         k.react("dance");
         k.say(T.quartersDone, {
           mood: "happy",
@@ -230,7 +233,6 @@ export function FractionsStory() {
       });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (used.length === 0) {
       k.say(T.gentleDecide, {
@@ -254,7 +256,6 @@ export function FractionsStory() {
       k.say(T.right, { mood: "happy", then: () => k.say(T.equalScene, { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
@@ -275,6 +276,7 @@ export function FractionsStory() {
           const extra = QUARTERS.map(qid).find((x) => !before.includes(x)) ?? qid("bl");
           sfx.place();
           setUsed([...before, extra]);
+          // 1400 ms: the second quarter lies on the half long enough to be seen before KI-tty takes it back.
           k.later(1400, () =>
             k.say(T.gentleCEnd, {
               mood: "curious",
@@ -310,7 +312,7 @@ export function FractionsStory() {
     };
     if (ex) {
       return (
-        <FractionsExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
+        <FractionsExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
           <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
         </FractionsExample>
@@ -326,7 +328,7 @@ export function FractionsStory() {
     };
     return (
       <FractionsRound key={`${s.visit}-${practice.round}`} task={practice.task}>
-        <BackButton onClick={back} />
+        <BackPill onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
         {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
       </FractionsRound>

@@ -1,42 +1,18 @@
 // Pictures and small pieces for the fractions story.
 import { useId } from "react";
 import type { ReactNode } from "react";
-import { KIT, sfx, useKitty } from "../../kit/index.ts";
-
-/** NEW: the way back inside an extra example or a practice round, to where she came from. */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <button
-      type="button"
-      className="fr-back"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
-    </button>
-  );
-}
+import { TapButton } from "../../kit/index.ts";
 
 /**
  * NEW: "Noch ein Beispiel". Not a kit BigButton on purpose: the show-me hand points at a lone BigButton,
- * and this one is a choice beside the practice bar, never the next move.
+ * and this one is a choice beside the practice bar, never the next move. Kept white and without the arrow:
+ * the kit's MoreExamples would add "▶" to its name (text freeze). The pill look comes from `.fr-back`.
  */
 export function MoreButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      className="fr-back fr-more"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
+    <TapButton className="fr-back fr-more" onClick={onClick}>
       {children}
-    </button>
+    </TapButton>
   );
 }
 
@@ -238,7 +214,7 @@ export const LOOK = `
 .fr-board .pl-spot.fr-cut { position: absolute; background: transparent; border-radius: 12px; }
 .fr-board .pl-spot.fr-cut.is-ready { background: rgba(255, 247, 209, 0.35); }
 @media (hover: hover) { .fr-board .pl-spot.fr-cut:hover { background: rgba(255, 247, 209, 0.35); } }
-.fr-line { position: absolute; border: 0 dashed #6c7bd9; pointer-events: none; }
+.fr-line { position: absolute; border: 0 dashed var(--violet); pointer-events: none; }
 .fr-cut-v { top: 0; width: 48px; height: 220px; }
 .fr-cut-v .fr-line { left: 20px; top: 6px; bottom: 6px; border-left-width: 4px; }
 .fr-cut-h { left: 0; top: 86px; width: 220px; height: 48px; }
@@ -251,14 +227,13 @@ export const LOOK = `
 .fr-qpiece { display: grid; place-items: center; width: 100px; height: 100px; padding: 0; }
 .fr-mini { position: relative; display: inline-block; }
 .fr-mark { position: absolute; width: 0; height: 0; }
-.fr-frac { display: inline-grid; justify-items: center; padding: 2px 10px; font-weight: 700; font-size: 22px; line-height: 1.15; background: #fffaf0; border: 2px solid #6c7bd9; border-radius: 10px; }
+.fr-frac { display: inline-grid; justify-items: center; padding: 2px 10px; font-weight: 700; font-size: 22px; line-height: 1.15; background: #fffaf0; border: 2px solid var(--violet); border-radius: 10px; }
 .fr-frac[data-big="true"] { font-size: 30px; }
 .fr-frac > span:first-child { border-bottom: 3px solid currentColor; padding: 0 4px; }
 .fr-eqs { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
 .fr-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.fr-back:focus-visible, .fr-tap:focus-visible, .fr-seg:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .fr-tap { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 10px; font: inherit; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 20px; cursor: pointer; }
-.fr-tap:not(:disabled) { border-color: #6c7bd9; box-shadow: 0 4px 0 #c9cff3; }
+.fr-tap:not(:disabled) { border-color: var(--violet); box-shadow: 0 4px 0 #c9cff3; }
 @media (hover: hover) { .fr-tap:not(:disabled):hover { background: #fff7d1; } }
 .fr-tap:disabled { cursor: default; }
 .fr-more { font-size: 24px; font-weight: 700; }
@@ -281,11 +256,11 @@ export const LOOK = `
 .fr-bars { display: grid; gap: 14px; justify-items: center; }
 .fr-barrow { display: flex; align-items: center; gap: 14px; }
 .fr-barrow > b { width: 70px; font-size: 18px; text-align: right; }
-.fr-bar { position: relative; display: flex; width: 432px; height: 58px; border: 3px solid #8C6A45; border-radius: 10px; overflow: hidden; background: #FFF4DC; }
+.fr-bar { position: relative; display: flex; width: 432px; height: 58px; border: 3px solid #8C6A45; border-radius: 10px; overflow: hidden; background: var(--sand); }
 .fr-seg { flex: 1; min-width: 48px; padding: 0; font: inherit; background: transparent; border: 0; border-left: 2px solid #C9A77C; cursor: pointer; }
 .fr-seg:first-child { border-left: 0; }
 .fr-seg[data-on="true"] { background: #F48FB1; }
-.fr-seg[data-on="true"][data-row="1"] { background: #6c7bd9; }
+.fr-seg[data-on="true"][data-row="1"] { background: var(--violet); }
 .fr-seg:disabled { cursor: default; }
 .fr-guide { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 4px dashed #2b2b3a; pointer-events: none; }
 .fr-barswrap { position: relative; }

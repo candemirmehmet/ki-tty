@@ -2,7 +2,7 @@
 // quarters) and compare. Steep: sixths and eighths, or find an equal partner such as 3/6 = 1/2.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Decision, Hint, JudgeButtons, MathCard, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Decision, Hint, JudgeButtons, MathCard, Scene, TapButton, Txt, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Practice } from "../../kit/index.ts";
 import { nextTask, stopLines } from "./draws.ts";
 import type { Task } from "./draws.ts";
@@ -34,9 +34,9 @@ function Bar({ row, d, filled, onSeg, disabled, wait, guides, tap }: { row: 0 | 
   return (
     <div className="fr-bar" data-wait={wait}>
       {Array.from({ length: d }, (_, i) => (
-        <button
+        <TapButton
           key={i}
-          type="button"
+          quiet
           className="fr-seg"
           data-on={i < filled}
           data-row={row}
@@ -73,7 +73,7 @@ export function FractionsRound({ task, children }: { task: Task; children: React
     k.setHat(null);
     if (task.kind === "compare") k.say(T.pCompare, { mood: "curious" });
     else k.say(T.pEqual, { mood: "curious", then: () => k.say(T.pEqualHint, { mood: "thinking" }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: a round remounts (key) for a new task
 
   const fill = (row: 0 | 1, i: number) => {
     if (phase !== "build" || (equal && row === 0)) return;
@@ -94,8 +94,7 @@ export function FractionsRound({ task, children }: { task: Task; children: React
         k.say(said, { mood: "thinking", then: () => k.say(T.pPastLine, { mood: "curious" }) });
       } else if (nb * b === a * d) {
         setPhase("done");
-        sfx.done();
-        k.react("cheer");
+        celebrate(k, "task");
         k.say(pickLine(T.pEqualRight, equalKey(a, b, d)), { mood: "proud", then: () => k.say(T.pMore, { mood: "curious" }) });
       } else k.say(said, { mood: "thinking" });
       return;
@@ -114,11 +113,9 @@ export function FractionsRound({ task, children }: { task: Task; children: React
     k.cut();
     if (rel === truth) {
       setPhase("done");
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(pickLine(T.pRight, relKey(truth)), { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       setMissed(true);
       k.say(T.pGentle);
