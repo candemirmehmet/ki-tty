@@ -55,6 +55,27 @@ export function fewest(n: number, set: readonly number[]): number {
 }
 
 export const total = (list: readonly number[]): number => list.reduce((s, v) => s + v, 0);
+
+/** The small change in the dish (step pay): ones and twos in Franken, ones in lira. */
+export const DISH: Readonly<Record<Lang, readonly number[]>> = { de: [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2], tr: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] };
+
+/**
+ * A language switch keeps her pieces (B2): a piece the other money has stays, one it lacks (the Franken 2) becomes
+ * that money's pieces of the same value, biggest first. The value never changes.
+ */
+export function inSet(list: readonly number[], set: readonly number[]): number[][] {
+  return list.map((v) => (set.includes(v) ? [v] : greedy(v, set)));
+}
+
+/** The dish in the other language after she took `held` from it: that language's dish less `held` in ones. */
+export function dishAfter(lang: Lang, held: number): number[] {
+  let rest = held;
+  return DISH[lang].filter((v) => {
+    if (v !== 1 || rest <= 0) return true;
+    rest -= 1;
+    return false;
+  });
+}
 export const desc = (list: readonly number[]): number[] => [...list].sort((a, b) => b - a);
 /** Running totals: [4, 1, 1] gives [4, 5, 6]. */
 export const prefix = (list: readonly number[]): number[] => list.map((_, i) => total(list.slice(0, i + 1)));

@@ -7,6 +7,7 @@ import {
   JudgeButtons,
   KIT,
   MoreExamples,
+  NextButton,
   NumberChoices,
   Person,
   PracticeBar,
@@ -16,16 +17,19 @@ import {
   Txt,
   WHY_SETTLE_MS,
   WhyChooser,
+  afterMisses,
+  celebrate,
   pick,
   sfx,
   useCounting,
   useHelp,
   useKitty,
+  useMisses,
   usePractice,
   useSteps,
 } from "../../kit/index.ts";
-import type { Band, Lang, StepDef } from "../../kit/index.ts";
-import { BusSvg, PurseIcon } from "./art.tsx";
+import type { Band, Bi, Lang, StepDef } from "../../kit/index.ts";
+import { BusSvg, CatCoinSvg, PurseIcon } from "./art.tsx";
 import { SPEC, huntLoses, huntOptions } from "./draws.ts";
 import { EX_COUNT, ExampleScene } from "./examples.tsx";
 import { Box, CoinsLook, HomePay, LandPay, Sum, YesNo } from "./parts.tsx";
@@ -53,8 +57,6 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "practice", kind: "practice" }, // each round says its own opening line and help
 ];
 
-/** Her purse in the swap phase when the board mounts there (a language switch remounts it in that language's money). */
-const SWAP_START: Readonly<Record<Lang, readonly number[]>> = { de: [2, 2, 1, 1, 1, 1], tr: [1, 1, 1, 1, 1, 1, 1, 1] };
 const NOTES = [38, 27] as const;
 const K6 = [4, 1, 1];
 const M6 = [3, 3];
@@ -77,7 +79,6 @@ export function CoinsStory() {
   const [paid, setPaid] = useState(false);
   const answer = useRef<"yes" | "no" | null>(null);
   const [mineDone, setMineDone] = useState(false);
-  const [mineTries, setMineTries] = useState(0);
   // The hunt's four amounts, drawn once per visit in onEnter.
   const [hunt, setHunt] = useState<readonly number[]>([]);
   const [huntA, setHuntA] = useState<number | null>(null);
@@ -86,7 +87,6 @@ export function CoinsStory() {
   const [huntWon, setHuntWon] = useState(false);
   const [tried, setTried] = useState<readonly number[]>([]);
   const [found, setFound] = useState(false);
-  const [tries10, setTries10] = useState(0);
   // A double tap says a reaction once: "Ja, immer" while its explanation runs, a WHY card while its own runs.
   const gentle = useRef(false);
   // When the WHY opened: the second tap of a double tap on «Nein, nur manchmal» lands on the hint below the cards.
@@ -111,12 +111,10 @@ export function CoinsStory() {
       setRound(0);
       setPaid(false);
       setMineDone(false);
-      setMineTries(0);
       setHuntA(null);
       setHuntWon(false);
       setTried([]);
       setFound(false);
-      setTries10(0);
       gentle.current = false;
       whyRun.current = null;
       answer.current = null;
@@ -141,6 +139,9 @@ export function CoinsStory() {
     },
   });
   const step = s.step;
+  // Her purses that were not lighter (B12): her 6 Miau in this visit's mine phase, her 10 Miau in this visit's hunt.
+  const mineMiss = useMisses(`${s.visit}:${katzenPhase}`);
+  const huntMiss = useMisses(s.visit);
   // The WHY phase has the help of the old why step; every other phase's board sets its own or keeps the step's.
   useHelp(step === "decide" && decidePhase === "why" ? T.helpWhy : null);
 
@@ -173,11 +174,7 @@ export function CoinsStory() {
     else openExample(lastEx.current);
   };
 
-  const next = (to: Step) => (
-    <BigButton tone="go" quiet guide onClick={() => s.go(to)}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
+  const next = (to: Step) => <NextButton quiet onClick={() => s.go(to)} />;
 
   // Phase pay: exactly 8 in many pieces. The tray comes at once (the swap phase); the lines only talk about it.
   const payExact = (_list: number[], countPurse: (then: () => void) => void): boolean => {
@@ -242,7 +239,6 @@ export function CoinsStory() {
     k.cut();
     answer.current = a;
     setMineDone(false);
-    setMineTries(0);
     setKatzenPhase("mine");
     k.say(a === "no" ? T.showMe : T.checkIt);
   };
@@ -252,14 +248,14 @@ export function CoinsStory() {
   const mineExact = (_list: number[], rel: Rel): boolean => {
     if (rel === "lighter") {
       sfx.group();
-      k.react("search");
+      k.react("tumble", { item: <CatCoinSvg value={4} size={30} /> });
       setMineDone(true);
       const e = echo("no");
       const oops = () => k.say(T.oops, { mood: "confused" });
       k.say(T.found6, { mood: "confused", then: e ? () => k.say(e, { then: oops }) : oops });
       return true;
     }
-    setMineTries((t) => t + 1);
+    mineMiss.miss();
     k.say(rel === "same" ? T.same : T.heavier);
     return false;
   };
@@ -291,13 +287,13 @@ export function CoinsStory() {
     }
     if (rel === "lighter") {
       sfx.group();
-      k.react("cheer");
+      celebrate(k, "task");
       setFound(true);
       setTried((t) => (t.includes(huntA) ? t : [...t, huntA]));
       k.say(T.huntFound);
       return true;
     }
-    setTries10((t) => t + 1);
+    huntMiss.miss();
     k.say(rel === "same" ? T.same : T.heavier);
     return false;
   };
@@ -319,7 +315,6 @@ export function CoinsStory() {
       return;
     }
     gentle.current = true;
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.decideGentle, {
       then: () =>
@@ -334,7 +329,7 @@ export function CoinsStory() {
     if (id === whyRun.current) return;
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("idea");
       k.say(T.right, { mood: "happy", then: sayIdea });
       return;
@@ -344,11 +339,13 @@ export function CoinsStory() {
       whyRun.current = null;
       k.say(T.whyOnce);
     };
-    sfx.lookAgain();
     k.react("wrongPick");
-    if (id === "b") k.say(T.whyGentleB, { then: () => c.run("m6", 2, { say: (i) => String(prefix(M6)[i - 1]), then: over }) });
-    else k.say(T.whyGentleC, { then: () => countBoth(over) });
-    k.later(4000, () => k.setMood("curious"));
+    const curious = (then: () => void) => () => {
+      k.setMood("curious");
+      then();
+    };
+    if (id === "b") k.say(T.whyGentleB, { then: curious(() => c.run("m6", 2, { say: (i) => String(prefix(M6)[i - 1]), then: over })) });
+    else k.say(T.whyGentleC, { then: curious(() => countBoth(over)) });
   };
 
   if (step === "examples") {
@@ -389,13 +386,12 @@ export function CoinsStory() {
   if (step === "pay") {
     const swap = payPhase === "swap";
     return (
-      // Keyed by language: the dish, the bank and her purse hold that language's money (K8).
+      // Not keyed by language: HomePay keeps her pieces through a switch and shows them in that language's money (B2).
       <HomePay
-        key={`h${s.visit}-${k.lang}`}
+        key={`h${s.visit}`}
         amount={8}
         owner="kitty"
         source={swap ? "none" : "dish"}
-        start={swap ? SWAP_START[k.lang] : undefined}
         tray={swap}
         pic={<BusSvg size={56} />}
         help={swap ? T.helpSwap : T.helpPay8}
@@ -411,7 +407,7 @@ export function CoinsStory() {
     const amt = NOTES[round];
     return (
       <HomePay
-        key={`n${s.visit}-${round}-${k.lang}`}
+        key={`n${s.visit}-${round}`}
         amount={amt}
         owner="kitty"
         source="bank"
@@ -439,8 +435,8 @@ export function CoinsStory() {
         onExact={mineExact}
         pic={<FishSvg size={48} />}
         hint={mine ? (mineDone ? null : T.hintFill) : paid ? T.hintLightest : T.hintPayKitty}
-        help={mine ? (!mineDone && mineTries >= 2 ? T.helpMine2 : T.helpBuild) : paid ? T.helpLightest : T.helpKatzen}
-        guideValue={mine && mineTries >= 2 ? KATZEN.mid : undefined}
+        help={mine ? (!mineDone ? afterMisses<Bi>(mineMiss.count, T.helpBuild, T.helpMine2) : T.helpBuild) : paid ? T.helpLightest : T.helpKatzen}
+        guideValue={mine ? afterMisses(mineMiss.count, undefined, KATZEN.mid) : undefined}
         actions={
           mine ? (
             mineDone && next("hunt")
@@ -482,9 +478,9 @@ export function CoinsStory() {
         side={<SixPair />}
         hint={found ? null : huntA === null || huntWon ? T.hintHunt : T.hintFill}
         help={
-          found ? null : huntA === null || huntWon ? T.helpHunt : huntLost && tries10 >= 2 ? pick(T.helpMid, KATZEN.mid) : T.helpBuild
+          found ? null : huntA === null || huntWon ? T.helpHunt : huntLost ? afterMisses<Bi>(huntMiss.count, T.helpBuild, pick(T.helpMid, KATZEN.mid)) : T.helpBuild
         }
-        guideValue={huntLost && tries10 >= 2 ? KATZEN.mid : undefined}
+        guideValue={huntLost ? afterMisses(huntMiss.count, undefined, KATZEN.mid) : undefined}
         actions={found && next("decide")}
       />
     );
