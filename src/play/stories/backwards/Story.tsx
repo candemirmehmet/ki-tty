@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import {
   Actions,
   BigButton,
+  GuetzliSvg,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
+  NextButton,
   NumberChoices,
   PickPlace,
   Pile,
@@ -17,6 +18,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   pick,
   sfx,
   useCounting,
@@ -27,11 +29,11 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Band, Bi, Practice, StepDef, Who } from "../../kit/index.ts";
-import { GuetzliSvg, LunchboxSvg, TileIcon, TraySvg } from "./art.tsx";
+import { LunchboxSvg, TileIcon, TraySvg } from "./art.tsx";
 import { MAIN } from "./chain.ts";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
 import { Getup } from "./getup.tsx";
-import { BackPanel, BackwardsLook, BundlePic, DayStrip, Holder, Tap } from "./parts.tsx";
+import { BackPanel, BackwardsLook, BundlePic, DayStrip, Holder } from "./parts.tsx";
 import { SPEC, chainOf } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { Round } from "./practice.tsx";
@@ -306,8 +308,7 @@ export function BackwardsStory() {
   const checkMain = () => {
     k.cut();
     setChecked(true);
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(pick(T.replay, 12), { mood: "proud", then: () => k.say(T.saved, { then: () => k.say(T.hintNext) }) });
   };
 
@@ -322,7 +323,6 @@ export function BackwardsStory() {
       k.say(T.whyAsk, { mood: "curious" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.claimGentle, { then: () => recount(() => k.say(T.hintClaim)) });
   };
@@ -331,12 +331,11 @@ export function BackwardsStory() {
     k.cut();
     count.clear();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("walk2");
       k.say(T.whyRight, { mood: "happy", then: () => k.say(T.walkOn, { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { then: () => recount(() => k.say(T.whyOnce)) });
   };
@@ -378,9 +377,7 @@ export function BackwardsStory() {
         onDone={() => setDoneRound(round)}
         back={back}
         after={
-          <Tap on={doneRound === round}>
-            <PracticeBar practice={newRound} />
-          </Tap>
+          <PracticeBar practice={newRound} guide={doneRound === round} />
         }
       />
     ) : (
@@ -513,9 +510,7 @@ export function BackwardsStory() {
           </BigButton>
         )}
         {((step === "walk2" && checked) || step === "idea") && (
-          <BigButton tone={step === "idea" ? "sun" : "go"} guide onClick={next}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={next} />
         )}
         {step === "claim" && (
           <JudgeButtons

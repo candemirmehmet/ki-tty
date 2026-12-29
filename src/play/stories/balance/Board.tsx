@@ -3,8 +3,7 @@
 // Only what may be taken now is a Piece; the rest lies quiet and answers a click with what to do instead.
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BalanceScale, BigButton, Hint, PickPlace, Piece, Pile, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
-import { sayThen } from "./sayThen.ts";
+import { Actions, BalanceScale, BigButton, Hint, PickPlace, Piece, Pile, SHOW_BEAT, Scene, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { BasketIcon, BoxSvg, EqTrail, Fruit, LOOK, StaticPan, eqOf } from "./parts.tsx";
 import type { Bi, Tilt } from "../../kit/index.ts";
 import type { Cfg } from "./parts.tsx";
@@ -189,21 +188,26 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     k.cut();
     setRunning(true);
     setShownTake(true);
-    sayThen(k, T.demoTake1, { mood: "curious" }, () =>
-      k.later(400, () => {
-        doTake("L", kind);
-        sfx.boing();
-        sayThen(k, T.demoTake2, { mood: "thinking" }, () =>
-          k.later(400, () => {
-            sfx.place();
-            const t = doTake("R", kind);
-            setRunning(false);
-            if (t === "level") k.say(T.demoTakeNow, { mood: "happy" });
-            else tookLine(t, "R");
-          }),
-        );
-      }),
-    );
+    // A show under the badge: everything is locked, and the kit always ends a `then` (B5).
+    k.say(T.demoTake1, {
+      mood: "curious",
+      then: () =>
+        k.later(SHOW_BEAT.short, () => {
+          doTake("L", kind);
+          sfx.boing();
+          k.say(T.demoTake2, {
+            mood: "thinking",
+            then: () =>
+              k.later(SHOW_BEAT.short, () => {
+                sfx.place();
+                const t = doTake("R", kind);
+                setRunning(false);
+                if (t === "level") k.say(T.demoTakeNow, { mood: "happy" });
+                else tookLine(t, "R");
+              }),
+          });
+        }),
+    });
   };
   const showShare = () => {
     k.cut();
@@ -211,7 +215,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
     setShownShare(true);
     const n = platesRef.current?.length ?? 0;
     const put = (j: number) =>
-      k.later(700, () => {
+      k.later(SHOW_BEAT.beat, () => {
         sfx.place();
         if (addTo(j)) {
           setRunning(false);
@@ -223,7 +227,7 @@ export function BalanceBoard({ cfg, solved = false, reveal, shown = 0, teach = f
           k.say(T.demoShareNow, { mood: "happy" });
         }
       });
-    sayThen(k, T.demoShare1, { mood: "curious" }, () => put(0));
+    k.say(T.demoShare1, { mood: "curious", then: () => put(0) });
   };
 
   const quiet = () => {

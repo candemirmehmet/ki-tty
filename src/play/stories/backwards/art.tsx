@@ -13,19 +13,6 @@ export function TinSvg({ size = 84 }: { size?: number }) {
   );
 }
 
-/** One round Guetzli with chocolate dots. */
-export function GuetzliSvg({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8.6" fill="#E8B865" stroke="#b9823e" strokeWidth="1.4" />
-      <circle cx="7" cy="8" r="1.4" fill="#6b3f1d" />
-      <circle cx="12.5" cy="7" r="1.2" fill="#6b3f1d" />
-      <circle cx="11" cy="12.5" r="1.4" fill="#6b3f1d" />
-      <circle cx="6.5" cy="13" r="1" fill="#6b3f1d" />
-    </svg>
-  );
-}
-
 /** Omas baking tray with `n` Guetzli (at most ten), two rows of five. */
 export function TraySvg({ width = 120, n = 10 }: { width?: number; n?: number }) {
   return (

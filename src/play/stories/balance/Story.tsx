@@ -9,11 +9,13 @@ import {
   NumberChoices,
   Person,
   PracticeBar,
+  SHOW_BEAT,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useKitty,
@@ -28,7 +30,6 @@ import type { PKey, RoundKinds } from "./draws.ts";
 import { EqTrail, LOOK, ScaleIcon, StaticPan, eqOf } from "./parts.tsx";
 import { Riddle } from "./Riddle.tsx";
 import { BalanceRun, EXAMPLES } from "./Run.tsx";
-import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type Step = "intro" | "take" | "decide" | "why" | "idea" | "examples" | "practice";
@@ -72,6 +73,8 @@ export function BalanceStory() {
   const [rounds, setRounds] = useState<RoundKinds>(NO_ROUNDS);
   // practice.next numbers rounds 1, 2, 3 ...; every call goes through nextRound, so this count is the new round.
   const drawn = useRef(0);
+  // The practice round that is over: the show-me hand points at "Nochmal" (B13).
+  const [doneRound, setDoneRound] = useState(-1);
   const nextRound = (band: Band | undefined, fresh: boolean) => {
     const round = ++drawn.current;
     const riddle = isRiddleRound(fresh ? 0 : 1);
@@ -129,6 +132,7 @@ export function BalanceStory() {
     },
   };
   // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
+  // Hand-made without the ▶ that MoreExamples adds: its label stays (FT47).
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
       <BigButton tone="plain" onClick={onClick}>
@@ -142,14 +146,19 @@ export function BalanceStory() {
     s.go("take");
   };
 
+  // The way on waits for the line in its `then`: the kit always ends a `then` (B5), and nothing on the finished board
+  // says a new line before it.
   const taken = () => {
-    sfx.done();
+    celebrate(k, "step");
     k.react("dance");
-    sayThen(k, T.alone, { mood: "happy" }, () => {
-      sfx.page();
-      openDecide();
-      s.to("decide");
-      k.say(T.decideAsk, { mood: "thinking" });
+    k.say(T.alone, {
+      mood: "happy",
+      then: () => {
+        sfx.page();
+        openDecide();
+        s.to("decide");
+        k.say(T.decideAsk, { mood: "thinking" });
+      },
     });
   };
 
@@ -158,16 +167,18 @@ export function BalanceStory() {
     setPicked(n);
     if (n === ANSWER) {
       setFixed(true);
-      sfx.done();
+      celebrate(k, "step");
       k.react("hop");
-      sayThen(k, T.fixedMe, { mood: "happy" }, () => {
-        sfx.page();
-        s.to("why");
+      k.say(T.fixedMe, {
+        mood: "happy",
+        then: () => {
+          sfx.page();
+          s.to("why");
+        },
       });
       return;
     }
     k.react("wrongPick");
-    sfx.lookAgain();
     k.say(T[mainWrongLine(n)], {
       then: () => count.run("ans", ANSWER, { speak: true, then: () => k.say(T.counted, { mood: "curious", queue: true }) }),
     });
@@ -177,12 +188,11 @@ export function BalanceStory() {
     k.cut();
     setReplay(false);
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("idea");
       k.say(T.right, { mood: "happy", then: sayIdea });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
@@ -195,7 +205,7 @@ export function BalanceStory() {
         sfx.boing();
         k.say(T.gentleC2, {
           then: () =>
-            k.later(700, () => {
+            k.later(SHOW_BEAT.beat, () => {
               setReplay(false);
               sfx.place();
               calmDown();
@@ -247,8 +257,9 @@ export function BalanceStory() {
         key={`${s.visit}-${practice.round}`}
         first={firstRiddle(rounds, practice.round)}
         after={T.pMore}
-        bar={<PracticeBar practice={practiceRound} back={{ label: KIT.back, onClick: () => s.go("idea") }} />}
+        bar={<PracticeBar practice={practiceRound} back={{ label: KIT.back, onClick: () => s.go("idea") }} guide={doneRound === practice.round} />}
         whenOver={moreBtn(() => goExample(0))}
+        onOver={() => setDoneRound(practice.round)}
       />
     );
   }
@@ -264,8 +275,9 @@ export function BalanceStory() {
         after={T.pMore}
         whenOver={moreBtn(() => goExample(0))}
         refocus={practice.round !== rounds.entry}
+        onOver={() => setDoneRound(practice.round)}
       >
-        <PracticeBar practice={practiceRound} back={{ label: KIT.back, onClick: () => s.go("idea") }} />
+        <PracticeBar practice={practiceRound} back={{ label: KIT.back, onClick: () => s.go("idea") }} guide={doneRound === practice.round} />
       </BalanceRun>
     );
   }

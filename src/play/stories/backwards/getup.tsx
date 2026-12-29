@@ -1,5 +1,20 @@
 import { useState } from "react";
-import { Actions, BigButton, Hint, KIT, MoreExamples, NumberChoices, PickPlace, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import {
+  Actions,
+  BigButton,
+  Hint,
+  KIT,
+  MoreExamples,
+  NumberChoices,
+  PickPlace,
+  Scene,
+  Txt,
+  celebrate,
+  pick as pickLine,
+  sfx,
+  useHelp,
+  useKitty,
+} from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { BackwardsLook, TimeStrip, clockTime } from "./parts.tsx";
 import type { K } from "./draws.ts";
@@ -49,8 +64,7 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
   const check = () => {
     k.cut();
     setChecked(true);
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     const fb = FEEDBACK[pick ?? 440];
     k.say(T.getupCheck, { mood: "proud", then: () => k.say(fb, { then: () => k.say(T.useful, { then: () => k.say(T.hintUseful) }) }) });
   };
@@ -80,6 +94,7 @@ export function Getup({ onMore, practice }: { onMore: () => void; practice: Prac
         {checked && (
           <>
             <MoreExamples line={T.exMore} onClick={onMore} quiet guide />
+            {/* Hand-made without the ▶ that PractiseButton adds: its label stays (FT47). */}
             <BigButton tone="go" quiet onClick={() => practice.next()}>
               <Txt line={KIT.practise} />
             </BigButton>

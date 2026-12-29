@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { pick, sfx, useCounting, useKitty } from "../../kit/index.ts";
-import type { Band, Draw } from "../../kit/index.ts";
+import { afterMisses, celebrate, pick, useCounting, useKitty, useMisses } from "../../kit/index.ts";
+import type { Band, Bi, Draw } from "../../kit/index.ts";
+import { CatCoinSvg } from "./art.tsx";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
 import type { Rel } from "./parts.tsx";
 import { LANDS, fewest, greedy, prefix } from "./money.ts";
@@ -23,12 +24,11 @@ function NormalRound({ a, onDone, actions }: { a: number; onDone: () => void; ac
   useEffect(() => {
     k.setHat(null);
     k.say(T.pScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line (a new round is a new mount)
   return (
-    // Keyed by language: the bank and the purse hold that language's money (K8). The amount is a prop, so
-    // a switch keeps it, and this round's opening line is not said again.
+    // Not keyed by language: HomePay keeps her pieces through a switch in that language's money (B2), and this
+    // round's opening line is not said again.
     <HomePay
-      key={k.lang}
       amount={a}
       owner="kitty"
       source="bank"
@@ -36,7 +36,7 @@ function NormalRound({ a, onDone, actions }: { a: number; onDone: () => void; ac
       help={T.helpNotes}
       doneHelp={T.helpPDone}
       onDone={(d) => {
-        sfx.done();
+        celebrate(k, "step");
         onDone();
         k.say(T.pDone, { mood: "happy", queue: d.swapped });
       }}
@@ -55,7 +55,8 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
   // A double tap on the verdict answers once, so checkIt is said once.
   const answered = useRef(false);
-  const [tries, setTries] = useState(0);
+  // Her purses that were not lighter in this round (B12; a new round is a new mount).
+  const misses = useMisses(a);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
       mood: "curious",
       then: () => c.run("kitty", list.length, { say: (i) => String(run[i - 1]), then: () => k.say(T.lightestQ) }),
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening show (a new round is a new mount)
 
   const answer = (x: "yes" | "no") => {
     if (answered.current) return;
@@ -79,13 +80,15 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
 
   const onExact = (_mine: number[], rel: Rel): boolean => {
     if (lose && rel !== "lighter") {
-      setTries((t) => t + 1);
+      misses.miss();
       k.say(rel === "same" ? T.same : T.heavier);
       return false;
     }
-    sfx.done();
+    celebrate(k, "step");
     setDone(true);
     onDone();
+    // Her lighter purse shows KI-tty's biggest first was not the lightest: KI-tty tumbles (B18).
+    if (lose) k.react("tumble", { item: <CatCoinSvg value={land.values[2]} ears={land.kind === "mouse" ? "mouse" : "cat"} size={30} /> });
     if (lose) k.say(T.pSteepFound, { mood: "happy", then: () => k.say(echo()) });
     else
       k.say(rel === "heavier" ? T.kittyLighter : T.sameLight, {
@@ -108,8 +111,8 @@ function SteepRound({ set, a, onDone, actions }: { set: number; a: number; onDon
       open={ans !== null}
       onExact={onExact}
       hint={done ? null : ans === null ? T.hintLightest : T.hintFill}
-      help={done ? T.helpPDone : ans === null ? T.helpPSteep : lose && tries >= 2 ? pick(T.helpMid, land.mid) : T.helpBuild}
-      guideValue={lose && tries >= 2 ? land.mid : undefined}
+      help={done ? T.helpPDone : ans === null ? T.helpPSteep : lose ? afterMisses<Bi>(misses.count, T.helpBuild, pick(T.helpMid, land.mid)) : T.helpBuild}
+      guideValue={lose ? afterMisses(misses.count, undefined, land.mid) : undefined}
       actions={ans === null ? <YesNo onPick={answer} /> : actions}
     />
   );

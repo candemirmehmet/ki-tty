@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Actions,
   BigButton,
+  FLY,
   Hint,
   KIT,
   MoreExamples,
@@ -17,6 +18,8 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  calmMotion,
+  celebrate,
   randInt,
   sfx,
   useCounting,
@@ -80,10 +83,13 @@ export function BagTrickStory() {
   const lastEx = useRef(0);
   const nextBand = useRef<Band | undefined>(undefined);
   const nextFrom = useRef<"idea" | "examples">("idea");
+  // The practice round that is over: the show-me hand points at "Nochmal" (B13).
+  const [doneRound, setDoneRound] = useState(-1);
 
   useEffect(() => {
     k.setHat(HAT);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: KI-tty wears the hat for the whole story.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the hat for the whole story
 
   /** A fresh bag to fill; the plates keep `keep` until the first nut goes in. */
   const freshBag = (keep: Play | null) => {
@@ -256,7 +262,7 @@ export function BagTrickStory() {
   const tie = () => {
     k.cut();
     if (b === n) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.sameNum);
       return;
     }
@@ -275,7 +281,6 @@ export function BagTrickStory() {
       k.say(T.decideSame, { mood: "happy", then: () => k.say(KIT.whyPrompt) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.decideDiff, { then: () => c.run("plate", 5, { speak: true, then: () => k.say(T.hintDecide) }) });
   };
@@ -291,19 +296,27 @@ export function BagTrickStory() {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("idea");
       k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful) }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
-    if (id === "b") k.say(T.whyGentleB, { then: () => c.run("plate", 5, { speak: true, then: () => k.say(T.whyOnce) }) });
+    // Thoughtful while the gentle line plays, curious again when the count starts (no fixed timer for the mood).
+    if (id === "b")
+      k.say(T.whyGentleB, {
+        then: () => {
+          k.setMood("curious");
+          c.run("plate", 5, { speak: true, then: () => k.say(T.whyOnce) });
+        },
+      });
     else
       k.say(T.whyGentleC, {
-        then: () => c.run("plate", 5, { speak: true, then: () => c.run("papaRow", 5, { say: (i) => String(5 + i), then: () => k.say(T.whyOnce) }) }),
+        then: () => {
+          k.setMood("curious");
+          c.run("plate", 5, { speak: true, then: () => c.run("papaRow", 5, { say: (i) => String(5 + i), then: () => k.say(T.whyOnce) }) });
+        },
       });
-    k.later(4000, () => k.setMood("curious"));
   };
 
   // Help and hint follow the move to make inside the two hands-on steps.
@@ -354,13 +367,20 @@ export function BagTrickStory() {
     return (
       <>
         {practice.nums ? (
-          <Round key={practice.round} spec={specOf(practice.nums)} prefix={`p${practice.round}`} endLine={T.pNextDo} doneHelp={T.helpPDone} />
+          <Round
+            key={practice.round}
+            spec={specOf(practice.nums)}
+            prefix={`p${practice.round}`}
+            endLine={T.pNextDo}
+            doneHelp={T.helpPDone}
+            onDone={() => setDoneRound(practice.round)}
+          />
         ) : (
           <Scene>{null}</Scene>
         )}
         {/* One 72 px row (bar 366 + 12 + back 224 px within 660 px), so the round's board keeps its height. */}
         <Actions compact>
-          <PracticeBar practice={newRound} />
+          <PracticeBar practice={newRound} guide={doneRound === practice.round} />
           <span className="bt-small">
             <BigButton tone="plain" quiet onClick={backFromPractice}>
               ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
@@ -382,14 +402,14 @@ export function BagTrickStory() {
     step === "open" && !openPlay ? (
       <div className="bt-piles">
         {PILES.map((m) => (
-          <Piece key={m} id={`pile:${m}`} label={T.label.pile(m)} layoutId={k.calm ? undefined : `${prefix}-pile${m}`}>
+          <Piece key={m} id={`pile:${m}`} label={T.label.pile(m)} layoutId={`${prefix}-pile${m}`}>
             <PilePic n={m} size={12} />
           </Piece>
         ))}
       </div>
     ) : inBag && filling ? (
       <Spot id="bag" label={T.label.bagOpen} guide className="bt-fill-bag">
-        <motion.span layoutId={k.calm ? undefined : bagId} className="bt-still">
+        <motion.span layoutId={bagId} className="bt-still" transition={calmMotion(k.calm, FLY)}>
           <ClothBagSvg size={110} open fill={b} />
         </motion.span>
       </Spot>
@@ -481,6 +501,7 @@ export function BagTrickStory() {
         {step === "idea" && (
           <>
             <MoreExamples line={T.exMore} quiet onClick={() => openExample(0)} />
+            {/* Hand-made without the ▶ that PractiseButton adds: its label stays (FT47). */}
             <BigButton tone="go" quiet onClick={() => toPractice()}>
               <Txt line={KIT.practise} />
             </BigButton>

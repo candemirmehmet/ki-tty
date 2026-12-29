@@ -63,6 +63,7 @@ export function ExampleScene({
             {onMore && (
               <MoreExamples line={T.exMore} onClick={onMore} quiet guide />
             )}
+            {/* Hand-made without the ▶ that PractiseButton adds: its label stays (FT47). */}
             <BigButton tone="go" quiet guide={!onMore} onClick={() => practice.next()}>
               <Txt line={KIT.practise} />
             </BigButton>

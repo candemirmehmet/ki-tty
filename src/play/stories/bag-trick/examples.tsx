@@ -1,5 +1,21 @@
 import { useEffect, useState } from "react";
-import { Actions, BasketSvg, BigButton, CoinSvg, Hint, KIT, MoreExamples, NumberChoices, Person, Scene, Txt, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import {
+  Actions,
+  BasketSvg,
+  BigButton,
+  CoinSvg,
+  Hint,
+  KIT,
+  MoreExamples,
+  NumberChoices,
+  Person,
+  Scene,
+  Txt,
+  celebrate,
+  randInt,
+  useHelp,
+  useKitty,
+} from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ClothBagSvg, PurseSvg } from "./art.tsx";
 import { BagTrickLook, NutRow, OpenBag, TrickCards, Trails } from "./parts.tsx";
@@ -45,6 +61,7 @@ export function ExampleScene({
           <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}
         {done && (
+          // Hand-made without the ▶ that PractiseButton adds: its label stays (FT47).
           <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>
             <Txt line={KIT.practise} />
           </BigButton>
@@ -70,18 +87,18 @@ function PurseExample({ onDone }: { onDone: () => void }) {
   useHelp(done ? T.helpExDone : T.helpPurse);
   useEffect(() => {
     k.say(T.exBScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: the example's opening line, once.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line
 
   const choose = (n: number) => {
     k.cut();
     setPick(n);
     if (n === 3) {
-      sfx.done();
+      celebrate(k, "step");
       onDone();
       k.say(T.exBRight, { mood: "proud", then: () => k.say(T.hintIdea) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.exBTip);
   };
@@ -121,18 +138,18 @@ function OmaExample({ onDone }: { onDone: () => void }) {
   useHelp(done ? T.exLastDo : T.helpExC);
   useEffect(() => {
     k.say(T.exCScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: the example's opening line, once.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line
 
   const choose = (n: number) => {
     k.cut();
     setPick(n);
     if (n === 5) {
-      k.react("cheer");
+      celebrate(k, "task");
       onDone();
       k.say(T.exCRight, { mood: "proud", then: () => k.say(T.exLastDo) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T[exCLine(n)]);
   };

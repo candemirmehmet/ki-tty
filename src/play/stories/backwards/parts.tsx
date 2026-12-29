@@ -1,23 +1,13 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AppleSvg, BasketSvg, CoinSvg, NoteSvg, Person, Piece, Spot, Txt, useKitty } from "../../kit/index.ts";
+import { AppleSvg, BasketSvg, CoinSvg, FLY, GuetzliSvg, NoteSvg, POP, Person, Piece, Spot, Txt, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
-import { BowlIcon, GuetzliSvg, MarbleBagSvg, MarbleSvg, MoonSvg, PurseSvg, SchoolSvg, ShoeIcon, SunSvg, TinSvg } from "./art.tsx";
+import { BowlIcon, MarbleBagSvg, MarbleSvg, MoonSvg, PurseSvg, SchoolSvg, ShoeIcon, SunSvg, TinSvg } from "./art.tsx";
 import type { Chain, Ev, SetId } from "./chain.ts";
 import { T } from "./text.ts";
 import { disp } from "./time.ts";
 
-const POP = { type: "spring", stiffness: 320, damping: 14 } as const;
-
-/** The show-me hand clicks here next (PracticeBar cannot carry the mark itself). */
-export function Tap({ on, children }: { on: boolean; children: ReactNode }) {
-  return (
-    <span className="bw-tap" data-guide={on ? "tap" : undefined}>
-      {children}
-    </span>
-  );
-}
 
 /** One thing of a setting: a Guetzli, a coin, a marble, an apple. */
 export function Item({ set, size = 16 }: { set: SetId; size?: number }) {
@@ -98,7 +88,8 @@ export function BundlePic({ set, n, double }: { set: SetId; n: number; double?: 
 
 export const caption = (ev: Ev): Bi => (ev.op === "double" ? T.capDouble : ev.op === "take" ? T.capTake(ev.who, ev.n) : T.capAdd(ev.who, ev.n));
 
-/** A card of the day: the event in front, its object on the back. The flip is a turn, in calm mode a crossfade. */
+/** A card of the day: the event in front, its object on the back. The flip is a 0.4 s turn (its own motion, not a
+ *  pop or a flight); in calm mode it jumps (the calm rule). */
 function EventCard({
   i,
   ev,
@@ -133,23 +124,12 @@ function EventCard({
   const rear = <span className="bw-evpic">{face?.back ?? <Item set={set} size={compact ? 30 : 38} />}</span>;
   return (
     <Spot id={`c${i}`} label={caption(ev)} accepts={accepts} unmarked={unmarked} guide={guide} className="bw-card">
-      {calm ? (
-        <span className="bw-flip">
-          <motion.span className="bw-face" animate={{ opacity: back ? 0 : 1 }}>
-            {front}
-          </motion.span>
-          <motion.span className="bw-face bw-back bw-back-calm" animate={{ opacity: back ? 1 : 0 }}>
-            {rear}
-          </motion.span>
-        </span>
-      ) : (
-        <span className="bw-flip">
-          <motion.span className="bw-turn" animate={{ rotateY: back ? 180 : 0 }} transition={{ duration: 0.4 }}>
-            <span className="bw-face">{front}</span>
-            <span className="bw-face bw-back">{rear}</span>
-          </motion.span>
-        </span>
-      )}
+      <span className="bw-flip">
+        <motion.span className="bw-turn" animate={{ rotateY: back ? 180 : 0 }} transition={calmMotion(calm, { duration: 0.4 })}>
+          <span className="bw-face">{front}</span>
+          <span className="bw-face bw-back">{rear}</span>
+        </motion.span>
+      </span>
     </Spot>
   );
 }
@@ -161,9 +141,9 @@ function Pop({ k, delay, children }: { k: string; delay: number; children: React
     <motion.span
       key={k}
       className="bw-pop"
-      initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-      animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      transition={calm ? undefined : { ...POP, delay }}
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={calmMotion(calm, { ...POP, delay })}
     >
       {children}
     </motion.span>
@@ -207,19 +187,19 @@ export function DayStrip({ chain, pos, token, tokenLabel, open = null, forward =
   // While a card's panel is open the container is the big one in the panel: its old place stays empty, so a
   // drop on the card visibly lands instead of flying back.
   const away = open !== null && !forward;
-  const lid = calm ? undefined : "bw-token";
-  const step = calm ? 0 : forward ? 0.7 : 0.6;
+  // The stagger of a replay; calm mode drops it (calmMotion in Pop).
+  const step = forward ? 0.7 : 0.6;
 
   const tokenEl = (size: number) => {
     const pic = <Holder set={set} badge={values[pos]} size={size} kind={forward ? "ok" : undefined} />;
     if (token === "still")
       return (
-        <motion.span layoutId={lid} className="bw-token bw-still">
+        <motion.span layoutId="bw-token" className="bw-token bw-still" transition={calmMotion(calm, FLY)}>
           {pic}
         </motion.span>
       );
     return (
-      <Piece id="token" label={tokenLabel} disabled={token === "locked"} wiggle={walking} guide={walking} layoutId={lid} className="bw-token">
+      <Piece id="token" label={tokenLabel} disabled={token === "locked"} wiggle={walking} guide={walking} layoutId="bw-token" className="bw-token">
         {pic}
       </Piece>
     );
@@ -345,14 +325,14 @@ export function BackPanel({
   tryChip: { v: number; fwd: number } | null;
 }) {
   const k = useKitty();
-  const { calm } = k;
   const [ask, setAsk] = useState(false);
   return (
     <motion.div
       className="bw-panel"
       data-guide="tap"
-      initial={calm ? { opacity: 0 } : { opacity: 0, y: -12 }}
-      animate={calm ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={calmMotion(k.calm, POP)}
       onClick={(e) => {
         if ((e.target as Element).closest(".pl-piece, .pl-spot")) return;
         setAsk(true);
@@ -415,9 +395,9 @@ export const clockTime = (p: number) => 440 + p * 10;
  * tiles, one column at a time. While it is hers, every tile it has not passed listens; only the next is marked.
  */
 export function TimeStrip({ p, active, ready, checked }: { p: number; active: boolean; ready: boolean; checked: boolean }) {
-  const { calm } = useKitty();
   const t = clockTime(p);
-  const step = calm ? 0 : 0.6;
+  // The stagger of the replay; calm mode drops it (calmMotion in Pop).
+  const step = 0.6;
   return (
     <div className="bw-time">
       <span className="bw-tlabel" style={{ gridColumn: 1 }}>
@@ -468,7 +448,7 @@ export function TimeStrip({ p, active, ready, checked }: { p: number; active: bo
           disabled={!ready || !active}
           wiggle={active}
           guide={active}
-          layoutId={calm ? undefined : "bw-clock"}
+          layoutId="bw-clock"
           className="bw-clock"
         >
           {disp(t)}
@@ -531,7 +511,6 @@ const LOOK = `
 .bw-turn { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
 .bw-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; box-sizing: border-box; background: #fff; border: 3px solid #d99a55; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .bw-back { transform: rotateY(180deg); background: #eef0ff; border-color: #8f9bd9; }
-.bw-back-calm { transform: none; }
 .bw-evpic { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 30px; }
 .bw-cap { font-size: 15px; font-weight: 700; line-height: 1.15; text-align: center; }
 .bw-strip[data-size="compact"] .bw-cap { font-size: 14px; }
@@ -578,5 +557,4 @@ const LOOK = `
 .bw-clock { display: grid; place-items: center; width: 72px; height: 56px; font-size: 22px; font-weight: 800; background: #fff; border: 3px solid #3b2f2f; border-radius: 12px; }
 .bw-tchip { padding: 2px 10px; font-size: 17px; font-weight: 700; color: #2f6b24; background: #e7f8e1; border-radius: 999px; }
 .bw-tchip[data-at="start"] { justify-self: start; transform: translateX(-50%); }
-.bw-tap { display: inline-flex; }
 `;

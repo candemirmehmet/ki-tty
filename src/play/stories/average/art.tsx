@@ -38,18 +38,6 @@ export function TensRodSvg({ width = 120 }: { width?: number }) {
   );
 }
 
-export function GuetzliSvg({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8.6" fill="#e8b46a" stroke="#b9823f" strokeWidth="1" />
-      <circle cx="7" cy="7.5" r="1.3" fill="#5b3418" />
-      <circle cx="12.6" cy="8.4" r="1.1" fill="#5b3418" />
-      <circle cx="9" cy="12.8" r="1.2" fill="#5b3418" />
-      <circle cx="13.2" cy="13" r="0.9" fill="#5b3418" />
-    </svg>
-  );
-}
-
 /** A glass jar, drawn behind a column of Guetzli. */
 export function JarSvg() {
   return (
