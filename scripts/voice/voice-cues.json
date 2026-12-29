@@ -34288,14 +34288,6 @@
     "secondaryText": "Unutma: Her evde en çok 9 tane oturur. Her ev, sağdaki komşusunun 10 katı değerindedir: 1, 10, 100, 1000. Bunlar 10'un kuvvetleri."
   },
   {
-    "cueId": "neighbours.next",
-    "category": "neighbours",
-    "emotion": "warm",
-    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
-    "primaryText": "Weiter",
-    "secondaryText": "Devam"
-  },
-  {
     "cueId": "neighbours.add_done",
     "category": "neighbours",
     "emotion": "warm",
