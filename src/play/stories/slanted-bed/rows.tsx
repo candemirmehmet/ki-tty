@@ -26,7 +26,7 @@ export function useRowCount(o: { rows: number; width: number; c0: number; counti
     tap(r) {
       k.cut();
       if (tapped.includes(r)) {
-        sfx.lookAgain();
+        k.react("wrongPick");
         k.say(T.rowAgain, { mood: "thinking" });
         return;
       }

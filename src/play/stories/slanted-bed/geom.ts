@@ -1,6 +1,7 @@
 // Pure geometry of the beds: polygons in grid units (x = columns from the left, y = rows up from the bed's
 // bottom edge), the part of every cell a polygon covers, cuts, whole-square counts and the option builder.
 // No React here, so the numbers can be checked in Node.
+import { poolOptions } from "../../kit/practice.ts";
 
 export type Pt = readonly [x: number, y: number];
 export type Poly = readonly Pt[];
@@ -308,8 +309,7 @@ export function fanLines(base: number, top: number, slot: number, seed: number, 
   return lines.sort((p, q) => p.bx - q.bx);
 }
 
-// Options: the right number and two tempting ones, the right one smallest, middle or largest by turns.
-export type Slot = "smallest" | "middle" | "largest";
+// Options: the right number and two tempting ones; the right one's place follows the kit's place rule (B15).
 export interface Tempting<L> {
   readonly n: number;
   readonly why: L;
@@ -325,28 +325,13 @@ function clean<L>(pool: readonly Tempting<L>[], right: number): Tempting<L>[] {
   });
 }
 
-/** Two of a pool, picked by a seed. */
-function two<L>(pool: readonly Tempting<L>[], seed: number): Tempting<L>[] {
-  if (pool.length <= 2) return [...pool];
-  const i = at(seed, pool.length);
-  const rest = pool.filter((_, k) => k !== i);
-  return [pool[i], rest[at((seed * 5.3) % 1, rest.length)]];
-}
-
-export function buildOptions<L>(right: number, pool: readonly Tempting<L>[], slot: Slot, seed: number): { options: number[]; why: Map<number, L> } {
+/**
+ * The right number and two tempting ones from the pool (smallest first), through the kit's `poolOptions` under `key`:
+ * the right one's place is never the same three times running (B15). `why` holds each shown slip's line.
+ */
+export function keyedOptions<L>(right: number, pool: readonly Tempting<L>[], key: string, rand?: () => number): { options: number[]; why: Map<number, L> } {
   const all = clean(pool, right);
-  const smaller = all.filter((t) => t.n < right);
-  const larger = all.filter((t) => t.n > right);
-  // The other end before the middle: a middle-first fallback put the right number in the middle in over half the rounds.
-  const tries: Slot[] = slot === "smallest" ? ["smallest", "largest", "middle"] : slot === "largest" ? ["largest", "smallest", "middle"] : ["middle", "smallest", "largest"];
-  let chosen: Tempting<L>[] = [];
-  for (const s of tries) {
-    if (s === "smallest" && larger.length >= 2) chosen = two(larger, seed);
-    else if (s === "largest" && smaller.length >= 2) chosen = two(smaller, seed);
-    else if (s === "middle" && smaller.length >= 1 && larger.length >= 1)
-      chosen = [smaller[at(seed, smaller.length)], larger[at((seed * 3.1) % 1, larger.length)]];
-    if (chosen.length === 2) break;
-  }
-  const why = new Map<number, L>(chosen.map((t) => [t.n, t.why]));
-  return { options: [right, ...chosen.map((t) => t.n)].sort((p, q) => p - q), why };
+  const options = poolOptions(right, all.map((t) => t.n), { count: 3, key, rand });
+  const why = new Map<number, L>(all.filter((t) => options.includes(t.n)).map((t) => [t.n, t.why]));
+  return { options, why };
 }
