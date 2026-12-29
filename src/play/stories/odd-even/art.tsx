@@ -1,7 +1,7 @@
 // Pictures, the sock piles and the shared bits of the odd-even story.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { CountBadge, JudgeButtons, KIT, sfx, useKitty } from "../../kit/index.ts";
+import { CountBadge, JudgeButtons, useKitty } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export const SOCK = "#2EC4B6";
@@ -133,24 +133,6 @@ export function OddEvenButtons({ onPick }: { onPick: (c: "even" | "odd") => void
   );
 }
 
-/** The way back inside an extra example or a practice round. */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <button
-      type="button"
-      className="oe-back"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
-    </button>
-  );
-}
-
 /** The number with its last digit marked. */
 export function LastDigit({ n }: { n: number }) {
   const s = String(n);
@@ -171,11 +153,11 @@ export const LOOK = `
 .oe-peg { width: 8px; height: 14px; margin-bottom: -5px; background: #e8a33d; border-radius: 2px; z-index: 1; }
 .oe-pockets { display: flex; justify-content: center; gap: 14px; }
 .oe-pocket { position: relative; display: flex; gap: 2px; padding: 6px; background: #f3ede3; border: 3px solid #e2d6c2; border-radius: 18px; }
-.oe-pocket[data-full="true"] { background: #dff5f2; border-color: #2ec4b6; }
+.oe-pocket[data-full="true"] { background: #dff5f2; border-color: var(--teal); }
 .oe-pocket[data-lonely="true"] { border-color: #f4b942; border-style: dashed; }
 .oe-slot { display: grid; place-items: center; width: 52px; height: 66px; padding: 0; border-radius: 12px; }
 .oe-pile { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 290px; min-height: 56px; }
-.oe-pair { position: relative; display: inline-flex; padding: 3px 6px; background: #dff5f2; border: 2px solid #2ec4b6; border-radius: 14px; }
+.oe-pair { position: relative; display: inline-flex; padding: 3px 6px; background: #dff5f2; border: 2px solid var(--teal); border-radius: 14px; }
 .oe-pair > svg + svg { margin-left: -6px; }
 .oe-pair[data-fresh="true"] { background: #fff4d6; border-color: #f4b942; }
 .oe-lonely { display: inline-flex; padding: 3px 4px; border: 2px dashed #f4b942; border-radius: 14px; }
@@ -195,8 +177,6 @@ export const LOOK = `
 .oe-controls p { flex-basis: 100%; margin: 0; font-size: 17px; text-align: center; }
 .oe-bags { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .oe-bag { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 70px; padding: 6px 2px; background: #e9d6b4; border: 3px solid #b08c5c; border-radius: 12px 12px 22px 22px; font-size: 16px; }
-.oe-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.oe-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .oe-kids { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 4px 10px; max-width: 520px; min-height: 150px; }
 .oe-kids[data-lined="true"] { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; gap: 4px 12px; max-width: none; }
 .oe-kid { position: relative; display: inline-flex; }
@@ -207,8 +187,8 @@ export const LOOK = `
 .oe-shoe { position: relative; display: inline-flex; }
 .oe-shelf { display: grid; grid-template-columns: repeat(5, 84px); gap: 8px; }
 .oe-box { position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px; background: #fff; border: 3px solid #e2d6c2; border-radius: 10px; font-size: 18px; }
-.oe-box[data-on="true"] { border-color: #6c7bd9; background: #eef0fb; }
+.oe-box[data-on="true"] { border-color: var(--violet); background: #eef0fb; }
 .oe-box-pairs { display: flex; gap: 2px; }
-.oe-box-pairs i { width: 10px; height: 8px; background: #6c7bd9; border-radius: 4px 4px 2px 2px; }
+.oe-box-pairs i { width: 10px; height: 8px; background: var(--violet); border-radius: 4px 4px 2px 2px; }
 .oe-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
 `;
