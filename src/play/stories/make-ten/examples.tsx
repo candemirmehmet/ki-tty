@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, Decision, Hint, MoreExamples, PickPlace, PracticeBar, Scene, Spot, Txt, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, Card, Decision, Hint, MoreExamples, PickPlace, PracticeBar, SHOW_BEAT, Scene, Spot, TapButton, Txt, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { EggSvg, FrankenSvg, MARBLE } from "./art.tsx";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
@@ -70,7 +70,7 @@ export function ExampleScene({
   useEffect(() => {
     k.setHat(null);
     k.say(t.scene, { mood: "curious", then: () => k.say(t.same, { mood: "proud", then: () => k.say(t.doIt) }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the example's opening lines, once (the scene is keyed per example)
 
   const place = (piece: string, spot: string): boolean => {
     const i = Number(piece.split(":")[1]);
@@ -86,8 +86,7 @@ export function ExampleScene({
         k.react("hop");
         k.say(pick(t.ten, v[list[0]]), { mood: "happy", then: () => k.say(t.doLast) });
       } else {
-        k.setMood("thinking");
-        sfx.lookAgain();
+        k.react("wrongPick");
         const c = list.find((a) => v.some((x, j) => !list.includes(j) && v[a] + x === 10));
         const p = c === undefined ? -1 : v.findIndex((x, j) => !list.includes(j) && v[c] + x === 10);
         if (c !== undefined && p >= 0) {
@@ -102,10 +101,10 @@ export function ExampleScene({
       const total = s + v[list[2]];
       k.say(joined(s, T.plus, v[list[2]], T.gives, total), { queue: true });
       if (s === 10) {
-        k.later(900, () => k.react("cheer"));
+        k.later(SHOW_BEAT.long, () => celebrate(k, "task"));
         k.say(t.done, { mood: "proud", queue: true });
       } else {
-        sfx.done();
+        celebrate(k, "step");
         k.say(T.pDoneOther, { mood: "curious", queue: true });
       }
       k.say(onMore ? T.exNextDo : T.exLastDo, { queue: true });
@@ -167,9 +166,9 @@ export function ExampleScene({
                 <Steps values={parts.map((p) => p.n)} />
                 {!done && inBox.length > 0 && (
                   <Tap on={offPair}>
-                    <button type="button" className="mt-empty" onClick={empty}>
+                    <TapButton className="mt-empty" quiet onClick={empty}>
                       <Txt line={t.clear} />
-                    </button>
+                    </TapButton>
                   </Tap>
                 )}
               </div>
