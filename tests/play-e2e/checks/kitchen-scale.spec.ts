@@ -161,7 +161,7 @@ test("walk:kitchen-scale-verdicts-fit: heavy and claim verdicts in one row; clai
   await shot(page, info, ID, "claim-verdicts");
 });
 
-test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round, empties the pan, says the opener in Turkish", TAGS, async ({ page, walk }, info) => {
+test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round and her weights, says the line again in Turkish", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(240_000);
   await walk.open(ID);
@@ -183,10 +183,10 @@ test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round, empt
   const step = await walk.currentStep();
   const before = (await walk.heard()).length;
   await walk.setLang("tr");
-  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "the opener in Turkish" }).toBeGreaterThan(before);
+  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "the line again in Turkish" }).toBeGreaterThan(before);
   await page.waitForTimeout(1500);
   expect(await walk.currentStep(), "the same step").toBe(step);
-  await expect(table(page), "the pan emptied").toHaveAttribute("data-weights", "0");
+  await expect(table(page), "her weight stays in the pan").toHaveAttribute("data-weights", "1");
   expect(await kindOf(page), "the same kind").toBe(kind);
   expect(`${await table(page).getAttribute("data-g")}|${await table(page).getAttribute("data-target")}`, "the same numbers").toBe(numbers);
   const heard = (await walk.heard()).slice(before);
@@ -194,7 +194,7 @@ test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round, empt
   await checkScreen(walk, "practice in Turkish", TABLETS.includes(info.project.name));
 });
 
-test("walk:kitchen-scale-lang-after-done: Turkish during Oma's pour in a steep fewest round rebuilds the board, and the round can be laid again", TAGS, async ({ page, walk }, info) => {
+test("walk:kitchen-scale-lang-after-done: Turkish during Oma's pour in a steep fewest round keeps the solved round and its bar", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(300_000);
   await walk.open(ID);
@@ -207,17 +207,15 @@ test("walk:kitchen-scale-lang-after-done: Turkish during Oma's pour in a steep f
   await layAll(page, walk, greedy(target));
   await expect(table(page), "the pour runs").toHaveAttribute("data-pour", "pouring", { timeout: 3000 });
   await expect(again(page), "the bar after the round").toBeVisible({ timeout: 3000 });
+  const laid = await table(page).getAttribute("data-weights");
   await walk.setLang("tr");
   await page.waitForTimeout(1200);
-  await expect(table(page), "the pan emptied").toHaveAttribute("data-weights", "0");
-  await expect(table(page), "no flour on the left").toHaveAttribute("data-pour", "idle");
+  await expect(table(page), "her weights stay in the pan").toHaveAttribute("data-weights", String(laid));
   await expect(table(page), "the same round").toHaveAttribute("data-target", String(target));
-  await expect(again(page), "the bar waits for the new answer").toHaveCount(0);
-  await expect(page.locator(".pl-turn[data-turn='watch']"), "no watch left from the old pour").toHaveCount(0, { timeout: 3000 });
-  await layAll(page, walk, greedy(target), "tr");
-  await expect(table(page), "the pour runs again").toHaveAttribute("data-pour", /pouring|poured/, { timeout: 3000 });
-  await expect(again(page), "the bar after the round in Turkish").toBeVisible({ timeout: 5000 });
-  await checkScreen(walk, "fewest relaid in Turkish", TABLETS.includes(info.project.name));
+  await expect(table(page), "Oma's pour goes on to the end").toHaveAttribute("data-pour", "poured", { timeout: 5000 });
+  await expect(again(page), "the bar stays, in Turkish").toBeVisible({ timeout: 3000 });
+  await expect(page.locator(".pl-turn[data-turn='watch']"), "no watch left once the pour is over").toHaveCount(0, { timeout: 5000 });
+  await checkScreen(walk, "solved fewest round in Turkish", TABLETS.includes(info.project.name));
 });
 
 test("walk:kitchen-scale-leave-mid-show: Nochmal during the flour pour ends the show and says only the new round's lines", TAGS, async ({ page, walk }, info) => {
@@ -366,6 +364,7 @@ test("walk:kitchen-scale-calm-wrong: calm mode, a wrong kilo pick tips the scale
   await page.waitForTimeout(800);
   await pickWrongWhy(page, walk);
   await expect(page.locator(".pl-story .ks-sign"), "the 1 kg = 1 kg sign lights").toHaveAttribute("data-pulse", "true", { timeout: 2000 });
+  await expect(page.locator(".pl-story .ks-sign"), "with the kit's still calm glow").toHaveClass(/pl-glow/);
 });
 
 test("walk:kitchen-scale-table-holds: the scale table keeps its place on every step", TAGS, async ({ page, walk }, info) => {

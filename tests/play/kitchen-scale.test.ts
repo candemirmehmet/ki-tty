@@ -9,11 +9,9 @@ import {
   grams,
   greedy,
   kiloOptions,
-  relang,
   twoUnits,
   weighOptions,
 } from "../../src/play/stories/kitchen-scale/draws.ts";
-import type { KsRound } from "../../src/play/stories/kitchen-scale/draws.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
 
@@ -150,28 +148,5 @@ describe("kitchen-scale big pairs", () => {
         expect(p.heavier === bigger).toBe(truth);
       }
     }
-  });
-});
-
-describe("kitchen-scale language switch", () => {
-  it("relang keeps the kind and the numbers and empties the pan", () => {
-    const r: KsRound = {
-      kind: "weigh",
-      g: 450,
-      t: 0,
-      x: 0,
-      truth: false,
-      claim: false,
-      slip: 0,
-      pair: null,
-      sack: "nuts",
-      pan: ["w200a", "w200b", "w50"],
-      placed: {},
-    };
-    const n = relang(r);
-    expect(n.kind).toBe("weigh");
-    expect(n.g).toBe(450);
-    expect(n.sack).toBe("nuts");
-    expect(n.pan).toEqual([]);
   });
 });
