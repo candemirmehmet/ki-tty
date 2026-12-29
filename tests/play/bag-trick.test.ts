@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Band } from "../../src/play/kit/practice.ts";
 import { SPEC, STEEP, addOf, cfgOf, exBOptions, exCLine, exCOptions, readLine, readOptions, specOf, tipLine, tipOptions } from "../../src/play/stories/bag-trick/draws.ts";
 import type { Kind, RoundSpec } from "../../src/play/stories/bag-trick/draws.ts";
+import { T } from "../../src/play/stories/bag-trick/text.ts";
 import { groups } from "../../src/play/stories/bag-trick/trick.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
@@ -113,11 +113,9 @@ describe("bag-trick", () => {
   it("every wrong tip option has a fitting line", () => {
     const rand = mulberry32(11);
     // tipOther and tipThird name no number, so they fit any filler.
-    const text = readFileSync(new URL("../../src/play/stories/bag-trick/text.ts", import.meta.url), "utf8");
-    for (const key of ["tipOther", "tipThird"]) {
-      const m = new RegExp(`\\n  ${key}: \\{([\\s\\S]*?)\\}, // NEW`).exec(text);
-      expect(m, key).not.toBeNull();
-      expect(m![1]).not.toMatch(/\d/);
+    for (const key of ["tipOther", "tipThird"] as const) {
+      expect(T[key].de, key).not.toMatch(/\d/);
+      expect(T[key].tr, key).not.toMatch(/\d/);
     }
     for (const [kind, share, add] of tipQuestions()) {
       for (let i = 0; i < 12; i++) {

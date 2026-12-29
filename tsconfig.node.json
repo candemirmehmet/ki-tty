@@ -16,5 +16,5 @@
     "vite.config.ts",
     "playwright.config.ts"
   ],
-  "exclude": ["tests/component", "tests/setup", "tests/play", "tests/play-e2e"]
+  "exclude": ["tests/component", "tests/setup", "tests/play", "tests/play-e2e", "tests/kit"]
 }

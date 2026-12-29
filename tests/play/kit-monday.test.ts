@@ -1,4 +1,4 @@
-// The play project has no DOM, so these read the kit's source text, as kit-props.test.ts does.
+// These read the kit stylesheet and README as text; the components themselves are render-tested in tests/kit.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -10,14 +10,7 @@ function outsideHoverMedia(css: string): string {
 }
 
 describe("kit: Monday batch", () => {
-  const ui = src("ui.tsx");
   const css = src("play.css");
-
-  it("BigButton hover lifts the button and keeps its size (MB-2)", () => {
-    const fn = ui.slice(ui.indexOf("function BigButton("), ui.indexOf("export interface JudgeChoice"));
-    expect(fn).toMatch(/whileHover=\{[^}]*\{ y: -3 \}\}/);
-    expect(fn).not.toMatch(/whileHover=\{[^}]*scale/);
-  });
 
   it("the your-turn pop in a compact row peaks lower than elsewhere", () => {
     const rule = css.match(/\[data-pl-turn="you"\] \.pl-actions\[data-compact\] \[data-pop\] \{ animation: (pl-[\w-]+) /);
@@ -41,10 +34,7 @@ describe("kit: Monday batch", () => {
     expect(css).toMatch(/@media \(hover: hover\) \{[^}]*\.pl-grid-tap:hover[^}]*\}\s*\.pl-grid-tap\[aria-disabled="true"\]:hover/);
   });
 
-  it("JudgeButtons takes an optional order kept by its caller (MB-5)", () => {
-    const fn = ui.slice(ui.indexOf("export function JudgeButtons<"), ui.indexOf("export function", ui.indexOf("export function JudgeButtons<") + 1));
-    expect(fn).toMatch(/order\?: readonly number\[\]/);
-    expect(fn).toMatch(/useMountOrder\(choices\.length\)/);
+  it("the README names JudgeButtons' order prop (MB-5)", () => {
     expect(src("README.md")).toMatch(/JudgeButtons[^\n]*`order`/);
   });
 

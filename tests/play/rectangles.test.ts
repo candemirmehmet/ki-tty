@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HUNT, LONELY_RIGHT, LONELY_SLIPS, MOST, SPEC, STEEP_FIRST, lonelyOptions, prepare, steepPick } from "../../src/play/stories/rectangles/draws.ts";
 import type { SteepKind, SteepLast } from "../../src/play/stories/rectangles/draws.ts";
+import { T } from "../../src/play/stories/rectangles/text.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
 
@@ -66,8 +66,7 @@ describe("rectangles steep rounds", () => {
   });
 
   it("offers 9 and one slip with its own line; 9 is sometimes first, sometimes last", () => {
-    const text = readFileSync(new URL("../../src/play/stories/rectangles/text.ts", import.meta.url), "utf8");
-    for (const slip of LONELY_SLIPS) expect(text).toMatch(new RegExp(`\\blonely${slip}:`));
+    for (const slip of LONELY_SLIPS) expect(T).toHaveProperty(`lonely${slip}`);
     const rand = mulberry32(5);
     const places = new Set<number>();
     for (let j = 0; j < 24; j++) {

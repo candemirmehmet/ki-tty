@@ -18,7 +18,8 @@
     "walk": "playwright test -c playwright.play.config.ts",
     "text:check": "node scripts/text-check.ts",
     "voice:cues": "tsx --tsconfig tsconfig.app.json scripts/voice/extract-cues.ts",
-    "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue"
+    "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue",
+    "lint": "eslint src tests tools scripts"
   },
   "dependencies": {
     "motion": "14.14.0",
@@ -27,6 +28,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/eslint-parser": "8.1.8",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
@@ -35,6 +38,8 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "jsdom": "31.0.1",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
