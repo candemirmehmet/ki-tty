@@ -1,7 +1,7 @@
 // Pictures, the sock piles and the shared bits of the odd-even story.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { CountBadge, JudgeButtons, useKitty } from "../../kit/index.ts";
+import { CountBadge, JudgeButtons, calmMotion, useKitty } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export const SOCK = "#2EC4B6";
@@ -69,7 +69,7 @@ export function LonelySock({ size = 28, layoutId }: { size?: number; layoutId?: 
       className="oe-lonely"
       layoutId={k.calm ? undefined : layoutId}
       animate={k.calm ? undefined : { rotate: [0, -9, 9, 0] }}
-      transition={k.calm ? undefined : { duration: 1.6, repeat: Infinity, repeatDelay: 1.4 }}
+      transition={calmMotion(k.calm, { duration: 1.6, repeat: Infinity, repeatDelay: 1.4 })}
     >
       <SockSvg size={size} />
     </motion.span>
