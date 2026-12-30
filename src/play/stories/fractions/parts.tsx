@@ -1,20 +1,5 @@
 // Pictures and small pieces for the fractions story.
 import { useId } from "react";
-import type { ReactNode } from "react";
-import { TapButton } from "../../kit/index.ts";
-
-/**
- * NEW: "Noch ein Beispiel". Not a kit BigButton on purpose: the show-me hand points at a lone BigButton,
- * and this one is a choice beside the practice bar, never the next move. Kept white and without the arrow:
- * the kit's MoreExamples would add "▶" to its name (text freeze). The pill look comes from `.fr-back`.
- */
-export function MoreButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <TapButton className="fr-back fr-more" onClick={onClick}>
-      {children}
-    </TapButton>
-  );
-}
 
 /** A written fraction, number over number. */
 export function Frac({ n, d, big = false }: { n: number | string; d: number; big?: boolean }) {
@@ -231,12 +216,10 @@ export const LOOK = `
 .fr-frac[data-big="true"] { font-size: 30px; }
 .fr-frac > span:first-child { border-bottom: 3px solid currentColor; padding: 0 4px; }
 .fr-eqs { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
-.fr-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
 .fr-tap { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 10px; font: inherit; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 20px; cursor: pointer; }
 .fr-tap:not(:disabled) { border-color: var(--violet); box-shadow: 0 4px 0 #c9cff3; }
 @media (hover: hover) { .fr-tap:not(:disabled):hover { background: #fff7d1; } }
 .fr-tap:disabled { cursor: default; }
-.fr-more { font-size: 24px; font-weight: 700; }
 .fr-ghost { position: absolute; pointer-events: none; opacity: 0.85; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25)); }
 .fr-ghost-v { left: 90px; top: 58px; }
 .fr-ghost-h { left: 92px; top: 58px; transform: rotate(90deg); }

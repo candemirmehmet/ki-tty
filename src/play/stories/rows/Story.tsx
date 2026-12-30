@@ -3,6 +3,7 @@ import {
   Actions,
   BackPill,
   BigButton,
+  MoreExamples,
   Hint,
   PracticeBar,
   PractiseButton,
@@ -25,7 +26,7 @@ import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { PRACTICE } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { EXAMPLES, RowsExample } from "./Example.tsx";
-import { ChairSvg, LOOK, MoreButton, TurnIcon, countRows, rowColor } from "./parts.tsx";
+import { ChairSvg, LOOK, TurnIcon, countRows, rowColor } from "./parts.tsx";
 import { C, ChairBoard, ComparePics, EggScene, R, SLOTS, openRow } from "./Scenes.tsx";
 import { RowsRound } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -306,9 +307,10 @@ export function RowsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  // Not a kit BigButton on purpose: next to the practice entry it is one choice of several, so the show-me
-  // hand must not take it for "the only button".
-  const moreBtn = (onClick: () => void) => <MoreButton onClick={onClick} />;
+  // The kit's MoreExamples without its "▶" (text freeze, C1), locked during a show (O5). It is one choice of
+  // several, so the show-me hand stays where it was: on «Jetzt üben» (marked `guide`) beside it, and in practice
+  // it sits in a `.pl-practice` wrapper after the bar, which the hand passes over for "Nochmal".
+  const moreBtn = (onClick: () => void) => <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />;
 
   const open = openRow(placed);
   useWatch(demo || checking);
@@ -326,7 +328,7 @@ export function RowsStory() {
       return (
         <RowsExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
-          <PractiseButton onClick={() => goPractice({ kind: "examples", nav })} />
+          <PractiseButton guide onClick={() => goPractice({ kind: "examples", nav })} />
         </RowsExample>
       );
     }
@@ -342,7 +344,9 @@ export function RowsStory() {
       <RowsRound key={`${s.visit}-${practice.round}`} r={practice.nums.r} c={practice.nums.c}>
         <BackPill onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
-        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+        <span className="pl-practice">
+          {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+        </span>
       </RowsRound>
     );
   }
@@ -425,7 +429,7 @@ export function RowsStory() {
         {step === "idea" && eggTurns > 0 && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
-            <PractiseButton onClick={() => goPractice({ kind: "idea" })} />
+            <PractiseButton guide onClick={() => goPractice({ kind: "idea" })} />
             <Hint line={T.doNext} silent />
           </>
         )}

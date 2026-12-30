@@ -4,6 +4,7 @@ import {
   BackPill,
   BigButton,
   Hint,
+  MoreExamples,
   JudgeButtons,
   MathCard,
   PracticeBar,
@@ -24,7 +25,7 @@ import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { CutBoard, LayBoard, QUARTERS, qid } from "./Boards.tsx";
 import type { CutSpot } from "./Boards.tsx";
 import { EXAMPLES, FractionsExample } from "./Example.tsx";
-import { Frac, HalfSvg, LOOK, MoreButton, PizzaSvg } from "./parts.tsx";
+import { Frac, HalfSvg, LOOK, PizzaSvg } from "./parts.tsx";
 import type { Cut } from "./parts.tsx";
 import { FractionsRound, useFracPractice } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -297,10 +298,13 @@ export function FractionsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
+  // "Noch ein Beispiel": the kit's MoreExamples without its "▶" (text freeze), locked during a show (O5). It is a
+  // choice beside the practice bar, never the next move: inside a `.pl-practice` wrapper the show-me hand does not
+  // take it for the only big button.
   const moreBtn = (onClick: () => void) => (
-    <MoreButton onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </MoreButton>
+    <span className="pl-practice">
+      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
+    </span>
   );
 
   if (s.step === "examples") {

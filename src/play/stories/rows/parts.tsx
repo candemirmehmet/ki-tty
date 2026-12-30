@@ -1,20 +1,6 @@
 // Pictures and the chair grid for the rows story.
-import { CountBadge, TapButton, useKitty } from "../../kit/index.ts";
+import { CountBadge } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
-import { T } from "./text.ts";
-
-/**
- * "Noch ein Beispiel": a real button look, but its own class, so the show-me hand never picks it alone. Not the
- * kit's MoreExamples: that adds "▶" to the label (text freeze, C1).
- */
-export function MoreButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <TapButton className="rw-back rw-more" onClick={onClick}>
-      {k.t(T.moreBtn)}
-    </TapButton>
-  );
-}
 
 /** NEW: counting row by row; the row totals light up and KI-tty says each running total aloud. */
 export function countRows(count: Counting, key: string, rows: number, per: number, step: number, then?: () => void): void {
@@ -158,9 +144,6 @@ export const LOOK = `
 .rw-small { flex-basis: 100%; margin: 0; font-size: 17px; text-align: center; }
 .rw-turnlabel { display: inline-flex; align-items: center; gap: 10px; }
 .rw-pbox { display: grid; place-items: center; }
-.rw-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; color: var(--ink); background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.rw-more { font-weight: 700; border-color: var(--violet); box-shadow: 0 4px 0 #d9dcf5; }
-@media (hover: hover) { .rw-more:hover { background: #f4f5ff; } }
 .rw-pic-row[data-now="true"] { box-shadow: 0 0 0 3px var(--violet); }
 .rw-slot.rw-later { cursor: default; opacity: 0.5; }
 @media (hover: hover) { .rw-slot.rw-later:hover { background: transparent; } }
