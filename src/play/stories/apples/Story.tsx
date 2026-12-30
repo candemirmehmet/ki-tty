@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import {
   Actions,
   AppleSvg,
+  BackPill,
   BasketSvg,
   BigButton,
   Card,
@@ -224,19 +225,16 @@ export function ApplesStory() {
           onDone={() => setRoundDone(true)}
         />
         <Actions>
-          {/* Not a BigButton: the show-me hand must not take the way back for the one thing to do. Navigation: never
-              locked by a show and it turns the page, like the kit's BackPill (its own words, so not a BackPill). */}
-          <button
-            type="button"
-            className="ap-back"
+          {/* Not a BigButton: the show-me hand must not take the way back for the one thing to do. The kit BackPill
+              with its own words (O5 ruling 6): never locked by a show, it turns the page. */}
+          <BackPill
+            arrowInName
+            line={T.toExamples}
             onClick={() => {
-              sfx.page();
               keepExample.current = true;
               s.go("examples");
             }}
-          >
-            ◀ <Txt line={T.toExamples} />
-          </button>
+          />
           <PracticeBar practice={newRound} guide={roundDone} />
         </Actions>
         {look}

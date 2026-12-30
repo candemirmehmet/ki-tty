@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   KIT,
@@ -460,8 +461,8 @@ export function GardenStory() {
         ex={ex}
         nav={
           <>
-            <NavBtn dir="back" line={exFrom === "practice" ? T.backPractice : T.backIdea} onClick={() => s.go(exFrom)} />
-            <NavBtn dir="on" line={T.moreBtn} onClick={nextExample} />
+            <BackPill line={exFrom === "practice" ? T.backPractice : T.backIdea} onClick={() => s.go(exFrom)} />
+            <NavBtn line={T.moreBtn} onClick={nextExample} />
           </>
         }
       >
@@ -489,8 +490,8 @@ export function GardenStory() {
         steep={practice.band === "steep"}
         nav={
           <>
-            <NavBtn dir="back" line={prFrom === "example" ? T.backExample : T.backIdea} onClick={() => s.go(prFrom)} />
-            <NavBtn dir="on" line={T.moreBtn} onClick={() => s.go("example")} />
+            <BackPill line={prFrom === "example" ? T.backExample : T.backIdea} onClick={() => s.go(prFrom)} />
+            <NavBtn line={T.moreBtn} onClick={() => s.go("example")} />
           </>
         }
       >

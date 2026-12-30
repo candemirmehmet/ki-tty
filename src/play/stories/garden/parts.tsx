@@ -620,15 +620,15 @@ export function useTalkCount() {
 export type TalkCount = ReturnType<typeof useTalkCount>;
 
 /**
- * A small way-back or way-on button in the corner of an example or a practice round (48 px high). Navigation, so a
- * plain button: like BackArrow it is never locked by KI-tty's show. Its labels (T.backPractice, T.backIdea, T.moreBtn) are not the
- * kit BackPill's word, so it stays the garden's own (text freeze).
+ * The small way-on button in the corner of an example or a practice round (48 px high), beside the kit BackPill.
+ * Navigation, so a plain button: like BackArrow it is never locked by KI-tty's show. Its label (T.moreBtn) is not a kit
+ * word, so it stays the garden's own (text freeze).
  */
-export function NavBtn({ line, dir, onClick }: { line: Bi; dir: "back" | "on"; onClick: () => void }) {
+export function NavBtn({ line, onClick }: { line: Bi; onClick: () => void }) {
   const k = useKitty();
   return (
     <button type="button" className="gd-nav" onClick={onClick}>
-      {dir === "back" && <span aria-hidden="true">◀</span>} {k.t(line)} {dir === "on" && <span aria-hidden="true">▶</span>}
+      {k.t(line)} <span aria-hidden="true">▶</span>
     </button>
   );
 }

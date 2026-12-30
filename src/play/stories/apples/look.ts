@@ -26,6 +26,4 @@ export const LOOK = `
 .ap-equations { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
 .ap-round-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .ap-round-actions > div { display: flex; justify-content: center; gap: 24px; }
-.ap-back { display: inline-flex; align-items: center; gap: 10px; min-height: 64px; padding: 12px 28px; font: inherit; font-size: 24px; color: var(--ink); background: #fff; border: 3px solid #b9bff0; border-radius: 999px; box-shadow: 0 4px 0 #0002; cursor: pointer; }
-@media (hover: hover) { .ap-back:hover { background: #f4f5ff; } }
 `;
