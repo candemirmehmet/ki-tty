@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, Decision, Hint, MoreExamples, PickPlace, PracticeBar, SHOW_BEAT, Scene, Spot, TapButton, Txt, at, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackPill, Card, Decision, Hint, MoreExamples, PickPlace, PracticeBar, SHOW_BEAT, Scene, Spot, TapButton, Txt, at, celebrate, joined, pick, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { EggSvg, FrankenSvg, MARBLE } from "./art.tsx";
 import { Board, Frames, HeapPiece, HelpFrame, MakeTenLook, Steps, Tap } from "./parts.tsx";
@@ -181,9 +181,7 @@ export function ExampleScene({
         </PickPlace>
       </Scene>
       <Actions>
-        <BigButton tone="plain" quiet onClick={onBack}>
-          ◀ <Txt line={backLine} />
-        </BigButton>
+        <BackPill arrowInName line={backLine} onClick={onBack} />
         {!done && <Hint line={offPair ? t.retry : inBox.length >= 2 ? t.doLast : t.doIt} />}
         {done && (
           <>

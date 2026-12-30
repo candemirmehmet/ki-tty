@@ -7,7 +7,8 @@ import {
   MathCard,
   NumberChoices,
   Person,
-  MoreExamples, PracticeBar,
+  MoreExamples,
+  PracticeBar,
   SHOW_BEAT,
   Scene,
   StartButton,
@@ -133,7 +134,7 @@ export function BalanceStory() {
   // The kit's MoreExamples without its "▶": the label stays (FT47). Locked during a show (O5).
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
+      <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />
     </span>
   );
 

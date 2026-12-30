@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   GuetzliSvg,
   Hint,
@@ -293,9 +294,7 @@ export function PatternStory() {
           steep={practice.band === "steep"}
           round={practice.round}
           back={
-            <BigButton tone="plain" onClick={() => toExample(exIndex)}>
-              ◀ <Txt line={T.toExamples} />
-            </BigButton>
+            <BackPill arrowInName line={T.toExamples} onClick={() => toExample(exIndex)} />
           }
           bar={(roundDone) => <PracticeBar practice={practice} guide={roundDone} />}
         />
@@ -309,13 +308,9 @@ export function PatternStory() {
     const last = exIndex === EXAMPLE_ORDER.length - 1;
     const back =
       exIndex === 0 ? (
-        <BigButton tone="plain" onClick={() => s.go("idea")}>
-          ◀ <Txt line={T.backToIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToIdea} onClick={() => s.go("idea")} />
       ) : (
-        <BigButton tone="plain" onClick={() => toExample(exIndex - 1)}>
-          ◀ <Txt line={T.prevExample} />
-        </BigButton>
+        <BackPill arrowInName line={T.prevExample} onClick={() => toExample(exIndex - 1)} />
       );
     const nextId = EXAMPLE_ORDER[exIndex + 1];
     const forward = (

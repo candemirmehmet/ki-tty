@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   JudgeButtons,
@@ -168,9 +169,7 @@ export function NeighboursStory() {
 
   const next = (onClick: () => void) => <NextButton onClick={onClick} />;
   const backBtn = (
-    <BigButton tone="plain" onClick={toChooser}>
-      ◀ <Txt line={T.back} />
-    </BigButton>
+    <BackPill arrowInName line={T.back} onClick={toChooser} />
   );
 
   // The second worked sum, on the same dot: the board changes at once, the new Worker says its own opening.

@@ -4,7 +4,8 @@ import {
   BackPill,
   Hint,
   JudgeButtons,
-  MoreExamples, PracticeBar,
+  MoreExamples,
+  PracticeBar,
   PractiseButton,
   Scene,
   StartButton,
@@ -265,7 +266,7 @@ export function WordPatternsStory() {
   // reads `.pl-practice` as the practice bar, so no other screen uses that wrapper.
   const moreBtn = (onClick: () => void, inBar = false) => {
     const btn = (
-      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
+      <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />
     );
     return inBar ? <div className="pl-practice">{btn}</div> : btn;
   };

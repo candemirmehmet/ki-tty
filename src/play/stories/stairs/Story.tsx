@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
+  BackPill,
   Card,
   Hint,
   JudgeButtons,
@@ -12,7 +12,6 @@ import {
   Scene,
   StartButton,
   TitleCard,
-  Txt,
   at,
   celebrate,
   pick as pickLine,
@@ -249,9 +248,7 @@ export function StairsStory() {
     const round = practice.round;
     const bar = (
       <div className="stairs-bar">
-        <BigButton tone="plain" quiet onClick={backFromPractice}>
-          ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
-        </BigButton>
+        <BackPill arrowInName line={from === "idea" ? T.toIdea : T.exBack} onClick={backFromPractice} />
         <PracticeBar practice={newRound} guide={doneRound === round} />
       </div>
     );

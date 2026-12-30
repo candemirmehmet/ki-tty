@@ -1,6 +1,6 @@
 // Divide and conquer: find KI-tty in 16 sheds, first one by one, then by halving with a fence.
 import { useRef, useState } from "react";
-import { Actions, BigButton, Hint, MoreExamples, NextButton, PracticeBar, PractiseButton, SHOW_BEAT, Scene, StartButton, TitleCard, Txt, sfx, useHelp, useKitty, useSteps } from "../../kit/index.ts";
+import { Actions, BackPill, BigButton, Hint, MoreExamples, NextButton, PracticeBar, PractiseButton, SHOW_BEAT, Scene, StartButton, TitleCard, Txt, sfx, useHelp, useKitty, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { BookExample } from "./Book.tsx";
 import { drawHide } from "./draws.ts";
@@ -121,13 +121,9 @@ export function HalvesStory() {
   if (s.step === "practice" && practice.nums) {
     const back =
       practiceFrom === "idea" ? (
-        <BigButton tone="plain" onClick={() => s.go("idea")}>
-          ◀ <Txt line={T.backToIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToIdea} onClick={() => s.go("idea")} />
       ) : (
-        <BigButton tone="plain" onClick={() => goWith("examples", { keepEx: true })}>
-          ◀ <Txt line={T.backToExamples} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToExamples} onClick={() => goWith("examples", { keepEx: true })} />
       );
     return (
       <HalvesRound key={`${s.visit}-${practice.round}`} band={practice.band} nums={practice.nums} back={back} bar={(found) => <PracticeBar practice={practice} guide={found} />} />
@@ -144,29 +140,21 @@ export function HalvesStory() {
     };
     const back =
       exIndex > 0 ? (
-        <BigButton tone="plain" onClick={() => toExample(exIndex - 1)}>
-          ◀ <Txt line={T.prevExample} />
-        </BigButton>
+        <BackPill arrowInName line={T.prevExample} onClick={() => toExample(exIndex - 1)} />
       ) : from === "game" ? (
-        <BigButton
-          tone="plain"
+        <BackPill
+          arrowInName
+          line={T.backToGame}
           onClick={() => {
             k.cut();
-            sfx.page();
             setSolved(true);
             setExInGame(false);
           }}
-        >
-          ◀ <Txt line={T.backToGame} />
-        </BigButton>
+        />
       ) : from === "practice" ? (
-        <BigButton tone="plain" onClick={() => goWith("practice", { keepFrom: true })}>
-          ◀ <Txt line={T.backToPractice} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToPractice} onClick={() => goWith("practice", { keepFrom: true })} />
       ) : (
-        <BigButton tone="plain" onClick={() => s.go("idea")}>
-          ◀ <Txt line={T.backToIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToIdea} onClick={() => s.go("idea")} />
       );
     const menu = (
       <>
@@ -208,7 +196,6 @@ export function HalvesStory() {
             <MoreExamples
               line={T.moreBtn}
               arrow={false}
-              lock
               onClick={() => {
                 k.cut();
                 sfx.page();
@@ -241,7 +228,7 @@ export function HalvesStory() {
         onRight={() => s.to("idea")}
         actions={
           <>
-            <MoreExamples line={T.moreBtn} arrow={false} lock onClick={() => goWith("examples", { exFrom: "idea" })} />
+            <MoreExamples line={T.moreBtn} arrow={false} onClick={() => goWith("examples", { exFrom: "idea" })} />
             <PractiseButton onClick={() => goWith("practice", { practiceFrom: "idea" })} />
           </>
         }

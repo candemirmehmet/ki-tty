@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   GuetzliSvg,
   Hint,
@@ -365,9 +366,7 @@ export function BackwardsStory() {
   if (step === "practice") {
     const round = practice.round;
     const back = (
-      <BigButton tone="plain" quiet onClick={backFromPractice}>
-        ◀ <Txt line={from === "getup" ? T.toGetup : T.exBack} />
-      </BigButton>
+      <BackPill arrowInName line={from === "getup" ? T.toGetup : T.exBack} onClick={backFromPractice} />
     );
     return practice.nums ? (
       <Round

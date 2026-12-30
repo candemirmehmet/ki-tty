@@ -7,7 +7,8 @@ import {
   JudgeButtons,
   KIT,
   Person,
-  MoreExamples, PracticeBar,
+  MoreExamples,
+  PracticeBar,
   SHOW_BEAT,
   Scene,
   StartButton,
@@ -135,7 +136,7 @@ export function SortingStory() {
   // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
+      <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />
     </span>
   );
   const flowTo = (id: Step, line?: Parameters<typeof k.say>[0]) => {

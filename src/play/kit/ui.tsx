@@ -496,6 +496,7 @@ export function BackPill({ onClick, arrowInName = false, line = KIT.back }: { on
 
 /**
  * One more example: the story's own `line` and "▶" in the yellow `sun` tone, the one look for it in every story (B8).
+ * Locked during a show by default, like the way on (O5 ruling 4).
  * `quiet` as on BigButton; `guide` where it is the one way on.
  */
 export function MoreExamples({
@@ -505,7 +506,7 @@ export function MoreExamples({
   quiet = false,
   arrow = true,
   pop = false,
-  lock = false,
+  lock = true,
 }: {
   line: Bi;
   onClick: () => void;

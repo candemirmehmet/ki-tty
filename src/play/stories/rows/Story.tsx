@@ -3,8 +3,8 @@ import {
   Actions,
   BackPill,
   BigButton,
-  MoreExamples,
   Hint,
+  MoreExamples,
   PracticeBar,
   PractiseButton,
   SameOrDifferent,
@@ -310,7 +310,7 @@ export function RowsStory() {
   // The kit's MoreExamples without its "▶" (text freeze, C1), locked during a show (O5). It is one choice of
   // several, so the show-me hand stays where it was: on «Jetzt üben» (marked `guide`) beside it, and in practice
   // it sits in a `.pl-practice` wrapper after the bar, which the hand passes over for "Nochmal".
-  const moreBtn = (onClick: () => void) => <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />;
+  const moreBtn = (onClick: () => void) => <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />;
 
   const open = openRow(placed);
   useWatch(demo || checking);

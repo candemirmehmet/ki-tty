@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
+  BackPill,
   Hint,
   JudgeButtons,
   NextButton,
@@ -171,7 +171,7 @@ export function useNbPractice(): NbPractice {
 }
 
 /**
- * Back, plus and minus, and the kit's bar in one row. «◀ Zur Auswahl» stays a text button (task 12 Step 4, R-S2,
+ * Back, plus and minus, and the kit's bar in one row. «◀ Zur Auswahl» is the kit BackPill with its words (task 12 Step 4, R-S2,
  * FT47: `BackArrow` would drop its visible text). With `done`, the show-me hand points at «Nochmal».
  */
 export function PracticeControls({ pr, done = false, onBack }: { pr: NbPractice; done?: boolean; onBack: () => void }) {
@@ -186,9 +186,7 @@ export function PracticeControls({ pr, done = false, onBack }: { pr: NbPractice;
   };
   return (
     <div className="nb-row nb-prow">
-      <BigButton tone="plain" onClick={onBack}>
-        ◀ <Txt line={T.back} />
-      </BigButton>
+      <BackPill arrowInName line={T.back} onClick={onBack} />
       <span className="nb-ops" role="group">
         <TapButton quiet className="nb-op" aria-pressed={pr.op === "+"} aria-label={k.t(T.opPlus)} onClick={() => pr.choose("+")}>
           +

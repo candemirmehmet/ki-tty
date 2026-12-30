@@ -144,7 +144,7 @@ export function Example({
         {done && (
           <>
             <Hint line={T.chooseHint} silent />
-            <MoreExamples line={T.more} arrow={false} quiet lock onClick={onMore} />
+            <MoreExamples line={T.more} arrow={false} quiet onClick={onMore} />
             <PractiseButton onClick={onPractice} />
           </>
         )}

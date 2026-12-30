@@ -7,7 +7,8 @@ import {
   Hint,
   JudgeButtons,
   KIT,
-  MoreExamples, PracticeBar,
+  MoreExamples,
+  PracticeBar,
   Scene,
   StartButton,
   TitleCard,
@@ -132,7 +133,7 @@ export function FloatSinkStory() {
   const moreBtn = (seq: number) => (
     <span className="pl-practice">
       {/* The kit's MoreExamples without its "▶" (FT47, R-A1): the yellow look of every story, locked during a show (O5). */}
-      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={() => goEx(seq)} />
+      <MoreExamples line={T.moreBtn} arrow={false} onClick={() => goEx(seq)} />
     </span>
   );
 

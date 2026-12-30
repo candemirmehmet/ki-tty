@@ -5,7 +5,6 @@ import {
   AppleSvg,
   BackPill,
   BasketSvg,
-  BigButton,
   Card,
   CountBadge,
   FLY,
@@ -247,13 +246,9 @@ export function ApplesStory() {
     const last = exIndex === EXAMPLE_ORDER.length - 1;
     const back =
       exIndex === 0 ? (
-        <BigButton tone="plain" onClick={() => s.go("idea")}>
-          ◀ <Txt line={T.backToIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToIdea} onClick={() => s.go("idea")} />
       ) : (
-        <BigButton tone="plain" onClick={() => toExample(exIndex - 1)}>
-          ◀ <Txt line={T.prevExample} />
-        </BigButton>
+        <BackPill arrowInName line={T.prevExample} onClick={() => toExample(exIndex - 1)} />
       );
     const forward = last ? (
       <PractiseButton guide onClick={toPractice} />

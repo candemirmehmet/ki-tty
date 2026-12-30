@@ -4,9 +4,9 @@ import {
   BackPill,
   BigButton,
   Hint,
-  MoreExamples,
   JudgeButtons,
   MathCard,
+  MoreExamples,
   PracticeBar,
   Scene,
   StartButton,
@@ -300,10 +300,10 @@ export function FractionsStory() {
   });
   // "Noch ein Beispiel": the kit's MoreExamples without its "▶" (text freeze), locked during a show (O5). It is a
   // choice beside the practice bar, never the next move: inside a `.pl-practice` wrapper the show-me hand does not
-  // take it for the only big button.
+  // take it for the only big button. After the bar, so the hand's «Nochmal» rule (guide.tsx 4b) finds the bar first.
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
+      <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />
     </span>
   );
 
@@ -318,8 +318,8 @@ export function FractionsStory() {
     if (ex) {
       return (
         <FractionsExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
-          {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
           <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+          {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
         </FractionsExample>
       );
     }
@@ -435,8 +435,8 @@ export function FractionsStory() {
         {step === "equal" && used.length < 2 && <Hint line={T.doLay} silent />}
         {step === "idea" && (
           <>
-            {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
             <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+            {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
           </>
         )}
       </Actions>

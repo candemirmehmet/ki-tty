@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Card,
   Hint,
@@ -518,9 +519,7 @@ export function MachineStory() {
   if (step === "practice") {
     const round = practice.round;
     const back = (
-      <BigButton tone="plain" quiet onClick={() => s.go("idea")}>
-        ◀ <Txt line={T.toIdea} />
-      </BigButton>
+      <BackPill arrowInName line={T.toIdea} onClick={() => s.go("idea")} />
     );
     // The way back stays while a round runs (walk flow check); the PracticeBar joins it once the round is done.
     const actions =

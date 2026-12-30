@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BigButton, KIT, MoreExamples, Person, Txt, afterMisses, celebrate, useKitty, useMisses } from "../../kit/index.ts";
+import { BackPill, BigButton, KIT, MoreExamples, Person, Txt, afterMisses, celebrate, useKitty, useMisses } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { StampSvg } from "./art.tsx";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
@@ -27,15 +27,13 @@ export function ExampleScene({ idx, ...p }: ExProps & { idx: number }) {
 }
 
 /**
- * Back always; "Noch ein Beispiel" and "Jetzt üben" once the example is done. The "◀ ..." text button and
- * "Jetzt üben" without "▶" stay hand-made: the kit's BackArrow and PractiseButton would change what she reads (FT47).
+ * Back always; "Noch ein Beispiel" and "Jetzt üben" once the example is done. The way back is the kit BackPill with
+ * its own words (O5). "Jetzt üben" without "▶" stays hand-made: the kit's PractiseButton would change what she reads (FT47).
  */
 function Nav({ done, backLine, onBack, onMore, onPractise }: ExProps & { done: boolean }) {
   return (
     <div className="coins-acts">
-      <BigButton tone="plain" quiet onClick={onBack}>
-        ◀ <Txt line={backLine} />
-      </BigButton>
+      <BackPill arrowInName line={backLine} onClick={onBack} />
       {done && onMore && <MoreExamples line={T.exMore} quiet guide onClick={onMore} />}
       {done && (
         <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>

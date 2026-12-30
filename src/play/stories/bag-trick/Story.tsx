@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   FLY,
   Hint,
@@ -378,13 +379,11 @@ export function BagTrickStory() {
         ) : (
           <Scene>{null}</Scene>
         )}
-        {/* One 72 px row (bar 366 + 12 + back 224 px within 660 px), so the round's board keeps its height. */}
+        {/* One 72 px row (bar 366 + 12 + back pill within 660 px), so the round's board keeps its height. */}
         <Actions compact>
           <PracticeBar practice={newRound} guide={doneRound === practice.round} />
           <span className="bt-small">
-            <BigButton tone="plain" quiet onClick={backFromPractice}>
-              ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
-            </BigButton>
+            <BackPill arrowInName line={from === "idea" ? T.toIdea : T.exBack} onClick={backFromPractice} />
           </span>
         </Actions>
         <BagTrickLook />

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Card,
   Decision,
@@ -364,9 +365,7 @@ export function MakeTenStory() {
           <Scene>{null}</Scene>
         )}
         <Actions>
-          <BigButton tone="plain" quiet onClick={backFromPractice}>
-            ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
-          </BigButton>
+          <BackPill arrowInName line={from === "idea" ? T.toIdea : T.exBack} onClick={backFromPractice} />
           <PracticeBar practice={newRound} guide={doneRound === round} />
         </Actions>
         <MakeTenLook />

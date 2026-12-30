@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Hint, KIT, MoreExamples, PickPlace, Scene, Txt, at, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackPill, BigButton, Hint, KIT, MoreExamples, PickPlace, Scene, Txt, at, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { BallRack, Board, IoTable, Machine, MachineLook, MaybeSlots, OutBall } from "./parts.tsx";
 import type { Col } from "./parts.tsx";
@@ -155,9 +155,7 @@ export function ExampleScene({ ex, onBack, onMore, onPractice }: { ex: Example; 
         {hint && <Hint line={hint} />}
       </Scene>
       <Actions>
-        <BigButton tone="plain" quiet onClick={onBack}>
-          ◀ <Txt line={T.toIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.toIdea} onClick={onBack} />
         {done && onMore && (
           <MoreExamples line={T.exMore} quiet guide onClick={onMore} />
         )}

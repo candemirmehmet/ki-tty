@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   FishSvg,
   Hint,
@@ -365,12 +366,10 @@ export function CoinsStory() {
 
   if (step === "practice") {
     const r = practice.round;
-    // The "◀ ..." text button stays: BackArrow and PracticeBar back show only "◀" (FT47).
+    // The kit BackPill with its own words: BackArrow and PracticeBar back show only "◀" (FT47).
     const acts = (
       <div className="coins-acts">
-        <BigButton tone="plain" quiet onClick={backFromPractice}>
-          ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
-        </BigButton>
+        <BackPill arrowInName line={from === "idea" ? T.toIdea : T.exBack} onClick={backFromPractice} />
         <PracticeBar practice={practice} guide={doneRound === r} />
       </div>
     );

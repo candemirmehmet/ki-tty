@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Actions,
   BasketSvg,
+  BackPill,
   BigButton,
   CoinSvg,
   Hint,
@@ -68,9 +69,7 @@ export function ExampleScene({
         )}
         {/* Small and last, so the two buttons KI-tty names keep the first row. */}
         <span className="bt-small">
-          <BigButton tone="plain" quiet onClick={onBack}>
-            ◀ <Txt line={backLine} />
-          </BigButton>
+          <BackPill arrowInName line={backLine} onClick={onBack} />
         </span>
       </Actions>
       <BagTrickLook />

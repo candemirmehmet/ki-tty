@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BigButton, KIT, MoreExamples, Txt } from "../../kit/index.ts";
+import { BackPill, BigButton, KIT, MoreExamples, Txt } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
 import { makeChain } from "./chain.ts";
 import type { Chain } from "./chain.ts";
@@ -53,9 +53,7 @@ export function ExampleScene({
       doneHint={doneLine}
       onDone={() => setDone(true)}
       back={
-        <BigButton tone="plain" quiet onClick={onBack}>
-          ◀ <Txt line={backLine} />
-        </BigButton>
+        <BackPill arrowInName line={backLine} onClick={onBack} />
       }
       after={
         done && (
