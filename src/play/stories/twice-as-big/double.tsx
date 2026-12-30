@@ -8,10 +8,12 @@ import {
   NumberChoices,
   Person,
   PickPlace,
+  SHOW_BEAT,
   Scene,
   StartButton,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -76,7 +78,8 @@ export function DoubleBoard({
   const full = filled === SLOTS.length;
   useHelp(step === "small" && allCounted ? T.helpSmallDone : step === "fill" && full ? T.helpFillDone : step === "why" && whyDone ? T.helpWhyDone : null);
 
-  // KI-tty's 2 copies, one after the other; the board changes here, never in a then.
+  // KI-tty's 2 copies, one after the other; the board changes here, never in a then. A plain timer, cleared on
+  // unmount: a k.later would be dropped by k.cut() and leave the watch on.
   useEffect(() => {
     if (demo === null) return;
     const t = window.setTimeout(
@@ -93,15 +96,15 @@ export function DoubleBoard({
         k.say(T.claimShown, { mood: "happy", queue: true });
         k.say(T.fillGo, { queue: true });
       },
-      demo === 0 ? 600 : 900,
+      demo === 0 ? SHOW_BEAT.beat : SHOW_BEAT.long,
     );
     return () => window.clearTimeout(t);
-  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps -- one run per demo step; k and toFill are read at that step
 
   const tapPiece = (i: number) => {
     k.cut();
     if (counted.includes(i)) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.countedTwice, { mood: "thinking" });
       return;
     }
@@ -135,7 +138,7 @@ export function DoubleBoard({
     if (Object.keys(next).length === SLOTS.length) {
       k.cut();
       sfx.group();
-      sfx.done();
+      celebrate(k, "step");
       const said = pick;
       k.say(T.fillFull, {
         mood: "happy",
@@ -143,6 +146,7 @@ export function DoubleBoard({
           c.run("copies", SLOTS.length, {
             speak: true,
             then: () => {
+              if (said === 4) k.react("tumble");
               k.say(T.fillResult, { mood: "proud" });
               if (said !== null) k.say(said === 4 ? T.fillYouRight : T.fillYouOther, { queue: true });
             },
@@ -155,8 +159,7 @@ export function DoubleBoard({
   const pickWhy = (id: string) => {
     k.cut();
     if (id === "a") {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setWhyDone(true);
       k.say(T.whyRight, { mood: "happy" });
       return;
@@ -291,7 +294,7 @@ export function DoubleBoard({
         {hint && <Hint key={`${step}:${hint.de}`} line={hint} />}
       </Scene>
       <Actions compact={step !== "why" || whyDone}>
-        {step === "intro" && <StartButton pop guide onClick={onStart} />}
+        {step === "intro" && <StartButton pop onClick={onStart} />}
         {step === "claim" && pick === null && <NumberChoices options={options} onPick={predict} />}
         {step === "why" && !whyDone && (
           <div className="twice-why">

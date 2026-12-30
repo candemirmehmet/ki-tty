@@ -1,15 +1,18 @@
 import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
+  BackPill,
   Hint,
   MathCard,
+  MoreExamples,
   PracticeBar,
+  SHOW_BEAT,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useKitty,
@@ -19,12 +22,11 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
-import { BackButton, LOOK, OddEvenButtons, SockSvg } from "./art.tsx";
+import { LOOK, OddEvenButtons, SockSvg } from "./art.tsx";
 import { PRACTICE } from "./draws.ts";
 import { EXAMPLES } from "./Examples.tsx";
 import { Baskets, PairUp } from "./hands.tsx";
 import { OddEvenRound } from "./Round.tsx";
-import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type Step = "intro" | "pair6" | "pair7" | "claim" | "why" | "predict" | "idea" | "examples" | "practice";
@@ -81,30 +83,30 @@ export function OddEvenStory() {
       setDemo("over");
       return true;
     };
-    sayThen(k, T.pair6, {}, () => {
+    k.say(T.pair6, { then: () => {
       if (skip()) return;
-      sayThen(k, T.pairShow, { mood: "happy" }, () => {
+      k.say(T.pairShow, { mood: "happy", then: () => {
         if (skip()) return;
         setDemo("watch");
         setGiven(true);
         sfx.place();
-        k.later(900, () => {
+        k.later(SHOW_BEAT.long, () => {
           setDemo("over");
           k.say(T.pairYou, { mood: "curious" });
         });
-      });
-    });
+      } });
+    } });
   };
 
   // The answer buttons wait until her claim is said: a quick tap must not skip KI-tty being wrong.
   const sayClaim = () => {
-    sayThen(k, T.claimScene, { mood: "curious" }, () => {
+    k.say(T.claimScene, { mood: "curious", then: () => {
       k.react("search");
-      sayThen(k, T.claim, { mood: "proud" }, () => {
+      k.say(T.claim, { mood: "proud", then: () => {
         setClaimed(true);
         k.say(T.claimAsk, { mood: "thinking" });
-      });
-    });
+      } });
+    } });
   };
   const sayIdea = () => {
     k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.moreOrPractice, { mood: "curious" }) }) });
@@ -164,26 +166,25 @@ export function OddEvenStory() {
     count.run("pairs", 3, {
       speak: true,
       then: () =>
-        sayThen(k, T.even6, { mood: "happy" }, () => {
+        k.say(T.even6, { mood: "happy", then: () => {
           count.clear();
           sfx.page();
           s.to("pair7");
           k.say(T.pair7, { mood: "curious" });
-        }),
+        } }),
     });
   };
   const pairedSeven = () => {
     count.run("pairs", 3, {
       speak: true,
       then: () =>
-        sayThen(k, T.odd7, { mood: "happy" }, () =>
-          k.later(500, () => {
+        k.say(T.odd7, { mood: "happy", then: () =>
+          k.later(SHOW_BEAT.beat, () => {
             count.clear();
             sfx.page();
             s.to("claim");
             sayClaim();
-          }),
-        ),
+          }) }),
     });
   };
 
@@ -196,17 +197,16 @@ export function OddEvenStory() {
     k.cut();
     setJoined(true);
     sfx.group();
-    k.react("hop");
-    sayThen(k, T.joined, { mood: "happy" }, () =>
+    k.react("tumble", { item: <SockSvg size={36} /> });
+    k.say(T.joined, { mood: "happy", then: () =>
       count.run("pairs", 4, {
         speak: true,
         then: () =>
-          sayThen(k, T.fixedMe, { mood: "happy" }, () => {
+          k.say(T.fixedMe, { mood: "happy", then: () => {
             sfx.page();
             s.to("why");
-          }),
-      }),
-    );
+          } }),
+      }) });
   };
 
   const why = (id: string) => {
@@ -214,16 +214,15 @@ export function OddEvenStory() {
     if (id === "a") {
       setHelp(null);
       k.react("cheer");
-      sayThen(k, T.whyRight, { mood: "happy" }, () => {
+      k.say(T.whyRight, { mood: "happy", then: () => {
         sfx.page();
         setJoined(false);
         setPick(null);
         s.to("predict");
         k.say(T.predictScene, { mood: "curious" });
-      });
+      } });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
@@ -245,16 +244,13 @@ export function OddEvenStory() {
     setJoined(true);
     const right = pick === "odd";
     if (right) k.react("cheer");
-    else {
-      sfx.lookAgain();
-      k.react("wrongPick");
-    }
+    else k.react("wrongPick");
     // After her wrong pick the line keeps the wrongPick mood (B8 rule: her wrong pick).
-    sayThen(k, right ? T.predictOdd : T.predictEven, right ? { mood: "happy" } : {}, () => {
-      sfx.done();
+    k.say(right ? T.predictOdd : T.predictEven, { ...(right ? { mood: "happy" } : {}), then: () => {
+      celebrate(k, "step");
       s.to("idea");
       sayIdea();
-    });
+    } });
   };
 
   const practiceFrom = (back: PBack | undefined): Practice<"a" | "b" | "k"> => ({
@@ -265,9 +261,7 @@ export function OddEvenStory() {
   // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <BigButton tone="plain" onClick={onClick}>
-        <Txt line={T.moreBtn} />
-      </BigButton>
+      <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />
     </span>
   );
 
@@ -281,7 +275,7 @@ export function OddEvenStory() {
     };
     if (Ex) {
       return (
-        <Ex key={`${s.visit}-${exSeq}`} back={<BackButton onClick={back} />}>
+        <Ex key={`${s.visit}-${exSeq}`} back={<BackPill onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
           <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
         </Ex>
@@ -297,7 +291,7 @@ export function OddEvenStory() {
     };
     return (
       <OddEvenRound key={`${s.visit}-${practice.round}`} a={practice.nums.a} b={practice.nums.b} k={practice.nums.k}>
-        <BackButton onClick={back} />
+        <BackPill onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
         {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
       </OddEvenRound>

@@ -1,3 +1,4 @@
+import { at } from "../../kit/at.ts";
 // NEW: pictures for Omas Tulpenbeet. Flat shapes in the ink of the other tiles. Nothing here moves by
 // itself, so calm mode needs no variant.
 const INK = "#3b2f2f";
@@ -142,7 +143,7 @@ export function TulipBedIcon({ size = 110 }: { size?: number }) {
           const w = 70 + r * 6.6;
           const x0 = 14 - r * 3.3;
           const x = x0 + (c + 0.5) * (w / 3);
-          return <Tulip key={`${r}${c}`} x={x} y={y + 8} h={10 + ((r * 3 + c) % 3) * 4} color={TULIP[(r + c) % 3]} />;
+          return <Tulip key={`${r}${c}`} x={x} y={y + 8} h={10 + ((r * 3 + c) % 3) * 4} color={at(TULIP, (r + c) % 3)} />;
         }),
       )}
       <circle cx="98" cy="68" r="12" fill="#ffd23f" stroke="#f2a20c" strokeWidth="3" />

@@ -1,7 +1,7 @@
 // Practice of kitchen-scale. Normal: weigh a Säckli (2 in 3) or judge KI-tty's "the bigger thing is heavier".
 // Steep: lay a recipe's grams with the fewest weights, or add up a kilo and more (sometimes KI-tty says a sum).
-// A language switch keeps the round's kind and numbers, empties the board and says its first line again.
-import { Fragment, useEffect, useRef, useState } from "react";
+// A language switch keeps the whole round (grams are the same in both languages): only the text follows (B2).
+import { useEffect, useRef, useState } from "react";
 import {
   Actions,
   BackArrow,
@@ -9,21 +9,22 @@ import {
   JudgeButtons,
   KIT,
   NumberChoices,
-  PracticeBar,
   Piece,
+  PracticeBar,
   Scene,
+  celebrate,
   claimRound,
   joined,
   kittyRight,
+  pickFrom,
   randInt,
-  sfx,
   tiltOf,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
 import type { Band, Bi, Draw, Practice as PracticeT } from "../../kit/index.ts";
-import { SaeckliSvg, ThingSvg } from "./art.tsx";
-import { SACKS, THINGS, bigPair, claimSum, convertOptions, greedyIds, panGrams, relang, twoUnits, weighOptions } from "./draws.ts";
+import { SaeckliSvg, ThingSvg, WeightSvg } from "./art.tsx";
+import { SACKS, THINGS, bigPair, claimSum, convertOptions, greedyIds, panGrams, twoUnits, weighOptions } from "./draws.ts";
 import type { KsRound, PKey, WeightId } from "./draws.ts";
 import { FewestBoard } from "./Steps.tsx";
 import { PanWeights, Still, Table, Zettel } from "./Table.tsx";
@@ -33,7 +34,7 @@ import { Weigh } from "./Weigh.tsx";
 const FULL: readonly WeightId[] = ["w1000", "w500", "w200a", "w200b", "w100", "w50", "w20a", "w20b", "w10"];
 
 function makeRound(n: Draw<PKey>, band: Band): KsRound {
-  const base = { g: n.g * 50, t: n.t * 10, x: n.x * 50, slip: randInt(0, 1), sack: SACKS[randInt(0, SACKS.length - 1)], pan: [], placed: {} };
+  const base = { g: n.g * 50, t: n.t * 10, x: n.x * 50, slip: randInt(0, 1), sack: pickFrom(SACKS), pan: [], placed: {} };
   if (band === "normal") {
     const big = n.kind === 2;
     const truth = kittyRight();
@@ -77,11 +78,10 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
   const [r, setR] = useState<KsRound>(() => makeRound(nums, band));
   const [phase, setPhase] = useState<Phase>("start");
   const [options, setOptions] = useState<readonly number[]>(() => (r.kind === "convert" ? convertOptions(r.x) : []));
-  const [tried, setTried] = useState<readonly number[]>([]);
+  // Her last wrong sum keeps a neutral mark until her next pick (B11).
+  const [picked, setPicked] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [verdict, setVerdict] = useState<boolean | null>(null);
-  // Counts language switches: the board is keyed by it, so a switch rebuilds it (pour, done and the scale's memory).
-  const [gen, setGen] = useState(0);
 
   const opener = () => {
     if (r.kind === "weigh") k.say(T.practice.weigh);
@@ -97,24 +97,13 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
     if (said.current) return;
     said.current = true;
     opener();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const lastLang = useRef(k.lang);
-  useEffect(() => {
-    if (lastLang.current === k.lang) return;
-    lastLang.current = k.lang;
-    k.cut();
-    setR((x) => relang(x));
-    setPhase("start");
-    setTried([]);
-    setOpen(false);
-    setVerdict(null);
-    setGen((n) => n + 1);
-    opener();
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: a round remounts (key) for new numbers
 
-  const finish = () => {
+  // "caught": she judged KI-tty's claim wrong and was right, the tumble instead of the chime (B18).
+  const finish = (size: "step" | "task" | "caught" = "step") => {
     setPhase("done");
-    sfx.done();
+    if (size === "caught") k.react("tumble", { item: <WeightSvg g={1000} size={44} /> });
+    else celebrate(k, size);
   };
   const setPan = (pan: readonly WeightId[]) => setR((x) => ({ ...x, pan }));
 
@@ -131,15 +120,14 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
   };
   const pickSum = (n: number) => {
     k.cut();
+    setPicked(n);
     setOpen(true);
     const right = r.kind === "weigh" ? r.g : 1000 + r.x;
     if (n === right) {
-      k.react("cheer");
       k.say(r.kind === "weigh" ? T.practice.weighRight : T.practice.convertRight, { mood: "happy" });
-      finish();
+      finish("task");
       return;
     }
-    setTried((t) => [...t, n]);
     k.react("wrongPick");
     k.say(r.kind === "weigh" ? T.practice.weighLook : T.practice.convertLook);
     k.say(T.again, { queue: true });
@@ -156,7 +144,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
       return;
     }
     setOpen(true);
-    finish();
+    finish(!r.truth && !v ? "caught" : "step");
     k.say(T.practice.convertCheck);
     k.say(r.truth ? T.practice.claimRight : T.practice.claimOops, { queue: true, mood: r.truth ? "happy" : "confused" });
     if (v === r.truth) k.say(T.praise, { queue: true });
@@ -175,7 +163,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
     const placed = { ...r.placed, [which]: side };
     setR((x) => ({ ...x, placed }));
     if (placed.left && placed.right) {
-      finish();
+      finish(!r.truth && verdict === false ? "caught" : "step");
       k.say(r.truth ? T.practice.bigRight : T.practice.bigOops, { mood: r.truth ? "happy" : "confused" });
       if (verdict === r.truth) k.say(T.praise, { queue: true });
     }
@@ -284,7 +272,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
     <>
       <Scene>
         <div className="ks-wrap">
-          <Fragment key={gen}>{board}</Fragment>
+          {board}
           <div className="ks-hint-row">
             <Hint line={hint} silent={!done && phase === "start" && r.kind !== "weigh"} />
           </div>
@@ -296,7 +284,7 @@ function Round({ nums, band, practice, onBack }: { nums: Draw<PKey>; band: Band;
         ) : (
           <>
             <BackArrow label={KIT.back} onClick={onBack} />
-            {asking && <NumberChoices options={options} onPick={pickSum} tried={tried} text={(n) => `${n} g`} label={T.L.sums} />}
+            {asking && <NumberChoices options={options} onPick={pickSum} picked={picked} text={(n) => `${n} g`} label={T.L.sums} />}
             {claiming && (
               <JudgeButtons
                 size="compact"

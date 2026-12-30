@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { SlantedBedIcon } from "./art.tsx";
-import { SlantedBedStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -9,5 +8,5 @@ export default defineStory({
   order: 165,
   title: T.title,
   icon: <SlantedBedIcon size={110} />,
-  Component: SlantedBedStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.SlantedBedStory)),
 });

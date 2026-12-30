@@ -1,4 +1,6 @@
 // The routes model: a route is a list of cards, 1 = hop, 2 = jump.
+import { at } from "../../kit/at.ts";
+
 export type Card = 1 | 2;
 export type Route = readonly Card[];
 /** "fib": any hops and jumps. "opa": Opa's rule, a hop between two jumps. */
@@ -9,7 +11,11 @@ export const FIB = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233] as const;
 /** OPA[n] = routes under Opa's rule; OPA[n] = OPA[n-1] + OPA[n-3]. */
 export const OPA = [1, 1, 2, 3, 4, 6, 9] as const;
 
-export const ways = (n: number, rule: Rule): number => (rule === "opa" ? OPA[n] : FIB[n]);
+/** FIB[n] and OPA[n], checked: a stair count outside the tables is a bug. */
+export const fib = (n: number): number => at(FIB, n, "FIB");
+export const opa = (n: number): number => at(OPA, n, "OPA");
+
+export const ways = (n: number, rule: Rule): number => (rule === "opa" ? opa(n) : fib(n));
 
 export const keyOf = (r: Route): string => r.join("");
 export const sum = (r: Route): number => r.reduce<number>((a, c) => a + c, 0);
@@ -39,7 +45,7 @@ export const startsWith = (r: Route, prefix: Route): boolean => prefix.every((c,
 export function nextCardFor(missing: readonly Route[], row: Route, prefer?: Card): Card | "undo" {
   const live = missing.filter((r) => startsWith(r, row) && r.length > row.length);
   const aim = (prefer === undefined ? undefined : live.find((r) => r[row.length] === prefer)) ?? live[0];
-  return aim ? aim[row.length] : "undo";
+  return aim?.[row.length] ?? "undo";
 }
 
 /** Whether a route keeps the rule (Opa: never two jumps in a row). */

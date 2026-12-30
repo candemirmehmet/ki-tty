@@ -35,5 +35,44 @@ export const FROM_ONLY_SWEEP_DEG = 90;
 /** D6 (b): the step bar dims the dots she has not reached. (a) "keep", (c) "hideOnDecide" (see `StepBarMode`). */
 export const STEP_BAR: StepBarMode = "dim";
 
-/** D23: her wrong pick sets this mood and nothing else (no sound, no tumble). `tumble` stays for KI-tty's own mistake. */
-export const WRONG_PICK: { readonly mood: Mood } = { mood: "thinking" };
+/**
+ * D23: her wrong pick (`k.react("wrongPick")`, a refused drop) sets this mood; `sound` plays `lookAgain` with it.
+ * Owner decision O1: no sound. `tumble` stays for KI-tty's own mistake.
+ */
+export const WRONG_PICK: { readonly mood: Mood; readonly sound: boolean } = { mood: "thinking", sound: false };
+
+/** After this many misses in one question the story's stronger help takes over (`afterMisses`, B12). */
+export const MISS_HELP_AT = 2;
+
+// Motion (A1): one value per kind of moment, used by the kit and every story, so a verdict on "feel" is one line.
+// Calm mode swaps each for the short fade: `calmMotion(calm, X)` in kit/motion.ts.
+
+/** Something that pops in (a button, a badge, a card, a bubble). */
+export const POP = { type: "spring", stiffness: 320, damping: 14 } as const;
+
+/** A thing flying to its new place: layoutId moves, a piece settling, coins into the tray. */
+export const FLY = { type: "spring", visualDuration: 0.45, bounce: 0.2 } as const;
+/** FLY's length, for timers that wait for a flight to land. */
+export const FLY_MS = FLY.visualDuration * 1000;
+
+/** One emphasis bump, scale 1 to `peak` and back; `soft` where a row is compact or a picture is large. */
+export const EMPH = { peak: 1.22, soft: 1.08, durationS: 0.6 } as const;
+
+/** The one "look here" glow (class `pl-glow`): one period, a gold pulse; calm mode shows a still glow in `calm`. */
+export const GLOW = { periodS: 1.6, gold: "#ffd23f", calm: "#ff9f1c" } as const;
+
+/** Named pauses for a story's show (`k.later`), in ms: a short gap, one beat, a long beat. */
+export const SHOW_BEAT = { short: 300, beat: 600, long: 900 } as const;
+
+/** The show-me hand's move (A8): played `plays` times with `restS` between, ending `tailS` before showMs hides it. */
+const HAND_PLAYS = 2;
+const HAND_REST_S = 0.3;
+const HAND_TAIL_S = 0.1;
+export const HAND_MOVE = {
+  plays: HAND_PLAYS,
+  restS: HAND_REST_S,
+  durationS: (HAND_TIMING.showMs / 1000 - HAND_REST_S * (HAND_PLAYS - 1) - HAND_TAIL_S) / HAND_PLAYS,
+  /** The rings' and the tapping hand's pulse. */
+  ringS: 1.1,
+  tapS: 0.9,
+} as const;

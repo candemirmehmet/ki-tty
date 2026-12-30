@@ -7,8 +7,15 @@ Import only from `../../kit/index.ts`. Examples: `stories/apples/`, `stories/fis
 
 ```tsx
 // index.tsx
-export default defineStory({ id: "coins", category: "zeit-geld", order: 30, title: T.title, icon: <CoinSvg size={90} />, Component: CoinsStory });
+export default defineStory({
+  id: "coins", category: "zeit-geld", order: 30, title: T.title, icon: <CoinSvg size={90} />,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.CoinsStory)),
+});
 ```
+
+`lazyStory` keeps the story's code in its own chunk, loaded when she opens it (a door preloads its tiles'
+stories), so the home screen does not wait for every story. Do not import `Story.tsx` statically in
+`index.tsx`: the chunk would fold back into the app's first load. The tile's `title` and `icon` load with the app.
 
 `category` is the door the story lives behind on the home screen (the ids are in `kit/categories.tsx`); `order` places it among the tiles behind that door. Home shows one door per category that has a story; the home button of a story leads back to its door. A door with more than six stories shows smaller tiles in more columns (`.pl-tiles[data-many]` in `play.css`), so ten fit without scrolling at 1024 x 768 and on the tablet both ways round; the story icons are scaled to 0.64 there, so an icon drawn for the 110 px tile must stay within 126 px. The door `messen` (Messen / Ölçme, a kitchen weight on aqua `#a3e4db`) hangs after `zeit-geld`; like every door it shows only once a story lives behind it. Twelve doors fill two rows of six.
 
@@ -29,9 +36,20 @@ leaves nothing lit, and a story's own hover rule goes there too.
 
 **KI-tty:** `const k = useKitty()` gives `k.lang`, `k.calm`, `k.t(bi)`, and
 - `k.say(bi, { mood?, queue?, then? })`: shows and speaks a line; `then` runs when it is over (chain lines with it).
+  `then` always runs once: after a clip, the device voice, an aside that cut the line (it runs after the aside), a
+  silent line (after the time it would take) or a lost end event (at the latest twice that plus 4 s). Only a new line
+  without `queue`, `k.cut()`, a step change or the home button drop it. So no story keeps a fallback timer beside a
+  `then` (no `sayThen`, no fixed `k.later` for the same move) (B5).
 - `k.setMood("curious" | "thinking" | "confused" | "happy" | "proud" | "sleepy")`
 - `k.react("hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick", { item? })`: `cheer` = hearts, purr, tada; `tumble` drops `item` (default apples) and is for KI-tty's own mistake.
-  `wrongPick` is for her wrong pick: KI-tty only looks thoughtful (`WRONG_PICK` in `tuning.ts`, playtest pending D23), no sound, no tumble.
+  `wrongPick` is for her wrong pick, and every wrong pick calls it: KI-tty only looks thoughtful (`WRONG_PICK` in
+  `tuning.ts`, playtest pending D23), no tumble, and the sound only if `WRONG_PICK.sound` (O1: no sound). A story never
+  plays `sfx.lookAgain` (or `group`, `boing`) for her wrong pick itself; a refused drop (`onPlace` false) follows the same knob (B1).
+  `tumble` is the one reaction when she catches KI-tty's own mistake (a claim she judged wrong), in every story; not
+  `hop`, `sneeze` or a mood alone (B18).
+- **Her right answer** (B7): `celebrate(k, "step")` (one right pick, a row filled: `done`) or `celebrate(k, "task")`
+  (the task or round solved: `k.react("cheer")`). Never `sfx.done()` and a cheer together; the kit plays one rising chord
+  per moment anyway (`done` and `tada` within 250 ms sound once).
 - **Sleep.** After 30 quiet seconds KI-tty falls asleep (not in calm mode). She stays awake while she speaks, while
   her show runs and while a decision (`Decision`, JudgeButtons, WhyChooser, NumberChoices) is on screen. A click or key
   wakes her with a meow and a wake line; a tap on her bubble wakes her silently, so the button under the finger works.
@@ -54,9 +72,27 @@ ignored (`clickIsDragTail`, `DRAG_TAIL_MS`), and the next pointer down clears it
 `BigButton pop` is hers to press when her turn begins: it pops with the pieces and is locked while KI-tty shows
 something. `BigButton guide` makes the show-me hand point at it; inside a Decision it is ignored.
 `BigButton notYet` is not open yet: it stays tappable, and a tap reads the help (or the hint) and shows the hand.
-`<StartButton onClick guide? quiet? pop? />` is "Los geht's! ▶" in the green `go` tone; use it for every start button.
-`<MoreExamples line={T.more} onClick guide? quiet? />` is the story's own line and "▶" in the yellow `sun` tone, for one
-more example. `quiet` and `pop` work as on `BigButton` and default to false. Swap a hand-made button for either only where its visible and aria labels stay the same.
+`<StartButton onClick quiet? pop? />` is "Los geht's! ▶" in the green `go` tone; use it for every start button. The
+show-me hand always points at it (it is the way on), so it has no `guide` (B9).
+`<NextButton onClick guide? quiet? />` is "Weiter ▶" in the `go` tone, the one in-board way on from a finished part (B3):
+locked while KI-tty shows something (a tap nudges the badge), and the hand points at it unless `guide={false}` (a
+decision waits beside it). `BigButton lock` is that lock without `pop` (it does not pop with the pieces). No story
+builds its own Weiter. The step bar's arrows are navigation and stay free during a show, like `BackArrow`.
+`<BackPill onClick />` is the labelled way back, "◀ Zurück" / "◀ Geri" as a white pill (B4): where a story showed a
+word for back (inside an extra example or a practice round). It turns the page and is never locked. `BackArrow` (the
+round 52 px icon) stays where a story has it; no story draws its own back button. `arrowInName` keeps a pill whose
+accessible name is "◀ Zurück" today (no aria-hidden arrow, word in `Txt`) exactly as it reads.
+`<TapButton onClick notYet? disabled? quiet? ...button props>` is a story's own `<button>` under the kit's tap rule (B6):
+`aria-disabled` and a nudge during a show, `notYet` answers with the help and the hand, else the tap sound and
+`onClick`. Every raw `<button>` she presses in a story is a TapButton (or uses `useTapGate`); `<MotionTapButton>` is the same
+as a `motion.button`, for a button that animates itself.
+`<MoreExamples line={T.more} onClick guide? quiet? arrow? pop? lock? />` is the story's own line and "▶" in the yellow `sun` tone, for one
+more example; it is the one look for "one more example" in every story (B8). `quiet` and `pop` work as on `BigButton`
+and default to false; `arrow={false}` drops the "▶" for a label that never had one. Swap a hand-made button for either only where its visible and aria labels stay the same.
+`PractiseButton` ("Jetzt üben ▶", `guide?` only) turns the page; the step change after it adds no second page sound:
+the kit plays one `page` per moment (B17). Every way into practice is a PractiseButton, so the structure check runs (B10).
+**Nochmal.** `PracticeBar`'s "Nochmal" is where the show-me hand points once the round is over: by itself when every
+decision on the board is answered, and with `guide={roundDone}` in a round that has no decision (B13).
 
 **Decisions.** The right answer is never findable by colour or position.
 - `<JudgeButtons choices={[{ id, line, sign?, tone?, picture? }, ...]} onPick={id => ...} label? disabled? size? order? />` for every verdict
@@ -81,7 +117,10 @@ shows 2 to 6 numbers, smallest first, for a prediction or a guess. The kit never
 `picked` gets a neutral outline. `text={(n) => ...}` changes what a button shows (a time goes in as minutes, money
 through your own helper). `tried` (paler, still tappable) is for exploring only, never in a prediction round. Never
 tell options apart by their position. Use it for every number she picks: no hand-rolled number buttons. It is a
-Decision by itself: `guide` has no effect, the hand rings the whole row once. `pic={(n) => <MoneyPic ... />}` puts a
+Decision by itself: `guide` has no effect, the hand rings the whole row once.
+**Her wrong pick stays marked** (B11), one convention: after a wrong pick keep `picked={herPick}` (the neutral outline)
+until her next pick or the next question. Not `tried` (that is exploring, never a question with a right answer), not a
+faded button, not no mark. `pic={(n) => <MoneyPic ... />}` puts a
 picture above the face of each option; the button grows to hold it and `size` (at least 48) is then its least height.
 The picture is hidden from screen readers: the name stays `say` or the face.
 
@@ -94,6 +133,16 @@ alternates past four (A, B, A, B, then not A). Give every question a `key`, one-
 hold too few numbers it gives fewer options, down to 2 (and only `[right]`, with a warning in development, when not
 even 2 fit). In development StrictMode runs `useState` initializers twice, so the place rule is checked in production
 builds and tests only.
+`poolOptions(right, pool, { count?, key, rand? })` is the same rule when every filler must come from a pool of her likely
+slips (minutes, money, far-apart values): it ranks the pool and runs `answerOptions` over the ranks (D5). No story keeps
+its own copy.
+Every list of answers with a right one goes through one of the two (B15), whatever draws it: NumberChoices, a row of
+pictures, scraper or bed positions, a set of cards. Never place the right answer first, last or in the middle by hand,
+and never sort a hand-made list so the answer lands in a fixed place.
+
+**Help after misses** (B12). `const m = useMisses(questionKey)` counts her misses in one question (`m.miss()` returns the
+new count); `afterMisses(m.count, normalHelp, strongerHelp)` gives the stronger help once she missed `MISS_HELP_AT`
+times (`tuning.ts`). Only with help lines and shows the story already has: no new lines for it.
 
 **WHY.** `<WhyChooser reasons={[{ id, text }]} onPick={id => ...} prompt? right? />` shuffles 2 or 3 cards once per
 mount and asks "Warum?" (`prompt={null}` for a guess). Each card has its own speaker ("Nochmal hören") that reads it
@@ -127,7 +176,9 @@ once when the round starts and keep it in the round's state. `drawNumbers` drops
 searches every draw (ranges of at most 100000 draws); it throws only when `where` itself has no draw
 (or, in a bigger space, when 2000 random draws miss it).
 
-**Art.** `AppleSvg`, `PearSvg`, `BasketSvg`, `FishSvg ghost?`, `PlateSvg`, `CoinSvg value?`, `NoteSvg value width?` (a banknote; the story names the currency), `BlockSvg color?`
+**Art.** `GuetzliSvg size?` (the one Guetzli; `GuetzliGlyph` is the same as SVG content in a 40 x 40 box, for a cut in
+halves) and `PawGlyph r?` (KI-tty's paw as SVG content centred on 0, 0) are shared, so a Guetzli or a paw looks the
+same in every story (D7). `AppleSvg`, `PearSvg`, `BasketSvg`, `FishSvg ghost?`, `PlateSvg`, `CoinSvg value?`, `NoteSvg value width?` (a banknote; the story names the currency), `BlockSvg color?`
 (`BLOCK_COLORS`), `Person who="papa" | "mama" | "dede" | "babaanne"` (`WHO_NAME`), `HeartSvg`, `PawSvg size?` (KI-tty's
 paw), and the money pictures `MoneyPic`, `MoneyStack`, `MoneyBundle` (section Money). Your own SVG: a
 component in your folder; any ReactNode works as a picture. Names: `KIT.papa` and so on.
@@ -140,12 +191,12 @@ the sound switch and are silent in calm mode by themselves.
 |---|---|---|
 | pick up a Piece (click to hold, or start a drag) | `pickUp` | kit, automatic |
 | put down | `place` | kit, when `onPlace` returns `true` |
-| a gentle "look again" | `lookAgain` | kit, when `onPlace` returns `false`; else the story |
+| a gentle "look again" | `lookAgain` | kit: a tap on a not-yet target; her wrong pick only if `WRONG_PICK.sound` (`wrongPickSound`) |
 | button press | `tap` | kit: `BigButton` (`quiet` turns it off), `SameOrDifferent`, why cards, top bar |
 | step change, new round, other screen | `page` | kit: StepNav, browser back, `PracticeBar`, home tiles, home button |
 | feeding KI-tty, counting | `whoosh`, `ding(n)` | kit: `ToKitty`, `useCounting` |
 | a row or group complete | `group` | **story** calls it |
-| the whole task done | `done`, or `k.react("cheer")` (tada and purr) | **story** calls it |
+| a right answer, the whole task done | `celebrate(k, "step" \| "task")` | **story** calls it |
 | `s.to()` in the story's own flow | `page` if wanted | **story** calls it |
 
 `onPlace` may return nothing (as before): then the kit plays nothing and the story plays its own.
@@ -181,6 +232,15 @@ that are decisions. No ring and no hand ends inside a Decision: there the hand r
 `Hint`. `guide` and `data-guide` inside a Decision are ignored, with a warning in development. A knob with
 `data-guide-dir` is shown as an arc along the rim, never a straight line.
 She is never left without a `Hint` or a help line.
+
+**Focus never falls to the page** (B14). Where a button or a part she pressed leaves the screen, `useFocusRecovery(ref,
+selector, key)` moves focus to the first `selector` inside `ref` when `key` changes and focus was lost (before paint;
+focus she placed elsewhere stays). One hook in every story; no story keeps its own focus hook.
+
+**A language switch never resets her round** (B2, docs/tasks/0028-playable-m1.md:22). Text needs nothing: `Txt`, `k.t`
+and the bubble re-render and KI-tty says her line again. Where a round holds numbers that differ per language (money),
+`useLangChange((to, from) => ...)` converts them in place and keeps her picks, tray and phase. Never `key={lang}` on a
+round, never a reset or a restart of the step on `lang`.
 
 **Steps.** Every story keeps its steps with `useSteps`. The stage then shows the step bar in the top bar next
 to the home button: a back arrow, one dot per step, a next arrow (48 px or more, labelled "Zurück", "Weiter").
@@ -247,6 +307,39 @@ give loops and transforms a calm variant (`initial={{ opacity: 0 }}`). Mount eff
 `setHat`; start `later` chains from clicks (React StrictMode runs mount effects twice). Story CSS goes in a
 `<style href="ki-tty-<id>" precedence="default">` with class names prefixed by your id.
 
+## Reading a list by index (`at.ts`)
+
+The compiler runs with `noUncheckedIndexedAccess`: `xs[i]` is `T | undefined`. Where a miss is a bug (a draw index,
+a fixed table, an example number), read with `at(xs, i, "what")`, `last(xs)`, `pickFrom(xs, rand)` or
+`must(record[key], "what")`: they throw a RangeError naming the read. Where a miss is normal (a drop on no pile, the
+end of a list), check for `undefined` in place. Fixed-length tables get tuple types so a literal index needs neither.
+Number words: `numberLine(n)` gives the `NUMBERS` line, the digits outside its range. Month names: `monthAt(m)`.
+
+## Render cost
+
+- `useKitty()` changes only with the language or calm mode: her lines, mood and cheers re-render only her panel.
+  `k.mood` is read when asked; never render from it.
+- Grid cells, HundredBoard cells and her drawing are memoised (`same.ts` compares props by what they draw). A story
+  still pays for its own renders: keep per-frame work (a sweep, a drag) in a MotionValue or a small child, as
+  ClockFace and Dial do with `live`.
+
+## Motion (`tuning.ts`, `motion.ts`)
+
+Every story moves with the same values, all in `tuning.ts`; no story writes its own spring, flight or glow.
+
+- `POP`: anything that pops in (`transition={calmMotion(k.calm, POP)}`, with `{ ...POP, delay }` for a stagger).
+- `FLY`: anything flying to its place, above all a `layoutId` element; `FLY_MS` for a timer that waits for it.
+- `EMPH`: one bump, `scale: [1, EMPH.peak, 1]` over `EMPH.durationS` (`EMPH.soft` in a compact row or on a big
+  picture).
+- `GLOW`: "look here". Put the class `pl-glow` on the element (HTML or SVG); it pulses gold every `GLOW.periodS`
+  and is a still glow in calm mode by itself. No story keyframes for a glow.
+- `SHOW_BEAT`: the pauses of a show, `k.later(SHOW_BEAT.beat, ...)` (`short`, `beat`, `long`).
+- `HAND_MOVE`: the show-me hand's timing, derived from `HAND_TIMING.showMs`.
+
+**The calm rule.** In calm mode a transform jumps and opacity fades with the one short fade (`FADE`). Write it with
+`calmMotion(k.calm, transition)`, or `useCalmMotion()` where `k` is not at hand: never `calm ? undefined : ...`,
+`{ duration: 0 }` or a story's own fade. A loop (bob, wiggle, pulse) does not run in calm mode at all.
+
 ## Whose turn it is (`turn.tsx`)
 
 Every story shows it the same way. Three states:
@@ -303,6 +396,14 @@ can be recorded:
 
 `soundsOf(line, lang)` says how many sounds a line makes: one per recorded piece, or one per sentence group when
 it falls to the device voice (a placeholder clip is not a recording). The walk counts heard sounds with it.
+
+The index of recordings (`voice-index-de.ts`, `voice-index-tr.ts`, written by `npm run voice:cues`) loads when
+first needed, not with the app; a story opens only once both are in (`lazyStory`), and a line said before waits
+for its language's index up to 4 s. A clip asks for `<cueId>.mp3?v=<signature>`, so a new recording is a new
+address. A clip that fails to load gives that line to the device voice and rests (10 s, doubling, at most 5 min)
+before it is tried again. In a production build a service worker (`public/sw.js`, `offline.ts`) keeps the open
+story's clips, the kit's and the numbers 0 to 100 in the current language; a spoken count fetches its next
+numbers ahead (`warmLines`).
 
 Only one line sounds at a time: `speech.ts` queues every line, recorded or not. In development,
 `window.__voiceLog` is a timeline, and the console warns when a line has no recording. Kit code only:
@@ -683,7 +784,7 @@ const two = multiplesOf(2);
 // "Fertig malen": setPainted(two); setPaint({ key: ++n, layer: "two", cells: rest, onDone: () => k.say(T.see) });
 ```
 
-## Clock and calendar (`clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
+## Clock and calendar (`clock.tsx`, `turning.tsx`, `digital-clock.tsx`, `dial.tsx`, `calendar.tsx`, `clock-math.ts`, `calendar-math.ts`)
 
 **The time model.** A clock value is a whole number of minutes since the story's midnight, unwrapped: it may pass
 720 and 1440 (12:00 and 24:00 draw the same but stay apart). A story that keeps 1 to 12 o'clock as `h * 60 + m`
@@ -738,7 +839,8 @@ const turn = (to: number) => {             // KI-tty turns: value and sweep in o
 
 Sizes: `size` is the face, `margin` the room for chips and the arrow; the box is `size + 2 * margin` (count that
 against the 556 px Scene). `frame="watch"` adds a strap and a crown: its box is at least `1.1 * size` wide and
-`1.75 * size` high (a larger margin wins; `useClock().boxH` is the height). Numbers are tappable from `size` 280 (48 px
+`1.75 * size` high (a larger margin wins; `useClock().boxH` is the height). `useClock().shown` is the value at rest;
+a child that must follow the hand frame by frame during a sweep or drag reads `useClockShown()`. Numbers are tappable from `size` 280 (48 px
 circles, 52 from 304); below that `numberTap` is off and the console says so. **The overlap rule:** a number under the
 knob's 56 px circle is covered and inert while it lies there (its button stays, `aria-disabled`, so focus stays). A
 knob tap without moving goes one `snap` forward, or calls `onKnobTap`. Without `onKnobTap`, a tap without moving
@@ -793,7 +895,7 @@ slot, a tap slot and its wedge do nothing and a spot accepts nothing (and drops 
 ```
 
 **MonthSheet: one real month on the Grid**, Monday first, title band and weekday row. Day looks come from `look(d)`;
-targets go in the children at `dayAt(...)`, with the Grid's 48 px rule. Names: `MONTHS[m - 1].long`, `WEEKDAYS[i].short`
+targets go in the children at `dayAt(...)`, with the Grid's 48 px rule. Names: `monthAt(m).long`, `at(WEEKDAYS, i).short`
 (capitalised, the dated form; lower them in a Turkish sentence with `toLocaleLowerCase("tr-TR")`, and build every case
 ending in your `text.ts`). These tables live in `calendar-math.ts`, where `text:check` and the voice cues do not read
 them yet: use them for what is shown, and write every line KI-tty says (`k.say`, `Hint`) in your `text.ts` with the

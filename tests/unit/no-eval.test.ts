@@ -13,7 +13,9 @@ const forbidden: [string, RegExp][] = [
   ["Function(", /(?<!\bnew\s+)\bFunction\s*\(/],
   ["[\"eval\"]", /\[\s*["'`](?:eval|Function)["'`]\s*\]/],
   ["string timer", /\bset(?:Timeout|Interval)\s*\(\s*["'`]/],
-  ["dynamic import(", /\bimport\s*\(/],
+  // A relative string literal is bundled at build time, so no string becomes code (P2 lazy stories, A10); any other
+  // specifier (a variable, a template, a full URL, a sum) is still code chosen at run time.
+  ["dynamic import(", /\bimport\s*\((?!\s*["']\.\.?\/[^"'\n$]*["']\s*[,)])/],
 ];
 
 function filesUnder(dir: string): string[] {
@@ -32,7 +34,12 @@ describe("no code built from strings", () => {
     expect(hits('const x = eval("1 + 1");')).toEqual(["eval("]);
     expect(hits("window.eval (code)")).toEqual(["eval("]);
     expect(hits('const f = new Function("a", "return a");')).toEqual(["new Function"]);
-    expect(hits('const m = await import("./generator.ts");')).toEqual(["dynamic import("]);
+    expect(hits('const m = await import("./generator.ts");')).toEqual([]);
+    expect(hits('lazyStory(() => import("../stories/apples/Story.tsx").then((m) => m.X));')).toEqual([]);
+    expect(hits("const m = await import(name);")).toEqual(["dynamic import("]);
+    expect(hits("const m = await import(`./stories/${id}.ts`);")).toEqual(["dynamic import("]);
+    expect(hits('const m = await import("./" + id);')).toEqual(["dynamic import("]);
+    expect(hits('const m = await import("https://example.com/x.js");')).toEqual(["dynamic import("]);
     expect(hits('import { evaluate } from "./evaluate.ts";\nevaluate(tree, params, symbols);')).toEqual([]);
     expect(hits('import type { Expr } from "./parse.ts"; const url = import.meta.url;')).toEqual([]);
     // Task 0008 (owner, gate 3 of task 0003): the wider forms.

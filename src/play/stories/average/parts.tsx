@@ -1,15 +1,30 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { CountBadge, Decision, Person, PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import {
+  CountBadge,
+  Decision,
+  FLY,
+  GuetzliSvg,
+  Person,
+  PickPlace,
+  Piece,
+  Spot,
+  Txt,
+  afterMisses,
+  at,
+  calmMotion,
+  sfx,
+  useKitty,
+  useMisses,
+} from "../../kit/index.ts";
 import type { Bi, Counting, OnPlace } from "../../kit/index.ts";
-import { ChestnutSvg, GuetzliSvg, JarSvg, ReadBoxSvg, RibbonSvg, TensRodSvg, TomatoSvg } from "./art.tsx";
+import { ChestnutSvg, JarSvg, ReadBoxSvg, RibbonSvg, TensRodSvg, TomatoSvg } from "./art.tsx";
 import { sum } from "./draws.ts";
 import { NOUN, T, placeName } from "./text.ts";
 import type { Carrier, ItemKind, Noun } from "./text.ts";
 
 const ROW = 48;
-const SPRING = { type: "spring", stiffness: 300, damping: 24 } as const;
 
 /** free: set 1, move anything. place: lay the ribbon. fill: fill the gaps. done: the board only shows. */
 export type Phase = "free" | "place" | "fill" | "done";
@@ -30,11 +45,13 @@ export interface Level {
   readonly piles: readonly number[];
   readonly ribbon: number | null;
   readonly phase: Phase;
+  /** Her misses with the ribbon since the board (re)started (`useMisses`, B12). */
   readonly misses: number;
   setPiles(p: readonly number[]): void;
   setRibbon(r: number | null): void;
   setPhase(p: Phase): void;
-  setMisses(n: number): void;
+  /** The board starts again: misses count from 0. */
+  resetMisses(): void;
   readonly place: OnPlace;
 }
 
@@ -48,7 +65,9 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
   const [piles, setPiles] = useState<readonly number[]>(o.start);
   const [ribbon, setRibbon] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("place");
-  const [misses, setMisses] = useState(0);
+  // One question per board start: `resetMisses` starts the next, so her misses count from 0 again.
+  const [question, setQuestion] = useState(0);
+  const misses = useMisses(question);
 
   const place: OnPlace = (piece, spot) => {
     k.cut();
@@ -64,8 +83,7 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
         setPhase("fill");
         line = () => k.say(T.match, { mood: "happy", then: () => k.say(o.after, { mood: "curious" }) });
       } else {
-        const m = misses + 1;
-        setMisses(m);
+        const m = misses.miss();
         k.setMood("thinking");
         if (o.unit === 10) {
           // Whole rods above or whole layers missing: one short line, no counting.
@@ -74,7 +92,7 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
         }
         line = () =>
           k.say(T.aboveBelow, {
-            then: () => k.say(m === 1 ? T.missAsk : above > below ? T.moveUp : T.moveDown),
+            then: () => k.say(afterMisses(m, T.missAsk, above > below ? T.moveUp : T.moveDown)),
           });
       }
       o.count.run("above", above, { speak: true, then: () => o.count.run("below", below, { speak: true, then: line }) });
@@ -84,15 +102,17 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
     const i = Number(piece.split(":")[1]);
     const j = Number(spot.split(":")[1]);
     const v = ribbon * o.unit;
-    if (i === j || piles[i] <= v) return false;
-    if (piles[j] >= v) {
+    const from = piles[i];
+    const to = piles[j];
+    if (from === undefined || to === undefined || i === j || from <= v) return false;
+    if (to >= v) {
       k.say(T.noGap);
       return false;
     }
     const next = piles.map((p, x) => (x === i ? p - 1 : x === j ? p + 1 : p));
     setPiles(next);
     // Ten loose chestnuts in a layer become a rod.
-    if (o.unit === 10 && next[j] % 10 === 0) sfx.group();
+    if (o.unit === 10 && (to + 1) % 10 === 0) sfx.group();
     if (next.every((p) => p === v)) {
       setPhase("done");
       o.onLevel();
@@ -100,7 +120,7 @@ export function useLevel(o: { start: readonly number[]; unit: 1 | 10; item: Noun
     return true;
   };
 
-  return { piles, ribbon, phase, misses, setPiles, setRibbon, setPhase, setMisses, place };
+  return { piles, ribbon, phase, misses: misses.count, setPiles, setRibbon, setPhase, resetMisses: () => setQuestion((q) => q + 1), place };
 }
 
 interface BoardProps {
@@ -149,7 +169,8 @@ export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, 
   };
 
   const column = (p: number, i: number) => {
-    const place = placeName(carriers[i]);
+    const c = at(carriers, i, "carrier");
+    const place = placeName(c);
     const rules = spotRules(i, p);
     const piece = phase !== "done";
     const take = canTake(p);
@@ -242,7 +263,6 @@ export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, 
       }
     }
 
-    const c = carriers[i];
     return (
       <div key={i} className="average-col">
         <div className="average-stack" style={{ height: rows * ROW }}>
@@ -309,12 +329,10 @@ export function LevelBoard({ piles, unit, rows, carriers, item, ladder, ribbon, 
         )}
         <div className="average-cols">
           {piles.map(column)}
-          {ribbon !== null &&
-            (calm ? (
-              <motion.div key={ribbon} className="average-band" style={{ bottom: ROW + ribbon * ROW - 4 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} />
-            ) : (
-              <motion.div className="average-band" initial={false} animate={{ bottom: ROW + ribbon * ROW - 4 }} transition={SPRING} />
-            ))}
+          {/* The band moves by a transform (not `bottom`, P9) to the ribbon's height, like any flight. */}
+          {ribbon !== null && (
+            <motion.div className="average-band" style={{ bottom: ROW - 4 }} initial={false} animate={{ y: -ribbon * ROW }} transition={calmMotion(calm, FLY)} />
+          )}
         </div>
       </div>
     </PickPlace>
@@ -366,8 +384,8 @@ const LOOK = `
 /* While a chestnut is held, a tap on another pile's top lands on that pile's Spot (put it there), not on its Piece. */
 .average-board:has(.average-top.is-held) .pl-piece.average-top:not(.is-held) { pointer-events: none; }
 .average-slot { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
-.average-slot[data-above] { box-shadow: 0 0 0 3px #ff9f1c, 0 0 12px 3px #ffb347; background: #fff4dc; }
-.average-gap { box-sizing: border-box; width: 36px; height: 36px; border: 3px dashed #6c7bd9; border-radius: 50%; }
+.average-slot[data-above] { box-shadow: 0 0 0 3px #ff9f1c, 0 0 12px 3px #ffb347; background: var(--sand); }
+.average-gap { box-sizing: border-box; width: 36px; height: 36px; border: 3px dashed var(--violet); border-radius: 50%; }
 .average-loose { display: grid; grid-template-columns: repeat(5, 22px); grid-auto-rows: 22px; gap: 2px 2px; width: 120px; transform: scaleY(-1); }
 .average-loose > * { transform: scaleY(-1); }
 .average-slot.average-small { width: 22px; height: 22px; }

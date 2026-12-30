@@ -2,7 +2,7 @@
 // (times 100 moves two houses). She moves the digits by hand; no WHY round.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, KIT, MathCard, Person, Scene, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, KIT, MathCard, Person, Scene, Txt, celebrate, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { DigitShift } from "./Digits.tsx";
 import { EggBoxSvg, LOOK, RobotSvg } from "./parts.tsx";
@@ -59,12 +59,11 @@ export function TimesExample({ ex, back, children }: { ex: Example; back: ReactN
   useEffect(() => {
     k.setHat(null);
     k.say(ex.text.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line, once per example
 
   const finish = () => {
     setDone(true);
-    k.react("cheer");
-    sfx.done();
+    celebrate(k, "task");
     k.say(ex.text.done, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
   };
 

@@ -1,16 +1,19 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   JudgeButtons,
   MathCard,
+  MoreExamples,
   PracticeBar,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -19,7 +22,7 @@ import {
   useSteps,
 } from "../../kit/index.ts";
 import type { Band, Practice, StepDef } from "../../kit/index.ts";
-import { BackButton, GuetzliSvg, Look, countEach, countTotals } from "./art.tsx";
+import { GuetzliSvg, Look, countEach, countTotals } from "./art.tsx";
 import { EXAMPLES, SharingExample } from "./Example.tsx";
 import { PRACTICE } from "./draws.ts";
 import type { Keys } from "./draws.ts";
@@ -145,7 +148,8 @@ export function SharingStory() {
   const decide = (id: "fair" | "unfair") => {
     k.cut();
     if (id === "unfair") {
-      k.react("hop");
+      // She caught KI-tty wrong (B18): KI-tty tumbles and drops a Guetzli.
+      k.react("tumble", { item: <GuetzliSvg size={30} /> });
       setFixed(true);
       k.say(T.fixedMe, {
         mood: "happy",
@@ -156,7 +160,6 @@ export function SharingStory() {
       });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.gentleFair, { then: () => countEach(count, "p", [4, 3, 3, 3], () => k.say(T.countedFair, { mood: "curious", queue: true })) });
   };
@@ -164,7 +167,7 @@ export function SharingStory() {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       setSolved(true);
       k.say(T.right, {
         mood: "happy",
@@ -180,7 +183,6 @@ export function SharingStory() {
       });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") k.say(T.gentleB, { then: () => countEach(count, "p", [3, 3, 3, 3], calmDown) });
@@ -209,11 +211,8 @@ export function SharingStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
-  );
+  // The kit's one-more-example button; its label never had a "▶" (text freeze, C1). Locked during a show (O5).
+  const moreBtn = (onClick: () => void) => <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />;
 
   if (s.step === "examples") {
     const ex = EXAMPLES[exSeq % EXAMPLES.length];
@@ -225,9 +224,10 @@ export function SharingStory() {
     };
     if (ex) {
       return (
-        <SharingExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
+        <SharingExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
-          <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+          {/* Mounted only once the example is done, which has no decision left: the hand goes to «Nochmal» (B13). */}
+          <PracticeBar practice={practiceFrom({ kind: "examples", nav })} guide />
         </SharingExample>
       );
     }
@@ -241,8 +241,9 @@ export function SharingStory() {
     };
     const { g, q, r } = practice.nums;
     return (
-      <SharingRound key={`${s.visit}-${practice.round}`} g={g} q={q} r={r} steep={practice.band === "steep"} back={<BackButton onClick={back} />}>
-        <PracticeBar practice={practiceFrom(undefined)} />
+      <SharingRound key={`${s.visit}-${practice.round}`} g={g} q={q} r={r} steep={practice.band === "steep"} back={<BackPill onClick={back} />}>
+        {/* Mounted only once the round is done, which has no decision left: the hand goes to «Nochmal» (B13). */}
+        <PracticeBar practice={practiceFrom(undefined)} guide />
         {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
       </SharingRound>
     );

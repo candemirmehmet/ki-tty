@@ -3,7 +3,26 @@
 // round can be seen as blocks or money and, with `head`, worked "Nur im Kopf": these are views over one state.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, PickPlace, Piece, Scene, Spot, Txt, nudgeWatch, sfx, useCounting, useHelp, useKitty, useWatch, useWatching } from "../../kit/index.ts";
+import {
+  Actions,
+  Hint,
+  PickPlace,
+  Piece,
+  SHOW_BEAT,
+  Scene,
+  Spot,
+  TapButton,
+  Txt,
+  celebrate,
+  focusLost,
+  nudgeWatch,
+  sfx,
+  useCounting,
+  useHelp,
+  useKitty,
+  useWatch,
+  useWatching,
+} from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { pick, soundsOf } from "../../kit/index.ts";
 import { LOOK, MoneyAt, MoneyPieces, PlaceSvg, Pieces } from "./art.tsx";
@@ -82,7 +101,6 @@ export function Worker({
   lit = null,
   marker,
   firstOpen,
-  cutFirst = false,
   modesHelp = null,
 }: {
   a: number;
@@ -112,8 +130,6 @@ export function Worker({
   marker?: string;
   /** Asked at each money exchange: true the first time in a practice visit, when KI-tty says why the money is the same. */
   firstOpen?: () => boolean;
-  /** Remounted by a language switch: the old language's lines stop before the opening is said again. */
-  cutFirst?: boolean;
   /** Said with the help until her first move, and once the sum is done: what the buttons of `modes` and the bar do. */
   modesHelp?: Bi | null;
 }) {
@@ -138,6 +154,8 @@ export function Worker({
   const [fresh, setFresh] = useState(true);
   // Where focus goes after an exchange when no show runs (calm mode, the block street).
   const [refocus, setRefocus] = useState<{ readonly sel: string } | null>(null);
+  // Her last wrong digit keeps the neutral outline until her next pick (B11).
+  const [wrongDigit, setWrongDigit] = useState<number | null>(null);
   const opens = useRef(0);
   const root = useRef<HTMLDivElement>(null);
 
@@ -148,16 +166,15 @@ export function Worker({
   );
 
   useEffect(() => {
-    if (cutFirst) k.cut();
     k.say(opening, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the sum's opening, said once
 
   useEffect(() => {
-    if (grab) liveTarget(root.current)?.focus();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (grab && focusLost()) liveTarget(root.current)?.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: focus the new round's live part once
 
   // The other street keeps the state; only the Franken digit's rule differs (restreet). The old street's line stops
-  // and the step's line comes again in the new street's words; a done sum keeps its done line and its fallback.
+  // and the step's line comes again in the new street's words; a done sum keeps its done line and its `then`.
   const seenStreet = useRef(street);
   useEffect(() => {
     if (seenStreet.current === street) return;
@@ -180,7 +197,7 @@ export function Worker({
     setS(next);
     k.cut();
     k.say(nowLine(L, next, head), { mood: "curious" });
-  }, [street]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [street]); // eslint-disable-line react-hooks/exhaustive-deps -- only a street change runs it; it reads that render's state
 
   const ph = s.phase;
   const cur = s.cur;
@@ -196,8 +213,10 @@ export function Worker({
   // The exchange show ends in the round's own timer; focus goes to the house (or piece) that received the new pieces.
   useEffect(() => {
     if (!swap) return;
+    // A board change, so not a k.later: a cut line must never leave the board locked (README rule 2).
     const t = window.setTimeout(() => {
       setSwap(null);
+      if (!focusLost()) return;
       const el = root.current?.querySelector<HTMLElement>(swap.focus) ?? liveTarget(root.current);
       el?.focus();
     }, SWAP_MS);
@@ -206,7 +225,7 @@ export function Worker({
 
   // Without the show, focus moves at once: the pressed button is gone, and focus never falls to the page.
   useEffect(() => {
-    if (!refocus) return;
+    if (!refocus || !focusLost()) return;
     (root.current?.querySelector<HTMLElement>(refocus.sel) ?? liveTarget(root.current))?.focus();
   }, [refocus]);
 
@@ -216,17 +235,10 @@ export function Worker({
     k.say(join(said, T.yourTurn, next.phase.k === "pay" || next.phase.k === "borrow" ? afterOpen(L, next) : enterLine(L, next)), { mood: "happy" });
   };
 
-  // Each demo move runs after its line, or after a fallback wait: any other line (the help button,
-  // counting) drops a pending `then`, and the demo must never hang half done.
-  const stage = useRef(0);
-  const once = (n: number, fn: () => void) => () => {
-    if (stage.current !== n) return;
-    stage.current = n + 1;
-    fn();
-  };
-  const sayThen = (line: Bi, fn: () => void, mood: "proud" | "happy" = "happy") => {
-    k.say(line, { mood, then: () => k.later(700, fn) });
-    k.later(3000 + 80 * line[k.lang].length, fn);
+  // Each demo move runs a beat after its line (the kit's `then` always runs once; the demo is a show, so she cannot
+  // cut it). B5: no fallback timer beside the `then`.
+  const sayThenMove = (line: Bi, fn: () => void, mood: "proud" | "happy" = "happy") => {
+    k.say(line, { mood, then: () => k.later(SHOW_BEAT.beat, fn) });
   };
 
   // "Schau zu, ich zeige es dir": started from her click that led here, one move at a time.
@@ -241,32 +253,25 @@ export function Worker({
         ? pick(T.over, c)
         : join(pick(T.need, c), ...(p0.k === "borrow" && p0.from > c + 1 ? [pick(T.empty, c * 10 + p0.from)] : []));
     const s1 = advance(sum, st);
-    stage.current = 1;
-    sayThen(
+    sayThenMove(
       join(opening, T.watch),
-      once(1, () => {
+      () => {
         setS(s1);
         if (p0.k === "bundle") {
           sfx.group();
           k.react("hop");
-          sayThen(
-            T.demoCarry,
-            once(2, () => {
-              sfx.place();
-              handOver(advance(sum, s1), T.carried);
-            }),
-          );
+          sayThenMove(T.demoCarry, () => {
+            sfx.place();
+            handOver(advance(sum, s1), T.carried);
+          });
         } else if (p0.k === "borrow") {
           sfx.place();
-          sayThen(
-            T.demoBorrow,
-            once(2, () => {
-              sfx.snip();
-              handOver(advance(sum, s1), pick(T.opened, p0.from - 1));
-            }),
-          );
+          sayThenMove(T.demoBorrow, () => {
+            sfx.snip();
+            handOver(advance(sum, s1), pick(T.opened, p0.from - 1));
+          });
         }
-      }),
+      },
       "proud",
     );
   };
@@ -279,16 +284,9 @@ export function Worker({
     setS(next);
     setFresh(false);
     if (next.phase.k === "done") {
-      k.react("cheer");
-      // onDone shows «Weiter»: it must come even when the help button cuts this line off.
-      let fired = false;
-      const fin = () => {
-        if (fired) return;
-        fired = true;
-        onDone?.();
-      };
-      k.say(line, { mood: "proud", then: fin });
-      k.later(3000 + 80 * line[k.lang].length, fin);
+      celebrate(k, "task");
+      // onDone shows «Weiter» after this line; the help button and counting do not drop the `then` (kit README).
+      k.say(line, { mood: "proud", then: () => onDone?.() });
     } else k.say(line, { mood: "happy" });
   };
 
@@ -303,7 +301,7 @@ export function Worker({
       setSnap({ marks: s.marks, carry: s.carry });
       k.say(join(T.money.head.start, T.money.head.ask), { mood: "curious" });
     } else k.say(enterLine(L, s), { mood: "curious" });
-  }, [head]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [head]); // eslint-disable-line react-hooks/exhaustive-deps -- only the toggle runs it; it reads that render's state
 
   // In "Nur im Kopf" the moves between two digits run in the model without a word.
   useEffect(() => {
@@ -311,7 +309,7 @@ export function Worker({
     const next = toDigit(sum, s);
     if (next.phase.k === "done") go(next, T.money.head.done);
     else setS(next);
-  }, [head, s]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [head, s]); // eslint-disable-line react-hooks/exhaustive-deps -- sum, busy and swapping change only with s or head here (no exchange button in Nur im Kopf)
 
   const locked = busy || swapping;
 
@@ -413,8 +411,8 @@ export function Worker({
     k.cut();
     setChainAsk(false);
     const n = get(s.h, cur);
+    setWrongDigit(d !== n ? d : null);
     if (d !== n) {
-      sfx.lookAgain();
       if (head) {
         // The pad is a Decision here: a wrong digit is her wrong pick.
         k.react("wrongPick");
@@ -476,9 +474,9 @@ export function Worker({
   const porch = (p: number): ReactNode => {
     if (ph.k === "bundle" && p === cur)
       return (
-        <button type="button" className="nb-act" data-pop aria-disabled={busy || swapping || undefined} data-guide={tap} onClick={busy ? nudgeWatch : bundle}>
+        <TapButton quiet className="nb-act" data-pop aria-disabled={busy || swapping || undefined} data-guide={tap} onClick={busy ? nudgeWatch : bundle}>
           {one(cur + 1, 0.7)} <Txt line={L.bundleBtn} />
-        </button>
+        </TapButton>
       );
     if (ph.k === "carry" && p === cur)
       return (
@@ -494,9 +492,9 @@ export function Worker({
       );
     if (ph.k === "open" && p === ph.at)
       return (
-        <button type="button" className="nb-act" data-pop aria-disabled={busy || swapping || undefined} data-guide={tap} onClick={busy ? nudgeWatch : open}>
+        <TapButton quiet className="nb-act" data-pop aria-disabled={busy || swapping || undefined} data-guide={tap} onClick={busy ? nudgeWatch : open}>
           {one(p + 1, 0.7)} <Txt line={L.openBtn} />
-        </button>
+        </TapButton>
       );
     if (ph.k === "pay" && p === cur)
       return (
@@ -540,7 +538,7 @@ export function Worker({
                 <Written sum={sum} res={s.res} carry={written.carry} marks={written.marks} cur={ph.k === "done" ? null : cur} money={money} lit={lit} />
                 {side}
                 <div className="nb-side">
-                  {ph.k === "digit" && <DigitPad onPick={digit} />}
+                  {ph.k === "digit" && <DigitPad onPick={digit} picked={wrongDigit} />}
                   {hint && (
                     <div className="nb-hintbox">
                       <Hint key={`${cur}${ph.k}${head}`} line={hint} />

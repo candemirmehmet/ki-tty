@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { HUNT, LONELY_RIGHT, LONELY_SLIPS, MOST, SPEC, STEEP_FIRST, lonelyOptions, prepare, steepPick } from "../../src/play/stories/rectangles/draws.ts";
 import type { SteepKind, SteepLast } from "../../src/play/stories/rectangles/draws.ts";
+import { T } from "../../src/play/stories/rectangles/text.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
 
@@ -28,7 +29,7 @@ describe("rectangles steep rounds", () => {
       seq.forEach((p, j) => {
         expect(p.i).toBeGreaterThanOrEqual(0);
         expect(p.i).toBeLessThan(SIZE[p.t]);
-        if (j > 0) expect(p.t).not.toBe(seq[j - 1].t);
+        if (j > 0) expect(p.t).not.toBe(at(seq, j - 1).t);
         if (lastOf[p.t] !== undefined) expect(p.i).not.toBe(lastOf[p.t]);
         lastOf[p.t] = p.i;
       });
@@ -39,7 +40,7 @@ describe("rectangles steep rounds", () => {
     let prev: { t: number; i: number } | null = null;
     for (let j = 0; j < 120; j++) {
       prepare("steep", prev, rand);
-      const [d] = sample(SPEC, "steep", 1);
+      const d = at(sample(SPEC, "steep", 1), 0);
       expect([4, 5, 6]).toContain(d.t);
       if (prev) expect(d.t).not.toBe(prev.t);
       if (lastOf[d.t] !== undefined) expect(d.i).not.toBe(lastOf[d.t]);
@@ -57,17 +58,16 @@ describe("rectangles steep rounds", () => {
       }
       // After each kind, both other kinds come next at some point.
       for (const a of [4, 5, 6] as const) {
-        const after = new Set(seq.slice(1).filter((_, j) => seq[j].t === a).map((p) => p.t));
+        const after = new Set(seq.slice(1).filter((_, j) => at(seq, j).t === a).map((p) => p.t));
         expect(after.size).toBe(2);
       }
       // Not a cycle of three: some round differs from the one three before it.
-      expect(seq.some((p, j) => j >= 3 && p.t !== seq[j - 3].t)).toBe(true);
+      expect(seq.some((p, j) => j >= 3 && p.t !== at(seq, j - 3).t)).toBe(true);
     }
   });
 
   it("offers 9 and one slip with its own line; 9 is sometimes first, sometimes last", () => {
-    const text = readFileSync(new URL("../../src/play/stories/rectangles/text.ts", import.meta.url), "utf8");
-    for (const slip of LONELY_SLIPS) expect(text).toMatch(new RegExp(`\\blonely${slip}:`));
+    for (const slip of LONELY_SLIPS) expect(T).toHaveProperty(`lonely${slip}`);
     const rand = mulberry32(5);
     const places = new Set<number>();
     for (let j = 0; j < 24; j++) {

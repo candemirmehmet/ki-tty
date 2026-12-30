@@ -2,7 +2,7 @@
 // sandwich and the practice rounds. `simulate` decides what happens; `useRunner` plays it out step by step.
 import { motion } from "motion/react";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Decision, Person, PickPlace, Piece, Spot, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { Decision, FLY, FLY_MS, POP, Person, PickPlace, Piece, SHOW_BEAT, Spot, Txt, calmMotion, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import type { Box, Routine, StepDef } from "./routines.tsx";
 import type { Move } from "./draws.ts";
@@ -116,7 +116,7 @@ export function useRunner() {
     [],
   );
 
-  const run = (sim: Sim, onEnd: () => void, pause = 350) => {
+  const run = (sim: Sim, onEnd: () => void, pause: number = SHOW_BEAT.short) => {
     token.current += 1;
     const mine = token.current;
     setLayers([]);
@@ -135,17 +135,11 @@ export function useRunner() {
       setLayers(f.layers);
       if (f.ok) sfx.pop();
       else k.react("squash");
-      let moved = false;
-      const next = () => {
-        if (moved) return;
-        moved = true;
-        k.later(pause, () => play(i + 1));
-      };
-      k.say(f.line, { mood: f.ok ? "happy" : "confused", then: next });
-      // If the line is cut short or no voice ends it, the run still goes on.
-      k.later(11000, next);
+      // The kit runs `then` after a help line and after a silent line too (README, KI-tty): no fallback timer.
+      k.say(f.line, { mood: f.ok ? "happy" : "confused", then: () => k.later(pause, () => play(i + 1)) });
     };
-    k.later(450, () => play(0));
+    // The last card she laid lands first (its flight is FLY).
+    k.later(FLY_MS, () => play(0));
   };
 
   const show = (l: readonly Layer[]) => {
@@ -179,7 +173,7 @@ export function Kitchen({ routine, layers }: { routine: Routine; layers: readonl
               key={isTarget ? `${l.step.id}-t${l.n}` : `${l.step.id}-${i}`}
               initial={k.calm ? { opacity: 0 } : { opacity: 0, y: -26 }}
               animate={k.calm ? { opacity: 1 } : { opacity: 1, y: 0 }}
-              transition={k.calm ? { duration: 0.3 } : { type: "spring", stiffness: 260, damping: 15 }}
+              transition={calmMotion(k.calm, POP)}
             >
               <g transform={`translate(${i * 16} ${-i * 6})`}>{l.step.draw(l.ok, isTarget ? l.n : 1, l.miss)}</g>
             </motion.g>
@@ -217,8 +211,6 @@ function CardFace({ card }: { card: Card }) {
     </span>
   );
 }
-
-const SPRING = { type: "spring", stiffness: 320, damping: 16 } as const;
 
 export function Board({
   routine,
@@ -301,7 +293,7 @@ export function Board({
                     <motion.span
                       className="rc-placed"
                       layoutId={k.calm ? undefined : c.id}
-                      transition={SPRING}
+                      transition={calmMotion(k.calm, FLY)}
                       data-guide={!still && back === i ? "tap" : undefined}
                     >
                       <CardFace card={c} />
@@ -322,24 +314,6 @@ export function Board({
   );
 }
 
-/** The "◀ Zurück" text button back to where she came from (kept: `BackArrow` shows only the arrow, FT47). */
-export function NavBtn({ line, back = false, onClick }: { line: Bi; back?: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      className="pl-steep rc-nav"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      {back && <span aria-hidden="true">◀ </span>}
-      <Txt line={line} />
-      {!back && <span aria-hidden="true"> ▶</span>}
-    </button>
-  );
-}
-
 export const LOOK = `
 .rc-board { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .rc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }
@@ -357,10 +331,10 @@ export const LOOK = `
 .pl-spot.rc-slot { display: grid; place-items: center; width: 88px; height: 94px; background: #fffdf7; border: 3px dashed #cdbfa6; border-radius: 16px; }
 .pl-spot.rc-slot.is-filled { background: #fff; border-style: solid; border-color: #e0d3bd; cursor: pointer; }
 .pl-spot.rc-slot.is-active { background: #fff7d1; border-color: #F4B942; outline: 4px solid #F4B942; outline-offset: 2px; }
-.rc-num { position: absolute; top: -12px; left: -10px; display: grid; place-items: center; width: 26px; height: 26px; font-size: 15px; color: #fff; background: #6c7bd9; border-radius: 13px; }
+.rc-num { position: absolute; top: -12px; left: -10px; display: grid; place-items: center; width: 26px; height: 26px; font-size: 15px; color: #fff; background: var(--violet); border-radius: 13px; }
 .rc-placed { display: grid; place-items: center; }
 .rc-row .pl-big:disabled { filter: grayscale(0.85) opacity(0.55); box-shadow: none; }
-.rc-back { position: absolute; right: -10px; top: -12px; display: grid; place-items: center; width: 28px; height: 28px; font-size: 17px; font-weight: bold; color: #4b58b8; background: #eef0ff; border: 2px solid #6c7bd9; border-radius: 14px; }
+.rc-back { position: absolute; right: -10px; top: -12px; display: grid; place-items: center; width: 28px; height: 28px; font-size: 17px; font-weight: bold; color: #4b58b8; background: #eef0ff; border: 2px solid var(--violet); border-radius: 14px; }
 .rc-show { display: inline-block; }
 .rc-compare { display: flex; align-items: flex-start; justify-content: center; gap: 28px; }
 .rc-frame { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -373,5 +347,4 @@ export const LOOK = `
 .rc-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; }
 .rc-row .pl-big { min-height: 60px; padding: 8px 26px; }
 .rc-row .pl-hint { max-width: 560px; font-size: 19px; }
-.pl-steep.rc-nav { min-height: 60px; }
 `;

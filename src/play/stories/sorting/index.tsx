@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { ThingSvg } from "./parts.tsx";
-import { SortingStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -15,5 +14,5 @@ export default defineStory({
       ))}
     </span>
   ),
-  Component: SortingStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.SortingStory)),
 });

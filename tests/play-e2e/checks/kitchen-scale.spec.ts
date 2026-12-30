@@ -1,4 +1,5 @@
 // Named checks of the story kitchen-scale, each with the story's tags so a story or package walk runs it.
+import { at } from "../../../src/play/kit/at.ts";
 import type { Page } from "@playwright/test";
 import { T } from "../../../src/play/stories/kitchen-scale/text.ts";
 import { expect, lineOf, test } from "../fixtures.ts";
@@ -10,8 +11,9 @@ import { fits, only, pressOpen, row, shot, toPractice } from "./helpers.ts";
 
 const ID = "kitchen-scale";
 const TAGS = { tag: storyTags(row(ID)) };
-const STEP_NAMES = ["intro", "heavy", "gram", "kilo", "claim", "why", "idea", "examples", "practice"];
-const STEP = Object.fromEntries(STEP_NAMES.map((n, i) => [n, i])) as Record<string, number>;
+const STEP_NAMES = ["intro", "heavy", "gram", "kilo", "claim", "why", "idea", "examples", "practice"] as const;
+/** The step index of a step name; the names are typed, so it is never -1. */
+const stepOf = (name: (typeof STEP_NAMES)[number]): number => STEP_NAMES.indexOf(name);
 const SET = [1000, 500, 200, 200, 100, 50, 20, 20, 10];
 
 const table = (page: Page) => page.locator(".pl-story .ks-table").first();
@@ -101,7 +103,7 @@ async function verdictRow(page: Page, what: string, three: boolean): Promise<voi
     expect(Math.max(...ws) - Math.min(...ws), `${what}: equal widths ${JSON.stringify(ws)}`).toBeLessThanOrEqual(2);
     expect(Math.min(...boxes.map((b) => b.h)), `${what}: at least 48 px high`).toBeGreaterThanOrEqual(48);
   }
-  const gaps = boxes.slice(1).map((b, i) => Math.round(b.left - boxes[i].right));
+  const gaps = boxes.slice(1).map((b, i) => Math.round(b.left - at(boxes, i).right));
   expect(Math.min(...gaps), `${what}: 8 px between verdicts ${JSON.stringify(gaps)}`).toBeGreaterThanOrEqual(8);
 }
 
@@ -110,8 +112,8 @@ test("walk:kitchen-scale-gram-level: the butter levels at 250 g, laid two ways",
   test.setTimeout(180_000);
   await walk.open(ID);
   for (const way of [[200, 50], [200, 20, 20, 10]]) {
-    await walk.goStep(STEP.heavy);
-    await walk.goStep(STEP.gram);
+    await walk.goStep(stepOf("heavy"));
+    await walk.goStep(stepOf("gram"));
     await page.waitForTimeout(600);
     await layAll(page, walk, way);
     await expect(page.locator(".pl-story .ks-zettel"), `${way.join("+")}: the Zettel`).toHaveText(/^250 g/);
@@ -128,8 +130,8 @@ test("walk:kitchen-scale-kilo-options-move: the 1 kg option changes place across
   await walk.open(ID);
   const places = new Set<number>();
   for (let v = 0; v < 8 && places.size < 2; v++) {
-    await walk.goStep(STEP.gram);
-    await walk.goStep(STEP.kilo);
+    await walk.goStep(stepOf("gram"));
+    await walk.goStep(stepOf("kilo"));
     await page.waitForTimeout(600);
     await layAll(page, walk, [500, 200, 200, 100]);
     const opts = page.locator(".pl-story .pl-actions button").filter({ hasText: /^\d/ });
@@ -149,19 +151,19 @@ test("walk:kitchen-scale-verdicts-fit: heavy and claim verdicts in one row; clai
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(180_000);
   await walk.open(ID);
-  await walk.goStep(STEP.heavy);
+  await walk.goStep(stepOf("heavy"));
   await page.waitForTimeout(800);
   await verdictRow(page, "heavy", false);
   await fits(walk, "heavy verdicts");
   await shot(page, info, ID, "heavy-verdicts");
-  await walk.goStep(STEP.claim);
+  await walk.goStep(stepOf("claim"));
   await page.waitForTimeout(800);
   await verdictRow(page, "claim", true);
   await fits(walk, "claim verdicts");
   await shot(page, info, ID, "claim-verdicts");
 });
 
-test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round, empties the pan, says the opener in Turkish", TAGS, async ({ page, walk }, info) => {
+test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round and her weights, says the line again in Turkish", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(240_000);
   await walk.open(ID);
@@ -178,15 +180,15 @@ test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round, empt
   const t = table(page);
   const numbers = `${await t.getAttribute("data-g")}|${await t.getAttribute("data-target")}`;
   const g = Number(kind === "weigh" ? await t.getAttribute("data-g") : await t.getAttribute("data-target"));
-  await lay(page, walk, greedy(g)[0]);
+  await lay(page, walk, at(greedy(g), 0, "first weight"));
   await expect(t).toHaveAttribute("data-weights", "1");
   const step = await walk.currentStep();
   const before = (await walk.heard()).length;
   await walk.setLang("tr");
-  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "the opener in Turkish" }).toBeGreaterThan(before);
+  await expect.poll(async () => (await walk.heard()).length, { timeout: 5000, message: "the line again in Turkish" }).toBeGreaterThan(before);
   await page.waitForTimeout(1500);
   expect(await walk.currentStep(), "the same step").toBe(step);
-  await expect(table(page), "the pan emptied").toHaveAttribute("data-weights", "0");
+  await expect(table(page), "her weight stays in the pan").toHaveAttribute("data-weights", "1");
   expect(await kindOf(page), "the same kind").toBe(kind);
   expect(`${await table(page).getAttribute("data-g")}|${await table(page).getAttribute("data-target")}`, "the same numbers").toBe(numbers);
   const heard = (await walk.heard()).slice(before);
@@ -194,7 +196,7 @@ test("walk:kitchen-scale-lang-mid-round: Turkish mid-round keeps the round, empt
   await checkScreen(walk, "practice in Turkish", TABLETS.includes(info.project.name));
 });
 
-test("walk:kitchen-scale-lang-after-done: Turkish during Oma's pour in a steep fewest round rebuilds the board, and the round can be laid again", TAGS, async ({ page, walk }, info) => {
+test("walk:kitchen-scale-lang-after-done: Turkish during Oma's pour in a steep fewest round keeps the solved round and its bar", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(300_000);
   await walk.open(ID);
@@ -207,17 +209,15 @@ test("walk:kitchen-scale-lang-after-done: Turkish during Oma's pour in a steep f
   await layAll(page, walk, greedy(target));
   await expect(table(page), "the pour runs").toHaveAttribute("data-pour", "pouring", { timeout: 3000 });
   await expect(again(page), "the bar after the round").toBeVisible({ timeout: 3000 });
+  const laid = await table(page).getAttribute("data-weights");
   await walk.setLang("tr");
   await page.waitForTimeout(1200);
-  await expect(table(page), "the pan emptied").toHaveAttribute("data-weights", "0");
-  await expect(table(page), "no flour on the left").toHaveAttribute("data-pour", "idle");
+  await expect(table(page), "her weights stay in the pan").toHaveAttribute("data-weights", String(laid));
   await expect(table(page), "the same round").toHaveAttribute("data-target", String(target));
-  await expect(again(page), "the bar waits for the new answer").toHaveCount(0);
-  await expect(page.locator(".pl-turn[data-turn='watch']"), "no watch left from the old pour").toHaveCount(0, { timeout: 3000 });
-  await layAll(page, walk, greedy(target), "tr");
-  await expect(table(page), "the pour runs again").toHaveAttribute("data-pour", /pouring|poured/, { timeout: 3000 });
-  await expect(again(page), "the bar after the round in Turkish").toBeVisible({ timeout: 5000 });
-  await checkScreen(walk, "fewest relaid in Turkish", TABLETS.includes(info.project.name));
+  await expect(table(page), "Oma's pour goes on to the end").toHaveAttribute("data-pour", "poured", { timeout: 5000 });
+  await expect(again(page), "the bar stays, in Turkish").toBeVisible({ timeout: 3000 });
+  await expect(page.locator(".pl-turn[data-turn='watch']"), "no watch left once the pour is over").toHaveCount(0, { timeout: 5000 });
+  await checkScreen(walk, "solved fewest round in Turkish", TABLETS.includes(info.project.name));
 });
 
 test("walk:kitchen-scale-leave-mid-show: Nochmal during the flour pour ends the show and says only the new round's lines", TAGS, async ({ page, walk }, info) => {
@@ -249,7 +249,7 @@ test("walk:kitchen-scale-largest-fits: all nine weights in the right pan, the sc
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(180_000);
   await walk.open(ID);
-  await walk.goStep(STEP.examples);
+  await walk.goStep(stepOf("examples"));
   await page.waitForTimeout(800);
   // The kilo first: past 500 g the cheese never levels, so all nine go in.
   await layAll(page, walk, SET);
@@ -340,7 +340,7 @@ test("walk:kitchen-scale-why-dip: a wrong why card dips the pans once, then they
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(180_000);
   await walk.open(ID);
-  await walk.goStep(STEP.why);
+  await walk.goStep(stepOf("why"));
   await page.waitForTimeout(800);
   const dipped = seesTilt(page, 25_000);
   await pickWrongWhy(page, walk);
@@ -353,8 +353,8 @@ test("walk:kitchen-scale-calm-wrong: calm mode, a wrong kilo pick tips the scale
   test.setTimeout(240_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await walk.open(ID);
-  await walk.goStep(STEP.gram);
-  await walk.goStep(STEP.kilo);
+  await walk.goStep(stepOf("gram"));
+  await walk.goStep(stepOf("kilo"));
   await page.waitForTimeout(600);
   await layAll(page, walk, [500, 200, 200, 100]);
   const wrong = page.locator(".pl-story .pl-actions button").filter({ hasText: /^\d/ }).filter({ hasNotText: /^1 kg/ }).first();
@@ -362,10 +362,11 @@ test("walk:kitchen-scale-calm-wrong: calm mode, a wrong kilo pick tips the scale
   const tipped = seesTilt(page, 3000);
   await walk.press(wrong);
   expect(await tipped, "kilo: the line says it tips, the scale tips").toBe(true);
-  await walk.goStep(STEP.why);
+  await walk.goStep(stepOf("why"));
   await page.waitForTimeout(800);
   await pickWrongWhy(page, walk);
   await expect(page.locator(".pl-story .ks-sign"), "the 1 kg = 1 kg sign lights").toHaveAttribute("data-pulse", "true", { timeout: 2000 });
+  await expect(page.locator(".pl-story .ks-sign"), "with the kit's still calm glow").toHaveClass(/pl-glow/);
 });
 
 test("walk:kitchen-scale-table-holds: the scale table keeps its place on every step", TAGS, async ({ page, walk }, info) => {
@@ -373,8 +374,8 @@ test("walk:kitchen-scale-table-holds: the scale table keeps its place on every s
   test.setTimeout(300_000);
   await walk.open(ID);
   const tops: Record<string, number> = {};
-  for (const name of ["heavy", "gram", "kilo", "claim", "why", "examples", "practice"]) {
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), ["ki-tty.resume", `${ID}:${STEP[name]}`] as const);
+  for (const name of ["heavy", "gram", "kilo", "claim", "why", "examples", "practice"] as const) {
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), ["ki-tty.resume", `${ID}:${stepOf(name)}`] as const);
     await page.goto("about:blank");
     await walk.open(ID);
     await table(page).waitFor({ timeout: 10_000 });

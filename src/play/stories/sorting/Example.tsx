@@ -2,7 +2,7 @@
 // sorted pairs. No WHY round; KI-tty names what made it work in one line.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { KIT, Person, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { KIT, Person, Txt, celebrate, useKitty } from "../../kit/index.ts";
 import { BubbleBoard } from "./Bubble.tsx";
 import { MergeTree } from "./Merge.tsx";
 import { toItems } from "./draws.ts";
@@ -29,11 +29,10 @@ export function SortExample({ ex, back, children }: { ex: Example; back: ReactNo
   useEffect(() => {
     k.setHat(null);
     k.say(X.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line, once per visit
 
   const finish = () => {
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     setDone(true);
     k.say(X.done, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
   };

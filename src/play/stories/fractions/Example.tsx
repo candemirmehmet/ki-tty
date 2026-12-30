@@ -2,7 +2,7 @@
 // with 4 marks (fill it three quarters). No WHY round.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, CountBadge, Decision, Hint, JudgeButtons, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, Decision, Hint, JudgeButtons, KIT, MathCard, Person, PickPlace, Piece, Scene, Spot, TapButton, Txt, celebrate, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChocoCell, Frac, GlassSvg, JugSvg, LOOK } from "./parts.tsx";
 import { T, fracKey } from "./text.ts";
 
@@ -26,7 +26,7 @@ const QUARTER = [0, 4, 8];
 
 function Bar({ split, shown, cells, label, onClick, disabled, guide }: { split: "third" | "quarter" | null; shown: number; cells: readonly number[]; label: string; onClick: () => void; disabled: boolean; guide: boolean }) {
   return (
-    <button type="button" className="fr-tap" aria-label={label} onClick={onClick} disabled={disabled} data-guide={guide ? "tap" : undefined}>
+    <TapButton className="fr-tap" quiet aria-label={label} onClick={onClick} disabled={disabled} data-guide={guide ? "tap" : undefined}>
       <span className="fr-choco" data-split={split ?? "none"}>
         {Array.from({ length: 12 }, (_, i) => {
           const at = cells.indexOf(i);
@@ -38,7 +38,7 @@ function Bar({ split, shown, cells, label, onClick, disabled, guide }: { split: 
           );
         })}
       </span>
-    </button>
+    </TapButton>
   );
 }
 
@@ -60,7 +60,7 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
   useEffect(() => {
     k.setHat(null);
     k.say(X.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: an example remounts (key) for each visit
 
   const end = () => {
     setCounting(null);
@@ -86,12 +86,10 @@ function Choco({ back, children }: { back: ReactNode; children: ReactNode }) {
     setCounting(null);
     if (which === "third") {
       setDone(true);
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(X.right, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(X.gentle, {
       then: () => count.run("t", 4, { speak: true, then: () => count.run("q", 3, { speak: true, then: () => k.say(X.gentleEnd, { mood: "curious", queue: true }) }) }),
@@ -158,7 +156,7 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
   useEffect(() => {
     k.setHat(null);
     k.say(X.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: an example remounts (key) for each visit
 
   const pour = (): boolean => {
     if (done || full >= 4) return false;
@@ -181,12 +179,10 @@ function Juice({ back, children }: { back: ReactNode; children: ReactNode }) {
     k.cut();
     if (full === 3) {
       setDone(true);
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(X.right, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(X.less, { then: () => count.run("m", full, { speak: true, then: () => k.say(X.lessEnd, { mood: "curious", queue: true }) }) });
   };

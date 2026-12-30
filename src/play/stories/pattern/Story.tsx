@@ -1,23 +1,28 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
+  GuetzliSvg,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
+  NextButton,
   NumberChoices,
   Person,
   PickPlace,
   Piece,
   PracticeBar,
   PractiseButton,
+  SHOW_BEAT,
   Scene,
   Spot,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  at,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -26,7 +31,7 @@ import {
   useSteps,
   useWatch,
 } from "../../kit/index.ts";
-import { GuetzliSvg, JarSvg, MagnifierSvg } from "./art.tsx";
+import { JarSvg, MagnifierSvg } from "./art.tsx";
 import { ExampleIcon, PatternExample } from "./Examples.tsx";
 import { GUESS, JUMP, PRACTICE, slipOptions } from "./draws.ts";
 import { BUILD, EXAMPLE_ORDER, FILLED, HELP, HINT, START, STEPS } from "./flow.ts";
@@ -60,14 +65,11 @@ export function PatternStory() {
     k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy", then: () => k.say(T.ideaChoose) }) });
 
   // Started from a click (the start button or the step bar), never from a mount effect.
-  // Any other line (the help button) drops a pending `then`, so a `later` finishes the move too.
-  const demoMoved = useRef(false);
+  // The kit runs a `then` after a help line too (README, KI-tty), so the move waits only on her line.
   const showFirstMove = () => {
-    demoMoved.current = false;
     setDemo(true);
     const move = () => {
-      if (demoMoved.current) return;
-      demoMoved.current = true;
+      // 2100: the pause in which she sees the empty tray before KI-tty's Guetzli lands; 3000: KI-tty hands over.
       k.later(2100, () => {
         sfx.place();
         setFilled((f) => ({ ...f, 2: Math.max(f[2] ?? 0, 2) }));
@@ -78,7 +80,6 @@ export function PatternStory() {
       });
     };
     k.say(T.showB2, { then: move });
-    k.later(9000, move);
   };
 
   const s = useSteps(STEPS, {
@@ -115,7 +116,7 @@ export function PatternStory() {
   // Counts the rings one after another, each number spoken.
   const countRings = (keys: readonly [string, number][]) => {
     const run = (i: number) => {
-      const [key, n] = keys[i];
+      const [key, n] = at(keys, i, "ring count");
       count.run(key, n, { speak: true, step: 450, then: i + 1 < keys.length ? () => run(i + 1) : undefined });
     };
     run(0);
@@ -137,16 +138,14 @@ export function PatternStory() {
     } else if (n === 4) {
       setPhase("checked");
       if (guess === 16) {
-        k.react("cheer");
+        celebrate(k, "task");
         k.say(T.checkRight, { mood: "proud" });
       } else if (guess === 14) {
-        sfx.lookAgain();
         k.react("wrongPick");
         k.say(T.check14);
         setLupe(1);
         count.run("ring4", 7, { speak: true });
       } else {
-        sfx.lookAgain();
         k.react("wrongPick");
         k.say(T.check18);
         count.run("fig4", 16, { speak: true });
@@ -163,7 +162,7 @@ export function PatternStory() {
     if (have + 1 === n * n) {
       sfx.group();
       k.react("hop");
-      k.later(700, () => finish(n));
+      k.later(SHOW_BEAT.beat, () => finish(n));
     }
     return true;
   };
@@ -195,12 +194,11 @@ export function PatternStory() {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("square");
       k.say(T.right, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (id === "b") {
       k.say(T.gentleB);
@@ -222,14 +220,14 @@ export function PatternStory() {
   const answerKitty = (agree: boolean) => {
     k.cut();
     if (agree) {
-      sfx.lookAgain();
       k.react("wrongPick");
       setLupe(1);
       k.say(T.kittyYes);
       countRings([["ring2", 3], ["ring3", 5], ["ring4", 7]]);
       return;
     }
-    sfx.page();
+    // She caught KI-tty wrong (B18): KI-tty tumbles and drops her Guetzli.
+    k.react("tumble", { item: <GuetzliSvg size={28} /> });
     setPhase("kittyAsk");
     k.say(T.kittyAsk, { mood: "thinking" });
   };
@@ -237,14 +235,13 @@ export function PatternStory() {
   const pickJump = (j: number) => {
     k.cut();
     if (j !== JUMP.right) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.jump7);
       countRings([["ring2", 3], ["ring3", 5], ["ring4", 7]]);
       return;
     }
     setPhase("fixed");
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(T.jump9, { mood: "happy" });
     if (k.calm) setFilled((f) => ({ ...f, 5: 25 }));
     else {
@@ -259,7 +256,8 @@ export function PatternStory() {
           }
         });
     }
-    k.later(k.calm ? 300 : 2400, () => count.run("ring5", 9, { speak: true }));
+    // 2400: after KI-tty's nine Guetzli (9 x 220 ms) and a pause.
+    k.later(k.calm ? SHOW_BEAT.short : 2400, () => count.run("ring5", 9, { speak: true }));
   };
 
   const toIdea = () => {
@@ -267,7 +265,7 @@ export function PatternStory() {
     k.cut();
     setFilled(FILLED.idea);
     advance("idea", "done");
-    sfx.done();
+    celebrate(k, "step");
     k.setHat(<MagnifierSvg size={44} />);
     sayIdea();
   };
@@ -296,9 +294,7 @@ export function PatternStory() {
           steep={practice.band === "steep"}
           round={practice.round}
           back={
-            <BigButton tone="plain" onClick={() => toExample(exIndex)}>
-              ◀ <Txt line={T.toExamples} />
-            </BigButton>
+            <BackPill arrowInName line={T.toExamples} onClick={() => toExample(exIndex)} />
           }
           bar={(roundDone) => <PracticeBar practice={practice} guide={roundDone} />}
         />
@@ -312,13 +308,9 @@ export function PatternStory() {
     const last = exIndex === EXAMPLE_ORDER.length - 1;
     const back =
       exIndex === 0 ? (
-        <BigButton tone="plain" onClick={() => s.go("idea")}>
-          ◀ <Txt line={T.backToIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToIdea} onClick={() => s.go("idea")} />
       ) : (
-        <BigButton tone="plain" onClick={() => toExample(exIndex - 1)}>
-          ◀ <Txt line={T.prevExample} />
-        </BigButton>
+        <BackPill arrowInName line={T.prevExample} onClick={() => toExample(exIndex - 1)} />
       );
     const nextId = EXAMPLE_ORDER[exIndex + 1];
     const forward = (
@@ -427,7 +419,7 @@ export function PatternStory() {
           </div>
         )}
         {(phase === "checked" || phase === "square" || phase === "fixed") && (
-          <BigButton onClick={phase === "checked" ? toWhy : phase === "square" ? toKitty : toIdea}>{k.t(KIT.next)} ▶</BigButton>
+          <NextButton onClick={phase === "checked" ? toWhy : phase === "square" ? toKitty : toIdea} />
         )}
         {phase === "why" && (
           <WhyChooser

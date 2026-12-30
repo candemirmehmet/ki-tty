@@ -1,5 +1,6 @@
 // Pure draws for the backwards practice: the keys, the bands, a draw turned into a day. No React and no text
 // here, so the test loads in node.
+import { at } from "../../kit/at.ts";
 import type { Draw, PracticeSpec } from "../../kit/practice.ts";
 import { makeChain, predictOptions } from "./chain.ts";
 import type { Chain, Ev, Op, SetId } from "./chain.ts";
@@ -25,7 +26,7 @@ export function chainOf(n: Draw<K>): Chain {
     }
     const op: Op = n[`o${i}` as K] === 1 ? "add" : "take";
     // Mama's purse: she does the shopping herself; the others give her money.
-    const who = set === 1 ? (op === "take" ? "mama" : GIVERS[(n.w + i) % 3]) : FAM[(n.w + i) % 4];
+    const who = set === 1 ? (op === "take" ? "mama" : at(GIVERS, (n.w + i) % 3)) : at(FAM, (n.w + i) % 4);
     events.push({ op, n: n[`a${i}` as K], who });
   }
   return makeChain(set, n.st, events);
@@ -40,7 +41,8 @@ export const SPEC: PracticeSpec<K> = {
     const max = steep ? 100 : 40;
     if (c.values.some((v) => v < 0 || v > max)) return false;
     // Halving on the way back stays whole and small: the value before doubling is 3 to 40.
-    if (steep && (c.values[n.d] < 3 || c.values[n.d] > 40)) return false;
+    const halved = c.values[n.d];
+    if (steep && (halved === undefined || halved < 3 || halved > 40)) return false;
     const ops = c.events.map((e) => e.op);
     if (!ops.includes("take") || !ops.includes("add")) return false;
     if (c.values[c.values.length - 1] === c.values[0]) return false;

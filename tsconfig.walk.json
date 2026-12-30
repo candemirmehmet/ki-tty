@@ -7,5 +7,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": ["tests/play-e2e", "playwright.play.config.ts"]
+  "include": ["tests/play-e2e", "tests/play-offline", "playwright.play.config.ts", "playwright.offline.config.ts"]
 }

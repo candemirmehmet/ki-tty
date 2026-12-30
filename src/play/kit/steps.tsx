@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
 import { setStepHelp, stepChanged } from "./guide.tsx";
 import { useKitty, useKittyControl } from "./kitty.tsx";
+import { at } from "./at.ts";
 import { sfx } from "./sound.ts";
 import { MAX_STEPS, dotDimmed, nextHidden } from "./limits.ts";
 import { noteStep, openStart, startIndex } from "./resume.ts";
@@ -44,7 +45,7 @@ export interface Steps<S extends string> {
   to(id: S): void;
 }
 
-export interface StepsOptions<S extends string> {
+interface StepsOptions<S extends string> {
   /** Put the screen into the state where step `id` begins, as if she had done every step before it. */
   readonly onEnter?: (id: S) => void;
 }
@@ -131,7 +132,7 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
     const enter = (i: number) => {
       const l = live.current;
       set({ index: i, reached: Math.max(cur.current.reached, i), visit: cur.current.visit + 1 });
-      const def = l.steps[i];
+      const def = at(l.steps, i, "step");
       l.k.setMood(def.mood ?? "curious");
       l.onEnter?.(def.id);
       if (def.line) l.k.say(def.line, def.mood ? { mood: def.mood } : undefined);
@@ -199,7 +200,7 @@ export function useSteps<S extends string>(steps: readonly StepDef<S>[], opts: S
 
   const indexOf = (id: S) => live.current.steps.findIndex((s) => s.id === id);
   return {
-    step: steps[st.index].id,
+    step: at(steps, st.index, "step").id,
     index: st.index,
     count: steps.length,
     reached: st.reached,

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BasketSvg, Hint, PickPlace, Piece, Scene, Spot, Txt, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BasketSvg, Hint, PickPlace, Piece, Scene, Spot, Txt, celebrate, pick, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { isPrime } from "./logic.ts";
 import { RectLook, Ruler, StoneField, TopStrip } from "./parts.tsx";
@@ -25,7 +25,7 @@ export function HuntRound({ cards, onDone, actions }: { cards: readonly number[]
   useEffect(() => {
     k.setHat(null);
     k.say(T.huntIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each practice round is keyed
 
   const fit = Object.values(tested).includes("new");
   const ready = cur !== null && (fit || ONLY.every((t) => tested[t] !== undefined));
@@ -48,7 +48,8 @@ export function HuntRound({ cards, onDone, actions }: { cards: readonly number[]
       k.say(T.huntDecide, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
+    // A row length that leaves a rest is a test result, not her mistake: the marker just lands.
+    sfx.place();
     k.say(T.left, { mood: "thinking" });
     if (ONLY.every((x) => next[x] !== undefined)) k.say(T.huntDecide, { queue: true });
   };
@@ -70,8 +71,7 @@ export function HuntRound({ cards, onDone, actions }: { cards: readonly number[]
     setL(null);
     sfx.group();
     if (cards.every((x) => next[x] !== undefined)) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(pick(T.huntDone, cards.find(isPrime) ?? 0), { mood: "proud" });
       k.say(T.pNextDo, { queue: true });
       onDone();

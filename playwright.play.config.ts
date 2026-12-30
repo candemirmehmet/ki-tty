@@ -44,7 +44,8 @@ export default defineConfig({
   workers: Number(process.env.WALK_WORKERS ?? 3),
   forbidOnly: true,
   reporter: "list",
-  use: { baseURL: `http://localhost:${PREVIEW}` },
+  // The service worker would answer from its cache across tests; the walk checks the network build (task 0021).
+  use: { baseURL: `http://localhost:${PREVIEW}`, serviceWorkers: "block" },
   webServer: [
     { command: `npm run preview -- --port ${PREVIEW} --strictPort`, url: `http://localhost:${PREVIEW}`, reuseExistingServer: false, timeout: 120_000 },
     { command: `npx vite --port ${DEV} --strictPort`, url: `http://localhost:${DEV}`, reuseExistingServer: false, timeout: 120_000 },

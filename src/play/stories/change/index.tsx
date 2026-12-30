@@ -1,5 +1,4 @@
-import { NoteSvg, Person, defineStory } from "../../kit/index.ts";
-import { ChangeStory } from "./Story.tsx";
+import { NoteSvg, Person, defineStory, lazyStory } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -13,5 +12,5 @@ export default defineStory({
       <NoteSvg value={50} width={60} />
     </span>
   ),
-  Component: ChangeStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.ChangeStory)),
 });

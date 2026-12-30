@@ -1,6 +1,6 @@
 // The counting strip under the thread: one block per stamped core (not one cell per bead), so any far place fits;
 // the number of the block's last place under it. Scenery only (aria-hidden): nothing on it is a target.
-import { CountStrip } from "../../kit/index.ts";
+import { CountStrip, at } from "../../kit/index.ts";
 import { BeadSvg } from "./art.tsx";
 import { beadAt } from "./draws.ts";
 import type { Bead } from "./draws.ts";
@@ -37,7 +37,7 @@ export function Strip({ core, blocks, tag, ring = [], long = false, longShown = 
                 <span className="bc-long-bar" style={{ width: Math.min(420, avail - 120) }} />
                 <span>99</span>
                 <span className="bc-mini" data-ring="">
-                  <BeadSvg bead={core[0]} size={18} />
+                  <BeadSvg bead={at(core, 0, "core")} size={18} />
                 </span>
                 <span>100</span>
               </div>

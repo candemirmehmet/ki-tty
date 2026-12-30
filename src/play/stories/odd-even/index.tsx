@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { SockSvg } from "./art.tsx";
-import { OddEvenStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -16,5 +15,5 @@ export default defineStory({
       <SockSvg size={30} />
     </span>
   ),
-  Component: OddEvenStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.OddEvenStory)),
 });

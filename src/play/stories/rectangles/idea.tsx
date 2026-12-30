@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Card, Hint, KIT, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, Hint, KIT, MoreExamples, NumberChoices, Person, PractiseButton, Scene, at, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ChairSvg, GipfeliSvg, PhotoSvg } from "./art.tsx";
 import { cardsOf, lengthsOf } from "./logic.ts";
@@ -45,7 +45,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
   const [ex, setEx] = useState(-1);
   const [pick, setPick] = useState<number | null>(null);
   const [right, setRight] = useState(false);
-  const cur = ex >= 0 ? EXAMPLES[ex] : null;
+  const cur = ex >= 0 ? at(EXAMPLES, ex, "rectangles example") : null;
   const last = ex === EXAMPLES.length - 1;
   useHelp(cur === null ? null : right ? (last ? T.helpExDoneLast : T.helpExDone) : T.exHelp);
 
@@ -55,7 +55,7 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
     setEx(i);
     setPick(null);
     setRight(false);
-    if (i >= 0) k.say(EXAMPLES[i].line, { mood: "curious" });
+    if (i >= 0) k.say(at(EXAMPLES, i, "rectangles example").line, { mood: "curious" });
   };
 
   const choose = (x: number) => {
@@ -63,13 +63,12 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
     if (cur === null) return;
     const lens = lengthsOf(cur.n);
     if (x === lens.length) {
-      sfx.done();
+      celebrate(k, "step");
       setRight(true);
       setPick(x);
       k.say(pickLine(T.exRight, cur.n), { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setPick(x);
     // She counted every card twice: the square card brings only one length.
@@ -132,16 +131,18 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       <Actions compact>
         <BackArrow label={KIT.back} onClick={() => open(ex - 1)} />
         {!last && (
-          <BigButton tone="sun" quiet guide={right}
+          // No ▶ here: with the back arrow and Jetzt üben the German row is wider than 660 px (FT47).
+          <MoreExamples
+            line={T.exMore}
+            arrow={false}
+            quiet
+            lock
+            guide={right}
             onClick={() => {
               sfx.page();
               open(ex + 1);
             }}
-          >
-            {/* No ▶ here: with the back arrow and Jetzt üben the German row is wider than 660 px. So this stays a
-                hand-made button; MoreExamples would add the ▶ (FT47). */}
-            <Txt line={T.exMore} />
-          </BigButton>
+          />
         )}
         <PractiseButton onClick={onPractise} guide={right && last} />
       </Actions>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BigButton, Grid, GridAt, KIT, Person, Txt, useGrid } from "../../kit/index.ts";
+import { Grid, GridAt, Person, at, useGrid } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, GridLine, GridOutline, Reserve, Who } from "../../kit/index.ts";
 import { BED_LINE, CellPic, Fence, Grass } from "./art.tsx";
 import type { Look } from "./art.tsx";
@@ -46,7 +46,7 @@ export function shapeCells(s: Shape, rows: number, px: number): GridCell[] {
 /** The edges of a polygon as Grid lines (boundary units, y from the top). */
 export function polyLines(id: string, poly: Poly, rows: number, color = BED_LINE, width = 3, dx = 0): GridLine[] {
   return poly.map((a, i) => {
-    const b = poly[(i + 1) % poly.length];
+    const b = at(poly, (i + 1) % poly.length, "polygon");
     return { id: `${id}-${i}`, x1: a[0] + dx, y1: rows - a[1], x2: b[0] + dx, y2: rows - b[1], look: "solid" as const, color, width };
   });
 }
@@ -175,14 +175,8 @@ export function Top({ left, tool, people }: { left?: ReactNode; tool?: ReactNode
   );
 }
 
-/** "Weiter ▶": the one way on once a step is done. */
-export function NextButton({ onClick }: { onClick: () => void }) {
-  return (
-    <BigButton pop guide onClick={onClick}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
-}
+/** "Weiter ▶": the one way on once a step is done, the kit's (B3). */
+export { NextButton } from "../../kit/index.ts";
 
 /** The scene's column: top strip, board, the band below it and the hint. */
 export function Column({ top, board, below, hint }: { top: ReactNode; board: ReactNode; below?: ReactNode; hint?: ReactNode }) {
@@ -204,20 +198,24 @@ export const CHIP_RESERVE = CHIP_GAP + CHIP + 4;
 export function chipXs(lines: readonly CutLine[], px: number, frameW: number): number[] {
   const want = lines.map((l) => l.bx * px);
   const out: number[] = [];
-  want.forEach((x, i) => out.push(i === 0 ? x : Math.max(x, out[i - 1] + 64)));
+  for (const x of want) {
+    const prev = out.at(-1);
+    out.push(prev === undefined ? x : Math.max(x, prev + 64));
+  }
   const shiftBy = (want.reduce((s, x) => s + x, 0) - out.reduce((s, x) => s + x, 0)) / Math.max(1, out.length);
   let xs = out.map((x) => x + shiftBy);
   const lo = CHIP / 2 - 6;
   const hi = frameW - CHIP / 2 + 6;
-  if (xs[0] < lo) xs = xs.map((x) => x + (lo - xs[0]));
-  const last = xs[xs.length - 1];
-  if (last > hi) xs = xs.map((x) => x - (last - hi));
+  const first = xs[0];
+  if (first !== undefined && first < lo) xs = xs.map((x) => x + (lo - first));
+  const last = xs.at(-1);
+  if (last !== undefined && last > hi) xs = xs.map((x) => x - (last - hi));
   return xs;
 }
 
 /** Leaders from each line's bottom end to its chip. */
 export function leaderLines(lines: readonly CutLine[], xs: readonly number[], rows: number, px: number): GridLine[] {
-  return lines.map((l, i) => ({ id: `lead-${l.id}`, x1: l.bx, y1: rows, x2: xs[i] / px, y2: rows + CHIP_GAP / px, look: "solid" as const, color: "#777", width: 2 }));
+  return lines.map((l, i) => ({ id: `lead-${l.id}`, x1: l.bx, y1: rows, x2: at(xs, i, "chip x") / px, y2: rows + CHIP_GAP / px, look: "solid" as const, color: "#777", width: 2 }));
 }
 
 export function SlantedBedLook() {
@@ -250,7 +248,7 @@ const LOOK = `
 .pl-spot.pl-grid-spot.slanted-bed-chip.is-cut { background: #ffe3a3; }
 .slanted-bed-morph { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
 .slanted-bed-hide .pl-grid-cells { opacity: 0; }
-.slanted-bed-piece { filter: drop-shadow(0 0 6px #ffd23f); }
+.slanted-bed-piece { filter: drop-shadow(0 0 6px var(--sun)); }
 .slanted-bed-tray {
   position: relative; width: 260px; height: 264px; box-sizing: border-box; padding: 8px; flex: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;

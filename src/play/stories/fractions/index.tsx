@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { PizzaSvg } from "./parts.tsx";
-import { FractionsStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -9,5 +8,5 @@ export default defineStory({
   order: 85,
   title: T.title,
   icon: <PizzaSvg size={110} cuts={["v", "h"]} labels={false} />,
-  Component: FractionsStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.FractionsStory)),
 });

@@ -1,5 +1,5 @@
 // Pure parts of sixty, loaded by the node tests: no React, no text.ts; kit values only from ../../kit/practice.ts.
-import { answerOptions } from "../../kit/practice.ts";
+import { poolOptions } from "../../kit/practice.ts";
 import type { PracticeSpec } from "../../kit/practice.ts";
 
 export type K = "kind" | "a";
@@ -32,20 +32,6 @@ export function secondsSlips(m: number): number[] {
   const small = uniq([s - 60, s - 30], [s]);
   const large = uniq([100 * m, s + 60], [s, ...small]);
   return [...small, ...large];
-}
-
-/**
- * `answerOptions` in the rank space of `[right, ...pool]`, so every filler is a pool member and keeps its line;
- * the answer's place follows the kit's rule under `key`.
- */
-export function poolOptions(right: number, pool: readonly number[], o: { count?: 2 | 3 | 4; key: string; rand?: () => number }): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((x, y) => x - y);
-  const idx = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: o.count, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
-  );
-  return idx.map((i) => ranked[i]);
 }
 
 export function hoursOptions(a: number, rand?: () => number): number[] {

@@ -2,9 +2,9 @@
 // quarter words light up), then predicts and shares for three (20 each, 4 numbers each).
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, ClockFace, GOLD, KIT, NumberChoices, Scene, Txt, pick as pickLine, randInt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, ClockFace, GOLD, NextButton, NumberChoices, Scene, Txt, at, celebrate, pick as pickLine, pickFrom, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSlice, ClockSpoke } from "../../kit/index.ts";
-import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, nextNum, useLive } from "./parts.tsx";
+import { Board, FACE, FamilyPanel, HintBox, LABELS60, MARGIN, Nudges, PCOLOR, Pie, colorAt, gaps, nextNum, useLive } from "./parts.tsx";
 import { T } from "./text.ts";
 import type { Pid } from "./text.ts";
 
@@ -32,9 +32,9 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
   const L = useLive(START);
   const [pick, setPick] = useState<number | null>(null);
   const [even, setEven] = useState(false);
-  const [opts] = useState(() => SETS[randInt(0, SETS.length - 1)]);
+  const [opts] = useState(() => pickFrom(SETS));
   const people = round === "b" ? FAMILY4 : FAMILY3;
-  const last = cuts[cuts.length - 1];
+  const last = at(cuts, cuts.length - 1, "cuts");
   const active = cuts.length - 1;
 
   const reset = () => {
@@ -48,7 +48,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
   const finish = (all: readonly number[]) => {
     setCuts(all);
     setPhase("result");
-    const parts = all.slice(1).map((x, i) => x - all[i]);
+    const parts = gaps(all);
     const ok = parts.every((p) => p === parts[0]);
     setEven(ok);
     if (!ok) {
@@ -58,10 +58,10 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
     if (round === "b") {
       sfx.group();
       // The outlines start once shareEqual4 is over, so each word is said as its outline appears.
-      k.say(T.shareEqual4, { mood: "happy", queue: true, then: () => c.run("q", 3, { say: (i) => QUARTER_WORDS[i - 1][k.lang], step: 1300 }) });
+      k.say(T.shareEqual4, { mood: "happy", queue: true, then: () => c.run("q", 3, { say: (i) => at(QUARTER_WORDS, i - 1, "quarter word")[k.lang], step: 1300 }) });
       return;
     }
-    sfx.done();
+    celebrate(k, "step");
     k.react("hop");
     if (pick === 20) k.say(T.predRight, { mood: "happy", queue: true });
     k.say(T.shareEqual3, { mood: "happy", queue: true });
@@ -71,7 +71,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
   const switchTurn = () => {
     k.cut();
     if (v <= last) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.zeroSlice, { mood: "thinking" });
       return;
     }
@@ -99,9 +99,12 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
 
   const qSaid = round === "b" && even ? c.shown("q") : 0;
   const qShown = k.calm && qSaid > 0 ? 3 : qSaid;
-  const slices: ClockSlice[] = cuts.slice(1).map((x, i) => ({ id: `p${i}`, from: cuts[i], to: x, color: PCOLOR[people[i]], badge: badge(x - cuts[i]) }));
-  if (phase === "turn") slices.push({ id: "live", from: last, to: "hand", color: PCOLOR[people[active]], badge: L.live > last ? badge(L.live - last) : undefined });
-  if (round === "c" && even) cuts.slice(1).forEach((x, i) => slices.push({ id: `tint${i}`, from: cuts[i], to: x, color: PCOLOR[people[i]], band: [0.6, 0.8], opacity: 0.6 }));
+  const slices: ClockSlice[] = cuts.slice(1).map((x, i) => {
+    const from = at(cuts, i, "cut");
+    return { id: `p${i}`, from, to: x, color: colorAt(people, i), badge: badge(x - from) };
+  });
+  if (phase === "turn") slices.push({ id: "live", from: last, to: "hand", color: colorAt(people, active), badge: L.live > last ? badge(L.live - last) : undefined });
+  if (round === "c" && even) cuts.slice(1).forEach((x, i) => slices.push({ id: `tint${i}`, from: at(cuts, i, "cut"), to: x, color: colorAt(people, i), band: [0.6, 0.8], opacity: 0.6 }));
   for (let i = 0; i < qShown; i++) slices.push({ id: `q${i}`, from: START, to: START + 15 * (i + 1), color: GOLD, opacity: 0, outline: "gold" });
   // The word of the outline just said sits under the clock; on the face it would land inside one person's 15.
   const qWord = qSaid > 0 ? QUARTER_WORDS[qSaid - 1] : null;
@@ -162,7 +165,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
                   </span>
                 </span>
               </div>
-              <FamilyPanel people={people} active={phase === "turn" ? active : null} minutes={cuts.slice(1).map((x, i) => x - cuts[i])} />
+              <FamilyPanel people={people} active={phase === "turn" ? active : null} minutes={gaps(cuts)} />
               <HintBox line={hint} />
             </>
           }
@@ -200,9 +203,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
           </BigButton>
         )}
         {phase === "result" && even && (
-          <BigButton
-            tone="go"
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               if (round === "b") {
@@ -215,9 +216,7 @@ export function ShareBoard({ onNext }: { onNext: () => void }) {
               }
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         )}
       </Actions>
     </>

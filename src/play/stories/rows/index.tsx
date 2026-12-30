@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { ChairSvg, rowColor } from "./parts.tsx";
-import { RowsStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -13,5 +12,5 @@ export default defineStory({
       {[0, 1].flatMap((r) => [0, 1, 2].map((c) => <ChairSvg key={`${r}${c}`} size={30} seat={rowColor(2 - c)} />))}
     </span>
   ),
-  Component: RowsStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.RowsStory)),
 });

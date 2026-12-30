@@ -1,7 +1,8 @@
 // P01 practice draws. No React and no text: tests load it in node.
 import { answerOptions, claimRound, kittyRight } from "../../kit/practice.ts";
 import type { Band } from "../../kit/practice.ts";
-import { PAIRS, inPool, outPool, slipsOut } from "./rows.ts";
+import { pickFrom } from "../../kit/at.ts";
+import { PAIRS, inPool, outPool, pairAt, slipsOut } from "./rows.ts";
 
 export interface Round {
   /** "in": normal in or out; A: steep in or out; B: in both rows; C: KI-tty's even-number claim. */
@@ -24,7 +25,7 @@ let rowRun: number[] = [];
 let kindRun: ("A" | "B")[] = [];
 let lastPair = -1;
 
-const pickOne = <T>(xs: readonly T[], rand: () => number): T => xs[Math.floor(rand() * xs.length)] as T;
+const pickOne = <T>(xs: readonly T[], rand: () => number): T => pickFrom(xs, rand);
 const thirdTime = <T>(run: readonly T[], v: T): boolean => run.length >= 2 && run[run.length - 1] === v && run[run.length - 2] === v;
 
 /** In or out, half each, with answerOptions' place rule under "p01-in": at most twice running, never A, B, A, B, A. */
@@ -68,7 +69,7 @@ export function nextSteep(prev: Round | null, rand: () => number = Math.random):
     rand,
   );
   lastPair = pair;
-  const p = PAIRS[pair];
+  const p = pairAt(pair);
   return { kind: "B", r: p.b, n: p.right, verdict: "in", pair };
 }
 
@@ -88,6 +89,6 @@ export function guessOf(round: Round, rand: () => number = Math.random): "in" | 
 
 /** Steep B's choices: slips below and above 4L in the kit's order, so the answer stands first, middle or last. */
 export function pairOptions(p: number, rand: () => number = Math.random): number[] {
-  const P = PAIRS[p];
+  const P = pairAt(p);
   return answerOptions(P.right, [P.below[0], P.above[0], P.below[1], P.above[1]], { key: "p01-both", max: 99, rand });
 }

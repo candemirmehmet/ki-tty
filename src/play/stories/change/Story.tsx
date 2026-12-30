@@ -1,19 +1,22 @@
 // B02 Rückgeld am Kiosk: KI-tty's quick 27 is caught on the number line, Opa counts up from the price to a round
 // number and on to the note, and counting up turns out to be the same as subtracting. Then she is the seller.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Actions,
   Hint,
   JudgeButtons,
   MathCard,
+  NextButton,
   Person,
   PractiseButton,
   Scene,
   StartButton,
   TitleCard,
   WhyChooser,
+  celebrate,
   money,
   sfx,
+  useFocusRecovery,
   useHelp,
   useKitty,
   useSteps,
@@ -22,7 +25,6 @@ import type { Band, StepDef } from "../../kit/index.ts";
 import { GiftFor, KioskSvg, LOOK, NotePic, Slip, Tagged } from "./art.tsx";
 import { ComicPart } from "./Comic.tsx";
 import { BothWays, CARDS, CountPart, NOTE, PRICE, SamePart, TestPart } from "./Count.tsx";
-import { NextButton, useFocusWhen } from "./parts.tsx";
 import { ChangePractice } from "./Practice.tsx";
 import { T } from "./text.ts";
 
@@ -41,9 +43,6 @@ const STEPS: readonly StepDef<Step>[] = [
   { id: "practice", kind: "practice" },
 ];
 
-/** Steps whose tray or zoom holds one language's money: a language switch starts them again. */
-const RESTART: ReadonlySet<Step> = new Set(["count", "comic"]);
-
 export function ChangeStory() {
   const k = useKitty();
   const lang = k.lang;
@@ -54,7 +53,7 @@ export function ChangeStory() {
   const [whyDone, setWhyDone] = useState(false);
   const whyNext = useRef<HTMLDivElement>(null);
   // The picked card leaves with WhyChooser: focus goes to Weiter, not to the page.
-  useFocusWhen(whyDone, whyNext, "button");
+  useFocusRecovery(whyNext, "button", whyDone);
   // After the right card the cards are gone: the help says what is on screen, Weiter.
   useHelp(whyDone ? T.shared.next : null);
 
@@ -71,17 +70,6 @@ export function ChangeStory() {
     },
   });
   const step = s.step;
-
-  // Child effects run before the provider's own language effect, so the restart waits a tick: its line then cuts the
-  // provider's re-said aside instead of being cut by it.
-  const lastLang = useRef(lang);
-  useEffect(() => {
-    if (lastLang.current === lang) return;
-    lastLang.current = lang;
-    if (!RESTART.has(step)) return;
-    const t = window.setTimeout(() => s.go(step), 0);
-    return () => window.clearTimeout(t);
-  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const look = (
     <style href="ki-tty-change" precedence="default">
@@ -144,12 +132,11 @@ export function ChangeStory() {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.why.right, { mood: "happy", then: () => k.say(T.shared.next) });
       setWhyDone(true);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC, { mood: "thinking" });
   };
@@ -205,7 +192,6 @@ export function ChangeStory() {
       <Actions compact>
         {step === "intro" && (
           <StartButton
-            guide
             onClick={() => {
               sfx.meow();
               s.go("claim");
@@ -229,7 +215,7 @@ export function ChangeStory() {
         {step === "why" &&
           (whyDone ? (
             <div ref={whyNext} style={{ display: "contents" }}>
-              <NextButton onNext={next} />
+              <NextButton onClick={next} />
             </div>
           ) : (
             <WhyChooser

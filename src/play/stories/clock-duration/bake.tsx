@@ -2,7 +2,7 @@
 // fives are counted one by one.
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, KIT, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, FLY, NextButton, Scene, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { HandKind } from "../../kit/index.ts";
 import { AMBER, CakeSvg, OvenScene, TrainPreview } from "./art.tsx";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, Readout, TimeChip, TimeLine, goalAround, useLiveStore } from "./parts.tsx";
@@ -57,7 +57,7 @@ export function BakeStep({ onNext }: { onNext: () => void }) {
     if (x === OUT) done();
     else if (x > OUT) {
       k.cut();
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.bakePast, { mood: "thinking" });
     }
   };
@@ -91,7 +91,7 @@ export function BakeStep({ onNext }: { onNext: () => void }) {
       onSettle={(x) => settle(x)}
       onKnobTap={phase === "names" ? namesDone : undefined}
       onHandTap={handTap}
-      slices={turning ? [{ id: "bake", from: START, to: "hand", color: AMBER, opacity: 0.55, badge: <motion.span layoutId={fly} className="cd-dotchip" style={{ background: AMBER }} /> }] : []}
+      slices={turning ? [{ id: "bake", from: START, to: "hand", color: AMBER, opacity: 0.55, badge: <motion.span layoutId={fly} transition={FLY} className="cd-dotchip" style={{ background: AMBER }} /> }] : []}
       litNumbers={lit}
       tags={phase === "names" || (phase === "turn" && tags) ? { short: T.tagAkrep, long: T.tagYelkovan } : undefined}
       around={[goalAround(OUT, 0, k.calm, <CakeSvg size={22} />)]}
@@ -133,15 +133,12 @@ export function BakeStep({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         {phase === "done" ? (
-          <BigButton
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         ) : (
           <HintTap line={phase === "names" ? T.hintTapHand : T.hintBake} />
         )}

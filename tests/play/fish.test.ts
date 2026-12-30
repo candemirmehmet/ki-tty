@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { PRACTICE, canEat, eat, needTotal, open, opening, over, plateTotal, split } from "../../src/play/stories/fish/draws.ts";
 import type { Col, Part, Pv } from "../../src/play/stories/fish/draws.ts";
@@ -15,7 +16,7 @@ function play(have: number, want: number, part: Part, order: readonly Col[]): Pv
     }
     const col = order.find((x) => canEat(p, x, part));
     if (!col) throw new Error(`stuck at ${have} - ${want}, part ${part}`);
-    p = eat(p, col, p[col][0], part);
+    p = eat(p, col, at(p[col], 0, "column top"), part);
   }
   throw new Error(`no end after 500 moves at ${have} - ${want}, part ${part}`);
 }

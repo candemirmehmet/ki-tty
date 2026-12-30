@@ -11,6 +11,11 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# A recording keeps its name when its line is recorded again, so it must be checked again after a day.
+# The app asks for every recording as <cueId>.mp3?v=<signature> (scripts/voice/README.md): a new recording
+# is a new address, so one address never changes and may be kept for a year.
 /audio/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker (docs/tasks/0021-offline.md) is checked on every visit, so a deploy reaches her at once.
+/sw.js
+  Cache-Control: no-cache

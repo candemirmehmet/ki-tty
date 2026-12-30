@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import {
   PIECES,
@@ -27,7 +28,7 @@ function fewestDp(max: number, from: readonly MoneyPiece[]): number[] {
   const best: number[] = [0];
   for (let a = 1; a <= max / step; a++) {
     let b = Infinity;
-    for (const v of vals) if (v <= a && best[a - v] + 1 < b) b = best[a - v] + 1;
+    for (const v of vals) if (v <= a && at(best, a - v) + 1 < b) b = at(best, a - v) + 1;
     best.push(b);
   }
   return best;

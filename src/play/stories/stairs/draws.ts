@@ -1,7 +1,7 @@
 // The practice draws and the number options, pure so they can be checked in Node: no React, no text.
 import type { PracticeSpec } from "../../kit/practice.ts";
 import { answerOptions, shuffle } from "../../kit/practice.ts";
-import { FIB, OPA } from "./routes.ts";
+import { fib, opa } from "./routes.ts";
 
 // Normal: 3 to 6 steps, predict, carry, build the jump routes. Steep: 7 to 12 steps along the number row
 // only (opa = 0), or Opa's rule on 4 to 6 steps (opa = 1).
@@ -29,16 +29,16 @@ export function missKind(x: number, b: number): MissKind {
 }
 
 /** The options for a normal practice round on n steps: the next count after FIB[n - 2] and FIB[n - 1]. */
-export const normalOptions = (n: number, rand?: () => number): number[] => sumOptions(FIB[n - 2], FIB[n - 1], "stairs:row", rand);
+export const normalOptions = (n: number, rand?: () => number): number[] => sumOptions(fib(n - 2), fib(n - 1), "stairs:row", rand);
 
 /**
  * Opa's count, our count, and one more near them, smallest first as NumberChoices shows them. Every pick
  * here is a guess before building, so no option is wrong and the place needs no key.
  */
 export function opaOptions(n: number, rand?: () => number): number[] {
-  const two: number[] = [OPA[n], FIB[n]];
+  const two: number[] = [opa(n), fib(n)];
   const third = shuffle(
-    [OPA[n - 1] + 1, OPA[n] + 1, FIB[n] + 1, OPA[n] - 1].filter((x, i, all) => x > 0 && !two.includes(x) && all.indexOf(x) === i),
+    [opa(n - 1) + 1, opa(n) + 1, fib(n) + 1, opa(n) - 1].filter((x, i, all) => x > 0 && !two.includes(x) && all.indexOf(x) === i),
     rand,
   )[0];
   return (third === undefined ? two : [...two, third]).sort((p, q) => p - q);

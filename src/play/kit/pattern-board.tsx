@@ -16,9 +16,9 @@ export { ruleAt } from "./pattern-rule.ts";
 export type { PatternRule } from "./pattern-rule.ts";
 
 /** Room kept free of the measured width (16 px of slack). */
-export const PB_SLACK = 16;
-export const PB_VIOLET = "#7b4fd6";
-export const PB_GOLD = "#e0a100";
+const PB_SLACK = 16;
+const PB_VIOLET = "#7b4fd6";
+const PB_GOLD = "#e0a100";
 const INK = "#2b1d12";
 
 /** The width of a box, measured before the first paint; null until laid out. */
@@ -54,7 +54,7 @@ export function patternFit(
 }
 
 /** A picture left or right of the places, in a box `width` px wide, `top` px below the board's top (default: the band). */
-export interface PatternEnd {
+interface PatternEnd {
   readonly width: Width;
   readonly top?: number;
   readonly className?: string;
@@ -62,7 +62,7 @@ export interface PatternEnd {
 }
 
 /** The cover also carries the far place: a tag hung on it, placed by its class. */
-export interface PatternCover extends PatternEnd {
+interface PatternCover extends PatternEnd {
   readonly far?: ReactNode;
   readonly farClassName?: string;
 }
@@ -76,7 +76,7 @@ export interface PatternArc {
 }
 
 /** Where things sit, for the row above the board. */
-export interface PatternGeometry {
+interface PatternGeometry {
   readonly pitch: number;
   readonly leadW: number;
   readonly coverW: number;
@@ -281,7 +281,7 @@ function GapTaps(p: NonNullable<PatternBoardProps["gaps"]> & { from: number; to:
     const a = document.activeElement;
     const lost = !a || a === document.body || !a.isConnected;
     if (had.current && lost && shown.length > 0) r.focus(Math.min(r.index, shown.length - 1));
-  }, [shown.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shown.length]); // eslint-disable-line react-hooks/exhaustive-deps -- looks only when the number of open gaps changes
   return (
     <>
       {shown.map((i, j) => (
@@ -337,7 +337,7 @@ export function countBlockFit(boxW: number, len: number, blocks: number): { bloc
 /** Unit width of a count strip of `n` small boxes: 30 px below 800 px of width, else up to 39. */
 export const countUnitFit = (boxW: number, n: number): number => Math.max(16, Math.min(boxW < 800 ? 30 : 39, Math.floor((boxW - PB_SLACK) / n)));
 
-export type CountStripProps =
+type CountStripProps =
   | {
       /** One dashed block per run of `len` places, the block's last place number under it. */
       readonly kind: "blocks";

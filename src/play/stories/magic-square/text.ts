@@ -2,7 +2,7 @@
 // column and diagonal. Count the whole first (45, so 15 a line), then the centre: only the 5 has four pairs.
 // Every line is a NEW draft for the owner (ADR-0015). Turkish torba, bölme, yığın, tepsi, beşli sıra,
 // sihirli kare, tere, pencere önü and eş: [CHECK] with the family.
-import { variants } from "../../kit/index.ts";
+import { at, variants } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { count } from "../../kit/numbers.ts";
 
@@ -350,7 +350,7 @@ export const T = {
 
   // Labels for screen readers.
   bagAria: (n: number): Bi => ({ de: `Säckli mit ${count(n, ZWIEBEL).de}`, tr: `${n} soğanlı torba` }), // NEW
-  patchAria: (i: number): Bi => ({ de: PATCH_DE[i], tr: PATCH_TR[i] }), // NEW
+  patchAria: (i: number): Bi => ({ de: at(PATCH_DE, i), tr: at(PATCH_TR, i) }), // NEW
   lineAria: (i: number, sum: number | null): Bi => ({ de: `${LINE_DE[i]}: ${sum === null ? "leer" : sum}`, tr: `${LINE_TR[i]}: ${sum === null ? "boş" : sum}` }), // NEW
   heapAria: (n: number): Bi => ({ de: n === 0 ? "Haufen, leer" : `Haufen mit ${count(n, ZWIEBEL).de}`, tr: n === 0 ? "Boş yığın" : `${n} soğanlı yığın` }), // NEW
   trayAria: (i: number, n: number): Bi => ({
@@ -360,6 +360,6 @@ export const T = {
   rowFive: { de: "Fünferreihe mit 5 Zwiebeln", tr: "5 soğanlı beşli sıra" }, // NEW
   basketAria: { de: "Korb mit allen Säckli", tr: "Bütün torbaların olduğu sepet" }, // NEW
   listAria: (c: number, lit: number): Bi => ({ de: `Mitte ${c}: ${count(lit, LINIE).de} geleuchtet`, tr: `Orta ${c}: ${lit} çizgi parladı` }), // NEW
-  triSpotAria: (i: number): Bi => ({ de: TRI_DE[i], tr: TRI_TR[i] }), // NEW
+  triSpotAria: (i: number): Bi => ({ de: at(TRI_DE, i), tr: at(TRI_TR, i) }), // NEW
   rowBack: { de: "Säckli-Reihe", tr: "Torba sırası" }, // NEW
 } as const;

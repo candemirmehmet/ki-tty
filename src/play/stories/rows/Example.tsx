@@ -14,10 +14,15 @@ import {
   Person,
   PickPlace,
   Piece,
+  FLY,
+  POP,
   SameOrDifferent,
   Scene,
   Spot,
+  TapButton,
   Txt,
+  calmMotion,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -148,7 +153,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
   useEffect(() => {
     k.setHat(null);
     k.say(X.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each example is keyed by its visit
 
   const place = (piece: string, spot: string): boolean => {
     if (phase !== "build" || !slots.includes(spot) || placed[spot] || Object.values(placed).includes(piece)) {
@@ -179,6 +184,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
     if (k.calm) after();
     else {
       setTurning(true);
+      // 1000: the picture's quarter turn (0.95 s) ends first.
       k.later(1000, after);
     }
   };
@@ -191,12 +197,10 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
     if (checkingNow.current) return;
     k.cut();
     if (choice === "same") {
-      k.react("cheer");
-      sfx.done();
+      celebrate(k, "task");
       setPhase("done");
       k.say(X.same, { mood: "proud", then: () => k.say(T.moreOrPractice, { mood: "happy" }) });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       checkingNow.current = true;
       setChecking(true);
@@ -226,15 +230,15 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
       <h3>
         <Txt line={what} />
       </h3>
-      <button
-        type="button"
+      <TapButton
+        quiet
         className="rw-gridbtn"
         aria-label={k.t(T.exCountPic(what, rows, cols, X.unit))}
         disabled={phase !== "decide"}
         onClick={() => countPic(key)}
       >
         <ThingGrid rows={rows} cols={cols} cell={cmp(rows, cols)} pic={ex.pic} tint={tint} shown={count.shown(key)} />
-      </button>
+      </TapButton>
     </div>
   );
 
@@ -266,7 +270,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
                           return (
                             <Spot key={s} id={s} label={p ? X.pieceIn(row + 1) : T.slot(row + 1)} accepts={phase === "build" && !p} className="rw-xcell">
                               {p ? (
-                                <motion.span layoutId={k.calm ? undefined : p} transition={{ type: "spring", stiffness: 320, damping: 14 }}>
+                                <motion.span layoutId={k.calm ? undefined : p} transition={calmMotion(k.calm, FLY)}>
                                   {ex.pic(50, rowColor(row))}
                                 </motion.span>
                               ) : (
@@ -300,7 +304,7 @@ export function RowsExample({ ex, back, children }: { ex: Example; back: ReactNo
               <motion.div
                 initial={k.calm ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
                 animate={k.calm ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4 }}
+                transition={calmMotion(k.calm, POP)}
               >
                 {frame("after", T.after, C, R, seatsTurned(R))}
               </motion.div>

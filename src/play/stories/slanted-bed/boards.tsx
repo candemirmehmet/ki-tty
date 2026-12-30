@@ -1,8 +1,9 @@
 // The story's own screens that need no scissors: the title, the straight bed, the claim and its slow count,
 // the judge and WHY, and the pictures of the idea.
 import { useState } from "react";
-import { BigButton, GridAt, GridTap, Hint, JudgeButtons, KIT, StartButton, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { BigButton, GridAt, GridTap, Hint, JudgeButtons, KIT, StartButton, Txt, WhyChooser, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { GridCell } from "../../kit/index.ts";
+import { SlantedBedIcon } from "./art.tsx";
 import { cellParts, rect, shift } from "./geom.ts";
 import type { Poly, Pt } from "./geom.ts";
 import { BedGrid, BedPic, COLS, Column, LEAN, NextButton, PITCH, Pill, RefBed, SLANT, STRAIGHT, Top } from "./parts.tsx";
@@ -36,7 +37,7 @@ export function IntroBoard({ onStart }: { onStart: () => void }) {
         />
       }
       below={
-        <StartButton pop guide onClick={onStart} />
+        <StartButton pop onClick={onStart} />
       }
     />
   );
@@ -86,7 +87,7 @@ export function ClaimBoard({ onAsk }: { onAsk: () => void }) {
       return;
     }
     if (numbered.includes(key(i, j))) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       k.say(T.countedTap, { mood: "thinking" });
       return;
     }
@@ -167,6 +168,8 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
       return;
     }
     setJudged(true);
+    // She caught KI-tty's claim wrong (B18): KI-tty tumbles and drops a bed.
+    k.react("tumble", { item: <SlantedBedIcon size={40} /> });
     k.say(T.sameRight, { mood: "happy" });
     k.say(KIT.whyPrompt, { queue: true });
   };
@@ -175,7 +178,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
     if (id === "a") {
       setDone(true);
       k.say(T.whyRight, { mood: "proud" });
-      k.react("cheer");
+      celebrate(k, "task");
       return;
     }
     k.react("wrongPick");

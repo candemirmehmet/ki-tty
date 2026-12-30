@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useKitty } from "./kitty.tsx";
 import type { Bi } from "./types.ts";
+import { calmMotion } from "./motion.ts";
 
 /** Which pan is down: 1 the left, -1 the right, 0 level. */
 export type Tilt = -1 | 0 | 1;
@@ -20,7 +21,7 @@ export function panWidth(width: number): number {
   return (width - BETWEEN) / 2;
 }
 
-export interface BalanceScaleProps {
+interface BalanceScaleProps {
   /** What lies in the left pan. */
   readonly left: ReactNode;
   readonly right: ReactNode;
@@ -45,7 +46,7 @@ const CSS = `
 .pl-scale-unders { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; margin-top: 26px; padding-bottom: 18px; }
 .pl-scale-under { width: var(--pl-scale-pan); display: flex; justify-content: center; }
 .pl-scale-stand { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
-.pl-scale-beam { width: 300px; height: 10px; background: #6C7BD9; border-radius: 5px; }
+.pl-scale-beam { width: 300px; height: 10px; background: var(--violet); border-radius: 5px; }
 .pl-scale-post { width: 14px; height: 34px; background: #5865B8; }
 .pl-scale-foot { width: 150px; height: 14px; background: #5865B8; border-radius: 7px; }
 `;
@@ -58,7 +59,7 @@ const CSS = `
  */
 export function BalanceScale({ left, right, tilt, label, width = 540, under, className }: BalanceScaleProps) {
   const k = useKitty();
-  const tr = k.calm ? { duration: 0 } : ({ type: "spring", stiffness: 140, damping: 9 } as const);
+  const tr = calmMotion(k.calm, { type: "spring", stiffness: 140, damping: 9 } as const);
   const size = { "--pl-scale-w": `${width}px`, "--pl-scale-pan": `${panWidth(width)}px` } as CSSProperties;
   return (
     <div className={`pl-scale${className ? ` ${className}` : ""}`} style={size} role="group" aria-label={k.t(label)}>

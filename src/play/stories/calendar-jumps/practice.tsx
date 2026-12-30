@@ -18,10 +18,13 @@ import {
   Hint,
   MONTHS,
   NumberChoices,
+  PawSvg,
   Person,
   PracticeBar,
   Scene,
   WEEKDAYS,
+  at,
+  celebrate,
   dayAt,
   daysIn,
   pick as pickLine,
@@ -32,7 +35,7 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Band, Bi, Draw, GridCell, GridLine, Practice, Who } from "../../kit/index.ts";
-import { PawSvg, SunSvg } from "./art.tsx";
+import { SunSvg } from "./art.tsx";
 import { useFill } from "./boards.tsx";
 import { dateOptions } from "./draws.ts";
 import type { K } from "./draws.ts";
@@ -70,7 +73,7 @@ function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; 
   const { j } = draw;
   const w = Math.floor(j / 7);
   const r = j % 7;
-  const month = MONTHS_3031[draw.m];
+  const month = at(MONTHS_3031, draw.m, "month");
   const L = daysIn(month, YEAR);
   const next = (month % 12) + 1;
   const d0 = L - draw.b;
@@ -86,13 +89,13 @@ function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; 
   const [options] = useState(() => (steep ? dateOptions(t, d0 + j, L) : []));
 
   const scene: Bi = steep ? T.pSeam : T.pScene;
-  useEffect(() => k.say(scene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => k.say(scene, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opener, once per round
 
   const wheel = useWheel(s);
   const finish = () => {
     setPhase("done");
     onDone();
-    k.react("cheer");
+    celebrate(k, "task");
   };
   // The end of a round: KI-tty's line, then the Hint names Nochmal (pNext), said once.
   const pick = useDayPick(
@@ -146,13 +149,11 @@ function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; 
     if (phase !== "date") return;
     setDatePicked(x);
     if (x === t) {
-      sfx.done();
       setSeamShown(true);
       finish();
       k.say(T.pDateRight, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (x === d0 + j) {
       k.say(T.pDateNoWrap);
@@ -192,8 +193,8 @@ function Round({ draw, band, round, onDone, bar }: { draw: Draw<K>; band: Band; 
       <Scene>
         <div className="cj-col">
           <div className="cj-card" data-small="">
-            <Person who={WHO[round % 4]} size={40} />
-            <Chip pic={<SunSvg size={26} />} text={steep ? T.chipDay(WEEKDAYS[s].short, d0) : T.today(WEEKDAYS[s].short)} />
+            <Person who={at(WHO, round % WHO.length)} size={40} />
+            <Chip pic={<SunSvg size={26} />} text={steep ? T.chipDay(at(WEEKDAYS, s, "weekday").short, d0) : T.today(at(WEEKDAYS, s, "weekday").short)} />
             <Chip text={`+${j}`} />
           </div>
           <BeadBar total={j} segs={f.segs} size={steep ? 16 : 18} />
@@ -323,7 +324,7 @@ function MonthStrip({
       ))}
       <GridAt at={{ r: r1, c: -FLAG_W / PITCH.x, cols: FLAG_W / PITCH.x }}>
         <span className="cj-flag">
-          <span>{MONTHS[next - 1].long[lang]}</span>
+          <span>{at(MONTHS, next - 1, "month").long[lang]}</span>
         </span>
       </GridAt>
       {/* On the month name, never on a date cell: the first cell of the new month is the answer when t is 1. */}

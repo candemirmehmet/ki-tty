@@ -9,7 +9,7 @@ export interface WhyCard {
  * The right card gives itself away when it is more than this many times as long as the shortest card, or when every
  * other card is more than this many times as long as the right card.
  */
-export const WHY_LENGTH_RATIO = 1.25;
+const WHY_LENGTH_RATIO = 1.25;
 
 const LANGS = ["de", "tr"] as const;
 const DIGIT = /\d/;

@@ -1,5 +1,8 @@
 // Pure parts of the year practice, loaded by the node tests: no React, no text.ts, type-only kit imports.
-import { answerOptions } from "../../kit/practice.ts";
+import { poolOptions } from "../../kit/practice.ts";
+
+// Kept for year/practice.tsx and its test: the one kit poolOptions (D5).
+export { poolOptions };
 import type { Draw, PracticeSpec } from "../../kit/practice.ts";
 
 export type K = "kind" | "a" | "d";
@@ -72,16 +75,3 @@ export function leapPool(y: number): number[] {
 
 export const KEY = { ring: "year:ring", run: "year:run", leap: "year:leap" } as const;
 
-/**
- * Options in pool rank space (B8 rule `poolOptions`): every filler is a pool member, so every wrong option she
- * can pick is a slip with its own line, and the place rule under `key` holds.
- */
-export function poolOptions(right: number, pool: readonly number[], o: { readonly count?: 2 | 3 | 4; readonly key: string; readonly rand?: () => number }): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((x, y) => x - y);
-  const idx = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: o.count ?? 3, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
-  );
-  return idx.map((i) => ranked[i]);
-}

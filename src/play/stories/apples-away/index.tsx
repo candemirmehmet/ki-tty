@@ -1,6 +1,5 @@
-import { AppleSvg, Person, defineStory } from "../../kit/index.ts";
+import { AppleSvg, Person, defineStory, lazyStory } from "../../kit/index.ts";
 import { GhostApple } from "./art.tsx";
-import { ApplesAwayStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -16,5 +15,5 @@ export default defineStory({
       <Person who="dede" size={52} />
     </span>
   ),
-  Component: ApplesAwayStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.ApplesAwayStory)),
 });

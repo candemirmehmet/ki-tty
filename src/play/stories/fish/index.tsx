@@ -1,5 +1,4 @@
-import { FishSvg, PlateSvg, defineStory } from "../../kit/index.ts";
-import { FishStory } from "./Story.tsx";
+import { FishSvg, PlateSvg, defineStory, lazyStory } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -17,5 +16,5 @@ export default defineStory({
       <PlateSvg />
     </span>
   ),
-  Component: FishStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.FishStory)),
 });

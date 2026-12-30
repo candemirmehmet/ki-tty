@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { answerOptions } from "../../src/play/kit/practice.ts";
 import { mulberry32 } from "./rng.ts";
@@ -7,7 +8,7 @@ describe("answerOptions", () => {
   it("holds the right answer, the count, distinct whole numbers within min and max", () => {
     for (let i = 0; i < 500; i++) {
       const right = 1 + Math.floor(rand() * 98);
-      const count = ([2, 3, 4] as const)[i % 3];
+      const count = at([2, 3, 4] as const, i % 3);
       const o = answerOptions(right, [right + 10, right - 10, right + 1], { count, min: 0, max: 99, rand });
       expect(o).toContain(right);
       expect(o).toHaveLength(count);

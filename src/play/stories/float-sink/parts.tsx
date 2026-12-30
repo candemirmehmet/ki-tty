@@ -1,7 +1,7 @@
 // The things, the bathtub and the results table shared by every part of the float-sink story.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { Spot, Txt, useKitty } from "../../kit/index.ts";
+import { Spot, Txt, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
@@ -72,7 +72,8 @@ export function TubView({
             style={{ left, width: s, height: s }}
             initial={k.calm ? { opacity: 0, top } : { top: -s }}
             animate={k.calm ? { opacity: 1, top } : { top }}
-            transition={k.calm ? { duration: 0.3 } : { type: "spring", stiffness: 90, damping: 12 }}
+            // A slow spring of its own: the thing sinks or bobs up through water, a picture of the physics, not a pop.
+            transition={calmMotion(k.calm, { type: "spring", stiffness: 90, damping: 12 })}
           >
             <ThingPic id={shown.id} size={s} />
           </motion.span>
@@ -141,9 +142,8 @@ export const LOOK = `
 .fs-out { display: inline-flex; align-items: center; gap: 4px; }
 .fs-guess { display: flex; gap: 4px; }
 .fs-gbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; min-height: 48px; padding: 2px 4px; font: inherit; font-size: 13px; background: #fff; border: 2px solid #cfd8e0; border-radius: 12px; cursor: pointer; }
-.fs-tr.is-hi .fs-gbtn { border: 3px solid #6c7bd9; box-shadow: 0 3px 0 #0002; }
+.fs-tr.is-hi .fs-gbtn { border: 3px solid var(--violet); box-shadow: 0 3px 0 #0002; }
 @media (hover: hover) { .fs-gbtn:hover { background: #eef0ff; } }
-.fs-gbtn:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 2px; }
 .fs-side { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 340px; }
 .fs-card { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 18px; }
 .fs-card h3 { margin: 0; min-width: 70px; font-size: 18px; }

@@ -9,6 +9,7 @@ import {
   Scene,
   StartButton,
   TitleCard,
+  at,
   sfx,
   useKitty,
   usePractice,
@@ -95,7 +96,7 @@ export function ClockMinutesStory() {
       return (
         <ExampleScreen
           key={`${s.visit}:${exIdx}`}
-          ex={EXAMPLES[i]}
+          ex={at(EXAMPLES, i, "clock-minutes example")}
           backLine={i === 0 ? T.toIdea : T.exPrev}
           onBack={() => openEx(exIdx - 1)}
           onMore={i < EXAMPLES.length - 1 ? () => openEx(exIdx + 1) : undefined}

@@ -1,3 +1,4 @@
+import { at } from "../../kit/at.ts";
 // The board of one play of a trick, as plain data: where every piece is and which card is on.
 // Pieces: "own" (her pile or the closed bag), "twin:j" (its copies), "extra" (Steiler C's last copy),
 // "u:i" (a nut or a Fuenferpaeckli in the Schale), "row:r" (a frame row as one block, from Halbiere on).
@@ -65,7 +66,7 @@ const has = (p: Play, i: number, bag: boolean) => onPlate(p, i).some((id) => isB
 export function rowUnits(p: Play, r: number): Unit[] {
   return unitIds(p.cfg)
     .filter((u) => p.at[u] === "frame" && p.row[u] === r)
-    .map((u) => p.cfg.units[Number(u.slice(2))]);
+    .map((u) => at(p.cfg.units, Number(u.slice(2)), "unit"));
 }
 
 export const sumUnits = (u: readonly Unit[]): number => u.reduce((s, x) => s + (x === "five" ? 5 : 1), 0);

@@ -1,13 +1,12 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { BasketSvg, Card, CountBadge, Person, Piece, PlateSvg, Spot, Txt, useKitty } from "../../kit/index.ts";
+import { BasketSvg, Card, CountBadge, FLY, POP, Person, Piece, PlateSvg, Spot, Txt, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ClothBagSvg, FivePackSvg, WalnutSvg } from "./art.tsx";
 import { T } from "./text.ts";
 import { groups, guideSpot, isBag, mark, movable, nextPiece, onPlate, rowIds, rowUnits, sumUnits, twinIds, unitIds } from "./trick.ts";
 import type { Chip, Mark, Play, Unit } from "./trick.ts";
 
-const POP = { type: "spring", stiffness: 320, damping: 14 } as const;
 /** The faint two-bags mark of an empty twin spot: it shows what "Zwillingsplatz" means. */
 const TWIN_ICON = (
   <span className="bt-twin-icon">
@@ -209,7 +208,7 @@ export function Table({ play, prefix, shelf, bowl, ownMark = "no", left, plateTo
   const rows = cfg ? groups(cfg) : 2;
   const next = play && !locked ? nextPiece(play) : null;
   const target = play && !locked ? guideSpot(play) : null;
-  const lid = (id: string) => (calm ? undefined : `${prefix}-${id === "own" && cfg?.open ? `pile${cfg.n}` : id}`);
+  const lid = (id: string) => `${prefix}-${id === "own" && cfg?.open ? `pile${cfg.n}` : id}`;
   const sm = (id: string): Mark => (locked ? "no" : mark(play, id));
 
   /** One thing on a spot or plate: a Piece when it can be taken now, else a picture. */
@@ -234,9 +233,9 @@ export function Table({ play, prefix, shelf, bowl, ownMark = "no", left, plateTo
     const inner = opts.pop ? (
       <motion.span
         className="bt-popin"
-        initial={calm ? { opacity: 0 } : { scale: 0 }}
-        animate={calm ? { opacity: 1 } : { scale: 1 }}
-        transition={calm ? undefined : POP}
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={calmMotion(calm, POP)}
       >
         {pic}
       </motion.span>
@@ -252,7 +251,7 @@ export function Table({ play, prefix, shelf, bowl, ownMark = "no", left, plateTo
       );
     }
     return (
-      <motion.span key={id} layoutId={counted > 0 ? undefined : lid(id)} className="bt-still">
+      <motion.span key={id} layoutId={counted > 0 ? undefined : lid(id)} className="bt-still" transition={calmMotion(calm, FLY)}>
         {inner}
       </motion.span>
     );
@@ -316,13 +315,13 @@ export function Table({ play, prefix, shelf, bowl, ownMark = "no", left, plateTo
           const on = play ? onPlate(play, i) : [];
           const gone = i > 0 && leaving;
           const label = i === 0 ? T.label.plateMe : plateTo === "papa" ? T.label.platePapa : T.label.plateKitty;
-          const anim = !gone ? { x: 0, opacity: 1, scale: 1 } : plateTo === "papa" ? (calm ? { opacity: 1 } : { x: 18, scale: 0.94 }) : calm ? { opacity: 0 } : { x: -420, opacity: 0 };
+          const anim = !gone ? { x: 0, opacity: 1, scale: 1 } : plateTo === "papa" ? { x: 18, scale: 0.94 } : { x: -420, opacity: 0 };
           const bags = on.filter(isBag);
           const rowsOn = on.filter((x) => !isBag(x));
           const count = i === 0 ? { key: "plate", from: 0 } : { key: "papaRow", from: 5 };
           return (
             <div key={id} className="bt-plate-wrap">
-              <motion.div className="bt-plate-move" animate={anim} transition={calm ? { duration: 0.3 } : { duration: 0.7 }}>
+              <motion.div className="bt-plate-move" animate={anim} transition={calmMotion(calm, { duration: 0.7 })}>
                 <Slot id={id} label={label} m={gone ? "no" : sm(id)} guide={target === id} className="bt-plate" base={<PlateSvg />}>
                   <span className="bt-plate-bags">
                     {bags.map((b) =>
@@ -346,7 +345,7 @@ export function Table({ play, prefix, shelf, bowl, ownMark = "no", left, plateTo
           <span className="bt-korb-in">
             {korbThings.map((id) =>
               isBag(id) ? (
-                <motion.span key={id} layoutId={lid(id)} className="bt-still">
+                <motion.span key={id} layoutId={lid(id)} className="bt-still" transition={calmMotion(calm, FLY)}>
                   {cfg?.open ? <PilePic n={cfg.n} size={9} /> : open && cfg ? <OpenBag n={cfg.n} size={28} /> : <ClothBagSvg size={30} />}
                 </motion.span>
               ) : (
@@ -377,9 +376,9 @@ function Frame({ play, rows }: { play: Play | null; rows: number }) {
               <motion.span
                 key={i}
                 className={u === "five" ? "bt-cell5" : "bt-cell"}
-                initial={calm ? { opacity: 0 } : { scale: 0 }}
-                animate={calm ? { opacity: 1 } : { scale: 1 }}
-                transition={calm ? undefined : POP}
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={calmMotion(calm, POP)}
               >
                 {u === "five" ? <FivePackSvg width={114} height={24} /> : <WalnutSvg size={22} />}
               </motion.span>
@@ -413,8 +412,8 @@ const LOOK = `
 .bt-trail { display: flex; align-items: center; gap: 6px; min-height: 34px; }
 .bt-trail[data-muted="true"] { opacity: 0.55; }
 .bt-chip { display: inline-flex; align-items: center; gap: 2px; min-width: 32px; height: 32px; box-sizing: border-box; padding: 0 8px; font-size: 19px; font-weight: 700; background: #fff; border: 2px solid #d7c3a1; border-radius: 10px; }
-.bt-tip { margin-left: 14px; background: #eef0ff; border-color: #6c7bd9; }
-.bt-ask { border-style: dashed; border-color: #6c7bd9; }
+.bt-tip { margin-left: 14px; background: #eef0ff; border-color: var(--violet); }
+.bt-ask { border-style: dashed; border-color: var(--violet); }
 .bt-arrow { font-size: 18px; color: #8a7a66; }
 .bt-table { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .bt-main { display: flex; align-items: stretch; justify-content: center; gap: 5px; }
@@ -437,7 +436,7 @@ const LOOK = `
 .bt-cells { display: flex; flex-direction: column; gap: 3px; }
 .bt-cellrow { display: flex; gap: 0; height: 24px; }
 .bt-cell { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 1px solid #e6dccb; background: #fffdf8; }
-.bt-cell5 { display: grid; place-items: center; width: 120px; height: 24px; box-sizing: border-box; border: 1px solid #e6dccb; background: #fff4dc; }
+.bt-cell5 { display: grid; place-items: center; width: 120px; height: 24px; box-sizing: border-box; border: 1px solid #e6dccb; background: var(--sand); }
 .bt-blocks { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; }
 .bt-blockrow { display: flex; justify-content: center; min-height: 50px; }
 .bt-thing { min-width: 48px; min-height: 48px; }

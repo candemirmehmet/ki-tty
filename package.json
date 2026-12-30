@@ -8,17 +8,19 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run voice:cues && npm run typecheck && npm run text:check && node tools/content/build.ts",
-    "build:release": "npm run typecheck && node tools/content/build.ts --release",
+    "build": "npm run voice:cues && npm run typecheck && npm run lint && npm run text:check && node tools/content/build.ts",
+    "build:release": "npm run typecheck && npm run lint && node tools/content/build.ts --release",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p tsconfig.component.json && tsc -p tsconfig.walk.json",
     "test": "vitest run",
     "content": "node tools/content/compile.ts",
     "e2e": "playwright test",
     "walk": "playwright test -c playwright.play.config.ts",
+    "walk:offline": "playwright test -c playwright.offline.config.ts",
     "text:check": "node scripts/text-check.ts",
     "voice:cues": "tsx --tsconfig tsconfig.app.json scripts/voice/extract-cues.ts",
-    "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue"
+    "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue",
+    "lint": "eslint --max-warnings 0 src tests tools scripts"
   },
   "dependencies": {
     "motion": "14.14.0",
@@ -27,6 +29,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/eslint-parser": "8.1.8",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
@@ -35,6 +39,8 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "jsdom": "31.0.1",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

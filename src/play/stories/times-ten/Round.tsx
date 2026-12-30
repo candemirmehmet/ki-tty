@@ -3,7 +3,7 @@
 // (first n times m, then times 10). The draws and the plan live in draws.ts.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, MathCard, NumberChoices, Scene, Txt, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, MathCard, NumberChoices, Scene, Txt, celebrate, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { DigitShift } from "./Digits.tsx";
 import { firstOptions, planFor } from "./draws.ts";
@@ -16,7 +16,8 @@ type Phase = "first" | "shift" | "done";
 const introLine = (key: IntroKey, m: number): Bi =>
   key === "s30" ? pickLine(T.s30, m) : { pTimes10: T.pTimes10, pTimes100: T.pTimes100, pDiv: T.pDiv, s20: T.s20 }[key];
 
-export function TimesRound({ round, children }: { round: TtRound; children: ReactNode }) {
+/** `children(done)`: the round's ways on; `done` once the new number stands (the hand then points at Nochmal, B13). */
+export function TimesRound({ round, children }: { round: TtRound; children: (done: boolean) => ReactNode }) {
   const { op, n, m } = round;
   const k = useKitty();
   const count = useCounting();
@@ -25,6 +26,8 @@ export function TimesRound({ round, children }: { round: TtRound; children: Reac
   const [options] = useState(() => firstOptions(round));
   const [phase, setPhase] = useState<Phase>(plan.first ? "first" : "shift");
   const [hint, setHint] = useState<Bi | null>(null);
+  // Her last wrong pick stays outlined until her next pick (B11).
+  const [picked, setPicked] = useState<number | null>(null);
   // The wrong number whose reaction still runs: a second tap on it changes nothing, so no line is said twice.
   const wrongRun = useRef<number | null>(null);
   useHelp(phase === "first" ? T.helpPick : null);
@@ -32,21 +35,22 @@ export function TimesRound({ round, children }: { round: TtRound; children: Reac
   useEffect(() => {
     k.setHat(null);
     k.say(introLine(plan.intro, m), { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
 
   const pick = (x: number) => {
     if (x === wrongRun.current) return;
     k.cut();
     wrongRun.current = null;
     if (x === plan.first?.answer) {
+      setPicked(null);
       k.react("hop");
       sfx.pop();
       setPhase("shift");
       k.say(T.sFirst, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
+    setPicked(x);
     wrongRun.current = x;
     const over = () => {
       if (wrongRun.current === x) wrongRun.current = null;
@@ -65,8 +69,7 @@ export function TimesRound({ round, children }: { round: TtRound; children: Reac
 
   const finish = () => {
     setPhase("done");
-    k.react("cheer");
-    sfx.done();
+    celebrate(k, "task");
     k.say(T.pDone, { mood: "happy", then: () => k.say(T.pMore, { mood: "curious" }) });
   };
 
@@ -88,7 +91,7 @@ export function TimesRound({ round, children }: { round: TtRound; children: Reac
             <p className="tt-small">
               <Txt line={op === 3 ? { de: `${n} × 2 = ?`, tr: `${n} × 2 = ?` } : { de: `${n} × ${m} = ?`, tr: `${n} × ${m} = ?` }} />
             </p>
-            <NumberChoices options={options} onPick={pick} />
+            <NumberChoices options={options} picked={picked} onPick={pick} />
             {op === 4 && (
               <div className="tt-groups" aria-hidden="true">
                 {Array.from({ length: n }, (_, i) => (
@@ -106,7 +109,7 @@ export function TimesRound({ round, children }: { round: TtRound; children: Reac
       <Actions>
         {phase === "first" && <Hint line={T.hintPick} />}
         {phase === "shift" && hint && <Hint line={hint} />}
-        {children}
+        {children(phase === "done")}
       </Actions>
       <style href="ki-tty-times-ten" precedence="default">
         {LOOK}

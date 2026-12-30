@@ -1,7 +1,8 @@
 // Scene money, practice draws and answer options for money-point. Pure (no React, no text.ts), so the test loads it in Node.
+import { at, pickFrom } from "../../kit/at.ts";
 import { pieceFromKey } from "../../kit/money-math.ts";
 import type { MoneyPiece, PerLang } from "../../kit/money-math.ts";
-import { answerOptions, claimRound, drawNumbers, kittyRight, randInt, shuffle } from "../../kit/practice.ts";
+import { claimRound, drawNumbers, kittyRight, poolOptions, shuffle } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec, Ranges } from "../../kit/practice.ts";
 import type { Lang } from "../../kit/types.ts";
 import { EMPTY_BOWLS } from "./counter.ts";
@@ -158,20 +159,9 @@ export const FEWEST: PerLang<PracticeSpec<"amount">> = {
 
 // ---------- Options ----------
 
-/** Story rules "Pool rank space": the fillers are pool members only, and answerOptions places the right one by `key`. */
-export function poolOptions(right: number, pool: readonly number[], key: string, rand: () => number = Math.random, count: 2 | 3 = 3): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((a, b) => a - b);
-  const at = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count, key, min: 0, max: ranked.length - 1, rand },
-  );
-  return at.map((i) => ranked[i]);
-}
-
 /** Step 3: 1 Franken and two of 10, 50 Rappen, 5 and 10 Franken (no 2 lira piece exists). */
 export function tenOptions(rand: () => number = Math.random): number[] {
-  return poolOptions(100, shuffle([10, 50, 500, 1000], rand), "b01.ten", rand);
+  return poolOptions(100, shuffle([10, 50, 500, 1000], rand), { key: "b01.ten", rand });
 }
 /** The piece shown on a step 3 option: 10 Franken (10 lira) is a note. */
 export const tenPiece = (n: number): MoneyPiece => P(n === 1000 ? "n1000" : `c${n}`);
@@ -181,18 +171,18 @@ export const EX1_TOTAL: PerLang<number> = { de: 230, tr: 6025 };
 export function ex1Options(lang: Lang, rand: () => number = Math.random): number[] {
   const r = EX1_TOTAL[lang];
   const u = lang === "de" ? 10 : 25;
-  return poolOptions(r, [r - 100, r - u, r + u], "b01.ex1", rand);
+  return poolOptions(r, [r - 100, r - u, r + u], { key: "b01.ex1", rand });
 }
 /** Example 2: 7.05 against 7.50, the third a neighbour (O9: drawn, the 70.50 slip left out). */
 export function ex2Options(rand: () => number = Math.random): number[] {
-  return poolOptions(PIGGY_EX, [750, 700, 710], "b01.ex2", rand);
+  return poolOptions(PIGGY_EX, [750, 700, 710], { key: "b01.ex2", rand });
 }
 /** Steep basket: the forgotten carry in most rounds, one Franken too many in the others, plus a neighbour. */
 export function basketOptions(x: number, y: number, lang: Lang, rand: () => number = Math.random): number[] {
   const r = x + y;
   const u = BASKET_UNIT[lang];
   const m = rand() < 0.7 ? r - 100 : r + 100;
-  return poolOptions(r, [m, r - u, r + u], "b01.basket", rand);
+  return poolOptions(r, [m, r - u, r + u], { key: "b01.basket", rand });
 }
 /** Steep piggy (BA ruling 2026-12-25: Franken and Rappen vary independently). The three tags take two Franken (the
  *  right one and one more or one less, less only from 2 Franken) and both Rappen forms (05, 50): two tags share a
@@ -210,7 +200,7 @@ export function piggyOptions(amount: number, rand: () => number = Math.random): 
       : place === 1
         ? [a * 100 + other, b * 100 + other] // right shares only its Franken
         : [b * 100 + r, b * 100 + other]; // right shares only its Rappen
-  return poolOptions(amount, fillers, "b01.piggy", rand);
+  return poolOptions(amount, fillers, { key: "b01.piggy", rand });
 }
 
 // ---------- Rounds ----------
@@ -250,7 +240,7 @@ function perLang<K extends string>(spec: PerLang<PracticeSpec<K>>, band: Band, k
 }
 
 export function drawRound(band: Band, o: { readonly claim?: boolean; readonly truth?: boolean; readonly kind?: RoundKind } = {}): Draws {
-  const kind: RoundKind = o.kind ?? (band === "normal" ? ((o.claim ?? claimRound()) ? "claim" : "pay") : STEEP_KINDS[randInt(0, STEEP_KINDS.length - 1)]);
+  const kind: RoundKind = o.kind ?? (band === "normal" ? ((o.claim ?? claimRound()) ? "claim" : "pay") : pickFrom(STEEP_KINDS));
   switch (kind) {
     case "pay":
     case "fewest": {
@@ -259,9 +249,9 @@ export function drawRound(band: Band, o: { readonly claim?: boolean; readonly tr
     }
     case "claim": {
       const truth = o.truth ?? kittyRight();
-      const de = drawNumbers(CLAIM.de.normal, (n) => claimTrue(FORMS[n.f], CARDS[n.c]) === truth);
+      const de = drawNumbers(CLAIM.de.normal, (n) => claimTrue(at(FORMS, n.f, "FORMS"), at(CARDS, n.c, "CARDS")) === truth);
       const tr = drawNumbers(CLAIM.tr.normal);
-      return { kind, a: { de: de.a, tr: tr.a }, form: FORMS[de.f], card: CARDS[de.c] };
+      return { kind, a: { de: de.a, tr: tr.a }, form: at(FORMS, de.f, "FORMS"), card: at(CARDS, de.c, "CARDS") };
     }
     case "basket": {
       const de = basketPrices(drawIn(BASKET.de, "steep"), "de");
@@ -270,7 +260,7 @@ export function drawRound(band: Band, o: { readonly claim?: boolean; readonly tr
     }
     case "pair": {
       const n = perLang(PAIR, "steep", ["p", "s"]);
-      const pair = PAIRS[n.de.p];
+      const pair = at(PAIRS, n.de.p, "PAIRS");
       const [left, right] = n.de.s === 1 ? [pair.forms[1], pair.forms[0]] : pair.forms;
       return { kind, a: { de: n.de.a, tr: n.tr.a }, left, right, same: pair.same };
     }

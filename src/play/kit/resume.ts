@@ -7,7 +7,7 @@ export const RESUME_KEY = "ki-tty.resume";
 /** Steps a stored value may name: the longest story (coins, on the text-allow steps list) has 12, more than MAX_STEPS. */
 export const RESUME_STEPS = 12;
 
-export interface ResumeAt {
+interface ResumeAt {
   readonly story: string;
   readonly step: number;
 }

@@ -55,18 +55,6 @@ export function BroetliSvg({ size = 56 }: { size?: number }) {
   );
 }
 
-/** A round biscuit (Guetzli, kurabiye) with sugar dots. */
-export function GuetzliSvg({ size = 56 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 60 60" aria-hidden="true">
-      <circle cx="30" cy="30" r="23" fill="#F0C987" stroke="#B88440" strokeWidth="2.4" />
-      <circle cx="30" cy="30" r="15" fill="none" stroke="#DDA95C" strokeWidth="2" strokeDasharray="3 4" />
-      <circle cx="24" cy="24" r="2.2" fill="#FF7A6B" />
-      <circle cx="36" cy="27" r="2.2" fill="#6C7BD9" />
-      <circle cx="29" cy="37" r="2.2" fill="#2EC4B6" />
-    </svg>
-  );
-}
 
 const ICON_PIECE = "M0 0 h18 v18 h-18 Z";
 

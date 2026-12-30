@@ -1,11 +1,10 @@
 // Pictures, small helpers and the look of the sharing story.
-import { HeartSvg, KIT, Person, sfx, useKitty } from "../../kit/index.ts";
+import { GuetzliSvg, HeartSvg, KIT, Person } from "../../kit/index.ts";
 import type { Bi, Counting, Kitty } from "../../kit/index.ts";
 import { T } from "./text.ts";
 
 export type Owner = "papa" | "mama" | "dede" | "babaanne" | "you";
 export const ownerName = (o: Owner): Bi => (o === "you" ? T.you : KIT[o]);
-export const SPRING = { type: "spring", stiffness: 320, damping: 14 } as const;
 
 export function OwnerPic({ o, size = 40 }: { o: Owner; size?: number }) {
   if (o === "you") {
@@ -18,20 +17,8 @@ export function OwnerPic({ o, size = 40 }: { o: Owner; size?: number }) {
   return <Person who={o} size={size} />;
 }
 
-/** A round butter biscuit with chocolate drops. */
-export function GuetzliSvg({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="17" fill="#E8B26A" stroke="#B9803D" strokeWidth="2.5" />
-      <circle cx="20" cy="20" r="12" fill="none" stroke="#F3CD8E" strokeWidth="2" strokeDasharray="2 4" />
-      <circle cx="14" cy="15" r="2.4" fill="#6B3E1F" />
-      <circle cx="25" cy="13" r="2" fill="#6B3E1F" />
-      <circle cx="23" cy="24" r="2.6" fill="#6B3E1F" />
-      <circle cx="13" cy="25" r="2" fill="#6B3E1F" />
-      <ellipse cx="13" cy="10" rx="4" ry="2" fill="#fff" opacity="0.4" />
-    </svg>
-  );
-}
+/** The story's Guetzli is the kit's one Guetzli (D7); re-exported so the story's files keep one import. */
+export { GuetzliSvg };
 
 /** A paper bag; closed it has a red ribbon. */
 export function BagSvg({ size = 80, closed = false }: { size?: number; closed?: boolean }) {
@@ -120,24 +107,6 @@ export function ShareIcon() {
   );
 }
 
-/** The way back inside an extra example or a practice round, to where she came from. */
-export function BackButton({ onClick }: { onClick: () => void }) {
-  const k = useKitty();
-  return (
-    <button
-      type="button"
-      className="sh-back"
-      onClick={() => {
-        sfx.tap();
-        onClick();
-      }}
-    >
-      <span aria-hidden="true">◀ </span>
-      {k.t(KIT.back)}
-    </button>
-  );
-}
-
 /** Lights up `groups` running totals one after another; KI-tty says each one aloud (3, 6, 9...). */
 export function countTotals(k: Kitty, count: Counting, key: string, groups: number, per: number, step: number, then?: () => void): void {
   count.run(key, groups, { step, say: (i) => k.t(T.num(i * per)), then });
@@ -172,11 +141,10 @@ const LOOK = `
 .sh-you { display: grid; place-items: center; background: #ffe3ea; border-radius: 50%; }
 .sh-plate { position: relative; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; width: 132px; height: 100px; min-height: 48px; padding: 16px 22px; font: inherit; border: 0; border-radius: 50%; cursor: pointer;
   background: radial-gradient(ellipse at center, #fffdf8 0 50%, #e6ddcf 51% 55%, #fffdf8 56% 68%, #d8cdbd 69% 71%, transparent 72%); }
-.sh-plate:focus-visible, .sh-bag:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 .sh-plate[data-extra="true"] { box-shadow: 0 0 0 4px #F4B94288; }
 .sh-c { position: relative; display: inline-flex; }
 .sh-c[data-extra="true"] { filter: drop-shadow(0 0 4px #F4B942); }
-.sh-total { display: grid; place-items: center; min-width: 32px; height: 30px; padding: 0 6px; color: #fff; font-size: 17px; background: #6c7bd9; border-radius: 15px; opacity: 0; transition: opacity 0.3s; }
+.sh-total { display: grid; place-items: center; min-width: 32px; height: 30px; padding: 0 6px; color: #fff; font-size: 17px; background: var(--violet); border-radius: 15px; opacity: 0; transition: opacity 0.3s; }
 .sh-total[data-on="true"] { opacity: 1; }
 .sh-restbox { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 96px; height: 100px; font-size: 15px; border: 3px dashed #d8cdbd; border-radius: 22px; }
 .sh-bags { display: flex; gap: 14px; align-items: flex-end; min-width: 330px; }
@@ -187,7 +155,7 @@ const LOOK = `
 .sh-tap { display: inline-flex; }
 .sh-plates .pl-spot.sh-plate { border: 4px dashed #d8cdbd; border-radius: 50%; opacity: 0.75; }
 .sh-plates .pl-spot.sh-plate.sh-wait { border: 4px solid #F4B942; background-color: #fff4cf; opacity: 1; }
-@media (hover: hover) { button.sh-plate:not(:disabled):hover { outline: 4px solid #6c7bd9; outline-offset: 2px; } }
+@media (hover: hover) { button.sh-plate:not(:disabled):hover { outline: 4px solid var(--violet); outline-offset: 2px; } }
 /* Ready look without hover: a count plate stands on a shadow while it can be tapped. */
 button.sh-plate:not(.pl-spot):not(:disabled) { filter: drop-shadow(0 4px 0 #cbbfa9); }
 .sh-rows { display: grid; gap: 6px; padding: 10px 14px; background: #fffaf0; border: 3px solid #e8d9bf; border-radius: 22px; }
@@ -210,6 +178,4 @@ button.sh-plate:not(.pl-spot):not(:disabled) { filter: drop-shadow(0 4px 0 #cbbf
 .sh-boxes { display: flex; gap: 16px; justify-content: center; }
 .sh-box { display: grid; grid-template-columns: repeat(3, 34px); grid-auto-rows: 38px; gap: 4px; padding: 8px; background: #C9A77C; border: 3px solid #8C6A45; border-radius: 16px; }
 .sh-cup { position: relative; display: grid; place-items: center; background: #B48D60; border-radius: 50%; }
-.sh-back { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
-.sh-back:focus-visible { outline: 4px solid #6c7bd9; outline-offset: 3px; }
 `;

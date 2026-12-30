@@ -1,16 +1,19 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   JudgeButtons,
   MathCard,
+  MoreExamples,
   PracticeBar,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useKitty,
@@ -22,7 +25,7 @@ import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { CutBoard, LayBoard, QUARTERS, qid } from "./Boards.tsx";
 import type { CutSpot } from "./Boards.tsx";
 import { EXAMPLES, FractionsExample } from "./Example.tsx";
-import { BackButton, Frac, HalfSvg, LOOK, MoreButton, PizzaSvg } from "./parts.tsx";
+import { Frac, HalfSvg, LOOK, PizzaSvg } from "./parts.tsx";
 import type { Cut } from "./parts.tsx";
 import { FractionsRound, useFracPractice } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -121,12 +124,14 @@ export function FractionsStory() {
     k.cut();
     if (s.step === "halves") {
       setGhost(["mid"]);
+      // 1300 ms: the see-through knife lands (fr-ghost-in, 1.1 s), then the snip.
       k.later(1300, () => sfx.snip());
       k.say(T.showHalves, { mood: "proud", then: () => { setGhost([]); k.say(T.yourTurnCut, { mood: "happy" }); } });
       return;
     }
     setGhost(["mid"]);
     k.later(1300, () => sfx.snip());
+    // 2600 ms: the second knife starts one knife-length (1300) after the first snip; 3900 ms: it lands and snips.
     // Only while the show still runs: a short line may already have ended it, and a late knife would lock the board.
     k.later(2600, () => setGhost((g) => (g.length ? ["mid", "across"] : g)));
     k.later(3900, () => sfx.snip());
@@ -178,7 +183,7 @@ export function FractionsStory() {
       sfx.snip();
       if (next.length === 2) {
         sfx.group();
-        sfx.done();
+        celebrate(k, "step");
         k.react("dance");
         k.say(T.quartersDone, {
           mood: "happy",
@@ -218,7 +223,7 @@ export function FractionsStory() {
   const decide = (choice: "half" | "quarter") => {
     k.cut();
     if (choice === "half") {
-      k.react("hop");
+      k.react("tumble", { item: <HalfSvg size={60} /> });
       setFixed(true);
       k.say(T.fixedMe, {
         mood: "happy",
@@ -230,7 +235,6 @@ export function FractionsStory() {
       });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (used.length === 0) {
       k.say(T.gentleDecide, {
@@ -254,7 +258,6 @@ export function FractionsStory() {
       k.say(T.right, { mood: "happy", then: () => k.say(T.equalScene, { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const calmDown = () => k.setMood("curious");
     if (id === "b") {
@@ -275,6 +278,7 @@ export function FractionsStory() {
           const extra = QUARTERS.map(qid).find((x) => !before.includes(x)) ?? qid("bl");
           sfx.place();
           setUsed([...before, extra]);
+          // 1400 ms: the second quarter lies on the half long enough to be seen before KI-tty takes it back.
           k.later(1400, () =>
             k.say(T.gentleCEnd, {
               mood: "curious",
@@ -294,10 +298,13 @@ export function FractionsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
+  // "Noch ein Beispiel": the kit's MoreExamples without its "▶" (text freeze), locked during a show (O5). It is a
+  // choice beside the practice bar, never the next move: inside a `.pl-practice` wrapper the show-me hand does not
+  // take it for the only big button. After the bar, so the hand's «Nochmal» rule (guide.tsx 4b) finds the bar first.
   const moreBtn = (onClick: () => void) => (
-    <MoreButton onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </MoreButton>
+    <span className="pl-practice">
+      <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />
+    </span>
   );
 
   if (s.step === "examples") {
@@ -310,9 +317,9 @@ export function FractionsStory() {
     };
     if (ex) {
       return (
-        <FractionsExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
-          {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
+        <FractionsExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
           <PracticeBar practice={practiceFrom({ kind: "examples", nav })} />
+          {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
         </FractionsExample>
       );
     }
@@ -326,7 +333,7 @@ export function FractionsStory() {
     };
     return (
       <FractionsRound key={`${s.visit}-${practice.round}`} task={practice.task}>
-        <BackButton onClick={back} />
+        <BackPill onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
         {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
       </FractionsRound>
@@ -428,8 +435,8 @@ export function FractionsStory() {
         {step === "equal" && used.length < 2 && <Hint line={T.doLay} silent />}
         {step === "idea" && (
           <>
-            {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
             <PracticeBar practice={practiceFrom({ kind: "idea" })} />
+            {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
           </>
         )}
       </Actions>

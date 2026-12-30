@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Card, Hint, NumberChoices, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Card, Hint, NumberChoices, Scene, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw } from "../../kit/index.ts";
 import { CellarStairSvg } from "./art.tsx";
 import { CarryRound } from "./carry.tsx";
 import { missKind, normalOptions, opaOptions, sumOptions } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { NumberRow, StairsLook } from "./parts.tsx";
-import { FIB } from "./routes.ts";
+import { fib } from "./routes.ts";
 import { T } from "./text.ts";
 
 /** KI-tty's line for a wrong pick in "the next number is a + b". */
@@ -31,7 +31,7 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
         intro={T.pOpaScene}
         actions={actions}
         onEnd={() => {
-          sfx.done();
+          celebrate(k, "task");
           k.say(T.pOpaDone, { mood: "proud" });
           k.say(T.pNextDo, { queue: true });
           onDone();
@@ -46,9 +46,8 @@ export function Round({ draw, band, onDone, actions }: { draw: Draw<K>; band: Ba
       intro={T.pScene}
       actions={actions}
       onEnd={(pick) => {
-        sfx.done();
-        k.react("cheer");
-        k.say(pickLine(pick === FIB[n] ? T.doneRight : T.doneOther, n), { mood: "proud" });
+        celebrate(k, "task");
+        k.say(pickLine(pick === fib(n) ? T.doneRight : T.doneOther, n), { mood: "proud" });
         k.say(T.saved, { queue: true });
         k.say(T.pNextDo, { queue: true });
         onDone();
@@ -67,7 +66,7 @@ function RowRound({ n, onDone, actions }: { n: number; onDone: () => void; actio
   const [filled, setFilled] = useState(start);
   const [glow, setGlow] = useState<readonly number[]>([]);
   const [pick, setPick] = useState<number | null>(null);
-  const [options, setOptions] = useState(() => sumOptions(FIB[start - 1], FIB[start], "stairs:row"));
+  const [options, setOptions] = useState(() => sumOptions(fib(start - 1), fib(start), "stairs:row"));
   const done = filled >= n;
   const next = filled + 1;
   useHelp(done ? T.helpPDone : T.helpPRow);
@@ -76,34 +75,33 @@ function RowRound({ n, onDone, actions }: { n: number; onDone: () => void; actio
     k.setHat(null);
     k.say(T.pRowScene, { mood: "curious" });
     k.say(T.pRowNext, { queue: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines, once per round
 
   const choose = (x: number) => {
     k.cut();
-    if (x === FIB[next]) {
+    if (x === fib(next)) {
       sfx.group();
       setFilled(next);
       setGlow([]);
       setPick(null);
-      if (next < n) setOptions(sumOptions(FIB[next - 1], FIB[next], "stairs:row"));
+      if (next < n) setOptions(sumOptions(fib(next - 1), fib(next), "stairs:row"));
       k.say(pickLine(T.pRowRight, next), { mood: "happy" });
       if (next < n) k.say(T.pRowNext, { queue: true });
       else {
-        k.react("cheer");
+        celebrate(k, "task");
         k.say(T.pRowDone, { mood: "proud", queue: true });
         k.say(T.pNextDo, { queue: true });
         onDone();
       }
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setPick(x);
     setGlow([next - 2, next - 3]);
-    k.say(sumMiss(x, FIB[next - 1]));
+    k.say(sumMiss(x, fib(next - 1)));
   };
 
-  const values = Array.from({ length: n }, (_, i) => (i + 1 <= filled ? FIB[i + 1] : null));
+  const values = Array.from({ length: n }, (_, i) => (i + 1 <= filled ? fib(i + 1) : null));
   return (
     <>
       <Scene>

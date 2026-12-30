@@ -35,6 +35,19 @@ export function quietBrowser(): void {
 
   Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false, configurable: true });
 
+  // Playwright's injected hit-target check (expectHitTarget) calls elementsFromPoint with the event's point; WebKit
+  // sometimes delivers a non-finite one, and the throw would reach the app's error listener and send the story Home.
+  // Registered before any app script, so stopping it here keeps it from the app; the click itself goes on.
+  window.addEventListener(
+    "error",
+    (e) => {
+      if (!String((e.error as Error | null)?.stack ?? "").includes("expectHitTarget")) return;
+      e.stopImmediatePropagation();
+      console.log("walk: driver hit-target error");
+    },
+    true,
+  );
+
   // speech.ts sets voice, lang, rate and pitch, so a real utterance would refuse the fake voice below.
   class FakeUtterance extends EventTarget {
     text: string;

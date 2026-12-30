@@ -1,13 +1,16 @@
 name: Site
 
-# Builds and checks every push and pull request. Cloudflare builds and deploys `main` by itself
-# from the repo (docs/hosting.md), so nothing is deployed from here.
+# Builds and checks every push and pull request, on every branch. Cloudflare builds and deploys `main` by
+# itself from the repo (docs/hosting.md), so nothing is deployed from here. Each night, and by hand, the
+# Chrome screen walk and the service worker walk also run on `main` (a schedule runs only on the default branch).
 
 on:
   push:
-    branches: [main, "task/**"]
-    paths-ignore: ["docs/**", "tools/**", "prototype/**", "**/*.md"]
+    branches: ["**"]
+    paths-ignore: ["docs/**", "prototype/**", "**/*.md"]
   pull_request:
+  schedule:
+    - cron: "17 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,5 +31,25 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      # Rebuilds the recording index, then typecheck, text check and the Vite build.
+      # Unit tests of the play app and its kit. The legacy engine projects (unit, compiler, component)
+      # are left out: their 8 stale failures predate the play app and get no new work.
+      - run: npx vitest run --project play --project kit --project checks --project property
+      # Rebuilds the recording index, then typecheck, lint (eslint, no warnings allowed), text check and the Vite build.
       - run: npm run build
+
+  walk:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # The walk's projects use the installed Chrome channel, not Playwright's own Chromium.
+      - run: npx playwright install --with-deps chrome
+      - run: npm run build
+      - run: npm run walk -- --project=chrome
+      - run: npm run walk:offline

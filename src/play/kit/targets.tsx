@@ -1,7 +1,9 @@
 // What every kit target shares: one tab stop over many buttons, and the rule for a tap.
 
+import { motion } from "motion/react";
+import type { HTMLMotionProps } from "motion/react";
 import { useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { ComponentProps, KeyboardEvent } from "react";
 import { helpNow, showMe } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
 import { rovingNext } from "./roving.ts";
@@ -57,7 +59,7 @@ export function useRoving(o: { count: number; cols?: number; initial?: number })
 
 /** The click rule every kit target shares: during a show, nudge the badge; when not yet, look-again sound, the help (or hint)
  *  as an aside, and the hand; else the tap sound and fn. */
-export function useTapGate(): (fn: () => void, o?: { disabled?: boolean }) => void {
+export function useTapGate(): (fn: () => void, o?: { disabled?: boolean; quiet?: boolean }) => void {
   const { lang } = useKitty();
   const watching = useWatching();
   return (fn, o) => {
@@ -74,7 +76,62 @@ export function useTapGate(): (fn: () => void, o?: { disabled?: boolean }) => vo
       showMe();
       return;
     }
-    sfx.tap();
+    if (!o?.quiet) sfx.tap();
     fn();
   };
+}
+
+type TapButtonProps = Omit<ComponentProps<"button">, "onClick" | "disabled" | "type"> & {
+  onClick: () => void;
+  /** Not yet: stays tappable; a tap reads the help (or the hint) as an aside and shows the hand. */
+  notYet?: boolean;
+  /** Answered or gone for good: the native `disabled`, no tap at all. */
+  disabled?: boolean;
+  /** No tap sound (the handler plays its own). */
+  quiet?: boolean;
+};
+
+/**
+ * A story's own button that follows the kit's tap rule (B6): during KI-tty's show it is `aria-disabled` and a tap
+ * nudges the badge; `notYet` answers with the help and the hand; else the tap sound and `onClick`. Use it for every
+ * raw `<button>` she presses in a story (segments, slider steps, cells); the kit's own targets already do this.
+ */
+export function TapButton({ onClick, notYet = false, disabled = false, quiet = false, children, ...rest }: TapButtonProps) {
+  const tap = useTapGate();
+  const watching = useWatching();
+  return (
+    <button
+      type="button"
+      {...rest}
+      disabled={disabled}
+      aria-disabled={watching || notYet || rest["aria-disabled"] || undefined}
+      onClick={() => tap(onClick, { disabled: notYet, quiet })}
+    >
+      {children}
+    </button>
+  );
+}
+
+type MotionTapButtonProps = Omit<HTMLMotionProps<"button">, "onClick" | "disabled" | "type"> & {
+  onClick: () => void;
+  notYet?: boolean;
+  disabled?: boolean;
+  quiet?: boolean;
+};
+
+/** TapButton as a `motion.button`, for a story button that animates itself (pops in, flies). Same tap rule. */
+export function MotionTapButton({ onClick, notYet = false, disabled = false, quiet = false, children, ...rest }: MotionTapButtonProps) {
+  const tap = useTapGate();
+  const watching = useWatching();
+  return (
+    <motion.button
+      type="button"
+      {...rest}
+      disabled={disabled}
+      aria-disabled={watching || notYet || rest["aria-disabled"] || undefined}
+      onClick={() => tap(onClick, { disabled: notYet, quiet })}
+    >
+      {children}
+    </motion.button>
+  );
 }

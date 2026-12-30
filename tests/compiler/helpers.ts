@@ -2,7 +2,8 @@
 // run in-process or as `node tools/content/compile.ts`. Output always goes to a fresh folder under a
 // temporary directory, never to the repository's build/content/.
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { afterAll } from "vitest";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { compileContent } from "../../tools/content/compiler.ts";
@@ -11,8 +12,26 @@ import type { CompileOptions, CompileResult } from "../../tools/content/compiler
 export const root = resolve(import.meta.dirname, "../..");
 export const fixtures = join(root, "content/fixtures/compiler");
 
+// Removed once per test file, not per test: compileOnce() shares folders across a file's tests.
+// Without this they pile up in the OS temp folder (8,000+ folders, 26 GB seen).
+const made: string[] = [];
+afterAll(() => {
+  for (const dir of made.splice(0)) {
+    if (!existsSync(dir)) continue;
+    // Some tests make their folder read-only (frozen below); rmSync cannot empty it until it is writable again.
+    chmodSync(dir, 0o755);
+    for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      if (entry.isSymbolicLink()) continue; // chmod follows links, and a dangling one throws ENOENT
+      chmodSync(join(entry.parentPath, entry.name), entry.isDirectory() ? 0o755 : 0o644);
+    }
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 120_000); // build folders hold every voice clip; removing them takes longer than the default hook timeout
+
 export function tempDir(): string {
-  return mkdtempSync(join(tmpdir(), "ki-tty-compiler-"));
+  const dir = mkdtempSync(join(tmpdir(), "ki-tty-compiler-"));
+  made.push(dir);
+  return dir;
 }
 
 /** A fresh source directory holding copies of the named fixtures (paths under content/fixtures/compiler/). */

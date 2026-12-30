@@ -1,7 +1,8 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
-import { fewestPieces, pieceKey, stacksTotal } from "../../src/play/kit/money-math.ts";
+import { fewestPieces, pieceKey, stacksOf, stacksTotal } from "../../src/play/kit/money-math.ts";
 import type { MoneyPiece } from "../../src/play/kit/money-math.ts";
-import { EMPTY_BOWLS, swapAll, swapOnce, tidyFranken } from "../../src/play/stories/money-point/counter.ts";
+import { EMPTY_BOWLS, SMALL, bowlNumbers, bowlsFor, swapAll, swapOnce, tidyFranken } from "../../src/play/stories/money-point/counter.ts";
 import type { Bowls } from "../../src/play/stories/money-point/counter.ts";
 import {
   BASKET,
@@ -77,6 +78,29 @@ describe("money-point counter: the swap", () => {
     expect(stacksTotal(all.franken)).toBe(700);
     expect(all.rappen).toEqual({ c5: 1 });
     expect(tidyFranken(all, "de").franken).toEqual({ c500: 1, c200: 1 });
+  });
+});
+
+describe("money-point counter: a kept round laid again (bowlsFor, B2)", () => {
+  it("3.50 Franken: the whole Franken left, the Rappen right", () => {
+    const b = bowlsFor(350, "de");
+    expect(stacksTotal(b.franken)).toBe(300);
+    expect(stacksTotal(b.rappen)).toBe(50);
+    expect(bowlNumbers(b)).toEqual({ major: 3, minor: 50 });
+  });
+  it("every amount lies as the seller would leave it after her laying: swapped and tidied", () => {
+    for (const [lang, step, max] of [["de", 5, 995], ["tr", 25, 4975]] as const) {
+      for (let a = step; a <= max; a += step) {
+        const b = bowlsFor(a, lang);
+        expect(stacksTotal(b.franken) + stacksTotal(b.rappen), `${lang} ${a}`).toBe(a);
+        expect(stacksTotal(b.rappen), `${lang} ${a} Rappen under one Franken`).toBeLessThan(100);
+        const seller = tidyFranken(swapAll({ franken: {}, rappen: stacksOf(fewestPieces(a, SMALL[lang])) }, lang), lang);
+        expect(b, `${lang} ${a}`).toEqual(seller);
+      }
+    }
+  });
+  it("nothing lies for 0", () => {
+    expect(bowlsFor(0, "de")).toEqual(EMPTY_BOWLS);
   });
 });
 
@@ -212,7 +236,8 @@ describe("money-point practice draws", () => {
         const rest = o.filter((v) => v !== amount);
         const f = rest.some((v) => franken(v) === franken(amount));
         const r = rest.some((v) => rappen(v) === rappen(amount));
-        placeCount[f && r ? 0 : f ? 1 : 2]++;
+        const place = f && r ? 0 : f ? 1 : 2;
+        placeCount[place] = at(placeCount, place) + 1;
       }
       // No place in the shape gives the right tag away: each holds it about a third of the time.
       for (const n of placeCount) expect(n).toBeGreaterThan(150);
@@ -234,7 +259,7 @@ describe("money-point practice draws", () => {
   it("pair signs are payable from the pair Kasse", () => {
     for (const lang of ["de", "tr"] as const) {
       for (const n of sample(PAIR[lang], "steep", 200)) {
-        for (const f of PAIRS[n.p].forms) {
+        for (const f of at(PAIRS, n.p).forms) {
           const v = n.a * 100 + (f === "a.05" ? 5 : 50);
           expect(sum(fewestPieces(v, KASSE.pair[lang]))).toBe(v);
         }

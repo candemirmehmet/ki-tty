@@ -4,7 +4,7 @@
 // is 0..6 (0 only for 14 and 21); bead bar and wheel only, no dates.
 // Steep: j 7..24 (so w is at least 1), m indexes the months with 30 or 31 days (Februar left out), b 0..9 days
 // left after today, so today d0 = L - b is 21..31; j > b and the date in the next month t = j - b is 1..14.
-import { answerOptions } from "../../kit/practice.ts";
+import { poolOptions } from "../../kit/practice.ts";
 import type { PracticeSpec } from "../../kit/practice.ts";
 
 export type K = "s" | "j" | "m" | "b";
@@ -26,17 +26,6 @@ export function datePool(t: number, noWrap: number, L: number): number[] {
   const out: number[] = [];
   for (const x of [noWrap, monthSlip, t - 2, t - 1, t + 1]) if (x >= 1 && x !== t && !out.includes(x)) out.push(x);
   return out;
-}
-
-/** Options in pool rank space (B8 rule `poolOptions`): every filler is a pool member, and the place rule under `key` holds. */
-export function poolOptions(right: number, pool: readonly number[], o: { readonly count?: 2 | 3 | 4; readonly key: string; readonly rand?: () => number }): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((x, y) => x - y);
-  const idx = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: o.count ?? 3, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
-  );
-  return idx.map((i) => ranked[i]);
 }
 
 /** Three dates, smallest first, the right one's place drawn. t = 1 has no date below it, so there it is always first. */

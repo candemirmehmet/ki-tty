@@ -1,28 +1,32 @@
 // Practice: which bead is at the tag (normal, steep A), where two bracelets are blue together (steep B), and KI-tty's
-// end-digit claim (steep C). The view owns the round so a language switch replays the same round (relang) and a band
-// switch starts with the claim. Decisions sit in the Scene; Actions holds the back arrow and the optional stamp, then
+// end-digit claim (steep C). The view owns the round: a language switch keeps it as it is (only the text follows), and a
+// band switch starts with the claim. Decisions sit in the Scene; Actions holds the back arrow and the optional stamp, then
 // the PracticeBar from her answer on, so "Nochmal" also leaves a running show.
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import {
   Actions,
   BackArrow,
+  FLY_MS,
   Hint,
   JudgeButtons,
   KIT,
   NumberChoices,
   PracticeBar,
   Scene,
+  celebrate,
+  must,
   sfx,
+  useFocusRecovery,
   useHelp,
   useKitty,
   useWatch,
 } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
-import { CLAIM_VARIANTS, beadAt, bothRight, firstRound, nextRound, relang } from "./draws.ts";
+import { CLAIM_VARIANTS, beadAt, bothRight, firstRound, nextRound } from "./draws.ts";
 import type { Bead, BothRound, EndRound, PickRound, Round } from "./draws.ts";
 import { PLACES, Thread } from "./Board.tsx";
-import { BeadChoices, StampButton, useFocusIn } from "./Story.tsx";
+import { BeadChoices, StampButton } from "./Story.tsx";
 import { Strip } from "./Strip.tsx";
 import { T } from "./text.ts";
 import { endHelp } from "./help.ts";
@@ -30,22 +34,14 @@ import type { EndPhase } from "./help.ts";
 
 /** One block of the auto-stamp; slow enough to watch, and to catch with "Nochmal". */
 const STAMP_MS = 200;
-/** The thread pulling out, before KI-tty speaks over it. */
-const PULL_MS = 450;
+/** The thread pulling out (the board's flight), before KI-tty speaks over it. */
+const PULL_MS = FLY_MS;
 /** Steep B always shows places 1 to 18, so the screen does not tell the pair apart. */
 const BOTH_PLACES = 18;
 
 export function PracticeView({ onBack }: { onBack: () => void }) {
   const k = useKitty();
   const [st, setSt] = useState(() => ({ round: firstRound() as Round, n: 0, first: true, done: false }));
-  const lastLang = useRef(k.lang);
-  useEffect(() => {
-    if (lastLang.current === k.lang) return;
-    lastLang.current = k.lang;
-    // The remounted round says its opener again in the new language.
-    k.cut();
-    setSt((p) => ({ ...p, round: relang(p.round), n: p.n + 1, done: false }));
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const practice: Practice<"far"> = {
     nums: null,
     band: st.round.band,
@@ -133,12 +129,12 @@ function PickView({ round, practice, back, first, onDone }: RoundProps & { round
   const bar = useRef<HTMLDivElement>(null);
   const auto = useAutoStamp(setFrames);
   useHelp(T.practice.help);
-  useFocusIn(phase === "pick" ? scene : bar, phase === "pick" ? ".pl-decision button" : ".pl-practice .pl-big", phase);
+  useFocusRecovery(phase === "pick" ? scene : bar, phase === "pick" ? ".pl-decision button" : ".pl-practice .pl-big", phase);
   useEffect(() => {
     if (round.claim) k.say(T.practice.ask, { mood: "curious", then: () => k.say(T.practice.kittyGuess[round.claim!.guess], { mood: "proud" }) });
     else if (first) k.say(T.practice.scene, { mood: "curious", then: () => k.say(T.practice.ask) });
     else k.say(T.practice.ask, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opener, once per round
   const stamp = () => {
     k.cut();
     sfx.place();
@@ -147,17 +143,19 @@ function PickView({ round, practice, back, first, onDone }: RoundProps & { round
   const pick = (b: Bead) => {
     k.cut();
     const right = b === beadAt(core, far);
-    if (!right) sfx.lookAgain();
+    if (!right) k.react("wrongPick");
     setPicked(b);
     setPhase("show");
     auto.run(frames, need, () => {
       setOut(true);
       k.later(k.calm ? 0 : PULL_MS, () => {
-        if (right) k.react("cheer");
+        if (right) celebrate(k, "task");
         const after = () => k.say(T.practice.next, { then: () => {} });
         const verdict = () => {
           setPhase("done");
           onDone();
+          // The pulled-out bead shows KI-tty's guess was wrong (B18): the tumble, with its own sound.
+          if (round.claim && !round.claim.right) k.react("tumble");
           if (round.claim) k.say(round.claim.right ? T.practice.kittyGood : T.practice.kittyOops, { mood: round.claim.right ? "proud" : "confused", then: after });
           else after();
         };
@@ -218,10 +216,10 @@ function BothView({ round, practice, back, onDone }: RoundProps & { round: BothR
   const bar = useRef<HTMLDivElement>(null);
   const auto = useAutoStamp(setFrames);
   useHelp(T.steep.bothHelp);
-  useFocusIn(phase === "pick" ? scene : bar, phase === "pick" ? ".pl-decision button" : ".pl-practice .pl-big", phase);
+  useFocusRecovery(phase === "pick" ? scene : bar, phase === "pick" ? ".pl-decision button" : ".pl-practice .pl-big", phase);
   useEffect(() => {
     k.say(T.steep.both, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opener, once per round
   const stamp = () => {
     k.cut();
     sfx.place();
@@ -231,12 +229,12 @@ function BothView({ round, practice, back, onDone }: RoundProps & { round: BothR
     k.cut();
     setPicked(n);
     const ok = n === right;
-    if (!ok) sfx.lookAgain();
+    if (!ok) k.react("wrongPick");
     setPhase("show");
     auto.run(frames, need, () => {
       setPhase("done");
       onDone();
-      if (ok) k.react("cheer");
+      if (ok) celebrate(k, "task");
       const line = ok ? T.steep.bothRight : n === right - 1 ? T.steep.bothEnd : (n - 1) % l1 === 0 || (n - 1) % l2 === 0 ? T.steep.bothOne : T.steep.bothGentle;
       k.say(line, { mood: ok ? "happy" : "thinking", then: () => k.say(T.practice.next) });
     });
@@ -302,10 +300,10 @@ function EndView({ round, practice, back, onDone }: RoundProps & { round: EndRou
   const scene = useRef<HTMLDivElement>(null);
   const act = useRef<HTMLDivElement>(null);
   useHelp(endHelp(phase));
-  useFocusIn(phase === "verdict" ? scene : act, phase === "done" ? ".pl-practice .pl-big" : phase === "verdict" ? ".pl-decision button" : "button:not(.pl-back)", phase);
+  useFocusRecovery(phase === "verdict" ? scene : act, phase === "done" ? ".pl-practice .pl-big" : phase === "verdict" ? ".pl-decision button" : "button:not(.pl-back)", phase);
   useEffect(() => {
-    k.say(CLAIM_LINE[far], { mood: "proud" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    k.say(must(CLAIM_LINE[far], "claim line"), { mood: "proud" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: KI-tty's claim, once per round
   const verdict = (id: "yes" | "no") => {
     k.cut();
     verdictRef.current = id;

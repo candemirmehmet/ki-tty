@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   KIT,
   Person,
+  MoreExamples,
   PracticeBar,
   PractiseButton,
   SameOrDifferent,
@@ -13,6 +15,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useHelp,
   useKitty,
@@ -233,9 +236,8 @@ export function GardenStory() {
   };
 
   const refuse = (line: Bi, key: string, n: number) => {
-    sfx.lookAgain();
+    k.react("wrongPick");
     count.clear();
-    k.setMood("thinking");
     k.say(line);
     count.run(key, upTo(n), 650, { delay: 1400 });
   };
@@ -253,6 +255,7 @@ export function GardenStory() {
     k.say(T.showWatch, {
       mood: "curious",
       then: () => {
+        // The string moves one row per counted number (the count below ticks every 600 ms).
         if (k.calm) setDemoGap(CUT);
         else upTo(CUT).forEach((i) => k.later(i * 600, () => setDemoGap(i)));
         count.run("rails", upTo(CUT), 600, {
@@ -397,7 +400,7 @@ export function GardenStory() {
   const decide = (choice: "same" | "different") => {
     k.cut();
     if (choice === "same") {
-      sfx.group();
+      k.react("tumble", { item: <SeedlingSvg size={44} /> });
       flowTo("why", "why");
       k.say(T.fixedMe, { mood: "happy", then: () => k.say(KIT.whyPrompt, { queue: true }) });
       return;
@@ -415,8 +418,7 @@ export function GardenStory() {
     k.cut();
     setGlowKey(null);
     if (id === "a") {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setWhole(WHOLE);
       flowTo("idea", "idea");
       k.say(T.right, { mood: "happy", then: () => k.say(T.idea, { mood: "proud", then: () => k.say(T.useful, { mood: "happy" }) }) });
@@ -434,6 +436,7 @@ export function GardenStory() {
         count.run("g", runSums(small.c1 - small.c0, pRows(small)), 900, { delay: 1600 });
       }
     }
+    // Her face only: thinking while the explanation's counting runs (about 6 s), then curious again.
     k.later(6000, () => k.setMood("curious"));
   };
 
@@ -459,15 +462,13 @@ export function GardenStory() {
         ex={ex}
         nav={
           <>
-            <NavBtn dir="back" line={exFrom === "practice" ? T.backPractice : T.backIdea} onClick={() => s.go(exFrom)} />
-            <NavBtn dir="on" line={T.moreBtn} onClick={nextExample} />
+            <BackPill line={exFrom === "practice" ? T.backPractice : T.backIdea} onClick={() => s.go(exFrom)} />
+            <NavBtn line={T.moreBtn} onClick={nextExample} />
           </>
         }
       >
-        {/* Hand-made, not MoreExamples: the kit's visible "▶" would change this button's label (R-A1, FT47). */}
-        <BigButton tone="sun" quiet onClick={nextExample}>
-          <Txt line={T.moreBtn} />
-        </BigButton>
+        {/* The kit's MoreExamples without its "▶" (R-A1, FT47), locked during a show (O5). */}
+        <MoreExamples line={T.moreBtn} arrow={false} quiet onClick={nextExample} />
         <PractiseButton onClick={() => s.go("practice")} />
       </GardenExample>
     );
@@ -490,12 +491,13 @@ export function GardenStory() {
         steep={practice.band === "steep"}
         nav={
           <>
-            <NavBtn dir="back" line={prFrom === "example" ? T.backExample : T.backIdea} onClick={() => s.go(prFrom)} />
-            <NavBtn dir="on" line={T.moreBtn} onClick={() => s.go("example")} />
+            <BackPill line={prFrom === "example" ? T.backExample : T.backIdea} onClick={() => s.go(prFrom)} />
+            <NavBtn line={T.moreBtn} onClick={() => s.go("example")} />
           </>
         }
       >
-        <PracticeBar practice={newRound} />
+        {/* GardenRound mounts its children only once the round is done, and no decision is left then. */}
+        <PracticeBar practice={newRound} guide />
       </GardenRound>
     );
   }
@@ -607,9 +609,7 @@ export function GardenStory() {
         {phase === "idea" && (
           <>
             <Hint line={T.doNext} />
-            <BigButton tone="sun" quiet onClick={() => s.go("example")}>
-              <Txt line={T.moreBtn} />
-            </BigButton>
+            <MoreExamples line={T.moreBtn} arrow={false} quiet onClick={() => s.go("example")} />
             <PractiseButton onClick={() => s.go("practice")} />
           </>
         )}

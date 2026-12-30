@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { cellOf, columnOf, lineOf, multiplesOf, numberAt, openThroughLineOf } from "../../src/play/kit/hundred-math.ts";
 
@@ -25,7 +26,7 @@ describe("hundred board math", () => {
     expect(new Set(multiplesOf(5))).toEqual(new Set([4, 9].flatMap((c) => columnOf(c))));
     expect(multiplesOf(10)).toEqual(columnOf(9));
     const nine = multiplesOf(9, 81).map((n) => cellOf(n));
-    nine.slice(1).forEach((p, i) => expect(p).toEqual({ r: nine[i].r + 1, c: nine[i].c - 1 }));
+    nine.slice(1).forEach((p, i) => expect(p).toEqual({ r: at(nine, i).r + 1, c: at(nine, i).c - 1 }));
     expect(cellOf(90)).toEqual({ r: 8, c: 9 });
     expect(multiplesOf(4).every((n) => n % 2 === 0)).toBe(true);
     expect(multiplesOf(4)).not.toContain(14);

@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Decision, Hint, PickPlace, Piece, Scene, Spot, Txt, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BigButton, Decision, FLY, Hint, PickPlace, Piece, SHOW_BEAT, Scene, Spot, Txt, calmMotion, pick as pickLine, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import { CELL_W, ThingSvg, maxH } from "./parts.tsx";
 import type { Item } from "./draws.ts";
 import { T, kindKey } from "./text.ts";
@@ -69,7 +69,7 @@ export function MergeTree({
     const other = fromA ? fb : fa;
     if (!chosen) return false;
     if (other && chosen.v > other.v) {
-      // Her wrong pick; no sfx.lookAgain, as today (Task 8: add none).
+      // Her wrong pick: the reaction alone (B1, O1: no sound).
       k.react("wrongPick");
       k.say(pickLine(T.takeSmaller, kindKey(kind)));
       return false;
@@ -138,7 +138,7 @@ export function MergeTree({
     k.say(T.demoMerge1, {
       mood: "curious",
       then: () => {
-        k.later(300, () => showMe());
+        k.later(SHOW_BEAT.short, () => showMe());
         k.say(T.demoMerge2, {
           mood: "thinking",
           then: () => {
@@ -185,7 +185,7 @@ export function MergeTree({
                               id={`f-${it.id}`}
                               label={T.thing(kind, it.v)}
                               className="so-cellbtn"
-                              layoutId={k.calm ? undefined : it.id}
+                              layoutId={it.id}
                               guide={!choosing && it.id === right?.id}
                             >
                               {pic(it)}
@@ -212,7 +212,7 @@ export function MergeTree({
                       if (it)
                         return (
                           <span key={it.id} className="so-slot" style={{ width: w, height: h, borderStyle: "solid" }}>
-                            <span style={{ display: "flex" }}>{k.calm ? pic(it) : <MotionPic id={it.id}>{pic(it)}</MotionPic>}</span>
+                            <span style={{ display: "flex" }}><MotionPic id={it.id}>{pic(it)}</MotionPic></span>
                           </span>
                         );
                       return i === out.length ? (
@@ -254,8 +254,9 @@ export function MergeTree({
 
 /** The placed copy shares the Piece's layoutId, so it flies into its slot. */
 function MotionPic({ id, children }: { id: string; children: ReactNode }) {
+  const k = useKitty();
   return (
-    <motion.span layoutId={id} transition={{ type: "spring", stiffness: 320, damping: 16 }} style={{ display: "flex" }}>
+    <motion.span layoutId={id} transition={calmMotion(k.calm, FLY)} style={{ display: "flex" }}>
       {children}
     </motion.span>
   );

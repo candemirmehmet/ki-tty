@@ -1,3 +1,4 @@
+import { at as atIndex } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { PIECES, pieceKey, stacksTotal } from "../../src/play/kit/money-math.ts";
 import { nlTicks } from "../../src/play/kit/number-line-math.ts";
@@ -35,7 +36,7 @@ describe("change: Opa's stops", () => {
       for (const band of BANDS)
         for (const round of rounds(lang, band, 200)) {
           let at = round.price;
-          const normal = viewFor(round.price, stops(round.price, round.note, band, lang)[0], band, lang);
+          const normal = viewFor(round.price, atIndex(stops(round.price, round.note, band, lang), 0), band, lang);
           for (const next of stops(round.price, round.note, band, lang)) {
             const view = band === "normal" ? normal : viewFor(at, next, band, lang);
             const ticks = nlTicks(view);
@@ -166,7 +167,7 @@ describe("change: lines by language", () => {
         for (const round of rounds(lang, band, 100)) {
           expect(skipsToNote(0, round.note, round.note)).toBe(true);
           expect(skipsToNote(1, round.note, round.note)).toBe(false);
-          expect(skipsToNote(0, stops(round.price, round.note, band, lang)[0], round.note)).toBe(false);
+          expect(skipsToNote(0, atIndex(stops(round.price, round.note, band, lang), 0), round.note)).toBe(false);
         }
     expect(openers(1350, "de").big).toBe("bigR");
     expect(openers(13500, "tr").big).toBe("big");
@@ -238,24 +239,30 @@ describe("change: a round in play", () => {
     expect(stacksTotal(s.tray)).toBe(650);
   });
 
-  it("relang keeps the round kind, empties the tray and clears the stops reached", () => {
+  it("relang keeps the round kind; the times-ten image keeps her stops and tray, a new draw starts empty", () => {
     const plain = land(start(r(1350, 2000, "normal", "de")), 1400);
     const tr = relang(plain, "tr");
     expect(tr.round).toMatchObject({ price: 13500, note: 20000, band: "normal", lang: "tr", claim: null });
-    expect(tr.reached).toEqual([]);
-    expect(tr.tray).toEqual({});
+    expect(tr.reached).toEqual([14000]);
+    expect(tr.tray).toEqual(land(start(tr.round), 14000).tray);
+    const back = relang(tr, "de");
+    expect(back.round).toEqual(plain.round);
+    expect(back.reached).toEqual([1400]);
+    expect(back.tray).toEqual(plain.tray);
     for (const band of BANDS)
       for (const round of rounds("de", band, 100)) {
         const claim = claimKind(round, band, "de");
-        const s = land({ ...start({ ...round, claim }), right: false }, stops(round.price, round.note, band, "de")[0]);
+        const first = atIndex(stops(round.price, round.note, band, "de"), 0);
+        const s = land({ ...start({ ...round, claim }), right: false }, first);
         const t = relang(s, "tr");
         expect(t.round.lang).toBe("tr");
         expect(t.round.band).toBe(band);
         expect(t.round.claim === null).toBe(claim === null);
         expect(t.right).toBe(false);
         expect(validRound(t.round)).toBe(true);
-        expect(t.reached).toEqual([]);
-        expect(t.tray).toEqual({});
+        const image = t.round.price === round.price * 10 && t.round.note === round.note * 10;
+        expect(t.reached).toEqual(image ? [first * 10] : []);
+        expect(t.tray).toEqual(image ? land(start(t.round), first * 10).tray : {});
         const back = relang(t, "de");
         expect(back.round.claim === null).toBe(claim === null);
       }
@@ -264,7 +271,7 @@ describe("change: a round in play", () => {
   it("2000 round trips de, tr, de give back the same German round, and tr, de, tr the same Turkish one", () => {
     const rand = mulberry32(2026);
     for (let i = 0; i < 2000; i++) {
-      const band = BANDS[i % 2];
+      const band = atIndex(BANDS, i % 2);
       const de = drawRound(band, "de", null, i % 3 === 0, rand);
       const tr = relang(de, "tr");
       const back = relang(tr, "de");

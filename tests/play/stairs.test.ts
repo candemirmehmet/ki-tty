@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { SPEC, missKind, normalOptions, opaOptions, sumOptions } from "../../src/play/stories/stairs/draws.ts";
-import { FIB, OPA } from "../../src/play/stories/stairs/routes.ts";
+import { FIB, OPA, fib } from "../../src/play/stories/stairs/routes.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
 
 /** Every "a + b" the story asks: the five step, normal practice, the row round (cards 7 to 12), the examples. */
 const ASKED: readonly { a: number; b: number; key: string }[] = [
   { a: 3, b: 5, key: "stairs:five" },
-  ...[3, 4, 5, 6].map((n) => ({ a: FIB[n - 2], b: FIB[n - 1], key: "stairs:row" })),
-  ...[7, 8, 9, 10, 11, 12].map((n) => ({ a: FIB[n - 2], b: FIB[n - 1], key: "stairs:row" })),
+  ...[3, 4, 5, 6].map((n) => ({ a: fib(n - 2), b: fib(n - 1), key: "stairs:row" })),
+  ...[7, 8, 9, 10, 11, 12].map((n) => ({ a: fib(n - 2), b: fib(n - 1), key: "stairs:row" })),
   ...[
     [5, 8],
     [8, 13],
     [13, 21],
-  ].map(([a, b]) => ({ a, b, key: "stairs:ex" })),
+  ].map(([a = 0, b = 0]) => ({ a, b, key: "stairs:ex" })),
 ];
 
 describe("stairs: draws and number options", () => {

@@ -1,13 +1,14 @@
 // The hundred board on the kit Grid: coloured layers, rings and glow drawn as Grid outlines, the digits on top in each
 // cell's target, one tab stop for all 100 cells. Paint, hop and ring shows run under KI-tty's watch.
 import { motion } from "motion/react";
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useRef } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { PawSvg } from "./art.tsx";
 import { Grid, GridAt, GridTap } from "./grid.tsx";
 import type { GridOutline } from "./grid.tsx";
 import { Decision } from "./guide.tsx";
 import { cellOf, numberAt } from "./hundred-math.ts";
+import { at as atIndex } from "./at.ts";
 import { useKitty } from "./kitty.tsx";
 import { useShow } from "./show.ts";
 import { useRoving } from "./targets.tsx";
@@ -85,6 +86,50 @@ function HbStyle() {
   );
 }
 
+/** What a cell button needs at click or key time; read then, so the cell itself can skip renders. */
+interface CellActs {
+  onTap(n: number): void;
+  focus(i: number): void;
+  onKeyDown(e: KeyboardEvent): void;
+  refOf(i: number): (el: HTMLButtonElement | null) => void;
+}
+
+function Digit({ n, size }: { n: number; size: number }) {
+  return (
+    <span className="pl-hb-num" style={{ fontSize: size }}>
+      {n}
+    </span>
+  );
+}
+
+// One of the 100 cells (P10): it renders again only when its own name, lock, tab stop or size changes, not on each
+// tick of a paint, hop or ring show (those change the outlines under it).
+const TapCell = memo(function TapCell({ n, i, de, tr, closed, min, tabIndex, digit, acts }: { n: number; i: number; de: string; tr: string; closed: boolean; min: number; tabIndex: number; digit: number | null; acts: { readonly current: CellActs } }) {
+  return (
+    <GridTap
+      at={{ r: Math.floor(i / SIDE), c: i % SIDE }}
+      label={{ de, tr }}
+      disabled={closed}
+      min={min}
+      tabIndex={tabIndex}
+      onKeyDown={(e) => acts.current.onKeyDown(e)}
+      ref={acts.current.refOf(i)}
+      onFocus={() => acts.current.focus(i)}
+      onTap={() => acts.current.onTap(n)}
+    >
+      {digit !== null && <Digit n={n} size={digit} />}
+    </GridTap>
+  );
+});
+
+const StillCell = memo(function StillCell({ i, n, digit }: { i: number; n: number; digit: number }) {
+  return (
+    <GridAt at={{ r: Math.floor(i / SIDE), c: i % SIDE }}>
+      <Digit n={n} size={digit} />
+    </GridAt>
+  );
+});
+
 const onBoard = (n: number | undefined, start: 0 | 1): n is number => n !== undefined && Number.isInteger(n) && n >= start && n <= start + SIDE * SIDE - 1;
 
 export function HundredBoard(props: HundredBoardProps) {
@@ -104,7 +149,7 @@ export function HundredBoard(props: HundredBoardProps) {
   const small = onTap !== undefined && pitch < 48;
   useEffect(() => {
     if (small && import.meta.env?.DEV) console.warn("[kit] HundredBoard: cells are targets at a pitch under 48 px:", pitch);
-  }, [small]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [small]); // eslint-disable-line react-hooks/exhaustive-deps -- warns once per change of small, not per pitch
 
   // What shows now: a running paint or hop hides the cells it has not reached yet.
   const paintAt = paintShow.running !== null && paint ? new Map(paint.cells.map((n, i) => [n, i] as const)) : null;
@@ -174,44 +219,36 @@ export function HundredBoard(props: HundredBoardProps) {
       const p = cellOf(f.n, start);
       r.focus(p.r * SIDE + p.c);
     } else r.focus(r.index);
-  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new focus key moves focus
 
-  const digit = (n: number) =>
-    numbers ? (
-      <span className="pl-hb-num" style={{ fontSize: Math.round(pitch * 0.38) }}>
-        {n}
-      </span>
-    ) : null;
+  const digitPx = Math.round(pitch * 0.38);
+  const acts = useRef<CellActs>({ onTap: () => {}, focus: r.focus, onKeyDown: r.onKeyDown, refOf: r.refOf });
+  acts.current = { onTap: (n) => onTap?.(n), focus: r.focus, onKeyDown: r.onKeyDown, refOf: r.refOf };
 
   let cells: ReactNode;
   if (onTap) {
     const taps = Array.from({ length: SIDE * SIDE }, (_, i) => {
       const n = numberAt(Math.floor(i / SIDE), i % SIDE, start);
+      const name = nameOf(n);
       return (
-        <GridTap
+        <TapCell
           key={n}
-          at={{ r: Math.floor(i / SIDE), c: i % SIDE }}
-          label={nameOf(n)}
-          disabled={closed(n)}
+          n={n}
+          i={i}
+          de={name.de}
+          tr={name.tr}
+          closed={closed(n)}
           // Under 48 px the pads would overlap and a tap could land on the neighbour: keep each target to its cell.
           min={small ? pitch : 48}
           tabIndex={r.tabIndexOf(i)}
-          onKeyDown={r.onKeyDown}
-          ref={r.refOf(i)}
-          onFocus={() => r.focus(i)}
-          onTap={() => onTap(n)}
-        >
-          {digit(n)}
-        </GridTap>
+          digit={numbers ? digitPx : null}
+          acts={acts}
+        />
       );
     });
     cells = decision ? <Decision className="pl-hb-dec">{taps}</Decision> : taps;
   } else if (numbers) {
-    cells = Array.from({ length: SIDE * SIDE }, (_, i) => (
-      <GridAt key={i} at={{ r: Math.floor(i / SIDE), c: i % SIDE }}>
-        {digit(i + start)}
-      </GridAt>
-    ));
+    cells = Array.from({ length: SIDE * SIDE }, (_, i) => <StillCell key={i} i={i} n={i + start} digit={digitPx} />);
   }
 
   let paw: ReactNode = null;
@@ -222,7 +259,7 @@ export function HundredBoard(props: HundredBoardProps) {
       const p = cellOf(n, start);
       return { x: p.c * pitch + pitch / 2 - size / 2, y: p.r * pitch + pitch / 2 - size / 2 };
     };
-    const b = centre(hop.path[i]);
+    const b = centre(atIndex(hop.path, i, "hop path"));
     const ms = HOP_MS / 2 / 1000;
     if (i === 0) {
       paw = (
@@ -231,7 +268,7 @@ export function HundredBoard(props: HundredBoardProps) {
         </motion.div>
       );
     } else {
-      const a = centre(hop.path[i - 1]);
+      const a = centre(atIndex(hop.path, i - 1, "hop path"));
       // The apex stays inside the board, so a hop on the top line or across a line end is never clipped.
       const apex = Math.max(0, Math.min(a.y, b.y) - pitch * 0.6);
       paw = (

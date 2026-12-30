@@ -3,7 +3,7 @@
 import { MAX_LINE, MAX_STEPS } from "../src/play/kit/limits.ts";
 import type { WhyCard } from "../src/play/kit/why-check.ts";
 
-export type RuleId = "long-line" | "steps" | "why-card" | "colour";
+export type RuleId = "long-line" | "steps" | "why-card" | "colour" | "voice";
 
 export interface Finding {
   readonly rule: RuleId;
@@ -100,7 +100,9 @@ export function textEntries(source: string): Entries {
   lines.forEach((code, i) => {
     const m = /^ {2}(\w+):\s*\{(.*)$/.exec(code);
     if (!m) return;
-    const own = m[2].trim() === "" ? [] : [code];
+    // Both groups take part in every match; the defaults only satisfy the type.
+    const [, key = "", rest = ""] = m;
+    const own = rest.trim() === "" ? [] : [code];
     if (own.length === 0) {
       for (const next of lines.slice(i + 1)) {
         if (/^ {2}\}/.test(next)) break;
@@ -109,7 +111,7 @@ export function textEntries(source: string): Entries {
     }
     const entry: { de?: string; tr?: string } = {};
     for (const l of literals(own.join("\n"))) entry[l.lang] ??= l.text;
-    out.set(m[1], entry);
+    out.set(key, entry);
   });
   return out;
 }
@@ -126,7 +128,7 @@ export interface WhySite {
 function closeOf(source: string, open: number): number {
   let depth = 0;
   for (let i = open; i < source.length; i += 1) {
-    const ch = source[i];
+    const ch = source.charAt(i);
     if (ch === '"' || ch === "'" || ch === "`") {
       i += 1;
       while (i < source.length && source[i] !== ch) i += source[i] === "\\" ? 2 : 1;
@@ -142,7 +144,7 @@ function closeOf(source: string, open: number): number {
 /** Just past the `>` that ends the JSX opening tag starting at `at`, outside braces and attribute strings. */
 function tagEnd(source: string, at: number): number {
   for (let i = at + 1; i < source.length; i += 1) {
-    const ch = source[i];
+    const ch = source.charAt(i);
     if (ch === "{") i = closeOf(source, i) - 1;
     else if (ch === '"' || ch === "'") {
       i = source.indexOf(ch, i + 1);
@@ -156,8 +158,8 @@ const CARD = /\{\s*id:\s*([^,{}]+?)\s*,\s*text:\s*([^{}]+?)\s*,?\s*\}/g;
 
 function cardsIn(body: string): { id: string; key: string }[] {
   return [...body.matchAll(CARD)].map((m) => ({
-    id: /^(["'])([^"']*)\1$/.exec(m[1])?.[2] ?? "",
-    key: /^T\.(\w+)$/.exec(m[2])?.[1] ?? "",
+    id: /^(["'])([^"']*)\1$/.exec(m[1] ?? "")?.[2] ?? "",
+    key: /^T\.(\w+)$/.exec(m[2] ?? "")?.[1] ?? "",
   }));
 }
 
@@ -181,7 +183,7 @@ export function whySites(source: string): WhySite[] {
         }
       }
     }
-    out.push({ line: source.slice(0, m.index).split("\n").length, right: right ? (right[1] ?? right[2]) : null, cards });
+    out.push({ line: source.slice(0, m.index).split("\n").length, right: right ? (right[1] ?? right[2] ?? null) : null, cards });
   }
   return out;
 }
@@ -207,4 +209,40 @@ const COLOUR: Record<"de" | "tr", RegExp> = {
 /** True when the text names a button by its colour (FT8): "den grünen Knopf", "yeşil düğmeye". */
 export function namesColour(text: string, lang: "de" | "tr"): boolean {
   return COLOUR[lang].test(text);
+}
+
+/** One story's lines in one language: how many there are, and how many still have only the placeholder clip. */
+export interface VoiceShare {
+  readonly story: string;
+  readonly lang: "de" | "tr";
+  readonly lines: number;
+  readonly placeholder: number;
+}
+
+/**
+ * The placeholder share per story and language (audit D1). `cueIds` come from scripts/voice/voice-cues.json; a cue's
+ * story is its first segment (`times_board.intro` belongs to `times_board`); `kit` and `num` are left out.
+ * `isPlaceholder` says whether a cue's file is missing or still the placeholder clip.
+ */
+export function voiceShares(cueIds: readonly string[], isPlaceholder: (lang: "de" | "tr", cueId: string) => boolean): VoiceShare[] {
+  const out = new Map<string, { story: string; lang: "de" | "tr"; lines: number; placeholder: number }>();
+  for (const id of cueIds) {
+    const story = id.split(".")[0] ?? id;
+    if (story === "kit" || story === "num") continue;
+    for (const lang of ["de", "tr"] as const) {
+      const key = `${story}|${lang}`;
+      const s = out.get(key) ?? { story, lang, lines: 0, placeholder: 0 };
+      s.lines += 1;
+      if (isPlaceholder(lang, id)) s.placeholder += 1;
+      out.set(key, s);
+    }
+  }
+  return [...out.values()].sort((a, b) => a.story.localeCompare(b.story) || a.lang.localeCompare(b.lang));
+}
+
+/** A story whose every line in a language is still the placeholder: KI-tty's recorded voice is gone there. */
+export function voiceFindings(shares: readonly VoiceShare[]): Finding[] {
+  return shares
+    .filter((s) => s.lines > 0 && s.placeholder === s.lines)
+    .map((s) => ({ rule: "voice", file: `stories/${s.story.replace(/_/g, "-")}/text.ts`, line: 1, key: s.story, say: `${s.lang}: all ${s.lines} lines are the placeholder clip (D1): record them (npm run voice:queue)` }));
 }

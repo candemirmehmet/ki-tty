@@ -2,7 +2,7 @@
 // It tells the parent its phase (for the Hint) and sets KI-tty's help line itself.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, Decision, PickPlace, Piece, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { BigButton, Decision, PickPlace, Piece, SHOW_BEAT, TapButton, Txt, sfx, showMe, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { LevelIcon, ThingPic } from "./art.tsx";
 import type { ThingId } from "./art.tsx";
@@ -30,20 +30,10 @@ function labHelp(phase: LabPhase, mode: LabProps["mode"]): Bi | null {
 function GuessButtons({ id, mark, onGuess }: { id: ThingId; mark: boolean; onGuess: (g: Guess) => void }) {
   const k = useKitty();
   const buttons = (["float", "sink"] as const).map((g) => (
-    <button
-      key={g}
-      type="button"
-      className="fs-gbtn"
-      data-pop
-      aria-label={k.t(T.guessBtn(id, g))}
-      onClick={() => {
-        sfx.tap();
-        onGuess(g);
-      }}
-    >
+    <TapButton key={g} className="fs-gbtn" data-pop aria-label={k.t(T.guessBtn(id, g))} onClick={() => onGuess(g)}>
       <LevelIcon level={g === "float" ? 0 : 2} size={20} />
       <Txt line={g === "float" ? T.float : T.sink} />
-    </button>
+    </TapButton>
   ));
   // The marked row is the decision now: the hand rings it whole, never one guess.
   return mark ? <Decision className="fs-guess">{buttons}</Decision> : <span className="fs-guess">{buttons}</span>;
@@ -106,7 +96,8 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
   const canDrop = (t: Thing): boolean =>
     mode !== "locked" && demo !== "run" && !tested.includes(t.id) && !!guesses[t.id] && (mode === "allFirst" ? allGuessed : t === active);
 
-  useEffect(() => onPhase?.(phase), [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Only a phase change reports: callers pass a state setter, which never changes.
+  useEffect(() => onPhase?.(phase), [phase]); // eslint-disable-line react-hooks/exhaustive-deps -- onPhase is a setState
   useWatch(demo === "run");
   useHelp(labHelp(phase, mode));
 
@@ -167,12 +158,13 @@ export function Lab({ things, mode, guesses: g0 = {}, tested: t0 = [], after, on
       mood: "proud",
       then: () => {
         showMe();
+        // 1600 ms: the hand's first move to her guess button, then KI-tty presses it.
         k.later(1600, () => {
           sfx.tap();
           setGuesses({ ...gRef.current, [t.id]: floats(t) ? "float" : "sink" });
-          k.later(600, () => {
+          k.later(SHOW_BEAT.beat, () => {
             showMe();
-            k.say(T.demoDrop, { then: () => k.later(500, () => drop(t, true)) });
+            k.say(T.demoDrop, { then: () => k.later(SHOW_BEAT.beat, () => drop(t, true)) });
           });
         });
       },

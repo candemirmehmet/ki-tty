@@ -68,6 +68,7 @@ it("a hint a count number cut waits for the end of the count, not for the gap be
   const b = fakeBrowser();
   b.tap();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   speech.speak(HINT, "de", { queue: true, patient: true });
   await vi.advanceTimersByTimeAsync(200);
   expect(b.said).toEqual([HINT]);
@@ -90,6 +91,7 @@ it("a hint asked for during a count also waits for its end", async () => {
   const b = fakeBrowser();
   b.tap();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const release = speech.holdLines();
   speech.speak(NUMS[0] as string, "de", { queue: true, count: true });
   speech.speak(HINT, "de", { queue: true, patient: true });

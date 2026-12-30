@@ -1,6 +1,7 @@
 // Pure parts of the square-neighbours practice, loaded by the node tests: no React, no text.ts values,
-// type-only kit imports plus `shuffle` from the kit's practice module.
-import { shuffle } from "../../kit/practice.ts";
+// type-only kit imports plus the kit's pure practice and at modules.
+import { at, pickFrom } from "../../kit/at.ts";
+import { answerOptions } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 
 /** The square's sides of normal practice: centres that are not tens come first (11 × 13, 14 × 16). */
@@ -24,7 +25,17 @@ export const SPEC: PracticeSpec<K> = {
 
 /** The square's side of a draw: normal reads NORMAL_SIDES at k, steep is 10·k. */
 export function sideOf(draw: Draw<K>, band: Band): number {
-  return band === "normal" ? NORMAL_SIDES[draw.k] : 10 * draw.k;
+  return band === "normal" ? at(NORMAL_SIDES, draw.k, "NORMAL_SIDES") : 10 * draw.k;
+}
+
+/**
+ * The answer's place, 0 (smallest) to 2 (largest), under the kit's place rule for `key` (B15): never the same
+ * place three times running, never alternating past four. The kit draws a place only inside `answerOptions`, so
+ * this asks it for three options around a stand-in answer and reads where the answer landed.
+ */
+export function answerSlot(key: string, rand?: () => number): number {
+  const at = answerOptions(10, [0, 1, 19, 20], { key, min: 0, max: 20, rand });
+  return Math.max(0, at.indexOf(10));
 }
 
 /**
@@ -51,18 +62,18 @@ export function squareOptions(t: number, step: number, slot: number): number[] {
  */
 export function productOptions(sq: number, left: number, slot: number): number[] {
   const right = sq - left;
-  const below = [sq - 2 * left, sq - left - 10];
+  const below: readonly [number, number] = [sq - 2 * left, sq - left - 10];
   if (left === 1) {
     const t = Math.round(Math.sqrt(sq));
     const up = (t + 10) ** 2 - 1;
     const down = t >= 20 ? (t - 10) ** 2 - 1 : null;
     if (slot === 0) return [right, sq, up];
-    if (slot === 1) return down === null ? [shuffle(below)[0], right, up] : [down, right, sq];
-    return down === null ? [below[0], below[1], right] : [down, shuffle(below)[0], right];
+    if (slot === 1) return down === null ? [pickFrom(below), right, up] : [down, right, sq];
+    return down === null ? [below[0], below[1], right] : [down, pickFrom(below), right];
   }
-  const above = [sq, sq - 1, sq + left];
+  const above: readonly [number, number, number] = [sq, sq - 1, sq + left];
   if (slot === 0) return [right, above[0], above[1]];
-  if (slot === 1) return [shuffle(below)[0], right, shuffle([sq, sq - 1])[0]];
+  if (slot === 1) return [pickFrom(below), right, pickFrom([sq, sq - 1])];
   return [below[0], below[1], right];
 }
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, Hint, MoreExamples, NumberChoices, PracticeBar, PractiseButton, Scene, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, MoreExamples, NumberChoices, PracticeBar, PractiseButton, Scene, celebrate, pickFrom, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { Practice, StepDef } from "../../kit/index.ts";
 import { ClaimBoard, IdeaPics, IntroBoard, StraightBoard, WhyBoard, parFence } from "./boards.tsx";
 import { CornerBoard } from "./corner.tsx";
@@ -87,7 +87,7 @@ function CutStep({ onNext }: { onNext: () => void }) {
 
 function LeanStep({ onNext }: { onNext: () => void }) {
   const k = useKitty();
-  const [options] = useState(() => [...shuffle(LEAN_SETS)[0]]);
+  const [options] = useState(() => [...pickFrom(LEAN_SETS)]);
   const [pick, setPick] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const choose = (n: number) => {
@@ -130,7 +130,7 @@ function LeanStep({ onNext }: { onNext: () => void }) {
 
 function CornerStep({ onNext }: { onNext: () => void }) {
   const k = useKitty();
-  const [options] = useState(() => [...shuffle(CORNER_SETS)[0]]);
+  const [options] = useState(() => [...pickFrom(CORNER_SETS)]);
   const [pick, setPick] = useState<number | null>(null);
   const [right, setRight] = useState(false);
   const choose = (n: number) => {
@@ -139,7 +139,7 @@ function CornerStep({ onNext }: { onNext: () => void }) {
     if (n === 12) {
       setRight(true);
       k.say(T.halfRight, { mood: "proud" });
-      k.react("cheer");
+      celebrate(k, "task");
       return;
     }
     const line = n === 24 ? T.wFull : n === 18 ? T.wRowLess : n === 8 ? T.wWhole : T.wSides;

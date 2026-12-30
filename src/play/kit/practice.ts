@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { KITTY_CLAIM_P, KITTY_RIGHT_P } from "./tuning.ts";
+import { at } from "./at.ts";
+import { KITTY_CLAIM_P, KITTY_RIGHT_P, MISS_HELP_AT } from "./tuning.ts";
 
 export type Band = "normal" | "steep";
 export type Ranges<K extends string> = Readonly<Record<K, readonly [min: number, max: number]>>;
@@ -23,7 +24,7 @@ export function shuffle<T>(items: readonly T[], rand: () => number = Math.random
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [a[i], a[j]] = [at(a, j), at(a, i)];
   }
   return a;
 }
@@ -41,7 +42,7 @@ export function mountOrder(rand: () => number = Math.random): (n: number) => rea
   };
 }
 
-export interface AnswerOptionsOpts {
+interface AnswerOptionsOpts {
   /** How many options, the right answer included (default 3). Fewer only when the bounds hold no more. */
   readonly count?: 2 | 3 | 4;
   /** One key per question kind: under a key the answer's place never repeats three times or alternates past four. */
@@ -109,12 +110,56 @@ export function answerOptions(right: number, mistakes: readonly number[], o: Ans
     const history = o.key === undefined ? [] : (slotRuns.get(o.key) ?? []);
     const allowed = feasible.filter((f) => slotAllowed(f.slot, history));
     const from = allowed.length > 0 ? allowed : feasible;
-    const pick = from[Math.floor(rand() * from.length)];
+    const pick = at(from, Math.floor(rand() * from.length), "answer options");
     if (o.key !== undefined) slotRuns.set(o.key, [...history, pick.slot].slice(-4));
     return pick.options;
   }
   if (import.meta.env?.DEV) console.warn(`[answerOptions] the bounds ${lo}..${hi} hold no second option for ${right}`);
   return [right];
+}
+
+/**
+ * Options whose fillers all come from `pool` (her likely slips for this question), smallest first (D5). `answerOptions`
+ * runs over the ranks of `right` and the pool, so the place rule under `key` holds even when the values are far apart
+ * (minutes, money). `count` defaults to 3; with a pool too small it gives fewer, down to 2.
+ */
+export function poolOptions(
+  right: number,
+  pool: readonly number[],
+  o: { readonly count?: 2 | 3 | 4; readonly key: string; readonly rand?: () => number },
+): number[] {
+  const ranked = [...new Set([right, ...pool])].sort((a, b) => a - b);
+  const at = answerOptions(
+    ranked.indexOf(right),
+    pool.map((v) => ranked.indexOf(v)),
+    { count: o.count ?? 3, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
+  );
+  return at.map((i) => ranked[i] as number);
+}
+
+/** The stronger help once she missed `MISS_HELP_AT` times in one question, else the normal one (B12). Only with lines the story already has. */
+export function afterMisses<T>(misses: number, normal: T, stronger: T): T {
+  return misses >= MISS_HELP_AT ? stronger : normal;
+}
+
+/**
+ * Her misses in the current question: `miss()` counts one and returns the new count; a new `question` (the round,
+ * the step) starts again at 0. Pair it with `afterMisses` for the help line and any extra show.
+ */
+export function useMisses(question: unknown): { readonly count: number; miss(): number } {
+  const [st, setSt] = useState({ question, count: 0 });
+  const current = st.question === question ? st.count : 0;
+  const ref = useRef({ question, count: current });
+  ref.current = { question, count: current };
+  return {
+    count: current,
+    miss() {
+      const next = ref.current.count + 1;
+      ref.current = { question, count: next };
+      setSt({ question, count: next });
+      return next;
+    },
+  };
 }
 
 export { KITTY_CLAIM_P, KITTY_RIGHT_P } from "./tuning.ts";
@@ -162,12 +207,10 @@ function everyDraw<K extends string>(ranges: Ranges<K>, keys: readonly K[], wher
     if (!where || where(draw)) found.push(draw);
     // Count up like an odometer: the last key turns fastest.
     let i = keys.length - 1;
-    while (i >= 0 && n[keys[i]] === ranges[keys[i]][1]) {
-      n[keys[i]] = ranges[keys[i]][0];
-      i--;
-    }
-    if (i < 0) return found;
-    n[keys[i]] += 1;
+    for (let key = keys[i]; key !== undefined && n[key] === ranges[key][1]; key = keys[--i]) n[key] = ranges[key][0];
+    const turn = keys[i];
+    if (turn === undefined) return found;
+    n[turn] += 1;
   }
 }
 
@@ -193,7 +236,7 @@ export function drawNumbers<K extends string>(ranges: Ranges<K>, where?: (n: Dra
   if (all && all.length > 0) {
     const fresh = previous ? all.filter((n) => !same(n, previous)) : all;
     const from = fresh.length > 0 ? fresh : all;
-    return from[Math.floor(Math.random() * from.length)];
+    return at(from, Math.floor(Math.random() * from.length), "drawNumbers");
   }
   throw new Error("drawNumbers: no draw fits the ranges and the rule");
 }

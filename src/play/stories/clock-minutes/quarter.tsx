@@ -6,13 +6,15 @@ import {
   ClockFace,
   DigitalClock,
   GOLD,
-  KIT,
+  NextButton,
   NumberChoices,
   PASSED_COLOR,
   Person,
   Scene,
   TurnButton,
   Txt,
+  at,
+  celebrate,
   pick,
   sfx,
   useCounting,
@@ -44,10 +46,11 @@ export function Quarter({ onNext }: { onNext: () => void }) {
     if (full) return;
     if (x === target) {
       k.cut();
-      sfx.group();
       setQ(q + 1);
-      if (q === 3) k.react("cheer");
-      k.say(DONE_LINES[q], { mood: q === 3 ? "proud" : "happy" });
+      // One sound per moment: the fourth quarter's cheer replaces the group notes.
+      if (q === 3) celebrate(k, "task");
+      else sfx.group();
+      k.say(at(DONE_LINES, q, "quarter line"), { mood: q === 3 ? "proud" : "happy" });
       return;
     }
     if (x > base) {
@@ -103,7 +106,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
           panel={
             <>
               <CakePlate blue={q} goldLast={q === 3} />
-              <WordCard text={q > 0 ? k.t(PHRASES[q - 1]) : ""} />
+              <WordCard text={q > 0 ? k.t(at(PHRASES, q - 1, "quarter phrase")) : ""} />
               <DigitalClock value={v} height={44} label={T.displayLabel(v)} />
             </>
           }
@@ -111,9 +114,7 @@ export function Quarter({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         {full ? (
-          <BigButton guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         ) : (
           <HintBox line={pick(T.hintTo, tN)} tap={!ahead} />
         )}
@@ -161,6 +162,7 @@ export function Minute({ onNext }: { onNext: () => void }) {
     k.cut();
     if (v !== OPA_AT) {
       setOffHelp(true);
+      k.react("wrongPick");
       k.say(T.minOff, { mood: "thinking" });
       return;
     }
@@ -271,9 +273,7 @@ export function Minute({ onNext }: { onNext: () => void }) {
           </>
         )}
         {phase === "done" && (
-          <BigButton guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         )}
       </Actions>
       <Look />

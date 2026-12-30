@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, ClockFace, MoreExamples, NumberChoices, PractiseButton, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, ClockFace, FLY, MoreExamples, NumberChoices, PractiseButton, Scene, at, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockSweep } from "../../kit/index.ts";
 import { BikeScene, CORAL, LakeScene, SwimScene, TEAL, VIOLET } from "./art.tsx";
 import { Board, CLOCK_LABELS, FACE, Feed, HintTap, Readout, SumStrip, TimeChip, TimeLine, useLiveStore } from "./parts.tsx";
@@ -75,7 +75,7 @@ export function ExampleScene({
   onPractise: () => void;
 }) {
   const k = useKitty();
-  const ex = EXAMPLES[idx];
+  const ex = at(EXAMPLES, idx, "clock-duration example");
   const live = useLiveStore(ex.s);
   const [v, setV] = useState(ex.s);
   const [filled, setFilled] = useState(0);
@@ -88,7 +88,7 @@ export function ExampleScene({
   const n = ex.cuts.length;
   const total = ex.e - ex.s;
   const pieces = ex.cuts.map((to, i) => {
-    const from = i === 0 ? ex.s : ex.cuts[i - 1];
+    const from = i === 0 ? ex.s : at(ex.cuts, i - 1, "cut");
     return { i, from, to, color: pieceColor(i, n, from, to) };
   });
   const asking = filled === n && !right;
@@ -98,13 +98,13 @@ export function ExampleScene({
   const tapPiece = (i: number) => {
     k.cut();
     if (i !== filled) {
-      sfx.lookAgain();
+      k.react("wrongPick");
       setOrderGlow(true);
       k.say(T.exOrder, { mood: "thinking" });
       return;
     }
     setOrderGlow(false);
-    const to = pieces[i].to;
+    const to = at(pieces, i, "piece").to;
     const key = ++sweeps.current;
     setSw({
       key,
@@ -145,7 +145,7 @@ export function ExampleScene({
     <ClockFace size={FACE.size} margin={FACE.margin} value={v} labels={CLOCK_LABELS} sweep={sw}
       slices={
         running
-          ? [{ id: `x${running.i}`, from: running.from, to: "hand", color: running.color, opacity: 0.6, badge: <motion.span layoutId={fly(running.i)} className="cd-dotchip" style={{ background: running.color }} /> }]
+          ? [{ id: `x${running.i}`, from: running.from, to: "hand", color: running.color, opacity: 0.6, badge: <motion.span layoutId={fly(running.i)} transition={FLY} className="cd-dotchip" style={{ background: running.color }} /> }]
           : []
       }
     >

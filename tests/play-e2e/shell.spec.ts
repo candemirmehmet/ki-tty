@@ -43,7 +43,9 @@ test.describe("shell", { tag: [...KIT_TAGS] }, () => {
   // The walk fixture brings the quiet browser and the error guard; the gate is tapped here, not through `walk.open`.
   test("walk:K11-first-line-deeplink by touch: the tap on the gate presses nothing under it", async ({ page, walk, hasTouch }, info) => {
     test.skip(info.project.name !== "tablet-upright" || !hasTouch, "touch, upright tablet");
-    await page.goto("/#apples");
+    // Wait for the story's lazy chunk before the tap: Playwright's own page checks count as a user gesture in
+    // Chromium, so a first line spoken after them wakes the page and the gate closes by itself, untapped.
+    await page.goto("/#apples", { waitUntil: "networkidle" });
     await walk.press(page.locator(".pl-start button"));
     await expect(page.locator(".pl-start")).toHaveCount(0, { timeout: 2000 });
     await page.waitForTimeout(500);
@@ -86,6 +88,12 @@ test.describe("shell", { tag: [...KIT_TAGS] }, () => {
   for (const [name, benign] of [
     ["an interrupted sound (AbortError)", "void Promise.reject(new DOMException('walk: interrupted', 'AbortError'))"],
     ["Chrome's ResizeObserver note", "window.dispatchEvent(new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.' }))"],
+    // The driver's own hit-target check (Playwright's injected expectHitTarget) throws in WebKit when an event carries a
+    // non-finite point; a throw inside a page listener reaches the window "error" listener. This stands in for it.
+    [
+      "the driver's hit-target check throwing",
+      "(() => { function expectHitTarget() { return document.elementsFromPoint(NaN, NaN); } window.addEventListener('walk-hit', () => expectHitTarget(), { once: true }); window.dispatchEvent(new Event('walk-hit')); })()",
+    ],
   ] as const) {
     test(`Review Focus 1: ${name} leaves her in the story`, async ({ page, walk }) => {
       await walk.open("apples");

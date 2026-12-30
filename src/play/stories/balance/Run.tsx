@@ -1,7 +1,7 @@
 // A shorter round on the scale: an extra worked example or a practice round.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Hint, NumberChoices, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Hint, NumberChoices, celebrate, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { BalanceBoard, hasTake } from "./Board.tsx";
 import { askLine, boxOptions } from "./draws.ts";
@@ -26,9 +26,29 @@ export const EXAMPLES: readonly Example[] = [
 
 /**
  * `whenOver` shows only once the round is over: during the hands-on part the hint, «Zeig es mir» and the bar
- * need the row, or a round of 20 fruit pushes the page into a scroll.
+ * need the row, or a round of 20 fruit pushes the page into a scroll. `onOver`: her right answer ended the round.
  */
-export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, refocus = false, children }: { cfg: Cfg; intro: Bi; done: Bi; after: Bi; teach?: boolean; whenOver?: ReactNode; refocus?: boolean; children: ReactNode }) {
+export function BalanceRun({
+  cfg,
+  intro,
+  done,
+  after,
+  teach = false,
+  whenOver,
+  refocus = false,
+  onOver,
+  children,
+}: {
+  cfg: Cfg;
+  intro: Bi;
+  done: Bi;
+  after: Bi;
+  teach?: boolean;
+  whenOver?: ReactNode;
+  refocus?: boolean;
+  onOver?: () => void;
+  children: ReactNode;
+}) {
   const k = useKitty();
   const count = useCounting();
   const [options] = useState(() => boxOptions(cfg));
@@ -52,14 +72,16 @@ export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, r
       document.querySelector<HTMLElement>(".pl-story .pl-piece:not([aria-disabled='true']), .pl-story .pl-practice .pl-big")?.focus({ preventScroll: true });
     }, 60);
     return () => window.clearTimeout(t);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: a new round is a new mount, and only then may focus have fallen to the page (refocus is fixed for it).
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: focus after a new round (refocus is fixed for the mount)
 
   useEffect(() => {
     k.setHat(null);
     // The story first, then what to do with her hands.
     const how = teach ? T.watchFirst : hasTake(cfg) ? T.goTake : T.goShare;
     k.say(intro, { mood: "curious", then: () => k.say(how) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: the round's opening lines, once per round (a new round is a new mount).
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines
 
   const finished = (shared: boolean) => {
     const line = askLine(shared);
@@ -73,8 +95,8 @@ export function BalanceRun({ cfg, intro, done, after, teach = false, whenOver, r
     if (n === cfg.h) {
       setReveal(true);
       setOver(true);
-      sfx.done();
-      k.react("cheer");
+      onOver?.();
+      celebrate(k, "task");
       k.say(done, { mood: "happy", then: () => k.say(after, { mood: "curious" }) });
       return;
     }

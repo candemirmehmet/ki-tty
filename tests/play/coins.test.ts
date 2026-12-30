@@ -1,6 +1,7 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { HUNT_POOL, HUNT_RIGHT, SPEC, huntLoses, huntOptions } from "../../src/play/stories/coins/draws.ts";
-import { LANDS, SETS, fewest, greedy } from "../../src/play/stories/coins/money.ts";
+import { DISH, LANDS, SETS, dishAfter, fewest, greedy, inSet, total } from "../../src/play/stories/coins/money.ts";
 import { mulberry32 } from "./rng.ts";
 import { sample } from "./sample.ts";
 
@@ -20,7 +21,7 @@ describe("coins practice draws", () => {
     const d = sample(SPEC, "steep", 500);
     const wins = new Set<number>();
     for (const n of d) {
-      const values = LANDS[n.set].values;
+      const values = at(LANDS, n.set).values;
       const greedyIsFewest = greedy(n.a, values).length === fewest(n.a, values);
       expect(greedyIsFewest).toBe(n.win === 1);
       wins.add(n.win);
@@ -50,5 +51,30 @@ describe("coins hunt (5.4: the loser is not always last)", () => {
       places.add(o.indexOf(HUNT_RIGHT));
     }
     expect([...places].sort()).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe("coins language switch (B2: her pieces stay, in the other money)", () => {
+  it("every piece keeps its value; pieces the other money has stay as they are", () => {
+    for (const [from, to] of [["de", "tr"], ["tr", "de"]] as const) {
+      for (const v of SETS[from].filter((x) => x < 100)) {
+        const parts = at(inSet([v], SETS[to]), 0);
+        expect(total(parts)).toBe(v);
+        for (const x of parts) expect(SETS[to]).toContain(x);
+        if (SETS[to].includes(v)) expect(parts).toEqual([v]);
+      }
+    }
+    expect(inSet([5, 2, 1], SETS.tr)).toEqual([[5], [1, 1], [1]]);
+  });
+
+  it("the dish after a switch still holds enough to pay 8 and only that money's pieces", () => {
+    for (const lang of ["de", "tr"] as const) {
+      for (let held = 0; held <= 8; held++) {
+        const d = dishAfter(lang, held);
+        expect(total(d)).toBeGreaterThanOrEqual(8 - held);
+        expect(total(d)).toBe(total(DISH[lang]) - held);
+        for (const x of d) expect(SETS[lang]).toContain(x);
+      }
+    }
   });
 });

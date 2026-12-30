@@ -4,7 +4,7 @@
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, CountBadge, Grid, GridPiece, GridSpot, Hint, Person, Piece, Spot, ToKitty, Txt, fitPitch, sfx, useKitty } from "../../kit/index.ts";
+import { BigButton, CountBadge, Grid, GridPiece, GridSpot, Hint, POP, Person, Piece, Spot, ToKitty, Txt, calmMotion, fitPitch, sfx, useKitty } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, GridOutline } from "../../kit/index.ts";
 import { CakePieceSvg, PlateBoardSvg, TipPieceSvg } from "./art.tsx";
 import { T } from "./text.ts";
@@ -203,9 +203,9 @@ export function PlatePieces({ d, size }: { d: number; size: number }) {
         {Array.from({ length: d * d }, (_, i) => (
           <motion.span
             key={i}
-            initial={calm ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-            animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-            transition={calm ? { duration: 0.3 } : { type: "spring", stiffness: 320, damping: 14, delay: i * 0.06 }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={calmMotion(calm, { ...POP, delay: i * 0.06 })}
           >
             <CakePieceSvg size={cell - 2} />
           </motion.span>
@@ -441,7 +441,6 @@ const LOOK = `
 .square-neighbours-idea .pl-math { padding: 4px 22px; font-size: 32px; }
 .square-neighbours-excards { position: absolute; left: 0; top: 250px; width: 660px; display: flex; justify-content: center; gap: 16px; }
 .square-neighbours-excard { box-sizing: border-box; width: 180px; height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; font: inherit; font-size: 19px; font-weight: 700; background: #fff8dd; border: 0; border-radius: 24px; box-shadow: 0 6px 0 #0001; cursor: pointer; }
-.square-neighbours-excard:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
 .square-neighbours-expics { display: flex; align-items: flex-end; gap: 6px; }
 .square-neighbours-claim { display: flex; gap: 16px; }
 /* Ready looks without hover: the pile spot's and the cards' cream fill, the plate's kit outline (data-open). */

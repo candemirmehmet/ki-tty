@@ -5,7 +5,7 @@
 //   hour, ending 8:30 to 19:55 off the full hour; 0 to 2 whole hours between.
 // Steep: start 6:05 to 15:55, 125 to 295 minutes (2 Std. 5 Min. to 4 Std. 55 Min.), ending by 20:55
 //   off the full hour; 1 to 4 whole hours. ask 0 = how long, ask 1 = when does it end.
-import { answerOptions } from "../../kit/practice.ts";
+import { poolOptions } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 
 export type K = "h" | "m5" | "d5" | "ask";
@@ -60,20 +60,6 @@ export interface RoundData {
   readonly kinds: Readonly<Record<number, Kind>>;
 }
 
-/**
- * Options from `pool` only (the shared rank space rule): the right answer and the pool are ranked, the kit
- * draws the place in rank space, so a filler is always a pool member and the place rule under `key` holds.
- */
-export function poolOptions(right: number, pool: readonly number[], key: string, rand: () => number = Math.random, count: 2 | 3 | 4 = 3): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((a, b) => a - b);
-  const picked = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count, key, min: 0, max: ranked.length - 1, rand },
-  );
-  return picked.map((i) => ranked[i]);
-}
-
 interface Cand {
   readonly v: number;
   readonly kind: Kind;
@@ -122,7 +108,7 @@ export function buildRound(n: Draw<K>, meta: RoundMeta, rand: () => number = Mat
   }
   const kindOf = new Map<number, Kind>();
   for (const c of cands) if (c.v > 0 && c.v !== right && !kindOf.has(c.v)) kindOf.set(c.v, c.kind);
-  const options = poolOptions(right, [...kindOf.keys()], ask === 0 ? "clock-duration:long" : "clock-duration:end", rand);
+  const options = poolOptions(right, [...kindOf.keys()], { key: ask === 0 ? "clock-duration:long" : "clock-duration:end", rand });
   const kinds: Record<number, Kind> = {};
   for (const o of options) {
     const kind = kindOf.get(o);
@@ -137,5 +123,5 @@ export const SUM_MISTAKES: readonly number[] = [120, 75];
 
 /** Two options, 95 and one slip; the slips lie on both sides of 95, so its place moves. */
 export function sumOptions(rand: () => number = Math.random): number[] {
-  return poolOptions(SUM_RIGHT, SUM_MISTAKES, "clock-duration:sum", rand, 2);
+  return poolOptions(SUM_RIGHT, SUM_MISTAKES, { count: 2, key: "clock-duration:sum", rand });
 }

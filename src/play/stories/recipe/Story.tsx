@@ -1,21 +1,23 @@
 import { useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Card as Panel,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
   MoreExamples,
   PracticeBar,
   PractiseButton,
+  SHOW_BEAT,
   SameOrDifferent,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   shuffle,
   useHelp,
@@ -25,7 +27,7 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Bi, StepDef } from "../../kit/index.ts";
-import { Board, Kitchen, LOOK, NavBtn, simulate, useRunner } from "./Board.tsx";
+import { Board, Kitchen, LOOK, simulate, useRunner } from "./Board.tsx";
 import type { Card, Layer } from "./Board.tsx";
 import { handTarget, stepLines } from "./coach.ts";
 import { practiceSpec } from "./draws.ts";
@@ -150,7 +152,7 @@ export function RecipeStory() {
     k.say(T.showMe1, {
       mood: "proud",
       then: () =>
-        k.later(500, () => {
+        k.later(SHOW_BEAT.beat, () => {
           setSlots(EMPTY.map((x, i) => (i === 0 ? "plate" : x)));
           sfx.place();
           setSub("edit");
@@ -166,13 +168,12 @@ export function RecipeStory() {
       if (!sim.success) {
         setSub("edit");
         setFailed(true);
-        sfx.lookAgain();
+        k.react("wrongPick");
         k.say(T.sandwichOops, { mood: "curious" });
         return;
       }
       setGood({ slots, layers: sim.final });
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.sandwichDone, {
         mood: "happy",
         then: () => {
@@ -199,13 +200,15 @@ export function RecipeStory() {
         then: () =>
           runner.run(simulate(SANDWICH, byIds(reversed)), () => {
             setSub("ask");
-            sfx.lookAgain();
+            // Her "yes" was the wrong pick; KI-tty's reversed run is what shows it.
+            k.react("wrongPick");
             k.say(T.whatNow, { mood: "thinking", then: () => k.say(T.question, { mood: "curious" }) });
           }),
       });
       return;
     }
-    sfx.group();
+    // She caught KI-tty wrong (B18): KI-tty tumbles and drops a sandwich.
+    k.react("tumble", { item: <SandwichSvg size={40} /> });
     setSub("fixed");
     setSlots(g.slots);
     runner.show(g.layers);
@@ -220,7 +223,6 @@ export function RecipeStory() {
   };
 
   const replay = (ids: readonly string[], intro: Bi, end: Bi, pause: number) => {
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(intro, {
       then: () => runner.run(simulate(SANDWICH, byIds(ids)), () => k.say(end, { mood: "curious" }), pause),
@@ -231,7 +233,7 @@ export function RecipeStory() {
     k.cut();
     const g = good ?? GOOD;
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       runner.show(g.layers);
       setSlots(g.slots);
       k.say(T.whyRight, {
@@ -243,8 +245,10 @@ export function RecipeStory() {
           k.say(T.swapIntro, { mood: "curious" });
         },
       });
-    } else if (id === "b") replay(["butter", "bread"], T.gentleB, T.gentleBEnd, 1300);
-    else replay(["bread", "plate"], T.gentleC, T.gentleCEnd, 600);
+    } else if (id === "b") {
+      // 1300: a slower replay of this order, one card at a time.
+      replay(["butter", "bread"], T.gentleB, T.gentleBEnd, 1300);
+    } else replay(["bread", "plate"], T.gentleC, T.gentleCEnd, SHOW_BEAT.beat);
   };
 
   const swap = () => {
@@ -266,13 +270,11 @@ export function RecipeStory() {
   const compare = (choice: "same" | "different") => {
     k.cut();
     if (choice === "different") {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.compareGentle, { then: () => k.say(T.compareAsk, { mood: "curious" }) });
       return;
     }
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(T.compareRight, {
       mood: "happy",
       then: () => {
@@ -301,7 +303,7 @@ export function RecipeStory() {
         <RecipeRound key={practice.round} routine={routine} steep={practice.band === "steep"}>
           {(done) => (
             <>
-              <NavBtn back line={KIT.back} onClick={() => s.go(practiceFrom)} />
+              <BackPill onClick={() => s.go(practiceFrom)} />
               <PracticeBar practice={practice} guide={done} />
             </>
           )}
@@ -320,17 +322,14 @@ export function RecipeStory() {
         {(done) => (
           <>
             {snow ? (
-              <NavBtn
-                back
-                line={KIT.back}
+              <BackPill
                 onClick={() => {
                   k.cut();
-                  sfx.page();
                   setSub("tea");
                 }}
               />
             ) : (
-              <NavBtn back line={KIT.back} onClick={() => s.go("idea")} />
+              <BackPill onClick={() => s.go("idea")} />
             )}
             {/* Ways on, inside .pl-practice: on a part row the hand rings the tray, not «Jetzt üben» (kit guide rule 4). */}
             <span className="pl-practice">

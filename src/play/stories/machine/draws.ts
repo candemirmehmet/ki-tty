@@ -1,7 +1,8 @@
 // Pure parts of the machine story, loaded by the node tests: no React, no text.ts, type-only kit imports.
 // The practice draws and their setups (moved here unchanged from practice.tsx), the options of the forward and
 // backward rounds (main scene and practice), and which reaction line a wrong pick hears.
-import { answerOptions } from "../../kit/practice.ts";
+import { at } from "../../kit/at.ts";
+import { answerOptions, poolOptions } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 import { SQUARE, apply, firstMiss, fitsAll, fitsRow, mal, malplus, minus, plus, sameRule, trayOrder } from "./rules.ts";
 import type { Row, Rule } from "./rules.ts";
@@ -53,14 +54,14 @@ const THREE: readonly Rule[] = [plus(2), mal(2), SQUARE];
  */
 export function fillers(pool: readonly Rule[], first: Row, taken: readonly Rule[], need: number, start: number, lowest: number): Rule[] {
   const free = pool.filter((r) => !fitsRow(r, first) && !taken.some((t) => sameRule(t, r)) && (r.kind !== "minus" || r.n <= lowest));
-  return Array.from({ length: Math.min(need, free.length) }, (_, i) => free[(start + i) % free.length]);
+  return Array.from({ length: Math.min(need, free.length) }, (_, i) => at(free, (start + i) % free.length, "filler"));
 }
 
 const aimAt = (rule: Rule, x: number, y: number): Aim => ({ fx: x, by: y, t: apply(rule, y) });
 
 export function setup(d: Draw<K>, band: Band): Setup {
   if (band === "steep" && d.r === 1) {
-    const rule = THREE[d.n];
+    const rule = at(THREE, d.n, "THREE");
     return { kind: "three", rule, decoy: null, first: { x: 2, y: 4 }, cards: THREE, rack: [0, 10], ...aimAt(rule, d.x, d.y) };
   }
   if (band === "steep") {
@@ -79,7 +80,7 @@ export function setup(d: Draw<K>, band: Band): Setup {
   if (d.r === 0) {
     const n = d.n;
     const c = [n, ...(n % 2 === 0 ? [n / 2] : []), ...(n % 4 === 0 ? [n / 4] : [])];
-    a0 = c[d.a % c.length];
+    a0 = at(c, d.a % c.length, "first ball");
     rule = plus(n);
     decoy = a0 === n ? mal(2) : 2 * a0 === n ? mal(3) : mal(5);
   } else if (d.r === 1) {
@@ -137,19 +138,9 @@ export function judge(card: Rule, rows: readonly Row[], cards: readonly Rule[], 
   if (miss) return { kind: "miss", row: miss };
   const others = cards.filter((c) => !sameRule(c, card) && fitsAll(c, rows));
   if (three && others.length >= 2) return { kind: "three" };
-  if (others.length > 0) return { kind: "also", other: others[0] };
+  const [other] = others;
+  if (other !== undefined) return { kind: "also", other };
   return { kind: "found" };
-}
-
-/** Options in pool rank space (B8 rule `poolOptions`): every filler is a pool member, and the place rule under `key` holds. */
-export function poolOptions(right: number, pool: readonly number[], key: string, rand?: () => number): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((x, y) => x - y);
-  const idx = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: 4, key, min: 0, max: ranked.length - 1, rand },
-  );
-  return idx.map((i) => ranked[i]);
 }
 
 export const PRACTICE_FORWARD_KEY = "machine-forward";
@@ -213,8 +204,8 @@ export function optionsFor(s: Setup, a: Aim, rand?: () => number): { forward: nu
   const rx = apply(s.rule, a.fx);
   const ball = (z: number) => (s.kind === "bakery" ? z >= 1 : apply(s.rule, z) >= 0);
   return {
-    forward: poolOptions(rx, pool(rx, forwardSlips(s, a), () => true), PRACTICE_FORWARD_KEY, rand),
-    backward: poolOptions(a.by, pool(a.by, backwardSlips(s, a), ball), PRACTICE_BACKWARD_KEY, rand),
+    forward: poolOptions(rx, pool(rx, forwardSlips(s, a), () => true), { count: 4, key: PRACTICE_FORWARD_KEY, rand }),
+    backward: poolOptions(a.by, pool(a.by, backwardSlips(s, a), ball), { count: 4, key: PRACTICE_BACKWARD_KEY, rand }),
   };
 }
 

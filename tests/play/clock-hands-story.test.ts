@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import type { Draw } from "../../src/play/kit/practice.ts";
 import { HOURS_MISTAKES, HOURS_RIGHT, SPEC, isRead, readMistakes, readOptions, repeatsRead, shownTime, turnsOptions } from "../../src/play/stories/clock-hands/draws.ts";
@@ -16,7 +17,8 @@ describe("clock-hands draws", () => {
     for (const band of ["normal", "steep"] as const) {
       const d = seen(band, 800);
       for (let i = 1; i < d.length; i++) {
-        if (isRead(d[i].mode) && isRead(d[i - 1].mode)) expect(shownTime(d[i].a)).not.toBe(shownTime(d[i - 1].a));
+        const [prev, cur] = [at(d, i - 1), at(d, i)];
+        if (isRead(cur.mode) && isRead(prev.mode)) expect(shownTime(cur.a)).not.toBe(shownTime(prev.a));
       }
     }
   });

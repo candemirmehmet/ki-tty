@@ -3,6 +3,7 @@
 // 365 and 366 days, then examples and practice. Every line is a NEW draft for the owner (ADR-0015).
 // Turkish month names: lower case inside a sentence ("mart ayında"), capitalised at a sentence start and in a
 // date ("14 Mart"). The knuckle words tümsek and çukur, and "31 gün çeker": [CHECK] with the family.
+import { at } from "../../kit/at.ts";
 import type { Bi } from "../../kit/index.ts";
 import { variants } from "../../kit/pieces.ts";
 
@@ -10,9 +11,9 @@ const MDE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "Augu
 const MTR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"] as const;
 const idx = (m: number) => (((m - 1) % 12) + 12) % 12;
 /** German month name; m is 1..12 (13 is Januar again). */
-export const de = (m: number): string => MDE[idx(m)];
+export const de = (m: number): string => at(MDE, idx(m));
 /** Turkish month name at a sentence start or in a date. */
-export const trCap = (m: number): string => MTR[idx(m)];
+export const trCap = (m: number): string => at(MTR, idx(m));
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 // 2026 is the story's year, so Februar has 28 days in every line that names a month's length.
@@ -324,7 +325,7 @@ export const T = {
   helpPPick: { de: "Klick auf die Zahl, die du gefunden hast.", tr: "Bulduğun sayıya tıkla." }, // NEW
   // Keyed by the asker's place in FAMILY (parts.tsx), 1 to 4: Papa, Mama, Opa, Oma.
   pFistsAsk: variants([1, 2, 3, 4], (d) => {
-    const who = ASKER[d - 1];
+    const who = at(ASKER, d - 1, "asker");
     return {
       de: `${who.de} fragt: Wie viele Tage hat der Monat auf der Karte? Zieh die Karte auf ihren Platz an den Fäusten.`,
       tr: `${who.tr} soruyor: Kartın üstündeki ay kaç gün çeker? Kartı yumruklardaki yerine sürükle.`,

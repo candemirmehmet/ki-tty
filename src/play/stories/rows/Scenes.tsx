@@ -1,6 +1,6 @@
 // The pictures of the main chair story: the board she fills, the two pictures to compare, Oma's egg box.
 import { motion } from "motion/react";
-import { KIT, MathCard, Person, PickPlace, Piece, Spot, Txt, useKitty } from "../../kit/index.ts";
+import { FLY, KIT, MathCard, POP, Person, PickPlace, Piece, Spot, TapButton, Txt, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
 import { ChairGrid, ChairSvg, EggBoxSvg, rowColor, seatsOriginal, seatsTurned } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -10,7 +10,6 @@ export const C = 2;
 export const SLOTS = Array.from({ length: R * C }, (_, i) => ({ id: `s${i}`, row: Math.floor(i / C) }));
 const CHAIRS = Array.from({ length: R * C }, (_, i) => `c${i}`);
 const FAMILY = ["papa", "mama", "dede", "babaanne"] as const;
-const SPRING = { type: "spring", stiffness: 320, damping: 14 } as const;
 
 /** The first row with a free place (R when all are full). Rows are filled top to bottom. */
 export const openRow = (placed: Readonly<Record<string, string>>): number => SLOTS.find((x) => !placed[x.id])?.row ?? R;
@@ -68,7 +67,7 @@ export function ChairBoard({
                       className={`rw-slot${later ? " rw-later" : ""}`}
                     >
                       {chair ? (
-                        <motion.span layoutId={k.calm ? undefined : chair} transition={SPRING}>
+                        <motion.span layoutId={k.calm ? undefined : chair} transition={calmMotion(k.calm, FLY)}>
                           <ChairSvg size={56} seat={rowColor(row)} />
                         </motion.span>
                       ) : (
@@ -104,22 +103,22 @@ export function ComparePics({ count, onCount }: { count: Counting; onCount: (key
         <h3>
           <Txt line={T.before} />
         </h3>
-        <button type="button" className="rw-gridbtn" aria-label={k.t(T.countPic(T.before, R, C))} onClick={() => onCount("before")}>
+        <TapButton quiet className="rw-gridbtn" aria-label={k.t(T.countPic(T.before, R, C))} onClick={() => onCount("before")}>
           <ChairGrid rows={R} cols={C} cell={54} seat={seatsOriginal} shown={count.shown("before")} rowsShown={count.shown("beforeRows")} />
-        </button>
+        </TapButton>
       </div>
       <motion.div
         className="rw-frame"
         initial={k.calm ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
         animate={k.calm ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4 }}
+        transition={calmMotion(k.calm, POP)}
       >
         <h3>
           <Txt line={T.after} />
         </h3>
-        <button type="button" className="rw-gridbtn" aria-label={k.t(T.countPic(T.after, C, R))} onClick={() => onCount("after")}>
+        <TapButton quiet className="rw-gridbtn" aria-label={k.t(T.countPic(T.after, C, R))} onClick={() => onCount("after")}>
           <ChairGrid rows={C} cols={R} cell={54} seat={seatsTurned(R)} shown={count.shown("after")} rowsShown={count.shown("afterRows")} />
-        </button>
+        </TapButton>
       </motion.div>
     </div>
   );

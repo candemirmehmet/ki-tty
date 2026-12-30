@@ -1,9 +1,10 @@
 {
-  // Editors read this file; `npm run typecheck` checks all three projects.
+  // Editors read this file; `npm run typecheck` checks all four projects.
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" },
-    { "path": "./tsconfig.component.json" }
+    { "path": "./tsconfig.component.json" },
+    { "path": "./tsconfig.walk.json" }
   ]
 }

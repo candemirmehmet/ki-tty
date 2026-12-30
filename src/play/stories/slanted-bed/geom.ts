@@ -1,6 +1,8 @@
 // Pure geometry of the beds: polygons in grid units (x = columns from the left, y = rows up from the bed's
 // bottom edge), the part of every cell a polygon covers, cuts, whole-square counts and the option builder.
 // No React here, so the numbers can be checked in Node.
+import { at as idx, must } from "../../kit/at.ts";
+import { poolOptions } from "../../kit/practice.ts";
 
 export type Pt = readonly [x: number, y: number];
 export type Poly = readonly Pt[];
@@ -11,8 +13,8 @@ const EPS = 1e-9;
 function signed(p: Poly): number {
   let s = 0;
   for (let i = 0; i < p.length; i++) {
-    const [x1, y1] = p[i];
-    const [x2, y2] = p[(i + 1) % p.length];
+    const [x1, y1] = idx(p, i);
+    const [x2, y2] = idx(p, (i + 1) % p.length);
     s += x1 * y2 - x2 * y1;
   }
   return s / 2;
@@ -28,8 +30,8 @@ export function clipHalf(p: Poly, a: Pt, b: Pt): Pt[] {
   const side = (q: Pt) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
   const out: Pt[] = [];
   for (let i = 0; i < p.length; i++) {
-    const cur = p[i];
-    const nxt = p[(i + 1) % p.length];
+    const cur = idx(p, i);
+    const nxt = idx(p, (i + 1) % p.length);
     const sc = side(cur);
     const sn = side(nxt);
     if (sc >= -EPS) out.push(cur);
@@ -45,7 +47,7 @@ export function clipHalf(p: Poly, a: Pt, b: Pt): Pt[] {
 export function clipConvex(subject: Poly, clip: Poly): Pt[] {
   const c = ccw(clip);
   let out: Pt[] = [...subject];
-  for (let i = 0; i < c.length && out.length > 0; i++) out = clipHalf(out, c[i], c[(i + 1) % c.length]);
+  for (let i = 0; i < c.length && out.length > 0; i++) out = clipHalf(out, idx(c, i), idx(c, (i + 1) % c.length));
   return out;
 }
 
@@ -156,8 +158,8 @@ export function complement(tri: Poly): Pt[] | null {
   ];
   const same = (p: Pt, q: Pt) => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6;
   const free = corners.filter((c) => !tri.some((v) => same(v, c)));
-  if (free.length !== 1) return null;
-  const x = free[0];
+  const [x] = free;
+  if (free.length !== 1 || x === undefined) return null;
   const opp: Pt = [x0 + x1 - x[0], y0 + y1 - x[1]];
   return [x, ...tri.filter((v) => !same(v, opp))];
 }
@@ -172,8 +174,8 @@ export function cutApart(bed: Poly, bx: number, tx: number, h: number): { left: 
 /** A corner other than 90 degrees at every vertex. */
 export function allSlanted(p: Poly): boolean {
   return p.every((v, i) => {
-    const a = p[(i + p.length - 1) % p.length];
-    const b = p[(i + 1) % p.length];
+    const a = idx(p, (i + p.length - 1) % p.length);
+    const b = idx(p, (i + 1) % p.length);
     const dot = (a[0] - v[0]) * (b[0] - v[0]) + (a[1] - v[1]) * (b[1] - v[1]);
     return Math.abs(dot) > 1e-6;
   });
@@ -222,14 +224,17 @@ export function parLines(b: number, o: number, cols: number, slot: number, seed:
   for (let c = o; c <= Math.min(b, cols - b); c++) vs.push({ id: `v${c}`, bx: c, tx: c, straight: true });
   const ok = (ls: readonly CutLine[]) => {
     const s = [...ls].sort((p, q) => p.bx - q.bx);
-    return s.every((l, i) => i === 0 || (l.bx > s[i - 1].bx && l.tx > s[i - 1].tx));
+    return s.every((l, i) => {
+      const prev = s[i - 1];
+      return prev === undefined || (l.bx > prev.bx && l.tx > prev.tx);
+    });
   };
   type Set = { ls: CutLine[]; score: number };
   const sets: Set[] = [];
   for (const v of vs) {
     for (let i = 0; i < wrong.length; i++)
       for (let j = i + 1; j < wrong.length; j++) {
-        const ls = [v, wrong[i], wrong[j]];
+        const ls = [v, idx(wrong, i), idx(wrong, j)];
         if (!ok(ls)) continue;
         const pos = [...ls].sort((p, q) => p.bx - q.bx).indexOf(v);
         const par = ls.some((l) => !l.straight && l.tx - l.bx === o);
@@ -247,7 +252,7 @@ export function parLines(b: number, o: number, cols: number, slot: number, seed:
   if (sets.length === 0) throw new Error(`parLines: no cut lines fit base ${b}, offset ${o}`);
   const best = Math.max(...sets.map((s) => s.score));
   const top = sets.filter((s) => s.score === best);
-  return [...top[at(seed, top.length)].ls].sort((p, q) => p.bx - q.bx);
+  return [...idx(top, at(seed, top.length), "parLines").ls].sort((p, q) => p.bx - q.bx);
 }
 
 /** False where no wrong line fits beside the straight one (base 7 offset 6, base 8 offset 5): practice skips those. */
@@ -273,7 +278,7 @@ export function fanLines(base: number, top: number, slot: number, seed: number, 
     let k = s;
     for (let i = 0; i < n && pool.length > 0; i++) {
       const idx = at(k, pool.length);
-      out.push(pool.splice(idx, 1)[0]);
+      out.push(...pool.splice(idx, 1));
       k = (k * 7.31) % 1;
     }
     return out;
@@ -302,14 +307,13 @@ export function fanLines(base: number, top: number, slot: number, seed: number, 
       [0, 1],
     ],
   };
-  const [nl, nr] = plans[slot].find(([l, r]) => l <= left.length && r <= right.length) ?? [0, 0];
+  const [nl, nr] = must(plans[slot], `fanLines slot ${slot}`).find(([l, r]) => l <= left.length && r <= right.length) ?? [0, 0];
   const qs = [...pick(left, nl, seed), ...pick(right, nr, (seed * 3.7) % 1)];
   const lines: CutLine[] = [{ id: `v${top}`, bx: top, tx: top, straight: true }, ...qs.map((q) => ({ id: `s${q}`, bx: q, tx: top, straight: false }))];
   return lines.sort((p, q) => p.bx - q.bx);
 }
 
-// Options: the right number and two tempting ones, the right one smallest, middle or largest by turns.
-export type Slot = "smallest" | "middle" | "largest";
+// Options: the right number and two tempting ones; the right one's place follows the kit's place rule (B15).
 export interface Tempting<L> {
   readonly n: number;
   readonly why: L;
@@ -325,28 +329,13 @@ function clean<L>(pool: readonly Tempting<L>[], right: number): Tempting<L>[] {
   });
 }
 
-/** Two of a pool, picked by a seed. */
-function two<L>(pool: readonly Tempting<L>[], seed: number): Tempting<L>[] {
-  if (pool.length <= 2) return [...pool];
-  const i = at(seed, pool.length);
-  const rest = pool.filter((_, k) => k !== i);
-  return [pool[i], rest[at((seed * 5.3) % 1, rest.length)]];
-}
-
-export function buildOptions<L>(right: number, pool: readonly Tempting<L>[], slot: Slot, seed: number): { options: number[]; why: Map<number, L> } {
+/**
+ * The right number and two tempting ones from the pool (smallest first), through the kit's `poolOptions` under `key`:
+ * the right one's place is never the same three times running (B15). `why` holds each shown slip's line.
+ */
+export function keyedOptions<L>(right: number, pool: readonly Tempting<L>[], key: string, rand?: () => number): { options: number[]; why: Map<number, L> } {
   const all = clean(pool, right);
-  const smaller = all.filter((t) => t.n < right);
-  const larger = all.filter((t) => t.n > right);
-  // The other end before the middle: a middle-first fallback put the right number in the middle in over half the rounds.
-  const tries: Slot[] = slot === "smallest" ? ["smallest", "largest", "middle"] : slot === "largest" ? ["largest", "smallest", "middle"] : ["middle", "smallest", "largest"];
-  let chosen: Tempting<L>[] = [];
-  for (const s of tries) {
-    if (s === "smallest" && larger.length >= 2) chosen = two(larger, seed);
-    else if (s === "largest" && smaller.length >= 2) chosen = two(smaller, seed);
-    else if (s === "middle" && smaller.length >= 1 && larger.length >= 1)
-      chosen = [smaller[at(seed, smaller.length)], larger[at((seed * 3.1) % 1, larger.length)]];
-    if (chosen.length === 2) break;
-  }
-  const why = new Map<number, L>(chosen.map((t) => [t.n, t.why]));
-  return { options: [right, ...chosen.map((t) => t.n)].sort((p, q) => p - q), why };
+  const options = poolOptions(right, all.map((t) => t.n), { count: 3, key, rand });
+  const why = new Map<number, L>(all.filter((t) => options.includes(t.n)).map((t) => [t.n, t.why]));
+  return { options, why };
 }

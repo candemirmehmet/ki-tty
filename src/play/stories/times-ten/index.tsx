@@ -1,6 +1,5 @@
-import { defineStory } from "../../kit/index.ts";
+import { defineStory, lazyStory } from "../../kit/index.ts";
 import { PieceArt } from "./parts.tsx";
-import { TimesTenStory } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export default defineStory({
@@ -16,5 +15,5 @@ export default defineStory({
       <PieceArt h={0} small />
     </span>
   ),
-  Component: TimesTenStory,
+  Component: lazyStory(() => import("./Story.tsx").then((m) => m.TimesTenStory)),
 });

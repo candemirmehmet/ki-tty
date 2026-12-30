@@ -9,30 +9,35 @@ import {
   Actions,
   BigButton,
   CoinSvg,
+  FLY,
   Hint,
   JudgeButtons,
   MathCard,
   NoteSvg,
-  Piece,
+  POP,
   PickPlace,
+  Piece,
+  SHOW_BEAT,
   Scene,
   Spot,
   Txt,
+  at,
+  calmMotion,
   joined,
   sfx,
   useCounting,
   useHelp,
   useKitty,
+  useLangChange,
   useWatch,
 } from "../../kit/index.ts";
 import type { Bi, Lang } from "../../kit/index.ts";
 import { CatCoinSvg, CatMarkSvg, ClaspSvg, StampSvg } from "./art.tsx";
-import { PURSE_CAP, SETS, desc, fewest, greedy, prefix, total } from "./money.ts";
+import { DISH, PURSE_CAP, SETS, desc, dishAfter, fewest, greedy, inSet, prefix, total } from "./money.ts";
 import type { Kind, Land, Unit } from "./money.ts";
 import { T, money } from "./text.ts";
 import type { Owner } from "./text.ts";
 
-const SPRING = { type: "spring", stiffness: 320, damping: 16 } as const;
 const COIN: Readonly<Record<number, number>> = { 1: 50, 2: 54, 5: 60 };
 const GAP = 6;
 
@@ -105,7 +110,7 @@ export function Box({ variant, owner = "kitty", items, kind, unit, spot, drag, l
         <PieceArt v={it.v} kind={kind} lang={lang} k={k} />
       </span>
     );
-    const layoutId = fly && !calm ? `coins-${it.uid}` : undefined;
+    const layoutId = fly ? `coins-${it.uid}` : undefined;
     if (drag)
       return (
         <Piece key={it.uid} id={`${drag.prefix}:${it.uid}`} label={T.piece(it.v, kind, unit)} layoutId={layoutId} guide={drag.guide === it.uid}>
@@ -119,21 +124,20 @@ export function Box({ variant, owner = "kitty", items, kind, unit, spot, drag, l
         layoutId={layoutId}
         initial={calm ? { opacity: 0 } : layoutId ? false : { scale: 0 }}
         animate={calm ? { opacity: 1 } : { scale: 1 }}
-        transition={calm ? undefined : SPRING}
+        transition={calmMotion(calm, { ...POP, layout: FLY })}
       >
         {art}
       </motion.span>
     );
   };
   return (
-    <motion.div
+    // Its width follows its pieces at once (no width animation, P9); the pieces themselves fly with FLY.
+    <div
       className="coins-box"
       data-variant={variant}
       data-owner={owner}
       data-small={small}
       style={{ width: w } as CSSProperties}
-      animate={{ width: w }}
-      transition={calm ? { duration: 0 } : SPRING}
       role={spot ? undefined : "group"}
       aria-label={spot ? undefined : label?.[lang]}
     >
@@ -144,13 +148,9 @@ export function Box({ variant, owner = "kitty", items, kind, unit, spot, drag, l
       )}
       {variant === "purse" && (
         <span className="coins-clasp">
-          {calm ? (
+          <motion.span key={String(closed)} initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={calmMotion(calm, POP)} style={{ display: "inline-flex" }}>
             <ClaspSvg closed={closed} />
-          ) : (
-            <motion.span key={String(closed)} initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={SPRING} style={{ display: "inline-flex" }}>
-              <ClaspSvg closed={closed} />
-            </motion.span>
-          )}
+          </motion.span>
         </span>
       )}
       {owner === "kitty" && variant !== "tray" && !small && (
@@ -170,7 +170,7 @@ export function Box({ variant, owner = "kitty", items, kind, unit, spot, drag, l
           </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -237,7 +237,7 @@ function Source({
                   className="coins-top"
                   initial={calm ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
                   animate={calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-                  transition={calm ? undefined : SPRING}
+                  transition={calmMotion(calm, POP)}
                 >
                   {p}
                 </motion.span>
@@ -264,8 +264,6 @@ function useBank(values: readonly number[], tag: string) {
   return { items, taken: (v: number) => setSerials((s) => ({ ...s, [v]: (s[v] ?? 0) + 1 })) };
 }
 
-const DISH: Readonly<Record<Lang, readonly number[]>> = { de: [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2], tr: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] };
-
 export interface HomeDone {
   /** Biggest first, for the line. */
   readonly list: number[];
@@ -279,7 +277,6 @@ export interface HomePayProps {
   readonly amount: number;
   readonly owner: "kitty" | "papa";
   readonly source: "dish" | "bank" | "none";
-  readonly start?: readonly number[];
   /** The exchange tray from the start (step swap); otherwise it comes after extra pieces or a full purse. */
   readonly tray?: boolean;
   /** "Zeig es mir" after extra pieces or two overshoots (step notes). */
@@ -307,7 +304,7 @@ export function HomePay(p: HomePayProps) {
   const set = SETS[k.lang];
   const uidN = useRef(0);
   const mk = (v: number): Item => ({ uid: `h${uidN.current++}`, v });
-  const [purse, setPurse] = useState<readonly Item[]>(() => (p.start ?? []).map((v, i) => ({ uid: `s${i}`, v })));
+  const [purse, setPurse] = useState<readonly Item[]>([]);
   const [tray, setTray] = useState<readonly Item[]>([]);
   const [dish, setDish] = useState<readonly Item[]>(() => DISH[k.lang].map((v, i) => ({ uid: `d${i}`, v })));
   const bank = useBank(set, "b");
@@ -318,6 +315,21 @@ export function HomePay(p: HomePayProps) {
   const [demo, setDemo] = useState(false);
   const first = useRef<number | null>(null);
   useWatch(demo);
+
+  // A language switch keeps her round (B2): the amount, her pieces, the tray, the phase. Pieces the other money
+  // lacks (the Franken 2) become its pieces of the same value; a finished purse shows the fewest in the new money,
+  // so it stays closed; the dish is the new money's dish less what she already took.
+  useLangChange((to) => {
+    const set2 = SETS[to];
+    const conv = (list: readonly Item[]) => list.flatMap((it) => {
+      const parts = at(inSet([it.v], set2), 0, "converted piece");
+      return parts.length === 1 ? [it] : parts.map(mk);
+    });
+    if (done) setPurse(greedy(sum, set2).map(mk));
+    else setPurse(conv(purse));
+    setTray(conv(tray));
+    setDish(dishAfter(to, held).map(mk));
+  });
 
   const vals = purse.map((i) => i.v);
   const sum = total(vals);
@@ -350,7 +362,7 @@ export function HomePay(p: HomePayProps) {
       c.run("purse", list.length, { say: (i) => String(run[i - 1]), then });
     };
     if (p.onExact?.(list, countPurse)) return;
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(T.notMinimal);
     if (p.showHow) setHow(true);
   };
@@ -451,19 +463,20 @@ export function HomePay(p: HomePayProps) {
     k.say(T.watch16, {
       mood: "proud",
       then: () =>
-        k.later(300, () => {
+        k.later(SHOW_BEAT.short, () => {
           add(10);
           k.say(T.demo10, {
             then: () =>
-              k.later(300, () => {
+              k.later(SHOW_BEAT.short, () => {
                 add(5);
                 k.say(T.demo5, {
                   then: () =>
-                    k.later(300, () => {
+                    k.later(SHOW_BEAT.short, () => {
                       add(1);
                       k.say(T.demo1, {
                         mood: "happy",
                         then: () =>
+                          // 800 ms: the whole 16 stays in view a moment before the purse empties.
                           k.later(800, () => {
                             sfx.whoosh();
                             setPurse([]);
@@ -749,8 +762,8 @@ const LOOK = `
 .coins-traycol .pl-big, .pl-story:has(.coins-box) .pl-actions .pl-big { min-height: 56px; padding: 8px 24px; font-size: 22px; }
 .pl-story:has(.coins-box) .pl-actions { gap: 14px; }
 .coins-box { position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 160px; padding: 32px 14px 14px; --coins-rim: #E4572E; --coins-in: #fde4da; }
-.coins-box[data-owner="mine"], .coins-box[data-owner="dede"] { --coins-rim: #6C7BD9; --coins-in: #e6e9ff; }
-.coins-box[data-owner="papa"] { --coins-rim: #2EC4B6; --coins-in: #dcf6f3; }
+.coins-box[data-owner="mine"], .coins-box[data-owner="dede"] { --coins-rim: var(--violet); --coins-in: #e6e9ff; }
+.coins-box[data-owner="papa"] { --coins-rim: var(--teal); --coins-in: #dcf6f3; }
 .coins-box[data-variant="tray"] { min-height: 130px; --coins-rim: #b9824a; --coins-in: #f6e6cc; }
 .coins-box[data-variant="envelope"] { --coins-rim: #c9a77a; --coins-in: #fffaf0; }
 .coins-box[data-small="true"] { min-height: 0; padding: 10px 8px; }

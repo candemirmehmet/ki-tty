@@ -39,7 +39,7 @@ test("walk:coins-merged-phases: 9 dots; pay goes on to the swap on the same dot;
   await expect(oneCoin(page, "de").first(), "the dish again").toBeVisible({ timeout: 10_000 });
 });
 
-test("walk:coins-lang-mid-pay: DE to TR mid-pay shows Turkish money and the same price; the katzen verdict keeps its order", { tag: storyTags(row("coins")) }, async ({ page, walk }, info) => {
+test("walk:coins-lang-mid-pay: DE to TR mid-pay shows Turkish money, the same price and her coins; the katzen verdict keeps its order", { tag: storyTags(row("coins")) }, async ({ page, walk }, info) => {
   only(info, "chrome");
   test.setTimeout(180_000);
   await walk.open("coins");
@@ -48,8 +48,11 @@ test("walk:coins-lang-mid-pay: DE to TR mid-pay shows Turkish money and the same
   expect(await coinsPay(page, walk, async () => moves++ >= 2), "two coins paid").toBe(true);
   const tag = page.locator(".pl-story .coins-tag").first();
   await expect(tag).toHaveText(COINS.tag(coinMoney(8)).de);
+  const inPurse = page.locator(".pl-story .coins-box[data-variant='purse'] .coins-still");
+  await expect(inPurse, "two coins in her purse").toHaveCount(2);
   await walk.setLang("tr");
   await expect(tag, "the same price in lira").toHaveText(COINS.tag(coinMoney(8)).tr);
+  await expect(inPurse, "the switch keeps her two coins (B2)").toHaveCount(2);
   await expect(oneCoin(page, "tr").first(), "Turkish coins in the dish").toBeVisible({ timeout: 10_000 });
   await walk.setLang("de");
   await walk.goStep(COINS_KATZEN);

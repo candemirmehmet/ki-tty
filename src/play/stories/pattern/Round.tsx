@@ -8,12 +8,16 @@ import {
   Hint,
   MathCard,
   NumberChoices,
+  POP,
   Person,
   PickPlace,
   Piece,
+  SHOW_BEAT,
   Scene,
   Spot,
   Txt,
+  calmMotion,
+  celebrate,
   pick as pickLine,
   sfx,
   useCounting,
@@ -49,6 +53,7 @@ function Tower({ n, s, d, filled, building, size, count }: { n: number; s: numbe
                 className="pa-block"
                 initial={calm ? { opacity: 0 } : { scale: 0 }}
                 animate={calm ? { opacity: 1 } : { scale: 1 }}
+                transition={calmMotion(calm, POP)}
               >
                 <BlockSvg size={size} color={BLOCK_COLORS[j % BLOCK_COLORS.length]} />
                 {badge !== null && (j === 0 ? n === 1 : true) && <span className="pa-badge">{badge}</span>}
@@ -93,16 +98,15 @@ export function PatternRound({
   useEffect(() => {
     k.setHat(null);
     k.say(steep ? T.pSteepScene[who] : T.pScene[who], { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only intro; each round is keyed by its number
 
   const judge = () => {
     k.cut();
     setPhase("done");
     if (guess === "ok") {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(pickLine(T.pRight, d), { mood: "happy" });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(pickLine(guess === "double" ? T.pGentleDouble : T.pGentlePlusOne, d));
       count.run("new4", d, { speak: true });
@@ -118,7 +122,7 @@ export function PatternRound({
     if (have + 1 < size(n)) return true;
     sfx.group();
     k.react("hop");
-    k.later(600, () => {
+    k.later(SHOW_BEAT.beat, () => {
       if (n === 4) judge();
       else if (steep) {
         sfx.page();
@@ -145,16 +149,14 @@ export function PatternRound({
     }
     if (id === "ok") {
       setPhase("done");
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.pTenRight, { mood: "proud" });
       count.run("jumps", 9, { speak: true, step: 400 });
     } else if (id === "off") {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.pTenOff);
       count.run("jumps", 9, { speak: true });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.pTenNoStart);
       count.run("base", s, { speak: true, step: 400, then: () => count.run("jumps", 9, { speak: true, step: 400 }) });
@@ -272,23 +274,22 @@ export const LOOK = `
 .pa-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .pa-fig { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pa-tray { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 8px; background: #fbe7c6; border: 3px solid #c99a5b; border-radius: 12px; }
-.pa-tray-active { background: #fff7d1; border-color: #6c7bd9; box-shadow: 0 0 0 4px #6c7bd955; }
+.pa-tray-active { background: #fff7d1; border-color: var(--violet); box-shadow: 0 0 0 4px #6c7bd955; }
 .pa-grid { display: grid; gap: 2px; }
 .pa-cell { position: relative; display: grid; place-items: center; border-radius: 6px; }
 .pa-ghost { display: block; border: 2px dashed transparent; border-radius: 6px; }
 .pa-ghost[data-show="true"] { border-color: #c99a5b; }
-.pa-badge { position: absolute; top: -8px; right: -8px; z-index: 1; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; font-size: 12px; color: #fff; background: #6c7bd9; border-radius: 10px; }
+.pa-badge { position: absolute; top: -8px; right: -8px; z-index: 1; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; font-size: 12px; color: #fff; background: var(--violet); border-radius: 10px; }
 .pa-num { font-size: 22px; font-weight: 700; color: #9a9a9a; }
 .pa-num[data-done="true"] { color: #3b3b6d; }
 .pa-caption { font-size: 14px; }
-.pa-mystery { display: grid; place-items: center; min-width: 72px; min-height: 72px; padding: 0 10px; font-size: 28px; font-weight: 700; color: #6c7bd9; background: #f1f2fd; border: 3px dashed #6c7bd9; border-radius: 12px; }
+.pa-mystery { display: grid; place-items: center; min-width: 72px; min-height: 72px; padding: 0 10px; font-size: 28px; font-weight: 700; color: var(--violet); background: #f1f2fd; border: 3px dashed var(--violet); border-radius: 12px; }
 .pa-jumps { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .pa-jump { position: relative; padding: 4px 12px; font-size: 20px; font-weight: 700; color: #3b3b6d; background: #e4e6fb; border-radius: 16px; }
 .pa-jump[data-lit="true"] { background: #ffe9a8; }
 .pa-jump-start { background: #fff1c9; }
 .pa-equations { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
 .pa-tool { display: flex; align-items: center; gap: 8px; font-size: 22px; }
-.pa-tap { display: inline-flex; }
 .pa-choices { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
 .pa-options { display: flex; justify-content: center; margin-top: 10px; }
 .pa-tower { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 2px; }

@@ -18,6 +18,7 @@ import {
   PractiseButton,
   Scene,
   Txt,
+  at,
   sfx,
   shuffle,
   useCounting,
@@ -119,8 +120,8 @@ function Example({ i, onBack, onMore, onPractise }: { i: number; onBack: () => v
   const k = useKitty();
   const [done, setDone] = useState(false);
   useEffect(() => {
-    k.say(EX_LINE[i], { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    k.say(at(EX_LINE, i, "example line"), { mood: "curious" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's line, once per example
   useHelp(done ? (i === LAST ? T.helpExDoneLast : T.helpExDone) : i === 0 ? T.helpExSet : i === 1 ? T.helpExPick : T.helpExWho);
   const body = i === 0 ? <PapaEx done={done} onDone={() => setDone(true)} /> : i === 1 ? <OmaEx done={done} onDone={() => setDone(true)} /> : <BedEx done={done} onDone={() => setDone(true)} />;
   return (

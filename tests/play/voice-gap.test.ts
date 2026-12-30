@@ -35,6 +35,7 @@ afterEach(() => {
 it("reports a gap once a line in a language without a voice goes unheard", async () => {
   fakeBrowser([{ lang: "de-CH", name: "Anna" }]);
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const told = vi.fn();
   speech.onVoiceGap(told);
   expect(speech.voiceGapped("tr")).toBe(false);
@@ -48,6 +49,7 @@ it("reports a gap once a line in a language without a voice goes unheard", async
 it("reports no gap for a language with a voice, nor while the sound is off", async () => {
   fakeBrowser([{ lang: "de-CH", name: "Anna" }]);
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   speech.speak("Diese Zeile ist nicht aufgenommen 41.", "de");
   speech.setSpeechEnabled(false);
   speech.speak("Bu satır kayıtlı değil 41.", "tr");

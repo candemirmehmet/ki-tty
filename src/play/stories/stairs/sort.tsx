@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions, Card, Decision, Hint, KIT, PickPlace, Piece, SameOrDifferent, Scene, Spot, Txt, WhyChooser, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Card, Decision, Hint, KIT, PickPlace, Piece, SameOrDifferent, Scene, Spot, Txt, WhyChooser, at, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { CardSvg, HopCardSvg, JumpCardSvg } from "./art.tsx";
 import { RouteStrip, StairsLook, Wall, pinsOf } from "./parts.tsx";
 import { keyOf, last, routes } from "./routes.ts";
@@ -42,6 +42,7 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
 
   const place = (piece: string, spot: string): boolean => {
     const [kind, key] = piece.split(":");
+    if (key === undefined) return false;
     if (kind === "chip" && phase === "sort" && (spot === "hop" || spot === "jump")) {
       const r = byKey(key);
       k.cut();
@@ -106,11 +107,10 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
     k.cut();
     c.clear();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       onWhyRight();
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (id === "b") k.say(T.whyGentleB, { then: () => c.run("wall4", 5, { speak: true, then: () => k.say(T.whyOnce) }) });
     else
@@ -159,9 +159,9 @@ export function SortBoard({ step, onSame, onWhyRight }: { step: "sort" | "why"; 
                 <RouteStrip route={r.slice(0, -1)} size="chip" badge={badge(side, i)} layoutId={`stairs-cut-${key}`} />
               )}
               {phase === "cut" && !done && (
-                <Piece id={`cut:${key}`} label={r[r.length - 1] === 1 ? T.hopCard : T.jumpCard} guide={guideCut === r} className="stairs-cutpiece">
+                <Piece id={`cut:${key}`} label={at(r, r.length - 1, "route") === 1 ? T.hopCard : T.jumpCard} guide={guideCut === r} className="stairs-cutpiece">
                   <span className="stairs-card" data-bold="true">
-                    <CardSvg c={r[r.length - 1]} size={48} />
+                    <CardSvg c={at(r, r.length - 1, "route")} size={48} />
                   </span>
                 </Piece>
               )}

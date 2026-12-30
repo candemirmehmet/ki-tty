@@ -8,18 +8,22 @@ import {
   JudgeButtons,
   MoneyPic,
   MoreExamples,
-  NUMBERS,
+  NextButton,
   NumberChoices,
-  Piece,
   PickPlace,
+  Piece,
   PractiseButton,
   Scene,
   Spot,
   StartButton,
+  TapButton,
   Txt,
   WhyChooser,
+  at,
+  celebrate,
   money,
   moneyWords,
+  numberLine,
   pieceFromKey,
   pieceKey,
   sfx,
@@ -27,6 +31,7 @@ import {
   splitAmount,
   stacksOf,
   stacksTotal,
+  useFocusRecovery,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
@@ -36,7 +41,7 @@ import { CounterView, PriceTag, tagParts, useCounter } from "./Counter.tsx";
 import { bowlNumbers, swapOnce } from "./counter.ts";
 import { PLATES, PURSE, SIGN_A, TAG, TEN_COIN, plateAmount, tenOptions, tenPiece } from "./draws.ts";
 import type { PlateId } from "./draws.ts";
-import { DigitRow, FOCUS, NextButton, SignAndCard, useFocusTo, useFocusWhen, useOnce } from "./parts.tsx";
+import { DigitRow, FOCUS, STORY, SignAndCard, useFocusTo, useOnce } from "./parts.tsx";
 import { T } from "./text.ts";
 
 const both = (f: (lang: "de" | "tr") => string) => ({ de: f("de"), tr: f("tr") });
@@ -87,7 +92,7 @@ export function PayStep({ onNext }: { onNext: () => void }) {
       const { major, minor } = bowlNumbers(b);
       if (major === tag.major && minor === tag.minor) {
         setDone(true);
-        sfx.done();
+        celebrate(k, "step");
         k.say(T.pay.right, { mood: "happy", then: () => k.say(T.pay.see) });
         return;
       }
@@ -111,7 +116,7 @@ export function PayStep({ onNext }: { onNext: () => void }) {
           lit={done}
         />
       </Scene>
-      <Actions>{done ? <NextButton onClick={onNext} /> : <Hint line={T.pay.hint} />}</Actions>
+      <Actions>{done ? <NextButton quiet onClick={onNext} /> : <Hint line={T.pay.hint} />}</Actions>
     </>
   );
 }
@@ -131,17 +136,17 @@ export function TenStep({ onNext }: { onNext: () => void }) {
     onSettle: (b) => {
       const total = stacksTotal(b.rappen);
       if (total < 100) {
-        if (total > 0) k.say(NUMBERS[`n${total}`]);
+        if (total > 0) k.say(numberLine(total));
         return;
       }
       setOptions(tenOptions());
       setPart("choice");
-      k.say(NUMBERS.n100, { then: () => k.say(T.ten.ask, { mood: "thinking" }) });
+      k.say(numberLine(100), { then: () => k.say(T.ten.ask, { mood: "thinking" }) });
     },
   });
   useHelp(part === "choice" ? T.ten.askHelp : part === "done" ? T.shared.next : null);
   // The tenth coin empties the Kässeli and its stack leaves: focus goes to the first tag (UX C3), never to the page.
-  useFocusWhen(part === "choice", FOCUS.choice);
+  useFocusRecovery(STORY, FOCUS.choice, part === "choice");
 
   const pick = (n: number) => {
     k.cut();
@@ -149,7 +154,7 @@ export function TenStep({ onNext }: { onNext: () => void }) {
       setPart("done");
       const next = swapOnce(c.bowls, lang);
       if (next) c.show(next, undefined, "c100");
-      sfx.done();
+      celebrate(k, "step");
       k.say(T.ten.right, { mood: "happy", then: () => k.say(T.ten.tag) });
       return;
     }
@@ -192,7 +197,7 @@ export function TenStep({ onNext }: { onNext: () => void }) {
             <Hint line={T.ten.choiceHint} />
           </>
         )}
-        {part === "done" && <NextButton onClick={onNext} />}
+        {part === "done" && <NextButton quiet onClick={onNext} />}
       </Actions>
     </>
   );
@@ -246,7 +251,7 @@ export function TagsStep({ order, onNext }: { order: TagsOrder; onNext: () => vo
     // The placed tag leaves the row: focus goes to the next loose tag, at the end to Weiter.
     focusTo(next.length === 3 ? FOCUS.big : ".mp-loose .pl-piece");
     if (next.length === 3) {
-      sfx.done();
+      celebrate(k, "step");
       k.say(T.tags.right, { mood: "happy", then: () => k.say(T.tags.zero, { then: () => k.say(T.tags.two) }) });
     }
     return true;
@@ -283,7 +288,7 @@ export function TagsStep({ order, onNext }: { order: TagsOrder; onNext: () => vo
           </div>
         </PickPlace>
       </Scene>
-      <Actions>{done ? <NextButton onClick={onNext} /> : <Hint line={T.tags.hint} />}</Actions>
+      <Actions>{done ? <NextButton quiet onClick={onNext} /> : <Hint line={T.tags.hint} />}</Actions>
     </>
   );
 }
@@ -311,7 +316,7 @@ export function ClaimStep({ order: judgeOrder, onNext }: { order: readonly numbe
   // The verdict buttons leave: focus goes to the first check tag (UX C3), never to the page.
   useEffect(() => {
     if (verdict !== null) checks.current?.querySelector<HTMLElement>("button")?.focus();
-  }, [verdict === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [verdict === null]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the verdict buttons leave, not on each verdict value
 
   const judge = (id: "yes" | "no") => {
     k.cut();
@@ -328,7 +333,9 @@ export function ClaimStep({ order: judgeOrder, onNext }: { order: readonly numbe
       return;
     }
     setFound(true);
-    sfx.done();
+    // Her "no" caught KI-tty's claim: the tumble (B18) is this moment's one sound; otherwise her find celebrates.
+    if (verdict === "no") k.react("tumble", { item: <MoneyPic lang={lang} piece={TEN_COIN} size={36} /> });
+    else celebrate(k, "step");
     k.say(T.claim.oops, {
       mood: "confused",
       then: () => k.say(T.claim.thanks, { then: () => k.say(verdict === "no" ? T.shared.praise : T.claim.together, { then: () => k.say(T.claim.fix) }) }),
@@ -358,9 +365,9 @@ export function ClaimStep({ order: judgeOrder, onNext }: { order: readonly numbe
                   {order.map((rp) => {
                     const amount = a * 100 + rp;
                     return (
-                      <button
+                      <TapButton
                         key={rp}
-                        type="button"
+                        quiet
                         className="mp-check"
                         data-glow={found && rp === 50 ? "" : undefined}
                         aria-label={T.label.tag(amount, amount)[lang]}
@@ -368,7 +375,7 @@ export function ClaimStep({ order: judgeOrder, onNext }: { order: readonly numbe
                       >
                         <DigitRow lang={lang} minor={amount} label={T.label.tag(amount, amount)} />
                         <PlateMoney lang={lang} pieces={PLATE5[lang](rp)} size={30} />
-                      </button>
+                      </TapButton>
                     );
                   })}
                 </div>
@@ -393,7 +400,7 @@ export function ClaimStep({ order: judgeOrder, onNext }: { order: readonly numbe
           </>
         )}
         {verdict !== null && !found && <Hint line={T.claim.checkHint} />}
-        {found && <NextButton onClick={onNext} />}
+        {found && <NextButton quiet onClick={onNext} />}
       </Actions>
     </>
   );
@@ -422,7 +429,7 @@ export function WhyStep({ onNext }: { onNext: () => void }) {
   const [showC, setShowC] = useState(false);
   useHelp(done ? T.shared.next : null);
   // The reason cards leave with the right one: focus goes to Weiter.
-  useFocusWhen(done, FOCUS.big);
+  useFocusRecovery(STORY, FOCUS.big, done);
   const why = (id: string) => {
     k.cut();
     setShowC(false);
@@ -432,7 +439,6 @@ export function WhyStep({ onNext }: { onNext: () => void }) {
       k.say(T.why.right, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (id === "c") setShowC(true);
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC, { then: () => k.say(T.why.whyOnce) });
@@ -445,15 +451,15 @@ export function WhyStep({ onNext }: { onNext: () => void }) {
           <PlateMoney lang={lang} pieces={PLATE5[lang](50)} size={32} />
           {showC && (
             <span className="mp-small-tags">
-              <span className="mp-tag-chip">{money(lang, plateAmount(PLATES[lang][1]))}</span>
-              <span className="mp-tag-chip">{money(lang, plateAmount(PLATES[lang][0]))}</span>
+              <span className="mp-tag-chip">{money(lang, plateAmount(at(PLATES[lang], 1, "plate")))}</span>
+              <span className="mp-tag-chip">{money(lang, plateAmount(at(PLATES[lang], 0, "plate")))}</span>
             </span>
           )}
         </div>
       </Scene>
       <Actions>
         {done ? (
-          <NextButton onClick={onNext} />
+          <NextButton quiet onClick={onNext} />
         ) : (
           <>
             <WhyChooser reasons={REASONS} onPick={why} right="a" />

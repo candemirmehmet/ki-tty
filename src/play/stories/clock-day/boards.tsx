@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   DigitalClock,
+  FLY,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
+  NextButton,
   NumberChoices,
   Person,
   PickPlace,
@@ -21,6 +21,8 @@ import {
   TurnButton,
   Txt,
   WhyChooser,
+  celebrate,
+  must,
   sfx,
   showMe,
   useCounting,
@@ -99,8 +101,7 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
     } else if (step === "round2") {
       if (x >= 1440) {
         k.cut();
-        sfx.done();
-        k.react("cheer");
+        celebrate(k, "task");
         setDayDone(true);
         k.say(T.roundsDone, { mood: "happy" });
         return;
@@ -141,8 +142,8 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
       return;
     }
     k.setHat(null);
-    k.react("hop");
-    sfx.group();
+    // She caught KI-tty's night claim (B18): the one reaction for it, with its own sound.
+    k.react("tumble");
     to("round2");
     k.say(T.sunRight, { mood: "happy" });
     k.say(T.round2, { queue: true });
@@ -225,16 +226,12 @@ export function DayBoard({ start, step, to, onNext }: { start: DayStep; step: Da
             </div>
           )}
           {step === "round2" && dayDone && (
-            <BigButton
-              tone="go"
-              guide
+            <NextButton
               onClick={() => {
                 k.cut();
                 onNext();
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           )}
         </div>
       </Actions>
@@ -269,7 +266,7 @@ export function MomentsBoard({ onNext }: { onNext: () => void }) {
       k.say(T.sameEight, { queue: true });
       return;
     }
-    k.say(MOMENT_LINE[h]);
+    k.say(must(MOMENT_LINE[h], "moment line"));
     if (h === 18) k.say(T.predictSleep, { queue: true });
   };
   const settledRef = useRef(settled);
@@ -344,16 +341,12 @@ export function MomentsBoard({ onNext }: { onNext: () => void }) {
             />
           )}
           {done && (
-            <BigButton
-              tone="go"
-              guide
+            <NextButton
               onClick={() => {
                 k.cut();
                 onNext();
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           )}
         </div>
       </Actions>
@@ -476,7 +469,7 @@ export function FoldBoard({ onNext }: { onNext: () => void }) {
                     {lower}
                   </motion.div>
                 ) : (
-                  <motion.div layoutId="clockday-half" transition={{ duration: 0.6 }}>
+                  <motion.div layoutId="clockday-half" transition={FLY}>
                     {lower}
                   </motion.div>
                 )
@@ -524,16 +517,12 @@ export function FoldBoard({ onNext }: { onNext: () => void }) {
         <div className="clockday-acts">
           {folded && !done && <NumberChoices options={gap} picked={picked} onPick={pick} />}
           {done && (
-            <BigButton
-              tone="go"
-              guide
+            <NextButton
               onClick={() => {
                 k.cut();
                 onNext();
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           )}
         </div>
       </Actions>
@@ -560,8 +549,7 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
     cnt.clear();
     setCounting(false);
     if (id === "a") {
-      sfx.group();
-      k.react("cheer");
+      celebrate(k, "task");
       setDone(true);
       k.say(T.whyRight, { mood: "happy" });
       return;
@@ -615,16 +603,12 @@ export function WhyBoard({ onNext }: { onNext: () => void }) {
         <div className="clockday-acts">
           <AnimatePresence>
             {done && (
-              <BigButton
-                tone="go"
-                guide
+              <NextButton
                 onClick={() => {
                   k.cut();
                   onNext();
                 }}
-              >
-                <Txt line={KIT.next} /> ▶
-              </BigButton>
+              />
             )}
           </AnimatePresence>
         </div>

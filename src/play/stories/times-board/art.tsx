@@ -1,5 +1,5 @@
 // P01 pictures: Oma with her pencils, the row sign, the digit strip of step `nine`, the three path pictures, the trick card.
-import { Person, Txt } from "../../kit/index.ts";
+import { EMPH, Person, Txt } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 
 const INK = "#2B1D12";
@@ -64,7 +64,7 @@ const NINES = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90] as const;
 /** 09 18 27 ... 90, the tens in one ink, the ones in another. Each new `ringOnes` rings the ones 9, 8, 7 one after the other (calm: together). */
 export function DigitStrip({ ringOnes, calm }: { ringOnes: number; calm: boolean }) {
   return (
-    <div className="tb-strip" data-calm={calm || undefined} role="img" aria-label={NINES.map((n) => String(n).padStart(2, "0")).join(", ")}>
+    <div className="tb-strip" role="img" aria-label={NINES.map((n) => String(n).padStart(2, "0")).join(", ")}>
       {NINES.map((n, i) => {
         const s = String(n).padStart(2, "0");
         return (
@@ -74,7 +74,7 @@ export function DigitStrip({ ringOnes, calm }: { ringOnes: number; calm: boolean
               key={ringOnes > 0 && i < 3 ? `r${ringOnes}` : "o"}
               className="tb-ones"
               data-ring={ringOnes > 0 && i < 3 ? i : undefined}
-              style={ringOnes > 0 && i < 3 && !calm ? { animationDelay: `${i * 0.5}s` } : undefined}
+              style={ringOnes > 0 && i < 3 && !calm ? { animationDelay: `${i * EMPH.durationS}s` } : undefined}
             >
               {s[1]}
             </span>
@@ -91,10 +91,10 @@ export type Way = "left" | "right" | "two";
 export function WayPicture({ way }: { way: Way }) {
   const c = 18;
   const mid = (i: number) => i * c + c / 2 + 1;
-  const end = way === "left" ? [0, 1] : way === "right" ? [2, 1] : [1, 2];
+  const end: readonly [number, number] = way === "left" ? [0, 1] : way === "right" ? [2, 1] : [1, 2];
   const pts = [
-    [1, 0],
-    [1, 1],
+    [1, 0] as const,
+    [1, 1] as const,
     end,
   ].map(([x, y]) => `${mid(x)},${mid(y)}`);
   return (

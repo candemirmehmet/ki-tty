@@ -1,17 +1,22 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
   JudgeButtons,
   KIT,
+  MoreExamples,
+  NextButton,
   PickPlace,
   PractiseButton,
   Scene,
   StartButton,
+  TapButton,
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useKitty,
@@ -125,9 +130,9 @@ export function NeighboursStory() {
     k.cut();
     if (!agree) {
       s.next();
+      k.react("tumble", { item: <PlaceSvg place={0} s={2} /> });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.gentleYes, { then: () => count.run("h0", 4, { speak: true, then: () => k.say(T.gentleYesAfter, { mood: "curious" }) }) });
   };
@@ -136,10 +141,9 @@ export function NeighboursStory() {
     k.cut();
     if (id === "a") {
       s.next();
-      k.react("cheer");
+      celebrate(k, "task");
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     const again = () => k.say(T.pickAgain, { mood: "curious" });
     if (id === "b") k.say(T.gentleB, { then: () => count.run("h1", 3, { speak: true, then: again }) });
@@ -163,15 +167,9 @@ export function NeighboursStory() {
     k.say(T.menu);
   };
 
-  const next = (onClick: () => void) => (
-    <BigButton onClick={onClick}>
-      <Txt line={T.next} /> ▶
-    </BigButton>
-  );
+  const next = (onClick: () => void) => <NextButton onClick={onClick} />;
   const backBtn = (
-    <BigButton tone="plain" onClick={toChooser}>
-      ◀ <Txt line={T.back} />
-    </BigButton>
+    <BackPill arrowInName line={T.back} onClick={toChooser} />
   );
 
   // The second worked sum, on the same dot: the board changes at once, the new Worker says its own opening.
@@ -227,11 +225,7 @@ export function NeighboursStory() {
           {last ? (
             <PractiseButton guide={finished} onClick={() => s.go("practice")} />
           ) : (
-            <span className="nb-tap" data-guide={finished ? "tap" : undefined}>
-              <BigButton tone="go" onClick={() => openExtra(extra + 1)}>
-                <Txt line={T.nextExample} /> ▶
-              </BigButton>
-            </span>
+            <MoreExamples line={T.nextExample} guide={finished} onClick={() => openExtra(extra + 1)} />
           )}
         </Worker>
       );
@@ -327,16 +321,16 @@ export function NeighboursStory() {
                   <div className="nb-cards">
                     {EXTRAS.map((e, i) =>
                       e.op === g ? (
-                        <button
+                        <TapButton
                           key={i}
-                          type="button"
+                          quiet
                           className="nb-card"
                           data-seen={opened.includes(i)}
                           data-guide={i === nextCard ? "tap" : undefined}
                           onClick={() => openExtra(i)}
                         >
                           {e.a} {e.op} {e.b}
-                        </button>
+                        </TapButton>
                       ) : null,
                     )}
                   </div>

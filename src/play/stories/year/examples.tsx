@@ -9,7 +9,6 @@ import {
   ClockFace,
   ClockHand,
   Hint,
-  MONTHS,
   MonthSheet,
   MoreExamples,
   MountainIcon,
@@ -18,9 +17,11 @@ import {
   PractiseButton,
   Scene,
   Txt,
+  at,
+  celebrate,
   mod,
+  monthAt,
   pick,
-  sfx,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
@@ -93,7 +94,7 @@ export function IdeaBoard({ you, sweep, onMore, onPractise }: { you: number | nu
                 {MONTHS_1_12.map((m) => (
                   <AtPos key={m} pos={m} r={100} w={36} h={22}>
                     <span className="year-idea-month" data-long={isHill(m) || undefined}>
-                      {MONTHS[m - 1].short[lang]}
+                      {monthAt(m).short[lang]}
                     </span>
                   </AtPos>
                 ))}
@@ -258,7 +259,7 @@ function OmaPicture() {
 
 export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number; onBack: () => void; onMore?: () => void; onPractise: () => void }) {
   const k = useKitty();
-  const ex = EXAMPLES[idx];
+  const ex = at(EXAMPLES, idx, "year example");
   const last = idx === EXAMPLES.length - 1;
   const [picked, setPicked] = useState<number | null>(null);
   const [solved, setSolved] = useState(false);
@@ -269,7 +270,7 @@ export function ExampleScene({ idx, onBack, onMore, onPractise }: { idx: number;
     k.cut();
     setPicked(n);
     if (n === ex.right) {
-      sfx.group();
+      celebrate(k, "task");
       setSolved(true);
       k.say(ex.done, { mood: "happy" });
       k.say(doneLine, { queue: true });

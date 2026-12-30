@@ -1,4 +1,5 @@
 // A day as a chain of events: a start value, then each event takes, adds or doubles. Pure, no React.
+import { at, last } from "../../kit/at.ts";
 import { answerOptions } from "../../kit/practice.ts";
 import type { Who } from "../../kit/index.ts";
 
@@ -29,7 +30,8 @@ export function forward(ev: Ev, v: number): number {
 
 export function makeChain(set: SetId, start: number, events: readonly Ev[]): Chain {
   const values = [start];
-  for (const ev of events) values.push(forward(ev, values[values.length - 1]));
+  let v = start;
+  for (const ev of events) values.push((v = forward(ev, v)));
   return { set, events, values };
 }
 
@@ -71,16 +73,16 @@ const NEAR = [10, 5, 15, 20] as const;
  */
 export function predictOptions(chain: Chain, steep: boolean): number[] {
   const { events, values } = chain;
-  const st = values[0];
-  const end = values[values.length - 1];
+  const st = at(values, 0, "chain morning");
+  const end = last(values, "chain evening");
   let x = end;
   let ok = true;
-  for (let i = events.length - 1; i >= 0; i--) {
-    x = forward(events[i], x);
+  for (const ev of [...events].reverse()) {
+    x = forward(ev, x);
     if (x < 0) ok = false;
   }
-  const last = events[events.length - 1];
-  const lastOnly = moved(last, end, rightDir(last.op));
+  const lastEv = last(events, "chain events");
+  const lastOnly = moved(lastEv, end, rightDir(lastEv.op));
   const max = steep ? 100 : 40;
   const pool = [...(ok ? [x] : []), lastOnly, ...NEAR.flatMap((d) => [st - d, st + d])].filter(
     (c, i, all) => Number.isInteger(c) && c >= 0 && c <= max && c !== st && all.indexOf(c) === i,

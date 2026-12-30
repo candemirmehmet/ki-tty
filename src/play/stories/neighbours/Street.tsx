@@ -1,6 +1,6 @@
 // The street of four houses, the written sum beside it, and the digit pad.
 import type { ReactNode } from "react";
-import { Decision, Spot, nudgeWatch, pieceCaption, useKitty, useWatching } from "../../kit/index.ts";
+import { Decision, Spot, TapButton, pieceCaption, useKitty } from "../../kit/index.ts";
 import { MoneyPieces, Pieces, color } from "./art.tsx";
 import type { StreetKind } from "./lines.ts";
 import { linesFor } from "./lines.ts";
@@ -177,28 +177,17 @@ export function Written({ sum, res, carry = [], marks = [], cur = null, money = 
   );
 }
 
-/** Her digit is a decision: no digit carries the hand (it rings the house or the whole pad). Still during KI-tty's show. */
-export function DigitPad({ onPick }: { onPick: (d: number) => void }) {
+/** Her digit is a decision: no digit carries the hand (it rings the house or the whole pad). Still during KI-tty's show
+ *  (kit tap rule). `picked`: her last wrong digit keeps a neutral outline until her next pick (B11). */
+export function DigitPad({ onPick, picked = null }: { onPick: (d: number) => void; picked?: number | null }) {
   const k = useKitty();
-  const watching = useWatching();
   return (
     <Decision className="nb-pad-wrap">
       <div className="nb-pad" data-pop role="group" aria-label={k.t(T.digitsLabel)}>
         {Array.from({ length: 10 }, (_, d) => (
-          <button
-            key={d}
-            type="button"
-            aria-disabled={watching}
-            onClick={() => {
-              if (watching) {
-                nudgeWatch();
-                return;
-              }
-              onPick(d);
-            }}
-          >
+          <TapButton key={d} quiet data-picked={picked === d || undefined} onClick={() => onPick(d)}>
             {d}
-          </button>
+          </TapButton>
         ))}
       </div>
     </Decision>

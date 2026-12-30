@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Actions, KIT, PracticeBar, Scene, shuffle, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { Actions, KIT, PracticeBar, Scene, pickFrom, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { DoubleBoard } from "./double.tsx";
 import { IdeaScene } from "./examples.tsx";
@@ -44,7 +44,7 @@ export function TwiceStory() {
         k.say(T.predictAsk, { queue: true });
       }
       if (id === "three") setThreeOpts(threeOptions());
-      if (id === "pizza") setBigFirst(shuffle([true, false])[0]);
+      if (id === "pizza") setBigFirst(pickFrom([true, false]));
       if (id === "idea") {
         // cubeShow first: the cubes fly in from mount, so the narration runs with the show.
         k.say(T.cubeShow, { mood: "proud" });

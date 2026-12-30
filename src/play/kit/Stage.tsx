@@ -19,6 +19,7 @@ import { StartGate } from "./start.tsx";
 import { StepNav } from "./steps.tsx";
 import { KIT } from "./text.ts";
 import type { Lang } from "./types.ts";
+import { MOTION_VARS } from "./motion.ts";
 
 export function PlayProviders({ children }: { children: ReactNode }) {
   return (
@@ -36,7 +37,7 @@ export function Stage({ onHome, children }: { onHome?: () => void; children: Rea
   // Only a line she really did not hear shows the note; a missing voice no line needed stays quiet.
   const missing = useSyncExternalStore(onVoiceGap, () => voiceGapped(lang));
   return (
-    <div lang={HTML_LANG[lang]} className="frame pl-frame" data-calm={calm}>
+    <div lang={HTML_LANG[lang]} className="frame pl-frame" data-calm={calm} style={MOTION_VARS}>
       <header className="frame-bar">
         <h1 className="frame-logo">
           {APP_NAME}

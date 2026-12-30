@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../ui/lang.ts";
-import { DoorIcon, KIT, PawMark, useKitty, wasSeen } from "./kit/index.ts";
+import { DoorIcon, KIT, PawMark, preloadStory, useKitty, wasSeen } from "./kit/index.ts";
 import type { Category, StoryDef } from "./kit/index.ts";
 
 /** `seen` (U02): a quiet paw in the corner of a story she has opened; the tile keeps its size and name. */
@@ -81,7 +81,7 @@ export function Home({
     // Two lines, not one joined sentence: a recording is found by the exact text of a line.
     const next = resume ? KIT.resumeAsk : KIT.doorsAsk;
     k.say(KIT.greeting, { mood: "happy", then: () => k.say(next, { mood: "happy" }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: Home's greeting is said once
   return (
     <div className="pl-scene">
       {resume && !ask && <ResumeTile story={resume.story} onResume={resume.onResume} />}
@@ -100,7 +100,9 @@ export function CategoryScreen({ category, stories, onOpen }: { category: Catego
   useEffect(() => {
     // Two lines, as on the home screen, so each finds its recording.
     k.say(category.title, { mood: "curious", then: () => k.say(KIT.pickStory, { mood: "curious" }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the door's title is said once
+  // Her tap on a tile then opens the story without waiting for its code.
+  useEffect(() => stories.forEach(preloadStory), [stories]);
   return (
     <div className="pl-scene">
       <h2 className="pl-door-head" lang={HTML_LANG[k.lang]}>

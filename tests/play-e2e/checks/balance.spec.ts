@@ -1,4 +1,5 @@
 // Named checks of the story balance (R-S6), each with the story's tags so a story or package walk runs it.
+import { at } from "../../../src/play/kit/at.ts";
 import type { Page } from "@playwright/test";
 import { T } from "../../../src/play/stories/balance/text.ts";
 import { FREE, OPEN, expect, lineOf, test } from "../fixtures.ts";
@@ -139,7 +140,7 @@ test("walk:balance-shots: one picture of each step's first screen and of each wo
     await shot(page, info, "balance", `step-${i}`);
   }
   // The examples step opens the first example; each next one shows once the one before is solved.
-  await walk.goStep((await walk.stepsOfKind("practice"))[0] - 1);
+  await walk.goStep(at(await walk.stepsOfKind("practice"), 0, "practice step") - 1);
   for (const id of ["twins", "pears", "both"]) {
     await expect(page.locator(".pl-story .bl-eq").first()).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(1200);
@@ -220,7 +221,7 @@ test("walk:balance-three-boxes: the fourth example reaches three plates and her 
   only(info, "chrome", "tablet-landscape");
   test.setTimeout(480_000);
   await walk.open("balance");
-  await walk.goStep((await walk.stepsOfKind("practice"))[0] - 1);
+  await walk.goStep(at(await walk.stepsOfKind("practice"), 0, "practice step") - 1);
   for (const id of ["twins", "pears", "both"]) {
     await expect(page.locator(".pl-story .bl-eq").first()).toBeVisible({ timeout: 15_000 });
     const { h } = await roundOf(page);

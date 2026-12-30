@@ -1,6 +1,6 @@
 // Divide and conquer: find KI-tty in 16 sheds, first one by one, then by halving with a fence.
 import { useRef, useState } from "react";
-import { Actions, BigButton, Hint, KIT, MoreExamples, PracticeBar, PractiseButton, Scene, StartButton, TitleCard, Txt, sfx, useHelp, useKitty, useSteps } from "../../kit/index.ts";
+import { Actions, BackPill, BigButton, Hint, MoreExamples, NextButton, PracticeBar, PractiseButton, SHOW_BEAT, Scene, StartButton, TitleCard, Txt, sfx, useHelp, useKitty, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { BookExample } from "./Book.tsx";
 import { drawHide } from "./draws.ts";
@@ -105,7 +105,7 @@ export function HalvesStory() {
     const next = [...opened, i];
     setOpened(next);
     if (next.length >= 3) k.react("hop");
-    if (next.length === SLOW_LINES.length) k.later(300, () => sfx.group());
+    if (next.length === SLOW_LINES.length) k.later(SHOW_BEAT.short, () => sfx.group());
     k.say(SLOW_LINES[next.length - 1] ?? T.slowLong, {
       mood: next.length >= 3 ? "happy" : "curious",
     });
@@ -121,16 +121,12 @@ export function HalvesStory() {
   if (s.step === "practice" && practice.nums) {
     const back =
       practiceFrom === "idea" ? (
-        <BigButton tone="plain" onClick={() => s.go("idea")}>
-          ◀ <Txt line={T.backToIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToIdea} onClick={() => s.go("idea")} />
       ) : (
-        <BigButton tone="plain" onClick={() => goWith("examples", { keepEx: true })}>
-          ◀ <Txt line={T.backToExamples} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToExamples} onClick={() => goWith("examples", { keepEx: true })} />
       );
     return (
-      <HalvesRound key={`${s.visit}-${practice.round}`} band={practice.band} nums={practice.nums} back={back} bar={<PracticeBar practice={practice} />} />
+      <HalvesRound key={`${s.visit}-${practice.round}`} band={practice.band} nums={practice.nums} back={back} bar={(found) => <PracticeBar practice={practice} guide={found} />} />
     );
   }
 
@@ -144,37 +140,27 @@ export function HalvesStory() {
     };
     const back =
       exIndex > 0 ? (
-        <BigButton tone="plain" onClick={() => toExample(exIndex - 1)}>
-          ◀ <Txt line={T.prevExample} />
-        </BigButton>
+        <BackPill arrowInName line={T.prevExample} onClick={() => toExample(exIndex - 1)} />
       ) : from === "game" ? (
-        <BigButton
-          tone="plain"
+        <BackPill
+          arrowInName
+          line={T.backToGame}
           onClick={() => {
             k.cut();
-            sfx.page();
             setSolved(true);
             setExInGame(false);
           }}
-        >
-          ◀ <Txt line={T.backToGame} />
-        </BigButton>
+        />
       ) : from === "practice" ? (
-        <BigButton tone="plain" onClick={() => goWith("practice", { keepFrom: true })}>
-          ◀ <Txt line={T.backToPractice} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToPractice} onClick={() => goWith("practice", { keepFrom: true })} />
       ) : (
-        <BigButton tone="plain" onClick={() => s.go("idea")}>
-          ◀ <Txt line={T.backToIdea} />
-        </BigButton>
+        <BackPill arrowInName line={T.backToIdea} onClick={() => s.go("idea")} />
       );
     const menu = (
       <>
         {!last && <MoreExamples line={T.moreBtn} onClick={() => toExample(exIndex + 1)} />}
         {from === "game" ? (
-          <BigButton tone="go" onClick={() => s.go("decide")}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={() => s.go("decide")} />
         ) : (
           <PractiseButton onClick={() => goWith("practice", { practiceFrom: "examples" })} />
         )}
@@ -206,27 +192,24 @@ export function HalvesStory() {
         solved={solved}
         after={
           <>
-            {/* Plain and without "▶" (FT47): MoreExamples would change its look. */}
-            <BigButton
-              tone="plain"
+            {/* Without "▶" (FT47): the kit's MoreExamples, locked during a show (O5). */}
+            <MoreExamples
+              line={T.moreBtn}
+              arrow={false}
               onClick={() => {
                 k.cut();
                 sfx.page();
                 setExIndex(0);
                 setExInGame(true);
               }}
-            >
-              <Txt line={T.moreBtn} />
-            </BigButton>
-            <BigButton
+            />
+            <NextButton
               onClick={() => {
                 k.cut();
                 sfx.page();
                 s.to("decide");
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           </>
         }
       />
@@ -245,9 +228,7 @@ export function HalvesStory() {
         onRight={() => s.to("idea")}
         actions={
           <>
-            <BigButton tone="plain" onClick={() => goWith("examples", { exFrom: "idea" })}>
-              <Txt line={T.moreBtn} />
-            </BigButton>
+            <MoreExamples line={T.moreBtn} arrow={false} onClick={() => goWith("examples", { exFrom: "idea" })} />
             <PractiseButton onClick={() => goWith("practice", { practiceFrom: "idea" })} />
           </>
         }

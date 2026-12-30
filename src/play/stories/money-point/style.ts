@@ -11,19 +11,20 @@ export const MP_CSS = `
 .mp-tag { display: inline-flex; align-items: baseline; padding: 4px 16px; font-size: 26px; font-weight: 800; background: #fff8dd; border: 3px dashed #e0a800; border-radius: 12px; }
 .mp-tag[data-small] { font-size: 20px; padding: 2px 12px; }
 .mp-tag[data-lit] { background: #ffe27a; border-style: solid; }
-.mp-tag-r { color: #6C7BD9; }
+.mp-tag-r { color: var(--violet); }
 .mp-tag-u { margin-left: 0.3em; }
 .mp-tag-chip { display: inline-block; padding: 4px 12px; font-size: 20px; font-weight: 700; background: #fff8dd; border: 2px dashed #e0a800; border-radius: 10px; white-space: nowrap; }
 .mp-zero { color: #E4572E; font-weight: 900; }
-.mp-tag-chip[data-pulse="a"] .mp-zero, .mp-tag-chip[data-pulse="b"] .mp-zero { animation: mp-pulse 1.4s ease-in-out 2; }
-.mp-tag-chip[data-pulse="b"] .mp-zero { animation-delay: 1.4s; }
-@keyframes mp-pulse { 50% { transform: scale(1.5); } }
+.mp-tag-chip[data-pulse="a"] .mp-zero, .mp-tag-chip[data-pulse="b"] .mp-zero { display: inline-block; animation: mp-pulse var(--pl-emph-s) ease-in-out 2; }
+.mp-tag-chip[data-pulse="b"] .mp-zero { animation-delay: calc(var(--pl-emph-s) * 2); }
+@keyframes mp-pulse { 50% { transform: scale(var(--pl-emph)); } }
+.pl-frame[data-calm="true"] .mp-tag-chip .mp-zero { animation: none; }
 @media (prefers-reduced-motion: reduce) { .mp-tag-chip .mp-zero { animation: none !important; } }
 .mp-intro { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .mp-intro-goods { display: flex; align-items: center; gap: 16px; }
 .mp-piggy-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .mp-piggy { display: inline-flex; flex-direction: column; align-items: center; }
-.mp-piggy-show { margin-top: -6px; padding: 2px 10px; font-size: 22px; font-weight: 800; white-space: nowrap; background: #fff; border: 2px solid #2B1D12; border-radius: 8px; }
+.mp-piggy-show { margin-top: -6px; padding: 2px 10px; font-size: 22px; font-weight: 800; white-space: nowrap; background: #fff; border: 2px solid var(--ink); border-radius: 8px; }
 .mp-heap { display: flex; flex-wrap: wrap; max-width: 160px; gap: 2px; }
 .mp-plates { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .mp-plate-spot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 180px; min-height: 120px; padding: 8px; border-radius: 16px; }
@@ -35,10 +36,10 @@ export const MP_CSS = `
 .mp-sign { padding: 6px 18px; font-size: 34px; font-weight: 800; font-family: "Comic Sans MS", "Chalkboard SE", cursive; background: #fff; border: 3px solid #333; border-radius: 6px; transform: rotate(-3deg); }
 .mp-card { display: inline-flex; flex-direction: column; align-items: center; padding: 6px 14px; font-size: 28px; background: #fffaf0; border: 2px solid #c9a77a; border-radius: 8px; }
 .mp-card-top { font-size: 30px; font-weight: 800; }
-.mp-stand { display: inline-flex; flex-direction: column; align-items: center; min-width: 300px; background: #FFF8EE; border: 3px solid #2B1D12; border-radius: 14px 14px 6px 6px; overflow: hidden; }
-.mp-stand-awning { align-self: stretch; height: 22px; background: repeating-linear-gradient(90deg, #F7A8C4 0 26px, #FFF4E0 26px 52px); border-bottom: 3px solid #2B1D12; }
+.mp-stand { display: inline-flex; flex-direction: column; align-items: center; min-width: 300px; background: #FFF8EE; border: 3px solid var(--ink); border-radius: 14px 14px 6px 6px; overflow: hidden; }
+.mp-stand-awning { align-self: stretch; height: 22px; background: repeating-linear-gradient(90deg, #F7A8C4 0 26px, #FFF4E0 26px 52px); border-bottom: 3px solid var(--ink); }
 .mp-stand-sign { padding: 14px 16px 8px; }
-.mp-stand-board { display: flex; justify-content: flex-end; align-self: stretch; min-height: 26px; padding: 0 16px; background: #C98B5A; border-top: 3px solid #2B1D12; }
+.mp-stand-board { display: flex; justify-content: flex-end; align-self: stretch; min-height: 26px; padding: 0 16px; background: #C98B5A; border-top: 3px solid var(--ink); }
 .mp-stand-paw { margin-top: -18px; }
 .mp-check-sign { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .mp-checks-in { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
@@ -68,6 +69,6 @@ export const MP_CSS = `
 .mp-claim-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
 .mp-pair-tags { display: flex; gap: 28px; justify-content: center; }
 .mp-pair-tag { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.mp-slip { padding: 2px 10px; font-size: 18px; font-weight: 700; background: #fff; border: 2px solid #6C7BD9; border-radius: 6px; }
+.mp-slip { padding: 2px 10px; font-size: 18px; font-weight: 700; background: #fff; border: 2px solid var(--violet); border-radius: 6px; }
 @media (max-width: 520px) { .mp-bowls { gap: 12px; } .mp-tray { min-width: 130px; } }
 `;

@@ -1,6 +1,6 @@
 // The three examples: KI-tty turns the whole weeks on the wheel, she taps the day the rest leads to.
 import { useEffect, useState } from "react";
-import { Actions, BackArrow, Hint, KIT, MoreExamples, Person, PractiseButton, Scene, WEEKDAYS, pick as pickLine, sfx, useCounting, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, KIT, MoreExamples, Person, PractiseButton, Scene, WEEKDAYS, afterMisses, at, pick as pickLine, sfx, useCounting, useHelp, useKitty, useMisses, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { SunSvg } from "./art.tsx";
 import { BeadBar, Chip, WeekWheel, mod7, useWheel } from "./parts.tsx";
@@ -23,14 +23,13 @@ export const EXAMPLES: readonly Example[] = [
 
 export const splitSegs = (j: number): Seg[] => [...Array<Seg>(Math.floor(j / 7)).fill("week"), ...Array<Seg>(j % 7).fill("day")];
 
-/** The line for a wrong slice, and whether the rest is counted on the wheel. `misses` counts this one too. */
+/** The line for a wrong slice, and whether the rest is counted on the wheel. `misses` counts this one too (B12: the count after `MISS_HELP_AT`). */
 export function missFor(p: number, s: number, j: number, misses: number): { line: Bi; count: boolean } {
   const r = j % 7;
   if (r === 0) return { line: T.exMissZero, count: false };
-  if (misses >= 2) return { line: T.exMissCount, count: true };
-  if (p === mod7(s)) return { line: T.exMissStart, count: false };
-  if (r >= 2 && p === mod7(s + r - 1)) return { line: T.exMissToday, count: false };
-  return { line: T.exMissCount, count: true };
+  const count = { line: T.exMissCount, count: true };
+  const normal = p === mod7(s) ? { line: T.exMissStart, count: false } : r >= 2 && p === mod7(s + r - 1) ? { line: T.exMissToday, count: false } : count;
+  return afterMisses(misses, normal, count);
 }
 
 /**
@@ -45,6 +44,7 @@ export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWhe
   const answer = mod7(s + j);
   const [tried, setTried] = useState<readonly number[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
+  const misses = useMisses(`${s}+${j}`);
   const [counting, setCounting] = useState(false);
   const [counted, setCounted] = useState(false);
   const [stepped, setStepped] = useState<number | null>(null);
@@ -83,15 +83,14 @@ export function useDayPick(s: number, j: number, wheel: ReturnType<typeof useWhe
           setStepped(stepped + 1);
           sfx.ding(stepped + 1);
         } else {
-          sfx.lookAgain();
+          k.react("wrongPick");
           k.say(T.hintHop, { mood: "thinking" });
         }
         return;
       }
-      sfx.lookAgain();
-      const next = tried.includes(p) ? tried : [...tried, p];
-      setTried(next);
-      const miss = missFor(p, s, j, next.length);
+      setTried(tried.includes(p) ? tried : [...tried, p]);
+      // A slice tapped again is not a new miss (the count before B12 was her distinct wrong slices).
+      const miss = missFor(p, s, j, tried.includes(p) ? misses.count : misses.miss());
       k.react("wrongPick");
       k.say(miss.line);
       if (!miss.count) return;
@@ -123,7 +122,7 @@ export function ExampleBoard({ ex, first, last, onBack, onMore, onPractise }: { 
         <div className="cj-col">
           <div className="cj-card">
             <Person who={ex.who} size={56} />
-            <Chip pic={<SunSvg size={28} />} text={T.today(WEEKDAYS[ex.s].short)} />
+            <Chip pic={<SunSvg size={28} />} text={T.today(at(WEEKDAYS, ex.s, "weekday").short)} />
             <Chip text={`+${ex.j}`} />
           </div>
           <BeadBar total={ex.j} segs={splitSegs(ex.j)} size={16} split />

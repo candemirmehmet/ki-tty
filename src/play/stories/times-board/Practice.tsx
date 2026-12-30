@@ -5,14 +5,15 @@ import type { ReactNode } from "react";
 import {
   Actions,
   BackArrow,
-  HundredBoard,
   Hint,
+  HundredBoard,
   JudgeButtons,
   KIT,
   NumberChoices,
   PracticeBar,
   Scene,
   multiplesOf,
+  must,
   sfx,
   useCounting,
   useHelp,
@@ -22,7 +23,7 @@ import type { Band, BoardLayer, HundredBoardProps, Kitty, Practice } from "../..
 import { COLOR, PencilSvg, RowSign } from "./art.tsx";
 import { claimC, guessOf, nextNormal, nextSteep, pairOptions } from "./draws.ts";
 import type { Round } from "./draws.ts";
-import { PAIRS } from "./rows.ts";
+import { pairAt } from "./rows.ts";
 import { FillButton, Stage, useActionsFocus, useIdleTap, useKeys } from "./stage.tsx";
 import { T } from "./text.ts";
 
@@ -46,13 +47,13 @@ export interface TimesPractice {
   readonly bar: Practice<"n">;
 }
 
-const rowName = (r: number) => T.practice.rowLabel[r] ?? T.practice.rowLabel[2];
+const rowName = (r: number) => T.practice.rowLabel[r] ?? must(T.practice.rowLabel[2], "row label");
 
 /** Says a new round's first part: the ask (and KI-tty's guess), the pair line, or the claim. */
 function sayRound(k: Kitty, st: PState, first: boolean): void {
   const { round, guess } = st;
   if (round.kind === "B") {
-    const p = PAIRS[round.pair ?? 0];
+    const p = pairAt(round.pair ?? 0);
     k.say(T.steep.both[`${p.b}_${p.a}`] ?? T.steep.bothHint);
     return;
   }
@@ -143,7 +144,11 @@ function InOutRound({ round, guess, bar, back }: { round: Round; guess: "in" | "
         const right = picked === round.verdict;
         const line = round.verdict === "in" ? (right ? T.practice.rightIn : T.practice.lookIn) : right ? T.practice.rightOut : T.practice.lookOut;
         const after = () => k.say(T.practice.next);
-        k.say(line, { then: guess ? () => k.say(guess === round.verdict ? T.practice.kittyGood : T.practice.kittyOops, { then: after }) : after });
+        const kitty = () => {
+          if (guess !== round.verdict && right) k.react("tumble", { item: <PencilSvg size={40} /> });
+          k.say(guess === round.verdict ? T.practice.kittyGood : T.practice.kittyOops, { then: after });
+        };
+        k.say(line, { then: guess ? kitty : after });
       },
     });
     setPhase("paint");
@@ -187,12 +192,13 @@ function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNo
   const key = useKeys();
   const idle = useIdleTap();
   const act = useRef<HTMLDivElement>(null);
-  const P = PAIRS[round.pair ?? 0];
+  const P = pairAt(round.pair ?? 0);
   const { a, b } = P;
   const [phase, setPhase] = useState<"hunt" | "next" | "fill" | "paint" | "done">("hunt");
   const [big, setBig] = useState<readonly number[]>(() => multiplesOf(b, P.open));
   const [found, setFound] = useState<readonly number[]>([]);
   const [opts, setOpts] = useState<readonly number[]>([]);
+  const [picked, setPicked] = useState<number | null>(null);
   const [paint, setPaint] = useState<Paint | null>(() => ({ key: key(), layer: "big", cells: multiplesOf(b, P.open) }));
   const [rings, setRings] = useState<Rings | null>(null);
   const [focus] = useState<Focus>(() => ({ key: key() }));
@@ -220,7 +226,6 @@ function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNo
       }
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     if (n % b === 0) {
       k.say(T.steep.bothGentle);
@@ -231,11 +236,12 @@ function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNo
   const choose = (n: number) => {
     k.cut();
     if (n === P.right) {
+      setPicked(null);
       setPhase("fill");
       k.say(T.steep.nextRight);
       return;
     }
-    sfx.lookAgain();
+    setPicked(n);
     k.react("wrongPick");
     setRings({ key: key(), cells: P.both });
     k.say(T.steep.nextGentle);
@@ -307,7 +313,7 @@ function BothRound({ round, bar, back }: { round: Round; bar: Bar; back: ReactNo
       <Actions compact>
         <div ref={act} className="tb-act">
           {(phase === "hunt" || phase === "next" || phase === "fill") && back}
-          {phase === "next" && <NumberChoices options={opts} onPick={choose} />}
+          {phase === "next" && <NumberChoices options={opts} picked={picked} onPick={choose} />}
           {phase === "fill" && <FillButton onClick={fill} />}
           {(phase === "paint" || phase === "done") && bar(phase === "done")}
         </div>

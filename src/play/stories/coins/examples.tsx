@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { BigButton, KIT, MoreExamples, Person, Txt, sfx, useKitty } from "../../kit/index.ts";
+import { BackPill, BigButton, KIT, MoreExamples, Person, Txt, afterMisses, celebrate, useKitty, useMisses } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
+import { StampSvg } from "./art.tsx";
 import { HomePay, LandPay, YesNo } from "./parts.tsx";
 import type { Rel } from "./parts.tsx";
 import { KATZEN, POST } from "./money.ts";
@@ -26,15 +27,13 @@ export function ExampleScene({ idx, ...p }: ExProps & { idx: number }) {
 }
 
 /**
- * Back always; "Noch ein Beispiel" and "Jetzt üben" once the example is done. The "◀ ..." text button and
- * "Jetzt üben" without "▶" stay hand-made: the kit's BackArrow and PractiseButton would change what she reads (FT47).
+ * Back always; "Noch ein Beispiel" and "Jetzt üben" once the example is done. The way back is the kit BackPill with
+ * its own words (O5). "Jetzt üben" without "▶" stays hand-made: the kit's PractiseButton would change what she reads (FT47).
  */
 function Nav({ done, backLine, onBack, onMore, onPractise }: ExProps & { done: boolean }) {
   return (
     <div className="coins-acts">
-      <BigButton tone="plain" quiet onClick={onBack}>
-        ◀ <Txt line={backLine} />
-      </BigButton>
+      <BackPill arrowInName line={backLine} onClick={onBack} />
       {done && onMore && <MoreExamples line={T.exMore} quiet guide onClick={onMore} />}
       {done && (
         <BigButton tone="go" quiet guide={!onMore} onClick={onPractise}>
@@ -51,11 +50,10 @@ function MarketEx(p: ExProps) {
   useEffect(() => {
     k.setHat(null);
     k.say(T.ex1Scene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line (a new example is a new mount)
   return (
-    // Keyed by language: the bank and Papa's purse hold that language's money (K8).
+    // Not keyed by language: HomePay keeps Papa's purse through a switch in that language's money (B2).
     <HomePay
-      key={k.lang}
       amount={46}
       owner="papa"
       source="bank"
@@ -69,7 +67,7 @@ function MarketEx(p: ExProps) {
       help={T.helpNotes}
       doneHelp={p.onMore ? T.helpExDone : T.helpExDoneLast}
       onDone={(d) => {
-        sfx.done();
+        celebrate(k, "step");
         setDone(true);
         k.say(T.ex1Done, { mood: "happy", queue: d.swapped });
       }}
@@ -83,11 +81,12 @@ function LetterEx(p: ExProps) {
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
   const answered = useRef(false);
   const [done, setDone] = useState(false);
-  const [tries, setTries] = useState(0);
+  // Her envelopes that were not lighter (B12; the example is one mount).
+  const misses = useMisses("letter");
   useEffect(() => {
     k.setHat(null);
     k.say(T.ex2Scene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line
 
   const answer = (x: "yes" | "no") => {
     // A double tap on the verdict answers once.
@@ -99,12 +98,14 @@ function LetterEx(p: ExProps) {
   };
   const onExact = (_list: number[], rel: Rel): boolean => {
     if (rel === "lighter") {
-      sfx.done();
+      celebrate(k, "step");
+      // Her lighter envelope shows KI-tty's biggest first was not the lightest: KI-tty tumbles (B18).
+      k.react("tumble", { item: <StampSvg value={6} width={30} /> });
       setDone(true);
       k.say(T.ex2Done, { mood: "happy", then: () => k.say(ans === "no" ? T.youWereRight : T.goodCheck) });
       return true;
     }
-    setTries((t) => t + 1);
+    misses.miss();
     k.say(rel === "same" ? T.same : T.heavier);
     return false;
   };
@@ -119,7 +120,7 @@ function LetterEx(p: ExProps) {
       pic={<Person who="babaanne" size={40} />}
       hint={done ? null : ans === null ? T.hintLightest : T.ex2Build}
       help={done ? (p.onMore ? T.helpExDone : T.helpExDoneLast) : ans === null ? T.ex2Ask : T.ex2Help}
-      guideValue={tries >= 2 ? POST.mid : undefined}
+      guideValue={afterMisses(misses.count, undefined, POST.mid)}
       actions={
         <>
           {ans === null && <YesNo onPick={answer} />}
@@ -138,7 +139,7 @@ function HatEx(p: ExProps) {
   useEffect(() => {
     k.setHat(null);
     k.say(T.ex3Scene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line
 
   const answer = (x: "yes" | "no") => {
     if (answered.current) return;
@@ -149,7 +150,7 @@ function HatEx(p: ExProps) {
   };
   // At 8 biggest first is already the lightest: every exact purse ends the example.
   const onExact = (_list: number[], rel: Rel): boolean => {
-    sfx.done();
+    celebrate(k, "step");
     setDone(true);
     k.say(rel === "heavier" ? T.kittyLighter : T.sameLight, {
       then: () => k.say(T.winWhy, { then: () => k.say(ans === "yes" ? T.youWereRight : T.goodCheck) }),

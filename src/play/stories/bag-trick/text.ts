@@ -2,7 +2,7 @@
 // without native review (ADR-0015). Lines marked "added" were not in the reviewed script: the engineer split
 // or reused scripted words where a screen needed its own hint or card.
 import { count } from "../../kit/numbers.ts";
-import { KIT, variants } from "../../kit/index.ts";
+import { KIT, at, variants } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 
 const NUT = { de: ["Nuss", "Nüsse"], tr: "ceviz" } as const;
@@ -21,7 +21,7 @@ export const trGen = (who: Who): string => TR_GEN[who].toLocaleLowerCase("tr");
 const WHO_ORDER: readonly Who[] = ["papa", "mama", "dede", "babaanne"];
 /** The variants key of a person, for `pick(T.reveal, whoKey(who))`. */
 export const whoKey = (who: Who): number => WHO_ORDER.indexOf(who);
-const byWho = (make: (who: Who) => Bi) => variants([0, 1, 2, 3], (i) => make(WHO_ORDER[i]));
+const byWho = (make: (who: Who) => Bi) => variants([0, 1, 2, 3], (i) => make(at(WHO_ORDER, i)));
 
 export const T = {
   title: { de: "Papas Zaubertrick mit dem Geheimsack", tr: "Babanın sihirli torbası" }, // NEW

@@ -1,9 +1,9 @@
 // The Guetzli trays of the main scene, the mystery box and the row of jumps under the magnifier.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { useKitty } from "../../kit/index.ts";
+import { GuetzliSvg, POP, calmMotion, useKitty } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
-import { GuetzliSvg, MagnifierSvg } from "./art.tsx";
+import { MagnifierSvg } from "./art.tsx";
 
 const RING_BG = ["#fff1c9", "#d9f2ee", "#ffe0dc", "#e4e6fb", "#e9f6d8"] as const;
 const CELL = 24;
@@ -44,6 +44,7 @@ export function Tray({ n, filled, building, count }: { n: number; filled: number
             style={{ ...style, background: RING_BG[(cell.ring - 1) % RING_BG.length] }}
             initial={calm ? { opacity: 0 } : { scale: 0 }}
             animate={calm ? { opacity: 1 } : { scale: 1 }}
+            transition={calmMotion(calm, POP)}
           >
             <GuetzliSvg size={CELL - 2} />
             {badge !== null && <span className="pa-badge">{badge}</span>}
@@ -69,7 +70,7 @@ export function Jumps({ jumps }: { jumps: readonly (number | string)[] }) {
           className="pa-jump"
           initial={calm ? { opacity: 0 } : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: calm ? 0 : i * 0.25 }}
+          transition={calmMotion(calm, { delay: i * 0.25 })}
         >
           +{j}
         </motion.span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PracticeBar, useKitty, usePractice, useSteps } from "../../kit/index.ts";
+import { PracticeBar, at, useKitty, usePractice, useSteps } from "../../kit/index.ts";
 import type { StepDef } from "../../kit/index.ts";
 import { DaysBoard } from "./days.tsx";
 import { EXAMPLES, ExampleScene, IdeaBoard } from "./examples.tsx";
@@ -53,13 +53,13 @@ export function YearStory() {
   });
   useEffect(() => {
     sayWeek();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the week's opening lines, once per visit
 
   const openEx = (i: number) => {
     k.cut();
     setIdeaSwept(true);
     setExIdx(i);
-    k.say(EXAMPLES[i].line, { mood: "curious" });
+    k.say(at(EXAMPLES, i, "year example").line, { mood: "curious" });
   };
   const toPractice = () => s.go("practice");
   const key = `${s.visit}-${s.step}`;

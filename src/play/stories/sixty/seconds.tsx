@@ -2,7 +2,7 @@
 // the clock that runs is the subject, nothing presses her). At 60 the big hand steps one mark and a minute token
 // flies to the shelf. While it runs, KI-tty counts every fifth second with the number voice (not in calm mode).
 import { useEffect, useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, DigitalClock, KIT, Scene, Txt, clockDigits, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, NextButton, BigButton, ClockFace, DigitalClock, Scene, Txt, clockDigits, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSweep, HandKind } from "../../kit/index.ts";
 import { Board, FACE, FaceDisc, FaceTap, HintBox, LABELS60, MARGIN, SEC_COLOR, Shelf, SixtyLook, useTokens } from "./parts.tsx";
 import { T } from "./text.ts";
@@ -50,7 +50,7 @@ export function SecondsBoard({ onNext }: { onNext: () => void }) {
     // 30 and 60 have their own lines (secHalf, secDone); nothing lights up, the count is only heard.
     else if (sec > 0 && sec < 60 && sec % 5 === 0 && !k.calm) c.run("five", 1, { say: () => String(sec), step: 1 });
     if (sec === 60) endRound();
-  }, [sec]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sec]); // eslint-disable-line react-hooks/exhaustive-deps -- once per tick only; the effect reads this render's phase, k and endRound, so nothing is stale
 
   useHelp(phase === "ready" ? T.helpStart : phase === "run" ? T.helpRun : phase === "done" ? T.helpSecDone : null);
 
@@ -132,16 +132,12 @@ export function SecondsBoard({ onNext }: { onNext: () => void }) {
             <BigButton tone="plain" onClick={start}>
               <Txt line={T.btnRoundAgain} />
             </BigButton>
-            <BigButton
-              tone="go"
-              guide
+            <NextButton
               onClick={() => {
                 k.cut();
                 onNext();
               }}
-            >
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            />
           </>
         )}
       </Actions>

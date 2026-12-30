@@ -5,15 +5,17 @@ import { useRef, useState } from "react";
 import {
   Actions,
   GridAt,
-  HundredBoard,
   Hint,
+  HundredBoard,
   JudgeButtons,
   PractiseButton,
   Scene,
   StartButton,
   Txt,
   WhyChooser,
+  celebrate,
   multiplesOf,
+  must,
   sfx,
   useCounting,
   useHelp,
@@ -51,7 +53,7 @@ const rim = (id: string, cells: readonly number[], color: string = COLOR.second)
 const dots = (cells: readonly number[]): BoardLayer => ({ id: "two", cells, look: "dots", color: COLOR.dots, state: T.cell.dots });
 // Only step two's sign lists numbers (2, 4, 6: KI-tty's three hops). Five and nine show the row name alone, so none of
 // her landings is printed beside the board (script steps 3 and 4).
-const sign = (r: number) => <RowSign name={T.practice.rowLabel[r]} nums={r === 2 ? [2, 4, 6] : undefined} />;
+const sign = (r: number) => <RowSign name={must(T.practice.rowLabel[r], "row label")} nums={r === 2 ? [2, 4, 6] : undefined} />;
 const onlyTwo = multiplesOf(2).filter((n) => n % 4 !== 0);
 
 /** Closures made at mount (a show's onDone) speak through this, so they use KI-tty as she is when they run. */
@@ -118,7 +120,7 @@ function IntroPart({ onStart }: { onStart: () => void }) {
         <Stage col={<Oma size={110} />}>{(pitch) => <HundredBoard pitch={pitch} label={T.board.label} />}</Stage>
       </Scene>
       <Actions compact>
-        <StartButton guide onClick={onStart} />
+        <StartButton onClick={onStart} />
       </Actions>
     </>
   );
@@ -188,7 +190,6 @@ function RowPart({ r, onNext }: { r: 2 | 5; onNext: () => void }) {
       k.say(T.any.predictRight);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(L.predictGentle);
   };
@@ -346,7 +347,6 @@ function NinePart({ onNext }: { onNext: () => void }) {
       k.say(T.nine.wayRightAns);
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     // Normal: the paw's dotted way and the two rings; calm: only the two cells ring (script step 4 flow 3).
     if (!k.calm) {
@@ -384,7 +384,6 @@ function NinePart({ onNext }: { onNext: () => void }) {
       k.say(T.nine.onesRight, { then: () => k.say(T.nine.ninety, { then: () => k.say(T.any.next) }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setRingOnes((x) => x + 1);
     k.say(T.nine.onesGentle);
@@ -521,7 +520,7 @@ function FourPart({ onNext }: { onNext: () => void }) {
     <>
       <Scene>
         <Stage
-          sign={<RowSign name={T.practice.rowLabel[4]} />}
+          sign={<RowSign name={must(T.practice.rowLabel[4], "row label")} />}
           col={
             <>
               {hint && <Hint line={hint} />}
@@ -615,13 +614,11 @@ function BothPart({ onNext }: { onNext: () => void }) {
     if (phase !== "ask") return;
     k.cut();
     if (n % 2 !== 0) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.both.gentleWhite);
       return;
     }
     if (n % 4 === 0) {
-      sfx.lookAgain();
       k.react("wrongPick");
       k.say(T.both.gentle);
       return;
@@ -639,7 +636,7 @@ function BothPart({ onNext }: { onNext: () => void }) {
     <>
       <Scene>
         <Stage
-          sign={<RowSign name={T.practice.rowLabel[4]} nums={[4, 8, 12]} />}
+          sign={<RowSign name={must(T.practice.rowLabel[4], "row label")} nums={[4, 8, 12]} />}
           col={
             <>
               {hint && <Hint line={hint} />}
@@ -689,11 +686,10 @@ function WhyPart({ onRight }: { onRight: () => void }) {
   const pick = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       onRight();
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC, { then: () => k.say(T.why.once) });
   };

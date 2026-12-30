@@ -3,16 +3,15 @@
 import { useState } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   DigitalClock,
-  KIT,
   MathCard,
+  NextButton,
   PASSED_COLOR,
   Person,
   Scene,
-  Txt,
   WhyChooser,
+  celebrate,
   pick,
   sfx,
   useCounting,
@@ -44,8 +43,7 @@ export function Fives({ onNext }: { onNext: () => void }) {
       k.say(pick(T.fivesAt, 5 * n));
       return;
     }
-    sfx.group();
-    k.react("cheer");
+    celebrate(k, "task");
     setWave((w) => w + 1);
     k.say(T.fivesFull, { mood: "proud" });
     k.say(T.fivesIdea, { queue: true });
@@ -108,9 +106,7 @@ export function Fives({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         {full ? (
-          <BigButton guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         ) : (
           <HintBox line={pick(T.hintTo, atN + 1)} />
         )}
@@ -179,9 +175,7 @@ export function Why({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions>
         {done ? (
-          <BigButton guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={onNext} />
         ) : (
           <HintBox line={T.hintWhy} tap />
         )}

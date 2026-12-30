@@ -1,7 +1,7 @@
 // The idea screen and the three family examples (sub-screens of the idea step).
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, Card, CountBadge, Grid, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, CountBadge, Grid, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, at, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { HeapSvg, PatchSvg, PotSvg, TinSvg, TulipBagSvg, TurtleSvg } from "./art.tsx";
 import { CENTRE, LINES, LO_SHU, SOLUTIONS, lineSum } from "./logic.ts";
@@ -25,7 +25,7 @@ export function IdeaScreen({ onMore, onPractise }: { onMore: () => void; onPract
               ground={<PatchSvg />}
               reserve={CHIP_RESERVE}
             >
-              <LineChips n={3} sums={sums} glow={sums.map(() => true)} labels={(li) => T.lineAria(li, sums[li])} />
+              <LineChips n={3} sums={sums} glow={sums.map(() => true)} labels={(li) => T.lineAria(li, at(sums, li, "line sum"))} />
             </Grid>
             <div className="magic-square-idea-side">
               <TurtleSvg size={130} />
@@ -113,7 +113,7 @@ export const EXAMPLES: readonly Example[] = [
 
 export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number; onBack: () => void; onMore?: () => void; onPractise: () => void }) {
   const k = useKitty();
-  const ex = EXAMPLES[idx];
+  const ex = at(EXAMPLES, idx, "magic-square example");
   const last = onMore === undefined;
   const [picked, setPicked] = useState<number | null>(null);
   const done = picked === ex.right;
@@ -122,7 +122,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
 
   useEffect(() => {
     k.say(ex.line, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the example's line, once (the screen is keyed per example)
 
   const pick = (x: number) => {
     k.cut();
@@ -132,7 +132,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
       k.say(ex.rightLine, { mood: "happy" });
       return;
     }
-    sfx.lookAgain();
+    k.react("wrongPick");
     k.say(ex.miss(x), { mood: "thinking" });
   };
 
@@ -149,7 +149,7 @@ export function ExampleScreen({ idx, onBack, onMore, onPractise }: { idx: number
               {ex.badge !== null && <CountBadge n={ex.badge} />}
             </div>
             {done && (
-              <div className="magic-square-chip" data-glow data-calm={k.calm || undefined} style={{ position: "relative", width: 64, height: 64, fontSize: 26 }} aria-hidden="true">
+              <div className="magic-square-chip pl-glow" data-glow style={{ position: "relative", width: 64, height: 64, fontSize: 26 }} aria-hidden="true">
                 {ex.right}
               </div>
             )}

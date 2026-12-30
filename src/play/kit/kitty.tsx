@@ -2,11 +2,11 @@
 // draws her with her bubble and the prototype's reactions (purr, sneeze, sleep, eyes on the pointer).
 // None of the reactions run in calm mode.
 import { motion, useAnimate } from "motion/react";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useCalmMode } from "../../ui/calm.tsx";
 import { CATS, KiTty } from "../../ui/KiTty.tsx";
-import type { CatId } from "../../ui/KiTty.tsx";
+import type { CatId, LookSource } from "../../ui/KiTty.tsx";
 import { HTML_LANG } from "../../ui/lang.ts";
 import { useLanguage } from "../../ui/language.tsx";
 import { readStored, writeStored } from "../../ui/storage.ts";
@@ -14,19 +14,27 @@ import { AppleSvg, HeartSvg, SpeakerIcon } from "./art.tsx";
 import { DECISION_SELECTOR, helpNow, showMe } from "./guide.tsx";
 import { MAX_LINE } from "./limits.ts";
 import { isWatching, nudgeWatch } from "./turn.tsx";
-import { setSoundEnabled, sfx } from "./sound.ts";
+import { setSoundEnabled, sfx, wrongPickSound } from "./sound.ts";
 import { dropQueued, isSpeaking, setSpeechEnabled, speak, stopSpeech, speakLine } from "./speech.ts";
 import { KIT } from "./text.ts";
 import { WRONG_PICK } from "./tuning.ts";
 import type { Bi, Lang, Mood } from "./types.ts";
+import { calmMotion } from "./motion.ts";
+import { POP } from "./tuning.ts";
 
-export type Reaction = "hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick";
+type Reaction = "hop" | "dance" | "sneeze" | "tumble" | "squash" | "search" | "cheer" | "wrongPick";
 
 export interface SayOptions {
   readonly mood?: Mood;
   /** Speak after the current line instead of cutting it off. The bubble changes at once. */
   readonly queue?: boolean;
-  /** Runs when this line is over, unless another line or the home button came first. */
+  /**
+   * Runs once when this line is over: said by a clip or the device voice, cut by an aside (replay, the help button,
+   * a hint click: it runs after the aside), silent (sound off, no voice: after the time the line would take), or a
+   * lost end event (at the latest twice that time plus 4 s). Before her first tap the line waits, and so does `then`.
+   * Only a new line without `queue`, `k.cut()`, a step change and the home button drop it. So a story never needs a
+   * timer of its own as a fallback for `then` (no `sayThen`, no fixed `later` beside a `then`).
+   */
   readonly then?: () => void;
 }
 
@@ -38,8 +46,9 @@ export interface Kitty {
   say(line: Bi, opts?: SayOptions): void;
   setMood(mood: Mood): void;
   /**
-   * A body reaction. "cheer" is a dance with hearts, a purr and a tada. "wrongPick" (her wrong pick) only sets
-   * the `WRONG_PICK` mood: no sound, no body move. Only the mood changes in calm mode.
+   * A body reaction. "cheer" is a dance with hearts, a purr and a tada. "wrongPick" (her wrong pick) sets the
+   * `WRONG_PICK` mood and plays its sound only if `WRONG_PICK.sound` (O1: none); no body move. "tumble" is the one
+   * reaction when she catches KI-tty's own mistake. Only the mood changes in calm mode.
    */
   react(reaction: Reaction, opts?: { item?: ReactNode }): void;
   /** Something on her head (a plate, a crown of blocks), or null. */
@@ -60,21 +69,41 @@ interface Effect {
   readonly item?: ReactNode;
 }
 
-interface Inner extends Kitty {
+// Three contexts (P5): the actions never change, the settings change on a language, calm or sound switch, and what
+// she says and shows changes with every line. Stories read the first two through useKitty(), so a new line
+// re-renders only her panel, not the story under it.
+interface Actions {
+  say(line: Bi, opts?: SayOptions): void;
+  setMood(mood: Mood): void;
+  react(reaction: Reaction, opts?: { item?: ReactNode }): void;
+  setHat(hat: ReactNode | null): void;
+  later(ms: number, fn: () => void): void;
+  cut(): void;
+  /** Her mood now (a read, not a subscription). */
+  moodNow(): Mood;
+  setSoundOn(on: boolean): void;
+  setOverride(text: string | null): void;
+  /** A line said as an aside (the help button): a pending `then` runs after it, so the help never strands a step. */
+  tell(line: Bi, mood?: Mood): void;
+  reset(): void;
+  /** Stops speech, pending `then` and `later`, and kit counting; keeps mood and hat. */
+  interrupt(): void;
+}
+
+interface Settings {
+  readonly lang: Lang;
+  readonly calm: boolean;
+  readonly cat: CatId;
+  readonly soundOn: boolean;
+}
+
+interface Shown {
+  readonly mood: Mood;
   readonly line: Bi;
   readonly override: string | null;
   readonly effect: Effect;
   readonly hat: ReactNode | null;
   readonly hearts: readonly number[];
-  readonly cat: CatId;
-  readonly soundOn: boolean;
-  setSoundOn(on: boolean): void;
-  setOverride(text: string | null): void;
-  /** A line that leaves a pending `then` alone (the help button): `say` would drop it and strand the step. */
-  tell(line: Bi, mood?: Mood): void;
-  reset(): void;
-  /** Stops speech, pending `then` and `later`, and kit counting; keeps mood and hat. */
-  interrupt(): void;
 }
 
 // Kit parts that run their own timers (counting) stop with KI-tty.
@@ -91,36 +120,69 @@ const CAT_KEY = "ki-tty.cat";
 const SOUND_KEY = "ki-tty.sound";
 const SLEEP_AFTER = 30_000;
 
-const Ctx = createContext<Inner | undefined>(undefined);
+const ActionsCtx = createContext<Actions | undefined>(undefined);
+const SettingsCtx = createContext<Settings | undefined>(undefined);
+const ShownCtx = createContext<Shown | undefined>(undefined);
 
 /** In development, names a line too long for her bubble (`text:check` catches most; this catches built lines). */
 function warnLong(l: Bi, lang: Lang): void {
   if (import.meta.env.DEV && l[lang].length > MAX_LINE) console.warn("[kit] line over", MAX_LINE, "characters:", l.de.slice(0, 60));
 }
 
-function useInner(): Inner {
-  const k = useContext(Ctx);
-  if (k === undefined) throw new Error("useKitty needs the play stage");
-  return k;
+function need<T>(v: T | undefined): T {
+  if (v === undefined) throw new Error("useKitty needs the play stage");
+  return v;
 }
 
+function useActions(): Actions {
+  return need(useContext(ActionsCtx));
+}
+
+function useSettings(): Settings {
+  return need(useContext(SettingsCtx));
+}
+
+/**
+ * KI-tty for a story. The object changes only with the language or calm mode, never with a line, so a story is not
+ * re-rendered while she speaks. `mood` is read at the time it is read (no re-render when it changes).
+ */
 export function useKitty(): Kitty {
-  return useInner();
+  const a = useActions();
+  const { lang, calm } = useSettings();
+  return useMemo<Kitty>(
+    () => ({
+      lang,
+      calm,
+      get mood() {
+        return a.moodNow();
+      },
+      t: (l) => l[lang],
+      say: a.say,
+      setMood: a.setMood,
+      react: a.react,
+      setHat: a.setHat,
+      later: a.later,
+      cut: a.cut,
+    }),
+    [a, lang, calm],
+  );
 }
 
-/** For the app shell only: clear KI-tty between screens. */
 /** The cat she plays with (`StartGate` shows it). */
 export function useKittyCat(): CatId {
-  return useInner().cat;
+  return useSettings().cat;
 }
 
+/** For the app shell only: clear KI-tty between screens. Stable for the life of the stage. */
 export function useKittyControl(): { reset(): void; interrupt(): void } {
-  return useInner();
+  return useActions();
 }
 
 /** For the settings: the sound switch. */
 export function useSoundSwitch(): { soundOn: boolean; setSoundOn(on: boolean): void } {
-  return useInner();
+  const a = useActions();
+  const { soundOn } = useSettings();
+  return { soundOn, setSoundOn: a.setSoundOn };
 }
 
 export function KittyProvider({ children }: { children: ReactNode }) {
@@ -145,6 +207,9 @@ export function KittyProvider({ children }: { children: ReactNode }) {
   const moodRef = useRef(mood);
   moodRef.current = mood;
   const timers = useRef<number[]>([]);
+  const heartTimers = useRef(new Set<number>());
+  // Set by the sleep effect: a line that wakes her starts her next quiet spell.
+  const rearmSleep = useRef<() => void>(() => {});
   // Asleep after 30 quiet seconds: only her look changes, the bubble keeps the line she may be thinking about.
   const sleep = useRef<{ asleep: boolean; before: Mood }>({ asleep: false, before: "curious" });
   // `seq` moves on with every new line, `epoch` with every reset: a `then` runs only if neither moved.
@@ -167,14 +232,34 @@ export function KittyProvider({ children }: { children: ReactNode }) {
     speakLine(lineRef.current, lang, { aside: true });
   }, [lang]);
 
-  // Left alone for 30 s she falls asleep; any click or key wakes her.
+  // Left alone for 30 s she falls asleep; any click or key wakes her. One timer per quiet spell (P12): it is set
+  // again by each click or key, and only when it ends with KI-tty talking, a show running or a decision on screen does
+  // it look again every 2 s until they are over (the old always-on 2 s check, now only after 30 quiet seconds).
   useEffect(() => {
     if (calm) return;
-    let last = Date.now();
     let wakeTimer = 0;
+    let sleepTimer = 0;
     const z = sleep.current;
+    const busy = () => isSpeaking() || isWatching() || document.querySelector(DECISION_SELECTOR) !== null;
+    const arm = (ms: number) => {
+      window.clearTimeout(sleepTimer);
+      sleepTimer = window.setTimeout(check, ms);
+    };
+    const check = () => {
+      if (z.asleep) return;
+      if (busy()) {
+        // Still busy: count the 30 s from when it is over, to within the 2 s of the old check.
+        sleepTimer = window.setTimeout(() => (busy() ? check() : arm(SLEEP_AFTER)), 2000);
+        return;
+      }
+      z.asleep = true;
+      z.before = moodRef.current;
+      setMood("sleepy");
+    };
+    arm(SLEEP_AFTER);
+    rearmSleep.current = () => arm(SLEEP_AFTER);
     const act = (e: Event) => {
-      last = Date.now();
+      arm(SLEEP_AFTER);
       if (!z.asleep) return;
       z.asleep = false;
       setMood(z.before);
@@ -188,18 +273,11 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(wakeTimer);
       wakeTimer = window.setTimeout(() => setOverride(null), 1500);
     };
-    const tick = window.setInterval(() => {
-      // No sleep while she is deciding: a decision (practice included) on screen keeps her awake.
-      if (isSpeaking() || isWatching() || document.querySelector(DECISION_SELECTOR) !== null) last = Date.now();
-      if (z.asleep || Date.now() - last < SLEEP_AFTER) return;
-      z.asleep = true;
-      z.before = moodRef.current;
-      setMood("sleepy");
-    }, 2000);
     window.addEventListener("pointerdown", act);
     window.addEventListener("keydown", act);
     return () => {
-      window.clearInterval(tick);
+      window.clearTimeout(sleepTimer);
+      rearmSleep.current = () => {};
       window.removeEventListener("pointerdown", act);
       window.removeEventListener("keydown", act);
       window.clearTimeout(wakeTimer);
@@ -208,22 +286,13 @@ export function KittyProvider({ children }: { children: ReactNode }) {
     };
   }, [calm]);
 
-  const value: Inner = useMemo<Inner>(() => {
+  // Every action reads refs and state setters only, so the object is made once.
+  const actions: Actions = useMemo<Actions>(() => {
     const later = (ms: number, fn: () => void) => {
       timers.current.push(window.setTimeout(fn, ms));
     };
-    return {
-      lang,
-      calm,
-      mood,
-      line,
-      override,
-      effect,
-      hat,
-      hearts,
-      cat,
-      soundOn,
-      t: (l) => l[lang],
+    const value: Actions = {
+      moodNow: () => moodRef.current,
       say(l, opts = {}) {
         warnLong(l, langRef.current);
         setOverride(null);
@@ -231,6 +300,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         if (sleep.current.asleep) {
           // A new line wakes her without a word.
           sleep.current.asleep = false;
+          rearmSleep.current();
           if (!opts.mood) setMood(sleep.current.before);
         }
         if (opts.mood) setMood(opts.mood);
@@ -259,6 +329,7 @@ export function KittyProvider({ children }: { children: ReactNode }) {
       react(r, opts = {}) {
         if (r === "wrongPick") {
           setMood(WRONG_PICK.mood);
+          wrongPickSound();
           return;
         }
         if (r === "cheer") {
@@ -274,7 +345,12 @@ export function KittyProvider({ children }: { children: ReactNode }) {
           const base = Date.now();
           const ids = Array.from({ length: 7 }, (_, i) => base + i);
           setHearts((h) => [...h, ...ids]);
-          window.setTimeout(() => setHearts((h) => h.filter((x) => !ids.includes(x))), 1900);
+          // Tracked (P12): a reset drops it, so it never sets state after the hearts were cleared.
+          const t = window.setTimeout(() => {
+            heartTimers.current.delete(t);
+            setHearts((h) => h.filter((x) => !ids.includes(x)));
+          }, 1900);
+          heartTimers.current.add(t);
         }
       },
       setHat,
@@ -305,12 +381,42 @@ export function KittyProvider({ children }: { children: ReactNode }) {
         setOverride(null);
         setMood("curious");
         setHat(null);
+        heartTimers.current.forEach((t) => window.clearTimeout(t));
+        heartTimers.current.clear();
         setHearts([]);
       },
     };
-  }, [lang, calm, mood, line, override, effect, hat, hearts, cat, soundOn]);
+    return value;
+  }, []);
 
-  return <Ctx value={value}>{children}</Ctx>;
+  useEffect(
+    () => () => {
+      heartTimers.current.forEach((t) => window.clearTimeout(t));
+      heartTimers.current.clear();
+    },
+    [],
+  );
+
+  const settings = useMemo<Settings>(() => ({ lang, calm, cat, soundOn }), [lang, calm, cat, soundOn]);
+  const shown = useMemo<Shown>(() => ({ mood, line, override, effect, hat, hearts }), [mood, line, override, effect, hat, hearts]);
+
+  return (
+    <ActionsCtx value={actions}>
+      <SettingsCtx value={settings}>
+        <ShownCtx value={shown}>{children}</ShownCtx>
+      </SettingsCtx>
+    </ActionsCtx>
+  );
+}
+
+/**
+ * Her right answer, one sound (B7): `"step"` (one right pick, a row filled) plays `done`; `"task"` (the whole task or
+ * round solved) is `k.react("cheer")`: dance, hearts, purr and the chord. Never both: `done` beside a cheer is one
+ * chord anyway (`sound.ts` plays one rising chord per moment).
+ */
+export function celebrate(k: Kitty, size: "step" | "task"): void {
+  if (size === "task") k.react("cheer");
+  else sfx.done();
 }
 
 /** Where a thing at `el` has to move to reach her mouth, or null when she is not on screen. */
@@ -327,42 +433,87 @@ export function isOnKitty(x: number, y: number): boolean {
   return !!r && x >= r.left - 20 && x <= r.right + 20 && y >= r.top - 20 && y <= r.bottom + 20;
 }
 
-const SPRING = { type: "spring", stiffness: 320, damping: 13 } as const;
+
+/** Where her eyes look (each part -1 to 1), outside React state: a pointer move re-renders only her eyes. */
+function lookStore(): LookSource & { set(v: readonly [number, number], force?: boolean): void } {
+  let v: readonly [number, number] = [0, 0];
+  const subs = new Set<() => void>();
+  return {
+    get: () => v,
+    subscribe(fn) {
+      subs.add(fn);
+      return () => {
+        subs.delete(fn);
+      };
+    },
+    set(n, force = false) {
+      // Under a twentieth of her eye's reach the pupils would move about a fifth of a pixel: not worth a render.
+      if (!force && Math.abs(n[0] - v[0]) < 0.05 && Math.abs(n[1] - v[1]) < 0.05) return;
+      v = n;
+      subs.forEach((fn) => fn());
+    },
+  };
+}
+
+// Her drawing changes with the cat, the mood and a blink, not with each line in the bubble.
+const KiTtyPicture = memo(KiTty);
+
+/** Her place on screen, read again at most once a second, or after a resize or scroll: reading it on every pointer
+ *  move would force a layout in the middle of her drag (P7). */
+const RECT_MS = 1000;
 
 export function KittyPanel() {
-  const k = useInner();
-  const { lang, calm } = k;
+  const a = useActions();
+  const { lang, calm, cat: catId } = useSettings();
+  const k = need(useContext(ShownCtx));
   const [scope, animate] = useAnimate<HTMLDivElement>();
-  const [look, setLook] = useState<readonly [number, number]>([0, 0]);
+  const [look] = useState(lookStore);
   const [overlay, setOverlay] = useState<{ kind: "tumble" | "dizzy"; id: number; item?: ReactNode } | null>(null);
   const clicks = useRef<number[]>([]);
   const sneezeTimer = useRef(0);
 
-  // Eyes follow the pointer.
+  // Eyes follow the pointer: at most once a frame, from the last move of that frame.
   useEffect(() => {
     if (calm) {
-      setLook([0, 0]);
+      look.set([0, 0], true);
       return;
     }
     let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = scope.current?.getBoundingClientRect();
-        if (!r) return;
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height * 0.42);
-        const d = Math.hypot(dx, dy) || 1;
-        const m = Math.min(1, d / 250);
-        setLook([(dx / d) * m, (dy / d) * m]);
-      });
+    let last: { x: number; y: number } | null = null;
+    let rect: DOMRect | null = null;
+    let rectAt = 0;
+    const stale = () => {
+      rect = null;
     };
-    window.addEventListener("pointermove", onMove);
+    const frame = () => {
+      raf = 0;
+      if (!last) return;
+      const now = performance.now();
+      if (!rect || now - rectAt > RECT_MS) {
+        rect = scope.current?.getBoundingClientRect() ?? null;
+        rectAt = now;
+      }
+      if (!rect) return;
+      const dx = last.x - (rect.left + rect.width / 2);
+      const dy = last.y - (rect.top + rect.height * 0.42);
+      const d = Math.hypot(dx, dy) || 1;
+      const m = Math.min(1, d / 250);
+      look.set([(dx / d) * m, (dy / d) * m]);
+    };
+    const onMove = (e: PointerEvent) => {
+      last = { x: e.clientX, y: e.clientY };
+      if (raf === 0) raf = requestAnimationFrame(frame);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("resize", stale);
+    window.addEventListener("scroll", stale, { capture: true, passive: true });
     return () => {
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", stale);
+      window.removeEventListener("scroll", stale, { capture: true });
       cancelAnimationFrame(raf);
     };
-  }, [calm, scope]);
+  }, [calm, scope, look]);
 
   useEffect(() => {
     const el = scope.current;
@@ -390,7 +541,7 @@ export function KittyPanel() {
         setOverlay({ kind: k.effect.name === "tumble" ? "tumble" : "dizzy", id: k.effect.id, item: k.effect.item });
         break;
     }
-  }, [k.effect.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k.effect.id]); // eslint-disable-line react-hooks/exhaustive-deps -- one animation per new effect id
 
   useEffect(() => {
     if (!overlay) return;
@@ -405,20 +556,20 @@ export function KittyPanel() {
     clicks.current = [...clicks.current.filter((x) => now - x < 1200), now];
     if (clicks.current.length >= 3) {
       clicks.current = [];
-      k.react("sneeze");
+      a.react("sneeze");
       sfx.sneeze();
-      k.setOverride(KIT.sneeze[lang]);
+      a.setOverride(KIT.sneeze[lang]);
       speakLine(KIT.sneeze, lang, { aside: true });
       window.clearTimeout(sneezeTimer.current);
-      sneezeTimer.current = window.setTimeout(() => k.setOverride(null), 1400);
+      sneezeTimer.current = window.setTimeout(() => a.setOverride(null), 1400);
     } else {
-      k.react("hop");
+      a.react("hop");
       sfx.purr();
     }
   };
 
   const text = k.override ?? k.line[lang];
-  const cat = <KiTty cat={k.cat} mood={k.mood} look={calm ? undefined : look} />;
+  const cat = <KiTtyPicture cat={catId} mood={k.mood} look={calm ? undefined : look} />;
 
   return (
     <aside className="pl-kitty-col">
@@ -430,7 +581,7 @@ export function KittyPanel() {
           lang={HTML_LANG[lang]}
           initial={calm ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.92 }}
           animate={calm ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-          transition={calm ? undefined : SPRING}
+          transition={calmMotion(calm, POP)}
         >
           <p>{text}</p>
           {!k.override && (
@@ -457,7 +608,7 @@ export function KittyPanel() {
                   }
                   sfx.tap();
                   const { help, hint } = helpNow();
-                  if (help) k.tell(help, "happy");
+                  if (help) a.tell(help, "happy");
                   else speakLine(hint ?? k.line, lang, { aside: true });
                   showMe();
                 }}
@@ -484,7 +635,7 @@ export function KittyPanel() {
               className="pl-hat"
               initial={calm ? { opacity: 0 } : { y: -320, rotate: -40 }}
               animate={calm ? { opacity: 1 } : { y: 0, rotate: -12 }}
-              transition={calm ? undefined : { type: "spring", stiffness: 200, damping: 9 }}
+              transition={calmMotion(calm, { type: "spring", stiffness: 200, damping: 9 })}
             >
               {k.hat}
             </motion.div>

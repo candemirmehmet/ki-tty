@@ -31,14 +31,13 @@ export function DeCard({ w, size = 44 }: { w: string; size?: number }) {
 
 /** `joined[last] = first`. */
 export function JoinBoard({ joined, onPlace }: { joined: Readonly<Record<string, string>>; onPlace: OnPlace }) {
-  const k = useKitty();
   const used = Object.values(joined);
   return (
     <PickPlace onPlace={onPlace}>
       <div className="wp-join">
         <div className="wp-tray">
           {FIRSTS.filter((a) => !used.includes(a)).map((a, i) => (
-            <Piece key={a} id={a} label={T.part(a)} wiggle={i === 0} layoutId={k.calm ? undefined : `wp-de-${a}`} className="wp-card">
+            <Piece key={a} id={a} label={T.part(a)} wiggle={i === 0} layoutId={`wp-de-${a}`} className="wp-card">
               <DeCard w={a} />
             </Piece>
           ))}
@@ -80,7 +79,7 @@ export function InventExample({ back, children }: { back: ReactNode; children: R
   useEffect(() => {
     k.setHat(null);
     k.say(T.inventIntro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the opening line, once per visit
 
   const place = (piece: string, spot: string): boolean => {
     k.cut();
@@ -125,7 +124,7 @@ export function InventExample({ back, children }: { back: ReactNode; children: R
           <div className="wp-join">
             <div className="wp-tray">
               {SIX.filter((w) => w !== slots.first && w !== slots.last).map((w) => (
-                <Piece key={w} id={w} label={T.part(w)} disabled={built} layoutId={k.calm ? undefined : `wp-inv-${w}`} className="wp-card">
+                <Piece key={w} id={w} label={T.part(w)} disabled={built} layoutId={`wp-inv-${w}`} className="wp-card">
                   <DeCard w={w} size={40} />
                 </Piece>
               ))}

@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
   Hint,
+  MoreExamples,
   PracticeBar,
   PractiseButton,
   SameOrDifferent,
@@ -11,6 +13,7 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  celebrate,
   sfx,
   useCounting,
   useHelp,
@@ -23,7 +26,7 @@ import type { Band, Practice, StepDef } from "../../kit/index.ts";
 import { PRACTICE } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { EXAMPLES, RowsExample } from "./Example.tsx";
-import { BackButton, ChairSvg, LOOK, MoreButton, TurnIcon, countRows, rowColor } from "./parts.tsx";
+import { ChairSvg, LOOK, TurnIcon, countRows, rowColor } from "./parts.tsx";
 import { C, ChairBoard, ComparePics, EggScene, R, SLOTS, openRow } from "./Scenes.tsx";
 import { RowsRound } from "./Round.tsx";
 import { T } from "./text.ts";
@@ -156,7 +159,7 @@ export function RowsStory() {
     if (filled === R * C) {
       k.cut();
       sfx.group();
-      sfx.done();
+      celebrate(k, "step");
       k.react("dance");
       s.to("turn");
       k.say(T.built, { mood: "curious" });
@@ -175,6 +178,7 @@ export function RowsStory() {
     k.cut();
     setDemo(true);
     k.say(T.showMe, { mood: "proud" });
+    // 2200: KI-tty's chair lands while she still talks; her hand-over line queues behind.
     k.later(2200, () => {
       setPlaced((p) => (Object.keys(p).length > 0 ? p : { s0: "c0" }));
       sfx.place();
@@ -200,6 +204,7 @@ export function RowsStory() {
     if (k.calm) after();
     else {
       setTurning(true);
+      // 1000: the board's quarter turn (0.95 s) ends first.
       k.later(1000, after);
     }
   };
@@ -212,18 +217,19 @@ export function RowsStory() {
     if (checkingNow.current) return;
     k.cut();
     if (choice === "same") {
-      k.react("hop");
+      // She caught KI-tty wrong (B18): KI-tty tumbles and drops a chair.
+      k.react("tumble", { item: <ChairSvg size={36} seat={rowColor(0)} /> });
       setFixed(true);
-      const toWhy = () => {
-        if (stepNow.current !== "decide") return;
-        sfx.page();
-        s.to("why");
-      };
-      k.say(T.fixedMe, { mood: "happy", then: toWhy });
-      // The help button speaks and drops a pending `then`; without this the buttons would stay hidden.
-      k.later(8000, toWhy);
+      // The kit runs `then` after a help line too (README, KI-tty): no fallback timer.
+      k.say(T.fixedMe, {
+        mood: "happy",
+        then: () => {
+          if (stepNow.current !== "decide") return;
+          sfx.page();
+          s.to("why");
+        },
+      });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       check(true);
       k.say(T.gentleDiff, {
@@ -247,12 +253,11 @@ export function RowsStory() {
     if (checkingNow.current) return;
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("idea");
       k.say(T.right, { mood: "happy", then: () => k.say(T.egg, { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     check(true);
     const calmDown = () => {
@@ -302,9 +307,10 @@ export function RowsStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  // Not a kit BigButton on purpose: next to the practice entry it is one choice of several, so the show-me
-  // hand must not take it for "the only button".
-  const moreBtn = (onClick: () => void) => <MoreButton onClick={onClick} />;
+  // The kit's MoreExamples without its "▶" (text freeze, C1), locked during a show (O5). It is one choice of
+  // several, so the show-me hand stays where it was: on «Jetzt üben» (marked `guide`) beside it, and in practice
+  // it sits in a `.pl-practice` wrapper after the bar, which the hand passes over for "Nochmal".
+  const moreBtn = (onClick: () => void) => <MoreExamples line={T.moreBtn} arrow={false} onClick={onClick} />;
 
   const open = openRow(placed);
   useWatch(demo || checking);
@@ -320,9 +326,9 @@ export function RowsStory() {
     };
     if (ex) {
       return (
-        <RowsExample key={s.visit} ex={ex} back={<BackButton onClick={back} />}>
+        <RowsExample key={s.visit} ex={ex} back={<BackPill onClick={back} />}>
           {moreBtn(() => showExample({ ...nav, seq: nav.seq + 1 }))}
-          <PractiseButton onClick={() => goPractice({ kind: "examples", nav })} />
+          <PractiseButton guide onClick={() => goPractice({ kind: "examples", nav })} />
         </RowsExample>
       );
     }
@@ -336,9 +342,11 @@ export function RowsStory() {
     };
     return (
       <RowsRound key={`${s.visit}-${practice.round}`} r={practice.nums.r} c={practice.nums.c}>
-        <BackButton onClick={back} />
+        <BackPill onClick={back} />
         <PracticeBar practice={practiceFrom(undefined)} />
-        {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+        <span className="pl-practice">
+          {moreBtn(() => showExample({ seq: seen.current, start: seen.current, from: "practice" }))}
+        </span>
       </RowsRound>
     );
   }
@@ -421,7 +429,7 @@ export function RowsStory() {
         {step === "idea" && eggTurns > 0 && (
           <>
             {moreBtn(() => showExample({ seq: 0, start: 0, from: "idea" }))}
-            <PractiseButton onClick={() => goPractice({ kind: "idea" })} />
+            <PractiseButton guide onClick={() => goPractice({ kind: "idea" })} />
             <Hint line={T.doNext} silent />
           </>
         )}

@@ -135,7 +135,7 @@ export const LOOK = `
 .nt-gap::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 3px dashed #7b4fd6; background: #ffffffaa; }
 .nt-gap-glow::after { border-color: #e0a100; background: #fff3c4; }
 .nt-tunnel { height: 96px; }
-.nt-tag { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; padding: 2px 6px; border: 2px solid #2b1d12; border-radius: 8px; background: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; line-height: 20px; }
+.nt-tag { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; padding: 2px 6px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; line-height: 20px; }
 .nt-choices { display: flex; justify-content: center; min-height: 64px; }
 .nt-choices .pl-decision, .nt-choices .pl-choices { flex-wrap: nowrap; }
 .nt-idea-card { padding: 8px 16px; border-radius: 14px; background: #fff; border: 2px solid #7b4fd6; font-size: 20px; font-weight: 700; text-align: center; max-width: 560px; }

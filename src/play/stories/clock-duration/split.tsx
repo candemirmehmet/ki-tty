@@ -2,7 +2,7 @@
 // to the full hour, one whole round, the rest; then she adds them up.
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Actions, BigButton, ClockFace, GOLD, KIT, NumberChoices, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, FLY, GOLD, NextButton, NumberChoices, Scene, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { ClockSlice, ClockSweep, HandKind } from "../../kit/index.ts";
 import { CORAL, TEAL, TrainSvg, TrainTicket, VIOLET } from "./art.tsx";
 import { ARRIVE, DEPART, OpaStation } from "./claim.tsx";
@@ -85,7 +85,7 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
       k.say(T.planName, { queue: true });
       return;
     }
-    sfx.lookAgain();
+    k.react("wrongPick");
     const t = 5 * n > 40 ? 840 + 5 * n : 900 + 5 * n;
     setGhost({ n, t });
     k.say(T.findOther, { mood: "thinking" });
@@ -144,8 +144,7 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
     k.cut();
     setPicked(n);
     if (n === SUM_RIGHT) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setGlow(null);
       go("done");
       k.say(T.sumRight, { mood: "happy" });
@@ -172,7 +171,7 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
   const fly = PART_FLY[phase];
   const slices: ClockSlice[] = [];
   if (turning && from !== undefined && color) {
-    slices.push({ id: phase, from, to: "hand", color, opacity: 0.6, badge: <motion.span layoutId={k.calm ? undefined : fly} className="cd-dotchip" style={{ background: color }} /> });
+    slices.push({ id: phase, from, to: "hand", color, opacity: 0.6, badge: <motion.span layoutId={k.calm ? undefined : fly} transition={FLY} className="cd-dotchip" style={{ background: color }} /> });
   }
   if (phase === "round") slices.push({ id: "arc", from: H1, to: H2, scale: "short", color: GOLD, opacity: 0.9, band: [0.6, 0.67] });
   const lit = phase === "round" ? [9, 10, 11, 12].slice(0, c.shown("p1")) : phase === "sum" ? [1, 2, 3].slice(0, c.shown("p3")) : [];
@@ -268,15 +267,12 @@ export function SplitStep({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         {phase === "done" ? (
-          <BigButton
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         ) : (
           <HintTap line={HINT[phase]} guide={phase === "find" || phase === "sum"} />
         )}

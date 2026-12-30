@@ -1,6 +1,6 @@
 // Pictures of this story: the tile, the paw, the sun, the ice skate, the cat grass pot and the '?' bubble.
 import { motion } from "motion/react";
-import { GOLD } from "../../kit/index.ts";
+import { GOLD, PawGlyph } from "../../kit/index.ts";
 
 const INK = "#3b2f2f";
 
@@ -35,28 +35,6 @@ export function CalendarJumpIcon({ size = 90 }: { size?: number }) {
   );
 }
 
-/** A cat paw centred on (0, 0), for SVG: the hand tip of the week wheel and the tile. */
-export function PawGlyph({ r = 10 }: { r?: number }) {
-  const t = r * 0.36;
-  return (
-    <g>
-      <ellipse cx={0} cy={r * 0.3} rx={r * 0.62} ry={r * 0.52} fill="#fff" stroke={INK} strokeWidth={Math.max(1.5, r * 0.16)} />
-      {[-0.62, -0.21, 0.21, 0.62].map((x, i) => (
-        <circle key={i} cx={x * r} cy={(i === 0 || i === 3 ? -0.18 : -0.48) * r} r={t} fill="#fff" stroke={INK} strokeWidth={Math.max(1.2, r * 0.13)} />
-      ))}
-      <ellipse cx={0} cy={r * 0.34} rx={r * 0.3} ry={r * 0.22} fill="#F7A8C4" />
-    </g>
-  );
-}
-
-/** The paw token on the sheet. */
-export function PawSvg({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="-12 -12 24 24" aria-hidden="true">
-      <PawGlyph r={10} />
-    </svg>
-  );
-}
 
 export function SunSvg({ size = 32 }: { size?: number }) {
   return (

@@ -61,6 +61,7 @@ afterEach(() => {
 it("keeps every line before her first tap in order, ends none early, and says them all after the tap", async () => {
   const b = fakeBrowser();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const ended: string[] = [];
   const woke = vi.fn();
   speech.onActivation(woke);
@@ -88,6 +89,7 @@ it("keeps every line before her first tap in order, ends none early, and says th
 it("tells the activation listeners once even with no line waiting", async () => {
   const b = fakeBrowser();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const woke = vi.fn();
   const off = speech.onActivation(woke);
   b.tap("keydown");
@@ -99,6 +101,7 @@ it("tells the activation listeners once even with no line waiting", async () => 
 it("stopSpeech ends the waiting lines at once", async () => {
   fakeBrowser();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const ended: string[] = [];
   speech.speak("Testzeile eins 41.", "de", { onEnd: () => ended.push("eins") });
   speech.speak("Testzeile zwei 41.", "de", { onEnd: () => ended.push("zwei") });
@@ -110,6 +113,7 @@ it("stopSpeech ends the waiting lines at once", async () => {
 it("dropOwned ends an owner's waiting lines; dropQueued parks the rest until the next new line", async () => {
   const b = fakeBrowser();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const owner = {};
   const ended: string[] = [];
   speech.speak("Testzeile eins 41.", "de", { onEnd: () => ended.push("eins") });
@@ -134,6 +138,7 @@ it("dropOwned ends an owner's waiting lines; dropQueued parks the rest until the
 it("onActivationSettled waits for the click that follows the waking tap", async () => {
   const b = fakeBrowser();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const settled = vi.fn();
   speech.onActivationSettled(settled);
   b.tap("pointerup");
@@ -151,6 +156,7 @@ it("onActivationSettled waits for the click that follows the waking tap", async 
 it("onActivationSettled ends on its own when no click follows, and its cancel tells nothing", async () => {
   const b = fakeBrowser();
   const speech = await import("../../src/play/kit/speech.ts");
+  await (await import("../../src/play/kit/voice-index.ts")).loadVoiceIndexes();
   const settled = vi.fn();
   const cancelled = vi.fn();
   speech.onActivationSettled(settled);

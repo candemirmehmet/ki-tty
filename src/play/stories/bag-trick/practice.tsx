@@ -1,6 +1,23 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { Hint, JudgeButtons, MathCard, NumberChoices, Person, PickPlace, Scene, joined, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import {
+  FLY,
+  Hint,
+  JudgeButtons,
+  MathCard,
+  NumberChoices,
+  Person,
+  PickPlace,
+  Scene,
+  calmMotion,
+  celebrate,
+  joined,
+  pick as pickLine,
+  sfx,
+  useCounting,
+  useHelp,
+  useKitty,
+} from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ClothBagSvg } from "./art.tsx";
 import { BagTrickLook, NutRow, Table, TrickCards, Trails } from "./parts.tsx";
@@ -48,7 +65,8 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
 
   useEffect(() => {
     k.say(opening(spec), { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: the round's opening line, once per round (a new round is a new mount; spec is fixed for it).
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line (spec is fixed for the round)
 
   const end = () => {
     setEnded(true);
@@ -81,8 +99,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
     const t = tip ?? 0;
     const after = kind === "normal" ? () => k.say(pickLine(T.reveal, whoKey(who)), { then: last }) : last;
     if (t === share) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.tipRight, { mood: "proud", then: after });
       return;
     }
@@ -138,7 +155,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
         k.say(pickLine(T.cEnd, whoKey(who)), {
           then: () => {
             if (choice === "depends") {
-              k.react("cheer");
+              celebrate(k, "task");
               k.say(T.cRight, { mood: "proud", then: last });
             } else {
               k.react("wrongPick");
@@ -158,13 +175,12 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
     k.cut();
     setPick(n);
     if (n === s) {
-      sfx.done();
+      celebrate(k, "step");
       setOpen("bag");
       end();
       k.say(pickLine(T.readRight, whoKey(who)), { mood: "proud", then: last });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T[readLine(n, r)], { then: () => c.run("korbRow", share, { speak: true }) });
   };
@@ -216,7 +232,11 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
     <Scene>
       <div className="bt-board">
         <TrickCards cards={cards} active={playing ? progress(play) : -1} />
-        <Trails numbers={showNumbers ? numberTrail(cfg) : null} pictures={playing && cfg ? pictureTrail(cfg).slice(0, progress(play) + 1) : null} tip={tip} />
+        {/* While the contrast question waits the trails are empty; their rows would push the board past 768 px
+            (the two long answers take two compact rows). They come in with the play, as the question goes. */}
+        {stage !== "answer" && (
+          <Trails numbers={showNumbers ? numberTrail(cfg) : null} pictures={playing && cfg ? pictureTrail(cfg).slice(0, progress(play) + 1) : null} tip={tip} />
+        )}
         <PickPlace onPlace={place}>
           <Table
             play={play}
@@ -229,7 +249,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
               <span className="bt-person">
                 <Person who={who} size={64} />
                 {!play && (
-                  <motion.span layoutId={k.calm ? undefined : `${prefix}-own`} className="bt-still">
+                  <motion.span layoutId={`${prefix}-own`} className="bt-still" transition={calmMotion(k.calm, FLY)}>
                     <ClothBagSvg size={40} />
                   </motion.span>
                 )}
@@ -242,6 +262,7 @@ export function Round({ spec, prefix, endLine, doneHelp, onDone }: { spec: Round
           {stage === "tip" && tipRow && <NumberChoices options={tipRow} onPick={pickTip} label={T.label.tipRow} />}
           {stage === "answer" && (
             <JudgeButtons
+              size="compact"
               choices={[
                 { id: "always", line: T.cAlways },
                 { id: "depends", line: T.cDepends },

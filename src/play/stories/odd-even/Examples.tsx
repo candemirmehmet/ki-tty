@@ -3,9 +3,8 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { Actions, BigButton, CountBadge, Hint, JudgeButtons, KIT, Person, Scene, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BigButton, CountBadge, FLY, Hint, JudgeButtons, KIT, Person, Scene, Txt, calmMotion, celebrate, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import { ChildSvg, LOOK, OddEvenButtons, ShoeSvg } from "./art.tsx";
-import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type ExProps = { back: ReactNode; children: ReactNode };
@@ -24,7 +23,7 @@ function WalkExample({ back, children }: ExProps) {
   useEffect(() => {
     k.setHat(null);
     k.say(T.walk.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the example's opening line, once (keyed)
 
   const choose = (c: "all" | "one") => {
     k.cut();
@@ -35,28 +34,24 @@ function WalkExample({ back, children }: ExProps) {
     if (lined) return;
     sfx.whoosh();
     setLined(true);
-    sayThen(k, T.walk.countIt, { mood: "thinking" }, () =>
+    k.say(T.walk.countIt, { mood: "thinking", then: () =>
       count.run("kp", 7, {
         speak: true,
         then: () => {
           setMama(true);
           if (pick === "one") {
-            k.react("cheer");
-            sfx.done();
+            celebrate(k, "task");
           } else {
-            sfx.group();
             k.react("wrongPick");
           }
           // After her wrong pick the line keeps the wrongPick mood (B8 rule: her wrong pick).
-          sayThen(k, pick === "one" ? T.walk.resRight : T.walk.resOther, pick === "one" ? { mood: "happy" } : {}, () =>
-            sayThen(k, T.walk.tip, { mood: "proud" }, () => {
+          k.say(pick === "one" ? T.walk.resRight : T.walk.resOther, { ...(pick === "one" ? { mood: "happy" } : {}), then: () =>
+            k.say(T.walk.tip, { mood: "proud", then: () => {
               setDone(true);
               k.say(T.moreOrPractice, { mood: "curious" });
-            }),
-          );
+            } }) });
         },
-      }),
-    );
+      }) });
   };
 
   const shown = count.shown("kp");
@@ -71,7 +66,7 @@ function WalkExample({ back, children }: ExProps) {
                 className="oe-kid"
                 layout={!k.calm}
                 style={lined ? undefined : { marginTop: JUMBLE[i] }}
-                transition={{ type: "spring", stiffness: 220, damping: 20 }}
+                transition={calmMotion(k.calm, FLY)}
               >
                 <ChildSvg size={34} i={i} />
                 {lined && i % 2 === 0 && i < KIDS - 1 && shown > i / 2 && <CountBadge n={i / 2 + 1} />}
@@ -132,49 +127,45 @@ function ShoesExample({ back, children }: ExProps) {
   useEffect(() => {
     k.setHat(null);
     k.say(T.shoes.intro, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the example's opening line, once (keyed)
 
   const door = (c: "even" | "odd") => {
     k.cut();
     setPhase("doorCount");
-    sayThen(k, T.shoes.countIt, { mood: "thinking" }, () =>
+    k.say(T.shoes.countIt, { mood: "thinking", then: () =>
       count.run("shoes", 8, {
         speak: true,
         then: () => {
           if (c === "even") k.react("cheer");
           else {
-            sfx.group();
             k.react("wrongPick");
           }
-          sayThen(k, T.shoes.counted, c === "even" ? { mood: "happy" } : {}, () => {
+          k.say(T.shoes.counted, { ...(c === "even" ? { mood: "happy" } : {}), then: () => {
             count.clear();
             sfx.page();
             setPhase("shop");
             k.say(T.shoes.shop, { mood: "curious" });
-          });
+          } });
         },
-      }),
-    );
+      }) });
   };
   const shop = (c: "even" | "odd") => {
     k.cut();
     setPhase("shopCount");
     if (c === "even") k.react("hop");
     else k.react("wrongPick");
-    sayThen(k, c === "even" ? T.shoes.hundredRight : T.shoes.hundredOther, c === "even" ? { mood: "happy" } : {}, () =>
+    k.say(c === "even" ? T.shoes.hundredRight : T.shoes.hundredOther, { ...(c === "even" ? { mood: "happy" } : {}), then: () =>
       count.run("tens", 10, {
         step: 800,
         say: (i) => String(i * 10),
         then: () => {
-          sfx.done();
-          if (c === "even") k.react("cheer");
-          sayThen(k, T.shoes.tip, { mood: "proud" }, () => {
+          celebrate(k, c === "even" ? "task" : "step");
+          k.say(T.shoes.tip, { mood: "proud", then: () => {
             setPhase("done");
             k.say(T.moreOrPractice, { mood: "curious" });
-          });
+          } });
         },
-      }),
-    );
+      }) });
   };
 
   const atDoor = phase === "door" || phase === "doorCount";

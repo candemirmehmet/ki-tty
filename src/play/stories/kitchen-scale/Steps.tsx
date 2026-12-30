@@ -5,23 +5,25 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
-  BigButton,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
   MoreExamples,
+  NextButton,
   NumberChoices,
   Person,
   Piece,
   PractiseButton,
+  SHOW_BEAT,
   Scene,
   StartButton,
   TitleCard,
   Txt,
   WhyChooser,
-  sfx,
+  celebrate,
+  must,
   tiltOf,
+  useCalmMotion,
   useHelp,
   useKitty,
 } from "../../kit/index.ts";
@@ -45,14 +47,6 @@ export interface Nav {
 const FULL: readonly WeightId[] = ["w1000", "w500", "w200a", "w200b", "w100", "w50", "w20a", "w20b", "w10"];
 const NO_KILO: readonly WeightId[] = FULL.filter((id) => id !== "w1000");
 const KILO_LAY: readonly WeightId[] = ["w500", "w200a", "w200b", "w100", "w50", "w20a"];
-
-function NextButton({ onClick }: { onClick: () => void }) {
-  return (
-    <BigButton tone="go" guide onClick={onClick}>
-      <Txt line={KIT.next} /> ▶
-    </BigButton>
-  );
-}
 
 function HintRow({ line, silent }: { line: Bi | null; silent?: boolean }) {
   return <div className="ks-hint-row">{line && <Hint line={line} silent={silent} />}</div>;
@@ -91,7 +85,9 @@ export function HeavyStep({ nav }: { nav: Nav }) {
     const next = { ...placed, [thing]: side };
     setPlaced(next);
     if (next.popcorn && next.honey) {
-      sfx.done();
+      // She said the honey against KI-tty's "the popcorn": she caught KI-tty's mistake, the tumble (B18).
+      if (verdict === "honey") k.react("tumble", { item: <WeightSvg g={100} size={44} /> });
+      else celebrate(k, "step");
       k.say(T.heavy.down, { mood: "confused" });
       k.say(T.heavy.learn, { queue: true });
       k.say(verdict === "honey" ? T.praise : T.heavy.both, { queue: true });
@@ -159,7 +155,7 @@ export function GramStep({ nav }: { nav: Nav }) {
   useHelp(done ? T.next : T.common.help);
   const onDone = (p: readonly WeightId[]) => {
     setDone(true);
-    sfx.done();
+    celebrate(k, "step");
     const g = p.map((id) => id).sort().join(",");
     k.say(T.gram.level, { mood: "happy" });
     k.say(g === "w200a,w50" || g === "w200b,w50" ? T.gram.waysA : T.gram.waysB, { queue: true });
@@ -202,7 +198,8 @@ export function KiloStep({ nav }: { nav: Nav }) {
   const [pan, setPan] = useState<readonly WeightId[]>([]);
   const [phase, setPhase] = useState<"lay" | "ask" | "right">("lay");
   const [options] = useState(() => kiloOptions());
-  const [tried, setTried] = useState<readonly number[]>([]);
+  // Her last wrong pick keeps a neutral mark until her next pick (B11).
+  const [picked, setPicked] = useState<number | null>(null);
   const probe = useMoment<number>();
   useHelp(phase === "lay" ? T.common.help : phase === "ask" ? T.kilo.askHelp : T.next);
 
@@ -213,18 +210,17 @@ export function KiloStep({ nav }: { nav: Nav }) {
   };
   const pick = (n: number) => {
     k.cut();
+    setPicked(n);
     if (n === 1000) {
       setPhase("right");
       setPan(["w1000"]);
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.kilo.right, { mood: "happy" });
       return;
     }
-    setTried((t) => [...t, n]);
     k.react("wrongPick");
     probe.show(n);
-    k.say(KILO_WRONG[n]);
+    k.say(must(KILO_WRONG[n], "kilo wrong line"));
     k.say(T.again, { queue: true });
   };
   return (
@@ -257,7 +253,7 @@ export function KiloStep({ nav }: { nav: Nav }) {
       </Scene>
       <Actions>
         {phase === "ask" && (
-          <NumberChoices options={options} onPick={pick} tried={tried} text={face} label={T.L.choices} pic={(n) => <WeightSvg g={n} size={40} bare />} />
+          <NumberChoices options={options} onPick={pick} picked={picked} text={face} label={T.L.choices} pic={(n) => <WeightSvg g={n} size={40} bare />} />
         )}
         {phase === "right" && <NextButton onClick={nav.next} />}
       </Actions>
@@ -295,8 +291,10 @@ export function ClaimStep({ nav }: { nav: Nav }) {
     }
     if (spot !== "pan-R") return;
     setPlaced(true);
-    sfx.done();
-    const toWhy = () => k.later(900, nav.goWhy);
+    // "Gleich schwer" against KI-tty's "the iron": she caught KI-tty's mistake, the tumble (B18).
+    if (verdict === "same") k.react("tumble", { item: <WeightSvg g={1000} size={44} /> });
+    else celebrate(k, "step");
+    const toWhy = () => k.later(SHOW_BEAT.long, nav.goWhy);
     k.say(T.claim.level, { mood: "confused", then: verdict === "same" ? () => k.say(T.praise, { then: toWhy }) : toWhy });
     return true;
   };
@@ -361,11 +359,10 @@ export function WhyStep({ nav }: { nav: Nav }) {
   const why = (id: string) => {
     k.cut();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.why.right, { mood: "happy", then: nav.goIdea });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     dip.show(true);
     k.say(id === "b" ? T.why.gentleB : T.why.gentleC);
@@ -385,7 +382,8 @@ export function WhyStep({ nav }: { nav: Nav }) {
               </Still>
             }
             sign={
-              <div className="ks-sign" data-pulse={(dip.value && k.calm) || undefined}>
+              // Calm mode: the beam stays still, the sign lights with the kit's still glow instead (A5).
+              <div className={`ks-sign${dip.value && k.calm ? " pl-glow" : ""}`} data-pulse={(dip.value && k.calm) || undefined}>
                 <Txt line={T.why.sign} />
               </div>
             }
@@ -448,7 +446,7 @@ export function ExampleOne({ nav, onMore }: { nav: Nav; onMore: () => void }) {
   useHelp(done ? T.ex.done : T.common.help);
   const onDone = () => {
     setDone(true);
-    sfx.done();
+    celebrate(k, "step");
     k.say(T.ex.ex1Right, { mood: "happy" });
     k.say(T.ex.done, { queue: true });
   };
@@ -516,6 +514,7 @@ export function FewestBoard({
   layout: string;
 }) {
   const pour = usePour();
+  const calmed = useCalmMotion();
   const [done, setDone] = useState(false);
   const heap = pour.state !== "idle";
   return (
@@ -528,7 +527,7 @@ export function FewestBoard({
       mode="fewest"
       left={
         heap ? (
-          <motion.span className="ks-still" aria-hidden="true" style={{ transformOrigin: "bottom center" }} initial={{ scaleY: 0.1 }} animate={{ scaleY: 1 }} transition={{ duration: pour.state === "pouring" ? 2.4 : 0 }}>
+          <motion.span className="ks-still" aria-hidden="true" style={{ transformOrigin: "bottom center" }} initial={{ scaleY: 0.1 }} animate={{ scaleY: 1 }} transition={calmed({ duration: 2.4 })}>
             <FlourHeapSvg />
           </motion.span>
         ) : null
@@ -572,7 +571,7 @@ export function ExampleTwo({ nav }: { nav: Nav }) {
             layout="ks-ex2"
             onDone={() => {
               setDone(true);
-              sfx.done();
+              celebrate(k, "step");
               k.say(T.ex.ex2Right, { mood: "happy" });
               k.say(T.ex.pour, { queue: true });
               k.say(T.ex.doneLast, { queue: true });
@@ -598,14 +597,14 @@ export function IntroStep({ nav, pics }: { nav: Nav; pics: ReactNode }) {
     said.current = true;
     k.say(T.intro.intro, { mood: "curious" });
     k.say(T.intro.wonder, { queue: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the intro's lines, once per mount
   return (
     <>
       <Scene>
         <TitleCard title={T.title}>{pics}</TitleCard>
       </Scene>
       <Actions>
-        <StartButton onClick={nav.next} guide />
+        <StartButton onClick={nav.next} />
       </Actions>
     </>
   );

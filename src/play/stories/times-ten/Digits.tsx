@@ -3,12 +3,11 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BigButton, Decision, PickPlace, Piece, Spot, Txt, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { BigButton, Decision, FLY, PickPlace, Piece, SHOW_BEAT, Spot, Txt, calmMotion, sfx, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { HOUSES, digitAt, houseVar } from "./parts.tsx";
 import { T } from "./text.ts";
 
-const SPRING = { type: "spring", stiffness: 260, damping: 20 } as const;
 const houseName = (h: number): Bi => T.house[h] ?? T.title;
 
 /** A number in the four houses. Digits keep their identity from the left, so times or divided by ten moves them. */
@@ -28,12 +27,13 @@ export function DigitStreet({ value, prefix, label }: { value: number; prefix: s
             <span className="tt-box">
               {d !== null && (
                 <motion.span
+                  // Calm: a digit that changes value is a new element and fades in again (no flight).
                   key={k.calm ? `${value}-${h}` : `d${i}`}
                   layoutId={k.calm ? undefined : `${prefix}-d${i}`}
                   className="tt-digit"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={k.calm ? { duration: 0.4 } : SPRING}
+                  transition={calmMotion(k.calm, FLY)}
                 >
                   {d}
                 </motion.span>
@@ -100,7 +100,7 @@ export function DigitShift({
   // "wait" is not yet (the digits wait for "Zeig es mir"); "run" is her show, locked by the kit.
   useWatch(show === "run");
   const hint = show === "wait" ? T.hintWatchDigit : show === "run" ? null : phase === "digits" ? DIGIT_HINT[shift] : phase === "zeros" ? zeroHint : null;
-  useEffect(() => onHint(hint), [hint]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => onHint(hint), [hint]); // eslint-disable-line react-hooks/exhaustive-deps -- report on a new hint only; onHint is the parent's setter
   useHelp(show === "wait" ? T.helpWatchDigit : phase === "digits" ? DIGIT_HELP[shift] : phase === "zeros" ? T.zeroHelp : null);
 
   const watch = () => {
@@ -111,10 +111,10 @@ export function DigitShift({
     k.say(demo.one, {
       then: () => {
         sfx.pickUp();
-        k.later(500, () => {
+        k.later(SHOW_BEAT.beat, () => {
           sfx.place();
           setPlaced((p) => ({ ...p, [h + shift]: `d${h}` }));
-          k.later(900, () => {
+          k.later(SHOW_BEAT.long, () => {
             setShow("done");
             k.say(demo.two, { mood: "happy" });
           });
@@ -191,7 +191,7 @@ export function DigitShift({
                   <Piece
                     id={id}
                     label={T.digitIn(d, h)}
-                    layoutId={k.calm ? undefined : id}
+                    layoutId={id}
                     disabled={show === "wait"}
                     guide={show === "done" && h === nextH}
                     wiggle={show === "done" && h === nextH}
@@ -241,13 +241,7 @@ export function DigitShift({
                   className={`tt-tspot${glow === h ? " tt-glow" : ""}`}
                 >
                   {p !== undefined && (
-                    <motion.span
-                      layoutId={k.calm ? undefined : p}
-                      className="tt-digit"
-                      transition={SPRING}
-                      initial={k.calm ? { opacity: 0 } : undefined}
-                      animate={k.calm ? { opacity: 1 } : undefined}
-                    >
+                    <motion.span layoutId={p} className="tt-digit" transition={calmMotion(k.calm, FLY)}>
                       {shown(p)}
                     </motion.span>
                   )}
@@ -260,7 +254,7 @@ export function DigitShift({
               zeros
                 .filter((z) => !used(z))
                 .map((z, i) => (
-                  <Piece key={z} id={z} label={T.zeroLabel} layoutId={k.calm ? undefined : z} wiggle={i === 0} className="tt-dpiece">
+                  <Piece key={z} id={z} label={T.zeroLabel} layoutId={z} wiggle={i === 0} className="tt-dpiece">
                     0
                   </Piece>
                 ))}

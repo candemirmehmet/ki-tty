@@ -2,11 +2,13 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
+  BackPill,
   BigButton,
+  GuetzliSvg,
   Hint,
   JudgeButtons,
-  KIT,
   MathCard,
+  NextButton,
   NumberChoices,
   PickPlace,
   Pile,
@@ -17,6 +19,8 @@ import {
   TitleCard,
   Txt,
   WhyChooser,
+  at,
+  celebrate,
   pick,
   sfx,
   useCounting,
@@ -27,11 +31,11 @@ import {
   useWatch,
 } from "../../kit/index.ts";
 import type { Band, Bi, Practice, StepDef, Who } from "../../kit/index.ts";
-import { GuetzliSvg, LunchboxSvg, TileIcon, TraySvg } from "./art.tsx";
+import { LunchboxSvg, TileIcon, TraySvg } from "./art.tsx";
 import { MAIN } from "./chain.ts";
 import { EXAMPLES, ExampleScene } from "./examples.tsx";
 import { Getup } from "./getup.tsx";
-import { BackPanel, BackwardsLook, BundlePic, DayStrip, Holder, Tap } from "./parts.tsx";
+import { BackPanel, BackwardsLook, BundlePic, DayStrip, Holder } from "./parts.tsx";
 import { SPEC, chainOf } from "./draws.ts";
 import type { K } from "./draws.ts";
 import { Round } from "./practice.tsx";
@@ -57,8 +61,8 @@ const STEPS: readonly StepDef<Step>[] = [
 ];
 
 const GUESSES = [10, 15, 20, 25] as const;
-const fwdOf = (g: number): number[] => MAIN.values.map((v) => v - MAIN.values[0] + g);
-const END = MAIN.values[3];
+const fwdOf = (g: number): number[] => MAIN.values.map((v) => v - at(MAIN.values, 0) + g);
+const END = at(MAIN.values, 3, "MAIN evening");
 interface Rec {
   readonly g: number;
   readonly end: number;
@@ -214,10 +218,11 @@ export function BackwardsStory() {
   const pickGuess = (g: number) => {
     k.cut();
     const v = fwdOf(g);
+    const end = at(v, 3, "her evening");
     setMine(g);
-    setTrail([{ g, end: v[3], kitty: false }]);
-    k.say(pick(T.replay, v[0]), {
-      then: () => k.say(v[3] > END ? pick(T.tooMany, v[3]) : pick(T.tooFew, v[3]), { mood: "thinking" }),
+    setTrail([{ g, end, kitty: false }]);
+    k.say(pick(T.replay, at(v, 0)), {
+      then: () => k.say(end > END ? pick(T.tooMany, end) : pick(T.tooFew, end), { mood: "thinking" }),
     });
   };
 
@@ -228,17 +233,18 @@ export function BackwardsStory() {
   const kittyTry = () => {
     if (mine === null || showing) return;
     k.cut();
-    const n = fwdOf(mine)[3] > END ? 9 : 15;
+    const n = at(fwdOf(mine), 3, "her evening") > END ? 9 : 15;
     const v = fwdOf(n);
+    const end = at(v, 3, "KI-tty's evening");
     setKitty(n);
-    setTrail((t) => [...t.filter((r) => !r.kitty), { g: n, end: v[3], kitty: true }]);
+    setTrail((t) => [...t.filter((r) => !r.kitty), { g: n, end, kitty: true }]);
     setShowing(true);
     k.say(pick(T.kittyTry, n), {
       mood: "proud",
       then: () =>
-        k.say(pick(T.replay, v[0]), {
+        k.say(pick(T.replay, at(v, 0)), {
           then: () =>
-            k.say(v[3] > END ? pick(T.tooMany, v[3]) : pick(T.tooFew, v[3]), {
+            k.say(end > END ? pick(T.tooMany, end) : pick(T.tooFew, end), {
               mood: "thinking",
               then: () => {
                 setShowing(false);
@@ -306,8 +312,7 @@ export function BackwardsStory() {
   const checkMain = () => {
     k.cut();
     setChecked(true);
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     k.say(pick(T.replay, 12), { mood: "proud", then: () => k.say(T.saved, { then: () => k.say(T.hintNext) }) });
   };
 
@@ -322,7 +327,6 @@ export function BackwardsStory() {
       k.say(T.whyAsk, { mood: "curious" });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(T.claimGentle, { then: () => recount(() => k.say(T.hintClaim)) });
   };
@@ -331,12 +335,11 @@ export function BackwardsStory() {
     k.cut();
     count.clear();
     if (id === "a") {
-      k.react("cheer");
+      celebrate(k, "task");
       s.to("walk2");
       k.say(T.whyRight, { mood: "happy", then: () => k.say(T.walkOn, { mood: "curious" }) });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     k.say(id === "b" ? T.whyGentleB : T.whyGentleC, { then: () => recount(() => k.say(T.whyOnce)) });
   };
@@ -351,7 +354,7 @@ export function BackwardsStory() {
     return (
       <ExampleScene
         key={`${s.visit}:${exIdx}`}
-        ex={EXAMPLES[exIdx - 1]}
+        ex={at(EXAMPLES, exIdx - 1, "backwards example")}
         backLine={exIdx === 1 ? T.toGetup : T.exPrev}
         onBack={() => openExample(exIdx - 1)}
         onMore={exIdx === EXAMPLES.length ? undefined : () => openExample(exIdx + 1)}
@@ -363,9 +366,7 @@ export function BackwardsStory() {
   if (step === "practice") {
     const round = practice.round;
     const back = (
-      <BigButton tone="plain" quiet onClick={backFromPractice}>
-        ◀ <Txt line={from === "getup" ? T.toGetup : T.exBack} />
-      </BigButton>
+      <BackPill arrowInName line={from === "getup" ? T.toGetup : T.exBack} onClick={backFromPractice} />
     );
     return practice.nums ? (
       <Round
@@ -378,9 +379,7 @@ export function BackwardsStory() {
         onDone={() => setDoneRound(round)}
         back={back}
         after={
-          <Tap on={doneRound === round}>
-            <PracticeBar practice={newRound} />
-          </Tap>
+          <PracticeBar practice={newRound} guide={doneRound === round} />
         }
       />
     ) : (
@@ -412,7 +411,7 @@ export function BackwardsStory() {
             ? checked
               ? T.hintNext
               : T.hintCheck
-            : (HINT_TO[MAIN.events[pos - 1].who] ?? null)
+            : (HINT_TO[at(MAIN.events, pos - 1).who] ?? null)
         : step === "claim"
           ? T.hintClaim
           : step === "why"
@@ -436,7 +435,7 @@ export function BackwardsStory() {
               chain={MAIN}
               pos={pos}
               token={tokenMode}
-              tokenLabel={T.tinLabel(MAIN.values[pos])}
+              tokenLabel={T.tinLabel(at(MAIN.values, pos))}
               open={open}
               forward={forward}
               trial={trial}
@@ -457,14 +456,14 @@ export function BackwardsStory() {
                 <BackPanel
                   key={open}
                   help={T.helpDir}
-                  obj={OBJ[open].pic}
-                  objLabel={OBJ[open].label}
-                  box={<Holder set={0} size={96} badge={MAIN.values[open + 1]} />}
-                  boxLabel={T.tinLabel(MAIN.values[open + 1])}
-                  inPic={<BundlePic set={0} n={MAIN.events[open].n} />}
-                  inLabel={T.pieceIn(MAIN.events[open].n, T.guetzli)}
-                  outPic={<BundlePic set={0} n={MAIN.events[open].n} />}
-                  outLabel={T.pieceOut(MAIN.events[open].n, T.guetzli)}
+                  obj={at(OBJ, open).pic}
+                  objLabel={at(OBJ, open).label}
+                  box={<Holder set={0} size={96} badge={at(MAIN.values, open + 1)} />}
+                  boxLabel={T.tinLabel(at(MAIN.values, open + 1))}
+                  inPic={<BundlePic set={0} n={at(MAIN.events, open).n} />}
+                  inLabel={T.pieceIn(at(MAIN.events, open).n, T.guetzli)}
+                  outPic={<BundlePic set={0} n={at(MAIN.events, open).n} />}
+                  outLabel={T.pieceOut(at(MAIN.events, open).n, T.guetzli)}
                   tryChip={tryRec}
                 />
               )}
@@ -513,9 +512,7 @@ export function BackwardsStory() {
           </BigButton>
         )}
         {((step === "walk2" && checked) || step === "idea") && (
-          <BigButton tone={step === "idea" ? "sun" : "go"} guide onClick={next}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          <NextButton onClick={next} />
         )}
         {step === "claim" && (
           <JudgeButtons

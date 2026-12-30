@@ -1,6 +1,6 @@
 // The practice draws and the options with a right answer: the read round's band hours and the fold's gap.
 // No React and no text.ts here, so the test loads in node.
-import { answerOptions } from "../../kit/practice.ts";
+import { poolOptions } from "../../kit/practice.ts";
 import type { Band, Draw, PracticeSpec } from "../../kit/practice.ts";
 
 // h: the number on the dial (1..11). pm (normal): 0 first round, 1 and 2 second round, so h24 is 1..11 or 13..23
@@ -50,20 +50,6 @@ export function readPool(p: Plan): { below: number[]; above: number[] } {
   }
   const below = [h - 1, h - 2].filter((x) => x >= 1);
   return { below: below.length > 0 ? below : [0], above: [h + 12, h + 10] };
-}
-
-/**
- * Options in the pool's rank space: fillers are pool members only, and the place rule under `key` holds.
- * The pool's order is the order the slips are taken in.
- */
-export function poolOptions(right: number, pool: readonly number[], o: { count: 2 | 3; key: string; rand?: () => number }): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((a, b) => a - b);
-  const at = answerOptions(
-    ranked.indexOf(right),
-    pool.map((v) => ranked.indexOf(v)),
-    { count: o.count, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand },
-  );
-  return at.map((i) => ranked[i]);
 }
 
 /** Three band hours for a read round (not the twists): the right one and two from the pool, smallest first. */

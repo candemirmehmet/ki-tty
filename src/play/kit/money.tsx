@@ -13,6 +13,7 @@ import type { MoneyPiece, Stacks } from "./money-math.ts";
 import { sfx } from "./sound.ts";
 import { useWatch } from "./turn.tsx";
 import type { Bi, Lang } from "./types.ts";
+import { EMPH, FLY_MS } from "./tuning.ts";
 
 const CSS = `
 .pl-money { position: relative; display: inline-flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px;
@@ -25,7 +26,7 @@ const CSS = `
 .pl-money-face { position: relative; display: grid; place-items: center; min-width: 52px; min-height: 52px; }
 .pl-money-face > * { grid-area: 1 / 1; }
 .pl-money-face > .pl-piece { position: absolute; inset: 0; min-width: 52px; min-height: 52px; padding: 0; }
-.pl-money-cap { font-size: 16px; line-height: 1.15; font-weight: 600; color: #2B1D12; white-space: nowrap; }
+.pl-money-cap { font-size: 16px; line-height: 1.15; font-weight: 600; color: var(--ink); white-space: nowrap; }
 `;
 
 const both = (f: (l: Lang) => string): Bi => ({ de: f("de"), tr: f("tr") });
@@ -93,7 +94,7 @@ function useStackFocus(root: RefObject<HTMLDivElement | null>, keys: readonly st
   };
 }
 
-export interface MoneySourceProps {
+interface MoneySourceProps {
   /** Spot id of the source itself: pieces from a tray can be dragged back onto it. */
   readonly id: string;
   readonly lang: Lang;
@@ -154,7 +155,7 @@ export function MoneySource({ id, lang, items, label, accepts = false, disabled 
   );
 }
 
-export interface MoneyTrayProps {
+interface MoneyTrayProps {
   /** The Spot id: "franken", "rappen", "tray". */
   readonly id: string;
   readonly lang: Lang;
@@ -180,8 +181,7 @@ export interface MoneyTrayProps {
   readonly className?: string;
 }
 
-const FLY_MS = 450;
-const POP = { scale: [1, 1.25, 1], opacity: 1 };
+const BUMP = { scale: [1, EMPH.peak, 1], opacity: 1 };
 const REST = { scale: 1, opacity: 1 };
 const BORN = { scale: 0.3, opacity: 0 };
 const GONE = { scale: 0.3, opacity: 0 };
@@ -217,6 +217,9 @@ function useLeaving(stacks: Stacks, popping: boolean): Stacks {
   const timers = useRef(new Map<string, number>());
   // From the committed stacks, so a render React throws away leaves nothing behind.
   const now = popping ? leavingStacks(committed.current, stacks) : {};
+  // Runs after every render on purpose: `committed` must follow each commit, and `now` reads it, so a memo of `now`
+  // would keep a flight's leaving kinds past FLY_MS. setKept only runs while a flight takes kinds away.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs after every render, see above
   useLayoutEffect(() => {
     committed.current = stacks;
     const keys = Object.keys(now);
@@ -273,7 +276,7 @@ function useTrayFlight(fly: MoneyTrayProps["fly"], stacks: Stacks, calm: boolean
     entry.id = quick ? requestAnimationFrame(finish) : window.setTimeout(finish, FLY_MS);
     pending.current = entry;
     setFlying(!quick);
-  }, [flight.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flight.key]); // eslint-disable-line react-hooks/exhaustive-deps -- a flight starts only on a new flight key
   const flyKey = fly?.key ?? null;
   useEffect(() => {
     // Cleared for a new round or a step left: the old flight stops here, and its onDone never comes.
@@ -284,7 +287,7 @@ function useTrayFlight(fly: MoneyTrayProps["fly"], stacks: Stacks, calm: boolean
     pending.current = null;
     setFlying(false);
     setSettled(flight.key);
-  }, [flyKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flyKey]); // eslint-disable-line react-hooks/exhaustive-deps -- runs only when the flight is cleared
   useEffect(
     () => () => {
       const p = pending.current;
@@ -316,19 +319,20 @@ export function MoneyTray(props: MoneyTrayProps) {
     seen.current = focus.key;
     const el = root.current?.querySelector<HTMLElement>(`[data-stack="${focus.pieceKey}"] .pl-piece`);
     (el ?? spotEl())?.focus();
-  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new focus key moves focus
 
   const slots = (
     <>
       {stackOrder({ ...stacks, ...leaving }).map((key) => {
         const piece = pieceFromKey(key);
         if (!piece) return null;
-        if (key in leaving) {
+        const gone = leaving[key];
+        if (gone !== undefined) {
           // A kind leaving in a flight: a picture that shrinks and fades, no target, gone after FLY_MS.
           return (
             <motion.div key={key} className="pl-money-slot" data-stack={key} data-leaving="" aria-hidden="true" animate={GONE} transition={{ duration: FLY_MS / 1000 }}>
               <span className="pl-money-face">
-                <MoneyStack lang={lang} piece={piece} n={leaving[key]} size={size} />
+                <MoneyStack lang={lang} piece={piece} n={gone} size={size} />
               </span>
               {size >= 36 && <span className="pl-money-cap">{pieceCaption(lang, piece)}</span>}
             </motion.div>
@@ -343,7 +347,7 @@ export function MoneyTray(props: MoneyTrayProps) {
             className="pl-money-slot"
             data-stack={key}
             initial={pops && flight.born.has(key) ? BORN : false}
-            animate={pops && !flight.born.has(key) ? POP : REST}
+            animate={pops && !flight.born.has(key) ? BUMP : REST}
             transition={{ duration: FLY_MS / 1000 }}
           >
             {still ? (

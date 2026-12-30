@@ -139,7 +139,7 @@ function metalOf(lang: Lang, p: MoneyPiece): Metal {
 }
 
 /** What the real coin says: 5 to 20 Rappen the number only, 50 Rappen "½ Fr.", Franken "1 Fr."; Turkish number and unit. */
-function coinWords(lang: Lang, value: number): readonly string[] {
+function coinWords(lang: Lang, value: number): readonly [string] | readonly [string, string] {
   if (lang === "de") {
     if (value < 50) return [String(value)];
     return value === 50 ? ["½", "Fr."] : [String(value / 100), "Fr."];
@@ -269,14 +269,45 @@ export function MoneyBundle({ lang, pieces, height = 56 }: { lang: Lang; pieces:
 
 /** KI-tty's paw, for her purse, her stand and the HundredBoard hop. */
 export function PawSvg({ size = 40 }: { size?: number }) {
-  const r = 10;
   return (
     <svg width={size} height={size} viewBox="-12 -12 24 24" aria-hidden="true">
-      <ellipse cx={0} cy={r * 0.3} rx={r * 0.62} ry={r * 0.52} fill="#fff" stroke={INK_DARK} strokeWidth={1.6} />
+      <PawGlyph r={10} />
+    </svg>
+  );
+}
+
+/** KI-tty's paw as SVG content centred on (0, 0), `r` its half width: for a paw inside a story's own drawing (D7). */
+export function PawGlyph({ r = 10 }: { r?: number }) {
+  return (
+    <g>
+      <ellipse cx={0} cy={r * 0.3} rx={r * 0.62} ry={r * 0.52} fill="#fff" stroke={INK_DARK} strokeWidth={Math.max(1.5, r * 0.16)} />
       {[-0.62, -0.21, 0.21, 0.62].map((x, i) => (
-        <circle key={i} cx={x * r} cy={(i === 0 || i === 3 ? -0.18 : -0.48) * r} r={r * 0.36} fill="#fff" stroke={INK_DARK} strokeWidth={1.3} />
+        <circle key={i} cx={x * r} cy={(i === 0 || i === 3 ? -0.18 : -0.48) * r} r={r * 0.36} fill="#fff" stroke={INK_DARK} strokeWidth={Math.max(1.2, r * 0.13)} />
       ))}
       <ellipse cx={0} cy={r * 0.34} rx={r * 0.3} ry={r * 0.22} fill="#F7A8C4" />
+    </g>
+  );
+}
+
+/** The one Guetzli (cookie) as SVG content in a 40 x 40 box, for a story's own drawing or a cut in halves (D7). */
+export function GuetzliGlyph() {
+  return (
+    <g>
+      <circle cx="20" cy="20" r="17" fill="#e9b765" stroke="#b9823a" strokeWidth="2.5" />
+      <circle cx="20" cy="20" r="12" fill="#f3cd85" />
+      <circle cx="14" cy="15" r="2.4" fill="#6b3f1f" />
+      <circle cx="25" cy="13" r="2" fill="#6b3f1f" />
+      <circle cx="23" cy="24" r="2.6" fill="#6b3f1f" />
+      <circle cx="13" cy="25" r="1.8" fill="#6b3f1f" />
+    </g>
+  );
+}
+
+/** The one Guetzli picture (D7): every story that shows a Guetzli uses it, at its own `size`. */
+export function GuetzliSvg({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <GuetzliGlyph />
     </svg>
   );
 }

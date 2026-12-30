@@ -1,10 +1,10 @@
 // The bed board and its pieces: the 3 x 3 bed on the shared grid with a line chip at the end of every line,
 // the bag row under it, the Mitte-Liste, and the basket and heap of the practice rounds.
 import type { ReactNode } from "react";
-import { BAR_PX, CountBadge, Decision, Grid, GridAt, GridPiece, GridSpot, Piece, PickPlace, Spot, fitPitch, nudgeWatch, sfx, showMe, useGrid, useKitty, useWatching } from "../../kit/index.ts";
+import { BAR_PX, CountBadge, Decision, Grid, GridAt, GridPiece, GridSpot, PickPlace, Piece, Spot, at, fitPitch, must, showMe, useGrid, useKitty, useTapGate } from "../../kit/index.ts";
 import type { Bi, GridCell, GridFly, OnPlace } from "../../kit/index.ts";
 import { BagBasketSvg, BulbSvg, CentreCardSvg, CentreMarkSvg, HeapSvg, PatchSvg, TulipBagSvg } from "./art.tsx";
-import { CENTRE, CENTRE_LINES, LINES, lineGlows, lineSum } from "./logic.ts";
+import { CENTRE, CENTRE_LINES, LINES, cell, lineGlows, lineSum } from "./logic.ts";
 import type { Bed } from "./logic.ts";
 import { T } from "./text.ts";
 
@@ -25,7 +25,7 @@ export const joinBi = (a: Bi, b: Bi): Bi => ({ de: `${a.de}, ${b.de}`, tr: `${a.
  */
 export function LineChips({ n, sums, glow, shown, labels }: { n: number; sums: readonly (number | null)[]; glow: readonly boolean[]; shown?: readonly number[]; labels?: (li: number) => Bi }) {
   const g = useGrid();
-  const { lang, calm } = useKitty();
+  const { lang } = useKitty();
   const cell = g.px - g.gap;
   const at = (li: number): { left: number; top: number } => {
     if (li < n) return { left: g.w + CHIP_OFF, top: li * g.py + cell / 2 - CHIP / 2 };
@@ -41,9 +41,8 @@ export function LineChips({ n, sums, glow, shown, labels }: { n: number; sums: r
         return (
           <div
             key={li}
-            className="magic-square-chip"
+            className={glow[li] ? "magic-square-chip pl-glow" : "magic-square-chip"}
             data-glow={glow[li] || undefined}
-            data-calm={calm || undefined}
             data-diag={li >= 2 * n || undefined}
             style={at(li)}
             role={label ? "img" : undefined}
@@ -78,7 +77,10 @@ export function centreBands(bed: Bed, target: number | null) {
       [2, 0],
     ],
   };
-  return CENTRE_LINES.map((li) => ({ id: `band${li}`, from: ends[li][0], to: ends[li][1], lit: lineGlows(bed, li, target) }));
+  return CENTRE_LINES.map((li) => {
+    const [from, to] = must(ends[li], `centre band ${li}`);
+    return { id: `band${li}`, from, to, lit: lineGlows(bed, li, target) };
+  });
 }
 
 /**
@@ -168,20 +170,16 @@ export interface BedBoardProps {
 export function BedBoard(p: BedBoardProps) {
   const k = useKitty();
   const { calm } = k;
-  const watching = useWatching();
+  const tap = useTapGate();
   const tapHelp = p.tapHelp;
   // The marked patch with nothing held: KI-tty says what goes there and shows the hand, so the tap does something.
   const onTapPatch = tapHelp
-    ? () => {
-        if (watching) {
-          nudgeWatch();
-          return;
-        }
-        sfx.tap();
-        k.cut();
-        k.say(tapHelp, { mood: "curious" });
-        showMe();
-      }
+    ? () =>
+        tap(() => {
+          k.cut();
+          k.say(tapHelp, { mood: "curious" });
+          showMe();
+        })
     : undefined;
   const cells: GridCell[] = [];
   p.bed.forEach((n, i) => {
@@ -206,7 +204,7 @@ export function BedBoard(p: BedBoardProps) {
     >
       {p.bed.map((_, i) => {
         const rule = p.patch(i);
-        const n = p.bed[i];
+        const n = cell(p.bed, i);
         return (
           <GridSpot
             key={`s${i}`}
@@ -240,7 +238,7 @@ export function BedBoard(p: BedBoardProps) {
           <div className="magic-square-fill" data-guide="tap" />
         </GridAt>
       )}
-      <LineChips n={3} sums={sums} glow={glow} shown={p.chips === "centre" ? CENTRE_LINES : undefined} labels={(li) => T.lineAria(li, sums[li])} />
+      <LineChips n={3} sums={sums} glow={glow} shown={p.chips === "centre" ? CENTRE_LINES : undefined} labels={(li) => T.lineAria(li, at(sums, li, "line sum"))} />
     </Grid>
   );
   return (
@@ -380,9 +378,7 @@ const LOOK = `
   font-size: 22px; font-weight: 700; color: #3b2f2f; background: #fff; border: 3px solid #d8cbb5; border-radius: 50%;
 }
 .magic-square-chip[data-diag] { border-style: dashed; }
-.magic-square-chip[data-glow] { background: #ffd23f; border-color: #f2a20c; animation: magic-square-pulse 1.6s ease-in-out infinite; }
-.magic-square-chip[data-glow][data-calm] { animation: none; box-shadow: 0 0 0 4px #ff9f1c66; }
-@keyframes magic-square-pulse { 0%, 100% { box-shadow: 0 0 0 0 #ffd23f00; } 50% { box-shadow: 0 0 12px 5px #ffd23fcc; } }
+.magic-square-chip[data-glow] { background: var(--sun); border-color: #f2a20c; }
 .magic-square-fill { width: 100%; height: 100%; border-radius: 12px; }
 .pl-piece.magic-square-bag { min-width: 56px; min-height: 56px; }
 .magic-square-row { position: relative; flex: none; }
@@ -417,11 +413,11 @@ const LOOK = `
 .magic-square-idea-side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .magic-square-idea-share { display: flex; align-items: flex-end; gap: 6px; font-weight: 700; }
 .magic-square-idea-share span { display: grid; place-items: center; min-width: 40px; height: 34px; padding: 0 6px; background: #fff; border-radius: 10px; box-shadow: 0 2px 0 #0001; }
-.magic-square-idea-share span[data-glow] { background: #ffd23f; }
+.magic-square-idea-share span[data-glow] { background: var(--sun); }
 .magic-square-thumbs { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
 .magic-square-thumb { display: grid; grid-template-columns: repeat(3, 14px); gap: 1px; padding: 3px; background: #8a5a3b; border-radius: 5px; }
 .magic-square-thumb span { display: grid; place-items: center; width: 14px; height: 14px; font-size: 10px; font-weight: 700; background: #fbf3e4; border-radius: 2px; }
-.magic-square-thumb span[data-c] { background: #ffd23f; }
+.magic-square-thumb span[data-c] { background: var(--sun); }
 .magic-square-ex { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .magic-square-ex-things { position: relative; display: flex; gap: 6px; padding: 10px 14px; background: #fbf3e4; border-radius: 18px; }
 .magic-square-ex-things > .pl-badge { top: -14px; right: -14px; width: 44px; height: 44px; font-size: 20px; }

@@ -1,4 +1,5 @@
 // Practice rounds and their numbers to pick, without React or text, so tests load them in node.
+import { at } from "../../kit/at.ts";
 import { shuffle } from "../../kit/practice.ts";
 import type { Band, PracticeSpec } from "../../kit/practice.ts";
 
@@ -66,10 +67,9 @@ export function slotFor(cycle: SlotCycle, round: number, rand: () => number = Ma
   const pos = (((round - 1) % 3) + 3) % 3;
   if (pos === 0 || cycle.list.length === 0) {
     const l = shuffle<Slot>([0, 1, 2], rand);
-    if (l[0] === cycle.last) [l[0], l[1]] = [l[1], l[0]];
-    cycle.list = l;
+    cycle.list = l[0] === cycle.last ? [at(l, 1), at(l, 0), at(l, 2)] : l;
   }
-  const s = cycle.list[pos];
+  const s = at(cycle.list, pos, "slot cycle");
   cycle.last = s;
   cycle.memo.set(round, s);
   return s;
@@ -80,7 +80,8 @@ export function productOptions(ab: number, slot: Slot, rand: () => number = Math
   const uniq = (xs: (number | null)[]) => [...new Set(xs.filter((x): x is number => x !== null && Number.isInteger(x) && x > 0 && x !== ab))];
   const below = uniq([ab % 4 === 0 ? ab / 4 : null, ab / 2, ab - 10]).slice(0, 2);
   const above = uniq([2 * ab <= 1000 ? 2 * ab : null, ab + 10, ab + 100 <= 1000 ? ab + 100 : null]).slice(0, 2);
-  const two = slot === 0 ? above : slot === 2 ? below : [shuffle(below, rand)[0], shuffle(above, rand)[0]];
+  // One of each side; a side with no number gives none, so an option is never undefined.
+  const two = slot === 0 ? above : slot === 2 ? below : [...shuffle(below, rand).slice(0, 1), ...shuffle(above, rand).slice(0, 1)];
   return [ab, ...two].sort((a, b) => a - b);
 }
 

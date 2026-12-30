@@ -1,5 +1,6 @@
 // Pure parts of the practice and the bus question, loaded by the node tests: no React, no text.ts.
-import { answerOptions, shuffle } from "../../kit/practice.ts";
+import { at } from "../../kit/at.ts";
+import { poolOptions, shuffle } from "../../kit/practice.ts";
 import type { Band, PracticeSpec } from "../../kit/practice.ts";
 import { disp } from "./time.ts";
 
@@ -13,7 +14,7 @@ export const SPEC: PracticeSpec<K> = {
 
 export type Kind = "read" | "set" | "vor";
 export function kindOf(round: number, band: Band): Kind {
-  return band === "normal" ? ((round - 1) % 2 === 0 ? "read" : "set") : (["read", "set", "vor"] as const)[(round - 1) % 3];
+  return band === "normal" ? ((round - 1) % 2 === 0 ? "read" : "set") : at(["read", "set", "vor"] as const, (((round - 1) % 3) + 3) % 3, "kind");
 }
 
 /** The minutes before the full hour of a "vor" round. */
@@ -70,16 +71,6 @@ export function readPool(h: number, m: number, steep: boolean): Map<number, Miss
     add(R - 10, { kind: "five" });
   }
   return pool;
-}
-
-/**
- * Options in pool rank space: the kit draws the right one's place over the ranks of [right, ...pool], so a
- * filler can only be another pool member and every wrong option keeps its own line.
- */
-export function poolOptions(right: number, pool: readonly number[], o: { count: 2 | 3; key: string; rand?: () => number }): number[] {
-  const ranked = [...new Set([right, ...pool])].sort((a, b) => a - b);
-  const mistakes = pool.filter((x) => x !== right).map((x) => ranked.indexOf(x));
-  return answerOptions(ranked.indexOf(right), mistakes, { count: o.count, key: o.key, min: 0, max: ranked.length - 1, rand: o.rand }).map((i) => ranked[i]);
 }
 
 /** Three times for a read round: the time and two slips from its pool, in a shuffled order of preference. */

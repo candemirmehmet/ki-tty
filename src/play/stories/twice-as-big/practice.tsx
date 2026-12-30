@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BackArrow, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, fitPitch, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Grid, GridSpot, Hint, KIT, NumberChoices, PickPlace, PracticeBar, Scene, at, celebrate, fitPitch, pick as pickLine, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
 import type { Band, Bi, Draw, GridCell, GridOutline, Practice } from "../../kit/index.ts";
 import { CakePieceSvg } from "./art.tsx";
 import {
@@ -62,7 +62,7 @@ export function Round({
   const k = useKitty();
   const cnt = useCounting();
   const { r, c } = draw;
-  const [a, d] = band === "steep" ? STEEP_PAIRS[draw.pair] : NORMAL_PAIRS[draw.pair];
+  const [a, d] = band === "steep" ? at(STEEP_PAIRS, draw.pair, "pair") : at(NORMAL_PAIRS, draw.pair, "pair");
   const judged = band === "steep";
   const reverse = judged && draw.rev === 2;
   const R = r * d;
@@ -94,7 +94,7 @@ export function Round({
 
   useEffect(() => {
     k.say(reverse ? T.pRevScene : pickLine(T.pScene, pairKey(a, d)), { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
 
   const chooseCopies = (x: number) => {
     k.cut();
@@ -106,14 +106,13 @@ export function Round({
       return;
     }
     if (x === n) {
-      sfx.done();
+      celebrate(k, "step");
       setPick(x);
       setPhase("check");
       k.say(T.pCopyRight, { mood: "happy" });
       return;
     }
     k.react("wrongPick");
-    sfx.lookAgain();
     k.say(x === a + d ? T.pCopyPlus : x === a || x === d ? T.pCopyOne : T.pCopyOther);
   };
 
@@ -141,15 +140,13 @@ export function Round({
     k.cut();
     setPicked(x);
     if (x === total) {
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       setPhase("done");
       k.say(T.pPiecesRight, { mood: "proud" });
       k.say(T.pNextDo, { queue: true });
       return;
     }
     k.react("wrongPick");
-    sfx.lookAgain();
     // rc is one small cake; rc * a one row of copies (only with more rows); rc * d one column (only with more columns).
     const line =
       x === rc * (a + d)

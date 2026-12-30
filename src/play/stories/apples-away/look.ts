@@ -1,4 +1,3 @@
-export const SPRING = { type: "spring", stiffness: 320, damping: 13 } as const;
 
 export const LOOK = `
 .aa-table { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -37,7 +36,7 @@ export const LOOK = `
 .aa-round-row[data-quiet="true"] { opacity: 0.6; }
 .aa-round-basket { position: relative; flex: 1; padding-top: 74px; min-width: 120px; }
 .aa-round-in { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 4px; padding: 0 8px; }
-.aa-bundle { padding: 4px 6px; background: #fff7d1; border: 3px solid #ffd23f; border-radius: 16px; max-width: 100%; }
+.aa-bundle { padding: 4px 6px; background: #fff7d1; border: 3px solid var(--sun); border-radius: 16px; max-width: 100%; }
 .aa-bundle[aria-disabled="true"] { background: #f4f1e8; border-color: #ddd6c4; }
 .aa-round-dede { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; min-height: 120px; background: #fff7e6; border: 3px dashed #d99a55; border-radius: 22px; }
 .aa-round-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
@@ -46,7 +45,6 @@ export const LOOK = `
 .aa-ex-basket { padding-top: 112px; }
 .aa-under .aa-equations { gap: 10px; margin-left: 12px; }
 .aa-tap { display: inline-flex; border-radius: 999px; }
-.aa-back { display: inline-flex; align-items: center; gap: 6px; min-width: 48px; min-height: 56px; padding: 8px 22px; font: inherit; font-size: 22px; color: inherit; background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; box-shadow: 0 4px 0 #0001; cursor: pointer; }
 `;
 
 export const BIG_LOOK = `

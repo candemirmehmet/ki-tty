@@ -20,6 +20,11 @@ function numberLines(): Record<string, Bi> {
 /** Every number a story may say on its own, as a line. The only export that is data in this file. */
 export const NUMBERS: Readonly<Record<string, Bi>> = numberLines();
 
+/** The line for the number n alone; one outside NUMBERS is built on the spot and read by the device voice. */
+export function numberLine(n: number): Bi {
+  return NUMBERS[`n${n}`] ?? { de: String(n), tr: String(n) };
+}
+
 /** A table of fixed lines, one per value, so each is recorded: `variants([8, 4, 2, 1], (k) => ...)`. */
 export type Variants = Readonly<Record<string, Bi>> & { readonly make: (v: number) => Bi };
 

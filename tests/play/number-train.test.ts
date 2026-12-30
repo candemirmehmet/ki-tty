@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { answerOptions } from "../../src/play/kit/practice.ts";
 import {
@@ -20,7 +21,7 @@ import {
 import type { Round } from "../../src/play/stories/number-train/draws.ts";
 import { mulberry32 } from "./rng.ts";
 
-const jumps = (xs: readonly number[]) => xs.slice(1).map((x, i) => x - xs[i]);
+const jumps = (xs: readonly number[]) => xs.slice(1).map((x, i) => x - at(xs, i));
 
 describe("number-train wagons", () => {
   it("the main train: start 2, jump 5; wagon 20 is 97 and KI-tty's rule gives 100", () => {
@@ -48,7 +49,7 @@ describe("number-train far wagon", () => {
     const rand = mulberry32(3);
     let last: { a: number; d: number; f: number } | undefined;
     for (let i = 0; i < 300; i++) {
-      const rule = (["none", "holds", "fails"] as const)[i % 3];
+      const rule = at(["none", "holds", "fails"] as const, i % 3);
       const r = drawFar(last, "normal", rule, rand);
       expect(r.d).toBeGreaterThanOrEqual(2);
       expect(r.d).toBeLessThanOrEqual(9);
@@ -110,7 +111,7 @@ describe("number-train snow, big and fall", () => {
         expect(h).toBeGreaterThanOrEqual(2);
         expect(h).toBeLessThanOrEqual(5);
       }
-      if (s.hidden.length === 2) expect(s.hidden[1]).toBe(s.hidden[0] + 1);
+      if (s.hidden.length === 2) expect(s.hidden[1]).toBe(at(s.hidden, 0) + 1);
       last = s;
     }
   });
@@ -127,7 +128,7 @@ describe("number-train snow, big and fall", () => {
       expect([2, 3]).toContain(b.hidden.length);
       expect(b.hidden[0]).toBeGreaterThanOrEqual(2);
       expect(b.hidden[b.hidden.length - 1]).toBeLessThanOrEqual(6);
-      b.hidden.forEach((h, j) => expect(h).toBe(b.hidden[0] + j));
+      b.hidden.forEach((h, j) => expect(h).toBe(at(b.hidden, 0) + j));
     }
   });
 

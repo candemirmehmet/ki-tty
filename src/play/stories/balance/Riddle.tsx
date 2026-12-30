@@ -11,9 +11,11 @@ import {
   PickPlace,
   Piece,
   Pile,
+  SHOW_BEAT,
   Scene,
   Spot,
   Txt,
+  celebrate,
   joined,
   kittyRight,
   sfx,
@@ -26,7 +28,6 @@ import {
 import type { Bi, Mood } from "../../kit/index.ts";
 import { riddleSay, riddleSlip } from "./draws.ts";
 import { BasketIcon, BoxSvg, EqTrail, Fruit, LOOK, eqOf, sideEq } from "./parts.tsx";
-import { sayThen } from "./sayThen.ts";
 import { T } from "./text.ts";
 
 type Phase = "hide" | "beside" | "level" | "solve" | "judge" | "open" | "over";
@@ -40,7 +41,8 @@ const R = T.riddle;
 
 const apple = (shown = 0, n = 0) => <Pile n={n} item={<span className="bl-cell"><Fruit kind="apple" /></span>} shown={shown} className="bl-pile" />;
 
-export function Riddle({ first, after, bar, whenOver }: { first: boolean; after: Bi; bar: ReactNode; whenOver: ReactNode }) {
+/** `onOver`: her box is open and counted, the round is over. */
+export function Riddle({ first, after, bar, whenOver, onOver }: { first: boolean; after: Bi; bar: ReactNode; whenOver: ReactNode; onOver?: () => void }) {
   const k = useKitty();
   const count = useCounting();
   // Drawn once per round: whether KI-tty gets it right, and her slip if not.
@@ -72,7 +74,8 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
   useEffect(() => {
     k.setHat(null);
     k.say(first ? R.first : R.again, { mood: "sleepy", then: () => k.say(R.hide, { mood: "sleepy" }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: the round's opening lines, once per round (a new round is a new mount).
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening lines
 
   // A language switch keeps her apples and the phase; the phase line comes again in the new language.
   const lastLang = useRef(k.lang);
@@ -81,7 +84,8 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
     lastLang.current = k.lang;
     const p = phaseLine();
     if (p) k.say(p.line, { mood: p.mood });
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Only a language switch decides; phaseLine is this render's, so the phase it reads is current (no stale closure).
+  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps -- only a language switch decides: phaseLine is this render's, so it reads the current phase
 
   // A pressed button that leaves with its phase (or the bar of the last round) drops focus on the page: it goes to her next part.
   useEffect(() => {
@@ -109,18 +113,22 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
     const n = riddleSay(hh, aa, plan.right, plan.slip);
     const finish = () => {
       setSaid(n);
-      sayThen(k, joined(R.iSay, n), { mood: "proud" }, () => {
-        setPhase("judge");
-        k.say(R.judge, { mood: "curious" });
+      // KI-tty's show (locked under the badge): the kit always ends a `then` (B5).
+      k.say(joined(R.iSay, n), {
+        mood: "proud",
+        then: () => {
+          setPhase("judge");
+          k.say(R.judge, { mood: "curious" });
+        },
       });
     };
     // One apple beside the box at a time, and (when she solves it right) the same from the right pan.
     const take = (i: number) => {
       if (i >= aa) {
-        k.later(500, finish);
+        k.later(SHOW_BEAT.beat, finish);
         return;
       }
-      k.later(550, () => {
+      k.later(SHOW_BEAT.beat, () => {
         setGoneL(i + 1);
         sfx.place();
         if (leftOnly) {
@@ -128,22 +136,22 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
           take(i + 1);
           return;
         }
-        k.later(400, () => {
+        k.later(SHOW_BEAT.short, () => {
           setGoneR(i + 1);
           sfx.place();
           take(i + 1);
         });
       });
     };
-    sayThen(k, leftOnly ? R.solveLeft : R.solve, { mood: "thinking" }, () => take(0));
+    k.say(leftOnly ? R.solveLeft : R.solve, { mood: "thinking", then: () => take(0) });
   };
 
   const built = () => {
     k.cut();
-    sfx.done();
+    celebrate(k, "step");
     k.react("hop");
     setPhase("solve");
-    sayThen(k, R.built, { mood: "happy" }, () => show(h, a));
+    k.say(R.built, { mood: "happy", then: () => show(h, a) });
   };
 
   const putRight = (n: number) => {
@@ -232,8 +240,14 @@ export function Riddle({ first, after, bar, whenOver }: { first: boolean; after:
       speak: true,
       then: () => {
         setPhase("over");
+        onOver?.();
+        // KI-tty was right: her cheer (and, with her right verdict, the one chord). She caught KI-tty's own
+        // mistake: KI-tty tumbles (B18) and her right verdict gets its chord.
         if (plan.right) k.react("cheer");
-        if (matched) sfx.done();
+        else if (matched) {
+          k.react("tumble");
+          celebrate(k, "step");
+        }
         const line = plan.right ? R.right : plan.slip === "left" ? R.oopsLeft : R.oopsCount;
         const end = () => k.say(after, { mood: "curious" });
         k.say(line, {
@@ -382,7 +396,7 @@ const RIDDLE_LOOK = `
 .bl-rtrail .bl-eq { padding: 2px 10px; font-size: 20px; }
 .bl-rtrail .bl-down { font-size: 14px; line-height: 14px; }
 .bl-kcard { display: grid; place-items: center; box-sizing: border-box; width: 120px; height: 88px; background: #fffaf0; border: 3px dashed #e8d9bf; border-radius: 16px; }
-.bl-kcard[data-said] { border-style: solid; border-color: #6C7BD9; }
+.bl-kcard[data-said] { border-style: solid; border-color: var(--violet); }
 .bl-knum { font-size: 44px; font-weight: 800; color: #2f2a24; }
 .bl-openbox, .pl-spot.bl-openbox { position: relative; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; width: 256px; min-height: 108px; padding: 0 0 2px; background: #E7C99A; border: 3px solid #8A5A2B; border-radius: 6px 6px 16px 16px; }
 .bl-openbox .bl-pile, .bl-panspot .bl-pile { justify-content: center; }

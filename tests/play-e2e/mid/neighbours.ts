@@ -80,6 +80,10 @@ export const LANG_MID_ROUND: MidStep = {
     // The Frankenhaus now holds 10 Frankenstücke and lends one on: the next piece waits under it.
     await expect(story(page).locator(".nb-house[data-place='1'] .nb-porch .pl-piece")).toBeVisible();
   },
+  // B2: the round is kept over the switch: the lent piece still waits on the Frankenhaus porch (no new round drawn).
+  kept: async (page) => {
+    await expect(story(page).locator(".nb-house[data-place='1'] .nb-porch .pl-piece"), "the round kept: the lent piece still waits").toBeVisible();
+  },
 };
 
 let opened = 1;

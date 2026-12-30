@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
+  BackPill,
   Card,
   Hint,
   JudgeButtons,
@@ -12,7 +12,8 @@ import {
   Scene,
   StartButton,
   TitleCard,
-  Txt,
+  at,
+  celebrate,
   pick as pickLine,
   sfx,
   useHelp,
@@ -29,7 +30,7 @@ import type { K } from "./draws.ts";
 import { BuilderButtons, NumberRow, RouteRow, StairsLook, Wall, pinsOf, useRouteBuilder } from "./parts.tsx";
 import type { Pin } from "./parts.tsx";
 import { Round } from "./practice.tsx";
-import { FIB, keyOf, nextCardFor, routes } from "./routes.ts";
+import { FIB, fib, keyOf, nextCardFor, routes } from "./routes.ts";
 import { SortBoard } from "./sort.tsx";
 import { T } from "./text.ts";
 
@@ -121,7 +122,7 @@ export function StairsStory() {
     onTap: () => setJudge(false),
     onOvershoot: () => {
       k.cut();
-      sfx.lookAgain();
+      k.react("wrongPick");
       // One step left: only a hop fits. If that route already hangs on the wall, lead her to undo.
       const done = (walls[stair] ?? []).some((p) => keyOf(p.r) === keyOf([...b.row, 1]));
       k.say(done ? T.overshootUndo : T.overshoot, { mood: "thinking" });
@@ -131,7 +132,7 @@ export function StairsStory() {
       const pinned = walls[stair] ?? [];
       if (pinned.some((p) => keyOf(p.r) === key)) {
         k.cut();
-        sfx.lookAgain();
+        k.react("wrongPick");
         k.say(T.duplicate, { mood: "thinking" });
         if (step === "claim") {
           const d = dupes + 1;
@@ -144,7 +145,7 @@ export function StairsStory() {
       sfx.group();
       const next = [...pinned, { r: route, fly }];
       setWalls({ ...walls, [stair]: next });
-      const full = next.length === FIB[stair];
+      const full = next.length === fib(stair);
       if (stair === 1) {
         if (!firstPin.current) k.say(T.firstPin, { mood: "happy" });
         firstPin.current = true;
@@ -169,6 +170,7 @@ export function StairsStory() {
         k.say(T.claimFour, { mood: "proud" });
       } else if (stair === 4 && full) {
         setJudge(false);
+        k.react("tumble");
         k.say(T.fifth, { mood: "happy" });
         s.to("sort");
         k.say(T.sortOffer, { queue: true });
@@ -218,9 +220,8 @@ export function StairsStory() {
 
   // The full 5-step wall and its 8 stay on screen with the end lines; her "Weiter" opens the idea.
   const endFive = (pick: number) => {
-    sfx.done();
-    k.react("cheer");
-    k.say(pickLine(pick === FIB[5] ? T.doneRight : T.doneOther, 5), { mood: "happy" });
+    celebrate(k, "task");
+    k.say(pickLine(pick === fib(5) ? T.doneRight : T.doneOther, 5), { mood: "happy" });
     k.say(T.saved, { queue: true });
   };
   const fiveToIdea = () => {
@@ -234,7 +235,7 @@ export function StairsStory() {
     return (
       <ExampleScene
         key={`${s.visit}:${exIdx}`}
-        ex={EXAMPLES[exIdx]}
+        ex={at(EXAMPLES, exIdx, "stairs example")}
         backLine={exIdx === 0 ? T.toIdea : T.exPrev}
         onBack={() => (exIdx === 0 ? s.go("idea") : openExample(exIdx - 1))}
         onMore={isLast ? undefined : () => openExample(exIdx + 1)}
@@ -247,9 +248,7 @@ export function StairsStory() {
     const round = practice.round;
     const bar = (
       <div className="stairs-bar">
-        <BigButton tone="plain" quiet onClick={backFromPractice}>
-          ◀ <Txt line={from === "idea" ? T.toIdea : T.exBack} />
-        </BigButton>
+        <BackPill arrowInName line={from === "idea" ? T.toIdea : T.exBack} onClick={backFromPractice} />
         <PracticeBar practice={newRound} guide={doneRound === round} />
       </div>
     );
@@ -344,7 +343,7 @@ export function StairsStory() {
             </div>
             {/* In the claim the 4-step card stays blank: a "?" would tell her the wall is unfinished. */}
             <NumberRow
-              values={shown.map((w) => ((walls[w]?.length ?? 0) === FIB[w] ? FIB[w] : null))}
+              values={shown.map((w) => ((walls[w]?.length ?? 0) === fib(w) ? fib(w) : null))}
               blank={step === "claim" ? [3] : []}
             />
           </Card>

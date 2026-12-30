@@ -1,7 +1,7 @@
 // Pictures of the story: the tile, the cake, the train, the scene cards and the use pictures.
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { GOLD, HAND_INK, MountainIcon, Person, polar, useKitty, wedgePath } from "../../kit/index.ts";
+import { GOLD, HAND_INK, MountainIcon, POP, Person, calmMotion, polar, useKitty, wedgePath } from "../../kit/index.ts";
 
 /** Part colours: to the full hour, whole hours (two shades, alternating), the rest; amber for the cake's fives. */
 export const CORAL = "#FF7A6B";
@@ -142,7 +142,7 @@ export function TrainPreview() {
               style={{ background: GOLD }}
               initial={calm ? false : { scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={calm ? { duration: 0 } : { delay: i * 0.04, type: "spring", stiffness: 400, damping: 18 }}
+              transition={calmMotion(calm, { ...POP, delay: i * 0.04 })}
             />
           ))}
         </div>

@@ -3,9 +3,9 @@
 // The draws and the option sets live in draws.ts (node tests).
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { Actions, KIT, MathCard, NumberChoices, PickPlace, PracticeBar, Scene, pick as pickLine, randInt, sfx, shuffle, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, KIT, MathCard, NumberChoices, PickPlace, PracticeBar, Scene, celebrate, pick as pickLine, randInt, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
-import { isOtherSquare, productOptions, sideOf, squareOptions } from "./draws.ts";
+import { answerSlot, isOtherSquare, productOptions, sideOf, squareOptions } from "./draws.ts";
 import type { K } from "./draws.ts";
 import {
   CakeBoard,
@@ -39,20 +39,6 @@ export function missLine(x: number, { sq, left }: { sq: number; left: number }):
   return T.pOtherMinus;
 }
 
-/** Slots 0, 1, 2 in a shuffled cycle; a new cycle never starts with the slot the last one ended on. */
-function makeCycle(): () => number {
-  let queue: number[] = [];
-  let last = -1;
-  return () => {
-    if (queue.length === 0) {
-      do queue = shuffle([0, 1, 2]);
-      while (queue[0] === last);
-    }
-    last = queue.shift() ?? 0;
-    return last;
-  };
-}
-
 /** Set by the story on entering practice: the first round of the visit is the 9 × 11 warm-up. */
 export interface Warm {
   pending: boolean;
@@ -61,8 +47,6 @@ export interface Warm {
 
 /** The practice step: picks the round's numbers (warm-up first) and the answer slots, and draws the bar. */
 export function PracticeStep({ practice, warm, onBack }: { practice: Practice<K>; warm: RefObject<Warm>; onBack: () => void }) {
-  const sqCycle = useRef(makeCycle());
-  const prodCycle = useRef(makeCycle());
   const slots = useRef(new Map<number, { sq: number; prod: number; k: number | null }>());
   const steepSeen = useRef(false);
   const [doneRound, setDoneRound] = useState(-1);
@@ -83,7 +67,7 @@ export function PracticeStep({ practice, warm, onBack }: { practice: Practice<K>
     // The first Steiler round of a visit is a grid round: she sees the d by d corner form before a head round.
     const firstSteep = practice.band === "steep" && !steepSeen.current;
     if (practice.band === "steep") steepSeen.current = true;
-    sl = { sq: sqCycle.current(), prod: prodCycle.current(), k: firstSteep && nums.k > 2 ? randInt(1, 2) : null };
+    sl = { sq: answerSlot("square-neighbours-sq"), prod: answerSlot("square-neighbours-prod"), k: firstSteep && nums.k > 2 ? randInt(1, 2) : null };
     slots.current.set(round, sl);
   }
   // Warm-up 9 × 11 (normal d is 1); a first steep round's k is in steep's tens.
@@ -118,7 +102,7 @@ function Round({ t, d, o, sqSlot, prodSlot, onDone, actions }: { t: number; d: n
 
   useEffect(() => {
     k.say(grid ? T.pScene : T.pBScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
 
   const help = useMemo(
     () =>
@@ -133,7 +117,7 @@ function Round({ t, d, o, sqSlot, prodSlot, onDone, actions }: { t: number; d: n
             : phase === "product"
               ? T.helpProduct
               : T.helpPDone,
-    [phase], // eslint-disable-line react-hooks/exhaustive-deps
+    [phase], // eslint-disable-line react-hooks/exhaustive-deps -- d is fixed for the round (Round remounts per round)
   );
   useHelp(help);
 
@@ -173,8 +157,7 @@ function Round({ t, d, o, sqSlot, prodSlot, onDone, actions }: { t: number; d: n
       k.say(missLine(v, { sq, left }));
       return;
     }
-    sfx.done();
-    k.react("cheer");
+    celebrate(k, "task");
     setPick(null);
     setPhase("done");
     k.say(T.pRight, { mood: "proud" });

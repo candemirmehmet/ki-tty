@@ -1,7 +1,7 @@
 // Pictures of the clock-hands story: Opa's cuckoo clock, the bird, the name-card creatures, Oma's cake,
 // the reading glasses and the tile. All static unless a prop says otherwise; motion has a calm pose.
 import { motion } from "motion/react";
-import { HAND_INK, polar } from "../../kit/index.ts";
+import { HAND_INK, calmMotion, polar } from "../../kit/index.ts";
 
 const WOOD = "#9A6239";
 const WOOD_DARK = "#6E4124";
@@ -138,7 +138,7 @@ export function Snail({ x, y, moving, calm }: { x: number; y: number; moving: bo
   const pose = moving && calm ? 8 : 0;
   return (
     <g transform={`translate(${x + pose} ${y})`}>
-      <motion.g animate={moving && !calm ? { x: 8 } : { x: 0 }} transition={moving && !calm ? { duration: 3, ease: "easeInOut" } : { duration: 0 }}>
+      <motion.g animate={moving && !calm ? { x: 8 } : { x: 0 }} transition={calmMotion(calm, { duration: 3, ease: "easeInOut" })}>
         <path d="M-16 12 Q-16 2 0 4 L16 8 Q20 12 14 14 Z" fill="#E9C98A" />
         <circle cx={-4} cy={0} r={11} fill="#B06A3B" />
         <path d="M-4 0 m-6 0 a6 6 0 1 1 6 6 a3 3 0 1 1 -3 -3" fill="none" stroke="#7A4022" strokeWidth={2} />
@@ -154,7 +154,7 @@ export function Scorpion({ x, y, moving, calm, size = 1 }: { x: number; y: numbe
   const pose = moving && calm ? 20 : 0;
   return (
     <g transform={`translate(${x + pose} ${y}) scale(${size})`}>
-      <motion.g animate={moving && !calm ? { x: 20 } : { x: 0 }} transition={moving && !calm ? { duration: 2, ease: "easeInOut" } : { duration: 0 }}>
+      <motion.g animate={moving && !calm ? { x: 20 } : { x: 0 }} transition={calmMotion(calm, { duration: 2, ease: "easeInOut" })}>
         <path d="M-14 2 Q-24 -2 -24 -12 Q-24 -20 -16 -20 Q-12 -20 -12 -15" fill="none" stroke={HAND_INK.short} strokeWidth={4} strokeLinecap="round" />
         <ellipse cx={0} cy={4} rx={14} ry={9} fill="#D9704F" />
         {[-8, -2, 4].map((lx) => (
@@ -177,7 +177,7 @@ export function Vane({ x, y, moving, calm }: { x: number; y: number; moving: boo
       <line x1={0} y1={22} x2={0} y2={-20} stroke="#5B3A29" strokeWidth={3} />
       <motion.g
         animate={moving && !calm ? { scaleX: [1, -1, 1] } : { scaleX: moving && calm ? -1 : 1 }}
-        transition={moving && !calm ? { repeat: 2, duration: 0.9, ease: "linear" } : { duration: 0 }}
+        transition={calmMotion(calm, { repeat: 2, duration: 0.9, ease: "linear" })}
       >
         <line x1={-22} y1={-12} x2={22} y2={-12} stroke={HAND_INK.long} strokeWidth={3} strokeLinecap="round" />
         <path d="M22 -12 l-7 -5 l0 10 Z" fill={HAND_INK.long} />
@@ -211,7 +211,7 @@ export function TickArc({ cx, cy, r, moving, calm }: { cx: number; cy: number; r
             strokeLinecap="round"
             initial={{ opacity: 1 }}
             animate={moving && !calm ? { opacity: [1, 0.25, 1] } : { opacity: 1 }}
-            transition={moving && !calm ? { repeat: 2, duration: 1.2, delay: i * 0.12 } : { duration: 0 }}
+            transition={calmMotion(calm, { repeat: 2, duration: 1.2, delay: i * 0.12 })}
           />
         );
       })}

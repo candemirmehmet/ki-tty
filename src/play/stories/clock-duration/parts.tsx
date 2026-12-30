@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { DigitalClock, GOLD, Hint, TurnButton, nudgeWatch, sfx, useClock, useKitty, useWatching } from "../../kit/index.ts";
+import { DigitalClock, FLY, GOLD, Hint, POP, TapButton, TurnButton, at, calmMotion, useClockShown, useKitty } from "../../kit/index.ts";
 import type { Bi, ClockAround, ClockLabels } from "../../kit/index.ts";
 import { GoalFlag, INK } from "./art.tsx";
 import { T, digital, durShort, timeSaid } from "./text.ts";
@@ -46,7 +46,7 @@ export function useLive(live: Live): number {
 
 /** Put inside a ClockFace: feeds the drawn value into the store. */
 export function Feed({ live }: { live: Live }) {
-  const { shown } = useClock();
+  const shown = useClockShown();
   useLayoutEffect(() => live.set(shown), [shown, live]);
   return null;
 }
@@ -92,7 +92,8 @@ export function goalAround(at: number, wiggle: number, calm: boolean, icon?: Rea
  */
 export function lineScale(from: number, to: number, marks: readonly number[], width: number, minW: number): (t: number) => number {
   const pts = [...new Set([from, to, ...marks.filter((m) => m > from && m < to)])].sort((a, b) => a - b);
-  const lens = pts.slice(1).map((p, i) => p - pts[i]);
+  const pt = (i: number) => at(pts, i, "lineScale point");
+  const lens = pts.slice(1).map((p, i) => p - pt(i));
   const fixed = lens.map(() => false);
   let k = width / (to - from);
   for (let it = 0; it <= lens.length; it++) {
@@ -111,13 +112,15 @@ export function lineScale(from: number, to: number, marks: readonly number[], wi
   }
   if (k <= 0) return (t) => ((t - from) / (to - from)) * width;
   const xs = [0];
-  lens.forEach((l, i) => xs.push(xs[i] + (fixed[i] ? minW : l * k)));
+  let x = 0;
+  lens.forEach((l, i) => xs.push((x += fixed[i] ? minW : l * k)));
+  const xAt = (i: number) => at(xs, i, "lineScale x");
   return (t) => {
-    if (t <= pts[0]) return 0;
+    if (t <= pt(0)) return 0;
     for (let i = 1; i < pts.length; i++) {
-      if (t <= pts[i]) return xs[i - 1] + ((t - pts[i - 1]) / (pts[i] - pts[i - 1])) * (xs[i] - xs[i - 1]);
+      if (t <= pt(i)) return xAt(i - 1) + ((t - pt(i - 1)) / (pt(i) - pt(i - 1))) * (xAt(i) - xAt(i - 1));
     }
-    return xs[xs.length - 1];
+    return x;
   };
 }
 
@@ -167,7 +170,6 @@ const PAD = 14;
 
 export function TimeLine({ from, to, marks = [], look = "plain", flags = [], segs = [], rider, compact = false, minW = 56 }: TimeLineProps) {
   const { lang, calm } = useKitty();
-  const watching = useWatching();
   const x = lineScale(from, to, marks, LINE_W, minW);
   const g = compact ? { flagH: 26, trackY: 30, trackH: 40, labY: 74, h: 100, font: 16 } : { flagH: 34, trackY: 38, trackH: 44, labY: 86, h: 128, font: 18 };
   const ticks: number[] = [];
@@ -199,7 +201,7 @@ export function TimeLine({ from, to, marks = [], look = "plain", flags = [], seg
               style={{ left: l, width: w, background: bg, border }}
               initial={calm ? { opacity: 0 } : { opacity: 0, scaleY: 0.4 }}
               animate={{ opacity: 1, scaleY: 1 }}
-              transition={{ duration: calm ? 0.2 : 0.35 }}
+              transition={calmMotion(calm, { duration: 0.35 })}
             >
               {s.dividers?.map((d) => (
                 <span key={d} className="cd-divider" style={{ left: x(d) - l - 1 }} />
@@ -210,7 +212,7 @@ export function TimeLine({ from, to, marks = [], look = "plain", flags = [], seg
                   style={{ boxShadow: `0 0 0 4px ${GOLD}, 0 0 14px 4px ${GOLD}aa` }}
                   initial={{ opacity: calm ? 1 : 0 }}
                   animate={{ opacity: 1 }}
-                  transition={calm ? { duration: 0 } : { delay: (s.glow ?? 0) * 0.3, duration: 0.2 }}
+                  transition={calmMotion(calm, { delay: (s.glow ?? 0) * 0.3, duration: 0.2 })}
                 />
               )}
             </motion.div>
@@ -230,7 +232,7 @@ export function TimeLine({ from, to, marks = [], look = "plain", flags = [], seg
             style={{ left: fx, height: g.trackY + g.trackH, fontSize: g.font }}
             initial={f.pop ? (calm ? { opacity: 0 } : { opacity: 0, scale: 0.3 }) : false}
             animate={{ opacity: 1, scale: 1 }}
-            transition={calm ? { duration: 0.2 } : { type: "spring", stiffness: 300, damping: 15 }}
+            transition={calmMotion(calm, POP)}
           >
             <span className="cd-flag-head">
               {f.icon}
@@ -246,6 +248,7 @@ export function TimeLine({ from, to, marks = [], look = "plain", flags = [], seg
           <motion.span
             key={`l${s.id}`}
             layoutId={calm ? undefined : s.fly}
+            transition={{ layout: FLY }}
             className="cd-seg-label"
             data-ghost={s.look === "ghost" || undefined}
             style={{ left: PAD + (x(s.from) + x(s.to)) / 2, top: g.labY, fontSize: g.font, borderColor: s.look === "ghost" ? "#a4a3b8" : s.color }}
@@ -263,23 +266,14 @@ export function TimeLine({ from, to, marks = [], look = "plain", flags = [], seg
         const mid = PAD + (x(s.from) + x(s.to)) / 2;
         const w = Math.max(64, x(s.to) - x(s.from));
         return (
-          <button
+          <TapButton
             key={`t${s.id}`}
-            type="button"
             className="cd-seg-tap"
             aria-label={tap.label[lang]}
-            aria-disabled={watching}
             data-guide={tap.guide ? "tap" : undefined}
             data-pop=""
             style={{ left: mid - w / 2, top: g.trackY - 6, width: w, height: 56, zIndex: 2 + i }}
-            onClick={() => {
-              if (watching) {
-                nudgeWatch();
-                return;
-              }
-              sfx.tap();
-              tap.onTap();
-            }}
+            onClick={tap.onTap}
           />
         );
       })}
@@ -324,7 +318,7 @@ export function SumStrip({ parts, total }: { parts: readonly SumPart[]; total: n
         style={{ background: p.color }}
         initial={calm ? { opacity: 0 } : { opacity: 0, y: -40, scale: 0.6 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={calm ? { duration: 0.2 } : { delay: i * 0.12, type: "spring", stiffness: 300, damping: 18 }}
+        transition={calmMotion(calm, { ...POP, delay: i * 0.12 })}
       >
         {durShort(p.min)[lang]}
       </motion.span>,
@@ -338,7 +332,7 @@ export function SumStrip({ parts, total }: { parts: readonly SumPart[]; total: n
         className="cd-sum-chip cd-sum-total"
         initial={calm ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={calm ? { duration: 0.2 } : { delay: parts.length * 0.12 + 0.1, type: "spring", stiffness: 300, damping: 14 }}
+        transition={calmMotion(calm, { ...POP, delay: parts.length * 0.12 + 0.1 })}
       >
         {durShort(total)[lang]}
       </motion.span>
@@ -493,7 +487,6 @@ export function ClockDurationStyle() {
 .cd-seg-tap { position: absolute; box-sizing: border-box; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
 .cd-seg-tap:not([aria-disabled="true"]) { border: 3px solid #0000002e; background: #ffffff33; }
 @media (hover: hover) { .cd-seg-tap:hover:not([aria-disabled="true"]) { background: #ffffff66; } }
-.cd-seg-tap:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
 .cd-seg-tap[aria-disabled="true"] { cursor: default; }
 .cd-flag { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; translate: -50% 0; pointer-events: none; z-index: 1; }
 .cd-flag-head { display: flex; align-items: center; gap: 2px; font-weight: 700; color: #4a4960; white-space: nowrap; }

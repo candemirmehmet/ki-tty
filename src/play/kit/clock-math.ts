@@ -11,7 +11,7 @@ export type Ring = 60 | 100;
 /** The one hand look of the wave, never per story. A hand colour is a name and a picture, never an answer cue. */
 export const HAND_INK = { short: "#B5452F", long: "#2459A6", second: "#2E9E6A", halo: "#FFF8EC" } as const;
 /** Passed time, one colour per round, in this order. None equals a hand ink. */
-export const TURN_COLORS: readonly string[] = ["#8EC5F5", "#FFD866", "#9BDEAC", "#FFB38A", "#C9B6F0", "#F7A8C4"];
+export const TURN_COLORS: readonly [string, string, string, string, string, string] = ["#8EC5F5", "#FFD866", "#9BDEAC", "#FFB38A", "#C9B6F0", "#F7A8C4"];
 export const PASSED_COLOR: string = "#8EC5F5";
 /** Lit marks, glow rings, counting lights. */
 export const GOLD: string = "#F5C542";

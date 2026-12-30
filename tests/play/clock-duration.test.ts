@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { SPEC, SUM_RIGHT, buildRound, sumOptions } from "../../src/play/stories/clock-duration/draws.ts";
 import type { K } from "../../src/play/stories/clock-duration/draws.ts";
@@ -74,7 +75,7 @@ describe("clock-duration", () => {
         expect(p[p.length - 1]?.to).toBe(r.e);
         for (let i = 1; i < p.length; i++) expect(p[i]?.from).toBe(p[i - 1]?.to);
         expect(p[0]?.kind).toBe("first");
-        expect(p[0]?.to % 60).toBe(0);
+        expect(at(p, 0).to % 60).toBe(0);
         expect(p[p.length - 1]?.kind).toBe("rest");
         const hours = p.filter((x) => x.kind === "hour");
         expect(hours).toHaveLength(r.hours);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, Hint, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, Hint, Scene, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import {
   Choices,
@@ -43,7 +43,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
   useEffect(() => {
     k.setHat(null);
     k.say(steep ? T.pSceneSteep : T.pScene, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: a round remounts (key) for new numbers
 
   const asking = ask !== null && ask.key !== "total";
   useHelp(
@@ -59,9 +59,8 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
   const values = patches.map(pValue);
 
   const refuse = (line: Bi, key: string, n: number) => {
-    sfx.lookAgain();
+    k.react("wrongPick");
     count.clear();
-    k.setMood("thinking");
     k.say(line);
     count.run(key, upTo(n), n > 12 ? 500 : 650, { delay: 1400 });
   };
@@ -119,8 +118,7 @@ export function GardenRound({ a, b, steep, nav, children }: { a: number; b: numb
       setTotal(s);
       setAsk(null);
       setPhase("done");
-      sfx.done();
-      k.react("cheer");
+      celebrate(k, "task");
       k.say(T.pDone, { mood: "happy" });
       return;
     }

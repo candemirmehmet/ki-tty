@@ -25,7 +25,7 @@ export interface DayLook {
   readonly lit?: boolean;
 }
 
-export interface MonthSheetProps {
+interface MonthSheetProps {
   readonly year: number;
   /** 1..12 */
   readonly month: number;
@@ -153,7 +153,7 @@ export function MonthSheet({ year, month, pitch, label, title = true, weekdays =
         cut.current = { key: revealKey, fin };
       }
     };
-  }, [revealKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [revealKey]); // eslint-disable-line react-hooks/exhaustive-deps -- a reveal starts only on a new revealKey
 
   const days: GridCell[] = lay.cells
     .filter((cell) => revealed === null || cell.r < revealed)

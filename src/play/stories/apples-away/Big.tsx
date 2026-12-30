@@ -10,15 +10,17 @@ import {
   Card,
   CountBadge,
   Hint,
-  KIT,
   MathCard,
+  NextButton,
   Person,
   PickPlace,
   Piece,
+  SHOW_BEAT,
   Scene,
   Spot,
   Txt,
   WhyChooser,
+  celebrate,
   joined,
   pick as pickLine,
   sfx,
@@ -52,7 +54,8 @@ export function BigAway({
   mode,
   extra,
   doneExtra,
-}: BigNums & { mode: "example" | "practice"; extra?: ReactNode; doneExtra?: ReactNode }) {
+  onDone,
+}: BigNums & { mode: "example" | "practice"; extra?: ReactNode; doneExtra?: ReactNode; onDone?: () => void }) {
   const k = useKitty();
   const count = useCounting();
   const a = 100 * h + 10 * at + ao;
@@ -107,7 +110,8 @@ export function BigAway({
     if (mode !== "practice") return;
     k.setHat(null);
     k.say(T.bIntroP, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Mount only: the practice round's opening line, once per round (mode is fixed for the mount).
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the practice round's opening line (mode is fixed for the mount)
 
   /** Counts the missing apples on: 100, 101, ... with a ding and the number spoken for each group. */
   const countMissing = (then?: () => void) => {
@@ -119,21 +123,22 @@ export function BigAway({
   const showOpen = () => {
     setDemo("busy");
     k.setMood("thinking");
-    k.say(T.bShowOpen, { mood: "thinking" });
-    // Timed with `later`, not `then`, so the help button (which speaks) cannot stop the show halfway.
-    k.later(5500, () => {
-      setBags((n) => n - 1);
-      setDemo("board");
-      sfx.place();
-      k.later(1500, () => {
-        sfx.snip();
-        setDemo("no");
-        setDemoDone(true);
-        setSingles((n) => n + 10);
-        k.react("hop");
-        k.say(T.bOpened, { mood: "happy", queue: true });
-        k.say(T.bNowYou, { mood: "curious", queue: true });
-      });
+    // A show under the badge (her taps are locked): the bag comes when T.bShowOpen is over (B5: `then`, never a
+    // guess at the line's length); 1500 ms lets the bag lie on the board before it is cut open.
+    k.say(T.bShowOpen, { mood: "thinking", then: () => k.later(SHOW_BEAT.short, layBag) });
+  };
+  const layBag = () => {
+    setBags((n) => n - 1);
+    setDemo("board");
+    sfx.place();
+    k.later(1500, () => {
+      sfx.snip();
+      setDemo("no");
+      setDemoDone(true);
+      setSingles((n) => n + 10);
+      k.react("hop");
+      k.say(T.bOpened, { mood: "happy", queue: true });
+      k.say(T.bNowYou, { mood: "curious", queue: true });
     });
   };
 
@@ -182,10 +187,10 @@ export function BigAway({
         sfx.group();
         k.react("hop");
         // Example only: in practice d is first named as missing after the swap, and this line would call it left over.
-        if (mode === "example") k.later(600, () => k.say(joined(T.bLeftLead, d, T.bLeftUnit), { mood: "happy" }));
+        if (mode === "example") k.later(SHOW_BEAT.beat, () => k.say(joined(T.bLeftLead, d, T.bLeftUnit), { mood: "happy" }));
       } else if (mode === "example" && !demoDone && nb === bt && left === 0) {
         setDemo("busy");
-        k.later(500, showOpen);
+        k.later(SHOW_BEAT.beat, showOpen);
       }
       return true;
     }
@@ -194,7 +199,7 @@ export function BigAway({
     if (phase === "swap" && piece === "all") {
       k.cut();
       setGaveAll(true);
-      k.later(600, () => {
+      k.later(SHOW_BEAT.beat, () => {
         k.react("search");
         if (mode === "example") {
           setPhase("ghost");
@@ -211,11 +216,15 @@ export function BigAway({
       setPhase("count");
       k.react("tumble", { item: <GhostApple size={30} /> });
       countMissing(() => {
-        k.say(T.bMissing, { queue: true, mood: "thinking" });
-        k.later(5000, () => {
-          setPhase("done");
-          k.react("cheer");
-          k.say(T.sameIdea, { mood: "proud", queue: true });
+        // The board first (no fixed wait for the line), the lines follow it.
+        setPhase("done");
+        k.say(T.bMissing, {
+          queue: true,
+          mood: "thinking",
+          then: () => {
+            celebrate(k, "task");
+            k.say(T.sameIdea, { mood: "proud", queue: true });
+          },
         });
       });
       return true;
@@ -233,16 +242,15 @@ export function BigAway({
     k.cut();
     if (id === "d") {
       setPhase("count");
-      k.react("cheer");
+      celebrate(k, "task");
       countMissing(() => {
         setPhase("done");
+        onDone?.();
         k.say(T.pRight, { queue: true, mood: "happy" });
         k.say(T.pDoMore, { queue: true, mood: "curious" });
       });
       return;
     }
-    sfx.lookAgain();
-    k.setMood("confused");
     k.react("wrongPick");
     k.say(id === "zero" ? T.pGentleZero : T.pGentleA, {
       then: () => {
@@ -468,9 +476,7 @@ export function BigAway({
         {!(mode === "example" && (stage === "watch" || phase === "count")) && extra}
         {phase === "given" && (
           <span data-guide="tap" className="aa-tap">
-            <BigButton onClick={toSwap}>
-              <Txt line={KIT.next} /> ▶
-            </BigButton>
+            <NextButton onClick={toSwap} />
           </span>
         )}
         {phase === "done" && doneExtra}

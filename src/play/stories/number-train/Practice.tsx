@@ -1,29 +1,22 @@
 // Practice: the far wagon (normal far, steep far2 and fall), wagons under snow (normal snow, steep big) and KI-tty's
-// "plus 3 everywhere" claim (steep check). The view owns the round so a language switch replays the same round and
-// "Steiler" starts with the claim. Decisions sit in the Scene; Actions holds the back arrow until her answer, then the
+// "plus 3 everywhere" claim (steep check). The view owns the round; a language switch keeps it as it is (B2: the
+// numbers are the same in both languages, only the text follows) and "Steiler" starts with the claim. Decisions sit in the Scene; Actions holds the back arrow until her answer, then the
 // PracticeBar, so "Nochmal" also leaves a running roll-out.
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { Actions, BackArrow, Hint, JudgeButtons, KIT, NumberChoices, PracticeBar, Scene, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Hint, JudgeButtons, KIT, NumberChoices, PracticeBar, Scene, at, sfx, useFocusRecovery, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Practice } from "../../kit/index.ts";
-import { CHECK_TRAINS, firstRound, nextRound, relang, wagonAt } from "./draws.ts";
+import { WagonSvg } from "./art.tsx";
+import { CHECK_TRAINS, firstRound, nextRound, wagonAt } from "./draws.ts";
 import type { CheckRound, FallRound, FarRound, Round, SnowRound } from "./draws.ts";
 import { Choices, Train, arcLabel } from "./Train.tsx";
 import type { Arc } from "./Train.tsx";
-import { useFocusIn, useRollOut } from "./Story.tsx";
+import { useRollOut } from "./Story.tsx";
 import { T } from "./text.ts";
 
 export function PracticeView({ onBack }: { onBack: () => void }) {
   const k = useKitty();
   const [st, setSt] = useState(() => ({ round: firstRound() as Round, n: 0, first: true, fallSaid: false }));
-  const lastLang = useRef(k.lang);
-  useEffect(() => {
-    if (lastLang.current === k.lang) return;
-    lastLang.current = k.lang;
-    // The remounted round says its opener again in the new language.
-    k.cut();
-    setSt((p) => ({ ...p, round: relang(p.round), n: p.n + 1 }));
-  }, [k.lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const practice: Practice<"far"> = {
     nums: null,
     band: st.round.band,
@@ -92,13 +85,13 @@ function FarView({ round, practice, back, first, fallFirst }: RoundProps & { rou
   const scene = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   useHelp(T.practice.farHelp);
-  useFocusIn(phase === "pick" ? scene : bar, phase === "pick" ? "[data-decision] button" : ".pl-practice .pl-big", phase);
+  useFocusRecovery(phase === "pick" ? scene : bar, phase === "pick" ? "[data-decision] button" : ".pl-practice .pl-big", phase);
   useEffect(() => {
     const ask = () => k.say(T.practice.farAsk, { mood: "curious", then: claim ? () => k.say(T.practice.kittyRule, { mood: "proud" }) : undefined });
     if (fallFirst) k.say(T.steep.fall, { mood: "curious", then: ask });
     else if (first) k.say(T.practice.scene, { mood: "curious", then: ask });
     else ask();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the round's opening lines, once per round (keyed)
   const gap = (i: number) => {
     k.cut();
     sfx.place();
@@ -107,7 +100,7 @@ function FarView({ round, practice, back, first, fallFirst }: RoundProps & { rou
   const pick = (n: number) => {
     k.cut();
     const ok = n === right;
-    if (!ok) sfx.lookAgain();
+    if (!ok) k.react("wrongPick");
     setPicked(n);
     setPhase("show");
     roll.run(f - 5, () => {
@@ -117,7 +110,11 @@ function FarView({ round, practice, back, first, fallFirst }: RoundProps & { rou
       const verdict = () => {
         if (!claim) return after();
         if (claim.right) k.say(T.practice.kittyGoodWhy, { mood: "happy", then: () => k.say(T.practice.kittyGood, { mood: "proud", then: after }) });
-        else k.say(T.practice.kittyOopsWhy, { mood: "confused", then: () => k.say(T.practice.kittyOops, { mood: "happy", then: after }) });
+        else {
+          // Her check shows KI-tty's rule was wrong: the tumble (B18).
+          k.react("tumble", { item: <WagonSvg w={44} n={null} small /> });
+          k.say(T.practice.kittyOopsWhy, { mood: "confused", then: () => k.say(T.practice.kittyOops, { mood: "happy", then: after }) });
+        }
       };
       k.say(ok ? T.practice.right : T.practice.look, { mood: ok ? "happy" : "thinking", then: verdict });
     });
@@ -162,16 +159,16 @@ function SnowView({ round, practice, back, first }: RoundProps & { round: SnowRo
   const scene = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const done = solved >= hidden.length;
-  const current = done ? null : hidden[solved];
+  const current = hidden[solved] ?? null;
   const snow = new Set(hidden.slice(solved));
   const visible = gapsOf(cols).filter((i) => !snow.has(i) && !snow.has(i + 1));
   useHelp(T.snow.help);
-  useFocusIn(done ? bar : scene, done ? ".pl-practice .pl-big" : asking ? "[data-decision] button" : ".nt-wagon-tap", `${solved}-${asking}`);
+  useFocusRecovery(done ? bar : scene, done ? ".pl-practice .pl-big" : asking ? "[data-decision] button" : ".nt-wagon-tap", `${solved}-${asking}`);
   useEffect(() => {
     const ask = hidden.length === 1 ? T.practice.snowAsk : hidden.length === 2 ? T.practice.snowAsk2 : T.practice.snowAsk3;
     if (first) k.say(T.practice.scene, { mood: "curious", then: () => k.say(ask) });
     else k.say(ask, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: the round's opening lines, once per round (keyed)
   const tapWagon = () => {
     k.cut();
     setAsking(true);
@@ -185,7 +182,6 @@ function SnowView({ round, practice, back, first }: RoundProps & { round: SnowRo
     k.cut();
     if (current === null) return;
     if (n !== num(current)) {
-      sfx.lookAgain();
       k.react("wrongPick");
       setLit(visible[0] ?? null);
       k.say(T.practice.snowGentle);
@@ -225,7 +221,7 @@ function SnowView({ round, practice, back, first }: RoundProps & { round: SnowRo
             onGap={gap}
             scope={`nt-p${practice.round}`}
           />
-          <Choices>{asking && current !== null && <NumberChoices key={solved} options={options[solved]} onPick={pick} />}</Choices>
+          <Choices>{asking && current !== null && <NumberChoices key={solved} options={at(options, solved, "options")} onPick={pick} />}</Choices>
           {!done && <Hint line={asking ? T.any.pickHint : T.snow.tapHint} />}
         </div>
       </Scene>
@@ -239,17 +235,17 @@ type CheckPhase = "verdict" | "check" | "done";
 function CheckView({ round, practice, back }: RoundProps & { round: CheckRound }) {
   const k = useKitty();
   const train = round.right ? CHECK_TRAINS.right : CHECK_TRAINS.wrong;
-  const num = (n: number) => train[n - 1];
+  const num = (n: number): number => at(train, n - 1, "check train");
   const [phase, setPhase] = useState<CheckPhase>("verdict");
   const [open, setOpen] = useState<readonly number[]>([2, 3, 4, 5]);
   const said = useRef<"yes" | "no">("yes");
   const scene = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   useHelp(phase === "check" ? T.jumps.gapHelp : T.steep.claimHelp);
-  useFocusIn(phase === "done" ? bar : scene, phase === "verdict" ? "[data-decision] button" : phase === "check" ? ".nt-gap" : ".pl-practice .pl-big", phase);
+  useFocusRecovery(phase === "done" ? bar : scene, phase === "verdict" ? "[data-decision] button" : phase === "check" ? ".nt-gap" : ".pl-practice .pl-big", phase);
   useEffect(() => {
     k.say(T.steep.claim, { mood: "proud" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount-only: KI-tty's claim, once per round (keyed)
   const verdict = (id: "yes" | "no") => {
     k.cut();
     said.current = id;
@@ -269,7 +265,7 @@ function CheckView({ round, practice, back }: RoundProps & { round: CheckRound }
       k.say(T.steep.claimTrueSee, { mood: "happy", then: () => k.say(T.practice.kittyGood, { mood: "proud", then: after }) });
       return;
     }
-    k.react("tumble");
+    k.react("tumble", { item: <WagonSvg w={44} n={null} small /> });
     k.say(T.steep.claimOops, {
       mood: "confused",
       then: () => k.say(said.current === "no" ? T.claim.youRight : T.claim.weBoth, { mood: "happy", then: () => k.say(T.steep.claimFix, { then: after }) }),

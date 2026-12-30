@@ -7,10 +7,12 @@ import type { CSSProperties, ReactNode } from "react";
 import { isOnKitty, kittyMouthDelta, useKitty } from "./kitty.tsx";
 import { clickIsDragTail, dropPoint } from "./pointer.ts";
 import { helpNow, showMe } from "./guide.tsx";
-import { sfx } from "./sound.ts";
+import { sfx, wrongPickSound } from "./sound.ts";
 import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
+import { calmMotion } from "./motion.ts";
+import { FLY } from "./tuning.ts";
 
 interface SpotEntry {
   readonly el: HTMLElement;
@@ -26,7 +28,7 @@ interface PickCtx {
   place(piece: string, spot: string): void;
 }
 
-/** Return true when the piece may stay (the kit plays `place`), false to refuse (it plays `lookAgain`), nothing to play your own sound. */
+/** Return true when the piece may stay (the kit plays `place`), false to refuse (her wrong pick: `wrongPickSound`, silent while `WRONG_PICK.sound` is false), nothing to play your own sound. */
 export type OnPlace = (piece: string, spot: string) => boolean | void;
 
 const Pick = createContext<PickCtx | undefined>(undefined);
@@ -62,7 +64,7 @@ export function PickPlace({ onPlace, children }: { onPlace: OnPlace; children: R
         hold(null);
         const ok = onPlaceRef.current(piece, spot);
         if (ok === true) sfx.place();
-        else if (ok === false) sfx.lookAgain();
+        else if (ok === false) wrongPickSound();
       },
     }),
     [held, spots],
@@ -157,8 +159,9 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       return;
     }
     const open = [...ctx.spots].filter(([, s]) => s.accepts && s.marked);
-    if (open.length === 1) {
-      ctx.place(id, open[0][0]);
+    const [only] = open;
+    if (open.length === 1 && only) {
+      ctx.place(id, only[0]);
       return;
     }
     if (!held) sfx.pickUp();
@@ -184,7 +187,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
       whileHover={off || calm ? undefined : subtle ? { scale: 1.03 } : { scale: 1.12, rotate: 6 }}
       animate={moving ? { rotate: [0, -8, 8, -4, 0] } : { rotate: 0 }}
       // Three wiggles say "me next"; after that the show-me hand takes over.
-      transition={moving ? { repeat: 2, duration: 1.4, repeatDelay: 0.4 } : { type: "spring", stiffness: 320, damping: 13 }}
+      transition={moving ? { repeat: 2, duration: 1.4, repeatDelay: 0.4 } : calmMotion(calm, FLY)}
       onPointerDownCapture={() => {
         dragEnd.current = null;
       }}

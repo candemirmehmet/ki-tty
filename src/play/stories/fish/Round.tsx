@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
+  BackPill,
   Card,
   FishSvg,
   Hint,
@@ -11,8 +12,10 @@ import {
   Pile,
   PlateSvg,
   Scene,
+  SHOW_BEAT,
   ToKitty,
   WhyChooser,
+  calmMotion,
   pick,
   sfx,
   useCounting,
@@ -20,7 +23,6 @@ import {
   useKitty,
 } from "../../kit/index.ts";
 import type { Counting } from "../../kit/index.ts";
-import { BackButton } from "./Examples.tsx";
 import { T } from "./text.ts";
 
 export type Help = { kind: "compare"; have: number; want: number } | { kind: "left"; total: number; gone: number };
@@ -54,7 +56,7 @@ export function Plate({
       </div>
       <AnimatePresence>
         {!hatOn && (
-          <motion.div className="fi-plate" exit={calm ? { opacity: 0 } : { y: -300, rotate: -60, opacity: 0 }} transition={{ duration: 0.6 }}>
+          <motion.div className="fi-plate" exit={calm ? { opacity: 0 } : { y: -300, rotate: -60, opacity: 0 }} transition={calmMotion(calm, { duration: 0.6 })}>
             <PlateSvg />
           </motion.div>
         )}
@@ -102,7 +104,7 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
   useEffect(() => {
     k.setHat(null);
     k.say(pick(T.pScene, want), { mood: "thinking" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: a round remounts (key) for new numbers
   useHelp(phase === "guess" ? T.helpGuess : phase === "feed" ? T.helpFeed : T.helpChoose2);
 
   const result = outcome === "left" ? T.pLeft : outcome === "exact" ? T.pExact : T.pShort;
@@ -128,7 +130,6 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
         },
       });
     } else {
-      sfx.lookAgain();
       k.react("wrongPick");
       setHelp({ kind: "compare", have, want });
       k.say(T.pLook, {
@@ -154,7 +155,8 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
     const next = [...eatenRef.current, i];
     eatenRef.current = next;
     setEaten(next);
-    k.later(500, () => k.setMood("curious"));
+    k.later(SHOW_BEAT.beat, () => k.setMood("curious"));
+    // After the last chomp and KI-tty's happy face (700 ms), the result.
     if (next.length === stop) k.later(700, resolve);
   };
 
@@ -190,7 +192,7 @@ export function FishRound({ have, want, onBack, bar }: { have: number; want: num
         {help && <HelpCard help={help} count={count} />}
       </Scene>
       <Actions compact>
-        <BackButton onClick={onBack} />
+        <BackPill arrowInName onClick={onBack} />
         {bar}
       </Actions>
     </>

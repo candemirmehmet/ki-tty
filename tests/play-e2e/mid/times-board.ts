@@ -106,7 +106,11 @@ export const LEAVE_MID_SHOW: LeaveMidShow = {
     await walk.goStep(8);
     await expect(page.locator(".pl-story .times-board-round-in")).toBeVisible({ timeout: 8000 });
     await walk.press(button(page, T.practice.yes));
-    await walk.press(button(page, T.any.fillBtn));
+    // By keys, with the pointer away: a pointer resting where the bar mounts lifts "Nochmal" (BigButton whileHover), and
+    // the leave click then waits about 1.45 s for it to settle, so the 1.5 s paint could end before the press.
+    await page.mouse.move(0, 0);
+    await button(page, T.any.fillBtn).focus();
+    await page.keyboard.press("Enter");
     await expect(page.locator(".pl-turn[data-turn='watch']")).not.toHaveCount(0);
   },
   async leave(page, walk) {

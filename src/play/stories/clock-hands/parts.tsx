@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ClockHand, CountBadge, TURN_COLORS, sfx, useClock, useKitty } from "../../kit/index.ts";
+import { ClockHand, CountBadge, FLY, MotionTapButton, POP, TURN_COLORS, at, calmMotion, sfx, useClock, useKitty } from "../../kit/index.ts";
 import type { ClockFaceProps, ClockSlice, ClockSweep } from "../../kit/index.ts";
 import { BirdSvg, HouseArt, OpenShutter, Scorpion, Snail, TickArc, Vane } from "./art.tsx";
 import { T, hour12 } from "./text.ts";
@@ -30,7 +30,7 @@ export function useFlash<V>(ms: number): [V | null, (v: V) => void] {
   return [state ? state.v : null, (v: V) => setState({ v, n: ++n.current })];
 }
 
-export const turnColor = (i: number): string => TURN_COLORS[i % TURN_COLORS.length];
+export const turnColor = (i: number): string => at(TURN_COLORS, i % TURN_COLORS.length, "turn colour");
 /** The inner hour ring where the short hand's path is painted, as fractions of R. */
 export const HOUR_BAND = [0.36, 0.5] as const;
 const RING: ClockSlice = { id: "ring", from: 0, to: 720, scale: "short", band: HOUR_BAND, color: "#D9C7AA", opacity: 0.25 };
@@ -220,7 +220,7 @@ export function CuckooHouse({ geo, bird, count, children }: { geo: HouseGeo; bir
             style={{ left: cx - geo.door / 2, top: geo.doorY - geo.door / 2, width: geo.door, height: geo.door }}
             initial={calm ? { opacity: 0 } : { scale: 0.3, y: 10, opacity: 0 }}
             animate={calm ? { opacity: 1 } : { scale: 1, y: 0, opacity: 1 }}
-            transition={calm ? { duration: 0.15 } : { type: "spring", stiffness: 380, damping: 12 }}
+            transition={calmMotion(calm, POP)}
           >
             <BirdSvg size={geo.door - 4} />
           </motion.div>
@@ -268,7 +268,7 @@ export function BeadString({ id, turns, flying = null, offset = 0 }: { id: strin
               style={{ background: turnColor(i + offset) }}
               initial={calm ? { opacity: 0 } : false}
               animate={{ opacity: 1 }}
-              transition={calm ? { duration: 0.2 } : { duration: 0.6, ease: "easeInOut" }}
+              transition={calmMotion(calm, FLY)}
             />
           ),
         )}
@@ -320,24 +320,20 @@ export function NameCard({
       </svg>
     );
   return (
-    <motion.button
-      type="button"
+    <MotionTapButton
       className="clock-hands-card"
       data-compact={compact || undefined}
       data-guide={guide ? "tap" : undefined}
       aria-label={`${title[k.lang]}, ${sub[k.lang]}`}
       initial={k.calm ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
       animate={k.calm ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-      transition={k.calm ? { duration: 0.2 } : { type: "spring", stiffness: 320, damping: 16 }}
-      onClick={() => {
-        sfx.tap();
-        onTap?.();
-      }}
+      transition={calmMotion(k.calm, POP)}
+      onClick={() => onTap?.()}
     >
       {pic}
       <span className="clock-hands-card-title">{title[k.lang]}</span>
       <span className="clock-hands-card-sub">{sub[k.lang]}</span>
-    </motion.button>
+    </MotionTapButton>
   );
 }
 

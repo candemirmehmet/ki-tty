@@ -3,7 +3,7 @@
 // voices are used, so nothing goes over the network: Chrome's online "Google" voices are skipped. With
 // neither a recording nor a local voice KI-tty stays silent; the bubble still shows the line.
 import type { Bi, Lang } from "./types.ts";
-import { VOICE_INDEX } from "./voice-index.ts";
+import { cueOf, loadVoiceIndex, voiceIndex } from "./voice-index.ts";
 
 let voices: SpeechSynthesisVoice[] = [];
 let enabled = true;
@@ -29,20 +29,81 @@ if (first) {
 }
 
 // Recordings follow the voice script alone (scripts/voice/README.md): a line in the index has its file
-// at audio/kitty/<lang>/<cueId>.mp3. The file is assumed, not checked; a missing one falls back to the
-// browser voice. `env` is absent when Node loads this file (scripts/voice/extract-cues.ts).
+// at audio/kitty/<lang>/<cueId>.mp3, asked for with its signature (?v=), so a new recording is a new address.
+// The file is assumed, not checked; a missing one falls back to the browser voice. `env` is absent when
+// Node loads this file (scripts/voice/extract-cues.ts).
 const AUDIO_BASE = `${import.meta.env?.BASE_URL ?? "/"}audio/kitty/`;
-/** Files that failed to load: their lines go straight to the browser voice. */
-const broken = new Set<string>();
 
-function recordingFor(text: string, lang: Lang): string | null {
-  const ids = VOICE_INDEX[lang];
-  if (!Object.hasOwn(ids, text)) return null;
-  const url = `${AUDIO_BASE}${lang}/${ids[text] as string}.mp3`;
-  return broken.has(url) ? null : url;
+/**
+ * Files that failed to load, with when and how often. A failed file rests (its lines take the device voice)
+ * and is tried again on its next use after the rest: 10 s, doubling per failure, at most 5 min. One dropped
+ * request on patchy Wi-Fi then costs one line, not the rest of the session.
+ */
+const failed = new Map<string, { at: number; times: number }>();
+const RETRY_MS = 10_000;
+const RETRY_MAX_MS = 300_000;
+
+function resting(url: string): boolean {
+  const f = failed.get(url);
+  return f !== undefined && Date.now() - f.at < Math.min(RETRY_MS * 2 ** (f.times - 1), RETRY_MAX_MS);
 }
 
-export function onVoicesChanged(fn: () => void): () => void {
+/** The address of the recording of `text`, without the rest check (`warmLines`, `storyClips`). */
+function clipUrl(entry: string, lang: Lang): string {
+  const { cueId, signature } = cueOf(entry);
+  return `${AUDIO_BASE}${lang}/${cueId}.mp3${signature ? `?v=${signature}` : ""}`;
+}
+
+function recordingFor(text: string, lang: Lang): string | null {
+  const ids = voiceIndex(lang);
+  if (!ids || !Object.hasOwn(ids, text)) return null;
+  const url = clipUrl(ids[text] as string, lang);
+  return resting(url) ? null : url;
+}
+
+/** How long a line waits for its language's index before it takes the device voice. */
+const INDEX_WAIT_MS = 4000;
+
+/** The story's own clips first (its folder name as cue prefix), then the kit's, then the numbers 0 to 100. */
+export async function storyClips(storyId: string, lang: Lang): Promise<string[]> {
+  const ids = await loadVoiceIndex(lang);
+  if (!ids) return [];
+  const prefix = `${storyId.toLowerCase().replace(/[^a-z0-9_]+/g, "_")}.`;
+  const rank = (cueId: string): number => {
+    if (cueId.startsWith(prefix)) return 0;
+    if (cueId.startsWith("kit.")) return 1;
+    const n = /^num\.n(\d+)$/.exec(cueId);
+    return n && Number(n[1]) <= 100 ? 2 : -1;
+  };
+  const out: string[][] = [[], [], []];
+  const seen = new Set<string>();
+  for (const entry of Object.values(ids)) {
+    const r = rank(cueOf(entry).cueId);
+    const url = clipUrl(entry, lang);
+    if (r >= 0 && !seen.has(url)) {
+      seen.add(url);
+      out[r]?.push(url);
+    }
+  }
+  return out.flat();
+}
+
+const warmed = new Set<string>();
+/**
+ * Fetches the recordings of `texts` ahead of their turn (a count's next numbers), so they come from the
+ * cache when said. Lines without a loaded index or recording are skipped; nothing is fetched twice.
+ */
+export function warmLines(texts: readonly string[], lang: Lang): void {
+  if (!enabled || typeof fetch === "undefined") return;
+  for (const text of texts) {
+    const url = recordingFor(text, lang);
+    if (!url || warmed.has(url)) continue;
+    warmed.add(url);
+    fetch(url).catch(() => warmed.delete(url));
+  }
+}
+
+function onVoicesChanged(fn: () => void): () => void {
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
@@ -60,7 +121,7 @@ export function voicesLoaded(): boolean {
   return voices.length > 0;
 }
 
-export function hasVoice(lang: Lang): boolean {
+function hasVoice(lang: Lang): boolean {
   return pickVoice(lang) !== null;
 }
 
@@ -97,7 +158,7 @@ export function setSpeechEnabled(on: boolean): void {
 // recording is paused and the device voice is quiet. Nothing else in the app starts a voice.
 // ---------------------------------------------------------------------------------------------------
 
-export interface SpeakOptions {
+interface SpeakOptions {
   /** Wait for what is being said instead of cutting it off. */
   readonly queue?: boolean;
   /** With `queue`: also waits out KI-tty's following lines instead of being dropped by them (a hint). */
@@ -294,7 +355,15 @@ function whenQuiet(mine: number, go: () => void): void {
   tick();
 }
 
-function start(job: Job, mine: number): void {
+function start(job: Job, mine: number, indexed = false): void {
+  // The index of a language loads on first use: the line waits for it (at most INDEX_WAIT_MS), once.
+  if (!indexed && enabled && !voiceIndex(job.lang)) {
+    stopCurrent = null;
+    void Promise.race([loadVoiceIndex(job.lang), new Promise((ok) => window.setTimeout(ok, INDEX_WAIT_MS))]).then(() => {
+      if (mine === token) start(job, mine, true);
+    });
+    return;
+  }
   const cancelled = silenceAll();
   const limit = estimate(job.text) * 2 + 4000;
   // A lost end event never blocks the queue: the line is over after twice its expected time.
@@ -357,6 +426,7 @@ function playClip(url: string, job: Job, mine: number, done: () => void): void {
       a.pause();
       return;
     }
+    failed.delete(url);
     if (DEV && (clips.size > 1 || synth()?.speaking)) console.warn("[voice] overlap at", job.text);
     trace("start clip", job.text);
   });
@@ -368,7 +438,7 @@ function playClip(url: string, job: Job, mine: number, done: () => void): void {
     deviceVoice(job, mine, done);
   };
   a.addEventListener("error", () => {
-    broken.add(url);
+    failed.set(url, { at: Date.now(), times: (failed.get(url)?.times ?? 0) + 1 });
     fallBack();
   });
   a.play().catch(() => {

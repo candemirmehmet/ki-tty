@@ -1,6 +1,6 @@
 // The two worked examples with handles: Opa's seed tray (which number to halve) and Oma's Guetzli (x 5 is half
 // of x 10), which ends with the chain of every sum of the story and the ticket example.
-import { BigButton, KIT, MathCard, PractiseButton, Txt, useKitty } from "../../kit/index.ts";
+import { MathCard, NextButton, PractiseButton, Txt, useKitty } from "../../kit/index.ts";
 import { TicketSvg } from "./art.tsx";
 import { HandleBoard } from "./handles.tsx";
 import type { HandleConfig } from "./handles.tsx";
@@ -40,11 +40,7 @@ export function PotsStep({ scope, onNext }: { scope: string; onNext: () => void 
       cfg={cfg}
       scope={scope}
       actions={(done) =>
-        done && (
-          <BigButton pop guide onClick={onNext}>
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
-        )
+        done && <NextButton onClick={onNext} />
       }
     />
   );

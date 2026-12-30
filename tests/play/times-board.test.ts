@@ -1,3 +1,4 @@
+import { at } from "../../src/play/kit/at.ts";
 import { describe, expect, it } from "vitest";
 import { multiplesOf, openThroughLineOf } from "../../src/play/kit/hundred-math.ts";
 import { claimC, nextNormal, nextSteep, pairOptions } from "../../src/play/stories/times-board/draws.ts";
@@ -78,9 +79,9 @@ describe("times-board draws", () => {
       expect([d.r, 2 * d.r, 3 * d.r]).not.toContain(d.n);
       expect(d.n).toBeLessThanOrEqual(10 * d.r);
       expect(d.verdict).toBe(d.n % d.r === 0 ? "in" : "out");
-      if (i > 0) expect(d.n).not.toBe(rounds[i - 1].n);
+      if (i > 0) expect(d.n).not.toBe(at(rounds, i - 1).n);
       if (i > 1) {
-        const [a, b] = [rounds[i - 2], rounds[i - 1]];
+        const [a, b] = [at(rounds, i - 2), at(rounds, i - 1)];
         expect(a.r === b.r && b.r === d.r, `row ${d.r} three times at ${i}`).toBe(false);
         expect(a.verdict === b.verdict && b.verdict === d.verdict, `verdict three times at ${i}`).toBe(false);
       }
@@ -101,11 +102,11 @@ describe("times-board draws", () => {
         expect(d.verdict).toBe(d.n % d.r === 0 ? "in" : "out");
       } else {
         expect(d.pair).toBeDefined();
-        expect(d.n).toBe(PAIRS[d.pair ?? 0].right);
+        expect(d.n).toBe(at(PAIRS, d.pair ?? 0).right);
         const lastB = rounds.slice(0, i).reverse().find((x) => x.kind === "B");
         if (lastB) expect(d.pair).not.toBe(lastB.pair);
       }
-      if (i > 1) expect(rounds[i - 2].kind === rounds[i - 1].kind && rounds[i - 1].kind === d.kind).toBe(false);
+      if (i > 1) expect(at(rounds, i - 2).kind === at(rounds, i - 1).kind && at(rounds, i - 1).kind === d.kind).toBe(false);
     });
     expect(new Set(rounds.map((d) => d.kind)).size).toBe(2);
   });

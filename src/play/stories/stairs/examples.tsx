@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Card, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackPill, Card, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { DrumSvg, PathSvg, ScarfSvg } from "./art.tsx";
 import { sumOptions } from "./draws.ts";
@@ -66,7 +66,7 @@ export function ExampleScene({
   useEffect(() => {
     k.setHat(null);
     k.say(ex.line, { mood: "curious" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the example's opening line, once per example
 
   const choose = (x: number) => {
     k.cut();
@@ -79,7 +79,6 @@ export function ExampleScene({
       k.say(onMore ? T.helpExDone : T.helpExDoneLast, { queue: true });
       return;
     }
-    sfx.lookAgain();
     k.react("wrongPick");
     setGlow(true);
     k.say(sumMiss(x, b));
@@ -105,9 +104,7 @@ export function ExampleScene({
         </Card>
       </Scene>
       <Actions>
-        <BigButton tone="plain" quiet onClick={onBack}>
-          ◀ <Txt line={backLine} />
-        </BigButton>
+        <BackPill arrowInName line={backLine} onClick={onBack} />
         {!done && (
           <>
             <NumberChoices options={options} picked={pick} onPick={choose} />

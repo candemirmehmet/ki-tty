@@ -3,9 +3,29 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BigButton, Card, Hint, KIT, MathCard, Person, PickPlace, Piece, Pile, Scene, Spot, Txt, sfx, useCounting, useHelp, useKitty } from "../../kit/index.ts";
+import {
+  Actions,
+  Card,
+  FLY,
+  Hint,
+  MathCard,
+  NextButton,
+  Person,
+  PickPlace,
+  Piece,
+  Pile,
+  SHOW_BEAT,
+  Scene,
+  Spot,
+  Txt,
+  calmMotion,
+  celebrate,
+  sfx,
+  useCounting,
+  useHelp,
+  useKitty,
+} from "../../kit/index.ts";
 import { ArrowSvg, Thermo } from "./art.tsx";
-import { SPRING } from "./look.ts";
 import { T } from "./text.ts";
 
 export type ExText = (typeof T)["exTen"];
@@ -28,7 +48,6 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
   const [phase, setPhase] = useState<"a" | "b" | "done">("a");
   const [gave, setGave] = useState<readonly string[]>([]);
   const [missing, setMissing] = useState(false);
-  const lid = (s: string) => (k.calm ? undefined : s);
 
   const inA = phase === "a";
   const has = inA ? big : small;
@@ -63,12 +82,15 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
       count.run("holes", d, {
         speak: true,
         then: () => {
-          k.say(t.done, { queue: true, mood: "thinking" });
-          // `later`, not `then`: the help button speaks and would stop a `then` chain.
-          k.later(4000, () => {
-            setPhase("done");
-            k.react("cheer");
-            k.say(T.sameIdea, { mood: "proud", queue: true });
+          // The board first (no fixed wait for the line), the lines follow it.
+          setPhase("done");
+          k.say(t.done, {
+            queue: true,
+            mood: "thinking",
+            then: () => {
+              celebrate(k, "task");
+              k.say(T.sameIdea, { mood: "proud", queue: true });
+            },
           });
         },
       });
@@ -82,9 +104,9 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
     if (inA) {
       sfx.group();
       k.react("hop");
-      k.later(600, () => k.say(t.left, { mood: "happy" }));
+      k.later(SHOW_BEAT.beat, () => k.say(t.left, { mood: "happy" }));
     } else {
-      k.later(600, () => {
+      k.later(SHOW_BEAT.beat, () => {
         k.react("search");
         k.say(t.empty, { mood: "confused" });
       });
@@ -104,7 +126,7 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
               <div className="aa-basket aa-ex-basket">
                 <div className="aa-in">
                   {left.map((id) => (
-                    <Piece key={id} id={id} label={t.item} layoutId={lid(`ex-${id}`)} wiggle={!locked} disabled={locked}>
+                    <Piece key={id} id={id} label={t.item} layoutId={`ex-${id}`} wiggle={!locked} disabled={locked}>
                       {def.item(34)}
                     </Piece>
                   ))}
@@ -129,7 +151,7 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
                 <div className="aa-slots">
                   {Array.from({ length: want }, (_, i) =>
                     i < gave.length ? (
-                      <motion.div key={gave[i]} layoutId={lid(`ex-${gave[i]}`)} transition={SPRING}>
+                      <motion.div key={gave[i]} layoutId={`ex-${gave[i]}`} transition={calmMotion(k.calm, FLY)}>
                         {def.item(30)}
                       </motion.div>
                     ) : (
@@ -176,9 +198,7 @@ export function Example({ def, back, after }: { def: ExDef; back: ReactNode; aft
           <>
             <Hint line={T.pressNext} />
             <span data-guide="tap" className="aa-tap">
-              <BigButton onClick={toB}>
-                <Txt line={KIT.next} /> ▶
-              </BigButton>
+              <NextButton onClick={toB} />
             </span>
           </>
         )}

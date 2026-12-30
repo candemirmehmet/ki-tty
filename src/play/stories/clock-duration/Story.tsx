@@ -2,17 +2,18 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Actions,
-  BigButton,
   ClockFace,
   KIT,
+  MoreExamples,
+  NextButton,
   Person,
   PracticeBar,
   PractiseButton,
   Scene,
   StartButton,
   TitleCard,
-  Txt,
   WhyChooser,
+  at,
   sfx,
   useKitty,
   usePractice,
@@ -66,7 +67,7 @@ export function ClockDurationStory() {
     const list = SETTINGS[b];
     const forceAsk0 = b === "steep" && !t.steepSeen;
     if (b === "steep") t.steepSeen = true;
-    meta.current = { setting: list[t.n % list.length], forceAsk0 };
+    meta.current = { setting: at(list, t.n % list.length, "setting"), forceAsk0 };
     t.n += 1;
     practice.next(band);
   };
@@ -85,7 +86,7 @@ export function ClockDurationStory() {
         const i = exStart.current;
         exStart.current = 0;
         setExIdx(i);
-        k.say(EXAMPLES[i].line, { mood: "curious" });
+        k.say(at(EXAMPLES, i, "clock-duration example").line, { mood: "curious" });
       }
       if (id === "practice") {
         from.current = nextFrom.current ?? "examples";
@@ -103,7 +104,7 @@ export function ClockDurationStory() {
     if (step === "examples") {
       k.cut();
       setExIdx(i);
-      k.say(EXAMPLES[i].line, { mood: "curious" });
+      k.say(at(EXAMPLES, i, "clock-duration example").line, { mood: "curious" });
     } else {
       exStart.current = i;
       s.go("examples");
@@ -169,13 +170,15 @@ export function ClockDurationStory() {
         </Scene>
         <Actions compact>
           <div className="cd-row">
-            <BigButton tone="sun" quiet guide onClick={() => {
+            <MoreExamples
+              line={T.btnExamples}
+              quiet
+              guide
+              onClick={() => {
                 sfx.page();
                 openExample(0);
               }}
-            >
-              <Txt line={T.btnExamples} /> ▶
-            </BigButton>
+            />
             <PractiseButton onClick={toPractice} />
           </div>
         </Actions>
@@ -201,7 +204,6 @@ export function ClockDurationStory() {
       <Actions compact>
         <StartButton
           quiet
-          guide
           onClick={() => {
             sfx.meow();
             s.go("bake");
@@ -279,15 +281,12 @@ function WhyStep({ onNext }: { onNext: () => void }) {
       </Scene>
       <Actions compact>
         {right ? (
-          <BigButton
-            guide
+          <NextButton
             onClick={() => {
               k.cut();
               onNext();
             }}
-          >
-            <Txt line={KIT.next} /> ▶
-          </BigButton>
+          />
         ) : (
           <HintTap line={T.hintWhy} guide />
         )}
