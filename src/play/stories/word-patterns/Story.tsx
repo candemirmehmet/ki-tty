@@ -2,15 +2,13 @@ import { useRef, useState } from "react";
 import {
   Actions,
   BackPill,
-  BigButton,
   Hint,
   JudgeButtons,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   PractiseButton,
   Scene,
   StartButton,
   TitleCard,
-  Txt,
   WhyChooser,
   celebrate,
   sfx,
@@ -267,9 +265,7 @@ export function WordPatternsStory() {
   // reads `.pl-practice` as the practice bar, so no other screen uses that wrapper.
   const moreBtn = (onClick: () => void, inBar = false) => {
     const btn = (
-      <BigButton tone="plain" onClick={onClick}>
-        <Txt line={T.moreBtn} />
-      </BigButton>
+      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
     );
     return inBar ? <div className="pl-practice">{btn}</div> : btn;
   };

@@ -1,7 +1,7 @@
 // NEW: two shorter worked examples of the same idea (stairs, pocket money), no WHY round.
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackPill, BigButton, CoinSvg, Hint, MathCard, NextButton, PickPlace, Piece, PractiseButton, SHOW_BEAT, Scene, Spot, Txt, celebrate, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackPill, CoinSvg, Hint, MathCard, MoreExamples, NextButton, PickPlace, Piece, PractiseButton, SHOW_BEAT, Scene, Spot, Txt, celebrate, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import { BallSvg, KiteSvg, KittyTokenSvg, PurseSvg, TillSvg } from "./art.tsx";
 import { T } from "./text.ts";
 
@@ -144,9 +144,7 @@ export function Example({
         {done && (
           <>
             <Hint line={T.chooseHint} silent />
-            <BigButton tone="plain" quiet onClick={onMore}>
-              <Txt line={T.more} />
-            </BigButton>
+            <MoreExamples line={T.more} arrow={false} quiet lock onClick={onMore} />
             <PractiseButton onClick={onPractice} />
           </>
         )}

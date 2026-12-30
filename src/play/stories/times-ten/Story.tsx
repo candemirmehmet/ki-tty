@@ -7,7 +7,7 @@ import {
   JudgeButtons,
   MathCard,
   Person,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   PractiseButton,
   Scene,
   StartButton,
@@ -255,9 +255,7 @@ export function TimesTenStory() {
   // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <BigButton tone="plain" onClick={onClick}>
-        <Txt line={T.moreBtn} />
-      </BigButton>
+      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
     </span>
   );
 

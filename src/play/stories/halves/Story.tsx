@@ -204,18 +204,18 @@ export function HalvesStory() {
         solved={solved}
         after={
           <>
-            {/* Plain and without "▶" (FT47): MoreExamples would change its look. */}
-            <BigButton
-              tone="plain"
+            {/* Without "▶" (FT47): the kit's MoreExamples, locked during a show (O5). */}
+            <MoreExamples
+              line={T.moreBtn}
+              arrow={false}
+              lock
               onClick={() => {
                 k.cut();
                 sfx.page();
                 setExIndex(0);
                 setExInGame(true);
               }}
-            >
-              <Txt line={T.moreBtn} />
-            </BigButton>
+            />
             <NextButton
               onClick={() => {
                 k.cut();
@@ -241,9 +241,7 @@ export function HalvesStory() {
         onRight={() => s.to("idea")}
         actions={
           <>
-            <BigButton tone="plain" onClick={() => goWith("examples", { exFrom: "idea" })}>
-              <Txt line={T.moreBtn} />
-            </BigButton>
+            <MoreExamples line={T.moreBtn} arrow={false} lock onClick={() => goWith("examples", { exFrom: "idea" })} />
             <PractiseButton onClick={() => goWith("practice", { practiceFrom: "idea" })} />
           </>
         }

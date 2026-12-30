@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Actions, BackArrow, BigButton, Card, Hint, KIT, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, at, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, BackArrow, Card, Hint, KIT, MoreExamples, NumberChoices, Person, PractiseButton, Scene, at, celebrate, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
 import type { Bi } from "../../kit/index.ts";
 import { ChairSvg, GipfeliSvg, PhotoSvg } from "./art.tsx";
 import { cardsOf, lengthsOf } from "./logic.ts";
@@ -131,16 +131,18 @@ export function IdeaBoard({ onPractise }: { onPractise: () => void }) {
       <Actions compact>
         <BackArrow label={KIT.back} onClick={() => open(ex - 1)} />
         {!last && (
-          <BigButton tone="sun" quiet guide={right}
+          // No ▶ here: with the back arrow and Jetzt üben the German row is wider than 660 px (FT47).
+          <MoreExamples
+            line={T.exMore}
+            arrow={false}
+            quiet
+            lock
+            guide={right}
             onClick={() => {
               sfx.page();
               open(ex + 1);
             }}
-          >
-            {/* No ▶ here: with the back arrow and Jetzt üben the German row is wider than 660 px. So this stays a
-                hand-made button; MoreExamples would add the ▶ (FT47). */}
-            <Txt line={T.exMore} />
-          </BigButton>
+          />
         )}
         <PractiseButton onClick={onPractise} guide={right && last} />
       </Actions>

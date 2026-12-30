@@ -6,7 +6,7 @@ import {
   Hint,
   JudgeButtons,
   MathCard,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   Scene,
   StartButton,
   TitleCard,
@@ -210,12 +210,8 @@ export function SharingStory() {
     ...practice,
     next: (band) => goPractice(back, band),
   });
-  // Not the kit's MoreExamples: that adds "▶" to the label (text freeze, C1).
-  const moreBtn = (onClick: () => void) => (
-    <BigButton tone="plain" onClick={onClick}>
-      <Txt line={T.moreBtn} />
-    </BigButton>
-  );
+  // The kit's one-more-example button; its label never had a "▶" (text freeze, C1). Locked during a show (O5).
+  const moreBtn = (onClick: () => void) => <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />;
 
   if (s.step === "examples") {
     const ex = EXAMPLES[exSeq % EXAMPLES.length];

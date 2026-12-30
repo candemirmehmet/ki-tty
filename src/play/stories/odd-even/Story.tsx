@@ -2,10 +2,9 @@ import { useRef, useState } from "react";
 import {
   Actions,
   BackPill,
-  BigButton,
   Hint,
   MathCard,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   SHOW_BEAT,
   Scene,
   StartButton,
@@ -261,9 +260,7 @@ export function OddEvenStory() {
   // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <BigButton tone="plain" onClick={onClick}>
-        <Txt line={T.moreBtn} />
-      </BigButton>
+      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
     </span>
   );
 

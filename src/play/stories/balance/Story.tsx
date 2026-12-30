@@ -2,18 +2,16 @@ import { useRef, useState } from "react";
 import {
   BalanceScale,
   Actions,
-  BigButton,
   Hint,
   KIT,
   MathCard,
   NumberChoices,
   Person,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   SHOW_BEAT,
   Scene,
   StartButton,
   TitleCard,
-  Txt,
   WhyChooser,
   celebrate,
   sfx,
@@ -132,12 +130,10 @@ export function BalanceStory() {
     },
   };
   // One of several ways on: inside .pl-practice the show-me hand does not take it for the only big button.
-  // Hand-made without the ▶ that MoreExamples adds: its label stays (FT47).
+  // The kit's MoreExamples without its "▶": the label stays (FT47). Locked during a show (O5).
   const moreBtn = (onClick: () => void) => (
     <span className="pl-practice">
-      <BigButton tone="plain" onClick={onClick}>
-        <Txt line={T.moreBtn} />
-      </BigButton>
+      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={onClick} />
     </span>
   );
 

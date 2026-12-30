@@ -7,7 +7,7 @@ import {
   Hint,
   JudgeButtons,
   KIT,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   Scene,
   StartButton,
   TitleCard,
@@ -131,10 +131,8 @@ export function FloatSinkStory() {
   // the kit's finder skips buttons inside .pl-practice.
   const moreBtn = (seq: number) => (
     <span className="pl-practice">
-      {/* FT47: MoreExamples would add a sign and the yellow tone to this label (R-A1). */}
-      <BigButton tone="plain" onClick={() => goEx(seq)}>
-        <Txt line={T.moreBtn} />
-      </BigButton>
+      {/* The kit's MoreExamples without its "▶" (FT47, R-A1): the yellow look of every story, locked during a show (O5). */}
+      <MoreExamples line={T.moreBtn} arrow={false} lock onClick={() => goEx(seq)} />
     </span>
   );
 

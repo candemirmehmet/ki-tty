@@ -2,7 +2,6 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
   Actions,
-  BigButton,
   Card,
   EMPH,
   FishSvg,
@@ -12,7 +11,7 @@ import {
   NextButton,
   POP,
   PlateSvg,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   PractiseButton,
   SHOW_BEAT,
   SameOrDifferent,
@@ -199,16 +198,16 @@ export function FishStory() {
   };
 
   const moreButton = (
-    <BigButton
-      tone="plain"
+    <MoreExamples
+      line={T.more}
+      arrow={false}
       quiet
+      lock
       onClick={() => {
         nextExample();
         s.go("examples");
       }}
-    >
-      <Txt line={T.more} />
-    </BigButton>
+    />
   );
   const look = (
     <style href="ki-tty-fish" precedence="default">

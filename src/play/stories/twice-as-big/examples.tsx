@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Actions, BigButton, Card, FLY_MS, Hint, NumberChoices, Person, PractiseButton, Scene, Txt, at, celebrate, pick as pickLine, useHelp, useKitty, useWatch } from "../../kit/index.ts";
+import { Actions, Card, FLY_MS, Hint, MoreExamples, NumberChoices, Person, PractiseButton, Scene, Txt, at, celebrate, pick as pickLine, useHelp, useKitty, useWatch } from "../../kit/index.ts";
 import type { Bi, Who } from "../../kit/index.ts";
 import { CubeDemoSvg } from "./art.tsx";
 import { TwiceLook } from "./parts.tsx";
@@ -88,9 +88,7 @@ export function IdeaScene({ onPractise }: { onPractise: () => void }) {
       <Actions compact>
         {!asking && (
           <>
-            <BigButton tone="go" pop guide onClick={more}>
-              <Txt line={T.exMore} />
-            </BigButton>
+            <MoreExamples line={T.exMore} arrow={false} pop guide onClick={more} />
             <PractiseButton onClick={onPractise} />
           </>
         )}

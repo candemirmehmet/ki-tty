@@ -5,7 +5,7 @@ import {
   Hint,
   KIT,
   Person,
-  PracticeBar,
+  MoreExamples, PracticeBar,
   PractiseButton,
   SameOrDifferent,
   Scene,
@@ -465,10 +465,8 @@ export function GardenStory() {
           </>
         }
       >
-        {/* Hand-made, not MoreExamples: the kit's visible "▶" would change this button's label (R-A1, FT47). */}
-        <BigButton tone="sun" quiet onClick={nextExample}>
-          <Txt line={T.moreBtn} />
-        </BigButton>
+        {/* The kit's MoreExamples without its "▶" (R-A1, FT47), locked during a show (O5). */}
+        <MoreExamples line={T.moreBtn} arrow={false} quiet lock onClick={nextExample} />
         <PractiseButton onClick={() => s.go("practice")} />
       </GardenExample>
     );
@@ -609,9 +607,7 @@ export function GardenStory() {
         {phase === "idea" && (
           <>
             <Hint line={T.doNext} />
-            <BigButton tone="sun" quiet onClick={() => s.go("example")}>
-              <Txt line={T.moreBtn} />
-            </BigButton>
+            <MoreExamples line={T.moreBtn} arrow={false} quiet lock onClick={() => s.go("example")} />
             <PractiseButton onClick={() => s.go("practice")} />
           </>
         )}
