@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { literals, longLines, namesColour, siteCards, splitAllowed, stepCount, stepFindings, textEntries, whySites } from "../../scripts/text-rules.ts";
+import { literals, longLines, namesColour, siteCards, splitAllowed, stepCount, stepFindings, textEntries, voiceFindings, voiceShares, whySites } from "../../scripts/text-rules.ts";
 
 const steps = (n: number, head = "const STEPS: readonly StepDef<Step>[] = [") =>
   [head, ...Array.from({ length: n }, (_, i) => `  { id: "s${i}" },`), "];"].join("\n");
@@ -83,5 +83,28 @@ describe("namesColour", () => {
     expect(namesColour("Drück den gelben Knopf.", "de")).toBe(true);
     expect(namesColour("Yeşil düğmeye tıkla.", "tr")).toBe(true);
     expect(namesColour("Der Apfel ist rot.", "de")).toBe(false);
+  });
+});
+
+describe("voice share (D1)", () => {
+  const ids = ["kit.greeting", "num.n1", "fish.intro", "fish.question", "garden.intro"];
+  const todo = new Set(["de:fish.intro", "de:fish.question", "tr:fish.intro", "de:garden.intro"]);
+  const shares = voiceShares(ids, (lang, id) => todo.has(`${lang}:${id}`));
+
+  it("counts each story's placeholder lines per language, without the kit and the numbers", () => {
+    expect(shares).toEqual([
+      { story: "fish", lang: "de", lines: 2, placeholder: 2 },
+      { story: "fish", lang: "tr", lines: 2, placeholder: 1 },
+      { story: "garden", lang: "de", lines: 1, placeholder: 1 },
+      { story: "garden", lang: "tr", lines: 1, placeholder: 0 },
+    ]);
+  });
+
+  it("fails a story only where a whole language is the placeholder", () => {
+    expect(voiceFindings(shares).map((f) => [f.key, f.file])).toEqual([
+      ["fish", "stories/fish/text.ts"],
+      ["garden", "stories/garden/text.ts"],
+    ]);
+    expect(voiceFindings(voiceShares(["fish.intro"], () => false))).toEqual([]);
   });
 });

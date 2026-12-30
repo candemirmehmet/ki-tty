@@ -3,7 +3,7 @@
 import { MAX_LINE, MAX_STEPS } from "../src/play/kit/limits.ts";
 import type { WhyCard } from "../src/play/kit/why-check.ts";
 
-export type RuleId = "long-line" | "steps" | "why-card" | "colour";
+export type RuleId = "long-line" | "steps" | "why-card" | "colour" | "voice";
 
 export interface Finding {
   readonly rule: RuleId;
@@ -209,4 +209,40 @@ const COLOUR: Record<"de" | "tr", RegExp> = {
 /** True when the text names a button by its colour (FT8): "den grünen Knopf", "yeşil düğmeye". */
 export function namesColour(text: string, lang: "de" | "tr"): boolean {
   return COLOUR[lang].test(text);
+}
+
+/** One story's lines in one language: how many there are, and how many still have only the placeholder clip. */
+export interface VoiceShare {
+  readonly story: string;
+  readonly lang: "de" | "tr";
+  readonly lines: number;
+  readonly placeholder: number;
+}
+
+/**
+ * The placeholder share per story and language (audit D1). `cueIds` come from scripts/voice/voice-cues.json; a cue's
+ * story is its first segment (`times_board.intro` belongs to `times_board`); `kit` and `num` are left out.
+ * `isPlaceholder` says whether a cue's file is missing or still the placeholder clip.
+ */
+export function voiceShares(cueIds: readonly string[], isPlaceholder: (lang: "de" | "tr", cueId: string) => boolean): VoiceShare[] {
+  const out = new Map<string, { story: string; lang: "de" | "tr"; lines: number; placeholder: number }>();
+  for (const id of cueIds) {
+    const story = id.split(".")[0] ?? id;
+    if (story === "kit" || story === "num") continue;
+    for (const lang of ["de", "tr"] as const) {
+      const key = `${story}|${lang}`;
+      const s = out.get(key) ?? { story, lang, lines: 0, placeholder: 0 };
+      s.lines += 1;
+      if (isPlaceholder(lang, id)) s.placeholder += 1;
+      out.set(key, s);
+    }
+  }
+  return [...out.values()].sort((a, b) => a.story.localeCompare(b.story) || a.lang.localeCompare(b.lang));
+}
+
+/** A story whose every line in a language is still the placeholder: KI-tty's recorded voice is gone there. */
+export function voiceFindings(shares: readonly VoiceShare[]): Finding[] {
+  return shares
+    .filter((s) => s.lines > 0 && s.placeholder === s.lines)
+    .map((s) => ({ rule: "voice", file: `stories/${s.story.replace(/_/g, "-")}/text.ts`, line: 1, key: s.story, say: `${s.lang}: all ${s.lines} lines are the placeholder clip (D1): record them (npm run voice:queue)` }));
 }

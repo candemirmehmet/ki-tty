@@ -4,7 +4,9 @@
 //   steps: a story folder with more than 9 steps (design 5.3 F)
 //   why-card: a story folder whose right WHY card stands out by length, digit or first word (design K6); stale only once
 //     the folder passes `right` to its WhyChooser
-export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: readonly string[]; readonly "why-card": readonly string[] } = {
+//   voice: a story (cue prefix) whose every line in a language is still the placeholder clip (D1), until the voice run
+//     records it
+export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: readonly string[]; readonly "why-card": readonly string[]; readonly voice: readonly string[] } = {
   "long-line": [
     "stories/balance/text.ts|de|Oma macht das beim Backen: Sie stellt di",
     "stories/clock-duration/text.ts|de|Links ist die Uhr, unten der Zeitstrahl ",
@@ -76,4 +78,5 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "word-patterns",
     "year",
   ],
+  voice: ["bead_chain", "change", "kitchen_scale", "money_point", "number_train", "times_board"],
 };

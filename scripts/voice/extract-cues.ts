@@ -13,6 +13,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { STALE, takeOf } from "./takes.ts";
 
 export interface VoiceCue {
   cueId: string;
@@ -23,7 +24,28 @@ export interface VoiceCue {
   primaryText: string;
   /** The Turkish line, exactly as the app shows it. */
   secondaryText: string;
+  /**
+   * Per language, the signature of the recording made for this line's current text, or `stale:<signature>` when the
+   * text changed after that recording (P3). A stale recording stays out of the index, so the device voice reads the
+   * new words instead of the old take saying the old ones; a new take (new signature) clears it.
+   */
+  takes?: { de?: string; tr?: string };
 }
+
+
+/** The recording's signature (first 10 hex of its SHA-1), or null for no file or the placeholder clip. */
+function fileSignature(lang: "de" | "tr", id: string): string | null {
+  const file = join(ROOT, "public/audio/kitty", lang, `${id}.mp3`);
+  if (!existsSync(file)) return null;
+  const bytes = readFileSync(file);
+  return bytes.equals(PLACEHOLDER()) ? null : createHash("sha1").update(bytes).digest("hex").slice(0, 10);
+}
+let placeholderBytes: Buffer | undefined;
+function PLACEHOLDER(): Buffer {
+  placeholderBytes ??= readFileSync(join(ROOT, "scripts/voice/placeholder/todo.mp3"));
+  return placeholderBytes;
+}
+
 
 /** Writes only when the content differs, so a build with nothing new leaves the tree and Vite's watcher alone. */
 function writeIfChanged(path: string, text: string): void {
@@ -156,23 +178,15 @@ function readExisting(): Map<string, Partial<VoiceCue>> {
 
 function writeIndex(cues: readonly VoiceCue[]): void {
   const index: { de: Record<string, string>; tr: Record<string, string> } = { de: {}, tr: {} };
-  // A cue whose file is still the placeholder clip stays out of the index, so the app reads that
-  // line with the device voice until the next voice run records it.
-  const placeholder = readFileSync(join(ROOT, "scripts/voice/placeholder/todo.mp3"));
-  // The file's signature: the app asks for <cueId>.mp3?v=<signature>, so a new recording under the
-  // same name is a new address and no cache keeps the old one (docs/tasks/0021-offline.md).
-  const signature = (lang: "de" | "tr", id: string): string | null => {
-    const file = join(ROOT, "public/audio/kitty", lang, `${id}.mp3`);
-    if (!existsSync(file)) return null;
-    const bytes = readFileSync(file);
-    return bytes.equals(placeholder) ? null : createHash("sha1").update(bytes).digest("hex").slice(0, 10);
-  };
+  // A cue whose file is still the placeholder clip, or whose take is stale (its text changed), stays out of the
+  // index, so the app reads that line with the device voice until the next voice run records it. The app asks for
+  // <cueId>.mp3?v=<signature>, so a new recording under the same name is a new address (docs/tasks/0021-offline.md).
   for (const c of cues) {
     // The same line under two ids uses the first recorded one's file.
     for (const [lang, text] of [["de", c.primaryText], ["tr", c.secondaryText]] as const) {
       if (!text.trim() || Object.hasOwn(index[lang], text)) continue;
-      const sig = signature(lang, c.cueId);
-      if (sig) index[lang][text] = `${c.cueId} ${sig}`;
+      const take = c.takes?.[lang];
+      if (take && !take.startsWith(STALE)) index[lang][text] = `${c.cueId} ${take}`;
     }
   }
   for (const lang of ["de", "tr"] as const) {
@@ -204,6 +218,7 @@ async function main(): Promise<void> {
   const seen = new Set<string>();
   const moods = new Map<string, number>();
   let edited = 0;
+  const stale: string[] = [];
   let totalSkipped = 0;
   console.log("source           lines  skipped (made by functions)");
   for (const { source, file } of sources) {
@@ -225,6 +240,13 @@ async function main(): Promise<void> {
         primaryText: line.de,
         secondaryText: line.tr,
       };
+      const takes: { de?: string; tr?: string } = {};
+      for (const [lang, text, oldText] of [["de", line.de, old?.primaryText], ["tr", line.tr, old?.secondaryText]] as const) {
+        const take = takeOf(fileSignature(lang, cueId), text, oldText, old?.takes?.[lang]);
+        if (take) takes[lang] = take;
+        if (take?.startsWith(STALE)) stale.push(`${lang}/${cueId}`);
+      }
+      if (takes.de || takes.tr) cue.takes = takes;
       if (old && (cue.emotion !== s.emotion || cue.styleDirection !== s.styleDirection)) {
         edited += 1;
       }
@@ -242,6 +264,9 @@ async function main(): Promise<void> {
   console.log(`Emotions: ${[...moods].map(([m, n]) => `${m} ${n}`).join(", ")}.`);
   console.log(`${totalSkipped} lines made by functions skipped: they keep the browser voice.`);
   console.log(`${edited} cues kept fields a person set; ${dropped} old cues are no longer in the app and were dropped.`);
+  // Reworded lines: the device voice reads them until `npm run voice:queue` and a voice run make new takes.
+  console.log(`${stale.length} recordings are of an older wording (device voice until re-recorded)${stale.length ? ":" : "."}`);
+  for (const s of stale) console.log(`    ${s}`);
 }
 
 main().catch((err: unknown) => {

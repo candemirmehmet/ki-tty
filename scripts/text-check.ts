@@ -4,13 +4,25 @@
 // A line may keep a finding on purpose with a comment on the same line:
 //   // neg-ok: <why>      a negation that is a claim to judge, or the fact being taught
 //   // num-ok: <why>      a number that can never be 1 here, or a fixed sentence
-// The long-line, steps and why-card rules (text-rules.ts) keep a finding on purpose through text-allow.ts instead.
+// The long-line, steps, why-card and voice rules (text-rules.ts) keep a finding on purpose through text-allow.ts instead.
 // Lines that name a button by its colour are only counted; `npm run text:check -- --colour` lists them.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ALLOW } from "./text-allow.ts";
 import { whyGiveaway } from "../src/play/kit/why-check.ts";
-import { type Finding, longLines, namesColour, siteCards, splitAllowed, stepCount, stepFindings, textEntries, whySites } from "./text-rules.ts";
+import {
+  type Finding,
+  longLines,
+  namesColour,
+  siteCards,
+  splitAllowed,
+  stepCount,
+  stepFindings,
+  textEntries,
+  voiceFindings,
+  voiceShares,
+  whySites,
+} from "./text-rules.ts";
 
 const ROOT = join(import.meta.dirname, "..", "src", "play");
 // A story folder that has no text.ts yet (one being built) is skipped.
@@ -113,7 +125,17 @@ const whyFound = stories.flatMap((id) => {
   );
 });
 
-const checks: { readonly rule: "long-line" | "steps" | "why-card"; readonly found: Finding[]; readonly stale?: (key: string) => boolean }[] = [
+// Voice (D1): the share of each story's lines that still has only the placeholder clip; a story at 100 % fails.
+const REPO = join(ROOT, "..", "..");
+const placeholderClip = readFileSync(join(REPO, "scripts/voice/placeholder/todo.mp3"));
+const cueIds = (JSON.parse(readFileSync(join(REPO, "scripts/voice/voice-cues.json"), "utf8")) as { cueId: string }[]).map((c) => c.cueId);
+const shares = voiceShares(cueIds, (lang, id) => {
+  const file = join(REPO, "public/audio/kitty", lang, `${id}.mp3`);
+  return !existsSync(file) || readFileSync(file).equals(placeholderClip);
+});
+const partly = shares.filter((s) => s.placeholder > 0);
+
+const checks: { readonly rule: "long-line" | "steps" | "why-card" | "voice"; readonly found: Finding[]; readonly stale?: (key: string) => boolean }[] = [
   { rule: "long-line", found: files.flatMap((file) => longLines(rel(file), readFileSync(file, "utf8"))) },
   {
     rule: "steps",
@@ -131,6 +153,7 @@ const checks: { readonly rule: "long-line" | "steps" | "why-card"; readonly foun
   },
   // An entry is stale only once its folder has a checked site: until then nothing could have matched it.
   { rule: "why-card", found: whyFound, stale: (key) => checkedFolders.has(key) },
+  { rule: "voice", found: voiceFindings(shares) },
 ];
 const kept: string[] = [];
 for (const { rule, found: all, stale: canBeStale } of checks) {
@@ -143,6 +166,8 @@ for (const { rule, found: all, stale: canBeStale } of checks) {
 console.log(`allowed: ${kept.join(", ")}`);
 console.log(`why-card: ${unchecked} WhyChooser not checked`);
 console.log(`colour: ${colour.length} lines name a button by colour (report, FT8)`);
+console.log(`voice: ${partly.length} story languages with placeholder clips (D1)`);
+for (const s of partly) console.log(`    ${s.story} ${s.lang}: ${s.placeholder} of ${s.lines} (${Math.round((100 * s.placeholder) / s.lines)} %)`);
 if (process.argv.includes("--colour")) for (const at of colour) console.log(`    ${at}`);
 
 if (found > 0) {

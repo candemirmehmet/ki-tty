@@ -67,6 +67,9 @@ Recording runs on the Windows PC: `scripts/voice/windows/README.md`. On the Mac:
   recorded ahead and keep the device voice. `voice:cues` prints how many per story.
 - "KI-tty" is spoken as "Kitty"; `<laugh>` style tags are dropped.
 - The same line under two cue ids plays the first cue's file.
+- A reworded line keeps its old file, which says the old words. `voice:cues` marks that take `stale:` in
+  `voice-cues.json` (`takes`), leaves it out of the index (the device voice reads the new words) and lists it;
+  the generator makes it again, and the new take clears the mark.
 - A changed reference voice, setting or `GENERATOR_VERSION` makes every file again. That is a run of
   hours: check the `--dry-run` count first.
 - Never delete a recording or a reference voice.

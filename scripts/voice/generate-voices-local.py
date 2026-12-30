@@ -267,7 +267,9 @@ def main() -> int:
             out = OUT / lang / f"{cue_id}.mp3"
             name = f"{lang}/{cue_id}"
             # A file from another generator has no record here and is left alone unless --force.
-            if out.exists() and not args.force and not is_placeholder(out) and made.get(name, sig) == sig:
+            # A take extract-cues marked stale was made for an older wording of the line (P3).
+            stale = str((cue.get("takes") or {}).get(lang, "")).startswith("stale:")
+            if out.exists() and not args.force and not stale and not is_placeholder(out) and made.get(name, sig) == sig:
                 continue
             jobs.append((name, out, text, lang, params, ref, sig))
     # Lines with no voice yet (the placeholder clip, or no file) come before remakes of older takes:
