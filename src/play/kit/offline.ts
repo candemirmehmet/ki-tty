@@ -15,6 +15,15 @@ export function registerOffline(): void {
   if (!ON) return;
   const build = new URL(import.meta.url).pathname.split("/").pop()?.replace(/\.js$/, "") ?? "dev";
   const base = import.meta.env.BASE_URL;
+  // On a first visit the worker takes control after the entry and the opened story's chunks loaded, so they never
+  // passed through it: it is told to keep them, or that story would not open offline.
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    const urls = performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .filter((u) => new URL(u).pathname.startsWith(`${base}assets/`));
+    navigator.serviceWorker.controller?.postMessage({ type: "assets", urls });
+  });
   const go = () => {
     navigator.serviceWorker.register(`${base}sw.js?build=${encodeURIComponent(build)}`, { scope: base }).catch((err: unknown) => {
       console.warn("[offline] service worker not registered:", err);

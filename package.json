@@ -16,6 +16,7 @@
     "content": "node tools/content/compile.ts",
     "e2e": "playwright test",
     "walk": "playwright test -c playwright.play.config.ts",
+    "walk:offline": "playwright test -c playwright.offline.config.ts",
     "text:check": "node scripts/text-check.ts",
     "voice:cues": "tsx --tsconfig tsconfig.app.json scripts/voice/extract-cues.ts",
     "voice:queue": "python3 scripts/voice/generate-voices-local.py --write-queue",
