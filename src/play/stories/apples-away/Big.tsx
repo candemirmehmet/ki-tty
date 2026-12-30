@@ -123,22 +123,22 @@ export function BigAway({
   const showOpen = () => {
     setDemo("busy");
     k.setMood("thinking");
-    k.say(T.bShowOpen, { mood: "thinking" });
-    // A show under the badge, timed with `later` (a board change never waits inside a `then`): 5500 ms covers
-    // T.bShowOpen; 1500 ms lets the bag lie on the board before it is cut open.
-    k.later(5500, () => {
-      setBags((n) => n - 1);
-      setDemo("board");
-      sfx.place();
-      k.later(1500, () => {
-        sfx.snip();
-        setDemo("no");
-        setDemoDone(true);
-        setSingles((n) => n + 10);
-        k.react("hop");
-        k.say(T.bOpened, { mood: "happy", queue: true });
-        k.say(T.bNowYou, { mood: "curious", queue: true });
-      });
+    // A show under the badge (her taps are locked): the bag comes when T.bShowOpen is over (B5: `then`, never a
+    // guess at the line's length); 1500 ms lets the bag lie on the board before it is cut open.
+    k.say(T.bShowOpen, { mood: "thinking", then: () => k.later(SHOW_BEAT.short, layBag) });
+  };
+  const layBag = () => {
+    setBags((n) => n - 1);
+    setDemo("board");
+    sfx.place();
+    k.later(1500, () => {
+      sfx.snip();
+      setDemo("no");
+      setDemoDone(true);
+      setSingles((n) => n + 10);
+      k.react("hop");
+      k.say(T.bOpened, { mood: "happy", queue: true });
+      k.say(T.bNowYou, { mood: "curious", queue: true });
     });
   };
 

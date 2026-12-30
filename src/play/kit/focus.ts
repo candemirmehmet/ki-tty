@@ -12,12 +12,12 @@ export function focusLost(doc: Document = document): boolean {
  * When `key` changes and focus fell to the page (the button under it went), focus moves to the first `selector`
  * inside `ref`, before the browser paints. Focus she placed somewhere that is still there stays. Pass what makes
  * the part change as `key` (a step, a phase, `done`), and as `selector` the next thing to press
- * (`".pl-big"`, `"button:not(:disabled)"`). Not on mount: the step's own first focus is the stage's.
+ * (`".pl-big"`, `"button:not(:disabled)"`). It also looks once on mount, so a part that mounts while focus is on the
+ * page takes it; focus that the stage already placed stays, as above.
  */
 export function useFocusRecovery(ref: RefObject<HTMLElement | null>, selector: string, key: unknown): void {
   useLayoutEffect(() => {
     if (!focusLost()) return;
     ref.current?.querySelector<HTMLElement>(selector)?.focus();
-    // Only `key` decides when to look; ref and selector are read fresh each time.
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- only `key` decides when to look; ref and selector are read fresh
 }

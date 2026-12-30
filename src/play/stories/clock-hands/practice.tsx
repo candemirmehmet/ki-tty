@@ -1,7 +1,7 @@
 // Practice: set the cuckoo clock, read it, or say how many rounds lie between two full hours.
 // A time is minutes on the 12 hour dial; a counts half hours from 12:00.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, at, celebrate, handsApart, mod, pick as pickLine, sfx, useHelp, useKitty } from "../../kit/index.ts";
+import { Actions, ClockFace, Hint, NumberChoices, Person, PracticeBar, Scene, at, celebrate, handsApart, mod, pick as pickLine, sfx, useHelp, useKitty, useLangChange } from "../../kit/index.ts";
 import type { Band, Draw, Practice, Who } from "../../kit/index.ts";
 import type { ReactNode } from "react";
 import { BackRoundButton, LABELS, PersonWithWatch, RoundButton } from "./boards.tsx";
@@ -187,8 +187,12 @@ function SetRound({ draw, who, onDone, bar }: RoundProps) {
 function ReadRound({ draw, who, onDone, bar }: RoundProps) {
   const k = useKitty();
   const r = shownTime(draw.a);
-  const [options] = useState(() => readOptions(r, k.lang));
+  const [options, setOptions] = useState(() => readOptions(r, k.lang));
   const [picked, setPicked] = useState<number | null>(null);
+  // Before her first pick the trap follows the language (B2); after it, the options she answered stay.
+  useLangChange((to) => {
+    if (picked === null) setOptions(readOptions(r, to));
+  });
   const [done, setDone] = useState(false);
   useEffect(() => k.say(draw.mode === 4 ? T.pReadClose : T.pRead, { mood: "curious" }), []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the round's opening line, once per round
   useHelp(done ? T.helpPDone : T.helpPRead);

@@ -81,7 +81,7 @@ export function Home({
     // Two lines, not one joined sentence: a recording is found by the exact text of a line.
     const next = resume ? KIT.resumeAsk : KIT.doorsAsk;
     k.say(KIT.greeting, { mood: "happy", then: () => k.say(next, { mood: "happy" }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: Home's greeting is said once
   return (
     <div className="pl-scene">
       {resume && !ask && <ResumeTile story={resume.story} onResume={resume.onResume} />}
@@ -100,7 +100,7 @@ export function CategoryScreen({ category, stories, onOpen }: { category: Catego
   useEffect(() => {
     // Two lines, as on the home screen, so each finds its recording.
     k.say(category.title, { mood: "curious", then: () => k.say(KIT.pickStory, { mood: "curious" }) });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the door's title is said once
   // Her tap on a tile then opens the story without waiting for its code.
   useEffect(() => stories.forEach(preloadStory), [stories]);
   return (

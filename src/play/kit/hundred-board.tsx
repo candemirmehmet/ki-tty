@@ -149,7 +149,7 @@ export function HundredBoard(props: HundredBoardProps) {
   const small = onTap !== undefined && pitch < 48;
   useEffect(() => {
     if (small && import.meta.env?.DEV) console.warn("[kit] HundredBoard: cells are targets at a pitch under 48 px:", pitch);
-  }, [small]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [small]); // eslint-disable-line react-hooks/exhaustive-deps -- warns once per change of small, not per pitch
 
   // What shows now: a running paint or hop hides the cells it has not reached yet.
   const paintAt = paintShow.running !== null && paint ? new Map(paint.cells.map((n, i) => [n, i] as const)) : null;
@@ -219,7 +219,7 @@ export function HundredBoard(props: HundredBoardProps) {
       const p = cellOf(f.n, start);
       r.focus(p.r * SIDE + p.c);
     } else r.focus(r.index);
-  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new focus key moves focus
 
   const digitPx = Math.round(pitch * 0.38);
   const acts = useRef<CellActs>({ onTap: () => {}, focus: r.focus, onKeyDown: r.onKeyDown, refOf: r.refOf });

@@ -184,12 +184,12 @@ export function NumberLine(props: NumberLineProps) {
   const watching = useWatching();
   const gate = useTapGate();
 
-  const ticks = useMemo(() => nlTicks(view), [view.from, view.to, view.step]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ticks = useMemo(() => nlTicks(view), [view.from, view.to, view.step]); // eslint-disable-line react-hooks/exhaustive-deps -- keyed by the view's numbers, not the view object a caller rebuilds each render
   const lay = width > 0 ? nlLayoutLoose(view, width) : null;
   const tooNarrow = lay?.tooNarrow === true;
   useEffect(() => {
     if (tooNarrow && import.meta.env?.DEV) console.warn("[kit] NumberLine: under 24 px per tick at", width, "px:", view.from, "to", view.to);
-  }, [tooNarrow]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tooNarrow]); // eslint-disable-line react-hooks/exhaustive-deps -- warns once per change of tooNarrow, not per width
 
   const long = props.long ?? ((v: number) => nlLong(view, v));
   const markAt = new Map(marks.map((m) => [m.at, m]));
@@ -222,7 +222,7 @@ export function NumberLine(props: NumberLineProps) {
     seenFocus.current = f.key;
     const i = ticks.indexOf(f.v);
     if (i >= 0) r.focus(i);
-  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new focus key moves focus
 
   const arcPhase = (id: string): "hidden" | "drawing" | "whole" => {
     if (drawShow.running === null) return "whole";

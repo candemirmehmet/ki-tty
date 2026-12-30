@@ -476,7 +476,7 @@ export function Grid({
     }, ms);
     pending.current = entry;
     setFlying(fly.watch !== false);
-  }, [flyKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flyKey]); // eslint-disable-line react-hooks/exhaustive-deps -- a flight starts only on a new flyKey
   useEffect(
     () => () => {
       if (pending.current) window.clearTimeout(pending.current.timer);

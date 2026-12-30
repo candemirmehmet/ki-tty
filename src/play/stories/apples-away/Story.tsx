@@ -165,21 +165,21 @@ export function ApplesAwayStory() {
   useWatch(ghostDemo);
 
   /** After her last apple: KI-tty shows the first empty place herself, then it is her turn. A show under the
-   *  badge, timed with `later` (a board change never waits inside a `then`): 6500 ms covers T.emptyB, 2800 ms
-   *  lets the first hole and T.holeOne be seen before her turn. */
+   *  badge (her taps are locked): the hole comes when T.emptyB is over (B5: `then`, never a guess at the line's
+   *  length), 2800 ms lets the first hole and T.holeOne be seen before her turn. */
   const showEmpty = () => {
     setGhostDemo(true);
     k.react("search");
-    k.say(T.emptyB, { mood: "confused" });
-    k.later(6500, () => {
-      setHoles(1);
-      sfx.place();
-      k.react("squash");
-      k.say(T.holeOne, { mood: "confused", queue: true });
-      k.later(2800, () => {
-        setGhostDemo(false);
-        k.say(T.nowYouGhost, { mood: "curious", queue: true });
-      });
+    k.say(T.emptyB, { mood: "confused", then: () => k.later(SHOW_BEAT.short, holeOne) });
+  };
+  const holeOne = () => {
+    setHoles(1);
+    sfx.place();
+    k.react("squash");
+    k.say(T.holeOne, { mood: "confused", queue: true });
+    k.later(2800, () => {
+      setGhostDemo(false);
+      k.say(T.nowYouGhost, { mood: "curious", queue: true });
     });
   };
 

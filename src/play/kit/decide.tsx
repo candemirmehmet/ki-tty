@@ -147,7 +147,7 @@ export function WhyChooser({
       const result = whyGiveaway(reasons, right);
       if (result !== null) console.warn("[kit] WhyChooser: the right card stands out by", result, right);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- mount only: the prompt is said once
   return (
     <div className="pl-why" role="group" data-count={order.length} {...DECISION_ATTR}>
       {order.map((i) => {

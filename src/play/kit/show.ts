@@ -54,7 +54,7 @@ export function useShow(key: number | null, steps: number, perMs: number, quick:
     pending.current = entry;
     setAt(0);
     setRunning(quick ? null : key);
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- a show starts only on a new key
   useEffect(
     () => () => {
       const p = pending.current;

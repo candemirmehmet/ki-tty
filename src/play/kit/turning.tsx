@@ -256,7 +256,7 @@ export function useTurning(o: TurningOpts) {
     own.current = null;
     finish(true);
     setShown(o.value);
-  }, [o.value, sweepKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [o.value, sweepKey]); // eslint-disable-line react-hooks/exhaustive-deps -- follows the value and a new sweep, not her gesture state
 
   const clampTo = (start: number, target: number): number => {
     const b = boundsFrom(start, o.min, o.max, o.stops);

@@ -131,22 +131,25 @@ export function FishStory() {
         k.say(T.left4, { mood: "happy", then: () => k.say(T.toNext) });
       });
     // The empty plate show: plate gone (800 ms, after the last chomp), the plate on her head while she hears
-    // T.empty, then the question. A paced show, not a fallback for a line's end.
+    // T.empty (2100 ms into it), the question when T.empty is over (B5: `then`, not a guess at its length).
     if (step === "three" && next.length === 3) {
       k.later(800, () => {
         setEmpty(true);
         k.react("search");
-        k.say(T.empty, { mood: "confused" });
-      });
-      k.later(2900, () => {
-        setHatOn(true);
-        k.setHat(<PlateSvg />);
-        k.react("squash");
-      });
-      k.later(4300, () => {
-        sfx.page();
-        s.to("decide");
-        k.say(T.question, { mood: "thinking" });
+        k.say(T.empty, {
+          mood: "confused",
+          then: () =>
+            k.later(SHOW_BEAT.short, () => {
+              sfx.page();
+              s.to("decide");
+              k.say(T.question, { mood: "thinking" });
+            }),
+        });
+        k.later(2100, () => {
+          setHatOn(true);
+          k.setHat(<PlateSvg />);
+          k.react("squash");
+        });
       });
     }
   };

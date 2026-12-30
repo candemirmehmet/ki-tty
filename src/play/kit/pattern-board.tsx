@@ -281,7 +281,7 @@ function GapTaps(p: NonNullable<PatternBoardProps["gaps"]> & { from: number; to:
     const a = document.activeElement;
     const lost = !a || a === document.body || !a.isConnected;
     if (had.current && lost && shown.length > 0) r.focus(Math.min(r.index, shown.length - 1));
-  }, [shown.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shown.length]); // eslint-disable-line react-hooks/exhaustive-deps -- looks only when the number of open gaps changes
   return (
     <>
       {shown.map((i, j) => (

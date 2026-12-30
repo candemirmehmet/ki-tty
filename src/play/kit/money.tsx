@@ -219,7 +219,7 @@ function useLeaving(stacks: Stacks, popping: boolean): Stacks {
   const now = popping ? leavingStacks(committed.current, stacks) : {};
   // Runs after every render on purpose: `committed` must follow each commit, and `now` reads it, so a memo of `now`
   // would keep a flight's leaving kinds past FLY_MS. setKept only runs while a flight takes kinds away.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs after every render, see above
   useLayoutEffect(() => {
     committed.current = stacks;
     const keys = Object.keys(now);
@@ -276,7 +276,7 @@ function useTrayFlight(fly: MoneyTrayProps["fly"], stacks: Stacks, calm: boolean
     entry.id = quick ? requestAnimationFrame(finish) : window.setTimeout(finish, FLY_MS);
     pending.current = entry;
     setFlying(!quick);
-  }, [flight.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flight.key]); // eslint-disable-line react-hooks/exhaustive-deps -- a flight starts only on a new flight key
   const flyKey = fly?.key ?? null;
   useEffect(() => {
     // Cleared for a new round or a step left: the old flight stops here, and its onDone never comes.
@@ -287,7 +287,7 @@ function useTrayFlight(fly: MoneyTrayProps["fly"], stacks: Stacks, calm: boolean
     pending.current = null;
     setFlying(false);
     setSettled(flight.key);
-  }, [flyKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flyKey]); // eslint-disable-line react-hooks/exhaustive-deps -- runs only when the flight is cleared
   useEffect(
     () => () => {
       const p = pending.current;
@@ -319,7 +319,7 @@ export function MoneyTray(props: MoneyTrayProps) {
     seen.current = focus.key;
     const el = root.current?.querySelector<HTMLElement>(`[data-stack="${focus.pieceKey}"] .pl-piece`);
     (el ?? spotEl())?.focus();
-  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new focus key moves focus
 
   const slots = (
     <>

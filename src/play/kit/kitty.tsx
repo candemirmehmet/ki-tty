@@ -541,7 +541,7 @@ export function KittyPanel() {
         setOverlay({ kind: k.effect.name === "tumble" ? "tumble" : "dizzy", id: k.effect.id, item: k.effect.item });
         break;
     }
-  }, [k.effect.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k.effect.id]); // eslint-disable-line react-hooks/exhaustive-deps -- one animation per new effect id
 
   useEffect(() => {
     if (!overlay) return;
