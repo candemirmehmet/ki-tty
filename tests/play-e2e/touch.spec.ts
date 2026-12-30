@@ -297,7 +297,8 @@ test.describe("kit", { tag: [...KIT_TAGS] }, () => {
 const TRAY = ".pl-story .pl-money-tray";
 const trayNames = (page: Page) => page.locator(`${TRAY} [data-stack] [aria-label]`).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")).join(" | "));
 
-test("walk:R1-touch-coin: a finger drag of a coin lands in the bowl", async ({ page, walk }) => {
+test("walk:R1-touch-coin: a finger drag of a coin lands in the bowl", async ({ page, walk, isMobile }) => {
+  test.skip(!isMobile, "tablet projects");
   test.skip(!ROUND1.includes("money-point"), "active once money-point is built");
   test.setTimeout(150_000);
   await walk.open("money-point");
@@ -324,7 +325,8 @@ test("walk:R1-touch-coin: a finger drag of a coin lands in the bowl", async ({ p
   await expect.poll(() => trayNames(page), { timeout: 2000, message: "the bowl's stacks changed" }).not.toBe(before);
 });
 
-test("walk:R1-touch-tick: a finger tap on a staggered tick hits that tick", async ({ page, walk }) => {
+test("walk:R1-touch-tick: a finger tap on a staggered tick hits that tick", async ({ page, walk, isMobile }) => {
+  test.skip(!isMobile, "tablet projects");
   test.skip(!ROUND1.includes("change"), "active once change is built");
   test.setTimeout(150_000);
   await walk.open("change");

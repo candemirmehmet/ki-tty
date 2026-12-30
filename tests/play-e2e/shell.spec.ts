@@ -88,6 +88,12 @@ test.describe("shell", { tag: [...KIT_TAGS] }, () => {
   for (const [name, benign] of [
     ["an interrupted sound (AbortError)", "void Promise.reject(new DOMException('walk: interrupted', 'AbortError'))"],
     ["Chrome's ResizeObserver note", "window.dispatchEvent(new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.' }))"],
+    // The driver's own hit-target check (Playwright's injected expectHitTarget) throws in WebKit when an event carries a
+    // non-finite point; a throw inside a page listener reaches the window "error" listener. This stands in for it.
+    [
+      "the driver's hit-target check throwing",
+      "(() => { function expectHitTarget() { return document.elementsFromPoint(NaN, NaN); } window.addEventListener('walk-hit', () => expectHitTarget(), { once: true }); window.dispatchEvent(new Event('walk-hit')); })()",
+    ],
   ] as const) {
     test(`Review Focus 1: ${name} leaves her in the story`, async ({ page, walk }) => {
       await walk.open("apples");

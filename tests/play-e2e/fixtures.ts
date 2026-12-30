@@ -223,7 +223,10 @@ export const test = base.extend<{ walk: Walk }>({
     page.on("console", (m) => {
       if (m.type() === "error") keep(m.location().url ? `${m.text()} at ${m.location().url}` : m.text());
     });
-    page.on("pageerror", (e) => keep(e.message));
+    // The driver's own hit-target throw (quiet.ts keeps it from the app); matched on the frame, not the message.
+    page.on("pageerror", (e) => {
+      if (!e.stack?.includes("expectHitTarget")) keep(e.message);
+    });
     await page.addInitScript(quietBrowser);
     await use(makeWalk(page, isMobile, allowed));
     expect(errors, "console errors and page errors").toEqual([]);
