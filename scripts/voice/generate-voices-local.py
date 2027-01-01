@@ -230,6 +230,15 @@ def is_placeholder(path: Path) -> bool:
     return path.stat().st_size == len(PLACEHOLDER) and path.read_bytes() == PLACEHOLDER
 
 
+def still_stale(cue: dict, lang: str, path: Path) -> bool:
+    """A take extract-cues marked stale (stale:<sha1 of the file, 10 hex>) that is still the same file on disk.
+    Once a run has made a new take, the file differs and the line counts as done, without voice:cues first."""
+    take = str((cue.get("takes") or {}).get(lang, ""))
+    if not take.startswith("stale:"):
+        return False
+    return path.exists() and hashlib.sha1(path.read_bytes()).hexdigest()[:10] == take[len("stale:"):]
+
+
 def signature(text: str, lang: str, params: tuple[float, float], ref: str | None) -> str:
     return hashlib.sha256(json.dumps([text, lang, params, ref or "default", GENERATOR_VERSION]).encode()).hexdigest()
 
@@ -268,7 +277,8 @@ def main() -> int:
             name = f"{lang}/{cue_id}"
             # A file from another generator has no record here and is left alone unless --force.
             # A take extract-cues marked stale was made for an older wording of the line (P3).
-            stale = str((cue.get("takes") or {}).get(lang, "")).startswith("stale:")
+            # Only while the file is still that take: a remade file counts as done, or a run would remake it forever.
+            stale = still_stale(cue, lang, out)
             if out.exists() and not args.force and not stale and not is_placeholder(out) and made.get(name, sig) == sig:
                 continue
             jobs.append((name, out, text, lang, params, ref, sig))

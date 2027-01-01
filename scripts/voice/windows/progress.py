@@ -48,7 +48,7 @@ def main() -> int:
             name = f"{lang}/{cue['cueId']}"
             out = g.OUT / lang / f"{cue['cueId']}.mp3"
             sig = g.signature(text, lang, params, g.reference(lang))
-            done = out.exists() and not g.is_placeholder(out) and made.get(name) == sig
+            done = out.exists() and not g.is_placeholder(out) and made.get(name) == sig and not g.still_stale(cue, lang, out)
             tot_w += words
             tot_f += 1
             if not done:
