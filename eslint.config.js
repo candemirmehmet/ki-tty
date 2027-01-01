@@ -9,7 +9,7 @@ const parse = (plugins) => ({
 });
 
 export default [
-  { ignores: ["dist/**", "node_modules/**", "public/**", "prototype/**", "test-results/**", "playwright-report/**", "tools/workflows/**"] },
+  { ignores: ["dist/**", "node_modules/**", "public/**", "prototype/**", "test-results/**", "playwright-report/**", "tools/workflows/**", "scripts/voice/.venv/**"] },
   {
     files: ["**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },

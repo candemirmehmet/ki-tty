@@ -98,7 +98,7 @@ for (const file of files) {
   });
 }
 
-const rel = (file: string) => file.slice(ROOT.length + 1);
+const rel = (file: string) => file.slice(ROOT.length + 1).replaceAll("\\", "/");
 const stories = readdirSync(join(ROOT, "stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const storyPaths = (id: string, ext: RegExp): string[] => {
   const dir = join(ROOT, "stories", id);
