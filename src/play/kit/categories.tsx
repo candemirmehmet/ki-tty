@@ -14,6 +14,7 @@ export interface Category {
 /** The ink of every sign and door outline. */
 export const DOOR_INK = "#3b2f2f";
 const INK = { stroke: DOOR_INK, strokeWidth: 6, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
+const INK4 = { ...INK, strokeWidth: 4 } as const;
 const dot = (cx: number, cy: number, r = 5) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill="#3b2f2f" />;
 
 /** The doors of the home screen, in the order they hang. A door with no story behind it is left out. */
@@ -65,25 +66,53 @@ export const CATEGORIES: readonly Category[] = [
       </>
     ),
   },
-  { id: "formen", title: KIT.doorFormen, color: "#bde0fe", sign: <path d="M30 10l22 38H8z" {...INK} /> },
+  // Three plane shapes: triangle, square, circle.
+  {
+    id: "formen",
+    title: KIT.doorFormen,
+    color: "#bde0fe",
+    sign: (
+      <>
+        <path d="M16 6l12 20H4z" {...INK4} />
+        <rect x="34" y="6" width="20" height="20" {...INK4} />
+        <circle cx="30" cy="44" r="11" {...INK4} />
+      </>
+    ),
+  },
   {
     id: "zeit-geld",
     title: KIT.doorZeitGeld,
     color: "#ffe5b4",
     sign: (
       <>
-        <circle cx="30" cy="30" r="22" {...INK} />
-        <path d="M30 16v14l10 6" {...INK} />
+        {/* A clock and a coin. */}
+        <circle cx="22" cy="24" r="17" {...INK4} />
+        <path d="M22 14v10l7 4" {...INK4} />
+        <circle cx="42" cy="44" r="13" fill="#f6c453" stroke={DOOR_INK} strokeWidth="4" />
+        <text x="42" y="49" textAnchor="middle" fontSize="14" fontWeight="800" fill={DOOR_INK}>
+          1
+        </text>
       </>
     ),
   },
-  // A kitchen weight: a trapezoid with a handle ring.
-  { id: "messen", title: KIT.doorMessen, color: "#a3e4db", sign: <path d="M22 20a8 8 0 0 1 16 0M14 50l6-30h20l6 30z" {...INK} /> },
+  // A ruler: length, weight and capacity all live behind this door.
+  {
+    id: "messen",
+    title: KIT.doorMessen,
+    color: "#a3e4db",
+    sign: (
+      <>
+        <rect x="4" y="20" width="52" height="20" rx="3" {...INK4} />
+        <path d="M14 20v8M24 20v12M34 20v8M44 20v12" {...INK4} />
+      </>
+    ),
+  },
   {
     id: "knobeln",
     title: KIT.doorKnobeln,
     color: "#caffbf",
-    sign: <path d="M30 8l6 15h16l-13 10 5 16-14-10-14 10 5-16L8 23h16z" {...INK} />,
+    // A puzzle piece.
+    sign: <path d="M10 14h12a6 6 0 1 1 12 0h12v12a6 6 0 1 1 0 12v12H34a6 6 0 1 0-12 0H10z" {...INK4} />,
   },
   {
     id: "gross-klein",
@@ -91,8 +120,10 @@ export const CATEGORIES: readonly Category[] = [
     color: "#ffadad",
     sign: (
       <>
-        <rect x="8" y="8" width="44" height="44" {...INK} />
-        <path d="M30 8v44M8 30h44" {...INK} />
+        {/* One half of a circle filled: halves and fractions. */}
+        <circle cx="30" cy="30" r="22" {...INK} />
+        <path d="M30 8a22 22 0 0 1 0 44z" fill={DOOR_INK} />
+        <path d="M30 8v44" {...INK} />
       </>
     ),
   },
@@ -104,7 +135,6 @@ export function DoorIcon({ category, size = 110 }: { category: Category; size?: 
     <svg width={size} height={size} viewBox="0 0 110 110" aria-hidden="true">
       <path d="M22 106V40a33 33 0 0 1 66 0v66z" fill={category.color} stroke="#3b2f2f" strokeWidth="5" strokeLinejoin="round" />
       <g transform="translate(25 30)">{category.sign}</g>
-      <circle cx="79" cy="74" r="4" fill="#3b2f2f" />
     </svg>
   );
 }
