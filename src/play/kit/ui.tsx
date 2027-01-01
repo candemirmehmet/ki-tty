@@ -433,7 +433,10 @@ export function PractiseButton({ onClick, guide = false }: { onClick: () => void
         onClick();
       }}
     >
-      <Txt line={KIT.practise} /> ▶
+      {/* One line: wrapped, the button grows a row and a full practice step no longer fits. */}
+      <span className="pl-nowrap">
+        <Txt line={KIT.practise} /> ▶
+      </span>
     </BigButton>
   );
 }
