@@ -27,6 +27,9 @@ export interface HandTiming {
 }
 
 /** D7 (a). D7 (b), the old 9 s then every 14.2 s: `{ ...HAND_TIMING, capMs: Infinity, oncePerStep: false, afterSpeech: false }`. */
+/** Two clicks this close are one double tap: the second lands on whatever took the first one's place. */
+export const SECOND_TAP_MS = 400;
+
 export const HAND_TIMING: HandTiming = { idleMs: 9000, capMs: 20000, showMs: 5200, tickMs: 250, oncePerStep: true, afterSpeech: true };
 
 /** A knob marked `data-guide-dir` with no target number: the show-me hand turns it this far along the rim (K4). */

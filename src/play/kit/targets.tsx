@@ -4,11 +4,10 @@ import { motion } from "motion/react";
 import type { HTMLMotionProps } from "motion/react";
 import { useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent } from "react";
-import { helpNow, showMe } from "./guide.tsx";
+import { notYet } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
 import { rovingNext } from "./roving.ts";
 import { sfx } from "./sound.ts";
-import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 
 /** One tab stop over many buttons: tabIndex 0 on the current one, -1 on the rest; keys through rovingNext; Enter and Space tap
@@ -69,11 +68,7 @@ export function useTapGate(): (fn: () => void, o?: { disabled?: boolean; quiet?:
     }
     if (o?.disabled) {
       // Not yet: say what comes first, as a locked piece does.
-      sfx.lookAgain();
-      const { help, hint } = helpNow();
-      const line = help ?? hint;
-      if (line) speakLine(line, lang, { aside: true });
-      showMe();
+      notYet(lang);
       return;
     }
     if (!o?.quiet) sfx.tap();

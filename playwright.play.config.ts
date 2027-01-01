@@ -37,6 +37,9 @@ const tablet = {
   launchOptions: MUTE,
 } as const;
 
+// WALK_BYPASS_LOCK=1 lets a second walk start its own servers (on another WALK_PORT) while one runs.
+const LOCK = process.env.WALK_BYPASS_LOCK ? " --bypass-lock" : "";
+
 export default defineConfig({
   testDir: "tests/play-e2e",
   fullyParallel: true,
@@ -47,8 +50,8 @@ export default defineConfig({
   // The service worker would answer from its cache across tests; the walk checks the network build (task 0021).
   use: { baseURL: `http://localhost:${PREVIEW}`, serviceWorkers: "block" },
   webServer: [
-    { command: `npm run preview -- --port ${PREVIEW} --strictPort`, url: `http://localhost:${PREVIEW}`, reuseExistingServer: false, timeout: 120_000 },
-    { command: `npx vite --port ${DEV} --strictPort`, url: `http://localhost:${DEV}`, reuseExistingServer: false, timeout: 120_000 },
+    { command: `npm run preview -- --port ${PREVIEW} --strictPort${LOCK}`, url: `http://localhost:${PREVIEW}`, reuseExistingServer: false, timeout: 120_000 },
+    { command: `npx vite --port ${DEV} --strictPort${LOCK}`, url: `http://localhost:${DEV}`, reuseExistingServer: false, timeout: 120_000 },
   ],
   projects: [
     { name: "chrome", testIgnore: NOT_WARNINGS, use: { channel: "chrome", viewport: { width: 1024, height: 768 }, launchOptions: MUTE } },

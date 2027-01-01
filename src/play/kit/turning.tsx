@@ -4,19 +4,14 @@ import type { MotionValue } from "motion/react";
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { crossings, mod, pointerDeg, snapValue, unwrapDelta } from "./clock-math.ts";
-import { helpNow, showMe } from "./guide.tsx";
+import { notYet } from "./guide.tsx";
 import { sfx } from "./sound.ts";
-import { speakLine } from "./speech.ts";
 import { useWatch } from "./turn.tsx";
 import type { Lang } from "./types.ts";
 
 /** For kit parts: a tap on a not-yet control says what comes first and shows the hand, as a locked piece does. */
 export function notYetHelp(lang: Lang): void {
-  sfx.lookAgain();
-  const { help, hint } = helpNow();
-  const line = help ?? hint;
-  if (line) speakLine(line, lang, { aside: true });
-  showMe();
+  notYet(lang);
 }
 
 // Shared by ClockFace and Dial.

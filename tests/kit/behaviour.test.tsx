@@ -12,7 +12,7 @@ import { afterMisses, poolOptions, useMisses } from "../../src/play/kit/practice
 import { setSoundEnabled, sfx } from "../../src/play/kit/sound.ts";
 import { MotionTapButton, TapButton } from "../../src/play/kit/targets.tsx";
 import { useWatch } from "../../src/play/kit/turn.tsx";
-import { MISS_HELP_AT, WRONG_PICK } from "../../src/play/kit/tuning.ts";
+import { MISS_HELP_AT, SECOND_TAP_MS, WRONG_PICK } from "../../src/play/kit/tuning.ts";
 import { BackPill, NextButton, StartButton } from "../../src/play/kit/ui.tsx";
 import { useLanguage } from "../../src/ui/language.tsx";
 import { Stage } from "./stage.tsx";
@@ -129,8 +129,31 @@ describe("kit TapButton (B6)", () => {
     fireEvent.click(screen.getByRole("button", { name: "seg" }));
     expect(go).toHaveBeenCalledTimes(1);
     expect(sfx.tap).toHaveBeenCalledTimes(2);
+    // A tap of its own, not the second click of a double tap.
+    const now = vi.spyOn(performance, "now").mockReturnValue(performance.now() + SECOND_TAP_MS);
+    fireEvent.click(screen.getByRole("button", { name: "later" }));
+    now.mockRestore();
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(sfx.lookAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("the second click of a double tap, on a not-yet button that took the choice's place, says nothing", () => {
+    const go = vi.fn();
+    render(
+      <Stage>
+        <TapButton onClick={go}>pick</TapButton>
+        <TapButton notYet onClick={go}>
+          later
+        </TapButton>
+      </Stage>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "pick" }));
     fireEvent.click(screen.getByRole("button", { name: "later" }));
     expect(go).toHaveBeenCalledTimes(1);
+    expect(sfx.lookAgain).not.toHaveBeenCalled();
+    const now = vi.spyOn(performance, "now").mockReturnValue(performance.now() + SECOND_TAP_MS);
+    fireEvent.click(screen.getByRole("button", { name: "later" }));
+    now.mockRestore();
     expect(sfx.lookAgain).toHaveBeenCalledTimes(1);
   });
 

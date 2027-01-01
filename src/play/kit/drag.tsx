@@ -6,9 +6,8 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import type { CSSProperties, ReactNode } from "react";
 import { isOnKitty, kittyMouthDelta, useKitty } from "./kitty.tsx";
 import { clickIsDragTail, dropPoint } from "./pointer.ts";
-import { helpNow, showMe } from "./guide.tsx";
+import { notYet } from "./guide.tsx";
 import { sfx, wrongPickSound } from "./sound.ts";
-import { speakLine } from "./speech.ts";
 import { nudgeWatch, useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 import { calmMotion } from "./motion.ts";
@@ -147,11 +146,7 @@ export function Piece({ id, label, disabled = false, wiggle = false, layoutId, g
     }
     if (disabled) {
       // Not yet: say what comes first. `speak`, not `say`, so a story's pending `then` survives.
-      sfx.lookAgain();
-      const { help, hint } = helpNow();
-      const say = help ?? hint;
-      if (say) speakLine(say, lang, { aside: true });
-      showMe();
+      notYet(lang);
       return;
     }
     if (onTap) {

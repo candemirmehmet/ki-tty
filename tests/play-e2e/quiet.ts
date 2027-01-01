@@ -111,6 +111,9 @@ export function quietBrowser(): void {
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
     this.muted = true;
+    // The recordings are real speech (about 3 s a line). At full length the walk took hours and a check that waits a
+    // few seconds for a round's opening lines gave up; four times faster keeps the order and every end event.
+    this.playbackRate = 4;
     heard.push(this.currentSrc || this.src);
     return play.call(this);
   };
