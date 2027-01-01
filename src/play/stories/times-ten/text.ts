@@ -297,15 +297,15 @@ export const T = {
   }, // NEW
   pDone: { de: "Genau! Das Ergebnis steht jetzt auf der Karte.", tr: "Bildin! Sonuç artık kartta yazıyor." }, // NEW
   pMore: { de: "Willst du nochmal mit neuen Zahlen? Oder steiler?", tr: "Yeni sayılarla bir daha ister misin? Yoksa daha zor mu?" }, // NEW
-  // The cards show "n × 20" and "n × 2 = ?".
+  // The card shows the split: "n × 20 = n × 2 × 10", then "= 2n × 10"; below it "n × 2 = ?".
   s20: {
-    de: "Mal 20 ist zuerst mal 2 und dann mal 10. Zuerst: Was gibt die Zahl mal 2? Drück auf die richtige Zahl.",
-    tr: "20 kere, önce 2 kere, sonra 10 kere demek. Önce: Sayının 2 katı kaç eder? Doğru sayıya bas.",
+    de: "Schau: 20 ist 2 mal 10. Also rechnen wir zuerst mal 2 und dann mal 10. Was gibt die Zahl mal 2? Drück auf die richtige Zahl.",
+    tr: "Bak: 20, 2 kere 10 demek. Yani önce 2 ile, sonra 10 ile çarpıyoruz. Sayının 2 katı kaç eder? Doğru sayıya bas.",
   }, // NEW
-  // b: the tens of the steep "mal b0" rounds, 2 to 9; the first factor is on the card.
+  // b: the tens of the steep "mal b0" rounds, 2 to 9; the card shows "n × b0 = n × b × 10".
   s30: variants([2, 3, 4, 5, 6, 7, 8, 9], (b) => ({
-    de: `Mal ${b}0: ${b}0 sind ${b} Zehner. Zuerst rechnen wir mal ${b}. Drück auf die richtige Zahl.`, // num-ok: the subject is b0, 20 to 90
-    tr: `${b}0 kere: ${b}0, ${b} onluk demek. Önce ${b} kere hesaplayalım. Doğru sayıya bas.`,
+    de: `Schau: ${b}0 ist ${b} mal 10. Also rechnen wir zuerst mal ${b} und dann mal 10. Drück auf die richtige Zahl.`, // num-ok: the subject is b0, 20 to 90
+    tr: `Bak: ${b}0, ${b} kere 10 demek. Yani önce ${b} ile, sonra 10 ile çarpıyoruz. Doğru sayıya bas.`,
   })), // NEW
   sFirst: {
     de: "Ja, genau. Und jetzt mal 10: Zieh die Ziffern nach unten, ein Haus nach links.",

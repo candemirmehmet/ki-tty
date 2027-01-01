@@ -155,6 +155,7 @@ export const LOOK = `
 .tt-tray { display: flex; gap: 6px; width: 124px; min-height: 64px; align-items: center; }
 .tt-arrow { margin: 6px 0 10px; font-size: 16px; font-weight: 700; color: #6c5a8e; }
 .tt-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 6px; }
+.tt-chain { flex-direction: column; gap: 6px; }
 .tt-money { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .tt-coinrow { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
 .tt-coinrow span { display: flex; flex-direction: column; align-items: center; width: 46px; font-size: 15px; font-weight: 700; }

@@ -22,6 +22,8 @@ export function TimesRound({ round, children }: { round: TtRound; children: (don
   const k = useKitty();
   const count = useCounting();
   const [plan] = useState(() => planFor(op, n, m));
+  // The small factor of a steep round: 2 for × 20, m for × m0.
+  const f = op === 3 ? 2 : m;
   // Computed once per round, so the answer's place rule under its key holds.
   const [options] = useState(() => firstOptions(round));
   const [phase, setPhase] = useState<Phase>(plan.first ? "first" : "shift");
@@ -76,20 +78,29 @@ export function TimesRound({ round, children }: { round: TtRound; children: (don
   return (
     <>
       <Scene>
-        <div className="tt-head">
-          <MathCard>
-            {plan.expr} = {phase === "done" ? plan.result : "?"}
-          </MathCard>
-          {plan.first && phase !== "first" && (
+        {plan.first ? (
+          // The split written out: n × b0 = n × b × 10, then (n × b) × 10, then the result.
+          <div className="tt-head tt-chain">
             <MathCard>
-              {op === 3 ? `${n} × 2 = ${plan.first.answer}` : `${n} × ${m} = ${plan.first.answer}`}
+              {plan.expr} = {n} × {f} × 10
             </MathCard>
-          )}
-        </div>
+            {phase !== "first" && (
+              <MathCard>
+                = {plan.first.answer} × 10 = {phase === "done" ? plan.result : "?"}
+              </MathCard>
+            )}
+          </div>
+        ) : (
+          <div className="tt-head">
+            <MathCard>
+              {plan.expr} = {phase === "done" ? plan.result : "?"}
+            </MathCard>
+          </div>
+        )}
         {phase === "first" ? (
           <>
             <p className="tt-small">
-              <Txt line={op === 3 ? { de: `${n} × 2 = ?`, tr: `${n} × 2 = ?` } : { de: `${n} × ${m} = ?`, tr: `${n} × ${m} = ?` }} />
+              <Txt line={{ de: `${n} × ${f} = ?`, tr: `${n} × ${f} = ?` }} />
             </p>
             <NumberChoices options={options} picked={picked} onPick={pick} />
             {op === 4 && (
