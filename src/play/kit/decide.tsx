@@ -17,7 +17,7 @@ import { BigButton, Txt, notYetTap } from "./ui.tsx";
 import type { Tone } from "./ui.tsx";
 import { whyGiveaway } from "./why-check.ts";
 import { calmMotion } from "./motion.ts";
-import { POP } from "./tuning.ts";
+import { POP, SECOND_TAP_MS } from "./tuning.ts";
 
 /**
  * One choice of a verdict: `line` is its label, `sign` a picture or sign before it, `tone` only where an existing line
@@ -113,7 +113,7 @@ export interface Reason {
 }
 
 /** A tap this soon after the reason cards appear is the second tap of a double tap on what stood there before. */
-export const WHY_SETTLE_MS = 400;
+export const WHY_SETTLE_MS = SECOND_TAP_MS;
 
 /**
  * Two or three reason cards in one random order per mount (a language switch or a re-render keeps it). On mount

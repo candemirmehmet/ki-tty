@@ -2,6 +2,7 @@
 // its order and tried mark through a language switch, and a practice round keeps its numbers (Review Focus 1);
 // a double tap moves the story on at most once and says no line twice (Review Focus 2).
 import type { Locator, Page } from "@playwright/test";
+import { SECOND_TAP_MS } from "../../src/play/kit/tuning.ts";
 import { BOARD, OPTION, boardNumbers, expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { RESUME_KEY } from "../../src/play/kit/resume.ts";
@@ -112,6 +113,8 @@ async function wrongWhyCard(page: Page, walk: Walk, id: string, step: number): P
     const card = page.locator(".pl-why-card").nth(c);
     await expect(card).toBeVisible();
     await expect(card).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
+    // A tap this soon after the cards appear counts as the second tap of a double tap and is ignored (WhyChooser).
+    await page.waitForTimeout(SECOND_TAP_MS);
     await walk.press(card);
     await page.waitForTimeout(1500);
     if ((await page.locator(".pl-why-card").count()) === count && (await triedNames(page)).length === 1) return true;
