@@ -27,10 +27,11 @@ Everything needed to understand what KI-tty is, why it is built this way, and wh
 4. Work is checked against the acceptance criteria in SPEC.md, section 16.
 5. No new proposal files: new ideas go into the catalogue or an ADR, so the agents read one source.
 
-## Status on 2026-12-04
+## Status on 2026-12-04 (voice and ADR counts: 2027-01-01)
 
 - Spec v0.5: consolidation draft with Gemini's follow-up inputs, awaiting approval
-- ADRs: 10 accepted, 12 proposed
+- ADRs: 11 accepted, 3 superseded, 12 proposed
 - Version 1: three threads, M1, D1 and L1 (confirmed), with the 7 core tools
-- Voice: Chatterbox Multilingual, built-in voice, lively, in both languages (ADR-0024)
+- Voice: Chatterbox Multilingual through two cloned reference voices, every take checked with Whisper
+  (ADR-0027); every line recorded on 2027-01-01
 - Code: a prototype of Module 1 stories 1 and 7 in `prototype/` (built before the pipeline)

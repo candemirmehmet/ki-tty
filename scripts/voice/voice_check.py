@@ -53,6 +53,9 @@ class Checker:
 
         self._numbers = numbers_as_words
         self._model = whisper.load_model(WHISPER_MODEL, device=device)
+        # The weights stay at full precision; only transcribe() runs in half precision on the card.
+        # With model.half() every take failed ("expected scalar type Float but found Half"), so
+        # Whisper's memory cannot be halved to fit a second run.
         self._fp16 = device == "cuda"
         if device == "cuda":
             import torch

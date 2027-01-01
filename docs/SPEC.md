@@ -192,7 +192,7 @@ recordings; camera; modules outside the three threads.
 ## 17. Technical approach
 
 React, Motion, TypeScript, Vite (ADR-0012), for Chrome on macOS (ADR-0004); KI-tty as layered SVG; calm mode follows "Reduce
-motion" (ADR-0018); service worker for offline use; voice built by `tools/voice/` (ADR-0019).
+motion" (ADR-0018); service worker for offline use; voice built by `scripts/voice/` (ADR-0019, ADR-0027).
 
 ## 18. Decisions
 

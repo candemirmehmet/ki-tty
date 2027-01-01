@@ -41,7 +41,7 @@ The build needs no secret and no environment variable.
 - A failed build (typecheck or text check) leaves the last good version live.
 - Limits of the free plan to keep in mind: 20,000 files per site and 25 MiB per file
   ([static assets limits](https://developers.cloudflare.com/workers/static-assets/)). The site has
-  about 7,700 files today, nearly all recordings; every new line adds two. Each push to `main` is
-  one build, so recordings are pushed in few large commits.
+  about 13,700 files today (2027-01-01), nearly all recordings; every new line adds two. Each push to `main` is
+  one build, so the recording run pushes only every 10 batches and at the end, not after each commit.
 - To let search engines in: remove the `X-Robots-Tag` line from `public/_headers` and delete
   `public/robots.txt`.

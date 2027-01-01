@@ -4,7 +4,7 @@ Everything the owner has asked for about how this project is built, written and 
 place, so that a session on any machine works the same way. `CLAUDE.md` holds the project's hard
 rules; this page adds the owner's later decisions and, where the two differ, this page is newer.
 
-Last brought up to date: 2026-12-15.
+Last brought up to date: 2027-01-01.
 
 ## 1. What we build, and for whom
 
@@ -128,12 +128,21 @@ Nothing else is needed. The app itself needs Node.js; recording needs Python 3.1
 - When a request can be read two ways and the difference matters, ask one short question with a
   recommendation.
 
-## 9. Open points on 2026-12-15
+## 9. Open points on 2027-01-01
 
 - All child-facing text is draft; the Turkish needs its native reading.
 - The 19 newest stories are reviewed in code but not yet played by the owner or the child.
-- Every voice file is being made again with the checked generator (version 2, 7,680 files); the
-  first 1,819 recordings per language had ghosts in about 7% of files.
+- Every line is recorded with the checked generator (13,658 files, 2027-01-01). 57 takes are still
+  flagged after all tries and wait for a person to hear them (`scripts/voice/.local-cache/flagged.json`,
+  on the Windows PC, not in git). One of them is the Turkish "on" (`tr/num.n10`), spoken as "Onnn!":
+  Whisper flags it because it compares against that spelling.
+- Found in review, not yet fixed: on the hosted site, a failed background preload of a story chunk
+  reloads the whole page and uses up the one reload allowed until a story next loads
+  (`src/play/kit/lazy-story.ts`, `preloadStory`, then `begin`, then `reloadOnce`); a stale take
+  whose remake comes out byte for byte the same stays stale for good (`scripts/voice/takes.ts`).
+- 44 files have no line any more, 22 per language: 20 older recordings and the placeholder clips
+  `clock_day.t.card_oma9` and `twice_as_big.taken_spot`. The app's index leaves them out, so they are
+  never played. They stay until the owner says otherwise.
 - Hosting on Cloudflare Pages is prepared (`docs/hosting.md`), not yet set up.
 - Waves 3 to 6 of the story plan and the livelier KI-tty (`docs/tasks/0031-livelier-ki-tty.md`)
   wait for the playtest.

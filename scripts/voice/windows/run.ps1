@@ -81,7 +81,8 @@ while ($true) {
   $ErrorActionPreference = "Stop"
   $now = Left
   if ($now -ge $left) {
-    # A batch that made nothing: a crash, or lines that fail every time.
+    # A batch that made nothing: a crash, or a line that fails every time. Once such a line has failed it
+    # comes first in later batches; once only such lines are left, the run stops here. The log shows it.
     $crashes++
     if ($crashes -ge 2) { Say "[run] two batches in a row made no files. Stopping; see the log."; break }
   } else { $crashes = 0; $done += $left - $now; $batches++ }

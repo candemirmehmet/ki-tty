@@ -17,7 +17,7 @@ ghost, a garble or a doubled word. The full method: `scripts/voice/README.md`.
 - What is left: `scripts/voice/queue.json`
 - What each recording was made from: `scripts/voice/.local-cache/made.json` (ignored by git but
   tracked: commit it with `git add -f`)
-- The app's index: `src/play/kit/voice-index.ts` (written by `npm run voice:cues`, never by hand)
+- The app's index: `src/play/kit/voice-index-de.ts` and `voice-index-tr.ts` (written by `npm run voice:cues`, never by hand; `voice-index.ts` loads them)
 - Takes still flagged after the last try: `scripts/voice/.local-cache/flagged.json` (local; report
   them to the owner to listen to)
 
@@ -40,11 +40,13 @@ After pulling recordings on the Mac: `npm run voice:cues`, `npm run voice:queue`
 
 ## Recording
 
-- Windows PC (RTX 3080): `scripts/voice/windows/README.md`. `voice.cmd start / status / stop` runs
-  `run.ps1` in the background: it pulls, records in batches of 50,
-  commits the recordings and pushes.
-- Mac: `scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py --limit 100`, batch by
-  batch; the Mac runs short of memory on long runs.
+- Windows PC (RTX 3080), where recording runs: `scripts/voice/windows/README.md`. `voice.cmd start /
+  status / stop` runs `run.ps1` in the background: it pulls, records in batches of 50, commits after
+  every batch, and pushes every 10 batches and at the end. `voice.cmd stop` finishes the file it is on,
+  commits and pushes; nothing finished is lost.
+- Mac, only as a fallback (the Mac codes, the PC records):
+  `scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py --limit 100`, batch by batch;
+  the Mac runs short of memory on long runs.
 - `--dry-run` prints the count and loads nothing. If the count is thousands above the queue, stop:
   recorded files look stale, and a run would make them all again.
 
@@ -52,5 +54,13 @@ After pulling recordings on the Mac: `npm run voice:cues`, `npm run voice:queue`
 
 - The generator and the scripts play no sound. Scripts that check the app in a browser must not either.
 - Never delete a recording, a reference voice or a voice generation file.
-- Report after a run: files made, files left, files still flagged.
-- Only one machine records at a time; pull before, push after.
+- Report after a run: files made, files left, files still flagged. Count flagged from `flagged.json`
+  at the end of the run, not from an earlier status.
+- A run that ends with "two batches in a row made no files" stopped because only lines that always
+  fail were left; the log shows each on the line before `failed, skipped`. Empty audio from the model
+  (`max(): Expected reduction dim 1 ...`) means it cannot say those words as written (seen for the
+  Turkish "on"): on the Mac, add the file to `SAY_INSTEAD` in the generator and push; on the PC, pull
+  and record it (`--only <cueId> --lang <lang>`, or `voice.cmd start`). Check the kept take against the
+  real word, since Whisper compares against the `SAY_INSTEAD` spelling.
+- Only one recording process at a time, on one machine; pull before, push after. Two do not fit on
+  the card and both slow down (`scripts/voice/windows/README.md`, Speed).

@@ -29,8 +29,8 @@ odd take would need a listen and another seed, but nothing listened.
 ## Decision
 
 - **Voice:** Chatterbox Multilingual speaking through `scripts/voice/reference-de.wav` (a woman's voice)
-  and `scripts/voice/reference-tr.wav` (lower, a man's voice), generated voices the owner chose by
-  listening over the built-in voice. The two files are kept in the repository; a changed reference
+  and `scripts/voice/reference-tr.wav` (lower, a man's voice), voices first generated with Gemini that
+  the owner chose by listening over the built-in voice. The two files are kept in the repository; a changed reference
   makes every recording again.
 - **Settings per emotion**, as reviewed in `voice-cues.json` (`EMOTION_PARAMS` in the generator).
   Lines under 15 characters are sampled with less randomness (temperature 0.5) and up to 5 takes.
@@ -54,9 +54,12 @@ odd take would need a listen and another seed, but nothing listened.
 **Negative**
 - Whisper adds about 1.5 GB of model and some seconds per take
 - Whisper mishears some clean one-word clips; those come back as flagged and need a listen
-- All recordings are made again once (generator version 2)
+- All recordings were made again once, for generator version 3 (2026-12-15 to 2026-12-16)
 
 **Neutral**
+- Generator version 3 (2026-12-15) also cuts each take just after its last heard word and drops
+  everything below 80 Hz; version 2 kept quiet tones, hiss and rumble after the speech
+  (`scripts/voice/README.md`)
 - The reference voices' first source clips were not kept; the two reference files are the voice now
 
 ## Revisit when

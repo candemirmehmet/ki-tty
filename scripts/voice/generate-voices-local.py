@@ -3,7 +3,8 @@ KI-tty's voice generator (ADR-0027): Chatterbox Multilingual on this machine, no
 It reads scripts/voice/voice-cues.json and writes public/audio/kitty/<lang>/<cueId>.mp3. The method is
 in scripts/voice/README.md; the Windows PC runs it through scripts/voice/windows/run.ps1.
 
-Setup on the Mac, once:
+The Windows PC records; scripts/voice/windows/setup.ps1 sets it up. Setup on the Mac, once, for short
+runs (the Mac runs short of memory on long ones):
   python3.11 -m venv scripts/voice/.venv
   scripts/voice/.venv/bin/pip install -r scripts/voice/requirements-local.txt
 
@@ -13,7 +14,7 @@ makes every recording again.
 Usage:
   scripts/voice/.venv/bin/python scripts/voice/generate-voices-local.py [--only <cueId prefix>]
       [--lang de|tr] [--force] [--dry-run] [--limit N] [--write-queue] [--tries N] [--no-check]
-Every take is checked by ear with Whisper (voice_check.py) and made again, up to --tries times, when it
+Every take is checked by ear with Whisper (voice_check.py) and made again, up to --tries times (5 for lines under 15 characters), when it
 has extra or garbled words or murmuring. Takes still flagged after the last try are kept (the cleanest
 one) and listed in scripts/voice/.local-cache/flagged.json for a person to listen to.
 On Windows with an NVIDIA card: scripts/voice/windows/README.md.
@@ -38,7 +39,8 @@ PLACEHOLDER = (ROOT / "scripts/voice/placeholder/todo.mp3").read_bytes()
 # Written with "\n" line ends on every machine, or Windows would change every line of it in git.
 MADE = CACHE / "made.json"
 FLAGGED = CACHE / "flagged.json"
-# Created by scripts/voice/windows/stop.ps1: the run finishes the file it is on, saves and ends.
+# Created by voice.cmd stop (scripts/voice/windows/voice.ps1): the run finishes the file it is on, saves,
+# then run.ps1 commits, pushes and ends.
 STOP = CACHE / "stop"
 # Part of every signature: raising it makes every recording again. 2: lines end with a full stop when
 # spoken, every take is checked with Whisper (the version 1 takes had ghost murmuring), takes are seeded,
@@ -207,9 +209,9 @@ def reference(lang: str) -> str | None:
 
 
 def merge_into(path: Path, changed: dict, removed: set, ascii_only: bool = True) -> None:
-    """Writes this run's entries into a shared record file. Two runs may record at once (German and
-    Turkish side by side), so each re-reads the file under a lock and adds only its own entries;
-    writing a whole dict would wipe the other run's work."""
+    """Writes this run's entries into a shared record file. Only one run records at a time (two do not
+    fit on the card: scripts/voice/windows/README.md). Still, the file is re-read under a lock and only
+    this run's entries are added, so a second run started by mistake never wipes the first one's work."""
     import os
     import time
 
