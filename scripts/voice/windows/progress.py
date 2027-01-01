@@ -41,7 +41,7 @@ def main() -> int:
     for cue in cues:
         params = g.EMOTION_PARAMS.get(cue.get("emotion", ""), g.DEFAULT_PARAMS)
         for lang, key in g.LANGS:
-            text = g.spoken(cue.get(key) or "", lang)
+            text = g.spoken_line(cue, key, lang)
             if not text:
                 continue
             words = len(text.split())

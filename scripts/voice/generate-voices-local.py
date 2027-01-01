@@ -174,6 +174,16 @@ def numbers_as_words(text: str, lang: str) -> str:
     return re.sub(r"(\d+)", de, text)
 
 
+# Lines the voice cannot say as written: Chatterbox returns no audio at all for the Turkish "on" (ten), in any form
+# tried (on, On., On!, On…), so the vowel-held "Onnn!" is given instead.
+# Only what the voice is given changes; the line's text in the app stays the same.
+SAY_INSTEAD = {"tr/num.n10": "Onnn!"}
+
+
+def spoken_line(cue: dict, key: str, lang: str) -> str:
+    return SAY_INSTEAD.get(f"{lang}/{cue['cueId']}") or spoken(cue.get(key) or "", lang)
+
+
 def spoken(text: str, lang: str = "de") -> str:
     # The multilingual model reads <laugh> style tags aloud, so they are dropped.
     text = re.sub(r"<[^>]+>", " ", text)
@@ -268,7 +278,7 @@ def main() -> int:
         for lang, key in LANGS:
             if args.lang and lang != args.lang:
                 continue
-            text = spoken(cue.get(key) or "", lang)
+            text = spoken_line(cue, key, lang)
             if not text:
                 continue
             ref = reference(lang)
