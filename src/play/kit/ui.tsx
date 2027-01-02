@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { HTML_LANG } from "../../ui/lang.ts";
 import { MountainIcon } from "./art.tsx";
-import { helpNow, setHintLine, showMe } from "./guide.tsx";
+import { isSecondTap, notYet, setHintLine } from "./guide.tsx";
 import { onKittyInterrupt, useKitty } from "./kitty.tsx";
 import { barMisplaced } from "./limits.ts";
 import type { Practice } from "./practice.ts";
@@ -61,7 +61,7 @@ export function Hint({ line, silent = false }: { line: Bi; silent?: boolean }) {
     return () => dropOwned(mine);
   }, [line.de, lang]);
   return (
-    <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => speakLine(line, lang, { aside: true })}>
+    <button type="button" className="pl-hint" lang={HTML_LANG[lang]} onClick={() => !isSecondTap() && speakLine(line, lang, { aside: true })}>
       <span aria-hidden="true">👆 </span>
       {line[lang]}
     </button>
@@ -125,11 +125,7 @@ export type Tone = "go" | "same" | "diff" | "sun" | "plain";
 
 /** A tap on something not open yet: say what comes first, as a locked piece does (existing lines only). */
 export function notYetTap(lang: Lang): void {
-  sfx.lookAgain();
-  const { help, hint } = helpNow();
-  const line = help ?? hint;
-  if (line) speakLine(line, lang, { aside: true });
-  showMe();
+  notYet(lang);
 }
 
 /** True when the element shows the keyboard focus ring; false where the browser cannot tell. */
@@ -433,7 +429,10 @@ export function PractiseButton({ onClick, guide = false }: { onClick: () => void
         onClick();
       }}
     >
-      <Txt line={KIT.practise} /> ▶
+      {/* One line: wrapped, the button grows a row and a full practice step no longer fits. */}
+      <span className="pl-nowrap">
+        <Txt line={KIT.practise} /> ▶
+      </span>
     </BigButton>
   );
 }

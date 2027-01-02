@@ -233,15 +233,24 @@ test("walk:kitchen-scale-leave-mid-show: Nochmal during the flour pour ends the 
   await layAll(page, walk, greedy(Number(await table(page).getAttribute("data-target"))));
   await expect(table(page), "the pour runs").toHaveAttribute("data-pour", "pouring", { timeout: 3000 });
   await expect(watch, "the pour is watched").not.toHaveCount(0, { timeout: 2000 });
-  const at = (await walk.heard()).length;
+  // Counted at the press itself: with the clips at walk speed the pour's own line can start between a count taken
+  // before the press and the press, and it was said before she left.
+  await page.evaluate(() => {
+    const w = window as unknown as { __walkAt?: number; __walkHeard?: string[] };
+    const mark = () => (w.__walkAt ??= (w.__walkHeard ?? []).length);
+    document.addEventListener("pointerdown", mark, { capture: true, once: true });
+    document.addEventListener("keydown", mark, { capture: true, once: true });
+  });
   await walk.press(again(page));
+  const at = await page.evaluate(() => (window as unknown as { __walkAt?: number }).__walkAt ?? 0);
   await expect(watch, "the show's watch ends").toHaveCount(0, { timeout: 3000 });
   await expect.poll(async () => (await walk.heard()).length - at, { timeout: 5000, message: "the new round's first line" }).toBeGreaterThan(0);
   await page.waitForTimeout(2500);
   const after = (await walk.heard()).slice(at).map(lineOf);
+  // A convert round's claim is said in pieces: "Ich sage:", "350", "Gramm.".
   const allowed = new Set<string>([T.practice.fewest.de, T.practice.convert.de, T.practice.fewestHint.de, T.practice.convertHint.de, T.practice.bigHint.de]);
   expect(after.filter((l, j) => after.indexOf(l) !== j), `a line twice: ${JSON.stringify(after)}`).toEqual([]);
-  expect(after.filter((l) => !allowed.has(l) && !l.startsWith(T.common.iSay.de)), `only the new round's lines: ${JSON.stringify(after)}`).toEqual([]);
+  expect(after.filter((l) => !allowed.has(l) && !l.startsWith(T.common.iSay.de) && !/^\d+$/.test(l) && l !== T.common.gram.de), `only the new round's lines: ${JSON.stringify(after)}`).toEqual([]);
   await checkScreen(walk, "after leaving the pour", TABLETS.includes(info.project.name));
 });
 

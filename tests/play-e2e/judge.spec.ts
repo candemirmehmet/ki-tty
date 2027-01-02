@@ -2,6 +2,7 @@
 // its order and tried mark through a language switch, and a practice round keeps its numbers (Review Focus 1);
 // a double tap moves the story on at most once and says no line twice (Review Focus 2).
 import type { Locator, Page } from "@playwright/test";
+import { SECOND_TAP_MS } from "../../src/play/kit/tuning.ts";
 import { BOARD, OPTION, boardNumbers, expect, lineOf, test } from "./fixtures.ts";
 import type { Walk } from "./fixtures.ts";
 import { RESUME_KEY } from "../../src/play/kit/resume.ts";
@@ -112,6 +113,8 @@ async function wrongWhyCard(page: Page, walk: Walk, id: string, step: number): P
     const card = page.locator(".pl-why-card").nth(c);
     await expect(card).toBeVisible();
     await expect(card).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
+    // A tap this soon after the cards appear counts as the second tap of a double tap and is ignored (WhyChooser).
+    await page.waitForTimeout(SECOND_TAP_MS);
     await walk.press(card);
     await page.waitForTimeout(1500);
     if ((await page.locator(".pl-why-card").count()) === count && (await triedNames(page)).length === 1) return true;
@@ -131,7 +134,8 @@ async function doubleTap(page: Page, walk: Walk, step: number): Promise<void> {
   await page.waitForTimeout(5000);
   // Raw entries: a recording that falls back to the device voice is one line said once, not twice.
   const heard = (await walk.heard()).slice(from);
-  const twice = heard.filter((l, i) => heard.indexOf(l) !== i).map(lineOf);
+  // A count says the same number again on purpose (three pieces of 20, plate after plate from 1); lines are words.
+  const twice = heard.filter((l, i) => heard.indexOf(l) !== i && !/^\d+$/.test(lineOf(l))).map(lineOf);
   expect(twice, `walk:K1-double-tap: lines heard ${JSON.stringify(heard.map(lineOf))}`).toEqual([]);
   expect(await walk.currentStep(), "walk:K1-double-tap: the step moves at most once").toBeLessThanOrEqual(step + 1);
   expect((await triedNames(page)).length, "walk:K1-double-tap: no reason card marked by the second tap").toBeLessThanOrEqual(

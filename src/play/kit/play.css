@@ -106,6 +106,7 @@
 /* Dark ink on every fill (D12 a): about 7.5 to 1 on teal, 8.2 on mint, 6.4 on coral. */
 .pl-frame .pl-big { color: var(--ink); }
 .pl-big[data-tone="go"] { background: var(--teal); }
+.pl-nowrap { white-space: nowrap; }
 .pl-big[data-tone="same"] { background: var(--mint); }
 .pl-big[data-tone="diff"] { background: var(--coral); }
 .pl-big[data-tone="sun"] { background: var(--sun); }

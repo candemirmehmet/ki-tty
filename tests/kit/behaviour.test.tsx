@@ -1,7 +1,7 @@
 // The kit's behaviour pieces from the 2026-12-29 audit: Weiter, the back pill, the tap rule for story buttons, her
 // wrong pick, one sound per moment, focus recovery, the language switch, misses and pool options.
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useFocusRecovery } from "../../src/play/kit/focus.ts";
@@ -12,7 +12,7 @@ import { afterMisses, poolOptions, useMisses } from "../../src/play/kit/practice
 import { setSoundEnabled, sfx } from "../../src/play/kit/sound.ts";
 import { MotionTapButton, TapButton } from "../../src/play/kit/targets.tsx";
 import { useWatch } from "../../src/play/kit/turn.tsx";
-import { MISS_HELP_AT, WRONG_PICK } from "../../src/play/kit/tuning.ts";
+import { MISS_HELP_AT, SECOND_TAP_MS, WRONG_PICK } from "../../src/play/kit/tuning.ts";
 import { BackPill, NextButton, StartButton } from "../../src/play/kit/ui.tsx";
 import { useLanguage } from "../../src/ui/language.tsx";
 import { Stage } from "./stage.tsx";
@@ -129,8 +129,31 @@ describe("kit TapButton (B6)", () => {
     fireEvent.click(screen.getByRole("button", { name: "seg" }));
     expect(go).toHaveBeenCalledTimes(1);
     expect(sfx.tap).toHaveBeenCalledTimes(2);
+    // A tap of its own, not the second click of a double tap.
+    const now = vi.spyOn(performance, "now").mockReturnValue(performance.now() + SECOND_TAP_MS);
+    fireEvent.click(screen.getByRole("button", { name: "later" }));
+    now.mockRestore();
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(sfx.lookAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("the second click of a double tap, on a not-yet button that took the choice's place, says nothing", () => {
+    const go = vi.fn();
+    render(
+      <Stage>
+        <TapButton onClick={go}>pick</TapButton>
+        <TapButton notYet onClick={go}>
+          later
+        </TapButton>
+      </Stage>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "pick" }));
     fireEvent.click(screen.getByRole("button", { name: "later" }));
     expect(go).toHaveBeenCalledTimes(1);
+    expect(sfx.lookAgain).not.toHaveBeenCalled();
+    const now = vi.spyOn(performance, "now").mockReturnValue(performance.now() + SECOND_TAP_MS);
+    fireEvent.click(screen.getByRole("button", { name: "later" }));
+    now.mockRestore();
     expect(sfx.lookAgain).toHaveBeenCalledTimes(1);
   });
 
@@ -256,6 +279,32 @@ describe("focus, language switch, misses (B14, B2, B12)", () => {
     screen.getByRole("button", { name: "pick" }).focus();
     rerender(<Part phase={1} />);
     expect(screen.getByRole("button", { name: "next" })).toHaveFocus();
+  });
+
+  it("useFocusRecovery finds a button that a measured board draws one render later", async () => {
+    // PatternBoard draws its places only once it has measured its width, after the part's own effect has looked.
+    function Board() {
+      const [w, setW] = useState<number | null>(null);
+      useLayoutEffect(() => setW(100), []);
+      return w === null ? null : <button type="button">wagon</button>;
+    }
+    function Part() {
+      const ref = useRef<HTMLDivElement>(null);
+      useFocusRecovery(ref, "button", 0);
+      return (
+        <div ref={ref}>
+          <Board />
+        </div>
+      );
+    }
+    function Round({ n }: { n: number }) {
+      return n === 0 ? <button type="button">again</button> : <Part />;
+    }
+    const { rerender } = render(<Round n={0} />);
+    screen.getByRole("button", { name: "again" }).focus();
+    rerender(<Round n={1} />);
+    await act(async () => new Promise((ok) => setTimeout(ok, 5)));
+    expect(screen.getByRole("button", { name: "wagon" })).toHaveFocus();
   });
 
   it("useLangChange runs once per switch with both languages, never on mount", async () => {

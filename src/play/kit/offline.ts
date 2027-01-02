@@ -29,6 +29,9 @@ export function registerOffline(): void {
       console.warn("[offline] service worker not registered:", err);
     });
   };
+  // The Turkish letters sit in Nunito's second file (src/ui/frame.css), which a German-only first visit never
+  // fetches; loading it now lets the worker keep it, so Turkish still reads in Nunito offline.
+  void document.fonts?.load('800 16px "Nunito"', "\u015f\u011f\u0130");
   if (document.readyState === "complete") go();
   else window.addEventListener("load", go, { once: true });
 }

@@ -15,10 +15,11 @@ import type { ReactNode } from "react";
 import { last as lastOf } from "./at.ts";
 import { arcPoints, handAct, handMiss, handStart, handTick, sweepTo } from "./hand.ts";
 import type { GuideDir, HandClock, Pt } from "./hand.ts";
-import { isActivated, isSpeaking } from "./speech.ts";
-import { FROM_ONLY_SWEEP_DEG, HAND_MOVE, HAND_TIMING } from "./tuning.ts";
+import { sfx } from "./sound.ts";
+import { isActivated, isSpeaking, speakLine } from "./speech.ts";
+import { FROM_ONLY_SWEEP_DEG, HAND_MOVE, HAND_TIMING, SECOND_TAP_MS } from "./tuning.ts";
 import { isWatching, useWatching } from "./turn.tsx";
-import type { Bi } from "./types.ts";
+import type { Bi, Lang } from "./types.ts";
 import { calmMotion } from "./motion.ts";
 
 interface Store {
@@ -41,6 +42,43 @@ export function setHintLine(line: Bi | null): () => void {
   return () => {
     if (store.hint === line) store.hint = null;
   };
+}
+
+// The last two taps, seen before any handler (capture on window). A tap counts at pointerdown, since the clock and
+// the dial answer on pointer events before any click; a key press counts at its click (detail 0).
+let clickAt = -Infinity;
+let clickBefore = -Infinity;
+const tapped = () => {
+  clickBefore = clickAt;
+  clickAt = performance.now();
+};
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", tapped, { capture: true });
+  window.addEventListener("click", (e) => e.detail === 0 && tapped(), { capture: true });
+}
+
+/** Tests only: each test starts with no click behind it, whatever the test before it clicked. */
+export function forgetClicks(): void {
+  clickAt = -Infinity;
+  clickBefore = -Infinity;
+}
+
+/**
+ * True for the second tap of a double tap. It lands on whatever took the place of the choice she just picked (a
+ * not-yet button, the hint), so answering it would repeat the line KI-tty is about to say.
+ */
+export function isSecondTap(): boolean {
+  return clickAt - clickBefore < SECOND_TAP_MS;
+}
+
+/** A tap on something not open yet: the look-again sound, the help (or the hint) as an aside, and the hand. */
+export function notYet(lang: Lang): void {
+  if (isSecondTap()) return;
+  sfx.lookAgain();
+  const { help, hint } = helpNow();
+  const line = help ?? hint;
+  if (line) speakLine(line, lang, { aside: true });
+  showMe();
 }
 
 /** What the help button says now: a part's help, the step's help, or nothing (then the hint is read). */
