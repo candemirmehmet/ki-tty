@@ -46646,6 +46646,902 @@
     "secondaryText": "Kartlar"
   },
   {
+    "cueId": "liquids.cup_name.tall_glass",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Hohes Glas",
+    "secondaryText": "Uzun bardak"
+  },
+  {
+    "cueId": "liquids.cup_name.bowl",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Breite Schale",
+    "secondaryText": "Geniş kâse"
+  },
+  {
+    "cueId": "liquids.cup_name.wide_bowl",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Breite Schale",
+    "secondaryText": "Geniş kâse"
+  },
+  {
+    "cueId": "liquids.cup_name.vase",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Vase",
+    "secondaryText": "Vazo"
+  },
+  {
+    "cueId": "liquids.cup_name.cup",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Tasse",
+    "secondaryText": "Fincan"
+  },
+  {
+    "cueId": "liquids.cup_name.pitcher",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Hoher Krug",
+    "secondaryText": "Uzun sürahi"
+  },
+  {
+    "cueId": "liquids.cup_name.thin_bottle",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schmale Flasche",
+    "secondaryText": "İnce şişe"
+  },
+  {
+    "cueId": "liquids.cup_name.jar",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Breites Glas",
+    "secondaryText": "Geniş kavanoz"
+  },
+  {
+    "cueId": "liquids.t.title",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Sirup für mein Fest",
+    "secondaryText": "Partim için limonata"
+  },
+  {
+    "cueId": "liquids.t.intro.intro",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Miau! Heute ist mein Fest. Mama macht Sirup für alle. Auf dem Tisch stehen ein Krug, eine Flasche und viele kleine Gläser.",
+    "secondaryText": "Miyav! Bugün benim partim var. Anne herkese limonata yapıyor. Masada bir sürahi, bir şişe ve bir sürü çay bardağı var."
+  },
+  {
+    "cueId": "liquids.t.intro.wonder",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Wie viel passt in den Krug? Finden wir es zusammen heraus!",
+    "secondaryText": "Sürahiye ne kadar sığar? Hadi birlikte bulalım!"
+  },
+  {
+    "cueId": "liquids.t.intro.help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Los geht's, dann fangen wir an.",
+    "secondaryText": "Hadi başlayalım'a tıkla, sonra başlıyoruz."
+  },
+  {
+    "cueId": "liquids.t.tall.scene",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Schau, hier sind ein hohes Glas und eine breite Schale. Beide sind voll Sirup.",
+    "secondaryText": "Bak, burada uzun bir bardak ve geniş bir kâse var. İkisi de limonata dolu."
+  },
+  {
+    "cueId": "liquids.t.tall.claim",
+    "category": "liquids",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich weiss es! Im hohen Glas ist mehr Sirup. Es ist ja viel höher.",
+    "secondaryText": "Ben biliyorum! Uzun bardakta daha çok limonata var. Çünkü çok daha uzun."
+  },
+  {
+    "cueId": "liquids.t.tall.tall",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Im Glas ist mehr",
+    "secondaryText": "Bardakta daha çok var"
+  },
+  {
+    "cueId": "liquids.t.tall.wide",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "In der Schale ist mehr",
+    "secondaryText": "Kâsede daha çok var"
+  },
+  {
+    "cueId": "liquids.t.tall.same",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Beide gleich viel",
+    "secondaryText": "İkisinde eşit"
+  },
+  {
+    "cueId": "liquids.t.tall.hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Was meinst du? Klick auf deine Antwort.",
+    "secondaryText": "Sen ne dersin? Cevabına tıkla."
+  },
+  {
+    "cueId": "liquids.t.tall.help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich sage: Im hohen Glas ist mehr, weil es hoch ist. Stimmt das? Klick auf eine der drei Antworten.",
+    "secondaryText": "Ben uzun bardakta daha çok var diyorum, çünkü uzun. Doğru mu? Üç cevaptan birine tıkla."
+  },
+  {
+    "cueId": "liquids.t.tall.check",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Leer das Glas in einen Messbecher und die Schale in den anderen.",
+    "secondaryText": "Hadi kontrol edelim! Bardağı bir ölçü kabına, kâseyi öbür ölçü kabına boşalt."
+  },
+  {
+    "cueId": "liquids.t.tall.check_hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh beide auf einen Messbecher.",
+    "secondaryText": "İkisini de bir ölçü kabına sürükle."
+  },
+  {
+    "cueId": "liquids.t.tall.check_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh das Glas auf einen leeren Messbecher. Oder tipp zuerst auf das Glas, dann auf den Becher. Mach es mit der Schale genauso.",
+    "secondaryText": "Bardağı boş bir ölçü kabına sürükle. Ya da önce bardağa, sonra kaba dokun. Kâseyle de aynısını yap."
+  },
+  {
+    "cueId": "liquids.t.tall.other",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "In diesem Becher ist schon Sirup. Nimm den anderen.",
+    "secondaryText": "Bu kapta zaten limonata var. Öbürünü kullan."
+  },
+  {
+    "cueId": "liquids.t.tall.result",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Oh! Aus der Schale kommen 3 Deziliter, aus dem Glas 2 Deziliter. In der Schale ist mehr. Da habe ich mich vertan!",
+    "secondaryText": "Aa! Kâseden gelen limonata 3 çizgiye kadar çıktı, bardaktan gelen 2 çizgiye. Kâsede daha çok var. Yanılmışım!"
+  },
+  {
+    "cueId": "liquids.t.tall.both",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wir haben beide auf das hohe Glas getippt. Jetzt wissen wir es.",
+    "secondaryText": "İkimiz de uzun bardak dedik. Artık biliyoruz."
+  },
+  {
+    "cueId": "liquids.t.tall.learn",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das Glas ist hoch und schmal. Die Schale ist niedrig und breit. Der Messbecher zeigt, wo mehr drin ist.",
+    "secondaryText": "Bardak uzun ve ince. Kâse kısa ve geniş. Hangisinde daha çok olduğunu ölçü kabı gösterir."
+  },
+  {
+    "cueId": "liquids.t.guess.scene",
+    "category": "liquids",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Jetzt der grosse Krug. Ein kleines Glas fasst 1 Deziliter. Wie viele kleine Gläser passen in den Krug?",
+    "secondaryText": "Şimdi büyük sürahi. Sürahiye kaç çay bardağı sığar?"
+  },
+  {
+    "cueId": "liquids.t.guess.claim",
+    "category": "liquids",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Der Krug ist so gross. Da passen sicher 100 kleine Gläser hinein!",
+    "secondaryText": "Sürahi çok büyük. Buna kesin 100 çay bardağı sığar!"
+  },
+  {
+    "cueId": "liquids.t.guess.yes",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ja, 100 passen",
+    "secondaryText": "Evet, 100 sığar"
+  },
+  {
+    "cueId": "liquids.t.guess.fewer",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Es sind weniger",
+    "secondaryText": "Daha az sığar"
+  },
+  {
+    "cueId": "liquids.t.guess.more",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Es sind mehr",
+    "secondaryText": "Daha çok sığar"
+  },
+  {
+    "cueId": "liquids.t.guess.help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich sage: 100 kleine Gläser passen in den Krug. Stimmt das? Klick auf eine Antwort. Dann prüfst du es.",
+    "secondaryText": "Ben sürahiye 100 çay bardağı sığar diyorum. Doğru mu? Bir cevaba tıkla. Sonra kontrol edersin."
+  },
+  {
+    "cueId": "liquids.t.fill.scene",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Prüfen wir es! Leer ein kleines Glas nach dem anderen in den Krug, bis er voll ist. Ich zähle mit.",
+    "secondaryText": "Hadi kontrol edelim! Sürahi dolana kadar çay bardaklarını tek tek boşalt. Ben de sayıyorum."
+  },
+  {
+    "cueId": "liquids.t.fill.hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh die kleinen Gläser auf den Krug, bis er voll ist.",
+    "secondaryText": "Sürahi dolana kadar bardakları üstüne sürükle."
+  },
+  {
+    "cueId": "liquids.t.fill.help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh ein kleines Glas auf den Krug. Oder tipp zuerst auf das Glas, dann auf den Krug. Mach weiter, bis der Krug voll ist.",
+    "secondaryText": "Bir çay bardağını sürahinin üstüne sürükle. Ya da önce bardağa, sonra sürahiye dokun. Sürahi dolana kadar devam et."
+  },
+  {
+    "cueId": "liquids.t.fill.full",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Voll! 10 kleine Gläser füllen den Krug. 10 Deziliter sind 1 Liter. Da habe ich mich vertan!",
+    "secondaryText": "Doldu! 10 çay bardağı sürahiyi dolduruyor. Sürahide 1 litre var. Yanılmışım!"
+  },
+  {
+    "cueId": "liquids.t.fill.full_both",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Voll! Schon 10 kleine Gläser füllen den Krug. 10 Deziliter sind 1 Liter. Jetzt wissen wir es.",
+    "secondaryText": "Doldu! 10 çay bardağı sürahiyi dolduruyor. Sürahide 1 litre var. Artık biliyoruz."
+  },
+  {
+    "cueId": "liquids.t.why.ask",
+    "category": "liquids",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Warum sind 1 Liter 10 Deziliter? Lies die Karten. Klick auf den Grund, der passt.",
+    "secondaryText": "1 litre neden 10 çay bardağı eder? Kartları oku. Uyan nedene tıkla."
+  },
+  {
+    "cueId": "liquids.t.why.hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf den Grund, der passt.",
+    "secondaryText": "Uyan nedene tıkla."
+  },
+  {
+    "cueId": "liquids.t.why.help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Warum sind 1 Liter 10 Deziliter? Klick auf eine Karte. Den Lautsprecher auf der Karte kannst du antippen, dann hörst du sie.",
+    "secondaryText": "1 litre neden 10 çay bardağı eder? Bir karta tıkla. Kartın üstündeki hoparlöre dokunursan onu dinlersin."
+  },
+  {
+    "cueId": "liquids.t.why.gentle_b",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, der Krug hat es uns gezeigt. Zähl die kleinen Gläser im Krug: 10.",
+    "secondaryText": "Hmm, sürahi bize gösterdi. Sürahideki bardakları say: 10."
+  },
+  {
+    "cueId": "liquids.t.why.gentle_c",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, beim Meter sind es 100 Zentimeter. Beim Liter zählen wir Gläser. Zähl die Gläser im Krug: 10.",
+    "secondaryText": "Hmm, metrede 100 santimetre var. Litrede bardak sayıyoruz. Sürahideki bardakları say: 10."
+  },
+  {
+    "cueId": "liquids.t.why.right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau! 10 Deziliter sind 1 Liter. Der Krug zeigt es.",
+    "secondaryText": "Mır mır! Bildin! 10 çay bardağı 1 litre eder. Sürahi bunu gösteriyor."
+  },
+  {
+    "cueId": "liquids.t.why_a",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Zehn kleine Gläser füllen den Krug. Darum sind es 10 Deziliter.",
+    "secondaryText": "On çay bardağı sürahiyi dolduruyor. Bu yüzden 10 bardak eder."
+  },
+  {
+    "cueId": "liquids.t.why_b",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Der Krug sieht sehr gross aus. Darum sind es 100 Deziliter.",
+    "secondaryText": "Sürahi çok büyük görünüyor. Bu yüzden 100 bardak eder."
+  },
+  {
+    "cueId": "liquids.t.why_c",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Ein Meter hat 100 Zentimeter. Darum sind es 100 Deziliter.",
+    "secondaryText": "Bir metre 100 santimetre eder. Bu yüzden 100 bardak eder."
+  },
+  {
+    "cueId": "liquids.t.half.scene",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Mama hat eine Flasche Sirup. Auf der Flasche steht: ein halber Liter. Leer sie in den leeren Krug.",
+    "secondaryText": "Annenin bir şişe limonatası var. Şişenin üstünde yarım litre yazıyor. Onu boş sürahiye boşalt."
+  },
+  {
+    "cueId": "liquids.t.half.hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh die Flasche auf den Krug.",
+    "secondaryText": "Şişeyi sürahinin üstüne sürükle."
+  },
+  {
+    "cueId": "liquids.t.half.help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh die Flasche auf den Krug. Oder tipp zuerst auf die Flasche, dann auf den Krug.",
+    "secondaryText": "Şişeyi sürahinin üstüne sürükle. Ya da önce şişeye, sonra sürahiye dokun."
+  },
+  {
+    "cueId": "liquids.t.half.mid",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Der Krug ist halb voll. Schau auf die Striche: 5 Deziliter. Ein halber Liter sind 5 Deziliter.",
+    "secondaryText": "Sürahi yarıya kadar doldu. Çizgilere bak: 5 çay bardağı. Yarım litre 5 çay bardağı eder."
+  },
+  {
+    "cueId": "liquids.t.half.second",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hier ist noch eine Flasche. Leer sie auch hinein.",
+    "secondaryText": "İşte bir şişe daha. Onu da boşalt."
+  },
+  {
+    "cueId": "liquids.t.half.full",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Voll! Zwei halbe Liter sind ein ganzer Liter.",
+    "secondaryText": "Doldu! İki yarım litre bir litre eder."
+  },
+  {
+    "cueId": "liquids.t.idea.idea",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "1 Liter sind 10 Deziliter. Ein halber Liter sind 5 Deziliter.",
+    "secondaryText": "1 litre 10 çay bardağı eder. Yarım litre 5 çay bardağı eder."
+  },
+  {
+    "cueId": "liquids.t.idea.tall",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Und: Ein hohes Glas kann wenig fassen, eine breite Schale viel. Der Messbecher sagt es dir.",
+    "secondaryText": "Bir de: Uzun bir bardak az alabilir, geniş bir kâse çok. Bunu sana ölçü kabı söyler."
+  },
+  {
+    "cueId": "liquids.t.idea.useful",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Das hilft beim Kochen, beim Sirup mischen und beim Giessen der Blumen.",
+    "secondaryText": "Bu, yemek yaparken, limonata hazırlarken ve çiçek sularken işine yarar."
+  },
+  {
+    "cueId": "liquids.t.idea.hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "liquids.t.idea.help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Du weisst jetzt: 1 Liter sind 10 Deziliter. Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Artık biliyorsun: 1 litre 10 çay bardağı eder. Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "liquids.t.idea.more",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Noch ein Beispiel",
+    "secondaryText": "Bir örnek daha"
+  },
+  {
+    "cueId": "liquids.t.ex.ex1",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Für Pfannkuchen braucht Mama 3 Deziliter Milch. Füll den Messbecher bis zum Pfeil.",
+    "secondaryText": "Krep için Anneye 3 çay bardağı süt lazım. Ölçü kabını oka kadar doldur."
+  },
+  {
+    "cueId": "liquids.t.ex.ex1_right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Genau bis zum Pfeil! 3 Deziliter. Jetzt kann Mama backen.",
+    "secondaryText": "Tam oka kadar! 3 çay bardağı. Artık Anne krep yapabilir."
+  },
+  {
+    "cueId": "liquids.t.ex.ex2",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist meine Trinkflasche. Schätz zuerst: Wie viele Deziliter passen hinein? Tipp auf eine Zahl.",
+    "secondaryText": "Bu benim su mataram. Önce tahmin et: İçine kaç çay bardağı sığar? Bir sayıya dokun."
+  },
+  {
+    "cueId": "liquids.t.ex.ex2_pour",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt messen wir. Leer die Trinkflasche in den Messbecher.",
+    "secondaryText": "Şimdi ölçelim. Matarayı ölçü kabına boşalt."
+  },
+  {
+    "cueId": "liquids.t.ex.ex2_read",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Lies den Messbecher. Schau, wie nah deine Schätzung war.",
+    "secondaryText": "Ölçü kabına bak. Tahminin ne kadar yakınmış, gör."
+  },
+  {
+    "cueId": "liquids.t.ex.done",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "liquids.t.ex.done_last",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Jetzt kannst du üben. Klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "liquids.t.practice.fill",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Mama braucht so viel, wie auf dem Zettel steht. Füll den Messbecher bis zum Pfeil.",
+    "secondaryText": "Anneye kâğıtta yazan kadar lazım. Ölçü kabını oka kadar doldur."
+  },
+  {
+    "cueId": "liquids.t.practice.fill_hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Füll bis zum Pfeil.",
+    "secondaryText": "Oka kadar doldur."
+  },
+  {
+    "cueId": "liquids.t.practice.fill_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh kleine Gläser oder die Flasche auf den Messbecher. Tippst du auf den Becher, kommt das Letzte zurück.",
+    "secondaryText": "Çay bardaklarını ya da şişeyi ölçü kabına sürükle. Kaba dokunursan son koyduğun geri gelir."
+  },
+  {
+    "cueId": "liquids.t.practice.fill_over",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Jetzt ist es über dem Pfeil. Tipp auf den Messbecher, dann kommt das Letzte zurück.",
+    "secondaryText": "Şimdi okun üstüne çıktı. Ölçü kabına dokunursan son koyduğun geri gelir."
+  },
+  {
+    "cueId": "liquids.t.practice.fill_too_much",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Das ist zu viel für den Messbecher. Nimm ein kleines Glas.",
+    "secondaryText": "Bu, ölçü kabı için çok fazla. Bir çay bardağı al."
+  },
+  {
+    "cueId": "liquids.t.practice.fill_right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau bis zum Pfeil.",
+    "secondaryText": "Mır mır! Tam oka kadar."
+  },
+  {
+    "cueId": "liquids.t.practice.read",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wie viel Sirup ist im Messbecher? Zähl die Striche. Tipp auf die Zahl.",
+    "secondaryText": "Ölçü kabında ne kadar limonata var? Çizgileri say. Sayıya dokun."
+  },
+  {
+    "cueId": "liquids.t.practice.read_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Fang unten an. Zähl jeden Strich bis zum Sirup. Dann tipp auf die Zahl.",
+    "secondaryText": "Aşağıdan başla. Limonataya kadar her çizgiyi say. Sonra sayıya dokun."
+  },
+  {
+    "cueId": "liquids.t.practice.read_look",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, zähl die Striche von unten bis zum Sirup.",
+    "secondaryText": "Hmm, çizgileri aşağıdan limonataya kadar say."
+  },
+  {
+    "cueId": "liquids.t.practice.read_right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau so viel ist drin.",
+    "secondaryText": "Mır mır! İçinde tam o kadar var."
+  },
+  {
+    "cueId": "liquids.t.practice.tall_claim",
+    "category": "liquids",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Ins höhere Gefäss passt mehr. Stimmt das?",
+    "secondaryText": "Ben uzun olana daha çok sığar diyorum. Doğru mu?"
+  },
+  {
+    "cueId": "liquids.t.practice.tall_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ich sage: Ins höhere Gefäss passt mehr. Klick auf Ja oder Nein. Dann prüfst du es.",
+    "secondaryText": "Ben uzun olana daha çok sığar diyorum. Evet'e ya da Hayır'a tıkla. Sonra kontrol edersin."
+  },
+  {
+    "cueId": "liquids.t.practice.tall_check",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Prüfen wir es! Leer beide in die Messbecher.",
+    "secondaryText": "Hadi kontrol edelim! İkisini de ölçü kaplarına boşalt."
+  },
+  {
+    "cueId": "liquids.t.practice.tall_check_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Zieh jedes Gefäss auf einen leeren Messbecher. Oder tipp zuerst auf das Gefäss, dann auf den Becher.",
+    "secondaryText": "Her birini boş bir ölçü kabına sürükle. Ya da önce ona, sonra ölçü kabına dokun."
+  },
+  {
+    "cueId": "liquids.t.practice.tall_right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schau, diesmal fasst das höhere wirklich mehr. Diesmal stimmt es!",
+    "secondaryText": "Bak, bu sefer uzun olan gerçekten daha çok alıyor. Bu sefer doğru!"
+  },
+  {
+    "cueId": "liquids.t.practice.tall_oops",
+    "category": "liquids",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Das niedrigere fasst mehr. Da habe ich mich vertan. Danke!",
+    "secondaryText": "Aa! Kısa olan daha çok alıyor. Yanılmışım. Teşekkürler!"
+  },
+  {
+    "cueId": "liquids.t.practice.tall_same",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Oh! Beide fassen gleich viel. Da habe ich mich vertan. Danke!",
+    "secondaryText": "Aa! İkisi eşit alıyor. Yanılmışım. Teşekkürler!"
+  },
+  {
+    "cueId": "liquids.t.practice.steep_intro",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Für kleine Mengen gibt es Milliliter. 1 Deziliter sind 100 Milliliter. 1 Liter sind 1000 Milliliter.",
+    "secondaryText": "Küçük miktarlar için mililitre var. Bir çay bardağı 100 mililitre kadar. 1 litre 1000 mililitre eder."
+  },
+  {
+    "cueId": "liquids.t.practice.two",
+    "category": "liquids",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Im Krug ist 1 Liter, im Glas noch etwas dazu. Wie viele Deziliter sind das zusammen?",
+    "secondaryText": "Sürahide 1 litre, bardakta biraz daha var. Hepsi kaç mililitre eder?"
+  },
+  {
+    "cueId": "liquids.t.practice.two_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "1 Liter sind 10 Deziliter. Zähl die Deziliter im Glas dazu. Dann tipp auf die Zahl.",
+    "secondaryText": "1 litre 1000 mililitre eder. Bardaktakini de ekle. Sonra sayıya dokun."
+  },
+  {
+    "cueId": "liquids.t.practice.two_right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau so viele Deziliter.",
+    "secondaryText": "Mır mır! Tam o kadar mililitre."
+  },
+  {
+    "cueId": "liquids.t.practice.ml",
+    "category": "liquids",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wie viele Milliliter sind in den kleinen Gläsern?",
+    "secondaryText": "Çay bardaklarında kaç mililitre var?"
+  },
+  {
+    "cueId": "liquids.t.practice.ml_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Ein kleines Glas fasst 100 Milliliter. Zähl in Hunderterschritten.",
+    "secondaryText": "Bir çay bardağı 100 mililitre alır. Yüzer yüzer say."
+  },
+  {
+    "cueId": "liquids.t.practice.ml_right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau so viele Milliliter.",
+    "secondaryText": "Mır mır! Tam o kadar mililitre."
+  },
+  {
+    "cueId": "liquids.t.practice.more",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wo ist mehr drin? Klick auf deine Antwort.",
+    "secondaryText": "Hangisinde daha çok var? Cevabına tıkla."
+  },
+  {
+    "cueId": "liquids.t.practice.more_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau auf die Zettel. Mach beide zu Millilitern, dann vergleich.",
+    "secondaryText": "Kâğıtlara bak. İkisini de mililitreye çevir, sonra karşılaştır."
+  },
+  {
+    "cueId": "liquids.t.practice.more_right",
+    "category": "liquids",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau, du hast richtig verglichen.",
+    "secondaryText": "Mır mır! Bildin, doğru karşılaştırdın."
+  },
+  {
+    "cueId": "liquids.t.practice.left",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Links ist mehr",
+    "secondaryText": "Solda daha çok"
+  },
+  {
+    "cueId": "liquids.t.practice.right",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Rechts ist mehr",
+    "secondaryText": "Sağda daha çok"
+  },
+  {
+    "cueId": "liquids.t.practice.same",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Gleich viel",
+    "secondaryText": "İkisi eşit"
+  },
+  {
+    "cueId": "liquids.t.practice.miss",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, schau nochmal genau hin.",
+    "secondaryText": "Hmm, bir daha dikkatle bak."
+  },
+  {
+    "cueId": "liquids.t.practice.done_hint",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Nochmal oder Steiler? Du wählst.",
+    "secondaryText": "Bir daha mı, daha zor mu? Sen seç."
+  },
+  {
+    "cueId": "liquids.t.practice.done_help",
+    "category": "liquids",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Fertig! Klick auf Nochmal. Oder probier Steiler.",
+    "secondaryText": "Bitti! Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+    "cueId": "liquids.t.praise",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Du hast es gewusst. Danke!",
+    "secondaryText": "Sen biliyordun. Teşekkürler!"
+  },
+  {
+    "cueId": "liquids.t.next",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Fertig! Du hast genau hingeschaut. Klick auf Weiter.",
+    "secondaryText": "Bitti! Çok iyi baktın. Devam'a tıkla."
+  },
+  {
+    "cueId": "liquids.t.l.jug",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Krug",
+    "secondaryText": "Sürahi"
+  },
+  {
+    "cueId": "liquids.t.l.glass",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Kleines Glas, 1 Deziliter",
+    "secondaryText": "Çay bardağı"
+  },
+  {
+    "cueId": "liquids.t.l.bottle",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Flasche, ein halber Liter",
+    "secondaryText": "Şişe, yarım litre"
+  },
+  {
+    "cueId": "liquids.t.l.drink",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Trinkflasche",
+    "secondaryText": "Su matarası"
+  },
+  {
+    "cueId": "liquids.t.l.measure",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Messbecher",
+    "secondaryText": "Ölçü kabı"
+  },
+  {
+    "cueId": "liquids.t.l.measure_a",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Erster Messbecher",
+    "secondaryText": "Birinci ölçü kabı"
+  },
+  {
+    "cueId": "liquids.t.l.measure_b",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zweiter Messbecher",
+    "secondaryText": "İkinci ölçü kabı"
+  },
+  {
+    "cueId": "liquids.t.l.zettel",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zettel",
+    "secondaryText": "Kâğıt"
+  },
+  {
+    "cueId": "liquids.t.l.taller",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Höheres Gefäss",
+    "secondaryText": "Uzun kap"
+  },
+  {
+    "cueId": "liquids.t.l.lower",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Niedrigeres Gefäss",
+    "secondaryText": "Kısa kap"
+  },
+  {
+    "cueId": "liquids.t.l.choices",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zahlen zur Wahl",
+    "secondaryText": "Seçilecek sayılar"
+  },
+  {
+    "cueId": "liquids.t.l.guess",
+    "category": "liquids",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Deine Schätzung",
+    "secondaryText": "Tahminin"
+  },
+  {
     "cueId": "machine.title",
     "category": "machine",
     "emotion": "warm",
