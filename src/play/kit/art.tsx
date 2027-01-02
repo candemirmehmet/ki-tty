@@ -159,11 +159,12 @@ function moneyBox(lang: Lang, p: MoneyPiece, size: number): { readonly w: number
   return { w: d, h: d };
 }
 
-function CoinFace({ lang, piece, d }: { lang: Lang; piece: MoneyPiece; d: number }) {
+function CoinFace({ lang, piece, d, numberOnly = false }: { lang: Lang; piece: MoneyPiece; d: number; numberOnly?: boolean }) {
   const metal = metalOf(lang, piece);
   const outer = METAL[metal === "silver" ? "silver" : "brass"];
   const ink = metal === "brass" ? METAL.brass.ink : METAL.silver.ink;
-  const words = coinWords(lang, piece.value);
+  const all = coinWords(lang, piece.value);
+  const words: readonly [string] | readonly [string, string] = numberOnly ? [all[0]] : all;
   return (
     <svg width={d} height={d} viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="20" cy="21" r="18" fill={outer.edge} />
@@ -193,20 +194,21 @@ function CoinFace({ lang, piece, d }: { lang: Lang; piece: MoneyPiece; d: number
 
 const MONEY_CAPTION: CSSProperties = { fontSize: 16, lineHeight: 1.15, fontWeight: 600, color: INK_DARK, whiteSpace: "nowrap" };
 
-function MoneyFace({ lang, piece, size }: { lang: Lang; piece: MoneyPiece; size: number }) {
+function MoneyFace({ lang, piece, size, numberOnly = false }: { lang: Lang; piece: MoneyPiece; size: number; numberOnly?: boolean }) {
   const { w } = moneyBox(lang, piece, size);
-  return piece.kind === "note" ? <NoteSvg value={piece.value / 100} width={w} /> : <CoinFace lang={lang} piece={piece} d={w} />;
+  return piece.kind === "note" ? <NoteSvg value={piece.value / 100} width={w} /> : <CoinFace lang={lang} piece={piece} d={w} numberOnly={numberOnly} />;
 }
 
 /** A coin or note of the language's money, drawn after the real piece. `size` is the diameter of the language's largest
  *  coin (default 44); a note is as high as that. `caption` adds pieceCaption under it, only from size 36. aria-hidden:
- *  the target around it carries the name. */
-export function MoneyPic({ lang, piece, size = 44, caption = false }: { lang: Lang; piece: MoneyPiece; size?: number; caption?: boolean }) {
+ *  the target around it carries the name. `numberOnly` leaves the unit word off a coin ("50", not "50 kuruş"), for a
+ *  question whose answer is the unit. */
+export function MoneyPic({ lang, piece, size = 44, caption = false, numberOnly = false }: { lang: Lang; piece: MoneyPiece; size?: number; caption?: boolean; numberOnly?: boolean }) {
   const { w, h } = moneyBox(lang, piece, size);
   return (
     <span className="pl-money-pic" aria-hidden="true" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
       <span style={{ display: "block", width: w, height: h, lineHeight: 0 }}>
-        <MoneyFace lang={lang} piece={piece} size={size} />
+        <MoneyFace lang={lang} piece={piece} size={size} numberOnly={numberOnly} />
       </span>
       {caption && size >= 36 && <span style={MONEY_CAPTION}>{pieceCaption(lang, piece)}</span>}
     </span>

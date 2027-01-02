@@ -53,7 +53,7 @@ export const FILL: Readonly<Record<Colour, string>> = { GO: "rgb(46, 196, 182)",
 /** Boards that need the landscape tablet too (design 5.3 G, closed). */
 export const WIDE_BOARDS: readonly string[] = [
   "fish", "neighbours", "balance", "halves", "sharing", "garden", "float-sink", "money-point", "change", "times-board",
-  "kitchen-scale", "bead-chain", "number-train", "length", "liquids",
+  "kitchen-scale", "bead-chain", "number-train", "length", "liquids", "units",
 ];
 
 const BACK_INTO_EXAMPLE = "the way back out of practice leads into an example, which shows «Jetzt üben» again only once it is done";
@@ -340,6 +340,13 @@ export const STORIES: readonly StoryWalk[] = [
   { id: "number-train", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script step 8)", drag: "wagons and gaps are tapped; no free piece and open spot" } },
   { id: "length", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: ".ln-boxes", drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (plan section 3)", fixedOrder: "the unit boxes stand smallest first, mm to km; their place is the layout, the cards are shuffled (R-W7 kind)" } },
   { id: "liquids", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (plan section 5)" } },
+  {
+    id: "units", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, langNumbers: "perLang",
+    why: {
+      steep: "the PracticeBar shows once the round is done (plan section 4)",
+      langNumbers: "a thing shows in each language's own unit and money, 1 dm as 10 cm, 20 Rappen as 50 kuruş; the switch keeps the round's thing and kind (draws.ts amountIn)",
+    },
+  },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */

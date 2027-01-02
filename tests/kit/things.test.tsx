@@ -9,6 +9,8 @@ const NEEDED: readonly ThingId[] = [
   "apple", "chocolate", "flour", "watermelon", "schoolbag", "car", "elephant",
   "milk", "glass", "teaGlass", "bottle", "jug", "bucket", "bathtub", "spoon", "bowl", "cup", "vase",
   "tin", "ball", "box", "cornet", "sugar", "tent",
+  // units: the thing pool of the units story.
+  "beetle", "rice", "classroom", "pool", "train", "cat", "toothbrush", "film", "moon", "tissue",
 ];
 
 function svgOf(thing: ThingId, props: { size?: number; lang?: "de" | "tr" } = {}) {
