@@ -1,20 +1,21 @@
 // A horizontal number line: ticks she can tap, pins and flags under it, jump arcs above and below, a zoom into a finer
 // view. One tab stop for all ticks (useRoving), one tap rule (useTapGate). Geometry lives in number-line-math.ts.
 // Bands, top to bottom: trail, arcs above, the line with its targets, arcs below, marks (nlHeight adds them up).
+// `look="ruler"` draws the same ticks as a plastic ruler: numbers in one row on its body, mm drawn between (`sub`).
 import { motion } from "motion/react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Spot } from "./drag.tsx";
 import { Decision } from "./guide.tsx";
 import { useKitty } from "./kitty.tsx";
-import { NL_BAND, NL_LABEL, nlHeight, nlLayoutLoose, nlLong, nlStemFrom, nlTicks, nlZoomSpan } from "./number-line-math.ts";
-import type { NlLayout, NlView } from "./number-line-math.ts";
+import { NL_BAND, NL_LABEL, nlBaseHeight, nlHeight, nlLayoutLoose, nlLong, nlRulerTicks, nlStemFrom, nlTicks, nlZoomSpan } from "./number-line-math.ts";
+import type { NlLayout, NlLook, NlView } from "./number-line-math.ts";
 import { useShow } from "./show.ts";
 import { useRoving, useTapGate } from "./targets.tsx";
 import { useWatching } from "./turn.tsx";
 import type { Bi } from "./types.ts";
 
-export type { NlView } from "./number-line-math.ts";
+export type { NlLook, NlView } from "./number-line-math.ts";
 
 type NlTickState = "plain" | "landed";
 
@@ -77,6 +78,11 @@ export interface NumberLineProps {
   /** Default: the container's width (ResizeObserver). */
   readonly width?: number;
   readonly className?: string;
+  /** "line" (default) or "ruler": the ticks hang from a ruler's edge, numbers sit on its body in one row. */
+  readonly look?: NlLook;
+  /** Ruler only: each step drawn in this many parts (10: mm between cm ticks); they are never targets. A ruler in
+   *  mm with sub 10 (`{ from: 0, to: 200, step: 10 }`) zooms into a cm with `nlZoomInto`. Default 1. */
+  readonly sub?: number;
 }
 
 const INK = "#2B1D12";
@@ -92,6 +98,13 @@ const LINE_Y = { staggered: 55, plain: 50 } as const;
 const TRAIL_W = 64;
 /** A pale outline round tick labels: drawn over the arcs, the number stays readable where an arc ends on it. */
 const HALO = "#fffaf0";
+/** The ruler's edge in its 110 px band (the upper target row above it is 50 px), its body and tick lengths. */
+const RULER_EDGE = 50;
+const RULER_BODY = 58;
+const RULER_TICK = { long: 26, mid: 18, short: 11 } as const;
+const RULER_LABEL = 48;
+const RULER_FILL = "#fff1a8";
+const RULER_RIM = "#c9a227";
 
 const CSS = `
 .pl-nl { position: relative; max-width: 100%; }
@@ -117,8 +130,8 @@ function NlStyle() {
   );
 }
 
-/** The box's width from a ResizeObserver, measured before the first paint. */
-function useBoxWidth(ref: RefObject<HTMLDivElement | null>, given: number | undefined): number {
+/** The box's width from a ResizeObserver, measured before the first paint; SlidePiece shares it. */
+export function useBoxWidth(ref: RefObject<HTMLDivElement | null>, given: number | undefined): number {
   const [w, setW] = useState(0);
   useLayoutEffect(() => {
     if (given !== undefined) return;
@@ -135,6 +148,9 @@ function useBoxWidth(ref: RefObject<HTMLDivElement | null>, given: number | unde
 
 /** The line, its ticks and their labels: drawn for the view, and once more for the old view during a zoom. */
 function Ticks(props: {
+  readonly view: NlView;
+  readonly look: NlLook;
+  readonly sub: number;
   readonly ticks: readonly number[];
   readonly lay: NlLayout;
   readonly lineY: number;
@@ -146,6 +162,7 @@ function Ticks(props: {
   const { ticks, lay, lineY, long, labelAt, format, landed } = props;
   const first = ticks[0] ?? 0;
   const last = ticks[ticks.length - 1] ?? 0;
+  if (props.look === "ruler") return <RulerTicks {...props} first={first} last={last} />;
   return (
     <g aria-hidden="true">
       <line x1={lay.x(first)} x2={lay.x(last)} y1={lineY} y2={lineY} stroke={INK} strokeWidth={4} strokeLinecap="round" />
@@ -170,6 +187,28 @@ function Ticks(props: {
   );
 }
 
+function RulerTicks(props: Parameters<typeof Ticks>[0] & { readonly first: number; readonly last: number }) {
+  const { view, sub, ticks, lay, lineY, long, labelAt, format, landed, first, last } = props;
+  const x0 = lay.x(first);
+  const x1 = lay.x(last);
+  return (
+    <g aria-hidden="true">
+      <rect className="pl-nl-body" x={x0 - 16} y={lineY} width={x1 - x0 + 32} height={RULER_BODY} rx={8} fill={RULER_FILL} stroke={RULER_RIM} strokeWidth={2} />
+      {nlRulerTicks(view, sub, long).map((t) => (
+        <line key={t.v} data-size={t.size} x1={lay.x(t.v)} x2={lay.x(t.v)} y1={lineY} y2={lineY + RULER_TICK[t.size]} stroke={INK} strokeWidth={t.size === "long" ? 2.5 : 1.5} />
+      ))}
+      {ticks.filter((v) => landed.has(v)).map((v) => (
+        <circle key={`d${v}`} cx={lay.x(v)} cy={lineY} r={7} fill={LANDED} />
+      ))}
+      {ticks.filter(labelAt).map((v) => (
+        <text key={`t${v}`} x={lay.x(v)} y={lineY + RULER_LABEL} textAnchor="middle" fontSize={18} fontWeight={600} fill={INK}>
+          {format(v)}
+        </text>
+      ))}
+    </g>
+  );
+}
+
 function arcPath(xa: number, xb: number, lineY: number, apexY: number): string {
   // A cubic with both controls at c peaks at lineY + 0.75 (c - lineY).
   const c = lineY + (apexY - lineY) / 0.75;
@@ -177,7 +216,8 @@ function arcPath(xa: number, xb: number, lineY: number, apexY: number): string {
 }
 
 export function NumberLine(props: NumberLineProps) {
-  const { view, label, name, onTick, live, locked = false, decision = false, marks = [], arcs = [], trail = [], guide = null } = props;
+  const { view, label, name, onTick, live, locked = false, decision = false, marks = [], arcs = [], trail = [], guide = null, look = "line", sub = 1 } = props;
+  const ruler = look === "ruler";
   const { lang, calm } = useKitty();
   const box = useRef<HTMLDivElement>(null);
   const width = useBoxWidth(box, props.width);
@@ -191,7 +231,7 @@ export function NumberLine(props: NumberLineProps) {
     if (tooNarrow && import.meta.env?.DEV) console.warn("[kit] NumberLine: under 24 px per tick at", width, "px:", view.from, "to", view.to);
   }, [tooNarrow]); // eslint-disable-line react-hooks/exhaustive-deps -- warns once per change of tooNarrow, not per width
 
-  const long = props.long ?? ((v: number) => nlLong(view, v));
+  const long = props.long ?? ((v: number) => (ruler && sub > 1) || nlLong(view, v));
   const markAt = new Map(marks.map((m) => [m.at, m]));
   const labelAt = props.labelAt ?? ((v: number) => long(v) || markAt.has(v));
   const format = props.format ?? ((v: number) => String(v));
@@ -200,11 +240,11 @@ export function NumberLine(props: NumberLineProps) {
   const stagger = lay?.stagger ?? false;
   const arcsAbove = arcs.some((a) => a.side !== "below");
   const arcsBelow = arcs.some((a) => a.side === "below");
-  const height = nlHeight({ stagger, arcsAbove, arcsBelow, marks: marks.length > 0, trail: trail.length > 0 });
+  const height = nlHeight({ stagger, arcsAbove, arcsBelow, marks: marks.length > 0, trail: trail.length > 0, look });
   const trailH = trail.length > 0 ? NL_BAND.trail : 0;
   const baseTop = trailH + (arcsAbove ? NL_BAND.arcs : 0);
-  const baseH = stagger ? NL_BAND.staggered : NL_BAND.plain;
-  const lineY = baseTop + (stagger ? LINE_Y.staggered : LINE_Y.plain);
+  const baseH = nlBaseHeight(stagger, look);
+  const lineY = baseTop + (ruler ? RULER_EDGE : stagger ? LINE_Y.staggered : LINE_Y.plain);
   const belowTop = baseTop + baseH;
   const marksTop = belowTop + (arcsBelow ? NL_BAND.arcs : 0);
 
@@ -232,7 +272,7 @@ export function NumberLine(props: NumberLineProps) {
   };
 
   const ticksDrawn = lay && (
-    <Ticks ticks={ticks} lay={lay} lineY={lineY} long={long} labelAt={labelAt} format={format} landed={landed} />
+    <Ticks view={view} look={look} sub={sub} ticks={ticks} lay={lay} lineY={lineY} long={long} labelAt={labelAt} format={format} landed={landed} />
   );
 
   const scenery = lay && (
@@ -249,7 +289,7 @@ export function NumberLine(props: NumberLineProps) {
         );
       })}
       {marks.map((m) => (
-        <line key={m.id} x1={lay.x(m.at)} x2={lay.x(m.at)} y1={nlStemFrom(lineY, stagger && ticks.indexOf(m.at) % 2 === 1 && labelAt(m.at))} y2={marksTop + 4} stroke={INK} strokeWidth={2} strokeDasharray={m.kind === "flag" ? undefined : "4 4"} aria-hidden="true" />
+        <line key={m.id} x1={lay.x(m.at)} x2={lay.x(m.at)} y1={ruler ? lineY + RULER_BODY : nlStemFrom(lineY, stagger && ticks.indexOf(m.at) % 2 === 1 && labelAt(m.at))} y2={marksTop + 4} stroke={INK} strokeWidth={2} strokeDasharray={m.kind === "flag" ? undefined : "4 4"} aria-hidden="true" />
       ))}
       {arcs.map((a) => {
         const phase = arcPhase(a.id);
@@ -295,6 +335,9 @@ export function NumberLine(props: NumberLineProps) {
   let oldLayer: ReactNode = null;
   if (zooming && lay) {
     const old = zooming.from;
+    // A ruler zooms between the cm view and one cm in mm: the old ruler keeps its own mm, long ticks and numbers.
+    const oldSub = ruler ? Math.max(1, Math.round(old.step / view.step)) : 1;
+    const oldLong = (v: number) => (ruler && oldSub > 1) || nlLong(old, v);
     const oldLay = nlLayoutLoose(old, width);
     const span = nlZoomSpan(old, view, width);
     const s = (lay.x(view.to) - lay.x(view.from)) / Math.max(span.x1 - span.x0, 1);
@@ -309,7 +352,7 @@ export function NumberLine(props: NumberLineProps) {
         transition={{ duration: ZOOM_MS / 1000, ease: "easeInOut" }}
       >
         <svg width={width} height={height}>
-          <Ticks ticks={nlTicks(old)} lay={oldLay} lineY={lineY} long={(v) => nlLong(old, v)} labelAt={(v) => nlLong(old, v)} format={format} landed={new Set()} />
+          <Ticks view={old} look={look} sub={oldSub} ticks={nlTicks(old)} lay={oldLay} lineY={lineY} long={oldLong} labelAt={oldLong} format={format} landed={new Set()} />
         </svg>
       </motion.div>
     );

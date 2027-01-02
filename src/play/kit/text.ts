@@ -51,6 +51,12 @@ export const KIT = {
   settings: { de: "Einstellungen", tr: "Ayarlar" }, // NEW
   whichCat: { de: "Welche KI-tty?", tr: "Hangi KI-tty?" }, // NEW
   voiceMissing: { de: "Auf diesem Gerät fehlt die deutsche Stimme.", tr: "Bu cihazda Türkçe ses eksik." }, // NEW
+  // Button labels for a check and for the end of a part (D13). NEW
+  check: { de: "Prüfen", tr: "Kontrol et" }, // NEW
+  done: { de: "Fertig", tr: "Bitti" }, // NEW
+  // The one verdict pair for every claim KI-tty makes (D6), the words kitchen-scale and balance use, recorded once.
+  yes: { de: "Ja, das stimmt", tr: "Evet, doğru" }, // NEW
+  no: { de: "Nein, es ist anders", tr: "Hayır, farklı" }, // NEW neg-ok: answer to KI-tty's claim
   // Labels in a hundred board cell's name (hundred-board.tsx), never said on their own.
   cellRinged: { de: "im Kreis", tr: "halkada" }, // NEW
   cellClosed: { de: "noch zu", tr: "sonra" }, // NEW

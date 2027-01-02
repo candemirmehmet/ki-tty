@@ -488,3 +488,23 @@
 .pl-frame .pl-back-pill { display: inline-flex; align-items: center; min-width: 48px; min-height: 56px; padding: 8px 20px; font: inherit; font-size: 22px; color: var(--ink); background: #fff; border: 3px solid #e8d9bf; border-radius: 999px; cursor: pointer; }
 .pl-frame .pl-back-pill:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
 @media (hover: hover) { .pl-frame .pl-back-pill:hover { background: #f4f5ff; } }
+
+/* A unit symbol (l, dl, ml, kg): in Nunito "1 l" reads as "11", because its l is a bare stem like the 1.
+   A serif face gives the l its foot, as in print. Wrap only the symbol, with a no-break space before it:
+   1&nbsp;<span class="pl-unit">l</span>. Works in HTML and in SVG text (a tspan). */
+.pl-unit { font-family: Georgia, "Times New Roman", "Noto Serif", serif; font-style: normal; }
+
+/* Free targets (free-targets.tsx): taps and spots at free points and lines over a picture. */
+.pl-free { flex: none; overflow: visible; }
+.pl-free > svg { position: absolute; inset: 0; pointer-events: none; }
+.pl-free-tap { z-index: 1; display: grid; place-items: center; padding: 0; font: inherit; border: 0; border-radius: 24px; background: transparent; transform-origin: center; }
+.pl-free-tap[data-line] { border-radius: 24px; }
+.pl-free-tap[aria-pressed="true"] { outline: 4px solid var(--violet); outline-offset: -4px; background: #eef0ff88; }
+@media (hover: hover) { .pl-free-tap:hover, .pl-spot.pl-free-spot:hover { background: #fff7d166; } .pl-free-tap[aria-disabled="true"]:hover { background: transparent; } }
+.pl-free-tap:focus-visible { outline: 4px solid var(--violet); outline-offset: 2px; }
+.pl-free-tap[aria-disabled="true"] { cursor: default; }
+.pl-spot.pl-free-spot { z-index: 1; display: grid; place-items: center; padding: 0; border-radius: 24px; background: transparent; transform-origin: center; }
+.pl-spot.pl-free-spot.is-ready { background: #fff7d166; }
+.pl-free-in { position: relative; display: grid; place-items: center; min-width: 24px; min-height: 24px; pointer-events: none; }
+.pl-free-badge { display: grid; place-items: center; pointer-events: none; }
+.pl-free-badge > .pl-badge { position: static; }
