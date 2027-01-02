@@ -20,7 +20,8 @@ export {
   useGrid,
 } from "./grid.tsx";
 export type { CellRect, FitShape, GridCell, GridFly, GridLine, GridOutline, Pitch, Reserve } from "./grid.tsx";
-export { ClockFace, ClockHand, TurnButton, useClock, useClockShown } from "./clock.tsx";
+export { ClockFace, ClockHand, useClock, useClockShown } from "./clock.tsx";
+export { TurnButton } from "./turn-button.tsx";
 export type { ClockAround, ClockFaceProps, ClockInput, ClockLabels, ClockSlice, ClockSpoke, ClockSweep } from "./clock.tsx";
 export { DigitalClock } from "./digital-clock.tsx";
 export type { Ease } from "./turning.tsx";
@@ -76,8 +77,8 @@ export type { Minor, MoneyForm, MoneyPiece, PerLang, Stacks } from "./money-math
 export { MoneySource, MoneyTray } from "./money.tsx";
 export { NumberLine } from "./number-line.tsx";
 export type { NlArc, NlMark, NumberLineProps } from "./number-line.tsx";
-export { nlHeight, nlLayout, nlLong, nlTicks, nlZoomSpan } from "./number-line-math.ts";
-export type { NlLayout, NlView } from "./number-line-math.ts";
+export { gaugeLayout, nlBaseHeight, nlHeight, nlLayout, nlLong, nlRulerTicks, nlSnap, nlTicks, nlZoomInto, nlZoomSpan } from "./number-line-math.ts";
+export type { NlLayout, NlLook, NlView, RulerTick, RulerTickSize } from "./number-line-math.ts";
 export { HundredBoard } from "./hundred-board.tsx";
 export type { BoardLayer, HundredBoardProps } from "./hundred-board.tsx";
 export { cellOf, columnOf, lineOf, multiplesOf, numberAt, openThroughLineOf } from "./hundred-math.ts";
@@ -99,15 +100,18 @@ export {
   afterMisses,
   answerOptions,
   claimRound,
+  drawAvoiding,
   drawNumbers,
+  keepsAway,
   kittyRight,
+  pictureOrder,
   poolOptions,
   randInt,
   shuffle,
   useMisses,
   usePractice,
 } from "./practice.ts";
-export type { Band, Draw, Practice, PracticeSpec, Ranges } from "./practice.ts";
+export type { Avoid, Band, Draw, Past, Practice, PracticeSpec, Ranges } from "./practice.ts";
 export { sfx, wrongPickSound } from "./sound.ts";
 export { NUMBERS, joined, numberLine, pick, variants } from "./pieces.ts";
 export type { Variants } from "./pieces.ts";
@@ -156,3 +160,73 @@ export { CountStrip, PatternBoard, countBlockFit, countUnitFit, patternFit, rule
 export type { PatternArc, PatternBoardProps, PatternRule } from "./pattern-board.tsx";
 export { markSeen, wasSeen } from "./seen.ts";
 export { PawMark } from "./paw.tsx";
+// Measuring (units, ruler, jug, slide piece, estimate card).
+export { UNITS, UNIT_WORDS, convert, mcm, mixedText, mixedWords, partnerOf, splitUnits, unitAt, unitRank, unitSymbol, unitText, unitWord, unitWords, unitsOf, usedIn } from "./units.ts";
+export type { Unit, UnitBand, UnitId, UnitKind, UnitRef } from "./units.ts";
+export { LevelGauge } from "./level-gauge.tsx";
+export type { LevelGaugeProps } from "./level-gauge.tsx";
+export { SlidePiece } from "./slide-piece.tsx";
+export type { SlidePieceProps } from "./slide-piece.tsx";
+export { ESTIMATE_LABELS, EstimateCard } from "./estimate-card.tsx";
+export type { EstimateCardProps, EstimateValue } from "./estimate-card.tsx";
+// Geometry (flat shapes, solids, folds, nets).
+export {
+  SHAPE_PAD,
+  cornerMark,
+  drawPolygon,
+  interiorAngles,
+  isRectangle,
+  isRightAngle,
+  isSquare,
+  minCornerGap,
+  outsidePoint,
+  parallelogram,
+  polygonOk,
+  rectangle,
+  regularPolygon,
+  rightCorners,
+  selfCrossing,
+  shapeLayout,
+  sideLengths,
+  sideMidpoints,
+} from "./shape-math.ts";
+export type { Box, PolygonRules, Pt, ShapeLayout } from "./shape-math.ts";
+export { ShapeSvg } from "./shape-svg.tsx";
+export type { ShapeLine, ShapeSvgProps } from "./shape-svg.tsx";
+export { SOLID_COUNTS, solidLayout, solidModel } from "./solid-math.ts";
+export type {
+  CurvedKind,
+  Place,
+  PolyKind,
+  SolidArc,
+  SolidCounts,
+  SolidDims,
+  SolidEdge,
+  SolidFace,
+  SolidKind,
+  SolidLayout,
+  SolidLayoutOpts,
+  SolidLine,
+  SolidModel,
+  SolidVertex,
+} from "./solid-math.ts";
+export { SolidSvg } from "./solid-svg.tsx";
+export type { SolidSvgProps } from "./solid-svg.tsx";
+export { clipPolygon, foldGeometry, hingeAxis, liftZ, mirrorAcross } from "./fold-math.ts";
+export type { FoldFlap, FoldGeometry, FoldLine } from "./fold-math.ts";
+export { FoldView, Hinge } from "./fold.tsx";
+export type { FoldRun, FoldViewProps, HingeProps } from "./fold.tsx";
+export { CUBE_NETS, cubeNet, cuboidNet, foldNet, netTree, netVerdict } from "./net-math.ts";
+export type { FoldedFace, HingeSide, NetFace, NetTree, NetVerdict } from "./net-math.ts";
+export { NET_TAP_UNIT, NetFold } from "./net-fold.tsx";
+export type { NetFoldProps } from "./net-fold.tsx";
+// Interaction (free targets over a picture, picture choices).
+export { FreeTargets } from "./free-targets.tsx";
+export type { FreeTarget } from "./free-targets.tsx";
+export { freeBox, freeClamp, freeScale, gridEdge, isFreeLine } from "./free-math.ts";
+export type { EdgeSide, FreeBox, FreeLine, FreePlace, FreePoint } from "./free-math.ts";
+export { PictureChoices } from "./picture-choices.tsx";
+export type { PictureOption } from "./picture-choices.tsx";
+// Things: everyday objects to measure and compare.
+export { THING_IDS, THING_NAME, ThingPic, smallGlass } from "./things.tsx";
+export type { ThingId } from "./things.tsx";
