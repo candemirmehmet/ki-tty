@@ -134,7 +134,8 @@ async function doubleTap(page: Page, walk: Walk, step: number): Promise<void> {
   await page.waitForTimeout(5000);
   // Raw entries: a recording that falls back to the device voice is one line said once, not twice.
   const heard = (await walk.heard()).slice(from);
-  const twice = heard.filter((l, i) => heard.indexOf(l) !== i).map(lineOf);
+  // A count says the same number again on purpose (three pieces of 20, plate after plate from 1); lines are words.
+  const twice = heard.filter((l, i) => heard.indexOf(l) !== i && !/^\d+$/.test(lineOf(l))).map(lineOf);
   expect(twice, `walk:K1-double-tap: lines heard ${JSON.stringify(heard.map(lineOf))}`).toEqual([]);
   expect(await walk.currentStep(), "walk:K1-double-tap: the step moves at most once").toBeLessThanOrEqual(step + 1);
   expect((await triedNames(page)).length, "walk:K1-double-tap: no reason card marked by the second tap").toBeLessThanOrEqual(
