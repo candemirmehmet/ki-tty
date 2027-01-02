@@ -304,12 +304,12 @@ test("walk:kitchen-scale-every-step-fresh: every step opens fresh from a stored 
   expect([...seen].sort(), "every practice kind on screen").toEqual(["big", "convert", "fewest", "weigh"]);
 });
 
-test("walk:kitchen-scale-door: the Messen door shows exactly one tile and Home's 12 doors fit", TAGS, async ({ page, walk }, info) => {
+test("walk:kitchen-scale-door: the Messen door shows its two tiles (kitchen-scale, length) and Home's 12 doors fit", TAGS, async ({ page, walk }, info) => {
   only(info, "chrome", "tablet-landscape");
   await page.goto("/#door:messen");
   const gate = page.locator(".pl-start button");
   if (await gate.isVisible().catch(() => false)) await walk.press(gate).catch(() => {});
-  await expect(page.locator(".pl-tiles:not(.pl-doors) .pl-tile")).toHaveCount(1, { timeout: 5000 });
+  await expect(page.locator(".pl-tiles:not(.pl-doors) .pl-tile")).toHaveCount(2, { timeout: 5000 });
   await shot(page, info, ID, "door-messen");
   await page.goto("/");
   if (await gate.isVisible().catch(() => false)) await walk.press(gate).catch(() => {});

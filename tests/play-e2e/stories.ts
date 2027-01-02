@@ -53,7 +53,7 @@ export const FILL: Readonly<Record<Colour, string>> = { GO: "rgb(46, 196, 182)",
 /** Boards that need the landscape tablet too (design 5.3 G, closed). */
 export const WIDE_BOARDS: readonly string[] = [
   "fish", "neighbours", "balance", "halves", "sharing", "garden", "float-sink", "money-point", "change", "times-board",
-  "kitchen-scale", "bead-chain", "number-train",
+  "kitchen-scale", "bead-chain", "number-train", "length",
 ];
 
 const BACK_INTO_EXAMPLE = "the way back out of practice leads into an example, which shows «Jetzt üben» again only once it is done";
@@ -338,6 +338,7 @@ export const STORIES: readonly StoryWalk[] = [
   { id: "kitchen-scale", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script section 9)" } },
   { id: "bead-chain", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script step 8)", drag: "beads are threaded and picked by taps; no free piece and open spot" } },
   { id: "number-train", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: null, drag: false, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (script step 8)", drag: "wagons and gaps are tapped; no free piece and open spot" } },
+  { id: "length", pkg: "R2", steep: "afterRound", practiceEntry: "button", backIntoExample: false, colourNamed: [], fixedOrder: ".ln-boxes", drag: true, wide: true, uprightArea: true, decision: "judge", tightRow: false, why: { steep: "the PracticeBar shows once the round is done (plan section 3)", fixedOrder: "the unit boxes stand smallest first, mm to km; their place is the layout, the cards are shuffled (R-W7 kind)" } },
 ];
 
 /** Folders not walked yet; each group commit moves its ids into STORIES. */
