@@ -80038,6 +80038,1326 @@
     }
   },
   {
+    "cueId": "units.ask_name.pencil",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Bleistift",
+    "secondaryText": "Kalem"
+  },
+  {
+    "cueId": "units.ask_name.road",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Weg zu Omas Dorf",
+    "secondaryText": "Babaannenin köyüne giden yol"
+  },
+  {
+    "cueId": "units.ask_name.apple_scale",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Apfel auf der Waage",
+    "secondaryText": "Terazide elma"
+  },
+  {
+    "cueId": "units.ask_name.flour_scale",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Mehl auf der Waage",
+    "secondaryText": "Terazide un"
+  },
+  {
+    "cueId": "units.ask_name.bathtub",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Badewanne voll Wasser",
+    "secondaryText": "Su dolu küvet"
+  },
+  {
+    "cueId": "units.ask_name.bucket",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kessel voll Wasser",
+    "secondaryText": "Su dolu kova"
+  },
+  {
+    "cueId": "units.item_name.pencil",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Bleistift",
+    "secondaryText": "Kalem"
+  },
+  {
+    "cueId": "units.item_name.eraser",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Radiergummi",
+    "secondaryText": "Silgi"
+  },
+  {
+    "cueId": "units.item_name.book",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Buch",
+    "secondaryText": "Kitap"
+  },
+  {
+    "cueId": "units.item_name.door",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Tür",
+    "secondaryText": "Kapı"
+  },
+  {
+    "cueId": "units.item_name.bed",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Bett",
+    "secondaryText": "Yatak"
+  },
+  {
+    "cueId": "units.item_name.classroom",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schulzimmer",
+    "secondaryText": "Sınıf"
+  },
+  {
+    "cueId": "units.item_name.pool",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schwimmbad",
+    "secondaryText": "Yüzme havuzu"
+  },
+  {
+    "cueId": "units.item_name.schoolway",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schulweg",
+    "secondaryText": "Okul yolu"
+  },
+  {
+    "cueId": "units.item_name.village",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Weg zu Omas Dorf",
+    "secondaryText": "Babaannenin köyüne giden yol"
+  },
+  {
+    "cueId": "units.item_name.ant",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ameise",
+    "secondaryText": "Karınca"
+  },
+  {
+    "cueId": "units.item_name.rice",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Reiskorn",
+    "secondaryText": "Pirinç tanesi"
+  },
+  {
+    "cueId": "units.item_name.hand",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Papas Hand",
+    "secondaryText": "Babanın eli"
+  },
+  {
+    "cueId": "units.item_name.banana",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Banane",
+    "secondaryText": "Muz"
+  },
+  {
+    "cueId": "units.item_name.trip",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zugfahrt",
+    "secondaryText": "Tren yolculuğu"
+  },
+  {
+    "cueId": "units.item_name.apple",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Apfel",
+    "secondaryText": "Elma"
+  },
+  {
+    "cueId": "units.item_name.chocolate",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Tafel Schokolade",
+    "secondaryText": "Tablet çikolata"
+  },
+  {
+    "cueId": "units.item_name.clip",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Büroklammer",
+    "secondaryText": "Ataş"
+  },
+  {
+    "cueId": "units.item_name.flour",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Paket Mehl",
+    "secondaryText": "Paket un"
+  },
+  {
+    "cueId": "units.item_name.cat",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Katze",
+    "secondaryText": "Kedi"
+  },
+  {
+    "cueId": "units.item_name.watermelon",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Wassermelone",
+    "secondaryText": "Karpuz"
+  },
+  {
+    "cueId": "units.item_name.schoolbag",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schulthek",
+    "secondaryText": "Okul çantası"
+  },
+  {
+    "cueId": "units.item_name.car",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Auto",
+    "secondaryText": "Araba"
+  },
+  {
+    "cueId": "units.item_name.elephant",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Elefant",
+    "secondaryText": "Fil"
+  },
+  {
+    "cueId": "units.item_name.bathtub",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Badewanne voll Wasser",
+    "secondaryText": "Su dolu küvet"
+  },
+  {
+    "cueId": "units.item_name.bucket",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kessel voll Wasser",
+    "secondaryText": "Su dolu kova"
+  },
+  {
+    "cueId": "units.item_name.milk",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Milchpackung",
+    "secondaryText": "Süt kutusu"
+  },
+  {
+    "cueId": "units.item_name.glass",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kleines Glas",
+    "secondaryText": "Çay bardağı"
+  },
+  {
+    "cueId": "units.item_name.bottle",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Flasche",
+    "secondaryText": "Şişe"
+  },
+  {
+    "cueId": "units.item_name.spoon",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Löffel",
+    "secondaryText": "Kaşık"
+  },
+  {
+    "cueId": "units.item_name.sneeze",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Niesen",
+    "secondaryText": "Hapşırma"
+  },
+  {
+    "cueId": "units.item_name.teeth",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zähneputzen",
+    "secondaryText": "Diş fırçalama"
+  },
+  {
+    "cueId": "units.item_name.movie",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Film",
+    "secondaryText": "Film"
+  },
+  {
+    "cueId": "units.item_name.sleep",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schlaf in der Nacht",
+    "secondaryText": "Gece uykusu"
+  },
+  {
+    "cueId": "units.item_name.coin_small",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Münze",
+    "secondaryText": "Madenî para"
+  },
+  {
+    "cueId": "units.item_name.coin_big",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Grosse Münze",
+    "secondaryText": "Büyük madenî para"
+  },
+  {
+    "cueId": "units.item_name.note",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Note",
+    "secondaryText": "Kâğıt para"
+  },
+  {
+    "cueId": "units.ref_line.mm",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Millimeter: so dick ist eine Münze ungefähr.",
+    "secondaryText": "1 milimetre: bir madenî para aşağı yukarı bu kalınlıktadır."
+  },
+  {
+    "cueId": "units.ref_line.cm",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Zentimeter: so breit ist dein kleiner Finger ungefähr.",
+    "secondaryText": "1 santimetre: serçe parmağın aşağı yukarı bu genişliktedir."
+  },
+  {
+    "cueId": "units.ref_line.dm",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Dezimeter: so breit ist Papas Hand ungefähr. 10 Zentimeter sind 1 Dezimeter.",
+    "secondaryText": "1 desimetre: babanın eli aşağı yukarı bu genişliktedir."
+  },
+  {
+    "cueId": "units.ref_line.m",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Meter: so lang ist ein grosser Schritt von Papa.",
+    "secondaryText": "1 metre: babanın büyük bir adımı bu kadar uzundur."
+  },
+  {
+    "cueId": "units.ref_line.km",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Kilometer: so weit gehst du in einer Viertelstunde.",
+    "secondaryText": "1 kilometre: çeyrek saatte aşağı yukarı bu kadar yürürsün."
+  },
+  {
+    "cueId": "units.ref_line.g",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Gramm: so schwer ist eine Büroklammer ungefähr.",
+    "secondaryText": "1 gram: bir ataş aşağı yukarı bu kadar ağırdır."
+  },
+  {
+    "cueId": "units.ref_line.kg",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Kilogramm: so schwer ist ein Paket Mehl.",
+    "secondaryText": "1 kilogram: bir paket un bu kadar ağırdır."
+  },
+  {
+    "cueId": "units.ref_line.l",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Liter: so viel Milch ist in einer Packung.",
+    "secondaryText": "1 litre: bir kutu sütte bu kadar süt vardır."
+  },
+  {
+    "cueId": "units.ref_line.dl",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "1 Deziliter: so viel passt in ein kleines Glas.",
+    "secondaryText": "1 desilitre: küçük bir bardağa bu kadar sığar."
+  },
+  {
+    "cueId": "units.ref_line.half",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Ein halber Liter: so viel passt in eine kleine Wasserflasche.",
+    "secondaryText": "Yarım litre: küçük bir su şişesine bu kadar sığar."
+  },
+  {
+    "cueId": "units.t.title",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Welche Einheit passt?",
+    "secondaryText": "Hangi birim uyar?"
+  },
+  {
+    "cueId": "units.t.intro.a",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Miau! Ich baue ein Museum. Jedes Ding bekommt ein Schild mit einer Zahl.",
+    "secondaryText": "Miyav! Bir müze kuruyorum. Her şeyin üstünde sayı yazan bir etiketi olacak."
+  },
+  {
+    "cueId": "units.t.intro.b",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Aber eine Zahl allein sagt wenig. 18 was? 18 Zentimeter oder 18 Kilo? Hilfst du mir?",
+    "secondaryText": "Ama tek başına bir sayı az şey söyler. 18 ne? 18 santimetre mi, 18 kilo mu? Bana yardım eder misin?"
+  },
+  {
+    "cueId": "units.t.intro.help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Los geht's, dann fangen wir an.",
+    "secondaryText": "Hadi başlayalım'a tıkla, sonra başlıyoruz."
+  },
+  {
+    "cueId": "units.t.ask.scene",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Zuerst die Frage. Wie lang ist es? Wie schwer ist es? Wie viel passt hinein? Jede Frage hat ihre eigenen Einheiten.",
+    "secondaryText": "Önce soru. Ne kadar uzun? Ne kadar ağır? İçine ne kadar sığar? Her sorunun kendi birimleri var."
+  },
+  {
+    "cueId": "units.t.ask.do",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Leg jedes Ding auf das passende Regal. Zieh es hin, oder tipp zuerst auf das Ding, dann auf das Regal.",
+    "secondaryText": "Her şeyi uyan rafa koy. Sürükle, ya da önce şeye, sonra rafa dokun."
+  },
+  {
+    "cueId": "units.t.ask.hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Leg jedes Ding auf das passende Regal.",
+    "secondaryText": "Her şeyi uyan rafa koy."
+  },
+  {
+    "cueId": "units.t.ask.help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Liegt es auf der Waage, fragen wir: wie schwer? Ist Wasser drin, fragen wir: wie viel passt hinein? Sonst messen wir mit dem Lineal: wie lang?",
+    "secondaryText": "Terazideyse sorarız: ne kadar ağır? İçinde su varsa sorarız: içine ne kadar sığar? Öbürlerini cetvelle ölçeriz: ne kadar uzun?"
+  },
+  {
+    "cueId": "units.t.ask.miss",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Hmm, schau auf das Bild. Liegt es auf einer Waage? Ist Wasser drin? Oder messen wir es mit dem Lineal?",
+    "secondaryText": "Hmm, resme bak. Terazide mi duruyor? İçinde su mu var? Yoksa onu cetvelle mi ölçeriz?"
+  },
+  {
+    "cueId": "units.t.ask.done",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Für lang nehmen wir Meter und Zentimeter. Für schwer Kilo und Gramm. Für hinein Liter.",
+    "secondaryText": "Mır mır! Uzunluk için metre ve santimetre. Ağırlık için kilogram ve gram. Sıvı için litre."
+  },
+  {
+    "cueId": "units.t.refs.scene",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Jetzt brauchen wir ein Gefühl für die Einheiten. Tipp jede Karte an. Ich zeige dir ein Ding, das so gross ist.",
+    "secondaryText": "Şimdi birimleri tanıyalım. Her karta dokun. Sana o büyüklükte bir şey göstereceğim."
+  },
+  {
+    "cueId": "units.t.refs.hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp jede Karte an.",
+    "secondaryText": "Her karta dokun."
+  },
+  {
+    "cueId": "units.t.refs.help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Auf jeder Karte steht eine Einheit. Tipp sie an, dann siehst und hörst du ein Ding dazu. Danach klick auf Weiter.",
+    "secondaryText": "Her kartta bir birim yazıyor. Ona dokun, ona uyan bir şeyi görür ve duyarsın. Sonra Devam'a tıkla."
+  },
+  {
+    "cueId": "units.t.refs.done",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Diese Dinge kennst du. Sie helfen dir beim Schätzen. Klick auf Weiter.",
+    "secondaryText": "Bu şeyleri tanıyorsun. Tahmin ederken sana yardım ederler. Devam'a tıkla."
+  },
+  {
+    "cueId": "units.t.fit.scene",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Warm and inviting, opening a little story.",
+    "primaryText": "Jetzt die Schilder. Auf jedem fehlt die Einheit. Welche passt? Tipp sie an.",
+    "secondaryText": "Şimdi etiketler. Her birinde birim eksik. Hangisi uyar? Ona dokun."
+  },
+  {
+    "cueId": "units.t.fit.hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf die Einheit, die passt.",
+    "secondaryText": "Uyan birime dokun."
+  },
+  {
+    "cueId": "units.t.fit.help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Denk an die Karten von vorhin: Finger, Schritt, Viertelstunde, Mehl, Milch. Was passt zur Zahl auf dem Schild? Tipp die Einheit an.",
+    "secondaryText": "Az önceki kartları düşün: parmak, adım, çeyrek saat, un, süt. Etiketteki sayıya hangisi uyar? Birime dokun."
+  },
+  {
+    "cueId": "units.t.fit.pencil",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Das Schild am Bleistift: 18. Welche Einheit passt?",
+    "secondaryText": "Kalemin etiketi: 18. Hangi birim uyar?"
+  },
+  {
+    "cueId": "units.t.fit.pencil_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Der Bleistift ist 18 Zentimeter lang.",
+    "secondaryText": "Mır mır! Kalem 18 santimetre uzunluğunda."
+  },
+  {
+    "cueId": "units.t.fit.door",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Das Schild an der Tür: 2. Welche Einheit passt?",
+    "secondaryText": "Kapının etiketi: 2. Hangi birim uyar?"
+  },
+  {
+    "cueId": "units.t.fit.door_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Die Tür ist 2 Meter hoch. Das sind etwa zwei grosse Schritte.",
+    "secondaryText": "Mır mır! Kapı 2 metre yüksekliğinde. Aşağı yukarı iki büyük adım kadar."
+  },
+  {
+    "cueId": "units.t.fit.road",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Das Schild am Weg zu Omas Dorf: 5. Welche Einheit passt?",
+    "secondaryText": "Babaannenin köyüne giden yolun etiketi: 5. Hangi birim uyar?"
+  },
+  {
+    "cueId": "units.t.fit.road_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 5 Kilometer. Ein weiter Weg, da fahren wir mit dem Velo.",
+    "secondaryText": "Mır mır! 5 kilometre. Uzun bir yol, bisikletle gideriz."
+  },
+  {
+    "cueId": "units.t.fit.apple",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Das Schild am Apfel: 200. Welche Einheit passt?",
+    "secondaryText": "Elmanın etiketi: 200. Hangi birim uyar?"
+  },
+  {
+    "cueId": "units.t.fit.apple_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Der Apfel wiegt 200 Gramm.",
+    "secondaryText": "Mır mır! Elma 200 gram gelir."
+  },
+  {
+    "cueId": "units.t.fit.bathtub",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Das Schild an der Badewanne: 150. So viel Wasser passt hinein. Welche Einheit passt?",
+    "secondaryText": "Küvetin etiketi: 150. İçine bu kadar su sığar. Hangi birim uyar?"
+  },
+  {
+    "cueId": "units.t.fit.bathtub_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! In der Badewanne sind 150 Liter Wasser.",
+    "secondaryText": "Mır mır! Küvette 150 litre su var."
+  },
+  {
+    "cueId": "units.t.fit.too_big",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, stell dir das vor. Das Ding wäre riesig! Probier eine kleinere Einheit.",
+    "secondaryText": "Hmm, bir düşün. O zaman kocaman olurdu! Daha küçük bir birim dene."
+  },
+  {
+    "cueId": "units.t.fit.too_small",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, stell dir das vor. Das Ding wäre winzig! Probier eine grössere Einheit.",
+    "secondaryText": "Hmm, bir düşün. O zaman minicik olurdu! Daha büyük bir birim dene."
+  },
+  {
+    "cueId": "units.t.fit.other_kind",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, diese Einheit gehört zu einer anderen Frage. Schau, was wir hier messen.",
+    "secondaryText": "Hmm, bu birim başka bir sorunun birimi. Burada neyi ölçtüğümüze bak."
+  },
+  {
+    "cueId": "units.t.fit.done",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Alle Schilder sind fertig. Klick auf Weiter.",
+    "secondaryText": "Bütün etiketler hazır. Devam'a tıkla."
+  },
+  {
+    "cueId": "units.t.claim.scene",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich habe auch ein Schild geschrieben. Für meinen Maikäfer!",
+    "secondaryText": "Ben de bir etiket yazdım. Mayıs böceğim için!"
+  },
+  {
+    "cueId": "units.t.claim.claim",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Der Maikäfer ist 3 Meter lang. Das stimmt sicher!",
+    "secondaryText": "Mayıs böceği 3 metre uzunluğunda. Kesin doğru!"
+  },
+  {
+    "cueId": "units.t.claim.hint",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Stimmt das? Klick auf deine Antwort.",
+    "secondaryText": "Doğru mu? Cevabına tıkla."
+  },
+  {
+    "cueId": "units.t.claim.help",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich sage: Der Maikäfer ist 3 Meter lang. Ein Meter ist ein grosser Schritt. Stimmt das? Klick auf eine Antwort.",
+    "secondaryText": "Ben mayıs böceği 3 metre uzunluğunda diyorum. Bir metre büyük bir adımdır. Doğru mu? Bir cevaba tıkla."
+  },
+  {
+    "cueId": "units.t.claim.check",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Prüfen wir es! Ich lege 3 Meter neben den Käfer.",
+    "secondaryText": "Hadi kontrol edelim! Böceğin yanına 3 metre koyuyorum."
+  },
+  {
+    "cueId": "units.t.claim.oops",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! Ein Käfer, so lang wie ein kleines Auto? Da habe ich mich vertan!",
+    "secondaryText": "Aa! Küçük bir araba kadar uzun bir böcek mi? Yanılmışım!"
+  },
+  {
+    "cueId": "units.t.claim.both",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Wir haben beide Meter gesagt. Jetzt wissen wir es besser.",
+    "secondaryText": "İkimiz de metre dedik. Artık daha iyi biliyoruz."
+  },
+  {
+    "cueId": "units.t.claim.fix",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Welche Einheit passt zum Käfer? Tipp sie an.",
+    "secondaryText": "Böceğe hangi birim uyar? Ona dokun."
+  },
+  {
+    "cueId": "units.t.claim.fix_hint",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Tipp auf die Einheit, die passt.",
+    "secondaryText": "Uyan birime dokun."
+  },
+  {
+    "cueId": "units.t.claim.fixed",
+    "category": "units",
+    "emotion": "surprised",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Happily caught out: she laughs at her own mistake and is glad the child found it.",
+    "primaryText": "Schnurr! 3 Zentimeter. So klein passt er auf deinen Finger.",
+    "secondaryText": "Mır mır! 3 santimetre. Bu kadar küçük, parmağına sığar."
+  },
+  {
+    "cueId": "units.t.why.ask",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Warum passt Zentimeter zum Käfer? Lies die Karten. Klick auf den Grund, der passt.",
+    "secondaryText": "Böceğe neden santimetre uyar? Kartları oku. Uyan nedene tıkla."
+  },
+  {
+    "cueId": "units.t.why.hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf den Grund, der passt.",
+    "secondaryText": "Uyan nedene tıkla."
+  },
+  {
+    "cueId": "units.t.why.help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Warum passt Zentimeter? Klick auf eine Karte. Den Lautsprecher auf der Karte kannst du antippen, dann hörst du sie.",
+    "secondaryText": "Neden santimetre uyar? Bir karta tıkla. Kartın üstündeki hoparlöre dokunursan onu dinlersin."
+  },
+  {
+    "cueId": "units.t.why.gentle_b",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, die Zahl allein sagt wenig. 3 Meter sind so lang wie ein Auto. 3 Zentimeter so lang wie ein Käfer.",
+    "secondaryText": "Hmm, sayı tek başına az şey söyler. 3 metre bir araba kadar uzundur. 3 santimetre bir böcek kadar."
+  },
+  {
+    "cueId": "units.t.why.gentle_c",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Hmm, schnell oder langsam ist eine andere Frage. Wir fragen: Wie lang ist er? Schau, wie klein der Käfer ist.",
+    "secondaryText": "Hmm, hızlı ya da yavaş başka bir soru. Biz soruyoruz: Ne kadar uzun? Bak, böcek ne kadar küçük."
+  },
+  {
+    "cueId": "units.t.why.right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau. Zuerst denkst du an ein Ding, das du kennst. Dann wählst du die Einheit.",
+    "secondaryText": "Mır mır! Bildin. Önce tanıdığın bir şeyi düşünürsün. Sonra birimi seçersin."
+  },
+  {
+    "cueId": "units.t.why_a",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Der Käfer ist so klein wie ein Finger. Darum passt Zentimeter.",
+    "secondaryText": "Böcek bir parmak kadar küçük. Bu yüzden santimetre uyar."
+  },
+  {
+    "cueId": "units.t.why_b",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Die Zahl auf dem Schild ist klein. Darum passt jede Einheit.",
+    "secondaryText": "Etiketteki sayı küçük. Bu yüzden her birim uyar."
+  },
+  {
+    "cueId": "units.t.why_c",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. One of several answer cards: read it clearly and evenly, with no hint whether it is right.",
+    "primaryText": "Käfer krabbeln ganz schnell. Darum passt Zentimeter.",
+    "secondaryText": "Böcekler çok hızlı yürür. Bu yüzden santimetre uyar."
+  },
+  {
+    "cueId": "units.t.idea.idea",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "So findest du die Einheit: Frag zuerst, was du misst. Lang, schwer, hinein, Zeit oder Geld?",
+    "secondaryText": "Birimi şöyle bulursun: Önce neyi ölçtüğünü sor. Uzunluk mu, ağırlık mı, sıvı mı, zaman mı, para mı?"
+  },
+  {
+    "cueId": "units.t.idea.size",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Dann denk an ein Ding, das du kennst. Kleine Dinge bekommen kleine Einheiten, grosse Dinge grosse.",
+    "secondaryText": "Sonra tanıdığın bir şeyi düşün. Küçük şeylere küçük birimler, büyük şeylere büyük birimler."
+  },
+  {
+    "cueId": "units.t.idea.useful",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Proud, calm and a little solemn: sharing a big idea worth remembering.",
+    "primaryText": "Das hilft beim Einkaufen, beim Backen und wenn du einen Weg planst.",
+    "secondaryText": "Bu, alışverişte, kek yaparken ve bir yolu planlarken işine yarar."
+  },
+  {
+    "cueId": "units.t.idea.hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "units.t.idea.help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Du weisst jetzt: Zuerst die Frage, dann ein Ding, das du kennst. Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Artık biliyorsun: Önce soru, sonra tanıdığın bir şey. Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "units.t.idea.more",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Noch ein Beispiel",
+    "secondaryText": "Bir örnek daha"
+  },
+  {
+    "cueId": "units.t.ex.ex1",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Wie schwer ist ein Apfel? Hier steht die Einheit schon. Tipp auf die Zahl, die passt.",
+    "secondaryText": "Bir elma ne kadar ağır? Burada birim yazıyor. Uyan sayıya dokun."
+  },
+  {
+    "cueId": "units.t.ex.ex1_miss",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, denk an das Paket Mehl. Es wiegt 1000 Gramm. Der Apfel ist viel leichter.",
+    "secondaryText": "Hmm, un paketini düşün. 1000 gram gelir. Elma ondan çok daha hafif."
+  },
+  {
+    "cueId": "units.t.ex.ex1_miss_small",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Hmm, denk an die Büroklammer. Sie wiegt 1 Gramm. Der Apfel ist viel schwerer als 20 Büroklammern.",
+    "secondaryText": "Hmm, ataşı düşün. 1 gram gelir. Elma 20 ataştan çok daha ağır."
+  },
+  {
+    "cueId": "units.t.ex.ex1_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Etwa 200 Gramm. Fünf Äpfel sind schon ein Kilo.",
+    "secondaryText": "Mır mır! Aşağı yukarı 200 gram. Beş elma bir kilo eder."
+  },
+  {
+    "cueId": "units.t.ex.ex2",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Zähneputzen dauert 3. 3 was? Tipp auf die Einheit, die passt.",
+    "secondaryText": "Diş fırçalamak 3 sürer. 3 ne? Uyan birime dokun."
+  },
+  {
+    "cueId": "units.t.ex.ex2_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 3 Minuten. So lange putzt du am Abend deine Zähne.",
+    "secondaryText": "Mır mır! 3 dakika. Akşamları dişlerini bu kadar fırçalarsın."
+  },
+  {
+    "cueId": "units.t.ex.ex3",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Auf dieser Münze steht 20. 20 was? Tipp auf die Einheit, die passt.",
+    "secondaryText": "Bu madenî paranın üstünde 50 yazıyor. 50 ne? Uyan birime dokun."
+  },
+  {
+    "cueId": "units.t.ex.ex3_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! 20 Rappen. Auf der Note mit 20 sind es 20 Franken.",
+    "secondaryText": "Mır mır! 50 kuruş. Üstünde 50 yazan kâğıt para 50 lira eder."
+  },
+  {
+    "cueId": "units.t.ex.done",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Klick auf Noch ein Beispiel. Oder klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Bir örnek daha'ya tıkla. Ya da Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "units.t.ex.done_last",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Fertig! Jetzt kannst du üben. Klick auf Jetzt üben.",
+    "secondaryText": "Bitti! Şimdi alıştırma yapabilirsin. Şimdi dene'ye tıkla."
+  },
+  {
+    "cueId": "units.t.practice.unit",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Auf dem Schild fehlt die Einheit. Welche passt?",
+    "secondaryText": "Etikette birim eksik. Hangisi uyar?"
+  },
+  {
+    "cueId": "units.t.practice.unit_hint",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Tipp auf die Einheit, die passt.",
+    "secondaryText": "Uyan birime dokun."
+  },
+  {
+    "cueId": "units.t.practice.unit_help",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schau das Ding an. Denk an ein Ding, das du kennst: Finger, Schritt, Mehl oder Milch. Dann tipp auf die Einheit.",
+    "secondaryText": "Şeye bak. Tanıdığın bir şeyi düşün: parmak, adım, un ya da süt. Sonra birime dokun."
+  },
+  {
+    "cueId": "units.t.practice.kind",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Was fragen wir bei diesem Ding? Tipp auf die Frage, die passt.",
+    "secondaryText": "Bu şey için ne soruyoruz? Uyan soruya dokun."
+  },
+  {
+    "cueId": "units.t.practice.kind_help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Schau das Ding an. Messen wir es mit dem Lineal, mit der Waage oder mit der Uhr? Giessen wir etwas hinein, oder zahlen wir damit? Dann tipp auf die Frage.",
+    "secondaryText": "Şeye bak. Onu cetvelle mi, teraziyle mi, saatle mi ölçeriz? İçine bir şey mi dökeriz, yoksa onunla mı öderiz? Sonra soruya dokun."
+  },
+  {
+    "cueId": "units.t.practice.kind_hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf die Frage, die passt.",
+    "secondaryText": "Uyan soruya dokun."
+  },
+  {
+    "cueId": "units.t.practice.kind_right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Genau diese Frage passt.",
+    "secondaryText": "Mır mır! Tam bu soru uyar."
+  },
+  {
+    "cueId": "units.t.practice.kind_miss",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Hmm, schau auf das Bild. Was wollen wir bei diesem Ding wissen?",
+    "secondaryText": "Hmm, resme bak. Bu şey için neyi öğrenmek istiyoruz?"
+  },
+  {
+    "cueId": "units.t.practice.value",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Hier fehlt die Zahl. Welche passt?",
+    "secondaryText": "Burada sayı eksik. Hangisi uyar?"
+  },
+  {
+    "cueId": "units.t.practice.value_hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Tipp auf die Zahl, die passt.",
+    "secondaryText": "Uyan sayıya dokun."
+  },
+  {
+    "cueId": "units.t.practice.value_help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Die Einheit steht schon da. Denk an ein Ding, das du kennst. Ist dein Ding viel grösser oder viel kleiner?",
+    "secondaryText": "Birim zaten yazıyor. Tanıdığın bir şeyi düşün. Bu şey ondan çok daha büyük mü, çok daha küçük mü?"
+  },
+  {
+    "cueId": "units.t.practice.value_miss",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Hmm, stell dir das Ding vor. Passt die Zahl zu seiner Grösse?",
+    "secondaryText": "Hmm, o şeyi gözünün önüne getir. Sayı büyüklüğüne uyuyor mu?"
+  },
+  {
+    "cueId": "units.t.practice.claim",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Ich habe dieses Schild geschrieben. Stimmt es?",
+    "secondaryText": "Bu etiketi ben yazdım. Doğru mu?"
+  },
+  {
+    "cueId": "units.t.practice.claim_hint",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Stimmt das? Klick auf Ja oder Nein.",
+    "secondaryText": "Doğru mu? Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "units.t.practice.claim_help",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Schau das Ding und das Schild an. Denk an ein Ding, das du kennst. Dann klick auf Ja oder Nein.",
+    "secondaryText": "Şeye ve etikete bak. Tanıdığın bir şeyi düşün. Sonra Evet'e ya da Hayır'a tıkla."
+  },
+  {
+    "cueId": "units.t.practice.claim_right",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Schau, es passt. Diesmal stimmt mein Schild!",
+    "secondaryText": "Bak, uyuyor. Bu sefer etiketim doğru!"
+  },
+  {
+    "cueId": "units.t.practice.oops_big",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! So wäre das Ding riesig. Da habe ich mich vertan.",
+    "secondaryText": "Aa! O zaman kocaman olurdu. Yanılmışım."
+  },
+  {
+    "cueId": "units.t.practice.oops_small",
+    "category": "units",
+    "emotion": "playful",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Cheeky and overconfident, a little too sure of herself, so the child wants to check.",
+    "primaryText": "Oh! So wäre das Ding winzig. Da habe ich mich vertan.",
+    "secondaryText": "Aa! O zaman minicik olurdu. Yanılmışım."
+  },
+  {
+    "cueId": "units.t.practice.fix",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Welche Einheit passt? Tipp sie an.",
+    "secondaryText": "Hangi birim uyar? Ona dokun."
+  },
+  {
+    "cueId": "units.t.practice.right",
+    "category": "units",
+    "emotion": "enthusiastic",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Delighted that it worked: warm joy, bright but not loud.",
+    "primaryText": "Schnurr! Das Schild stimmt.",
+    "secondaryText": "Mır mır! Etiket doğru."
+  },
+  {
+    "cueId": "units.t.practice.done_hint",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Nochmal oder Steiler? Du wählst.",
+    "secondaryText": "Bir daha mı, daha zor mu? Sen seç."
+  },
+  {
+    "cueId": "units.t.practice.done_help",
+    "category": "units",
+    "emotion": "encouraging",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Soft and reassuring after a miss, never disappointed: a kind nudge to look again.",
+    "primaryText": "Fertig! Klick auf Nochmal. Oder probier Steiler.",
+    "secondaryText": "Bitti! Bir daha'ya tıkla. Ya da Daha zor'u dene."
+  },
+  {
+    "cueId": "units.t.praise",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Du hast es gewusst. Danke!",
+    "secondaryText": "Sen biliyordun. Teşekkürler!"
+  },
+  {
+    "cueId": "units.t.next",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Fertig! Klick auf Weiter.",
+    "secondaryText": "Bitti! Devam'a tıkla."
+  },
+  {
+    "cueId": "units.t.l.museum",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "KI-ttys Messmuseum",
+    "secondaryText": "KI-tty'nin Ölçü Müzesi"
+  },
+  {
+    "cueId": "units.t.l.shelf_length",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wie lang?",
+    "secondaryText": "Ne kadar uzun?"
+  },
+  {
+    "cueId": "units.t.l.shelf_mass",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wie schwer?",
+    "secondaryText": "Ne kadar ağır?"
+  },
+  {
+    "cueId": "units.t.l.shelf_volume",
+    "category": "units",
+    "emotion": "curious",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Curious and inviting: a real question that waits for the child's answer.",
+    "primaryText": "Wie viel passt hinein?",
+    "secondaryText": "İçine ne kadar sığar?"
+  },
+  {
+    "cueId": "units.t.l.cards",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Dinge",
+    "secondaryText": "Şeyler"
+  },
+  {
+    "cueId": "units.t.l.shelves",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Regale",
+    "secondaryText": "Raflar"
+  },
+  {
+    "cueId": "units.t.l.refs",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Karten",
+    "secondaryText": "Kartlar"
+  },
+  {
+    "cueId": "units.t.l.sign",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Schild",
+    "secondaryText": "Etiket"
+  },
+  {
+    "cueId": "units.t.l.blank",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Einheit fehlt",
+    "secondaryText": "Birim eksik"
+  },
+  {
+    "cueId": "units.t.l.no_number",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zahl fehlt",
+    "secondaryText": "Sayı eksik"
+  },
+  {
+    "cueId": "units.t.l.units",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Einheiten zur Wahl",
+    "secondaryText": "Seçilecek birimler"
+  },
+  {
+    "cueId": "units.t.l.numbers",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zahlen zur Wahl",
+    "secondaryText": "Seçilecek sayılar"
+  },
+  {
+    "cueId": "units.t.l.kinds",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Fragen zur Wahl",
+    "secondaryText": "Seçilecek sorular"
+  },
+  {
+    "cueId": "units.t.l.beetle",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Maikäfer",
+    "secondaryText": "Mayıs böceği"
+  },
+  {
+    "cueId": "units.t.l.strip",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "3 Meter, drei grosse Schritte",
+    "secondaryText": "3 metre, üç büyük adım"
+  },
+  {
+    "cueId": "units.t.l.car",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Kleines Auto",
+    "secondaryText": "Küçük araba"
+  },
+  {
+    "cueId": "units.t.l.kind_length",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "lang",
+    "secondaryText": "uzunluk"
+  },
+  {
+    "cueId": "units.t.l.kind_mass",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "schwer",
+    "secondaryText": "ağırlık"
+  },
+  {
+    "cueId": "units.t.l.kind_volume",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "hinein",
+    "secondaryText": "sıvı"
+  },
+  {
+    "cueId": "units.t.l.kind_time",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Zeit",
+    "secondaryText": "zaman"
+  },
+  {
+    "cueId": "units.t.l.kind_money",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Geld",
+    "secondaryText": "para"
+  },
+  {
+    "cueId": "units.t.l.card_half",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. Friendly, curious and calm, clear and unhurried, never shouting.",
+    "primaryText": "Karte, ein halber Liter",
+    "secondaryText": "Kart, yarım litre"
+  },
+  {
+    "cueId": "units.t.l.half_face",
+    "category": "units",
+    "emotion": "warm",
+    "styleDirection": "A warm, gentle cat called Kitty talking to an 8-year-old child. A short label or name: plain, friendly, no drama.",
+    "primaryText": "Ein halber Liter",
+    "secondaryText": "yarım litre"
+  },
+  {
     "cueId": "word_patterns.t.title",
     "category": "word_patterns",
     "emotion": "warm",

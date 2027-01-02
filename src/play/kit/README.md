@@ -650,9 +650,10 @@ fewestPieces(500, PIECES.tr).map(pieceKey);             // ["c500"]: the coin be
 
 ### Pictures (`art.tsx`)
 
-`<MoneyPic lang piece size? caption?>` draws a coin or note of the language after the real one: Swiss coins silver, the
+`<MoneyPic lang piece size? caption? numberOnly?>` draws a coin or note of the language after the real one: Swiss coins silver, the
 5 Rappen brass; Turkish kuruş brass, 1 TL and 5 TL bimetal. 5 to 20 Rappen show the number only, 50 Rappen "½ Fr.",
-Franken "1 Fr."; Turkish coins the number and "kuruş" or "TL"; notes are `NoteSvg`. `size` (default 44) is the diameter of
+Franken "1 Fr."; Turkish coins the number and "kuruş" or "TL"; `numberOnly` leaves that unit word off (a question
+whose answer is the unit); notes are `NoteSvg`. `size` (default 44) is the diameter of
 the language's largest coin; smaller coins scale by their real diameter, never under 0.7 of it; a note is as high as
 `size`. `caption` adds `pieceCaption` under it in 16 px dark ink, only from size 36. A colour names a piece, never an
 answer. `<MoneyStack lang piece n size? caption?>` is one kind as a fanned stack, at most 5 drawn (the label carries the

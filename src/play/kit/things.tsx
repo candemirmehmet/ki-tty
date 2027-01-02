@@ -10,13 +10,15 @@ const INK = "#3b2f2f";
 export type ThingId =
   // length
   | "pencil" | "crayon" | "eraser" | "book" | "clip" | "finger" | "hand" | "step" | "door" | "bed" | "ant"
-  | "banana" | "way"
+  | "banana" | "way" | "beetle" | "rice" | "classroom" | "pool" | "train"
   // mass
-  | "apple" | "chocolate" | "flour" | "watermelon" | "schoolbag" | "car" | "elephant"
+  | "apple" | "chocolate" | "flour" | "watermelon" | "schoolbag" | "car" | "elephant" | "cat"
   // capacity
   | "milk" | "glass" | "teaGlass" | "bottle" | "jug" | "bucket" | "bathtub" | "spoon" | "bowl" | "cup" | "vase"
   // solids at home
-  | "tin" | "ball" | "box" | "cornet" | "sugar" | "tent";
+  | "tin" | "ball" | "box" | "cornet" | "sugar" | "tent"
+  // time
+  | "toothbrush" | "film" | "moon" | "tissue";
 
 /** The name of every thing, for a Piece, Spot or card label. A story may say a longer name of its own. */
 export const THING_NAME: Readonly<Record<ThingId, Bi>> = {
@@ -33,6 +35,11 @@ export const THING_NAME: Readonly<Record<ThingId, Bi>> = {
   ant: { de: "Ameise", tr: "Karınca" }, // NEW
   banana: { de: "Banane", tr: "Muz" }, // NEW
   way: { de: "Weg", tr: "Yol" }, // NEW
+  beetle: { de: "Maikäfer", tr: "Mayıs böceği" }, // NEW
+  rice: { de: "Reiskorn", tr: "Pirinç tanesi" }, // NEW
+  classroom: { de: "Schulzimmer", tr: "Sınıf" }, // NEW
+  pool: { de: "Schwimmbad", tr: "Yüzme havuzu" }, // NEW
+  train: { de: "Zug", tr: "Tren" }, // NEW
   apple: { de: "Apfel", tr: "Elma" }, // NEW
   chocolate: { de: "Tafel Schokolade", tr: "Tablet çikolata" }, // NEW
   flour: { de: "Paket Mehl", tr: "Paket un" }, // NEW
@@ -40,6 +47,7 @@ export const THING_NAME: Readonly<Record<ThingId, Bi>> = {
   schoolbag: { de: "Schulthek", tr: "Okul çantası" }, // NEW
   car: { de: "Auto", tr: "Araba" }, // NEW
   elephant: { de: "Elefant", tr: "Fil" }, // NEW
+  cat: { de: "Katze", tr: "Kedi" }, // NEW
   milk: { de: "Milchpackung", tr: "Süt kutusu" }, // NEW
   glass: { de: "Kleines Glas", tr: "Su bardağı" }, // NEW
   teaGlass: { de: "Teeglas", tr: "Çay bardağı" }, // NEW
@@ -57,6 +65,10 @@ export const THING_NAME: Readonly<Record<ThingId, Bi>> = {
   cornet: { de: "Glace-Cornet", tr: "Külah dondurma" }, // NEW
   sugar: { de: "Würfelzucker", tr: "Küp şeker" }, // NEW
   tent: { de: "Zelt", tr: "Çadır" }, // NEW
+  toothbrush: { de: "Zahnbürste", tr: "Diş fırçası" }, // NEW
+  film: { de: "Film", tr: "Film" }, // NEW
+  moon: { de: "Mond", tr: "Ay" }, // NEW
+  tissue: { de: "Taschentuch", tr: "Mendil" }, // NEW
 };
 
 /** The small glass of each language (local norms): a glass in German, a çay bardağı in Turkish. */
@@ -162,6 +174,53 @@ const ART: Readonly<Record<ThingId, readonly [number, number, ReactNode]>> = {
       <rect x="24" y="60" width="4" height="10" fill="#7a4a21" />
     </>
   )],
+  beetle: [80, 56, (
+    <>
+      <path d="M22 44 L12 52 M40 46 L40 54 M58 44 L68 52 M20 30 L8 26 M60 30 L72 26" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+      <ellipse cx="40" cy="32" rx="22" ry="18" fill="#a0522d" stroke={INK} strokeWidth="1.5" />
+      <path d="M40 14 V50" stroke={INK} strokeWidth="1.5" />
+      <path d="M26 30 L30 34 M24 38 L28 42 M54 30 L50 34 M56 38 L52 42" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+      <ellipse cx="40" cy="12" rx="10" ry="7" fill={INK} />
+      <path d="M34 7 Q28 0 22 4 M46 7 Q52 0 58 4" fill="none" stroke={INK} strokeWidth="2" />
+    </>
+  )],
+  rice: [60, 30, (
+    <ellipse cx="30" cy="15" rx="26" ry="11" fill="#fffdf2" stroke={INK} strokeWidth="1.5" />
+  )],
+  classroom: [130, 90, (
+    <>
+      <rect x="4" y="4" width="122" height="82" rx="4" fill="#fff8e1" stroke={INK} strokeWidth="1.5" />
+      <rect x="30" y="10" width="70" height="30" rx="2" fill="#2f5d50" stroke={INK} strokeWidth="1.5" />
+      <path d="M40 24 H60 M40 30 H80" stroke="#fff" strokeWidth="2" />
+      <rect x="14" y="52" width="26" height="12" rx="2" fill="#d99a55" stroke={INK} strokeWidth="1" />
+      <rect x="52" y="52" width="26" height="12" rx="2" fill="#d99a55" stroke={INK} strokeWidth="1" />
+      <rect x="90" y="52" width="26" height="12" rx="2" fill="#d99a55" stroke={INK} strokeWidth="1" />
+      <rect x="14" y="70" width="26" height="12" rx="2" fill="#d99a55" stroke={INK} strokeWidth="1" />
+      <rect x="52" y="70" width="26" height="12" rx="2" fill="#d99a55" stroke={INK} strokeWidth="1" />
+      <rect x="90" y="70" width="26" height="12" rx="2" fill="#d99a55" stroke={INK} strokeWidth="1" />
+    </>
+  )],
+  pool: [140, 70, (
+    <>
+      <rect x="4" y="8" width="132" height="56" rx="6" fill="#8fd3ff" stroke={INK} strokeWidth="1.5" />
+      <path d="M8 22 H132 M8 36 H132 M8 50 H132" stroke="#fff" strokeWidth="2" strokeDasharray="4 4" />
+      <path d="M120 4 V20 M128 4 V20 M120 10 H128 M120 16 H128" stroke="#80848c" strokeWidth="2" />
+    </>
+  )],
+  train: [140, 60, (
+    <>
+      <rect x="4" y="12" width="60" height="34" rx="6" fill="#e0473c" stroke={INK} strokeWidth="1.5" />
+      <rect x="70" y="12" width="66" height="34" rx="6" fill="#e0473c" stroke={INK} strokeWidth="1.5" />
+      <rect x="12" y="18" width="16" height="12" rx="2" fill="#d6f3ff" />
+      <rect x="36" y="18" width="16" height="12" rx="2" fill="#d6f3ff" />
+      <rect x="80" y="18" width="16" height="12" rx="2" fill="#d6f3ff" />
+      <rect x="108" y="18" width="16" height="12" rx="2" fill="#d6f3ff" />
+      <circle cx="20" cy="50" r="6" fill={INK} />
+      <circle cx="48" cy="50" r="6" fill={INK} />
+      <circle cx="88" cy="50" r="6" fill={INK} />
+      <circle cx="120" cy="50" r="6" fill={INK} />
+    </>
+  )],
   apple: [56, 60, (
     <>
       <path d="M28 18 C16 8 2 16 4 32 C6 48 16 58 28 55 C40 58 50 48 52 32 C54 16 40 8 28 18 Z" fill="#e0473c" stroke={INK} strokeWidth="1.5" />
@@ -218,6 +277,17 @@ const ART: Readonly<Record<ThingId, readonly [number, number, ReactNode]>> = {
       <circle cx="100" cy="38" r="20" fill="#aab3c5" stroke={INK} strokeWidth="1.5" />
       <ellipse cx="88" cy="38" rx="12" ry="16" fill="#9aa3b5" stroke={INK} strokeWidth="1.5" />
       <circle cx="108" cy="32" r="3" fill={INK} />
+    </>
+  )],
+  cat: [90, 80, (
+    <>
+      <path d="M60 60 Q86 60 84 30" fill="none" stroke="#f2a65a" strokeWidth="7" strokeLinecap="round" />
+      <ellipse cx="44" cy="58" rx="30" ry="18" fill="#f2a65a" stroke={INK} strokeWidth="1.5" />
+      <circle cx="28" cy="32" r="18" fill="#f2a65a" stroke={INK} strokeWidth="1.5" />
+      <path d="M14 22 L12 4 L26 16 Z M42 22 L44 4 L30 16 Z" fill="#f2a65a" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="22" cy="30" r="2.5" fill={INK} />
+      <circle cx="34" cy="30" r="2.5" fill={INK} />
+      <path d="M26 38 Q28 40 30 38" stroke={INK} strokeWidth="1.5" fill="none" />
     </>
   )],
   milk: [60, 100, (
@@ -337,6 +407,33 @@ const ART: Readonly<Record<ThingId, readonly [number, number, ReactNode]>> = {
       <path d="M4 76 L40 8 L106 24 L96 76 Z" fill="#9ad66b" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M4 76 L40 8 L62 76 Z" fill="#5dbb46" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M28 76 L40 40 L46 76 Z" fill={INK} opacity="0.7" />
+    </>
+  )],
+  toothbrush: [120, 30, (
+    <>
+      <rect x="4" y="12" width="76" height="8" rx="4" fill="#6c7bd9" stroke={INK} strokeWidth="1.5" />
+      <rect x="80" y="12" width="30" height="8" rx="3" fill="#fff" stroke={INK} strokeWidth="1.5" />
+      <path d="M84 12 V4 M90 12 V4 M96 12 V4 M102 12 V4 M108 12 V4" stroke="#8fd3ff" strokeWidth="3" strokeLinecap="round" />
+    </>
+  )],
+  film: [90, 80, (
+    <>
+      <rect x="6" y="30" width="78" height="46" rx="4" fill={INK} />
+      <path d="M6 30 L80 8 L84 22 L10 44 Z" fill="#fff" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M22 26 L30 38 M42 20 L50 32 M62 14 L70 26" stroke={INK} strokeWidth="4" />
+      <path d="M18 48 H72 M18 60 H56" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+    </>
+  )],
+  moon: [80, 80, (
+    <>
+      <path d="M50 6 A36 36 0 1 0 74 58 A28 28 0 1 1 50 6 Z" fill="#ffd23f" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="66" cy="18" r="3" fill="#ffd23f" />
+    </>
+  )],
+  tissue: [90, 70, (
+    <>
+      <rect x="6" y="28" width="78" height="38" rx="4" fill="#8fd3ff" stroke={INK} strokeWidth="1.5" />
+      <path d="M30 30 Q34 4 46 10 Q58 4 60 30 Z" fill="#fff" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
     </>
   )],
 };
