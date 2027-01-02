@@ -1,7 +1,10 @@
 // A measuring jug: the number line's tick logic stood upright (gaugeLayout), a liquid that rises to `level`, an
-// optional arrow at a target line. A picture, or one button with `onTap` (a tap on the jug takes a pour back).
+// optional arrow at a target line. A picture, one button with `onTap` (a tap on the jug takes a pour back), or a
+// drop place with `spot` (a Spot inside the story's PickPlace: pieces are poured onto it).
 import { motion } from "motion/react";
+import { useId } from "react";
 import type { ReactNode } from "react";
+import { Spot } from "./drag.tsx";
 import { useKitty } from "./kitty.tsx";
 import { gaugeLayout, nlLong, nlRulerTicks, nlTicks } from "./number-line-math.ts";
 import type { NlView } from "./number-line-math.ts";
@@ -28,6 +31,9 @@ export interface LevelGaugeProps {
   readonly arrow?: number | null;
   /** Makes the jug one button. Start the handler with k.cut(). */
   readonly onTap?: () => void;
+  /** Makes the jug a Spot (needs a PickPlace around it): a piece dropped or tapped onto it reaches the PickPlace's
+   *  `onPlace` with `id`; `onClick` is a tap with nothing held (take a pour back); `accepts` false takes nothing. */
+  readonly spot?: { readonly id: string; readonly accepts?: boolean; readonly onClick?: () => void; readonly guide?: boolean };
   /** Not yet: stays tappable, answers with the help and the hand. */
   readonly locked?: boolean;
   /** The show-me hand points at the jug. */
@@ -75,9 +81,11 @@ export function LevelGauge(props: LevelGaugeProps) {
   const top = 8;
   const clamped = Math.min(Math.max(level, view.from), view.to);
   const surface = level <= view.from ? bottom : g.y(clamped);
-  const full = `${label[lang]}, ${name(level)[lang]}`;
+  const said = name(level);
+  const full = `${label[lang]}, ${said[lang]}`;
   const jug = `M ${x0} ${top} L ${x0} ${bottom - 16} Q ${x0} ${bottom} ${x0 + 16} ${bottom} L ${x1 - 16} ${bottom} Q ${x1} ${bottom} ${x1} ${bottom - 16} L ${x1} ${top + 10} L ${x1 + 12} ${top}`;
-  const clip = `pl-gauge-clip-${view.from}-${view.to}-${view.step}-${width}-${height}`;
+  // One id per jug: two identical jugs on one board would otherwise clip each other's liquid.
+  const clip = `pl-gauge-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const picture = (
     <svg width={width} height={height} aria-hidden="true">
@@ -115,6 +123,16 @@ export function LevelGauge(props: LevelGaugeProps) {
   );
 
   const box = { width, height };
+  const cls = `pl-gauge${props.className ? ` ${props.className}` : ""}`;
+  if (props.spot) {
+    const { id, accepts = true, onClick, guide: toHere = false } = props.spot;
+    return (
+      <Spot id={id} label={{ de: `${label.de}, ${said.de}`, tr: `${label.tr}, ${said.tr}` }} accepts={accepts} onClick={onClick} guide={toHere} className={cls} style={box}>
+        <GaugeStyle />
+        {picture}
+      </Spot>
+    );
+  }
   if (!onTap) {
     return (
       <div className={`pl-gauge${props.className ? ` ${props.className}` : ""}`} role="img" aria-label={full} style={box}>

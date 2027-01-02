@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PickPlace, Piece } from "../../src/play/kit/drag.tsx";
 import { EstimateCard } from "../../src/play/kit/estimate-card.tsx";
 import { LevelGauge } from "../../src/play/kit/level-gauge.tsx";
 import { NumberLine } from "../../src/play/kit/number-line.tsx";
@@ -118,6 +119,57 @@ describe("kit LevelGauge (the measuring jug)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Messbecher, 4 Deziliter" }));
     expect(onTap).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("kit LevelGauge, two on one board and as a drop place", () => {
+  const props = { view: { from: 0, to: 10, step: 1 }, label: bi("Messbecher"), name: (n: number) => bi(`${n} Deziliter`) };
+
+  it("two identical jugs each clip their liquid with their own id", () => {
+    const { container } = render(
+      <Stage>
+        <LevelGauge {...props} level={2} />
+        <LevelGauge {...props} level={3} />
+      </Stage>,
+    );
+    const ids = [...container.querySelectorAll("clipPath")].map((c) => c.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    const uses = [...container.querySelectorAll("g[clip-path]")].map((g) => g.getAttribute("clip-path"));
+    expect(uses).toEqual(ids.map((id) => `url(#${id})`));
+  });
+
+  it("with `spot` it is a Spot: a piece poured on it reaches onPlace, a tap with nothing held runs onClick", () => {
+    const onPlace = vi.fn(() => true);
+    const onClick = vi.fn();
+    render(
+      <Stage>
+        <PickPlace onPlace={onPlace}>
+          <Piece id="glass" label={bi("Glas")}>
+            <span>Glas</span>
+          </Piece>
+          <LevelGauge {...props} level={4} spot={{ id: "jug", onClick }} />
+        </PickPlace>
+      </Stage>,
+    );
+    const jug = screen.getByRole("button", { name: "Messbecher, 4 Deziliter" });
+    expect(jug).toHaveAttribute("data-open", "true");
+    fireEvent.click(jug);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    // The one open place: a tap on the piece pours it at once.
+    fireEvent.click(screen.getByRole("button", { name: "Glas" }));
+    expect(onPlace).toHaveBeenCalledWith("glass", "jug");
+  });
+
+  it("a closed spot takes nothing and shows no open ring", () => {
+    render(
+      <Stage>
+        <PickPlace onPlace={() => true}>
+          <LevelGauge {...props} level={0} spot={{ id: "jug", accepts: false }} />
+        </PickPlace>
+      </Stage>,
+    );
+    expect(screen.getByRole("button", { name: "Messbecher, 0 Deziliter" })).toHaveAttribute("data-open", "false");
   });
 });
 

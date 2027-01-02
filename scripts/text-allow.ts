@@ -78,5 +78,5 @@ export const ALLOW: { readonly "long-line": readonly string[]; readonly steps: r
     "word-patterns",
     "year",
   ],
-  voice: ["bead_chain", "change", "kitchen_scale", "length", "money_point", "number_train", "times_board"],
+  voice: ["bead_chain", "change", "kitchen_scale", "length", "liquids", "money_point", "number_train", "times_board"],
 };
