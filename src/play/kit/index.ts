@@ -77,7 +77,7 @@ export type { Minor, MoneyForm, MoneyPiece, PerLang, Stacks } from "./money-math
 export { MoneySource, MoneyTray } from "./money.tsx";
 export { NumberLine } from "./number-line.tsx";
 export type { NlArc, NlMark, NumberLineProps } from "./number-line.tsx";
-export { gaugeLayout, nlBaseHeight, nlHeight, nlLayout, nlLong, nlRulerTicks, nlSnap, nlTicks, nlZoomInto, nlZoomSpan } from "./number-line-math.ts";
+export { gaugeLayout, nlBaseHeight, nlHeight, nlLayout, nlLayoutLoose, nlLong, nlRulerTicks, nlSnap, nlTicks, nlZoomInto, nlZoomSpan } from "./number-line-math.ts";
 export type { NlLayout, NlLook, NlView, RulerTick, RulerTickSize } from "./number-line-math.ts";
 export { HundredBoard } from "./hundred-board.tsx";
 export type { BoardLayer, HundredBoardProps } from "./hundred-board.tsx";
